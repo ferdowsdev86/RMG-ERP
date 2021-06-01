@@ -112,7 +112,7 @@ class ProcessAttendanceFile implements ShouldQueue
 
                 // bill calculation
                 $attProcess = new AttendanceProcessRepository;
-                $attProcess->processBillAnncement($getEmpAtt);
+                $attProcess->processBillAnncement((array) $getEmpAtt);
             }
         }
     }

@@ -91,6 +91,13 @@
                     background: #ececec;
                 }
                 @media print {
+                    .show-on-print{
+                        display: block!important;
+                    }
+                    #incr-print{
+                        height: auto !important;
+                        width: 100%;
+                    }
                     
                     .pagebreak {
                         page-break-before: always !important;
@@ -140,8 +147,14 @@
                 }
                 
             </style> 
+            <div class="show-on-print text-center" style="display:none;text-align: center;">
+                <h1>Bonus Sheet</h1>
+                <h1>{{$un}}</h1>
+                <p>No of Employee: <span class="total-employee text-primary"></span> &nbsp;&nbsp;Total Amount : <span class="total-amount text-primary"></span></p>
+                <br><br>
+            </div>
                      
-            <table id="increment-table" class="table table-head table-hover" style="width:100%;border:1px solid #ccc;font-size:9px;position: relative;" cellpadding="2" cellspacing="0" border="1" align="center">
+            <table id="increment-table" class="table table-head table-hover" style="width:98%;border:1px solid #ccc;font-size:9px;position: relative;" cellpadding="2" cellspacing="0" border="1" align="center">
                 <thead>
                     
                     <tr style="text-align: center;" >

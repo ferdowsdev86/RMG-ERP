@@ -11,6 +11,7 @@ use App\Models\Hr\SalaryAddDeduct;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Repository\Hr\AttendanceProcessRepository;
 use DB;
+use Illuminate\Support\Collection;
 
 class SalaryRepository implements SalaryInterface
 {
@@ -33,13 +34,14 @@ class SalaryRepository implements SalaryInterface
                 $q = collect($q);
                 $sum  = (object)[];
                 $sum->ot            = $q->where('ot_status', 1)->count();
-                $sum->otAmount      = $q->where('ot_status', 1)->sum('total_payable');
+                
                 $sum->nonot         = $q->where('ot_status', 0)->count();
                 $sum->nonotAmount   = $q->where('ot_status', 0)->sum('total_payable');
                 $sum->otHour        = $q->where('ot_status', 1)->sum('ot_hour');
                 $sum->otHourAmount  = $q->sum(function ($s) {
                                         return ($s->ot_hour * $s->ot_rate);
                                     });
+                $sum->otAmount      = $q->where('ot_status', 1)->sum('total_payable') - $sum->otHourAmount;
                 $sum->cashPayable   = $q->sum('cash_payable');
                 $sum->bankPayable   = $q->sum('bank_payable');
                 $sum->stamp         = $q->sum('stamp');
@@ -134,7 +136,7 @@ class SalaryRepository implements SalaryInterface
         $data = collect($data);
         $sum  = (object)[];
         $sum->totalOt          = $data->where('ot_status', 1)->count();
-        $sum->totalOtAmount    = $data->where('ot_status', 1)->sum('total_payable');
+        
         $sum->totalNonot       = $data->where('ot_status', 0)->count();
         $sum->totalNonotAmount = $data->where('ot_status', 0)->sum('total_payable');
         $sum->totalOtHour      = $data->where('ot_status', 1)->sum('ot_hour');
@@ -148,6 +150,7 @@ class SalaryRepository implements SalaryInterface
         $sum->totalOTHourAmount   = $data->sum(function ($s) {
                                     return ($s->ot_hour * $s->ot_rate);
                                 });
+        $sum->totalOtAmount    = $data->where('ot_status', 1)->sum('total_payable') - $sum->totalOTHourAmount;
         return $sum;
     }
 

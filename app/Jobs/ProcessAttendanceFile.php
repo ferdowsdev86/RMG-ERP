@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\Hr\Absent;
 use App\Models\Hr\Bills;
 use App\Models\Hr\HrLateCount;
+use App\Repository\Hr\AttendanceProcessRepository;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Bus\Queueable;
@@ -110,24 +111,8 @@ class ProcessAttendanceFile implements ShouldQueue
                 ->delete();
 
                 // bill calculation
-                if($getEmpAtt->out_time != null && $this->billEligible != null){
-                    $indate = $getEmpAtt->in_date;
-                    if($this->shiftNightFlag == 1){
-                        $indate = Carbon::createFromFormat('Y-m-d', $indate);
-                        $indate = $indate->copy()->addDays(1);
-                    }
-                    $shiftElig = strtotime($indate.' '.$this->billEligible);
-
-                    if(strtotime($getEmpAtt->out_time) > $shiftElig){
-                        $bill = EmployeeHelper::dailyBillCalculation($getEmployee->as_ot, $getEmployee->as_unit_id, $getEmpAtt->in_date, $getEmpAtt->as_id, $this->shiftNightFlag, $getEmployee->as_designation_id);
-                    }else{
-                        $getBill = Bills::where('as_id', $getEmpAtt->as_id)->where('bill_type', '!=', 4)->where('bill_date', $getEmpAtt->in_date)->first();
-                        if($getBill != null){
-                            Bills::where('id', $getBill->id)->delete();
-                        }
-                    }
-
-                }
+                $attProcess = new AttendanceProcessRepository;
+                $attProcess->processBillAnncement($getEmpAtt);
             }
         }
     }

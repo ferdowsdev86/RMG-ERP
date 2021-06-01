@@ -2,8 +2,15 @@
 ## Contribution Guideline
 #### Clone & Fresh Start -
 1. git clone https://github.com/mbmgroup-it/erpdev.git
-2. git checkout [Your Branch] Ex. git checkout test
-3. composer update
+2. git checkout -b [Your Branch] Ex. git checkout -b test
+3. cp .env.example .env
+4. composer update
+5. php artisan key:generate
+
+Initialize NPM
+
+6. npm install
+7. npm run dev
 
 #### Must Update in your own branch!
 

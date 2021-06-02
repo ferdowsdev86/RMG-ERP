@@ -3,11 +3,13 @@
 namespace App\Providers;
 
 use App\Contracts\Hr\AttendanceProcessInterface;
+use App\Contracts\Hr\BillAnnounceInterface;
 use App\Contracts\Hr\BonusInterface;
 use App\Contracts\Hr\EmployeeInterface;
 use App\Contracts\Hr\SalaryInterface;
 use App\Contracts\Merch\PoBomInterface;
 use App\Repository\Hr\AttendanceProcessRepository;
+use App\Repository\Hr\BillAnnounceRepository;
 use App\Repository\Hr\BonusRepository;
 use App\Repository\Hr\EmployeeRepository;
 use App\Repository\Hr\SalaryRepository;

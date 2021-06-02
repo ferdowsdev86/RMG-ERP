@@ -53,7 +53,7 @@ class BillAnnounceSettingController extends Controller
             DB::commit();
             $data['type'] = 'success';
             $data['message'][] = 'Successfully Created';
-            return $data;
+            return response($data);
         } catch (\Exception $e) {
             DB::rollback();
             $data['message'][] = $e->getMessage();

@@ -40,6 +40,9 @@
         <div class="page-content"> 
             <div class="panel">
                 <div class="panel-body">
+
+                    <create-shift></create-shift>
+
                     <form class="form-horizontal" role="form" method="post" action="{{ url('hr/setup/shift')  }}" enctype="multipart/form-data">
                         {{ csrf_field() }} 
                         <div class="row">
@@ -97,15 +100,15 @@
                                     <div class="row">
                                         <div class="col-sm-6">
                                             <div class="form-group has-float-label">
-                                                <input type="date" name="rule_start_date" id="rule_start_date" class="time form-control" value="" />
-                                                <label  for="rule_start_date">Bill Start Date</label>
+                                                <input type="date" name="bill_start_date" id="bill_start_date" class="time form-control" value="" />
+                                                <label  for="bill_start_date">Bill Start Date</label>
                                             </div>
                                             
                                         </div>
                                         <div class="col-sm-6">
                                             <div class="form-group has-float-label">
-                                                <input type="date" name="rule_end_date" id="rule_end_date" class="time form-control" value=""  />
-                                                <label  for="rule_end_date">Bill End Date</label>
+                                                <input type="date" name="bill_end_date" id="bill_end_date" class="time form-control" value=""  />
+                                                <label  for="bill_end_date">Bill End Date</label>
                                             </div>
                                             
                                         </div>
@@ -159,51 +162,7 @@
                 </div> 
             </div>
 
-            <div id="shift-break-rules" style="display:none;">
-                <div class="shift-break-rules">
-                    <div class="center"><h5>Add Break Rule</h5></div>
-                    <hr>
-                    <div class="form-group has-float-label">
-                        <input type="text" name="rule_days" id="rule_days" placeholder="Shift Name" class="form-control"  value="" autocomplete="off" />
-                        <label for="rule_days" > Days  </label>
-                    </div>
-                    <div class="form-group has-float-label">
-                        <input type="text" name="rule_designation" id="rule_designation" placeholder="Shift Name" class="form-control"  value="" autocomplete="off" />
-                        <label for="rule_designation" > Designation  </label>
-                    </div>
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <div class="form-group has-float-label">
-                                <input type="text" name="rule_break_time" id="rule_break_time" class="time form-control" value="" />
-                                <label  for="rule_break_time">Break Time</label>
-                            </div>
-                            
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="form-group has-float-label">
-                                <input type="text" name="rule_break_start" id="rule_break_start" class="time form-control" value=""  />
-                                <label  for="rule_break_start">Break Start</label>
-                            </div>
-                            
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="form-group has-float-label">
-                                <input type="date" name="rule_start_date" id="rule_start_date" class="time form-control" value="" />
-                                <label  for="rule_start_date">Start Date</label>
-                            </div>
-                            
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="form-group has-float-label">
-                                <input type="date" name="rule_end_date" id="rule_end_date" class="time form-control" value=""  />
-                                <label  for="rule_end_date">End Date</label>
-                            </div>
-                            
-                        </div>
-                    </div>
-                    <button type="button" class="btn btn-primary btn-sm">Add</button>
-                </div>
-            </div>
+          
             
         </div><!-- /.page-content -->
     </div>
@@ -238,12 +197,12 @@
                             <label  for="rule_days"> Days  </label>
                         </div>
                         <div class="form-group has-float-label">
-                            <input type="text" name="rule_break_time" id="rule_break_time" class="time form-control" value="" />
+                            <input type="text" name="rule_break_time" id="rule_break_time" class=" form-control" value="" />
                             <label  for="rule_break_time">Break Minute</label>
                         </div>
                         
                         <div class="form-group has-float-label">
-                            <input type="date" name="rule_start_date" id="rule_start_date" class="time form-control" value="" />
+                            <input type="date" name="rule_start_date" id="rule_start_date" class=" form-control" value="" />
                             <label  for="rule_start_date">Start Date</label>
                         </div>
                         
@@ -254,12 +213,12 @@
                             <label  for="rule_designation"> Designation  </label>
                         </div>
                         <div class="form-group has-float-label">
-                            <input type="text" name="rule_break_start" id="rule_break_start" class="time form-control" value=""  />
+                            <input type="text" name="rule_break_start" id="rule_break_start" class=" form-control time" value=""  />
                             <label  for="rule_break_start">Start Time</label>
                         </div>
                         
                         <div class="form-group has-float-label">
-                            <input type="date" name="rule_end_date" id="rule_end_date" class="time form-control" value=""  />
+                            <input type="date" name="rule_end_date" id="rule_end_date" class=" form-control" value=""  />
                             <label  for="rule_end_date">End Date</label>
                         </div>
                         
@@ -315,6 +274,8 @@
 <script src="{{ asset('assets/js/bootstrap-datetimepicker.min.js') }}"></script>
 <script type="text/javascript">
 
+const designation = JSON.parse('{!!json_encode($designation)!!}');
+
 // sum two time ex: 12:00:00+11:30:00
 function additionTime() {
     var arr = [];
@@ -328,10 +289,57 @@ function additionTime() {
     }).join(':');
 }
 
+function getContent(arr)
+{
+    if(arr.rule_break_time == ''){
+        $.notify('Please insert break minute first!','error')
+        return '';
+    }
+    let content = '<div class "extra-break-json">';
+    content += '<p><strong><i class="fa fa-info-circle text-danger"></i> Break : ' +arr.rule_break_time+' Minute</strong></p>';
+    if(typeof arr.rule_days !== 'undefined'){ 
+        content += '<p class="pl-3"><span class="d-inline-block" style="width:80px;">Days</span> : '+arr.rule_days.toString()+'</p>';
+    }
+    if(typeof arr.rule_designation !== 'undefined'){ 
+        content += '<p class="pl-3"><span class="d-inline-block" style="width:80px;font-weight:bold;">Designations</span> : ';
+        $.each(arr.rule_designation, function(i,v){
+            content += '<span class="badge badge-success">'+designation[v]+'</span> ';
+        })
+        content +='</p>';
+    }
+    if(arr.rule_break_start){ 
+        content += '<p class="pl-3"><span class="d-inline-block" style="width:80px;">Break Start</span> : ' +arr.rule_break_start+'</p>';
+    }
+    if(arr.rule_start_date){ 
+        content += '<p class="pl-3"><span class="d-inline-block" style="width:80px;">Start Date</span> : ' +arr.rule_start_date+'</p>';
+    }
+    if(arr.rule_end_date){ 
+        content += '<p class="pl-3"><span class="d-inline-block" style="width:80px;">End Date</span> : ' +arr.rule_end_date+'</p>';
+    }
+    content += '</div>';
+    return content;
+    
+
+}
+
 
 $(document).on('click','#add-break', function(){
-    let form = $('.extra-break').serialize();
-    console.log(form);
+    let data = $('.extra-break').serializeArray().reduce(function (newData, item) {
+        // Treat Arrays
+        if (item.name.substring(item.name.length - 2) === '[]') {
+            let key = item.name.substring(0, item.name.length - 2);
+            if(typeof(newData[key]) === 'undefined') {
+                newData[key] = [];
+            }
+            newData[key].push(item.value);
+        } else {
+            newData[item.name] = item.value;
+        }
+        return newData;
+    }, {});
+    let ct = getContent(data)
+    if(ct != '')
+        $('.extra-break-rule-div').append(ct);
 });
 
 

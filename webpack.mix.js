@@ -12,8 +12,12 @@ const mix = require('laravel-mix');
  */
 
 mix.js('resources/js/app.js', 'public/js')
-    .sass('resources/sass/app.scss', 'public/css');
-
+    .sass('resources/sass/app.scss', 'public/css', {
+     implementation: require('node-sass')
+});
+mix.webpackConfig({
+    watchOptions: { ignored: /node_modules/ }
+});
 mix.styles([
     'public/assets/css/typography.css',
     'public/assets/css/style.css',

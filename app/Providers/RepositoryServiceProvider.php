@@ -28,6 +28,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(SalaryInterface::class, SalaryRepository::class);
         $this->app->bind(BonusInterface::class, BonusRepository::class);
         $this->app->bind(AttendanceProcessInterface::class, AttendanceProcessRepository::class);
+        $this->app->bind(BillAnnounceInterface::class, BillAnnounceRepository::class);
     }
 
     /**

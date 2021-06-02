@@ -203,37 +203,38 @@
                                         @php $i=0; @endphp
                                         @if(count($billList) > 0)
                                           @foreach($billList as $bill)
-                                            @php
-                                              $billName = $billType[$bill->bill_type_id]['name']??'';
-                                            @endphp
-                                            <td>{{ ++$i }}</td>
-                                            <td>{{ $unit[$bill->unit_id]['hr_unit_name'] }}</td>
-                                            <td><a style="color:#0aa6b7; font-weight: 600" data-id="{{ $bill->id }}" data-head="{{ $billName }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Details" class="bill-type">{{ $billName }}</a></td>
-                                            
-                                            <td>
-                                              @if($bill->pay_type == 1)
-                                                All Present
-                                              @elseif($bill->pay_type == 2)
-                                                Working Hour
-                                              @elseif($bill->pay_type == 3)
-                                                OT Hour
-                                              @elseif($bill->pay_type == 4)
-                                                Out Punch
-                                              @endif
-                                              {{ ($bill->pay_type == 1)?'':'- '. $bill->duration }}
-                                            </td>
-                                            <td>{{ $bill->amount }}</td>
-                                            <td>
-                                              @if($bill->as_ot == 0)
-                                              Non-OT
-                                              @elseif($bill->as_ot == 1)
-                                              OT
-                                              @else
-                                              Both
-                                              @endif
-                                            </td>
-                                            <td>{{ $bill->start_date }}</td>
-                                            
+                                            <tr>
+                                              @php
+                                                $billName = $billType[$bill->bill_type_id]['name']??'';
+                                              @endphp
+                                              <td>{{ ++$i }}</td>
+                                              <td>{{ $unit[$bill->unit_id]['hr_unit_name'] }}</td>
+                                              <td><a style="color:#0aa6b7; font-weight: 600" data-id="{{ $bill->id }}" data-head="{{ $billName }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Details" class="bill-type">{{ $billName }}</a></td>
+                                              
+                                              <td>
+                                                @if($bill->pay_type == 1)
+                                                  All Present
+                                                @elseif($bill->pay_type == 2)
+                                                  Working Hour
+                                                @elseif($bill->pay_type == 3)
+                                                  OT Hour
+                                                @elseif($bill->pay_type == 4)
+                                                  Out Punch
+                                                @endif
+                                                {{ ($bill->pay_type == 1)?'':'- '. $bill->duration }}
+                                              </td>
+                                              <td>{{ $bill->amount }}</td>
+                                              <td>
+                                                @if($bill->as_ot == 0)
+                                                Non-OT
+                                                @elseif($bill->as_ot == 1)
+                                                OT
+                                                @else
+                                                Both
+                                                @endif
+                                              </td>
+                                              <td>{{ $bill->start_date }}</td>
+                                            </tr>
                                           @endforeach
                                         @else
                                           <tr>

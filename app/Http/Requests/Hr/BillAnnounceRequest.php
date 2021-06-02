@@ -28,13 +28,5 @@ class BillAnnounceRequest extends FormRequest
             'bill_type_id' => 'required'
         ];
     }
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @return array
-     */
-    public function store()
-    {
-        return BillSettings::create($this->validated());
-    }
+    
 }

@@ -57,7 +57,7 @@ class BillAnnounceSettingController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             $data['message'][] = $e->getMessage();
-            return $data;
+            return response($data);
         }
     }
     

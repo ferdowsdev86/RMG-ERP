@@ -14,18 +14,18 @@ use App\Models\Hr\HrLateCount;
 use App\Models\Hr\Leave;
 use App\Models\Hr\Shift;
 use App\Models\Hr\Unit;
-use App\Repository\Hr\AttendanceProcessRepository;
+use App\Repository\Hr\BillAnnounceRepository;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use PDF, Validator, Auth, ACL, DB, DataTables;
 
 class AttendaceBulkManualController extends Controller
 {
-    protected $attProcess;
+    protected $billProcess;
     public function __construct()
     {
         ini_set('zlib.output_compression', 1);
-        $this->attProcess = new AttendanceProcessRepository;
+        $this->billProcess = new BillAnnounceRepository;
     }
     public function bulkManual(Request $request)
     {
@@ -261,7 +261,7 @@ class AttendaceBulkManualController extends Controller
 
                             
                             
-                            $this->attProcess->processBillAnncement($insert);
+                            $this->billProcess->processBillAnncement($insert);
                             
                             //
                             $absentWhere = [
@@ -288,7 +288,7 @@ class AttendaceBulkManualController extends Controller
                             'as_id' => $info->as_id,
                             'in_date' => $date
                         ];
-                        $this->attProcess->removeBillAnncement($bill);
+                        $this->billProcess->removeBillAnncement($bill);
                         
                     }
 
@@ -492,7 +492,7 @@ class AttendaceBulkManualController extends Controller
                             }
                         }
                         
-                        $this->attProcess->processBillAnncement($update);
+                        $this->billProcess->processBillAnncement($update);
                         
                     }
                     else{
@@ -511,7 +511,7 @@ class AttendaceBulkManualController extends Controller
                             'as_id' => $request->ass_id,
                             'in_date' => $date
                         ];
-                        $this->attProcess->removeBillAnncement($bill);
+                        $this->billProcess->removeBillAnncement($bill);
                     }
                 }
             }

@@ -3,29 +3,6 @@
         <a href="#" @click.prevent="showModal" class="btn btn-light bg-white border">
             {{ 'Create Shift' }}
         </a>
-
-        <base-modal v-show="modalCreate" @close="hideModal">
-            <template v-slot:header>
-                <p class="mb-0" >Create</p>
-            </template>
-
-            <template v-slot:body>
-                
-            </template>
-
-            <template v-slot:footer>
-                <button @click="hideModal" type="button" class="btn btn-light border">
-                    <span v-text="{{'Close'}}"></span>
-                </button>
-                <button @click="create" :disabled="isInvalid || isUpdating"
-                    type="button" class="btn btn-action border px-5">
-                    <div v-if="isUpdating" class="spinner-border spinner-border-sm text-white">
-                        <span class="sr-only" v-text="{{'Loading....'}}"></span>
-                    </div>
-                    <span v-else v-text="{{'Create'}}"></span>
-                </button>
-            </template>
-        </base-modal>
     </div>
 </template>
 

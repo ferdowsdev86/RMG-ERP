@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Hr\Setup;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Hr\BillAnnounceRequest;
 use App\Models\Hr\BillSettings;
 use App\Models\Hr\BillSpecialSettings;
 use App\Models\Hr\BillType;
 use App\Models\Hr\Designation;
 use App\Models\Hr\Unit;
+use App\Repository\Hr\BillAnnounceRepository;
 use Illuminate\Http\Request;
 use Validator, DB;
 
@@ -35,67 +37,23 @@ class BillAnnounceSettingController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    public function store(Request $request)
+    public function store(BillAnnounceRequest $request, BillAnnounceRepository $bill)
     {
         $data['type'] = 'error';
-        $validator = Validator::make($request->all(), [
-            'unit' => 'required',
-            'bill_type_id' => 'required'
-        ]);
-        if($validator->fails()){
-            foreach ($validator->errors()->all() as $message){
-                $data['message'][] = $message;
-            }
-            return $data;
-        }
         $input = $request->all();
-
         DB::beginTransaction();
         try {
-            $specialData = [];
             $totalUnit = count($input['unit']);
             for ($i=0; $i < $totalUnit; $i++) { 
-                // updated another bill end date
                 $input['unit_id'] = $input['unit'][$i];
-                $input['code'] = $this->getCode($input);
-                // update previous bill 
-                BillSettings::updatePreviousBillUnitWiseStatus($input);
-                
-                // create bill setup
-                $input['created_by'] = auth()->user()->id;
-                $special['bill_setup_id'] = BillSettings::create($input)->id;
-                if(isset($input['special_rule'])){
-                    foreach ($input['special_rule'] as $key => $value) {
-                        $special['adv_type'] = $key;
-                        $totalKey = count($value);
-                        for ($s=0; $s < $totalKey; $s++) { 
-                            $keyValue = $value[$s];
-                            if($key == 'out_time'){
-                                $keyValue['pay_type'] = 0;
-                                $keyValue['duration'] = 0;
-                            }
-                            $special['parameter'] = $keyValue['id'];
-                            $special['amount'] = $keyValue['amount'];
-                            $special['pay_type'] = $keyValue['pay_type'];
-                            $special['duration'] = $keyValue['duration'];
-                            $special['start_date'] = $input['start_date'];
-                            $special['end_date']  = $input['end_date'];
-                            $special['created_by']  = auth()->user()->id;
-                            $specialData[] = $special;
-                        }
-                    }
-                }
+                $bill->billAnnounceStoreProcess($input);
             }
 
-            if(count($specialData) > 0){
-                BillSpecialSettings::insert($specialData);
-            }
-            
             $data['url'] = url()->current();
             DB::commit();
             $data['type'] = 'success';
             $data['message'][] = 'Successfully Created';
-            return $data;
+            return response($data);
         } catch (\Exception $e) {
             DB::rollback();
             $data['message'][] = $e->getMessage();
@@ -160,30 +118,5 @@ class BillAnnounceSettingController extends Controller
     public function destroy($id)
     {
         //
-    }
-
-    public function getCode($input='')
-    {
-        $lastCode = BillSettings::checkUnitTypeWiseExistsCode($input);
-        $unitTypeMix = $input['unit_id'].$input['bill_type_id'];
-        if($lastCode != null){
-            $billCode = explode($unitTypeMix, $lastCode);
-            $adjustNo = ((int)$billCode[1]+1)??1;
-        }else{
-            $adjustNo = 1;
-        }
-        return $this->getCheckUniqueCode($unitTypeMix, $adjustNo);
-    }
-
-    public function getCheckUniqueCode($value, $no)
-    {
-        $code = $value.$no;
-        $checkCode = BillSettings::checkExistsCode($code);
-        if(empty($checkCode)){
-            return $code;
-        }else{
-            $no = ($no+1);
-            return $this->getCheckUniqueCode($value, $no);
-        }
     }
 }

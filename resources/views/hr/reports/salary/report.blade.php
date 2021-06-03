@@ -16,6 +16,14 @@
 				.text-center{text-align:center;}
 			</style>
 			<style>
+							@media print {
+				                      
+				          @page {
+				              size: landscape;
+				          }
+				          
+				          
+				      }
               .table{
                 width: 100%;
               }

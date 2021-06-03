@@ -259,8 +259,6 @@ class AttendaceBulkManualController extends Controller
                             
                             DB::table($tableName)->insert($insert);
 
-                            
-                            
                             $this->billProcess->processBillAnncement($insert);
                             
                             //
@@ -288,6 +286,7 @@ class AttendaceBulkManualController extends Controller
                             'as_id' => $info->as_id,
                             'in_date' => $date
                         ];
+                        
                         $this->billProcess->removeBillAnncement($bill);
                         
                     }
@@ -511,6 +510,7 @@ class AttendaceBulkManualController extends Controller
                             'as_id' => $request->ass_id,
                             'in_date' => $date
                         ];
+                        
                         $this->billProcess->removeBillAnncement($bill);
                     }
                 }

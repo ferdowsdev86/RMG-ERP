@@ -184,6 +184,7 @@
 								<th>Present Address</th>
 								<th>Permanent Address</th>
 								<th>Permanent District</th>
+								<th>Spouse Name</th>
 								<th>Salary</th>
 							</tr>
 						</thead>
@@ -198,7 +199,6 @@
 
 {{-- 	include summary --}}
 
-@include('hr.employee.summary.summary-modal')
 @push('js')
 <script type="text/javascript">
 $(document).ready(function()
@@ -241,8 +241,8 @@ $(document).ready(function()
 		
 
 		
-		var exportColName = ['Sl.','','Associate ID','Name','Designation','Oracle ID','RFID','Date of Join','Unit','Location',  'Floor','Line','Department','Section','Subsection','Employee Type','Gender','Date Of Birth','OT Status','Grade','Shift', 'Education', 'Present Address', 'Permanent Address', 'Permanent District', 'Salary'];
-      	var exportCol = [2,3,4,5,10,11,12,13,14,15, 16, 17, 18,19,20,21,22,23,24];
+		var exportColName = ['Sl.','','Associate ID','Name','Designation','Oracle ID','RFID','Date of Join','Unit','Location',  'Floor','Line','Department','Section','Subsection','Employee Type','Gender','Date Of Birth','OT Status','Grade','Shift', 'Education', 'Present Address', 'Permanent Address', 'Permanent District', 'Spouse', 'Salary'];
+      	var exportCol = [2,3,4,5,10,11,12,13,14,15, 16, 17, 18,19,20,21,22,23,24, 25];
 
 	    var dt = $('#dataTables').DataTable({
 
@@ -302,6 +302,7 @@ $(document).ready(function()
 		        {data:'present_address', name: 'present_address'},
 		        {data:'permanent_address', name: 'permanent_address'},
 		        {data:'permanent_dist', name: 'permanent_dist'},
+		        {data:'emp_adv_info_spouse', name: 'emp_adv_info_spouse'},
 		        {data:'salary', name: 'salary'}
 
 		    ],

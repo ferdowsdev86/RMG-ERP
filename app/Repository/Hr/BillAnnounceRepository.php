@@ -93,6 +93,7 @@ class BillAnnounceRepository implements BillAnnounceInterface
 
     protected function makeBillProcess($value='')
     {
+
         try {
             $shift = Shift::where('hr_shift_unit_id', $value['as_unit_id'])->where('hr_shift_code', $value['hr_shift_code'])->pluck('hr_shift_id')->first();
             $value['hr_shift_id'] = $shift;
@@ -154,8 +155,8 @@ class BillAnnounceRepository implements BillAnnounceInterface
             $prePriority = 0;
             $payAmount = $this->billProcessRuleBaseAmount($bill, $value);
             foreach($bill->available_special as $special){
-                $priority = 0;
                 $amount = 0;
+                $priority = 0;
                 if($special->adv_type == 'out_time'){
                     if(strtotime($special->parameter) >= strtotime(date('H:i:s', strtotime($value['out_time'])))){
                         $priority = 1;
@@ -197,14 +198,15 @@ class BillAnnounceRepository implements BillAnnounceInterface
                         $amount = $this->billProcessRuleBaseAmount($special, $value);
                     }
                 }
-
                 if($priority > 0 && $prePriority < $priority){
                     $payAmount = $amount;
                     $prePriority = $priority;
                 }
             }
-            // insert/update/delete data
 
+            // dd($payAmount, $prePriority);
+            
+            // insert/update/delete data
             if($payAmount > 0){
                 Bills::updateOrCreate([
                     'as_id' => $value['as_id'],
@@ -215,6 +217,7 @@ class BillAnnounceRepository implements BillAnnounceInterface
                     'amount' => $payAmount
                 ]);
             }else{
+                dd($value);
                 DB::table('hr_bill')
                 ->where('as_id', $value['as_id'])
                 ->where('bill_date', $value['in_date'])

@@ -50965,23 +50965,24 @@ module.exports = function(module) {
 
 __webpack_require__(/*! ./bootstrap */ "./resources/js/bootstrap.js");
 
-window.Vue = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.common.js"); // const files = require.context('./', true, /\.vue$/i)
+window.Vue = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.common.js"); // register global components
+
+/*Vue.component('base-loading', require('./components/Common/BaseLoading.vue').default);
+Vue.component('base-modal', require('./components/Common/BaseModal.vue').default);*/
+// const files = require.context('./', true, /\.vue$/i)
 // files.keys().map(key => Vue.component(key.split('/').pop().split('.')[0], files(key).default))
 
 Vue.component('job-card', __webpack_require__(/*! ./components/Hr/job_card/Index.vue */ "./resources/js/components/Hr/job_card/Index.vue")["default"]);
-Vue.component('report-menu', __webpack_require__(/*! ./components/Hr/common/ReportMenu.vue */ "./resources/js/components/Hr/common/ReportMenu.vue")["default"]);
+Vue.component('report-menu', __webpack_require__(/*! ./components/Hr/common/ReportMenu.vue */ "./resources/js/components/Hr/common/ReportMenu.vue")["default"]); // import  hr js components
+//Vue.component('create-shift', require('./components/hr/shift/ShiftCreate.vue').default);
+//require('./resources/hr');
+
 var app = new Vue({
   el: '#app',
-  data: {
-    text: 'welcome'
-  },
   http: {
     headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
     }
-  },
-  methods: {},
-  mounted: function mounted() {//console.log(this.text);
   }
 });
 

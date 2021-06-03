@@ -1946,6 +1946,195 @@ module.exports = {
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/common/ReportMenu.vue?vue&type=script&lang=js&":
+/*!*******************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/common/ReportMenu.vue?vue&type=script&lang=js& ***!
+  \*******************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "Report-Menu",
+  data: function data() {
+    return {
+      fields: {
+        month_year: '',
+        associate: ''
+      },
+      errors: {}
+    };
+  },
+  props: ['data'],
+  methods: {
+    checkAll: function checkAll(para) {
+      if ($('#' + para).is(':checked')) {
+        $('.' + para).each(function () {
+          $(this).prop("checked", true);
+        });
+      } else {
+        $('.' + para).each(function () {
+          $(this).prop("checked", false);
+        });
+      }
+    }
+  },
+  mounted: function mounted() {}
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/Index.vue?vue&type=script&lang=js&":
 /*!****************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/job_card/Index.vue?vue&type=script&lang=js& ***!
@@ -37665,6 +37854,767 @@ exports.clearImmediate = (typeof self !== "undefined" && self.clearImmediate) ||
 
 /***/ }),
 
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/common/ReportMenu.vue?vue&type=template&id=76897cc6&":
+/*!***********************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/common/ReportMenu.vue?vue&type=template&id=76897cc6& ***!
+  \***********************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function() {
+  var _vm = this
+  var _h = _vm.$createElement
+  var _c = _vm._self._c || _h
+  return _c("div", [
+    _c(
+      "div",
+      {
+        staticClass: "modal right fade",
+        attrs: {
+          id: "right_modal_navbar",
+          tabindex: "-1",
+          role: "dialog",
+          "aria-labelledby": "right_modal_navbar"
+        }
+      },
+      [
+        _c(
+          "div",
+          {
+            staticClass: "modal-dialog modal-lg navbar-modal",
+            attrs: { role: "document" }
+          },
+          [
+            _c("div", { staticClass: "modal-content" }, [
+              _vm._m(0),
+              _vm._v(" "),
+              _c("div", { staticClass: "modal-body" }, [
+                _c(
+                  "div",
+                  {
+                    staticClass: "modal-content-result",
+                    attrs: { id: "content-result" }
+                  },
+                  [
+                    _c("form", { attrs: { id: "filterForm" } }, [
+                      _c(
+                        "div",
+                        { staticClass: "filter-section" },
+                        [
+                          _vm._t("right-nav-top"),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "form-group mb-2" }, [
+                            _c(
+                              "label",
+                              { staticClass: "m-0 fwb", attrs: { for: "" } },
+                              [
+                                _c("h5", [
+                                  _vm._v("Unit "),
+                                  _c("input", {
+                                    staticClass:
+                                      "unit-group group-checkbox bg-primary",
+                                    attrs: {
+                                      type: "checkbox",
+                                      id: "unit",
+                                      checked: ""
+                                    },
+                                    on: {
+                                      click: function($event) {
+                                        return _vm.checkAll("unit")
+                                      }
+                                    }
+                                  })
+                                ])
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _c("hr", { staticClass: "mt-2" }),
+                            _vm._v(" "),
+                            _c(
+                              "div",
+                              { staticClass: "row" },
+                              _vm._l(this.data.unitList, function(unitlist) {
+                                return _c(
+                                  "div",
+                                  { staticClass: "col pr-0" },
+                                  _vm._l(unitlist, function(unit, index) {
+                                    return _c(
+                                      "div",
+                                      {
+                                        staticClass:
+                                          "custom-control custom-checkbox custom-checkbox-color-check "
+                                      },
+                                      [
+                                        _c("input", {
+                                          staticClass:
+                                            "custom-control-input bg-primary unit",
+                                          attrs: {
+                                            type: "checkbox",
+                                            name: "unit[]",
+                                            value: "",
+                                            id: "unit-" + index,
+                                            checked: ""
+                                          }
+                                        }),
+                                        _vm._v(" "),
+                                        _c(
+                                          "label",
+                                          {
+                                            staticClass: "custom-control-label",
+                                            attrs: { for: "unit-" + index }
+                                          },
+                                          [
+                                            _vm._v(
+                                              " " +
+                                                _vm._s(unit.hr_unit_short_name)
+                                            )
+                                          ]
+                                        )
+                                      ]
+                                    )
+                                  }),
+                                  0
+                                )
+                              }),
+                              0
+                            )
+                          ]),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "form-group mb-2" }, [
+                            _c(
+                              "label",
+                              { staticClass: "m-0 fwb", attrs: { for: "" } },
+                              [
+                                _c("h5", [
+                                  _vm._v("Location "),
+                                  _c("input", {
+                                    staticClass:
+                                      "unit-group group-checkbox bg-primary",
+                                    attrs: {
+                                      type: "checkbox",
+                                      id: "location",
+                                      checked: ""
+                                    },
+                                    on: {
+                                      click: function($event) {
+                                        return _vm.checkAll("location")
+                                      }
+                                    }
+                                  })
+                                ])
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _c("hr", { staticClass: "mt-2" }),
+                            _vm._v(" "),
+                            _c(
+                              "div",
+                              { staticClass: "row" },
+                              _vm._l(this.data.locationList, function(
+                                locationList
+                              ) {
+                                return _c(
+                                  "div",
+                                  { staticClass: "col pr-0" },
+                                  _vm._l(locationList, function(
+                                    location,
+                                    index
+                                  ) {
+                                    return _c(
+                                      "div",
+                                      {
+                                        staticClass:
+                                          "custom-control custom-checkbox custom-checkbox-color-check "
+                                      },
+                                      [
+                                        _c("input", {
+                                          staticClass:
+                                            "custom-control-input bg-primary location",
+                                          attrs: {
+                                            type: "checkbox",
+                                            name: "location[]",
+                                            value: "",
+                                            id: "location-" + index,
+                                            checked: ""
+                                          }
+                                        }),
+                                        _vm._v(" "),
+                                        _c(
+                                          "label",
+                                          {
+                                            staticClass: "custom-control-label",
+                                            attrs: { for: "location-" + index }
+                                          },
+                                          [
+                                            _vm._v(
+                                              " " +
+                                                _vm._s(
+                                                  location.hr_location_short_name
+                                                )
+                                            )
+                                          ]
+                                        )
+                                      ]
+                                    )
+                                  }),
+                                  0
+                                )
+                              }),
+                              0
+                            )
+                          ]),
+                          _vm._v(" "),
+                          _c("hr", { staticClass: "mt-2" }),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            {
+                              staticClass:
+                                "form-group has-float-label select-search-group"
+                            },
+                            [
+                              _c(
+                                "select",
+                                {
+                                  staticClass:
+                                    "form-control capitalize select-search",
+                                  attrs: { name: "area", id: "area" }
+                                },
+                                [
+                                  _c(
+                                    "option",
+                                    { attrs: { selected: "", value: "" } },
+                                    [_vm._v("Choose Area...")]
+                                  ),
+                                  _vm._v(" "),
+                                  _vm._l(this.data.areaList, function(
+                                    area,
+                                    index,
+                                    key
+                                  ) {
+                                    return _c(
+                                      "option",
+                                      { domProps: { value: key } },
+                                      [_vm._v(_vm._s(area.hr_area_name))]
+                                    )
+                                  })
+                                ],
+                                2
+                              ),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "area" } }, [
+                                _vm._v("Area")
+                              ])
+                            ]
+                          ),
+                          _vm._v(" "),
+                          _c("hr", { staticClass: "mt-2" }),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            {
+                              staticClass:
+                                "form-group has-float-label select-search-group"
+                            },
+                            [
+                              _c(
+                                "select",
+                                {
+                                  staticClass:
+                                    "form-control capitalize select-search",
+                                  attrs: {
+                                    name: "department",
+                                    id: "department"
+                                  }
+                                },
+                                [
+                                  _c(
+                                    "option",
+                                    { attrs: { selected: "", value: "" } },
+                                    [_vm._v("Choose Department...")]
+                                  ),
+                                  _vm._v(" "),
+                                  _vm._l(this.data.departmentList, function(
+                                    department,
+                                    index,
+                                    key
+                                  ) {
+                                    return _c(
+                                      "option",
+                                      { domProps: { value: key } },
+                                      [
+                                        _vm._v(
+                                          _vm._s(department.hr_department_name)
+                                        )
+                                      ]
+                                    )
+                                  })
+                                ],
+                                2
+                              ),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "department" } }, [
+                                _vm._v("Department")
+                              ])
+                            ]
+                          ),
+                          _vm._v(" "),
+                          _c("hr", { staticClass: "mt-2" }),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            {
+                              staticClass:
+                                "form-group has-float-label select-search-group"
+                            },
+                            [
+                              _c(
+                                "select",
+                                {
+                                  staticClass:
+                                    "form-control capitalize select-search ",
+                                  attrs: { name: "section", id: "section" }
+                                },
+                                [
+                                  _c(
+                                    "option",
+                                    { attrs: { selected: "", value: "" } },
+                                    [_vm._v("Choose Section...")]
+                                  ),
+                                  _vm._v(" "),
+                                  _vm._l(this.data.sectionList, function(
+                                    section,
+                                    index,
+                                    key
+                                  ) {
+                                    return _c(
+                                      "option",
+                                      { domProps: { value: key } },
+                                      [_vm._v(_vm._s(section.hr_section_name))]
+                                    )
+                                  })
+                                ],
+                                2
+                              ),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "section" } }, [
+                                _vm._v("Section")
+                              ])
+                            ]
+                          ),
+                          _vm._v(" "),
+                          _c("hr", { staticClass: "mt-2" }),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            {
+                              staticClass:
+                                "form-group has-float-label select-search-group"
+                            },
+                            [
+                              _c(
+                                "select",
+                                {
+                                  staticClass:
+                                    "form-control capitalize select-search",
+                                  attrs: {
+                                    name: "subSection",
+                                    id: "subSection"
+                                  }
+                                },
+                                [
+                                  _c(
+                                    "option",
+                                    { attrs: { selected: "", value: "" } },
+                                    [_vm._v("Choose Sub Section...")]
+                                  ),
+                                  _vm._v(" "),
+                                  _vm._l(this.data.subSectionList, function(
+                                    subSection,
+                                    index,
+                                    key
+                                  ) {
+                                    return _c(
+                                      "option",
+                                      { domProps: { value: key } },
+                                      [
+                                        _vm._v(
+                                          _vm._s(subSection.hr_subsection_name)
+                                        )
+                                      ]
+                                    )
+                                  })
+                                ],
+                                2
+                              ),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "subSection" } }, [
+                                _vm._v("Sub Section")
+                              ])
+                            ]
+                          ),
+                          _vm._v(" "),
+                          _c("hr", { staticClass: "mt-2" }),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            {
+                              staticClass:
+                                "form-group has-float-label select-search-group"
+                            },
+                            [
+                              _c(
+                                "select",
+                                {
+                                  staticClass:
+                                    "form-control capitalize select-search",
+                                  attrs: { name: "floor_id", id: "floor_id" }
+                                },
+                                [
+                                  _c(
+                                    "option",
+                                    { attrs: { selected: "", value: "" } },
+                                    [_vm._v("Choose Floor...")]
+                                  ),
+                                  _vm._v(" "),
+                                  _vm._l(this.data.floorList, function(
+                                    floor,
+                                    index,
+                                    key
+                                  ) {
+                                    return _c(
+                                      "option",
+                                      { domProps: { value: key } },
+                                      [_vm._v(_vm._s(floor.hr_floor_name))]
+                                    )
+                                  })
+                                ],
+                                2
+                              ),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "floor_id" } }, [
+                                _vm._v("Floor")
+                              ])
+                            ]
+                          ),
+                          _vm._v(" "),
+                          _c("hr", { staticClass: "mt-2" }),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            {
+                              staticClass:
+                                "form-group has-float-label select-search-group"
+                            },
+                            [
+                              _c(
+                                "select",
+                                {
+                                  staticClass:
+                                    "form-control capitalize select-search",
+                                  attrs: { name: "line_id", id: "line_id" }
+                                },
+                                [
+                                  _c(
+                                    "option",
+                                    { attrs: { selected: "", value: "" } },
+                                    [_vm._v("Choose Line...")]
+                                  ),
+                                  _vm._v(" "),
+                                  _vm._l(this.data.lineList, function(
+                                    line,
+                                    index,
+                                    key
+                                  ) {
+                                    return _c(
+                                      "option",
+                                      { domProps: { value: key } },
+                                      [_vm._v(_vm._s(line.hr_line_name))]
+                                    )
+                                  })
+                                ],
+                                2
+                              ),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "line_id" } }, [
+                                _vm._v("Line")
+                              ])
+                            ]
+                          ),
+                          _vm._v(" "),
+                          _c("hr", { staticClass: "mt-2" }),
+                          _vm._v(" "),
+                          _vm._m(1),
+                          _vm._v(" "),
+                          _c("hr", { staticClass: "mt-2" }),
+                          _vm._v(" "),
+                          _vm._m(2),
+                          _vm._v(" "),
+                          _vm._t("right-nav-footer"),
+                          _vm._v(" "),
+                          _c("hr", { staticClass: "mt-2" }),
+                          _vm._v(" "),
+                          _vm._m(3)
+                        ],
+                        2
+                      )
+                    ])
+                  ]
+                )
+              ])
+            ])
+          ]
+        )
+      ]
+    )
+  ])
+}
+var staticRenderFns = [
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "modal-header" }, [
+      _c(
+        "a",
+        {
+          staticClass: "view prev_btn",
+          attrs: {
+            "data-toggle": "tooltip",
+            "data-dismiss": "modal",
+            "data-placement": "top",
+            title: "",
+            "data-original-title": "Back"
+          }
+        },
+        [_c("i", { staticClass: "las la-chevron-left" })]
+      ),
+      _vm._v(" "),
+      _c(
+        "h5",
+        {
+          staticClass: "modal-title right-modal-title text-center",
+          attrs: { id: "navbar-title-right" }
+        },
+        [_vm._v("   ")]
+      )
+    ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "div",
+      { staticClass: "form-group has-float-label select-search-group" },
+      [
+        _c(
+          "select",
+          {
+            staticClass: "form-control capitalize select-search",
+            attrs: { name: "otnonot", id: "otnonot" }
+          },
+          [
+            _c("option", { attrs: { selected: "", value: "" } }, [
+              _vm._v("Choose...")
+            ]),
+            _vm._v(" "),
+            _c("option", { attrs: { value: "0" } }, [_vm._v("Non-OT")]),
+            _vm._v(" "),
+            _c("option", { attrs: { value: "1" } }, [_vm._v("OT")])
+          ]
+        ),
+        _vm._v(" "),
+        _c("label", { attrs: { for: "otnonot" } }, [_vm._v("OT/Non-OT")])
+      ]
+    )
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "form-group mb-2" }, [
+      _c("label", { staticClass: "m-0 fwb", attrs: { for: "" } }, [
+        _c("h5", [_vm._v("Employee Status ")])
+      ]),
+      _vm._v(" "),
+      _c("hr", { staticClass: "mt-2" }),
+      _vm._v(" "),
+      _c("div", { staticClass: "row" }, [
+        _c("div", { staticClass: "col pr-0" }, [
+          _c(
+            "div",
+            {
+              staticClass:
+                "custom-control custom-checkbox custom-checkbox-color-check "
+            },
+            [
+              _c("input", {
+                staticClass: "custom-control-input bg-primary sta",
+                attrs: {
+                  type: "checkbox",
+                  name: "emp_status[]",
+                  value: "1",
+                  id: "sta-1",
+                  checked: ""
+                }
+              }),
+              _vm._v(" "),
+              _c(
+                "label",
+                {
+                  staticClass: "custom-control-label",
+                  attrs: { for: "sta-1" }
+                },
+                [_vm._v("Active")]
+              )
+            ]
+          ),
+          _vm._v(" "),
+          _c(
+            "div",
+            {
+              staticClass:
+                "custom-control custom-checkbox custom-checkbox-color-check "
+            },
+            [
+              _c("input", {
+                staticClass: "custom-control-input bg-primary sta",
+                attrs: {
+                  type: "checkbox",
+                  name: "emp_status[]",
+                  value: "6",
+                  id: "sta-6"
+                }
+              }),
+              _vm._v(" "),
+              _c(
+                "label",
+                {
+                  staticClass: "custom-control-label",
+                  attrs: { for: "sta-6" }
+                },
+                [_vm._v("Maternity")]
+              )
+            ]
+          )
+        ]),
+        _vm._v(" "),
+        _c("div", { staticClass: "col pr-0" }, [
+          _c(
+            "div",
+            {
+              staticClass:
+                "custom-control custom-checkbox custom-checkbox-color-check "
+            },
+            [
+              _c("input", {
+                staticClass: "custom-control-input bg-primary sta",
+                attrs: {
+                  type: "checkbox",
+                  name: "emp_status[]",
+                  value: "5",
+                  id: "sta-5"
+                }
+              }),
+              _vm._v(" "),
+              _c(
+                "label",
+                {
+                  staticClass: "custom-control-label",
+                  attrs: { for: "sta-5" }
+                },
+                [_vm._v("Left")]
+              )
+            ]
+          ),
+          _vm._v(" "),
+          _c(
+            "div",
+            {
+              staticClass:
+                "custom-control custom-checkbox custom-checkbox-color-check "
+            },
+            [
+              _c("input", {
+                staticClass: "custom-control-input bg-primary sta",
+                attrs: {
+                  type: "checkbox",
+                  name: "emp_status[]",
+                  value: "2",
+                  id: "sta-2"
+                }
+              }),
+              _vm._v(" "),
+              _c(
+                "label",
+                {
+                  staticClass: "custom-control-label",
+                  attrs: { for: "sta-2" }
+                },
+                [_vm._v("Resign")]
+              )
+            ]
+          ),
+          _vm._v(" "),
+          _c(
+            "div",
+            {
+              staticClass:
+                "custom-control custom-checkbox custom-checkbox-color-check "
+            },
+            [
+              _c("input", {
+                staticClass: "custom-control-input bg-primary sta",
+                attrs: {
+                  type: "checkbox",
+                  name: "emp_status[]",
+                  value: "3",
+                  id: "sta-3"
+                }
+              }),
+              _vm._v(" "),
+              _c(
+                "label",
+                {
+                  staticClass: "custom-control-label",
+                  attrs: { for: "sta-3" }
+                },
+                [_vm._v("Terminate")]
+              )
+            ]
+          )
+        ])
+      ])
+    ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "form-group" }, [
+      _c(
+        "button",
+        {
+          staticClass:
+            "btn btn-primary nextBtn btn-lg pull-right filterBtnSubmit",
+          attrs: { type: "button" }
+        },
+        [_c("i", { staticClass: "fa fa-filter" }), _vm._v(" Filter")]
+      )
+    ])
+  }
+]
+render._withStripped = true
+
+
+
+/***/ }),
+
 /***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/Index.vue?vue&type=template&id=69fc6e7f&":
 /*!********************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/job_card/Index.vue?vue&type=template&id=69fc6e7f& ***!
@@ -50019,6 +50969,7 @@ window.Vue = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.common.
 // files.keys().map(key => Vue.component(key.split('/').pop().split('.')[0], files(key).default))
 
 Vue.component('job-card', __webpack_require__(/*! ./components/Hr/job_card/Index.vue */ "./resources/js/components/Hr/job_card/Index.vue")["default"]);
+Vue.component('report-menu', __webpack_require__(/*! ./components/Hr/common/ReportMenu.vue */ "./resources/js/components/Hr/common/ReportMenu.vue")["default"]);
 var app = new Vue({
   el: '#app',
   data: {
@@ -50030,8 +50981,7 @@ var app = new Vue({
     }
   },
   methods: {},
-  mounted: function mounted() {
-    console.log(this.text);
+  mounted: function mounted() {//console.log(this.text);
   }
 });
 
@@ -50080,6 +51030,75 @@ window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 //     forceTLS: true
 // });
 // import Typed from 'typed.js';
+
+/***/ }),
+
+/***/ "./resources/js/components/Hr/common/ReportMenu.vue":
+/*!**********************************************************!*\
+  !*** ./resources/js/components/Hr/common/ReportMenu.vue ***!
+  \**********************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _ReportMenu_vue_vue_type_template_id_76897cc6___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ReportMenu.vue?vue&type=template&id=76897cc6& */ "./resources/js/components/Hr/common/ReportMenu.vue?vue&type=template&id=76897cc6&");
+/* harmony import */ var _ReportMenu_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ReportMenu.vue?vue&type=script&lang=js& */ "./resources/js/components/Hr/common/ReportMenu.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+  _ReportMenu_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _ReportMenu_vue_vue_type_template_id_76897cc6___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _ReportMenu_vue_vue_type_template_id_76897cc6___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  null,
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Hr/common/ReportMenu.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Hr/common/ReportMenu.vue?vue&type=script&lang=js&":
+/*!***********************************************************************************!*\
+  !*** ./resources/js/components/Hr/common/ReportMenu.vue?vue&type=script&lang=js& ***!
+  \***********************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_ReportMenu_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./ReportMenu.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/common/ReportMenu.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_ReportMenu_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Hr/common/ReportMenu.vue?vue&type=template&id=76897cc6&":
+/*!*****************************************************************************************!*\
+  !*** ./resources/js/components/Hr/common/ReportMenu.vue?vue&type=template&id=76897cc6& ***!
+  \*****************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_ReportMenu_vue_vue_type_template_id_76897cc6___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./ReportMenu.vue?vue&type=template&id=76897cc6& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/common/ReportMenu.vue?vue&type=template&id=76897cc6&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_ReportMenu_vue_vue_type_template_id_76897cc6___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_ReportMenu_vue_vue_type_template_id_76897cc6___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
 
 /***/ }),
 

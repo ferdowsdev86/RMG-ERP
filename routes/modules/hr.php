@@ -1114,6 +1114,9 @@ Route::get('hr/reports/salary-report', 'Hr\Reports\SalaryReportController@report
 
 // salary data-table
 Route::get('hr/reports/monthly-attendance-activity-data', 'Hr\Reports\SalaryReportController@salaryDataTable');
+
+// bill announce
+Route::get('hr/reports/bill-announcement', 'Hr\Reports\BillReportController@index');
 // warning notice
 Route::get('hr/operation/warning-notice', 'Hr\Operation\WarningNoticeController@index');
 Route::post('hr/operation/warning-notice-first', 'Hr\Operation\WarningNoticeController@firstStep');

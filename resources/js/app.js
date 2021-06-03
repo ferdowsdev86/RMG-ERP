@@ -7,6 +7,7 @@ window.Vue = require('vue');
 // files.keys().map(key => Vue.component(key.split('/').pop().split('.')[0], files(key).default))
 
 Vue.component('job-card', require('./components/Hr/job_card/Index.vue').default);
+Vue.component('report-menu', require('./components/Hr/common/ReportMenu.vue').default);
 
 
 const app = new Vue({
@@ -27,7 +28,7 @@ const app = new Vue({
     },
     mounted() {
         
-        console.log(this.text);
+        //console.log(this.text);
     },
     
 });

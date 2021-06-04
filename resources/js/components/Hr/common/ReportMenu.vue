@@ -1,5 +1,50 @@
 <template>
     <div>
+        <div class="row">       
+            <div style="width: 10%; float: left; margin-left: 15px; margin-top: 2px;">
+              <div id="result-section-btn">
+                <button type="button" class="btn btn-sm btn-primary hidden-print" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
+              </div>
+            </div>
+            <div class="text-center" style="width: 47%; float: left">
+              
+            </div>
+            <div style="width: 40%; float: left">
+              <div class="row">
+                <div class="col-3 p-0">
+                    <div class="form-group has-float-label has-required ">
+                      <input type="month" class="report_date form-control month-report" id="yearMonth" name="year_month" placeholder=" Month-Year" required="required" value="" max="" autocomplete="off">
+                      <label for="yearMonth">Month</label>
+                    </div>
+                </div>
+                <div class="col-4 pr-0">
+                  <div class="format">
+                    
+                    <div class="form-group has-float-label select-search-group mb-0">
+                        <label for="reportGroupHead">Report Format</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-5 pl-0">
+                  <div class="text-right">
+                    <a class="btn view no-padding clear-filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Clear Filter">
+                      <i class="las la-redo-alt" style="color: #f64b4b; border-color:#be7979"></i>
+                    </a>
+                    <a class="btn view no-padding filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Advanced Filter" @click="advFilter()">
+                      <i class="fa fa-filter"></i>
+                    </a>
+                    <a class="btn view grid_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Summary Report View" id="1">
+                      <i class="las la-th-large"></i>
+                    </a>
+                    <a class="btn view list_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Details Report View" id="0">
+                      <i class="las la-list-ul"></i>
+                    </a>
+                    
+                  </div>
+                </div>
+              </div>
+            </div>
+        </div>
         <div class="modal right fade" id="right_modal_navbar" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
             <div class="modal-dialog modal-lg navbar-modal" role="document" >
                 <div class="modal-content">
@@ -89,6 +134,14 @@
                         </div>
                         <hr class="mt-2">
                         <div class="form-group has-float-label select-search-group">
+                          <select class="form-control capitalize select-search" id="designation" >
+                              <option selected="" value="">Choose Designation...</option>
+                              <option :value="key" v-for="(designation, index, key) in this.data.designationList">{{ designation.hr_designation_name }}</option>
+                          </select>
+                          <label for="designation">Designation</label>
+                        </div>
+                        <hr class="mt-2">
+                        <div class="form-group has-float-label select-search-group">
                           <select name="otnonot" class="form-control capitalize select-search" id="otnonot" >
                               <option selected="" value="">Choose...</option>
                               <option value="0">Non-OT</option>
@@ -164,20 +217,61 @@
         },
         props:['data'],
         methods:{
-            checkAll(para){
-                if($('#'+para).is(':checked')){
-                    $('.'+para).each(function() {
-                        $(this).prop("checked", true);
-                    });
-                }else{
-                    $('.'+para).each(function() {
-                        $(this).prop("checked", false);
-                    });
-                }
-            }
+          advFilter(){
+            $('#right_modal_navbar').modal('show');
+            $('#navbar-title-right').html('Advanced Filter');
+          },
+          checkAll(para){
+              if($('#'+para).is(':checked')){
+                  $('.'+para).each(function() {
+                      $(this).prop("checked", true);
+                  });
+              }else{
+                  $('.'+para).each(function() {
+                      $(this).prop("checked", false);
+                  });
+              }
+          }
         },
         mounted(){
             
         }
     }
 </script>
+<style>
+  .single-employee-search {
+    margin-top: 82px !important;
+  }
+  .view:hover, .view:hover{
+    color: #ccc !important;
+    
+  }
+  .grid_view{
+
+  }
+  .view i{
+    font-size: 25px;
+    border: 1px solid #000;
+    border-radius: 3px;
+    padding: 0px 3px;
+  }
+  .view.active i{
+    background: linear-gradient(to right,#0db5c8 0,#089bab 100%);
+    color: #fff;
+    border-color: #089bab;
+  }
+  .iq-card .iq-card-header {
+    margin-bottom: 10px;
+    padding: 15px 15px;
+    padding-bottom: 0px;
+  }
+  .modal-h3{
+    line-height: 15px !important;
+  }
+  .select2-container .select2-selection--single, .month-report { height: 30px !important;}
+  .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 30px !important;}
+  .navbar-modal {
+    width: 275px !important;
+    box-shadow: -2px 0px 6px 1px;
+  }
+</style>

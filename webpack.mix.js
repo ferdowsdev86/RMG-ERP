@@ -25,7 +25,7 @@ mix.styles([
 ], 'public/assets/css/all.css');
 
 mix.scripts([
-    //'public/assets/js/jquery.min.js',
+    // 'public/assets/js/jquery.min.js',
     'public/assets/js/select2.min.js',
     'public/assets/js/smooth-scrollbar.js',
     'public/assets/js/notify/notify.js',

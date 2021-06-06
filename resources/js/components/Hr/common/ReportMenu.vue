@@ -202,7 +202,39 @@
                             </div>
                           </div>
                           <slot name="right-nav-footer"></slot>
-                          
+                          <hr class="mt-2">
+                          <div class="form-inline mb-3 mt-10">
+                                                    
+                            <div class="custom-control custom-radio custom-control-inline">
+                               <input type="radio" id="form-range" name="date_type" class="date_type custom-control-input" value="range" checked="" @click="durationType('range')">
+                               <label class="custom-control-label cursor-pointer" for="form-range"> Range </label>
+                            </div>
+                            
+                            <div class="custom-control custom-radio custom-control-inline">
+                               <input type="radio" id="form-month" name="date_type" class="date_type custom-control-input" v-model="fields.month_year" value="month" @click="durationType('month')">
+                               <label class="custom-control-label cursor-pointer" for="form-month"> Month </label>
+                            </div>
+                          </div>
+                          <div id="month-form" style="display: none;">
+                              <div class="form-group has-float-label has-required">
+                                <input type="month" class="report_date form-control" id="month-year" v-model="fields.month_year" placeholder=" Month-Year" value=""autocomplete="off" />
+                                <label for="month-year">Month</label>
+                              </div>
+                          </div>
+                          <div class="row" id="range-form">
+                            <div class="col">
+                                <div class="form-group has-float-label has-required">
+                                    <input type="date" class="report_date datepicker form-control" id="from_date" placeholder="Y-m-d" required="required" v-model="fields.from_date" value="" autocomplete="off" />
+                                    <label for="from_date">From Date</label>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="form-group has-float-label has-required">
+                                    <input type="date" class="report_date datepicker form-control" id="to_date" placeholder="Y-m-d" required="required" v-model="fields.to_date" value="" autocomplete="off" />
+                                    <label for="to_date">To Date</label>
+                                </div>
+                            </div>
+                          </div>
                           <hr class="mt-2">
                           <div class="form-group">
                             <router-link :to="{ name: 'filter', params: { filter: dynamicPath } }" @click.native="filterSearch()">
@@ -296,11 +328,23 @@
           reportFormat(){
             // this.fields.report_format = value;
             console.log('hi')
+          },
+          durationType(value){
+            if(value == 'month'){
+              $("#month-form").show();
+              $("#range-form").hide();
+              this.fields.durationType = 1;
+            }else if(value == 'range'){
+              $("#month-form").hide();
+              $("#range-form").show();
+              this.fields.durationType = 0;
+            }
           }
         },
         mounted(){
           this.fields.units = this.data.units;
           this.fields.locations = this.data.locations;
+          
           
         }
     }

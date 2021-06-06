@@ -266,4 +266,12 @@ class BillAnnounceRepository implements BillAnnounceInterface
         }
         return $payBill;
     }
+
+    // report
+    public function getBillByRange($value='')
+    {
+        return DB::table('hr_bill')
+        ->whereBetween('bill_date', [$value->from_date, $value->to_date])
+        ->get();
+    }
 }

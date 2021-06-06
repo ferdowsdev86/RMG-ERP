@@ -41,7 +41,7 @@
             <div class="panel">
                 <div class="panel-body">
 
-                    <create-shift></create-shift>
+                    
 
                     <form class="form-horizontal" role="form" method="post" action="{{ url('hr/setup/shift')  }}" enctype="multipart/form-data">
                         {{ csrf_field() }} 
@@ -158,6 +158,7 @@
 
                         </div>
                     </form>
+                   <create-shift/> 
                     
                 </div> 
             </div>

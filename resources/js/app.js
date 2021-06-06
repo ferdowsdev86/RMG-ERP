@@ -7,7 +7,7 @@ window.Vue = require('vue');
 Vue.component('base-modal', require('./components/Common/BaseModal.vue').default);*/
 
 // import  hr js components
-//Vue.component('create-shift', require('./components/hr/shift/ShiftCreate.vue').default);
+Vue.component('create-shift', require('./components/hr/shift/ShiftCreate.vue').default);
 //require('./resources/hr');
 
 

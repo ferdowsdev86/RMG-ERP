@@ -3,9 +3,14 @@
 		
 		@php
 			$urldata = http_build_query($input) . "\n";
+			if(auth()->user()->hasRole('Buyer Mode')){
+				$modeUrl = url("hrm/reports/monthly-salary-excel?$urldata");
+			}else{
+				$modeUrl = url("hr/reports/salary-report?$urldata&export=excel");
+			}
 		@endphp
-		
-		<a href='{{ url("hr/reports/salary-report?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 19px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
+
+		<a href='{{ $modeUrl }}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 19px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
 
 		
 		<div id="report_section" class="report_section">

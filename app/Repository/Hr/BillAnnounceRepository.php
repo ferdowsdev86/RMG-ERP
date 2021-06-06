@@ -274,4 +274,15 @@ class BillAnnounceRepository implements BillAnnounceInterface
         ->whereBetween('bill_date', [$value->from_date, $value->to_date])
         ->get();
     }
+
+    public function getBillByFilter($input, $dataRow, $employee)
+    {
+        $subSection = subSection_by_id();
+        
+        return collect($dataRow)->map(function($q) use ($subSection, $employee) {
+            $q->as_section_id = $subSection[$q->sub_section_id]['hr_subsec_section_id']??'';
+            
+            return $q;
+        });
+    }
 }

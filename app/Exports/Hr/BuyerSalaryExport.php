@@ -24,7 +24,7 @@ class BuyerSalaryExport implements FromView, WithHeadingRow
         $salarytable = 'hr_buyer_salary_'.$buyer->table_alias;
 
     	$input = $this->data;
-    	$yearMonth = explode('-', $input['month']);
+    	$yearMonth = explode('-', $input['year_month']);
         $month = $yearMonth[1];
         $year = $yearMonth[0];
         $input['area']       = isset($input['area'])?$input['area']:'';

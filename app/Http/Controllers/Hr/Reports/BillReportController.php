@@ -25,6 +25,7 @@ class BillReportController extends Controller
         $data['to_date'] = $request->to_date??date('Y-m-d', strtotime('-1 day'));
         $data['months'] = monthly_navbar($data['yearMonth']);
         $data['salaryMax'] = Benefits::getSalaryRangeMax();
+        $data['billType'] = bill_type_by_id();
         return view('hr.reports.bill.index', $data);
     }
 
@@ -36,18 +37,18 @@ class BillReportController extends Controller
         }
 
         $getBill = $this->bill->getBillByRange($request);
-        return $getBill;
-        // if(count($getbill) > 0){
-        //     $getEmployee = collect($this->employee->getEmployeeByAssociateId(['associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj']))->keyBy('associate_id');
-        //     $dataRow = $this->bill->getSalaryByFilter($request, $getbill, $getEmployee);
-        //     $getbill = $this->employee->getEmployeeByFilter($request, $dataRow);
-        // }
-        // $result = $this->bill->getBillReport($request, $getBill);
-        // if(isset($request->export)){
-        //     $filename = 'Bill Report - ';
-        //     $filename .= '.xlsx';
-        //     return Excel::download(new SalarySheetExport($result, 'report'), $filename);
-        // }
+
+        if(count($getbill) > 0){
+            $getEmployee = collect($this->employee->getEmployeeByAssociateId(['associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj']))->keyBy('associate_id');
+            $dataRow = $this->bill->getBillByFilter($request, $getbill, $getEmployee);
+            $getbill = $this->employee->getEmployeeByFilter($request, $dataRow);
+        }
+        $result = $this->bill->getBillReport($request, $getBill);
+        if(isset($request->export)){
+            $filename = 'Bill Report - ';
+            $filename .= '.xlsx';
+            return Excel::download(new SalarySheetExport($result, 'report'), $filename);
+        }
         // return view('hr.reports.bill.report', $result)->render();
         return $request->to_date;
     }

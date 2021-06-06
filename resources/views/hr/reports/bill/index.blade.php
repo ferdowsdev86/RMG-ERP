@@ -126,6 +126,11 @@
 </div>
 @section('right-nav')
   <hr class="mt-2">
+  <div class="form-group has-float-label select-search-group">
+    {{ Form::select('bill_type', $billType, '', ['placeholder'=>'Select Bill Type', 'class'=>'form-control capitalize select-search', 'id'=>'billType']) }}
+    <label for="billType">Bill Type</label>
+  </div>
+  <hr class="mt-2">
   <div class="form-inline mb-3 mt-10">
     {{-- <input type="hidden" id="durationType" name="duration_type" value="1">                         --}}
     <div class="custom-control custom-radio custom-control-inline">

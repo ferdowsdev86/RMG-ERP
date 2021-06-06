@@ -4,6 +4,7 @@ namespace App\Repository\Hr;
 
 use App\Contracts\Hr\BillAnnounceInterface;
 use App\Models\Employee;
+use App\Models\Hr\Benefits;
 use App\Models\Hr\BillSettings;
 use App\Models\Hr\BillSpecialSettings;
 use App\Models\Hr\Bills;
@@ -270,19 +271,108 @@ class BillAnnounceRepository implements BillAnnounceInterface
     // report
     public function getBillByRange($value='')
     {
-        return DB::table('hr_bill')
-        ->whereBetween('bill_date', [$value->from_date, $value->to_date])
-        ->get();
+        $query = DB::table('hr_bill')
+        ->whereBetween('bill_date', [$value->from_date, $value->to_date]);
+        if($value->bill_type != null && $value->bill_type != ''){
+            $query->where('bill_type', $value->bill_type);
+        }
+        return $query->get();
+    }
+
+    public function getBillGroupByEmpId($value='')
+    {
+        $getBill = $this->getBillByRange($value);
+        // group by and employee
+        $getBillGroup = collect($getBill)->groupBy('as_id')->map(function($q) {
+            $b = $q->first();
+            return (object)[
+                'as_id' => $b->as_id,
+                'bill_count' => $q->count(),
+                'amount' => $q->sum('amount'),
+                'paid_amount' => $q->where('pay_status', 1)->sum('amount')
+            ];
+        });
+        return $getBillGroup;
     }
 
     public function getBillByFilter($input, $dataRow, $employee)
-    {
-        $subSection = subSection_by_id();
-        
-        return collect($dataRow)->map(function($q) use ($subSection, $employee) {
-            $q->as_section_id = $subSection[$q->sub_section_id]['hr_subsec_section_id']??'';
+    {   
+        // get benefit
+        $getBenefit = Benefits::getBenefitDataByFields(['ben_current_salary', 'bank_name', 'bank_no', 'ben_bank_amount', 'ben_cash_amount']);
+        return collect($dataRow)->map(function($q) use ($employee, $getBenefit) {
+            $emp = $employee[$q->as_id];
+            $benefit = $getBenefit[$emp->associate_id]??'';
+            $q->as_department_id = $emp->as_department_id??'';
+            $q->as_designation_id = $emp->as_designation_id??'';
+            $q->as_section_id = $emp->as_section_id??'';
+            $q->as_subsection_id = $emp->as_subsection_id??'';
+            $q->as_line_id = $emp->as_line_id??'';
+            $q->as_floor_id = $emp->as_floor_id??'';
+            $q->as_location = $emp->as_location??'';
+            $q->as_unit_id = $emp->as_unit_id??'';
+            $q->ot_status = $emp->as_ot??'';
+            $q->gross = $benefit->ben_current_salary??0;
+            $q->cash_payable = $benefit->ben_cash_amount??0;
+            $q->bank_payable = $benefit->ben_bank_amount??0;
             
             return $q;
         });
     }
+
+    public function getBillSummerReport($input, $data)
+    {
+        $result['summary']      = $this->makeSummaryBill($data);
+        $list = collect($data)
+            ->groupBy($input['report_group'],true);
+        if(!empty($input['selected'])){
+            $input['report_format'] = 0;
+        }
+        if($input['report_format'] == 1){
+            $list = $list->map(function($q){
+                $q = collect($q);
+                $sum  = (object)[];
+                $sum->ot            = $q->where('ot_status', 1)->count();
+                $sum->nonot         = $q->where('ot_status', 0)->count();
+                $sum->nonotAmount   = $q->where('ot_status', 0)->sum('amount');
+                $sum->otAmount      = $q->where('ot_status', 1)->sum('amount');
+                $sum->cashPayable   = $q->where('bank_payable', 0)->where('cash_payable', '>', 0)->sum('amount');
+                $sum->bankPayable   = $q->where('bank_payable', '>', 0)->sum('amount');
+                $sum->paidAmount    = $q->sum('paid_amount');
+                $sum->billAmount    = $q->sum('amount');
+                return $sum;
+            })->all();
+        }
+
+        $result['uniqueGroup'] = $list;
+        $result['input']       = $input->all();
+        $result['format']      = $input['report_group'];
+        $result['unit']        = unit_by_id();
+        $result['location']    = location_by_id();
+        $result['line']        = line_by_id();
+        $result['floor']       = floor_by_id();
+        $result['department']  = department_by_id();
+        $result['designation'] = designation_by_id();
+        $result['section']     = section_by_id();
+        $result['subSection']  = subSection_by_id();
+        $result['area']        = area_by_id();
+        $result['billType']    = bill_type_by_id();
+        return $result;
+    }
+
+    protected function makeSummaryBill($data)
+    {
+        $data = collect($data);
+        $sum  = (object)[];
+        $sum->totalOt          = $data->where('ot_status', 1)->count();
+        $sum->totalNonot       = $data->where('ot_status', 0)->count();
+        $sum->totalNonotAmount = $data->where('ot_status', 0)->sum('amount');
+        $sum->totalBill        = $data->sum('amount');
+        $sum->totalCash        = $data->where('bank_payable', 0)->where('cash_payable', '>', 0)->sum('amount');
+        $sum->totalBank        = $data->where('bank_payable','>', 0)->sum('amount');
+        $sum->totalEmployees   = $data->count();
+        $sum->totalOtAmount    = $data->where('ot_status', 1)->sum('amount');
+        $sum->totalPaidAmount  = $data->sum('paid_amount');;
+        return $sum;
+    }
+
 }

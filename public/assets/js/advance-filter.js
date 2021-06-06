@@ -152,7 +152,7 @@ function advFilter(){
       data: data, // serializes the form's elements.
       success: function(response)
       {
-        console.log(response);
+        // console.log(response);
         if(response !== 'error'){
           $("#result-data").html(response);
         }else{

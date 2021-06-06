@@ -11,4 +11,9 @@ class BillReportController extends Controller
     {
         return view('hr.reports.bill.index');
     }
+
+    public function report(Request $request)
+    {
+        return $request->all();
+    }
 }

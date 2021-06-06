@@ -21,7 +21,9 @@
         </div>
         @php
           $data['unitList'] = unit_by_id()->chunk(3);
+          $data['units'] = array_keys(unit_by_id()->toArray());
           $data['locationList'] = location_by_id()->chunk(3);
+          $data['locations'] = array_keys(location_by_id()->toArray());
           $data['areaList'] = area_by_id();
           $data['departmentList'] = department_by_id();
           $data['designationList'] = designation_by_id();

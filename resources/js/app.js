@@ -13,7 +13,6 @@ Vue.component('base-modal', require('./components/Common/BaseModal.vue').default
 // import  hr js components
 require('./resources/hr');
 
-
 const app = new Vue({
     el: '#app',
     http: {

@@ -22,33 +22,36 @@
 				.subhead-right-text{text-align: right; font-size: 13px;}
 			</style>
 			<style>
-							@media print {
-				                      
-			          @page {
-			              size: landscape;
-			          }
-				          
-				          
-				      }
-              .table{
-                width: 100%;
-              }
-              a{text-decoration: none;}
-              .table-bordered {
-                  border-collapse: collapse;
-              }
-              .table-bordered th{
-                border: 1px solid #777 !important;
-                padding:5px;
-              }
-              .no-border td, .no-border th{
-                border:0 !important;
-                vertical-align: top;
-              }
-              .f-14 th, .f-14 td, .f-14 td b{
-                font-size: 14px !important;
-              }
-              .table thead th {
+				@media print {
+	                      
+          @page {
+              size: landscape;
+          }
+           
+          body{
+          	font-size: 10pt !important;
+            line-height: 1.1 !important;
+          }
+	      }
+        .table{
+          width: 100%;
+        }
+        a{text-decoration: none;}
+        .table-bordered {
+            border-collapse: collapse;
+        }
+        .table-bordered th{
+          border: 1px solid #777 !important;
+          padding:5px;
+        }
+        .no-border td, .no-border th{
+          border:0 !important;
+          vertical-align: top;
+        }
+        .f-14 th, .f-14 td, .f-14 td b{
+          font-size: 14px !important;
+        }
+        .table thead th {
 			    vertical-align: inherit;
 				}
 				.content-result .panel .panel-body .loader-p{
@@ -96,13 +99,13 @@
             					if($input['emp_status'] != null){
             						foreach($input['emp_status'] as $st){
             							if($st == 1){
-            								echo 'Active , ';
+            								echo 'Active, ';
             							}elseif($st == 5){
-            								echo 'Left , ';
+            								echo 'Left, ';
             							}elseif($st == 2){
-            								echo 'Resign , ';
+            								echo 'Resign, ';
             							}elseif($st == 3){
-            								echo 'Terminate , ';
+            								echo 'Terminate, ';
             							}elseif($st == 6){
             								echo 'Maternity';
             							}
@@ -145,17 +148,17 @@
             	<div style="width:26%; float:left;">
             		<h4 style="margin:4px 10px; font-weight: bold; text-align: center;">@if($btype != '') {{ $billType[$btype] }} @endif Bill @if($input['report_format'] == 0) Details @else Summary @endif Report </h4>
             
-		            <table class="table no-border f-14" border="0" style="width:100%;margin-bottom:0;font-size:14px;text-align:left"  cellpadding="5">
+		            <table class="table no-border f-14" border="0" style="width:100%;margin-bottom:0;font-size:13px;text-align:left"  cellpadding="5">
 		            	<tr>
 		            		<td>
 		            			@if($input['date_type'] == 'month')
-		            			<p style="text-align: center; font-size: 14px;">Month : {{ date('F Y', strtotime($input['month_year'])) }} </p>
+		            			<p style="text-align: center; font-size: 13px;">Month : {{ date('F Y', strtotime($input['month_year'])) }} </p>
 		            			@else
-		            			<p style="text-align: center; font-size: 14px;">Date : {{ date('Y-m-d', strtotime($input['from_date'])) }} To {{ date('Y-m-d', strtotime($input['to_date'])) }}</p>
+		            			<p style="text-align: center; font-size: 13px;">Date : {{ date('Y-m-d', strtotime($input['from_date'])) }} To {{ date('Y-m-d', strtotime($input['to_date'])) }}</p>
 		            			@endif
-					            <p style="text-align: center; font-size: 14px;">Total Employee : {{ $summary->totalEmployees }} </p>
+					            <p style="text-align: center; font-size: 13px;">Total Employee : {{ $summary->totalEmployees }} </p>
 					            
-					            <p style="text-align: center; font-size: 14px;">Total Bill : {{ bn_money(round($summary->totalBill,2)) }} </p>
+					            <p style="text-align: center; font-size: 13px;">Total Bill : {{ bn_money(round($summary->totalBill,2)) }} </p>
 		            		</td>
 		            	</tr>
 		            </table>

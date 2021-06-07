@@ -103,7 +103,7 @@
 </div>
 {{-- modal employee salary --}}
  
-<div class="modal right fade" id="right_modal_lg-group" tabindex="-1" role="dialog" aria-labelledby="right_modal_lg-group">
+<div class="modal right fade" id="right_modal_lg-group"  role="dialog" aria-labelledby="right_modal_lg-group">
   <div class="modal-dialog modal-lg right-modal-width" role="document" > 
     <div class="modal-content">
       <div class="modal-header">

@@ -208,12 +208,20 @@
     @stack('js')
     @toastr_render
     <script>
+
       $( document ).ajaxComplete(function() {
         // Required for Bootstrap tooltips in DataTables
         $('[data-toggle="tooltip"]').tooltip({
             "html": true,
             //"delay": {"show": 1000, "hide": 0},
         });
+        $('[data-toggle="popover"]').popover({
+            html: true,
+         });
+
+      });
+      $('[data-toggle="popover"]').click(function () {
+         $(this).popover('show');
       });
       $(document).ajaxError(function(event, jqxhr, settings, exception) {
         if (exception == 'Unauthorized') {

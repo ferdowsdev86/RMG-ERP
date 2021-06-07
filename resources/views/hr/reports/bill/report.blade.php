@@ -8,21 +8,25 @@
 		@endphp
 
 		<a href='{{ $modeUrl }}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 21px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
-
-		
+		@if(isset($input['selected'])) 
+		<br>
+		<br>
+		@endif
 		<div id="report_section" class="report_section">
 			<style type="text/css" media="print">
 
 				h4, h2, p{margin: 0;}
 				.text-right{text-align:right;}
 				.text-center{text-align:center;}
+				.subhead-left-text{text-align: left; font-size: 13px;}
+				.subhead-right-text{text-align: right; font-size: 13px;}
 			</style>
 			<style>
 							@media print {
 				                      
-				          @page {
-				              size: landscape;
-				          }
+			          @page {
+			              size: landscape;
+			          }
 				          
 				          
 				      }
@@ -61,8 +65,86 @@
 			
 			<div class="top_summery_section">
 				<div class="page-header">
-		            <h4 style="margin:4px 10px; font-weight: bold; text-align: center;">@if($btype != '') {{ $billType[$btype] }} @endif Bill @if($input['report_format'] == 0) Details @else Summary @endif Report </h4>
-		            
+            <div class="row w-100" style="">
+            	<div style="width:26%; padding-left:15px; padding-right:15px;padding-top:10px; float:left;">
+            		<p class="subhead-left-text"> <b>	Unit : </b>
+            				@php
+            					if($input['unit'] != null){
+            						foreach($input['unit'] as $un){
+            							echo $unit[$un]['hr_unit_short_name']??'';
+            							echo ', ';
+            						}
+            					}else{
+            						echo 'ALL';
+            					}
+            				@endphp
+            		</p>
+            		<p class="subhead-left-text"> <b>	Location : </b>
+            				@php
+            					if($input['location'] != null){
+            						foreach($input['location'] as $lo){
+            							echo $location[$lo]['hr_location_short_name']??'';
+            							echo ', ';
+            						}
+            					}else{
+            						echo 'ALL';
+            					}
+            				@endphp
+            		</p>
+            		<p class="subhead-left-text"> <b> Status : </b> 
+            				@php
+            					if($input['emp_status'] != null){
+            						foreach($input['emp_status'] as $st){
+            							if($st == 1){
+            								echo 'Active , ';
+            							}elseif($st == 5){
+            								echo 'Left , ';
+            							}elseif($st == 2){
+            								echo 'Resign , ';
+            							}elseif($st == 3){
+            								echo 'Terminate , ';
+            							}elseif($st == 6){
+            								echo 'Maternity';
+            							}
+            						}
+            					}else{
+            						echo 'ALL';
+            					}
+            				@endphp
+            		</p>
+            	</div>
+            	<div style="width:10%;padding-top:10px; float:left;">
+            		<p class="subhead-left-text"> <b>	Area : </b> 
+	        				@php
+	        					if($input['area'] != null){  
+	        							echo $area[$input['area']]['hr_area_name']??'';
+	        					}else{
+	        						echo 'ALL';
+	        					}
+	        				@endphp
+            		</p>
+            		<p class="subhead-left-text"> <b>	Floor : </b>
+            			@php
+	        					if($input['floor_id'] != null){  
+	        							echo $floor[$input['floor_id']]['hr_floor_name']??'';
+	        					}else{
+	        						echo 'ALL';
+	        					}
+	        				@endphp
+            		</p>
+            		<p class="subhead-left-text"> <b>	Line : </b> 
+            			@php
+	        					if($input['line_id'] != null){  
+	        							echo $line[$input['line_id']]['hr_line_name']??'';
+	        					}else{
+	        						echo 'ALL';
+	        					}
+	        				@endphp
+            		</p>
+            	</div>
+            	<div style="width:26%; float:left;">
+            		<h4 style="margin:4px 10px; font-weight: bold; text-align: center;">@if($btype != '') {{ $billType[$btype] }} @endif Bill @if($input['report_format'] == 0) Details @else Summary @endif Report </h4>
+            
 		            <table class="table no-border f-14" border="0" style="width:100%;margin-bottom:0;font-size:14px;text-align:left"  cellpadding="5">
 		            	<tr>
 		            		<td>
@@ -77,12 +159,84 @@
 		            		</td>
 		            	</tr>
 		            </table>
-		        </div>
+            	</div>
+            	
+            	<div style="width:21%;padding-top:10px; float:left;">
+            		<p class="subhead-left-text"> <b> Department : </b>
+            			@php
+	        					if($input['department'] != null){  
+	        							echo $department[$input['department']]['hr_department_name']??'';
+	        					}else{
+	        						echo 'ALL';
+	        					}
+	        				@endphp
+            		</p>
+            		<p class="subhead-left-text"> <b> Section : </b>
+            			@php
+	        					if($input['section'] != null){  
+	        							echo $section[$input['section']]['hr_section_name']??'';
+	        					}else{
+	        						echo 'ALL';
+	        					}
+	        				@endphp
+            		</p>
+            		<p class="subhead-left-text"> <b> Sub-section : </b> 
+            			@php
+	        					if($input['subSection'] != null){  
+	        							echo $subSection[$input['subSection']]['hr_subsec_name']??'';
+	        					}else{
+	        						echo 'ALL';
+	        					}
+	        				@endphp
+            		</p>
+            	</div>
+            	<div style="width:12%; padding-right:12px;padding-top:10px; float:left;">
+            		<p class="subhead-left-text"> <b> OT/Non-OT : </b> <span class="subhead-right-text">
+            			@php
+	        					if($input['otnonot'] != null){  
+	        						if($input['otnonot'] == 1){
+	        							echo 'OT';
+	        						}else{
+	        							echo 'Non-OT';
+	        						}
+	        					}else{
+	        						echo 'ALL';
+	        					}
+	        				@endphp
+            			</span>
+            		</p>
+            		<p class="subhead-left-text"> <b> Pay Status : </b> <span class="subhead-right-text">
+            				@php
+	        					if($input['pay_type'] != null){  
+	        						if($input['pay_type'] == 1){
+	        							echo 'Paid';
+	        						}else{
+	        							echo 'Due';
+	        						}
+	        					}else{
+	        						echo 'ALL';
+	        					}
+	        					@endphp
+            			</span>
+            		</p>
+            		<p class="subhead-left-text"> <b> Payment Type : </b> <span class="subhead-right-text"> 
+            				@php
+	        					if($input['pay_status'] != null && $input['pay_status'] != 'all'){  
+	        						echo $input['pay_status'];
+	        					}else{
+	        						echo 'ALL';
+	        					}
+	        					@endphp
+            			</span>
+            		</p>
+            	</div>
+            </div>
+        </div>
 			</div>
 
 			<div class="content_list_section">
 				@if($input['report_format'] == 0)
-					<table class="table table-bordered table-hover table-head table-responsive" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
+					<table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
 					@foreach($uniqueGroup as $group => $employees)
 					
 						<thead>
@@ -176,8 +330,7 @@
 		            		{{ bn_money($employee->amount) }}
 		            	</td>
 		            	<td>
-		            		{{ $employee->bill_count }}
-		            		{{-- <a type="button" class="yearly-activity" data-id="{{ $employee->associate_id}}" data-eaid="{{ $employee->associate_id }}" data-ename="{{ $employee->as_name }}" data-edesign="{{ $designationName }}" data-fromdate="{{ $input['from_date'] }}" data-todate="{{ $input['to_date'] }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Bill Days' >{{ $employee->bill_count }}</a> --}}
+		            		<a type="button" class="popover-data w-100" data-toggle="popover" title="{{ $employee->as_name }} - Bill Date" data-content="" data-id="{{ $employee->as_id}}" data-ename="{{ $employee->as_name }}" data-paytype="{{ $input['pay_type']??'null' }}" data-unit="{{ $employee->as_unit_id }}" data-fromdate="{{ $input['from_date'] }}" data-todate="{{ $input['to_date'] }}">{{ $employee->bill_count }}</a>
 		            	</td>
 	            	</tr>
 	            	
@@ -251,7 +404,7 @@
 											$exPar = '&selected='.$unit[$group]['hr_unit_id']??'';
 										}elseif($format == 'as_location'){
 											$body = $location[$group]['hr_location_name']??'';
-											$exPar = '&selected='.$location[$group]['hr_location_name']??'';
+											$exPar = '&selected='.$location[$group]['hr_location_id']??'';
 										}elseif($format == 'as_line_id'){
 											$body = $line[$group]['hr_line_name']??'';
 											$exPar = '&selected='.$body;
@@ -383,4 +536,36 @@
     });
 
   }
+
+    $('[data-toggle="popover"]').popover({
+	    html: true,
+	    trigger: 'manual',
+	    content: function() {
+	      return $.ajax({
+		      url : "/hr/reports/bill-single-report",
+		      data:{
+		      	as_id: $(this).data('id'),
+		      	from_date: $(this).data('fromdate'),
+		      	to_date: $(this).data('todate'),
+		      	pay_status: $(this).data('paytype'),
+		      	unit: $(this).data('unit')
+		      },
+		      dataType: 'html',
+		      type: 'get',
+		      async: false,
+		      success: function(response)
+		      {
+		      	return response;
+		      },
+		      error: function(reject)
+		      {
+		        return '';
+		      }
+		    }).responseText;
+
+	    }
+	  }).click(function(e) {
+	  	// $(".popover-data").popover('hide');
+	    $(this).popover('toggle');
+	  });
 </script>

@@ -14,6 +14,10 @@ use Illuminate\Support\Collection;
 
 class BillAnnounceRepository implements BillAnnounceInterface
 {
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+    }
     public function billAnnounceStoreProcess($value='')
     {
         $value['code'] = $this->getBillCode($value);
@@ -316,6 +320,7 @@ class BillAnnounceRepository implements BillAnnounceInterface
             $q->as_name = $emp->as_name??'';
             $q->as_unit_id = $emp->as_unit_id??'';
             $q->ot_status = $emp->as_ot??'';
+            $q->emp_status = $emp->as_status??'';
             $q->gross = $benefit->ben_current_salary??0;
             $q->cash_payable = $benefit->ben_cash_amount??0;
             $q->bank_payable = $benefit->ben_bank_amount??0;

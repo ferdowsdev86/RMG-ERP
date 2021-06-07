@@ -164,6 +164,11 @@
     </div>
   </div>
   <hr class="mt-2">
+  <div class="form-group has-float-label select-search-group">
+    {{ Form::select('pay_type', [0=>'Due', 1=> 'Paid'], '', ['placeholder'=>'Select Pay Type', 'class'=>'form-control capitalize select-search', 'id'=>'payType']) }}
+    <label for="payType">Pay Status</label>
+  </div>
+  <hr class="mt-2">
   <div class="form-group mb-2">
     <label for="" class="m-0 fwb">Salary</label>
     <hr class="mt-2">
@@ -185,6 +190,7 @@
       </div>
     </div>
   </div>
+  
   <hr class="mt-2">
   <div class="form-group has-float-label select-search-group">
     <?php

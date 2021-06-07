@@ -36,8 +36,7 @@
               .table-bordered {
                   border-collapse: collapse;
               }
-              .table-bordered th,
-              .table-bordered td {
+              .table-bordered th{
                 border: 1px solid #777 !important;
                 padding:5px;
               }

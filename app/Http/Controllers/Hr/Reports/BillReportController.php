@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Hr\Reports;
 
 use App\Exports\Hr\BillExport;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Controllers\Controller;
 use App\Models\Hr\Benefits;
 use App\Repository\Hr\BillAnnounceRepository;
@@ -32,13 +33,12 @@ class BillReportController extends Controller
 
     public function report(Request $request)
     {
-
         if($request->date_type == 'month'){
             $request->from_date = date('Y-m-01', strtotime($request->month_year));
             $request->to_date = date('Y-m-t', strtotime($request->month_year));
         }
-
         $getBill = $this->bill->getBillGroupByEmpId($request);
+
         if(count($getBill) > 0){
             $getEmployee = collect($this->employee->getEmployeeByAssociateId(['as_id','associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_section_id', 'as_subsection_id', 'as_unit_id', 'as_location', 'as_department_id', 'as_designation_id', 'as_ot']))->keyBy('as_id');
             $dataRow = $this->bill->getBillByFilter($request, $getBill, $getEmployee);
@@ -47,9 +47,10 @@ class BillReportController extends Controller
             ->whereIn('as_location', auth()->user()->location_permissions());
             // basic filter
             $getBill = $this->employee->getEmployeeByFilter($request, $dataRow);
+            // dd($getBill);
         }
-
         $result = $this->bill->getBillSummerReport($request, $getBill);
+
         if(isset($request->export)){
             $filename = 'Bill Report - ';
             $filename .= '.xlsx';

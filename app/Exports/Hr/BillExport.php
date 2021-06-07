@@ -28,7 +28,7 @@ class BillExport implements FromView, WithHeadingRow
             return view('hr.operation.bill.excel', compact('getBillList', 'input'));
         }else{
             $fields = $this->data;
-            return view('hr.reports.bill.excel',$fields);
+            return view('hr.reports.bill.excel', $fields);
         }
     }
     public function headingRow(): int

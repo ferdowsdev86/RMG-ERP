@@ -13,9 +13,9 @@ class CreateHrIncentiveBonusTable extends Migration
      */
     public function up()
     {
-        if(!Schema::hasTable('hr_incentive_bonuse'))
+        if(!Schema::hasTable('hr_incentive_bonus'))
         {
-            Schema::create('hr_incentive_bonuse', function (Blueprint $table) {
+            Schema::create('hr_incentive_bonus', function (Blueprint $table) {
                 $table->id();
                 $table->integer('as_id')->unsigned();
                 $table->date('date');
@@ -28,11 +28,15 @@ class CreateHrIncentiveBonusTable extends Migration
                 $table->timestamps();
             });
             // 
-            Schema::table('hr_incentive_bonuse', function($table)
+            Schema::table('hr_incentive_bonus', function($table)
             {
                 //$table->foreign('as_id', 'FK_as_id_from_basic_table')->references('as_id')->on('hr_as_basic_info');
 
                 $table->foreign('line_id', 'FK_line_id_from_hr_line_table')->references('hr_line_id')->on('hr_line');
+                // 
+                $table->index(['as_id', 'date']);
+                // 
+                $table->unique('as_id', 'date');
             });
         }
     }
@@ -44,6 +48,6 @@ class CreateHrIncentiveBonusTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('hr_incentive_bonuse');
+        Schema::dropIfExists('hr_incentive_bonus');
     }
 }

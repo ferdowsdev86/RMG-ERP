@@ -7,7 +7,7 @@ use App\Models\Employee;
 use App\Models\Hr\Absent;
 use App\Models\Hr\Bills;
 use App\Models\Hr\HrLateCount;
-use App\Repository\Hr\AttendanceProcessRepository;
+use App\Repository\Hr\BillAnnounceRepository;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Bus\Queueable;
@@ -111,8 +111,8 @@ class ProcessAttendanceFile implements ShouldQueue
                 ->delete();
 
                 // bill calculation
-                $attProcess = new AttendanceProcessRepository;
-                $attProcess->processBillAnncement((array) $getEmpAtt);
+                $billProcess = new BillAnnounceRepository;
+                $billProcess->processBillAnncement((array) $getEmpAtt);
             }
         }
     }

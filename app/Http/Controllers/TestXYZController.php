@@ -33,7 +33,7 @@ class TestXYZController extends Controller
     }
     public function rfidUpdate()
     {
-        return $this->unitTransfer();
+        return $this->slaryjob();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -2023,7 +2023,7 @@ class TestXYZController extends Controller
         $asId =9071;//15794;//9071; //3762;
         $year = 2021;
         $month = '05';
-        $totalDay = 26;
+        $totalDay = 31;
         return $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
     }
 
@@ -2251,5 +2251,85 @@ class TestXYZController extends Controller
             ->update($d);
         }
         return 'success';
+    }
+
+    public function attendanceEmployeeList()
+    {
+        $getatt = DB::table('hr_attendance_mbm AS a')
+            ->leftJoin('hr_shift AS s', 'a.hr_shift_code', 's.hr_shift_code')
+            ->where('a.in_date', '2021-06-02')
+            ->whereNotNull('a.out_time')
+            ->where('a.out_time', '>', '2021-06-03 12:59:59')
+            ->where('s.hr_shift_night_flag', 0)
+            ->get();
+        $getEmployee = DB::table('hr_as_basic_info')
+        ->whereIn('as_unit_id', [1,4,5])
+        ->where('as_status', 1)
+        ->get()
+        ->keyBy('as_id');
+        $department = department_by_id();
+        $designation = designation_by_id();
+        $d = [];
+        foreach ($getatt as $att) {
+            $emp = $getEmployee[$att->as_id];
+            $d[] = array(
+                'Associate Id' => $emp->associate_id,
+                'Oracle Id' => $emp->as_oracle_code,
+                'Name' => $emp->as_name,
+                'Designation' => $designation[$emp->as_designation_id]['hr_designation_name']??'',
+                'Department' => $department[$emp->as_department_id]['hr_department_name']??'',
+                'Employee Type' => $emp->as_emp_type_id==3?'Worker':'Staff',
+                'In Time' => $att->in_time,
+                'Out Time' =>$att->out_time
+                
+            );
+        }
+        return (new FastExcel(collect($d)))->download('Employee.xlsx');
+    }
+
+    public function lateCountUpdate(){
+        $getatt = DB::table('hr_attendance_cew AS a')
+            //->leftJoin('hr_shift AS s', 'a.hr_shift_code', 's.hr_shift_code')
+            ->where('a.late_status', 1)
+            ->whereBetween('a.in_date', ['2021-05-01', '2021-05-31'])
+            ->where('a.in_time', 'LIKE', '%04:%')
+            ->get();
+        return $getatt;
+    }
+
+    public function auditHistory()
+    {
+        $month = '05';
+        $year = '2021';
+        $unit = 1;
+        $getEmployee = DB::table("hr_as_basic_info")
+        ->where('as_unit_id', $unit)
+        ->get()
+        ->keyBy('as_id');
+
+        $getAudit = DB::table('salary_audit_individual')
+        ->where('unit_id', $unit)
+        ->where('month', $month)
+        ->where('year', $year)
+        ->get();
+
+        $department = department_by_id();
+        $designation = designation_by_id();
+        $unit = unit_by_id();
+        $d = [];
+        foreach ($getAudit as $att) {
+            $emp = $getEmployee[$att->as_id];
+            $d[] = array(
+                'Associate Id' => $emp->associate_id,
+                'Oracle Id' => $emp->as_oracle_code,
+                'Name' => $emp->as_name,
+                'Designation' => $designation[$emp->as_designation_id]['hr_designation_name']??'',
+                'Department' => $department[$emp->as_department_id]['hr_department_name']??'',
+                'Unit' => $unit[$emp->as_unit_id]['hr_unit_name']??'',
+                'Audited' => $getEmployee[$att->audit_by]->as_name??''
+            );
+        }
+        $file = 'Salary Audit History - ('.$unit[$emp->as_unit_id]['hr_unit_short_name']??''.' - '.$year.'-'.$month.')';
+        return (new FastExcel(collect($d)))->download($file.'.xlsx');
     }
 }

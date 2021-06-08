@@ -29,6 +29,7 @@ class BillTypeController extends Controller
     public function store(BillTypeRequest $request)
     {
         try {
+            $request->created_by = auth()->user()->id;
             $request->store();
             toastr()->success('Successfully Created Bill Type');
             return back();

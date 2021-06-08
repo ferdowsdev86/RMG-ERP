@@ -530,7 +530,8 @@ class EmployeeController extends Controller
                 'adv.emp_adv_info_pres_house_no',
                 'adv.emp_adv_info_pres_road',
                 'adv.emp_adv_info_pres_po',
-                'adv.emp_adv_info_per_dist'
+                'adv.emp_adv_info_per_dist',
+                'adv.emp_adv_info_spouse'
             ])
             ->leftJoin('hr_area AS a', 'a.hr_area_id', '=', 'b.as_area_id')
             ->leftJoin('hr_emp_type AS e', 'e.emp_type_id', '=', 'b.as_emp_type_id')

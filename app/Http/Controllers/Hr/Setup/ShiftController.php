@@ -45,22 +45,27 @@ class ShiftController extends Controller
             ON u.hr_unit_id = s1.hr_shift_unit_id
             WHERE s2.hr_shift_id IS NULL AND s1.hr_shift_unit_id IN ($unitids)
             ORDER BY s1.hr_shift_id DESC");
+        
         $trashed = [];
 
         $ot_shift = collect($shifts)->where('ot_status',1)->pluck('hr_shift_name','hr_shift_name');
 
-        $bill  = [
-            '1' => 'Ifter',
-            '2' => 'Lunch',
-        ];
+        $bill  = bill_type_by_id();
 
-        return view('hr/setup/shift/create', compact('unitList', 'shifts','trashed','ot_shift','designation'));
+        return view('hr/setup/shift/create', compact('unitList', 'shifts','trashed','ot_shift','designation','bill'));
     	return view('hr/setup/shift', compact('unitList', 'shifts','trashed','ot_shift'));
+    }
+    // updated shift entry
+    public function store(Request $request)
+    {
+
     }
 
     public function shiftStore(Request $request)
     {
-    	$validator= Validator::make($request->all(),[
+
+        dd($request->all());
+    	/*$validator= Validator::make($request->all(),[
     		'hr_shift_unit_id'    => 'required|max:11',
             'hr_shift_name'       => 'required|max:128',
     		'hr_shift_name_bn'    => 'max:255',
@@ -74,7 +79,7 @@ class ShiftController extends Controller
     			->withErrors($validator)
     			->withInput()
     			->with('error', 'Please fill-up all required fields!');
-    	}
+    	}*/
         $input = $request->all();
         // return $input;
         

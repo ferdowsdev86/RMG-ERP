@@ -4,9 +4,6 @@
             <div class="row">
                 <div class="col-sm-4">
                     <div class="form-group">
-                        <select2 :options="units" v-model="unit">
-                            <option disabled value="0">Select one</option>
-                        </select2>
                     </div>
                 </div>
             </div>
@@ -21,7 +18,6 @@ export default {
     //components: { Wysiwyg},
     data () {
         return {
-            units: [{ id: 1, text: "Hello" }, { id: 2, text: "World" }]
         }
     },
 

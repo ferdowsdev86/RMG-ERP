@@ -461,7 +461,6 @@ class SummaryReportController extends Controller
             ->groupBy('l.leave_ass_id','leave_type')
             ->get();
 
-
         
         $uniqueGroups = collect($data)
             ->groupBy('associate_id')

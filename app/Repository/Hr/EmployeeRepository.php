@@ -199,6 +199,9 @@ class EmployeeRepository implements EmployeeInterface
         if(isset($input['subSection']) && $input['subSection'] != null){
             $collection = collect($collection)->where('as_subsection_id', $input['subSection']);
         }
+        if(isset($input['designation']) && $input['designation'] != null){
+            $collection = collect($collection)->where('as_designation_id', $input['designation']);
+        }
 
         if(isset($input['otnonot']) && $input['otnonot'] != null){
             $collection = collect($collection)->where('ot_status', $input['otnonot']);

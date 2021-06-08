@@ -2296,4 +2296,40 @@ class TestXYZController extends Controller
             ->get();
         return $getatt;
     }
+
+    public function auditHistory()
+    {
+        $month = '05';
+        $year = '2021';
+        $unit = 1;
+        $getEmployee = DB::table("hr_as_basic_info")
+        ->where('as_unit_id', $unit)
+        ->get()
+        ->keyBy('as_id');
+
+        $getAudit = DB::table('salary_audit_individual')
+        ->where('unit_id', $unit)
+        ->where('month', $month)
+        ->where('year', $year)
+        ->get();
+
+        $department = department_by_id();
+        $designation = designation_by_id();
+        $unit = unit_by_id();
+        $d = [];
+        foreach ($getAudit as $att) {
+            $emp = $getEmployee[$att->as_id];
+            $d[] = array(
+                'Associate Id' => $emp->associate_id,
+                'Oracle Id' => $emp->as_oracle_code,
+                'Name' => $emp->as_name,
+                'Designation' => $designation[$emp->as_designation_id]['hr_designation_name']??'',
+                'Department' => $department[$emp->as_department_id]['hr_department_name']??'',
+                'Unit' => $unit[$emp->as_unit_id]['hr_unit_name']??'',
+                'Audited' => $getEmployee[$att->audit_by]->as_name??''
+            );
+        }
+        $file = 'Salary Audit History - ('.$unit[$emp->as_unit_id]['hr_unit_short_name']??''.' - '.$year.'-'.$month.')';
+        return (new FastExcel(collect($d)))->download($file.'.xlsx');
+    }
 }

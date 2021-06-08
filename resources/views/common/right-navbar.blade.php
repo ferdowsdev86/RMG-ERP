@@ -116,6 +116,16 @@
             </div>
             <hr class="mt-2">
             <div class="form-group has-float-label select-search-group">
+              <select name="designation" class="form-control capitalize select-search" id="designation" >
+                  <option selected="" value="">Choose Designation...</option>
+                  @foreach(designation_by_id() as $key => $designation)
+                  <option value="{{ $key }}">{{ $designation['hr_designation_name'] }}</option>
+                  @endforeach
+              </select>
+              <label for="designation">Designation</label>
+            </div>
+            <hr class="mt-2">
+            <div class="form-group has-float-label select-search-group">
               <select name="otnonot" class="form-control capitalize select-search" id="otnonot" >
                   <option selected="" value="">Choose...</option>
                   <option value="0">Non-OT</option>

@@ -39,7 +39,6 @@ class BillReportController extends Controller
             $request->to_date = date('Y-m-t', strtotime($request->month_year));
         }
         $getBill = $this->bill->getBillGroupByEmpId($request);
-
         if(count($getBill) > 0){
             $getEmployee = collect($this->employee->getEmployeeByAssociateId(['as_id','associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_section_id', 'as_subsection_id', 'as_unit_id', 'as_location', 'as_department_id', 'as_designation_id', 'as_ot', 'as_status']))->keyBy('as_id');
             $dataRow = $this->bill->getBillByFilter($request, $getBill, $getEmployee);

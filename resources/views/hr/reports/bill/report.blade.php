@@ -27,7 +27,7 @@
           @page {
               size: landscape;
           }
-           
+
           body{
           	font-size: 10pt !important;
             line-height: 1.1 !important;
@@ -192,8 +192,17 @@
 	        					}
 	        				@endphp
             		</p>
+            		<p class="subhead-left-text"> <b> Designation : </b> 
+            			@php
+	        					if($input['designation'] != null){  
+	        							echo $designation[$input['designation']]['hr_designation_name']??'';
+	        					}else{
+	        						echo 'ALL';
+	        					}
+	        				@endphp
+            		</p>
             	</div>
-            	<div style="width:12%; padding-right:12px;padding-top:10px; float:left;">
+            	<div style="width:12%; padding-top:10px; float:left;">
             		<p class="subhead-left-text"> <b> OT/Non-OT : </b> <span class="subhead-right-text">
             			@php
 	        					if($input['otnonot'] != null){  

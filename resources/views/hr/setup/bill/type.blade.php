@@ -94,6 +94,7 @@
 
                                           <td width="20%">
                                               <div class="btn-group">
+                                                
                                                 {!! Form::open(array('route'=> ['bill-type.destroy',$type->id],'method'=>'DELETE','class'=>'form_delete')) !!}
                                                     <button type="submit" onclick="return confirm('Are you sure you want to delete this type?');" class="btn btn-sm btn-outline-danger">
                                                       <i class="ace-icon fa fa-trash bigger-120"></i>

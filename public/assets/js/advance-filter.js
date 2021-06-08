@@ -195,3 +195,10 @@ $(document).on('click', '.clear-filter', function(event) {
   if(confirm("Are you sure you want to clear the filter?"))
     window.location.reload();
 });
+
+// function selectedGroup(e, body){
+//   $("#modal-title-right-group").html(' '+body+' Bill Details');
+//   $('#right_modal_lg-group').modal('show');
+//   $("#content-result-group").html(loaderContent);
+//   advFilter();
+// }

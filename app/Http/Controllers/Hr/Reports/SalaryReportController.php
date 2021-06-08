@@ -24,6 +24,9 @@ class SalaryReportController extends Controller
 	}
     public function index(Request $request)
     {
+        if(auth()->user()->hasRole('Buyer Mode')){
+            return redirect('hrm/reports/monthly-salary');
+        }
         $yearMonth = $request->year_month??date('Y-m');
         if(date('d') < 10){
             $yearMonth = date('Y-m', strtotime('-1 month'));

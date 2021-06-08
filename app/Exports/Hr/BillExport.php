@@ -13,18 +13,23 @@ class BillExport implements FromView, WithHeadingRow
 {
 	use Exportable;
 
-    public function __construct($data, $input)
+    public function __construct($data, $input, $type='')
     {
-        $this->data = $data;
+        $this->data  = $data;
         $this->input = $input;
+        $this->type  = $type;
     }
     
     public function view(): View
     {
-    	$getBillList = $this->data;
-    	$input = $this->input;
-    	
-        return view('hr.operation.bill.excel', compact('getBillList', 'input'));
+    	if($this->type == 'operation'){
+        	$getBillList = $this->data;
+        	$input = $this->input;
+            return view('hr.operation.bill.excel', compact('getBillList', 'input'));
+        }else{
+            $fields = $this->data;
+            return view('hr.reports.bill.excel', $fields);
+        }
     }
     public function headingRow(): int
     {

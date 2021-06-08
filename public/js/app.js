@@ -2178,6 +2178,38 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 var httpBuildQuery = __webpack_require__(/*! http-build-query */ "./node_modules/http-build-query/index.js");
 
 /* harmony default export */ __webpack_exports__["default"] = ({
@@ -2252,6 +2284,17 @@ var httpBuildQuery = __webpack_require__(/*! http-build-query */ "./node_modules
     reportFormat: function reportFormat() {
       // this.fields.report_format = value;
       console.log('hi');
+    },
+    durationType: function durationType(value) {
+      if (value == 'month') {
+        $("#month-form").show();
+        $("#range-form").hide();
+        this.fields.durationType = 1;
+      } else if (value == 'range') {
+        $("#month-form").hide();
+        $("#range-form").show();
+        this.fields.durationType = 0;
+      }
     }
   },
   mounted: function mounted() {
@@ -2356,7 +2399,7 @@ var router = new vue_router__WEBPACK_IMPORTED_MODULE_2__["default"]({
   name: "Report-Bill",
   data: function data() {
     return {
-      month_year: '',
+      month_year: '2021-05',
       errors: {},
       url: window.location.origin,
       resultData: {},
@@ -40340,6 +40383,262 @@ var render = function() {
                           _vm._v(" "),
                           _c("hr", { staticClass: "mt-2" }),
                           _vm._v(" "),
+                          _c("div", { staticClass: "form-inline mb-3 mt-10" }, [
+                            _c(
+                              "div",
+                              {
+                                staticClass:
+                                  "custom-control custom-radio custom-control-inline"
+                              },
+                              [
+                                _c("input", {
+                                  staticClass: "date_type custom-control-input",
+                                  attrs: {
+                                    type: "radio",
+                                    id: "form-range",
+                                    name: "date_type",
+                                    value: "range",
+                                    checked: ""
+                                  },
+                                  on: {
+                                    click: function($event) {
+                                      return _vm.durationType("range")
+                                    }
+                                  }
+                                }),
+                                _vm._v(" "),
+                                _c(
+                                  "label",
+                                  {
+                                    staticClass:
+                                      "custom-control-label cursor-pointer",
+                                    attrs: { for: "form-range" }
+                                  },
+                                  [_vm._v(" Range ")]
+                                )
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _c(
+                              "div",
+                              {
+                                staticClass:
+                                  "custom-control custom-radio custom-control-inline"
+                              },
+                              [
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: _vm.fields.month_year,
+                                      expression: "fields.month_year"
+                                    }
+                                  ],
+                                  staticClass: "date_type custom-control-input",
+                                  attrs: {
+                                    type: "radio",
+                                    id: "form-month",
+                                    name: "date_type",
+                                    value: "month"
+                                  },
+                                  domProps: {
+                                    checked: _vm._q(
+                                      _vm.fields.month_year,
+                                      "month"
+                                    )
+                                  },
+                                  on: {
+                                    click: function($event) {
+                                      return _vm.durationType("month")
+                                    },
+                                    change: function($event) {
+                                      return _vm.$set(
+                                        _vm.fields,
+                                        "month_year",
+                                        "month"
+                                      )
+                                    }
+                                  }
+                                }),
+                                _vm._v(" "),
+                                _c(
+                                  "label",
+                                  {
+                                    staticClass:
+                                      "custom-control-label cursor-pointer",
+                                    attrs: { for: "form-month" }
+                                  },
+                                  [_vm._v(" Month ")]
+                                )
+                              ]
+                            )
+                          ]),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            {
+                              staticStyle: { display: "none" },
+                              attrs: { id: "month-form" }
+                            },
+                            [
+                              _c(
+                                "div",
+                                {
+                                  staticClass:
+                                    "form-group has-float-label has-required"
+                                },
+                                [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: _vm.fields.month_year,
+                                        expression: "fields.month_year"
+                                      }
+                                    ],
+                                    staticClass: "report_date form-control",
+                                    attrs: {
+                                      type: "month",
+                                      id: "month-year",
+                                      placeholder: " Month-Year",
+                                      value: "",
+                                      autocomplete: "off"
+                                    },
+                                    domProps: { value: _vm.fields.month_year },
+                                    on: {
+                                      input: function($event) {
+                                        if ($event.target.composing) {
+                                          return
+                                        }
+                                        _vm.$set(
+                                          _vm.fields,
+                                          "month_year",
+                                          $event.target.value
+                                        )
+                                      }
+                                    }
+                                  }),
+                                  _vm._v(" "),
+                                  _c(
+                                    "label",
+                                    { attrs: { for: "month-year" } },
+                                    [_vm._v("Month")]
+                                  )
+                                ]
+                              )
+                            ]
+                          ),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            { staticClass: "row", attrs: { id: "range-form" } },
+                            [
+                              _c("div", { staticClass: "col" }, [
+                                _c(
+                                  "div",
+                                  {
+                                    staticClass:
+                                      "form-group has-float-label has-required"
+                                  },
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.fields.from_date,
+                                          expression: "fields.from_date"
+                                        }
+                                      ],
+                                      staticClass:
+                                        "report_date datepicker form-control",
+                                      attrs: {
+                                        type: "date",
+                                        id: "from_date",
+                                        placeholder: "Y-m-d",
+                                        required: "required",
+                                        value: "",
+                                        autocomplete: "off"
+                                      },
+                                      domProps: { value: _vm.fields.from_date },
+                                      on: {
+                                        input: function($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.fields,
+                                            "from_date",
+                                            $event.target.value
+                                          )
+                                        }
+                                      }
+                                    }),
+                                    _vm._v(" "),
+                                    _c(
+                                      "label",
+                                      { attrs: { for: "from_date" } },
+                                      [_vm._v("From Date")]
+                                    )
+                                  ]
+                                )
+                              ]),
+                              _vm._v(" "),
+                              _c("div", { staticClass: "col" }, [
+                                _c(
+                                  "div",
+                                  {
+                                    staticClass:
+                                      "form-group has-float-label has-required"
+                                  },
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.fields.to_date,
+                                          expression: "fields.to_date"
+                                        }
+                                      ],
+                                      staticClass:
+                                        "report_date datepicker form-control",
+                                      attrs: {
+                                        type: "date",
+                                        id: "to_date",
+                                        placeholder: "Y-m-d",
+                                        required: "required",
+                                        value: "",
+                                        autocomplete: "off"
+                                      },
+                                      domProps: { value: _vm.fields.to_date },
+                                      on: {
+                                        input: function($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.fields,
+                                            "to_date",
+                                            $event.target.value
+                                          )
+                                        }
+                                      }
+                                    }),
+                                    _vm._v(" "),
+                                    _c("label", { attrs: { for: "to_date" } }, [
+                                      _vm._v("To Date")
+                                    ])
+                                  ]
+                                )
+                              ])
+                            ]
+                          ),
+                          _vm._v(" "),
+                          _c("hr", { staticClass: "mt-2" }),
+                          _vm._v(" "),
                           _c(
                             "div",
                             { staticClass: "form-group" },
@@ -40564,41 +40863,7 @@ var render = function() {
                             {
                               key: "right-nav-footer",
                               fn: function(props) {
-                                return [
-                                  _c("hr", { staticClass: "mt-2" }),
-                                  _vm._v(" "),
-                                  _c("input", {
-                                    directives: [
-                                      {
-                                        name: "model",
-                                        rawName: "v-model",
-                                        value: props.month_year,
-                                        expression: "props.month_year"
-                                      }
-                                    ],
-                                    staticClass: "report_date form-control",
-                                    attrs: {
-                                      type: "month",
-                                      id: "month-year",
-                                      placeholder: "Month-Year",
-                                      value: "2021-05",
-                                      autocomplete: "off"
-                                    },
-                                    domProps: { value: props.month_year },
-                                    on: {
-                                      input: function($event) {
-                                        if ($event.target.composing) {
-                                          return
-                                        }
-                                        _vm.$set(
-                                          props,
-                                          "month_year",
-                                          $event.target.value
-                                        )
-                                      }
-                                    }
-                                  })
-                                ]
+                                return undefined
                               }
                             }
                           ])

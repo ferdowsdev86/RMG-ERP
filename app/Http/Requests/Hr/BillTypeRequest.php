@@ -25,7 +25,9 @@ class BillTypeRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required'
+            'name' => 'required',
+            'bangla_name' => 'nullable',
+            'created_by' => 'nullable'
         ];
     }
     /**

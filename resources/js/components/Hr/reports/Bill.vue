@@ -14,8 +14,8 @@
                       </template>
                       <!-- nav bottom -->
                       <template slot="right-nav-footer" slot-scope="props">
-                        <hr class="mt-2">
-                        <input type="month" class="report_date form-control" id="month-year" v-model="props.month_year" placeholder="Month-Year" value="2021-05" autocomplete="off" />
+                        <!-- <hr class="mt-2">
+                        <input type="month" class="report_date form-control" id="month-year" v-model="month_year" placeholder="Month-Year" value="2021-05" autocomplete="off" /> -->
                         <!-- <div class="form-inline mb-3 mt-10">
                                                     
                           <div class="custom-control custom-radio custom-control-inline">
@@ -84,7 +84,7 @@
         name: "Report-Bill",
         data() {
           return {
-            month_year:'',
+            month_year:'2021-05',
             errors: {},
             url:window.location.origin, 
             resultData:{},

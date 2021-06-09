@@ -1120,7 +1120,8 @@ Route::get('hr/reports/bill-announcement', 'Hr\Reports\BillReportController@inde
 Route::get('hr/reports/bill-announcement-report', 'Hr\Reports\BillReportController@report');
 Route::get('hr/reports/bill-single-report', 'Hr\Reports\BillReportController@singleReport');
 // incentive bonus 
-// Route::get('hr/reports/incentive-bonus', 'Hr\Reports\IncentiveReportController@index');
+Route::get('hr/reports/incentive-bonus', 'Hr\Reports\IncentiveReportController@index');
+Route::get('hr/reports/incentive-bonus-report', 'Hr\Reports\IncentiveReportController@report');
 // warning notice
 Route::get('hr/operation/warning-notice', 'Hr\Operation\WarningNoticeController@index');
 Route::post('hr/operation/warning-notice-first', 'Hr\Operation\WarningNoticeController@firstStep');

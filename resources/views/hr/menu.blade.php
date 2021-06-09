@@ -196,6 +196,11 @@
             @if($user->can('Loan List') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'loan') active @endif"><a href="{{ url('hr/payroll/loan') }}"><i class="las la-dollar-sign"></i>Loan</a></li>
             @endif
+            @if($user->can('Incentive Operation') || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'incentive-bonus') active @endif">
+               <a href="{{ url('hr/payroll/incentive-bonus') }}"><i class="las la-file-invoice-dollar"></i>Incentive Bonus</a>
+            </li>
+            @endif
          </ul>
       </li>
       @endif

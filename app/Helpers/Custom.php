@@ -404,7 +404,7 @@ class Custom
             $mr_booking_qty = DB::table('mr_po_booking_detail')->select(DB::raw('sum(booking_qty) as booking_qty'), 'req_qty')->where(['mr_order_bom_costing_booking_id' => $cosBooking->cosId])->first();
             //$mr_booking_qty = PoBookingDetail::where(['mr_order_bom_costing_booking_id' => $cosBooking->cosId])->first();
             $booking_qty = $mr_booking_qty->booking_qty??0;
-            $reqQty = $mr_booking_qty->req_qty??$precost_reqQty;
+            $reqQty = /*$mr_booking_qty->req_qty??*/$precost_reqQty;
             $precentage = round(ceil((($booking_qty/$reqQty)*100)))??0;
 
             $result[] = $cosBooking->sup_name.' ('.$cosBooking->item_name.')'.'~'.$booking_qty.'|'.$reqQty.'|'.$precentage.'%';

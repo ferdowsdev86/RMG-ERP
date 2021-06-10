@@ -1,149 +1,204 @@
 <template>
   <div>
-    <div class="row">
-      <div class="col">
-        <div class="iq-accordion career-style mat-style  ">
-          <div class="iq-card iq-accordion-block">
-             <div class="active-mat clearfix">
-                <div class="container-fluid">
-                   <div class="row">
-                      <div class="col-sm-12"><a class="accordion-title"><span class="header-title"> Upload File </span> </a></div>
-                   </div>
-                </div>
-             </div>
-             <div class="accordion-details">
-                <div class="row1">
-                    <div class="col-12">
-                        <form class="" role="form" id="employeeWiseSalary">
-                            <div class="panel">
-                                  <div class="panel-body">
-                                      <div class="row">
-                                          <div class="col-sm-6">
-                                              <div class="form-group has-float-label has-required select-search-group">
-                                                  
-                                                  <label for="as_id">Employees</label>
-                                              </div>
+    <div class="iq-accordion career-style mat-style  ">
+      <div class="iq-card iq-accordion-block">
+         <div class="active-mat clearfix">
+            <div class="container-fluid">
+               <div class="row">
+                  <div class="col-sm-12"><a class="accordion-title"><span class="header-title"> Upload File </span> </a></div>
+               </div>
+            </div>
+         </div>
+         <div class="accordion-details">
+            <div class="row1">
+                <div class="col-12">
+                    <form class="" role="form" id="employeeWiseSalary">
+                        <div class="panel">
+                              <div class="panel-body">
+                                  <div class="row">
+                                      <div class="col-sm-4">
+                                          <div class="form-group select-search-group has-float-label has-required select-search-group">
+                                              <input type="file" class="form-control" id="as_id" style="line-height:16px;">
+                                              <label for="as_id">Choose XLSX File</label>
                                           </div>
-                                          <div class="col-sm-2">
-                                            <div class="form-group has-float-label select-search-group">
-                                              <select name="formattype" class="form-control capitalize select-search" id="formattype" >
-                                                  <option value="0" selected>Single</option>
-                                                  <option value="1">Combine</option>
-                                              </select>
-                                              <label for="formattype">Format</label>
-                                            </div>
-                                          </div>
-                                          <div class="col-sm-2">
-                                              <div class="form-group has-float-label has-required">
-                                                
-                                                <label for="emp-month">Month</label>
-                                              </div>
-                                          </div>
-                                          <div class="col-sm-2">
-                                              <button onclick="individual()" type="button" class="btn btn-primary btn-sm" id="individualBtn"><i class="fa fa-save"></i> Generate</button>
-                                              
+                                          
+                                      </div>
+                                      
+                                      <div class="col-sm-2">
+                                          <div class="form-group has-float-label has-required">
+                                            <input type="date" class="form-control" v-model="file_disburse" id="disburse_date" required>
+                                            <label for="disburse_date">Disburse Date</label>
                                           </div>
                                       </div>
+                                      <div class="col-sm-2">
+                                          <button  @click="fileUpload()" type="button" class="btn btn-outline-primary btn-sm"><i class="fa fa-save"></i> Upload</button>
+                                          
+                                      </div>
                                   </div>
-                            </div>
-                        </form>
-                    </div>
+                              </div>
+                        </div>
+                    </form>
                 </div>
-             </div>
-          </div>
-          <div class="iq-card iq-accordion-block accordion-active">
-             <div class="active-mat clearfix">
-                <div class="container-fluid">
-                   <div class="row">
-                      <div class="col-sm-12"><a class="accordion-title"><span class="header-title"> Entry Base </span> </a></div>
-                   </div>
+            </div>
+         </div>
+      </div>
+      <div class="iq-card iq-accordion-block accordion-active">
+         <div class="active-mat clearfix">
+            <div class="container-fluid">
+               <div class="row">
+                  <div class="col-sm-12"><a class="accordion-title"><span class="header-title"> Entry Base </span> </a></div>
+               </div>
+            </div>
+         </div>
+         <div class="accordion-details">
+            <div class="panel">
+              <div class="panel-body">  
+                <div class='table-wrapper-scroll-y table-custom-scrollbar'>
+                    <table class="table table-bordered table-hover table-fixed table-head" id="itemList">
+                        <thead>
+                            <tr class="text-center active">
+                                <th width="2%">
+                                    <button class="btn btn-sm btn-outline-success" type="button" @click="addNewRow"><i class="fa fa-plus"></i></button>
+                                </th>
+                                <th width="2%">SL.</th>
+                                <th width="15%">ID</th>
+                                <th width="15%">Name</th>
+                                <th width="15%">Designation</th>
+                                <th width="15%">Department</th>
+                                <th width="8%">Floor</th>
+                                <th width="8%">Line</th>
+                                <th width="8%">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                          
+                          <tr v-for="(employee, k) in employees" :key="k">
+                            <td scope="row" class="trashIconContainer">
+                              <button class="btn btn-outline-danger delete btn-sm" type="button" @click="deleteRow(k, employee)">
+                                  <i class="fa fa-trash"></i>
+                              </button>
+                            </td>
+                            <td>{{ ++k }}</td>
+                            <td>
+                              <input type="text" v-model="employee.associate_id" class="form-control autocomplete_txt" autocomplete="off" autofocus="autofocus">
+                              <input type="hidden" v-model="employee.as_id">
+                            </td>
+                            <td>
+                              <input type="text" class="form-control" readonly>
+                            </td>
+                            <td>
+                              <input type="text" value="" class="form-control" readonly>
+                            </td>
+                            <td>
+                              <input type="text" value="" class="form-control" readonly>
+                            </td>
+                            <td>
+                              <input type="text" value="" class="form-control " readonly>
+                            </td>
+                            <td>
+                              <input type="text" value="" class="form-control " readonly>
+                            </td>
+                            
+                            <td>
+                              <input type="number" step="any" v-model="employee.amount" class="form-control" autocomplete="off" value="0" onClick="this.select()" @change="calculateAmount(employee)">
+                            </td>
+                          </tr>
+                        </tbody>
+                        <tfoot>
+                          <tr>
+                            <td colspan="8" class="text-right">Total</td> <td class="text-right">{{ total_amount }}</td>
+                          </tr>
+                        </tfoot>
+                    </table>
                 </div>
-             </div>
-             <div class="accordion-details">
-                <div class="panel">
-                  <div class="panel-body">  
-                    <div class="content-body">
-                      <div class='table-wrapper-scroll-y table-custom-scrollbar'>
-                          <table class="table table-bordered table-hover table-fixed" id="itemList">
-                              <thead>
-                                  <tr class="text-center active">
-                                      <th width="2%">
-                                          <button class="btn btn-sm btn-outline-success addmore" type="button"><i class="fa fa-plus"></i></button>
-                                      </th>
-                                      <th width="2%">SL.</th>
-                                      <th width="15%">Id</th>
-                                      <th width="15%">Name</th>
-                                      <th width="15%">Designation</th>
-                                      <th width="15%">Department</th>
-                                      <th width="8%">Floor</th>
-                                      <th width="8%">Line</th>
-                                      <th width="8%">Amount</th>
-                                  </tr>
-                              </thead>
-                              <tbody>
-                                <tr>
-                                    <td>
-                                        <button class="btn btn-outline-danger delete btn-sm" type="button" id="deleteItem1" onClick="deleteItem(this.id)">
-                                            <i class="fa fa-trash"></i>
-                                        </button>
-                                    </td>
-                                    <td>1</td>
-                                    <td>
-                                        <input type="text" data-type="productCode" name="itemCode[]" id="itemNo_1" class="form-control autocomplete_txt" autocomplete="off" >
-                                    </td>
-                                    <td>
-                                        <input type="text" data-type="productName" name="itemName[]" id="itemName_1" class="form-control autocomplete_txt" autofocus="autofocus" autocomplete="off" required>
-                                        <input type="hidden" data-type="productCategory" id="itemCategory_1" class="form-control category_txt" autocomplete="off">
-                                    </td>
-                                    <td>
-                                        <input type="number" step="any" min="0" value="1" name="ava_quantity[]" id="ava_quantity_1" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;">
-                                    </td>
-                                    <td>
-                                        <input type="number" step="any" min="1" value="1" name="quantity[]" id="quantity_1" class="form-control changesNo quantity" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()">
-                                    </td>
-                                    <td>
-                                        <input type="number" step="any" min="0" value="0" name="price[]" id="price_1" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()">
-                                    </td>
-                                    <td>
-                                        <input type="number" step="any" min="0" value="0" name="purchase_price[]" id="purchaseprice_1" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()">
-                                    </td>
-                                    
-                                    <td>
-                                        <input type="number" step="any" id="purchasetotal_1" class="form-control purchasetotalLinePrice" autocomplete="off" onkeypress="return IsNumeric(event);" value="0" ondrop="return false;" onpaste="return false;" readonly>
-                                    </td>
-                                </tr>
-                              </tbody>
-                          </table>
-                      </div>
-                    </div>
-                  </div>
+                <div class="bottom-section pb-3">
+                  <button class="btn btn-md btn-outline-success pull-right"> <i class="fa fa-save"></i> Save </button>
                 </div>
-             </div>
-          </div>
-        </div>
+              </div>
+            </div>
+         </div>
       </div>
     </div>
   </div>
 </template>
 <script>
-    
-    export default {
-        //name: "Incentive-Bonus",
-        data() {
-          return {
-            errors: {},
-            url:window.location.origin, 
-            resultData:{},
+  export default {
+    data() {
+      return {
+        errors: {},
+        url:window.location.origin, 
+        total_amount: 0,
+        disburse:'',
+        line:'',
+        employees: [{
+          associate_id: '',
+          as_id: '',
+          amount: 0
+        }],
+        file:{},
+        file_disburse:''
+      }
+    },
+    methods:{
+      saveIncentive() {
+        console.log(JSON.stringify(this.employees));
+      },
+      fileUpload() {
+
+      },
+      calculateTotal() {
+        var total, subtotal;
+        subtotal = this.employees.reduce(function (sum, employee) {
+          var lineTotal = parseFloat(employee.amount);
+          if (!isNaN(lineTotal)) {
+              return sum + lineTotal;
           }
-        },
-        
-        methods:{
-          
-        },
-        mounted(){
-          // console.log(this.resultFlag)
+        }, 0);
+
+        total = parseFloat(subtotal);
+        if (!isNaN(total)) {
+            this.total_amount = total.toFixed(2);
+        } else {
+            this.total_amount = '0.00'
         }
-    }
+      },
+      calculateAmount(employee) {
+        var total = parseFloat(employee.product_price) * parseFloat(employee.product_qty);
+        if (!isNaN(total)) {
+            employee.amount = total.toFixed(2);
+        }
+        this.calculateTotal();
+      },
+      deleteRow(index, employee) {
+        var idx = this.employees.indexOf(employee);
+        if (idx > -1) {
+            this.employees.splice(idx, 1);
+        }
+        this.calculateTotal();
+      },
+      addNewRow() {
+        let flag = 0;
+        if(this.employees.length === 0){
+          flag = 1;
+        }else{
+          var lastId = this.employees[this.employees.length -1].as_id;
+          if(lastId !== ''){
+            flag = 1;
+          }
+        }
+        
+        if(flag === 1){
+          this.employees.push({
+            associate_id: '',
+            as_id: '',
+            amount: 0
+          });
+        }
+        
+      }
+    },
+    
+  }
 </script>
 <style>
   p span, p span font{
@@ -153,4 +208,5 @@
     margin-bottom: 15px !important;
     padding: 10px 0;
   }
-</style
+  
+</style>

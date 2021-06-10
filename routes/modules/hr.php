@@ -459,6 +459,13 @@ Route::post('hr/operation/review-bill-announcement', 'Hr\Operation\BillOperation
 Route::post('hr/operation/pay-bill-announcement', 'Hr\Operation\BillOperationController@pay');
 Route::get('hr/operation/pay-bill-announcement-excel', 'Hr\Operation\BillOperationController@excel');
 
+// incentive bonus operation
+Route::get('hr/operation/incentive-bonus', 'Hr\Operation\IncentiveOperationController@index');
+Route::get('hr/operation/filter-wise-incentive-sheet', 'Hr\Operation\IncentiveOperationController@filterWise');
+Route::post('hr/operation/review-incentive', 'Hr\Operation\IncentiveOperationController@review');
+Route::post('hr/operation/pay-incentive', 'Hr\Operation\IncentiveOperationController@pay');
+Route::get('hr/operation/pay-incentive-excel', 'Hr\Operation\IncentiveOperationController@excel');
+
 // Bonus section
 Route::get('hr/payroll/bonus', 'Hr\Operation\BonusController@index');
 

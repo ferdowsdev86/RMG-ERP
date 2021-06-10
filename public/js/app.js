@@ -2437,21 +2437,84 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
-  //name: "Incentive-Bonus",
   data: function data() {
     return {
       errors: {},
       url: window.location.origin,
-      resultData: {}
+      total_amount: 0,
+      disburse: '',
+      line: '',
+      employees: [{
+        associate_id: '',
+        as_id: '',
+        amount: 0
+      }],
+      file: {},
+      file_disburse: ''
     };
   },
-  methods: {},
-  mounted: function mounted() {// console.log(this.resultFlag)
+  methods: {
+    saveIncentive: function saveIncentive() {
+      console.log(JSON.stringify(this.employees));
+    },
+    fileUpload: function fileUpload() {},
+    calculateTotal: function calculateTotal() {
+      var total, subtotal;
+      subtotal = this.employees.reduce(function (sum, employee) {
+        var lineTotal = parseFloat(employee.amount);
+
+        if (!isNaN(lineTotal)) {
+          return sum + lineTotal;
+        }
+      }, 0);
+      total = parseFloat(subtotal);
+
+      if (!isNaN(total)) {
+        this.total_amount = total.toFixed(2);
+      } else {
+        this.total_amount = '0.00';
+      }
+    },
+    calculateAmount: function calculateAmount(employee) {
+      var total = parseFloat(employee.product_price) * parseFloat(employee.product_qty);
+
+      if (!isNaN(total)) {
+        employee.amount = total.toFixed(2);
+      }
+
+      this.calculateTotal();
+    },
+    deleteRow: function deleteRow(index, employee) {
+      var idx = this.employees.indexOf(employee);
+
+      if (idx > -1) {
+        this.employees.splice(idx, 1);
+      }
+
+      this.calculateTotal();
+    },
+    addNewRow: function addNewRow() {
+      var flag = 0;
+
+      if (this.employees.length === 0) {
+        flag = 1;
+      } else {
+        var lastId = this.employees[this.employees.length - 1].as_id;
+
+        if (lastId !== '') {
+          flag = 1;
+        }
+      }
+
+      if (flag === 1) {
+        this.employees.push({
+          associate_id: '',
+          as_id: '',
+          amount: 0
+        });
+      }
+    }
   }
 });
 
@@ -7070,6 +7133,25 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 // module
 exports.push([module.i, "\n.single-employee-search {\n  margin-top: 82px !important;\n}\n.view:hover, .view:hover{\n  color: #ccc !important;\n}\n.grid_view{\n}\n.view i{\n  font-size: 25px;\n  border: 1px solid #000;\n  border-radius: 3px;\n  padding: 0px 3px;\n}\n.view.active i{\n  background: linear-gradient(to right,#0db5c8 0,#089bab 100%);\n  color: #fff;\n  border-color: #089bab;\n}\n.iq-card .iq-card-header {\n  margin-bottom: 10px;\n  padding: 15px 15px;\n  padding-bottom: 0px;\n}\n.modal-h3{\n  line-height: 15px !important;\n}\n.select2-container .select2-selection--single, .month-report { height: 30px !important;}\n.select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 30px !important;}\n.navbar-modal {\n  width: 275px !important;\n  box-shadow: -2px 0px 6px 1px;\n}\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/payroll/Incentive.vue?vue&type=style&index=0&lang=css&":
+/*!**************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/payroll/Incentive.vue?vue&type=style&index=0&lang=css& ***!
+  \**************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\np span, p span font{\n    font-size: 10px;\n}\n.iq-accordion-block {\n  margin-bottom: 15px !important;\n  padding: 10px 0;\n}\n\n", ""]);
 
 // exports
 
@@ -38396,6 +38478,36 @@ if(false) {}
 
 /***/ }),
 
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/payroll/Incentive.vue?vue&type=style&index=0&lang=css&":
+/*!******************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/payroll/Incentive.vue?vue&type=style&index=0&lang=css& ***!
+  \******************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Incentive.vue?vue&type=style&index=0&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/payroll/Incentive.vue?vue&type=style&index=0&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
 /***/ "./node_modules/style-loader/lib/addStyles.js":
 /*!****************************************************!*\
   !*** ./node_modules/style-loader/lib/addStyles.js ***!
@@ -40984,416 +41096,456 @@ var render = function() {
   var _vm = this
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
-  return _vm._m(0)
+  return _c("div", [
+    _c("div", { staticClass: "iq-accordion career-style mat-style  " }, [
+      _c("div", { staticClass: "iq-card iq-accordion-block" }, [
+        _vm._m(0),
+        _vm._v(" "),
+        _c("div", { staticClass: "accordion-details" }, [
+          _c("div", { staticClass: "row1" }, [
+            _c("div", { staticClass: "col-12" }, [
+              _c(
+                "form",
+                { attrs: { role: "form", id: "employeeWiseSalary" } },
+                [
+                  _c("div", { staticClass: "panel" }, [
+                    _c("div", { staticClass: "panel-body" }, [
+                      _c("div", { staticClass: "row" }, [
+                        _vm._m(1),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-sm-2" }, [
+                          _c(
+                            "div",
+                            {
+                              staticClass:
+                                "form-group has-float-label has-required"
+                            },
+                            [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
+                                    value: _vm.file_disburse,
+                                    expression: "file_disburse"
+                                  }
+                                ],
+                                staticClass: "form-control",
+                                attrs: {
+                                  type: "date",
+                                  id: "disburse_date",
+                                  required: ""
+                                },
+                                domProps: { value: _vm.file_disburse },
+                                on: {
+                                  input: function($event) {
+                                    if ($event.target.composing) {
+                                      return
+                                    }
+                                    _vm.file_disburse = $event.target.value
+                                  }
+                                }
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "disburse_date" } }, [
+                                _vm._v("Disburse Date")
+                              ])
+                            ]
+                          )
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-sm-2" }, [
+                          _c(
+                            "button",
+                            {
+                              staticClass: "btn btn-outline-primary btn-sm",
+                              attrs: { type: "button" },
+                              on: {
+                                click: function($event) {
+                                  return _vm.fileUpload()
+                                }
+                              }
+                            },
+                            [
+                              _c("i", { staticClass: "fa fa-save" }),
+                              _vm._v(" Upload")
+                            ]
+                          )
+                        ])
+                      ])
+                    ])
+                  ])
+                ]
+              )
+            ])
+          ])
+        ])
+      ]),
+      _vm._v(" "),
+      _c(
+        "div",
+        { staticClass: "iq-card iq-accordion-block accordion-active" },
+        [
+          _vm._m(2),
+          _vm._v(" "),
+          _c("div", { staticClass: "accordion-details" }, [
+            _c("div", { staticClass: "panel" }, [
+              _c("div", { staticClass: "panel-body" }, [
+                _c(
+                  "div",
+                  {
+                    staticClass: "table-wrapper-scroll-y table-custom-scrollbar"
+                  },
+                  [
+                    _c(
+                      "table",
+                      {
+                        staticClass:
+                          "table table-bordered table-hover table-fixed table-head",
+                        attrs: { id: "itemList" }
+                      },
+                      [
+                        _c("thead", [
+                          _c("tr", { staticClass: "text-center active" }, [
+                            _c("th", { attrs: { width: "2%" } }, [
+                              _c(
+                                "button",
+                                {
+                                  staticClass: "btn btn-sm btn-outline-success",
+                                  attrs: { type: "button" },
+                                  on: { click: _vm.addNewRow }
+                                },
+                                [_c("i", { staticClass: "fa fa-plus" })]
+                              )
+                            ]),
+                            _vm._v(" "),
+                            _c("th", { attrs: { width: "2%" } }, [
+                              _vm._v("SL.")
+                            ]),
+                            _vm._v(" "),
+                            _c("th", { attrs: { width: "15%" } }, [
+                              _vm._v("ID")
+                            ]),
+                            _vm._v(" "),
+                            _c("th", { attrs: { width: "15%" } }, [
+                              _vm._v("Name")
+                            ]),
+                            _vm._v(" "),
+                            _c("th", { attrs: { width: "15%" } }, [
+                              _vm._v("Designation")
+                            ]),
+                            _vm._v(" "),
+                            _c("th", { attrs: { width: "15%" } }, [
+                              _vm._v("Department")
+                            ]),
+                            _vm._v(" "),
+                            _c("th", { attrs: { width: "8%" } }, [
+                              _vm._v("Floor")
+                            ]),
+                            _vm._v(" "),
+                            _c("th", { attrs: { width: "8%" } }, [
+                              _vm._v("Line")
+                            ]),
+                            _vm._v(" "),
+                            _c("th", { attrs: { width: "8%" } }, [
+                              _vm._v("Amount")
+                            ])
+                          ])
+                        ]),
+                        _vm._v(" "),
+                        _c(
+                          "tbody",
+                          _vm._l(_vm.employees, function(employee, k) {
+                            return _c("tr", { key: k }, [
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "trashIconContainer",
+                                  attrs: { scope: "row" }
+                                },
+                                [
+                                  _c(
+                                    "button",
+                                    {
+                                      staticClass:
+                                        "btn btn-outline-danger delete btn-sm",
+                                      attrs: { type: "button" },
+                                      on: {
+                                        click: function($event) {
+                                          return _vm.deleteRow(k, employee)
+                                        }
+                                      }
+                                    },
+                                    [_c("i", { staticClass: "fa fa-trash" })]
+                                  )
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c("td", [_vm._v(_vm._s(++k))]),
+                              _vm._v(" "),
+                              _c("td", [
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: employee.associate_id,
+                                      expression: "employee.associate_id"
+                                    }
+                                  ],
+                                  staticClass: "form-control autocomplete_txt",
+                                  attrs: {
+                                    type: "text",
+                                    autocomplete: "off",
+                                    autofocus: "autofocus"
+                                  },
+                                  domProps: { value: employee.associate_id },
+                                  on: {
+                                    input: function($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        employee,
+                                        "associate_id",
+                                        $event.target.value
+                                      )
+                                    }
+                                  }
+                                }),
+                                _vm._v(" "),
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: employee.as_id,
+                                      expression: "employee.as_id"
+                                    }
+                                  ],
+                                  attrs: { type: "hidden" },
+                                  domProps: { value: employee.as_id },
+                                  on: {
+                                    input: function($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        employee,
+                                        "as_id",
+                                        $event.target.value
+                                      )
+                                    }
+                                  }
+                                })
+                              ]),
+                              _vm._v(" "),
+                              _vm._m(3, true),
+                              _vm._v(" "),
+                              _vm._m(4, true),
+                              _vm._v(" "),
+                              _vm._m(5, true),
+                              _vm._v(" "),
+                              _vm._m(6, true),
+                              _vm._v(" "),
+                              _vm._m(7, true),
+                              _vm._v(" "),
+                              _c("td", [
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: employee.amount,
+                                      expression: "employee.amount"
+                                    }
+                                  ],
+                                  staticClass: "form-control",
+                                  attrs: {
+                                    type: "number",
+                                    step: "any",
+                                    autocomplete: "off",
+                                    value: "0",
+                                    onClick: "this.select()"
+                                  },
+                                  domProps: { value: employee.amount },
+                                  on: {
+                                    change: function($event) {
+                                      return _vm.calculateAmount(employee)
+                                    },
+                                    input: function($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        employee,
+                                        "amount",
+                                        $event.target.value
+                                      )
+                                    }
+                                  }
+                                })
+                              ])
+                            ])
+                          }),
+                          0
+                        ),
+                        _vm._v(" "),
+                        _c("tfoot", [
+                          _c("tr", [
+                            _c(
+                              "td",
+                              {
+                                staticClass: "text-right",
+                                attrs: { colspan: "8" }
+                              },
+                              [_vm._v("Total")]
+                            ),
+                            _vm._v(" "),
+                            _c("td", { staticClass: "text-right" }, [
+                              _vm._v(_vm._s(_vm.total_amount))
+                            ])
+                          ])
+                        ])
+                      ]
+                    )
+                  ]
+                ),
+                _vm._v(" "),
+                _vm._m(8)
+              ])
+            ])
+          ])
+        ]
+      )
+    ])
+  ])
 }
 var staticRenderFns = [
   function() {
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("div", [
-      _c("div", { staticClass: "row" }, [
-        _c("div", { staticClass: "col" }, [
-          _c("div", { staticClass: "iq-accordion career-style mat-style  " }, [
-            _c("div", { staticClass: "iq-card iq-accordion-block" }, [
-              _c("div", { staticClass: "active-mat clearfix" }, [
-                _c("div", { staticClass: "container-fluid" }, [
-                  _c("div", { staticClass: "row" }, [
-                    _c("div", { staticClass: "col-sm-12" }, [
-                      _c("a", { staticClass: "accordion-title" }, [
-                        _c("span", { staticClass: "header-title" }, [
-                          _vm._v(" Upload File ")
-                        ])
-                      ])
-                    ])
-                  ])
-                ])
-              ]),
-              _vm._v(" "),
-              _c("div", { staticClass: "accordion-details" }, [
-                _c("div", { staticClass: "row1" }, [
-                  _c("div", { staticClass: "col-12" }, [
-                    _c(
-                      "form",
-                      { attrs: { role: "form", id: "employeeWiseSalary" } },
-                      [
-                        _c("div", { staticClass: "panel" }, [
-                          _c("div", { staticClass: "panel-body" }, [
-                            _c("div", { staticClass: "row" }, [
-                              _c("div", { staticClass: "col-sm-6" }, [
-                                _c(
-                                  "div",
-                                  {
-                                    staticClass:
-                                      "form-group has-float-label has-required select-search-group"
-                                  },
-                                  [
-                                    _c("label", { attrs: { for: "as_id" } }, [
-                                      _vm._v("Employees")
-                                    ])
-                                  ]
-                                )
-                              ]),
-                              _vm._v(" "),
-                              _c("div", { staticClass: "col-sm-2" }, [
-                                _c(
-                                  "div",
-                                  {
-                                    staticClass:
-                                      "form-group has-float-label select-search-group"
-                                  },
-                                  [
-                                    _c(
-                                      "select",
-                                      {
-                                        staticClass:
-                                          "form-control capitalize select-search",
-                                        attrs: {
-                                          name: "formattype",
-                                          id: "formattype"
-                                        }
-                                      },
-                                      [
-                                        _c(
-                                          "option",
-                                          {
-                                            attrs: { value: "0", selected: "" }
-                                          },
-                                          [_vm._v("Single")]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "option",
-                                          { attrs: { value: "1" } },
-                                          [_vm._v("Combine")]
-                                        )
-                                      ]
-                                    ),
-                                    _vm._v(" "),
-                                    _c(
-                                      "label",
-                                      { attrs: { for: "formattype" } },
-                                      [_vm._v("Format")]
-                                    )
-                                  ]
-                                )
-                              ]),
-                              _vm._v(" "),
-                              _c("div", { staticClass: "col-sm-2" }, [
-                                _c(
-                                  "div",
-                                  {
-                                    staticClass:
-                                      "form-group has-float-label has-required"
-                                  },
-                                  [
-                                    _c(
-                                      "label",
-                                      { attrs: { for: "emp-month" } },
-                                      [_vm._v("Month")]
-                                    )
-                                  ]
-                                )
-                              ]),
-                              _vm._v(" "),
-                              _c("div", { staticClass: "col-sm-2" }, [
-                                _c(
-                                  "button",
-                                  {
-                                    staticClass: "btn btn-primary btn-sm",
-                                    attrs: {
-                                      onclick: "individual()",
-                                      type: "button",
-                                      id: "individualBtn"
-                                    }
-                                  },
-                                  [
-                                    _c("i", { staticClass: "fa fa-save" }),
-                                    _vm._v(" Generate")
-                                  ]
-                                )
-                              ])
-                            ])
-                          ])
-                        ])
-                      ]
-                    )
-                  ])
-                ])
+    return _c("div", { staticClass: "active-mat clearfix" }, [
+      _c("div", { staticClass: "container-fluid" }, [
+        _c("div", { staticClass: "row" }, [
+          _c("div", { staticClass: "col-sm-12" }, [
+            _c("a", { staticClass: "accordion-title" }, [
+              _c("span", { staticClass: "header-title" }, [
+                _vm._v(" Upload File ")
               ])
-            ]),
-            _vm._v(" "),
-            _c(
-              "div",
-              { staticClass: "iq-card iq-accordion-block accordion-active" },
-              [
-                _c("div", { staticClass: "active-mat clearfix" }, [
-                  _c("div", { staticClass: "container-fluid" }, [
-                    _c("div", { staticClass: "row" }, [
-                      _c("div", { staticClass: "col-sm-12" }, [
-                        _c("a", { staticClass: "accordion-title" }, [
-                          _c("span", { staticClass: "header-title" }, [
-                            _vm._v(" Entry Base ")
-                          ])
-                        ])
-                      ])
-                    ])
-                  ])
-                ]),
-                _vm._v(" "),
-                _c("div", { staticClass: "accordion-details" }, [
-                  _c("div", { staticClass: "panel" }, [
-                    _c("div", { staticClass: "panel-body" }, [
-                      _c("div", { staticClass: "content-body" }, [
-                        _c(
-                          "div",
-                          {
-                            staticClass:
-                              "table-wrapper-scroll-y table-custom-scrollbar"
-                          },
-                          [
-                            _c(
-                              "table",
-                              {
-                                staticClass:
-                                  "table table-bordered table-hover table-fixed",
-                                attrs: { id: "itemList" }
-                              },
-                              [
-                                _c("thead", [
-                                  _c(
-                                    "tr",
-                                    { staticClass: "text-center active" },
-                                    [
-                                      _c("th", { attrs: { width: "2%" } }, [
-                                        _c(
-                                          "button",
-                                          {
-                                            staticClass:
-                                              "btn btn-sm btn-outline-success addmore",
-                                            attrs: { type: "button" }
-                                          },
-                                          [
-                                            _c("i", {
-                                              staticClass: "fa fa-plus"
-                                            })
-                                          ]
-                                        )
-                                      ]),
-                                      _vm._v(" "),
-                                      _c("th", { attrs: { width: "2%" } }, [
-                                        _vm._v("SL.")
-                                      ]),
-                                      _vm._v(" "),
-                                      _c("th", { attrs: { width: "15%" } }, [
-                                        _vm._v("Id")
-                                      ]),
-                                      _vm._v(" "),
-                                      _c("th", { attrs: { width: "15%" } }, [
-                                        _vm._v("Name")
-                                      ]),
-                                      _vm._v(" "),
-                                      _c("th", { attrs: { width: "15%" } }, [
-                                        _vm._v("Designation")
-                                      ]),
-                                      _vm._v(" "),
-                                      _c("th", { attrs: { width: "15%" } }, [
-                                        _vm._v("Department")
-                                      ]),
-                                      _vm._v(" "),
-                                      _c("th", { attrs: { width: "8%" } }, [
-                                        _vm._v("Floor")
-                                      ]),
-                                      _vm._v(" "),
-                                      _c("th", { attrs: { width: "8%" } }, [
-                                        _vm._v("Line")
-                                      ]),
-                                      _vm._v(" "),
-                                      _c("th", { attrs: { width: "8%" } }, [
-                                        _vm._v("Amount")
-                                      ])
-                                    ]
-                                  )
-                                ]),
-                                _vm._v(" "),
-                                _c("tbody", [
-                                  _c("tr", [
-                                    _c("td", [
-                                      _c(
-                                        "button",
-                                        {
-                                          staticClass:
-                                            "btn btn-outline-danger delete btn-sm",
-                                          attrs: {
-                                            type: "button",
-                                            id: "deleteItem1",
-                                            onClick: "deleteItem(this.id)"
-                                          }
-                                        },
-                                        [
-                                          _c("i", {
-                                            staticClass: "fa fa-trash"
-                                          })
-                                        ]
-                                      )
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td", [_vm._v("1")]),
-                                    _vm._v(" "),
-                                    _c("td", [
-                                      _c("input", {
-                                        staticClass:
-                                          "form-control autocomplete_txt",
-                                        attrs: {
-                                          type: "text",
-                                          "data-type": "productCode",
-                                          name: "itemCode[]",
-                                          id: "itemNo_1",
-                                          autocomplete: "off"
-                                        }
-                                      })
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td", [
-                                      _c("input", {
-                                        staticClass:
-                                          "form-control autocomplete_txt",
-                                        attrs: {
-                                          type: "text",
-                                          "data-type": "productName",
-                                          name: "itemName[]",
-                                          id: "itemName_1",
-                                          autofocus: "autofocus",
-                                          autocomplete: "off",
-                                          required: ""
-                                        }
-                                      }),
-                                      _vm._v(" "),
-                                      _c("input", {
-                                        staticClass:
-                                          "form-control category_txt",
-                                        attrs: {
-                                          type: "hidden",
-                                          "data-type": "productCategory",
-                                          id: "itemCategory_1",
-                                          autocomplete: "off"
-                                        }
-                                      })
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td", [
-                                      _c("input", {
-                                        staticClass: "form-control changesNo",
-                                        attrs: {
-                                          type: "number",
-                                          step: "any",
-                                          min: "0",
-                                          value: "1",
-                                          name: "ava_quantity[]",
-                                          id: "ava_quantity_1",
-                                          autocomplete: "off",
-                                          onkeypress:
-                                            "return IsNumeric(event);",
-                                          ondrop: "return false;",
-                                          onpaste: "return false;"
-                                        }
-                                      })
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td", [
-                                      _c("input", {
-                                        staticClass:
-                                          "form-control changesNo quantity",
-                                        attrs: {
-                                          type: "number",
-                                          step: "any",
-                                          min: "1",
-                                          value: "1",
-                                          name: "quantity[]",
-                                          id: "quantity_1",
-                                          autocomplete: "off",
-                                          onkeypress:
-                                            "return IsNumeric(event);",
-                                          ondrop: "return false;",
-                                          onpaste: "return false;",
-                                          onClick: "this.select()"
-                                        }
-                                      })
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td", [
-                                      _c("input", {
-                                        staticClass: "form-control changesNo",
-                                        attrs: {
-                                          type: "number",
-                                          step: "any",
-                                          min: "0",
-                                          value: "0",
-                                          name: "price[]",
-                                          id: "price_1",
-                                          autocomplete: "off",
-                                          onkeypress:
-                                            "return IsNumeric(event);",
-                                          ondrop: "return false;",
-                                          onpaste: "return false;",
-                                          onClick: "this.select()"
-                                        }
-                                      })
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td", [
-                                      _c("input", {
-                                        staticClass: "form-control changesNo",
-                                        attrs: {
-                                          type: "number",
-                                          step: "any",
-                                          min: "0",
-                                          value: "0",
-                                          name: "purchase_price[]",
-                                          id: "purchaseprice_1",
-                                          autocomplete: "off",
-                                          onkeypress:
-                                            "return IsNumeric(event);",
-                                          ondrop: "return false;",
-                                          onpaste: "return false;",
-                                          onClick: "this.select()"
-                                        }
-                                      })
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td", [
-                                      _c("input", {
-                                        staticClass:
-                                          "form-control purchasetotalLinePrice",
-                                        attrs: {
-                                          type: "number",
-                                          step: "any",
-                                          id: "purchasetotal_1",
-                                          autocomplete: "off",
-                                          onkeypress:
-                                            "return IsNumeric(event);",
-                                          value: "0",
-                                          ondrop: "return false;",
-                                          onpaste: "return false;",
-                                          readonly: ""
-                                        }
-                                      })
-                                    ])
-                                  ])
-                                ])
-                              ]
-                            )
-                          ]
-                        )
-                      ])
-                    ])
-                  ])
-                ])
-              ]
-            )
+            ])
           ])
         ])
       ])
+    ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col-sm-4" }, [
+      _c(
+        "div",
+        {
+          staticClass:
+            "form-group select-search-group has-float-label has-required select-search-group"
+        },
+        [
+          _c("input", {
+            staticClass: "form-control",
+            staticStyle: { "line-height": "16px" },
+            attrs: { type: "file", id: "as_id" }
+          }),
+          _vm._v(" "),
+          _c("label", { attrs: { for: "as_id" } }, [_vm._v("Choose XLSX File")])
+        ]
+      )
+    ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "active-mat clearfix" }, [
+      _c("div", { staticClass: "container-fluid" }, [
+        _c("div", { staticClass: "row" }, [
+          _c("div", { staticClass: "col-sm-12" }, [
+            _c("a", { staticClass: "accordion-title" }, [
+              _c("span", { staticClass: "header-title" }, [
+                _vm._v(" Entry Base ")
+              ])
+            ])
+          ])
+        ])
+      ])
+    ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", [
+      _c("input", {
+        staticClass: "form-control",
+        attrs: { type: "text", readonly: "" }
+      })
+    ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", [
+      _c("input", {
+        staticClass: "form-control",
+        attrs: { type: "text", value: "", readonly: "" }
+      })
+    ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", [
+      _c("input", {
+        staticClass: "form-control",
+        attrs: { type: "text", value: "", readonly: "" }
+      })
+    ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", [
+      _c("input", {
+        staticClass: "form-control ",
+        attrs: { type: "text", value: "", readonly: "" }
+      })
+    ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", [
+      _c("input", {
+        staticClass: "form-control ",
+        attrs: { type: "text", value: "", readonly: "" }
+      })
+    ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "bottom-section pb-3" }, [
+      _c(
+        "button",
+        { staticClass: "btn btn-md btn-outline-success pull-right" },
+        [_c("i", { staticClass: "fa fa-save" }), _vm._v(" Save ")]
+      )
     ])
   }
 ]
@@ -57072,7 +57224,9 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Incentive_vue_vue_type_template_id_a1974bf2___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Incentive.vue?vue&type=template&id=a1974bf2& */ "./resources/js/components/Hr/payroll/Incentive.vue?vue&type=template&id=a1974bf2&");
 /* harmony import */ var _Incentive_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Incentive.vue?vue&type=script&lang=js& */ "./resources/js/components/Hr/payroll/Incentive.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+/* empty/unused harmony star reexport *//* harmony import */ var _Incentive_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Incentive.vue?vue&type=style&index=0&lang=css& */ "./resources/js/components/Hr/payroll/Incentive.vue?vue&type=style&index=0&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
 
 
 
@@ -57080,7 +57234,7 @@ __webpack_require__.r(__webpack_exports__);
 
 /* normalize component */
 
-var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
   _Incentive_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
   _Incentive_vue_vue_type_template_id_a1974bf2___WEBPACK_IMPORTED_MODULE_0__["render"],
   _Incentive_vue_vue_type_template_id_a1974bf2___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
@@ -57109,6 +57263,22 @@ component.options.__file = "resources/js/components/Hr/payroll/Incentive.vue"
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Incentive_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Incentive.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/payroll/Incentive.vue?vue&type=script&lang=js&");
 /* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Incentive_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Hr/payroll/Incentive.vue?vue&type=style&index=0&lang=css&":
+/*!*******************************************************************************************!*\
+  !*** ./resources/js/components/Hr/payroll/Incentive.vue?vue&type=style&index=0&lang=css& ***!
+  \*******************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Incentive_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Incentive.vue?vue&type=style&index=0&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/payroll/Incentive.vue?vue&type=style&index=0&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Incentive_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Incentive_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Incentive_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Incentive_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
 
 /***/ }),
 

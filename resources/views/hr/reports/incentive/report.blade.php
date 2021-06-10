@@ -195,15 +195,15 @@
 	        					}
 	        				@endphp
             		</p>
-            		<p class="subhead-left-text"> <b> Designation : </b> 
+            		{{-- <p class="subhead-left-text"> <b> Designation : </b> 
             			@php
-	        					if($input['designation'] != null){  
+	        					if(isset($input['designation']) && $input['designation'] != null){  
 	        							echo $designation[$input['designation']]['hr_designation_name']??'';
 	        					}else{
 	        						echo 'ALL';
 	        					}
 	        				@endphp
-            		</p>
+            		</p> --}}
             	</div>
             	<div style="width:12%;  float:left;">
             		<p class="subhead-left-text"> <b> OT/Non-OT : </b> <span class="subhead-right-text">

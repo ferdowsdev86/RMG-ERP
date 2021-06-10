@@ -23,9 +23,9 @@ class IncentiveExport implements FromView, WithHeadingRow
     public function view(): View
     {
     	if($this->type == 'operation'){
-        	// $getIncentiveList = $this->data;
-        	// $input = $this->input;
-         //    return view('hr.operation.incentive.excel', compact('getIncentiveList', 'input'));
+        	$getBillList = $this->data;
+        	$input = $this->input;
+            return view('hr.operation.incentive.excel', compact('getBillList', 'input'));
         }else{
             $fields = $this->data;
             return view('hr.reports.incentive.excel', $fields);

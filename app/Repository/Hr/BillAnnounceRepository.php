@@ -136,7 +136,7 @@ class BillAnnounceRepository implements BillAnnounceInterface
         ->delete();
     }
 
-    protected function removeBillAnncement($value)
+    public function removeBillAnncement($value)
     {
         return DB::table('hr_bill')
         ->where('as_id', $value['as_id'])
@@ -222,7 +222,6 @@ class BillAnnounceRepository implements BillAnnounceInterface
                     'amount' => $payAmount
                 ]);
             }else{
-                dd($value);
                 DB::table('hr_bill')
                 ->where('as_id', $value['as_id'])
                 ->where('bill_date', $value['in_date'])

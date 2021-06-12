@@ -620,8 +620,8 @@ p{
     padding: 3px 10px;
 }
 input[type="date" i] {
-  padding:5px;
-  font-size:11px;
+    padding: 5px !important;
+    font-size:11px;
 }
 
 .file-zone{
@@ -1347,7 +1347,6 @@ Bootstrap DatePicker (Start) - Version 1.9.0
 ---------------------------------------------------- */
 
 .datepicker {
-    border-radius: 0;
     padding: 0 !important;
 }
 .datepicker-days table thead, .datepicker-days table tbody, .datepicker-days table tfoot {

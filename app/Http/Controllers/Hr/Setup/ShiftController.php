@@ -62,7 +62,6 @@ class ShiftController extends Controller
         $ot_shift = collect($shifts)->where('ot_status',1)->pluck('hr_shift_name','hr_shift_name');
 
         $bill  = bill_type_by_id();
-
         return view('hr/setup/shift/create', compact('unitList', 'shifts','trashed','ot_shift','designation','bill'));
     	return view('hr/setup/shift', compact('unitList', 'shifts','trashed','ot_shift'));
     }
@@ -101,11 +100,9 @@ class ShiftController extends Controller
     // updated shift entry
     public function store(Request $request)
     {
-        
         try{
             // create shift
-            $this->shiftRepository->store($request);
-
+            $d = $this->shiftRepository->store($request);
             // create associate shift and bill entry
             toastr()->success('Shift successfully created!');
             return back();

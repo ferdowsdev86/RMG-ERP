@@ -7,7 +7,7 @@
 			$modeUrl = url("hr/reports/bill-announcement-report?$urldata&export=excel");
 		@endphp
 
-		<a href='{{ $modeUrl }}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 21px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
+		<a href='{{ $modeUrl }}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 13.5px; left: 72px;"><i class="fa fa-file-excel-o"></i></a>
 		@if(isset($input['selected'])) 
 		<br>
 		<br>

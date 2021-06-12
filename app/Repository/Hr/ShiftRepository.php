@@ -28,7 +28,7 @@ class ShiftRepository
 	                $this->attachBill($request->bill_type, $shift->id);
 	                
 	                // enter extra rules
-	                if(count($request->break_rule) > 0){
+	                if(isset($request->break_rule) && count($request->break_rule) > 0){
 	                    $break_rule = [];
 	                    foreach($request->break_rule as $k => $br){
 	                        $break_rule[$k] = [
@@ -68,7 +68,7 @@ class ShiftRepository
         $shift->hr_shift_start_time = $request->hr_shift_start_time;
         $shift->hr_shift_end_time = $request->hr_shift_end_time;
         $shift->hr_shift_break_time = $request->hr_shift_break_time;
-        //$shift->hr_shift_break_start = $request->hr_default_break_start;
+        $shift->hr_shift_break_start = $request->hr_default_break_start;
         $shift->hr_shift_default = $request->hr_shift_default??0;
         $shift->ot_status = $request->ot_status??0;
         $shift->ot_shift = $request->ot_shift??null;
@@ -81,7 +81,7 @@ class ShiftRepository
 
 	public function attachBill($bills, $shift_id)
 	{
-		if(count($bills) > 0){
+		if(isset($bills) && count($bills) > 0){
             $bill = [];
             foreach($bills as $k => $bl){
                 $bill[$k]['hr_shift_id'] = $shift_id;

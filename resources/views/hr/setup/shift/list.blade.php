@@ -1,5 +1,13 @@
 @extends('hr.layout')
 @section('title', 'Shift List')
+@push('css')
+    <style type="text/css">
+        .label-head{
+            background: #ffefef;
+            padding: 3px 5px;
+        }
+    </style>
+@endpush
 
 @section('main-content')
 <div class="main-content">
@@ -60,7 +68,7 @@
                                             {{-- <button type="button" class="btn btn-xs btn-success shift_times_btn" value="{{ $letters }}" data-toggle="modal" data-target="#myModal"><i class="fa fa-eye"></i></button> --}}
                                             {{-- <a type="button" href="{{ url('hr/setup/shift_update/'.$shift->hr_shift_id) }}" class='btn btn-xs btn-primary' data-toggle="tooltip" title="Edit"> <i class="ace-icon fa fa-pencil bigger-120"></i></a> --}}
                                             {{-- <a href="{{ url('hr/setup/shift/'.$shift->hr_shift_id) }}" type="button" class='btn btn-xs btn-danger' data-toggle="tooltip" title="Delete" onclick="return confirm('Are you sure?')"><i class="ace-icon fa fa-trash bigger-120"></i></a> --}}
-                                            <button type="button" class="btn btn-xs btn-success shift_times_btn" value="{{ $letters }}" data-toggle="modal" data-target="#myModal"><i class="fa fa-history"></i></button>
+                                            <button type="button" class="btn btn-xs btn-success shift_history_btn" data-id="{{ $shift->hr_shift_id }}" ><i class="fa fa-history"></i></button>
                                         </div>
                                     </td>
                                 </tr>
@@ -77,7 +85,7 @@
 
 {{-- shift history block --}}
     <div id="myModal" class="modal fade right" role="dialog">
-        <div class="modal-dialog">
+        <div class="modal-dialog" style="width: 1000px;">
 
             <!-- Modal content-->
             <div class="modal-content">
@@ -85,22 +93,7 @@
                     <h4 class="modal-title">Shift History</h4>
                     <button type="button" class="close" data-dismiss="modal">&times;</button>
                 </div>
-                <div class="modal-body">
-                    <table class="table table-striped table-bordered">
-                        <thead>
-                            <tr>
-                                <th>Shift Name</th>
-                                <th>Shift Code</th>
-                                <th>In-Time</th>
-                                <th>Out-Time</th>
-                                <th>Break-Time</th>
-                                <th>Created At</th>
-                            </tr>
-                        </thead>
-                        <tbody  id="modal_table_body">
-
-                        </tbody>
-                    </table>
+                <div id="shift-details" class="modal-body">
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-danger btn-sm no-padding" style="border-radius: 2px;" data-dismiss="modal">Close</button>
@@ -113,3 +106,26 @@
 {{-- get shift details --}}
 
 @endsection
+@push('js')
+<script type="text/javascript">
+    $(document).on('click', '.shift_history_btn', function(){
+        $('#myModal').modal('show');
+        $('#shift-details').html(loaderContent);
+        let id = $(this).data('id');
+
+        $.ajax({
+            url : "{{ url('hr/operation/getshift') }}/"+id,
+            method: 'get',
+            success: function(data)
+            {
+                $('#shift-details').html(data);
+            },
+            error: function()
+            {
+                $.notify('failed...');
+            }
+        });
+    });
+    
+</script>
+@endpush

@@ -74,15 +74,7 @@ class ShiftController extends Controller
         $unitids = implode(",", auth()->user()->unit_permissions());
 
         $shifts = DB::select("SELECT
-            s1.hr_shift_id,
-            s1.hr_shift_name,
-            s1.hr_shift_code,
-            s1.hr_shift_start_time,
-            s1.hr_shift_end_time,
-            s1.bill_eligible,
-            s1.ot_status,
-            s1.ot_shift,
-            s1.hr_shift_break_time,u.hr_unit_short_name
+            s1.*,u.hr_unit_short_name
             FROM hr_shift s1
             LEFT JOIN hr_shift s2
             ON (s1.hr_shift_unit_id = s2.hr_shift_unit_id AND s1.hr_shift_name = s2.hr_shift_name AND s1.hr_shift_id < s2.hr_shift_id)
@@ -96,11 +88,11 @@ class ShiftController extends Controller
     }
 
 
-    public function view($id, Shift $shift)
+    public function view($id)
     {
-        $get = $shift->with(['bills','breaks','customBreaks'])->find($id);
+        $shift = Shift::with(['unit','bills','breaks','customBreaks','histories'])->find($id);
 
-        dd($get);
+        return view('hr.setup.shift.shift_details',compact('shift'));
     }
 
 

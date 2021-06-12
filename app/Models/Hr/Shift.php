@@ -7,6 +7,7 @@ use App\Models\Hr\Shift;
 use App\Models\Hr\ShiftBill;
 use App\Models\Hr\ShiftCustomBreak;
 use App\Models\Hr\ShiftExtraBreak;
+use App\Models\Hr\ShiftHistory;
 use App\Models\Hr\Unit;
 use Awobaz\Compoships\Compoships;
 use Illuminate\Database\Eloquent\Model;
@@ -50,10 +51,7 @@ class Shift extends Model
         ->toArray();
     }
 
-    public function unit()
-    {
-        return $this->belongsTo(Unit::class, 'hr_shift_unit_id', 'hr_unit_id');
-    }
+    
 
     public static function checkExistsShiftCode($unit, $code)
     {
@@ -82,6 +80,11 @@ class Shift extends Model
         ->first();
     }
 
+    public function unit()
+    {
+        return $this->belongsTo(Unit::class, 'hr_shift_unit_id', 'hr_unit_id');
+    }
+
     // get associated shift bills with history
 
     public function bills()
@@ -94,6 +97,13 @@ class Shift extends Model
     public function breaks()
     {
         return $this->hasMany(ShiftExtraBreak::class,'hr_shift_id','hr_shift_id');
+    }
+
+    // get shift history
+
+    public function histories()
+    {
+        return $this->hasMany(ShiftHistory::class,'hr_shift_id','hr_shift_id');
     }
 
     // get shift break custom rules

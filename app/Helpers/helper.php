@@ -1,23 +1,24 @@
 <?php
+use App\Models\District;
 use App\Models\Employee;
 use App\Models\Hr\Area;
+use App\Models\Hr\BillType;
+use App\Models\Hr\BonusType;
 use App\Models\Hr\Department;
 use App\Models\Hr\Designation;
+use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\Floor;
 use App\Models\Hr\HrMonthlySalary;
+use App\Models\Hr\Leave;
 use App\Models\Hr\Line;
+use App\Models\Hr\Location;
 use App\Models\Hr\SalaryAudit;
 use App\Models\Hr\Section;
 use App\Models\Hr\Shift;
 use App\Models\Hr\Subsection;
-use App\Models\Hr\Location;
 use App\Models\Hr\Unit;
-use App\Models\Hr\EarnedLeave;
-use App\Models\Hr\Leave;
-use App\Models\District;
 use App\Models\Upazilla;
 use App\Models\UserLog;
-use App\Models\Hr\BonusType;
 use App\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -1210,7 +1211,9 @@ function monthly_navbar($yearMonth){
 if(!function_exists('bill_type_by_id')){
     function bill_type_by_id()
     {
-        return ['1'=>'Tiffin','2'=>'Dinner', '3'=>'Lunch', '4'=>'Iftar'];
+        return  Cache::remember('bill_type_by_id', Carbon::now()->addHour(12), function () {
+            return BillType::pluck('name', 'id');
+        });
     }
 }
 

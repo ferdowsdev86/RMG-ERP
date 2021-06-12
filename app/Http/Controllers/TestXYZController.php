@@ -2020,7 +2020,7 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId =9071;//15794;//9071; //3762;
+        $asId =16489;//15794;//9071; //3762;
         $year = 2021;
         $month = '05';
         $totalDay = 31;
@@ -2150,67 +2150,7 @@ class TestXYZController extends Controller
     }
 
     public function unitTransfer(){
-        $getData = array(
-            0 => array('03M101315N', '2nd FLOOR', 'F4'),
-            1 => array('20M108333N', '2nd FLOOR', 'F4'),
-            2 => array('05J100024N', '1ST FLOOR', 'F2'),
-            3 => array('06A100999N', '1ST FLOOR', 'F2'),
-            4 => array('18C101566N', '2nd FLOOR', 'BT'),
-            5 => array('18C101577N', '2nd FLOOR', 'BT'),
-            6 => array('18B101581N', '2nd FLOOR', 'BT'),
-            7 => array('18C101587N', '2nd FLOOR', 'F6'),
-            8 => array('18D101609N', '2nd FLOOR', 'F4'),
-            9 => array('18C101688N', '1ST FLOOR', 'F3'),
-            10 => array('18J101695N', '2nd FLOOR', 'F4'),
-            11 => array('19D101651N', '2nd FLOOR', 'F4'),
-            12 => array('21B109393N', '2nd FLOOR', 'BT'),
-            13 => array('18B101669N', '2nd FLOOR', 'BT'),
-            14 => array('21B109372N', '', ''),
-            15 => array('21B109394N', '2nd FLOOR', 'BT'),
-            16 => array('18B101771N', '2nd FLOOR', 'F4'),
-            17 => array('18B101854N', '2nd FLOOR', ''),
-            18 => array('18K100286N', '10TH FLOOR', '22'),
-            19 => array('18C101731N', '2nd FLOOR', 'F4'),
-            20 => array('18B101744N', '2nd FLOOR', 'F4'),
-            21 => array('18A101760N', '2nd FLOOR', 'F4'),
-            22 => array('18C106518N', '2nd FLOOR', 'F4'),
-            23 => array('20M108556N', '2nd FLOOR', 'F4'),
-            24 => array('20M108828N', '2nd FLOOR', 'F5'),
-            25 => array('19G101818N', '2nd FLOOR', 'F4'),
-            26 => array('19K106128N', '2nd FLOOR', 'F4'),
-            27 => array('19K106129N', '2nd FLOOR', 'F4'),
-            28 => array('19K106130N', '2nd FLOOR', 'F4'),
-            29 => array('19M106489N', '1ST FLOOR', 'F2'),
-            30 => array('20M108694N', '1ST FLOOR', 'F2'),
-            31 => array('20L108073N', '1ST FLOOR', 'F3'),
-            32 => array('20L108170N', '1ST FLOOR', 'F2'),
-            33 => array('20L108189N', '1ST FLOOR', 'F2'),
-            34 => array('20L108192N', '2nd FLOOR', 'F4'),
-            35 => array('20L108196N', '1ST FLOOR', 'F3'),
-            36 => array('20L108197N', '2nd FLOOR', 'BT'),
-            37 => array('20L108198N', '1ST FLOOR', 'F2'),
-            38 => array('20M108577N', '2nd FLOOR', 'F6'),
-            39 => array('20M108582N', '2nd FLOOR', 'F4'),
-            40 => array('20M108584N', '2nd FLOOR', 'F5'),
-            41 => array('20M108585N', '2nd FLOOR', 'F4'),
-            42 => array('20M108587N', '1ST FLOOR', 'F2'),
-            43 => array('18M500033O', '2nd FLOOR', 'F5'),
-            44 => array('18D500050O', '2nd FLOOR', 'F4'),
-            45 => array('18M500081O', '2nd FLOOR', 'F4'),
-            46 => array('19C500155O', '2nd FLOOR', 'F4'),
-            47 => array('89E100032N', '3RD FLOOR', 'CT'),
-            48 => array('15L101334N', '2ND FLOOR', 'F6'),
-            49 => array('11L101349N', '9TH FLOOR', ''),
-            50 => array('17J101365N', '1ST FLOOR', 'F2'),
-            51 => array('06H101366N', '9TH FLOOR', ''),
-            52 => array('10G101369N', '3RD FLOOR', 'CT'),
-            53 => array('07E101869N', '9TH FLOOR', 'CT'),
-            54 => array('21B109371N', '3RD FLOOR', 'CT'),
-            55 => array('13H101894N', '9TH FLOOR', 'CT'),
-            56 => array('18A101903N', '9TH FLOOR', 'CT'),
-            57 => array('21B109380N', '3RD FLOOR', 'CT'),
-            58 => array('18A500250O', '9TH FLOOR', 'CT'),
-        );
+        $getData = array();
 
         foreach($getData as $data){
             $associate = $data[0];

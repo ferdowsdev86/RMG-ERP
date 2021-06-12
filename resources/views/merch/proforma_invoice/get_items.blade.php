@@ -1,18 +1,20 @@
- <tr class="row-t tr_booking_id_{{$BookingInfo->id}}" style="display:none;"><input type="hidden" name="booking_id[]" value="{{$BookingInfo->id}}"> 
-@foreach($bookCo As $cat)
+ <tr class="row-t tr_booking_id_{{$BookingInfo->id}}" style="display:none;"><input type="hidden" name="booking_id[]" value="{{$BookingInfo->id}}">
+ @foreach($bookCo As $cat)
 	@foreach($cat As $key => $items)
-			@php 
+			@php
 				$count = 0;
 				$rowCounts= 0;
 				$class_sl= 'item-'.substr(md5(mt_rand()), 0, 7);
 			@endphp
 			@foreach($items As $key => $item)
 				@php
-					$piItemQty = Custom::getPiItemsQty($BookingInfo->id,$item->id)??0;
-					$remain = $item->booking_qty - $piItemQty;
+					//$piItemQty = Custom::getPiItemsQty($BookingInfo->id,$item->id)??0;
+					$piItemQty = Custom::getPiItemsQty($BookingInfo->id)??0;
+					//$remain = $item->booking_qty - $piItemQty;
+					$remain = $piItemQty;
 					if(isset($pi_id) && $pi_id !=''){
 						$piItemQtyThis = Custom::getPiItemsQtyByPi($BookingInfo->id,$item->id,$pi_id)??0;
-						$remain = $remain+$piItemQtyThis;
+						$remain = $remain+$piItemQtyThis??0;
 
 					}
 					if($remain>0){
@@ -23,21 +25,22 @@
 
 			@endforeach
 			@foreach($items As $key => $item)
-				@php 
+				@php
 				if($item->mcat_name == 'Fabric'){
 					$classNamePre = 'fab';
 				}else if($item->mcat_name == 'Sewing Accessories'){
 					$classNamePre = 'sw';
 				}else if($item->mcat_name == 'Finishing Accessories'){
 					$classNamePre = 'fin';
-				} 
+				}
 
-				$piItemQty = Custom::getPiItemsQty($BookingInfo->id,$item->id)??0;
-				$remain = $item->booking_qty - $piItemQty;
+				//$piItemQty = Custom::getPiItemsQty($BookingInfo->id,$item->id)??0;
+				$piItemQty = Custom::getPiItemsQty($BookingInfo->id)??0;
+				//$remain = $item->booking_qty - $piItemQty;
+				$remain = $piItemQty;
 				if(isset($pi_id) && $pi_id !=''){
 					$piItemQtyThis = Custom::getPiItemsQtyByPi($BookingInfo->id,$item->id,$pi_id)??0;
-					$remain = $remain+$piItemQtyThis;
-
+					$remain = $remain+$piItemQtyThis??0;
 				}
 				@endphp
 				@if($remain>0)
@@ -89,7 +92,7 @@
 
 						</td>
 						<td>
-							<input type="text" class="{{$classNamePre}}_pi_value" value="{{ round(($remain)*($item->precost_unit_price),6)}}"  readonly="readonly">	
+							<input type="text" class="{{$classNamePre}}_pi_value" value="{{ round(($remain)*($item->precost_unit_price),6)}}"  readonly="readonly">
 						</td>
 						<td>
 							<input type="text" placeholder="Y-m-d" name="booking[{{$BookingInfo->id}}][{{$item->id}}][shipped_date]"  class="ship-date col-xs-12 form-control input-sm " data-validation="required" data-validation-optional="true" >
@@ -117,7 +120,7 @@
 							<input type="text" data-cost="{{($item->precost_unit_price)}}" class="{{$classNamePre}}_pi_qty {{$class_sl}}" value="{{ $remain }}" name="booking[{{$BookingInfo->id}}][{{$item->id}}][pi_qty]" >
 						</td>
 						<td>
-							<input type="text" class="{{$classNamePre}}_pi_value " value="{{ round(($remain)*($item->precost_unit_price),6)}}"  readonly="readonly">						
+							<input type="text" class="{{$classNamePre}}_pi_value " value="{{ round(($remain)*($item->precost_unit_price),6)}}"  readonly="readonly">
 						</td>
 						<td>
 							<input type="text" placeholder="Y-m-d" name="booking[{{$BookingInfo->id}}][{{$item->id}}][shipped_date]" class="ship-date col-xs-12 form-control input-sm " data-validation="required" data-validation-optional="true" >

@@ -68,8 +68,11 @@
 			
 			<div class="top_summery_section">
 				<div class="page-header">
+						<div>
+							<h4 style="margin:4px 10px; font-weight: bold; text-align: center;">@if($btype != '') {{ $billType[$btype] }} @endif Bill @if($input['report_format'] == 0) Details @else Summary @endif Report </h4>
+						</div>
             <div class="row w-100" style="">
-            	<div style="width:26%; padding-left:15px; padding-right:15px;padding-top:10px; float:left;">
+            	<div style="width:26%; padding-left:15px; padding-right:15px; float:left;">
             		<p class="subhead-left-text"> <b>	Unit : </b>
             				@php
             					if($input['unit'] != null){
@@ -116,7 +119,7 @@
             				@endphp
             		</p>
             	</div>
-            	<div style="width:10%;padding-top:10px; float:left;">
+            	<div style="width:10%; float:left;">
             		<p class="subhead-left-text"> <b>	Area : </b> 
 	        				@php
 	        					if($input['area'] != null){  
@@ -146,8 +149,6 @@
             		</p>
             	</div>
             	<div style="width:26%; float:left;">
-            		<h4 style="margin:4px 10px; font-weight: bold; text-align: center;">@if($btype != '') {{ $billType[$btype] }} @endif Bill @if($input['report_format'] == 0) Details @else Summary @endif Report </h4>
-            
 		            <table class="table no-border f-14" border="0" style="width:100%;margin-bottom:0;font-size:13px;text-align:left"  cellpadding="5">
 		            	<tr>
 		            		<td>
@@ -164,7 +165,7 @@
 		            </table>
             	</div>
             	
-            	<div style="width:21%;padding-top:10px; float:left;">
+            	<div style="width:21%; float:left;">
             		<p class="subhead-left-text"> <b> Department : </b>
             			@php
 	        					if($input['department'] != null){  
@@ -202,7 +203,7 @@
 	        				@endphp
             		</p>
             	</div>
-            	<div style="width:12%; padding-top:10px; float:left;">
+            	<div style="width:12%;  float:left;">
             		<p class="subhead-left-text"> <b> OT/Non-OT : </b> <span class="subhead-right-text">
             			@php
 	        					if($input['otnonot'] != null){  
@@ -549,35 +550,35 @@
 
   }
 
-    $('[data-toggle="popover"]').popover({
-	    html: true,
-	    trigger: 'manual',
-	    content: function() {
-	      return $.ajax({
-		      url : "/hr/reports/bill-single-report",
-		      data:{
-		      	as_id: $(this).data('id'),
-		      	from_date: $(this).data('fromdate'),
-		      	to_date: $(this).data('todate'),
-		      	pay_status: $(this).data('paytype'),
-		      	unit: $(this).data('unit')
-		      },
-		      dataType: 'html',
-		      type: 'get',
-		      async: false,
-		      success: function(response)
-		      {
-		      	return response;
-		      },
-		      error: function(reject)
-		      {
-		        return '';
-		      }
-		    }).responseText;
+   //  $('[data-toggle="popover"]').popover({
+	  //   html: true,
+	  //   trigger: 'manual',
+	  //   content: function() {
+	  //     return $.ajax({
+		 //      url : "/hr/reports/bill-single-report",
+		 //      data:{
+		 //      	as_id: $(this).data('id'),
+		 //      	from_date: $(this).data('fromdate'),
+		 //      	to_date: $(this).data('todate'),
+		 //      	pay_status: $(this).data('paytype'),
+		 //      	unit: $(this).data('unit')
+		 //      },
+		 //      dataType: 'html',
+		 //      type: 'get',
+		 //      async: false,
+		 //      success: function(response)
+		 //      {
+		 //      	return response;
+		 //      },
+		 //      error: function(reject)
+		 //      {
+		 //        return '';
+		 //      }
+		 //    }).responseText;
 
-	    }
-	  }).click(function(e) {
-	  	// $(".popover-data").popover('hide');
-	    $(this).popover('toggle');
-	  });
+	  //   }
+	  // }).click(function(e) {
+	  // 	// $(".popover-data").popover('hide');
+	  //   $(this).popover('toggle');
+	  // });
 </script>

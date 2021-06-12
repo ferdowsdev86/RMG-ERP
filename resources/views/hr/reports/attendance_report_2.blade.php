@@ -88,7 +88,7 @@
                                     <button type="button" class="btn btn-primary btn-sm" id="report"><i class="fa fa-save"></i> Generate</button>
                                     <div class="buttons hide inline" style="display: initial;">
     
-                                    <button type="button" onClick="printMe('PrintArea')" class="btn btn-warning btn-sm" title="Print">
+                                    <button type="button" onClick="printDiv('PrintArea')" class="btn btn-warning btn-sm" title="Print">
                                         <i class="fa fa-print"></i>
                                     </button>
                                     <button type="button"  id="excel"  class="showprint btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
@@ -182,22 +182,6 @@
             },1000);
         }
     }
-
-
-    function printMe(el)
-    { 
-        var myWindow=window.open('','','width=800,height=800');
-        myWindow.document.write('<html><head></head><body style="font-size:10px;">');
-        myWindow.document.write(document.getElementById(el).innerHTML);
-        myWindow.document.write('</body></html>');
-        myWindow.focus();
-        myWindow.print();
-        myWindow.close();
-    }
-
-    
-
-    
 
 </script>
 @endpush

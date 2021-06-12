@@ -358,6 +358,12 @@
                 padding: 10px;
                 line-height: 1.8em;
             }
+            .slide-image{
+                max-width: 100%;
+                height: 200px;
+                width: 200px;
+                object-fit: cover;
+            }
 
         </style>
         <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
@@ -425,7 +431,7 @@
                                                                 @foreach( $styleImages as $styleImage )
                                                                     <div class=" carousel-item {{ $loop->first ? 'active' : '' }}">
                                                                         <div class="d-flex justify-content-center w-100 h-100">
-                                                                        <img class="img-fluid align-middle" src="{{ asset(!empty($styleImage->image)?$styleImage->image:'assets/images/avatars/profile-pic.jpg') }}" alt="No Image">
+                                                                        <img class="img-fluid align-middle slide-image" src="{{ asset(!empty($styleImage->image)?$styleImage->image:'assets/images/avatars/profile-pic.jpg') }}" alt="No Image">
                                                                           </div>  
                                                                     </div>
                                                                 @endforeach

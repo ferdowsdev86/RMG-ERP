@@ -34,6 +34,9 @@
             background: #ffefef;
             padding: 3px 5px;
         }
+        #primary-additional-break .remove-additional-break{
+            display: none;
+        }
         
 
     </style>
@@ -117,13 +120,13 @@
                                         </div> 
                                         <p class="label-head mb-3 mt-3"><strong>
                                             <i class="fa fa-money text-primary"></i>
-                                            &nbsp; Add Bill
+                                            &nbsp; Bill
                                         </strong></p>
                                         <div class=""> 
                                             @foreach($bill as $k => $b)
                                                 <div class="form-group custom-control custom-checkbox custom-checkbox-color-check mb-1">
-                                                   <input type="checkbox" name="ot_status" class="custom-control-input bg-primary" id="customCheck-{{$k }}"  value="{{$k }}">
-                                                   <label class="custom-control-label" for="customCheck-{{$k }}"> {{$b}}</label>
+                                                   <input type="checkbox" name="bill_type[]" class="custom-control-input bg-primary" id="bill-check-{{$k }}"  value="{{$k }}">
+                                                   <label class="custom-control-label" for="bill-check-{{$k }}"> {{$b}}</label>
                                                 </div>
                                             @endforeach
                                         </div>
@@ -166,15 +169,15 @@
                                             <div id="primary-additional-break">
                                                 <div  class="row additional-break-child">
                                                     <div class="col-sm-2 pr-0">
-                                                        <div class="form-group has-required has-float-label">
-                                                            <input type="text" id="additional_break_time" name="additional_break_time[]" required="required" placeholder="Break time in Minutes" value="" class="form-control" onClick="this.select();" />
+                                                        <div class="form-group  has-float-label">
+                                                            <input type="text" id="additional_break_time" name="additional_break_time[]" placeholder="Break time in Minutes" value="" class="form-control" onClick="this.select();" />
                                                             <label  for="additional_break_time">Break Minute</label>
                                                         </div>
                                                     </div>
                                                     
                                                     <div class="col-sm-2 pr-0">
-                                                        <div class="form-group has-required has-float-label">
-                                                            <input type="text" name="additional_break_start[]" id="additional_break_start[]" class="time form-control" value="" required="required" placeholder="--:--:--" onClick="this.select();" />
+                                                        <div class="form-group  has-float-label">
+                                                            <input type="text" name="additional_break_start[]" id="additional_break_start[]" class="time form-control" value="" placeholder="--:--:--" onClick="this.select();" />
                                                             <label  for="additional_break_start">Start Time</label>
                                                         </div>
                                                     </div>
@@ -192,7 +195,7 @@
                                                         
                                                     </div>
                                                     <div class="col-sm-2 pl-0">
-                                                        <button class="btn btn-danger btn-sm remove-additional-break">
+                                                        <button type="button" class="btn btn-danger btn-sm remove-additional-break">
                                                             <i class="fa fa-trash "></i>
                                                         </button>
                                                         <button  type="button" class="btn btn-custom-danger btn-primary btn-sm btn-additional-break" >+</button>
@@ -262,9 +265,9 @@ $(document).on('click', '.btn-additional-break',function(){
     $('.additional-break-parent').append(pab)
 })
 
-function generateContent(arr, id)
+function generateContent(arr, id = null)
 {
-    let pt  = (id == ''?'break_rule':'additional_break_rule['+id+']'),
+    let pt  = (id?'additional_break_rule['+id+']':'break_rule');
         cnt = '<div class="extra-break-json">';
     cnt += '<p><span class="d-inline-block w-80px">Break </span> : ' +arr.rule_break_time+' Min</p>';
     if(typeof arr.rule_days !== 'undefined'){ 
@@ -304,6 +307,12 @@ $(document).on('click', '.remove-item', function(){
         $(this).parent().remove();
     }
 })
+$(document).on('click', '.remove-additional-break', function(){
+    if(confirm('Are you sure?')){
+        $(this).parent().parent().remove();
+    }
+})
+
 
 
 $(document).on('click','#add-break', function(){

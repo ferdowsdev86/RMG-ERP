@@ -735,9 +735,9 @@ Route::group(['middleware' => 'permission:Performance Appraisal'], function(){
 
 //shift
 Route::get('hr/operation/shift','Hr\Setup\ShiftController@shift')->middleware(['permission:Shift Assign']);
+Route::get('hr/operation/shift/{id}','Hr\Setup\ShiftController@edit')->middleware(['permission:Shift Assign']);
 Route::get('hr/operation/shift_update/{hr_shift_id}','Hr\Setup\ShiftController@shiftUpdate')->middleware(['permission:Shift Assign']);
 Route::get('hr/setup/getShiftListByLineID','Hr\Setup\ShiftController@getShiftListByLineID');
-Route::post('hr/setup/shift','Hr\Setup\ShiftController@shiftStore');
 Route::get('hr/setup/shift/{hr_shift_id}','Hr\Setup\ShiftController@shiftDelete');
 Route::post('hr/setup/shift_update','Hr\Setup\ShiftController@shiftUpdateStore');
 
@@ -993,7 +993,7 @@ Route::post('hr/setup/line_update','Hr\Setup\LineController@lineUpdateStore');
 //shift
 Route::get('hr/setup/shift','Hr\Setup\ShiftController@shift');
 Route::get('hr/setup/getShiftListByLineID','Hr\Setup\ShiftController@getShiftListByLineID');
-Route::post('hr/setup/shift','Hr\Setup\ShiftController@shiftStore');
+Route::post('hr/setup/shift','Hr\Setup\ShiftController@store');
 Route::get('hr/setup/shift/{hr_shift_id}','Hr\Setup\ShiftController@shiftDelete');
 Route::get('hr/setup/shift_update/{hr_shift_id}','Hr\Setup\ShiftController@shiftUpdate');
 Route::post('hr/setup/shift_update','Hr\Setup\ShiftController@shiftUpdateStore');

@@ -23,6 +23,7 @@ class CreateHrIncentiveBonusTable extends Migration
                 $table->float('target_given')->nullable();
                 $table->float('target_achieve')->nullable();
                 $table->tinyInteger('pay_status')->default(0);
+                $table->date('pay_date')->nullable();
                 $table->integer('style_id')->unsigned()->nullable();
                 $table->integer('line_id')->unsigned()->nullable();
                 $table->timestamps();
@@ -32,7 +33,7 @@ class CreateHrIncentiveBonusTable extends Migration
             {
                 //$table->foreign('as_id', 'FK_as_id_from_basic_table')->references('as_id')->on('hr_as_basic_info');
 
-                $table->foreign('line_id', 'FK_line_id_from_hr_line_table')->references('hr_line_id')->on('hr_line');
+                //$table->foreign('line_id', 'FK_line_id_from_hr_line_table')->references('hr_line_id')->on('hr_line');
                 // 
                 $table->index(['as_id', 'date']);
                 // 

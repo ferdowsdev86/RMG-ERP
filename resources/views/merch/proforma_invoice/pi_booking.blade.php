@@ -41,10 +41,10 @@
                                     </div>
 
                                     <div class="form-group has-float-label has-required">
-                                        <input type="date" class="pi_date datepicker form-control" id="pi_no"
-                                               name="pi_no" placeholder="Y-m-d" required="required" value=" "
+                                        <input type="text" class="pi_no form-control" id="pi_no"
+                                               name="pi_no"  required="required" value=" "
                                                autocomplete="off"/>
-                                        <label for="pi_date">PI No</label>
+                                        <label for="pi_no">PI No</label>
                                     </div>
 
                                     <div class="form-group has-float-label has-required">

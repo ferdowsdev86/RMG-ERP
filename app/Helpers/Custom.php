@@ -629,6 +629,14 @@ class Custom
         return $bookedPi;
     }
 
+/*    public static function getPiQty($booking_id)
+    {
+        $bookedPi =  DB::table('mr_po_booking_detail')
+            ->where('mr_po_booking_id', $booking_id)
+            ->sum('booking_qty');
+        return $bookedPi;
+    }*/
+
     public static function getPiQtyByPi($booking_id,$pi_id)
     {
         $bookedPi =  DB::table('cm_pi_bom')
@@ -638,12 +646,19 @@ class Custom
         return $bookedPi;
     }
 
-    public static function getPiItemsQty($booking_id,$item)
+/*    public static function getPiItemsQty($booking_id,$item)
     {
         $bookedPi =  DB::table('cm_pi_bom')
                     ->where('mr_po_booking_id', $booking_id)
                     ->where('mr_order_booking_id',$item)
                     ->sum('pi_qty');
+        return $bookedPi;
+    }*/
+    public static function getPiItemsQty($booking_id)
+    {
+        $bookedPi =  DB::table('mr_po_booking_detail')
+                    ->where('mr_po_booking_id', $booking_id)
+                    ->sum('booking_qty');
         return $bookedPi;
     }
     public static function getPiItemsQtyByPi($booking_id,$item,$pi_id)
@@ -658,8 +673,8 @@ class Custom
 
     public static function getBookingItemNames($booking_id)
     {
-        $booking = DB::table('mr_order_booking AS mob')
-                    ->where('mob.mr_po_booking_id', $booking_id)
+        $booking = DB::table('mr_po_bom_costing_booking AS mob')
+                    ->where('mob.po_id', $booking_id)
                     ->Join('mr_cat_item As i','i.id','mob.mr_cat_item_id')
                     ->pluck('item_name')
                     ->unique()

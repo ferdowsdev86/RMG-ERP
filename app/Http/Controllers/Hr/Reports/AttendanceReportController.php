@@ -509,10 +509,17 @@ class AttendanceReportController extends Controller
 				->where('hr_area_status',1)
 				->get();
 
-		//return "hi";
+		// if today get Employees of night shift
+		/*if($date == date('Y-m-d')){
+			$shift = 
+		}*/
+
 
     	return view('hr.reports.att_summary_report_render', compact('area','ot','nonot','unit','date', 'input'))->render();
     }
+
+
+
 
 
     public function getAttEmployee(Request $request)
@@ -760,19 +767,44 @@ class AttendanceReportController extends Controller
 
     }
 
+    // get employees of a date
+
+    /*public function getDateWiseEmployee($unit, $date)
+    {
+    	return DB::table('hr_as_basic_info')
+    			->whereIn('associate_id', auth()->user()->permitted_associate())
+    			->when($unit == 100, function($q){
+    				$q->whereIn('as_unit_id',[1,4])
+    				  ->where('as_location', '!=', 12)
+    			})
+    			->when($unit == 101, function($q){
+    				$q->whereIn('as_unit_id',[1,4,5])
+    				  ->where('as_department_id', '!=', 67)
+    			})
+    }*/
+
+
+
+    // get att table
+    public function getAttTable($unit)
+    {
+    	return ($unit == 100 || $unit == 103 ||$unit == 101 || $unit == 102)?'hr_attendance_mbm AS a':(get_att_table($unit).' AS a');
+    }
+
+
+
+
+
     
     public function otEmpAttendance($unit = null, $date = null, $ot)
     {
 
-    	if($unit == 100 || $unit == 103 ||$unit == 101 || $unit == 102){
-    		$tablename = 'hr_attendance_mbm AS a';
-    	}else{
-			$tablename = get_att_table($unit).' AS a';
-    	}
+    	$tablename = $this->getAttTable($unit);
 		
 		$data = array();
 
 		$query = DB::table('hr_as_basic_info')
+				 ->select('as_id','associate_id','as_shift_id')
 				 ->whereIn('associate_id', auth()->user()->permitted_associate());
 
 		if ($unit  == 101 || $unit == 102 || $unit == 103) {
@@ -796,10 +828,19 @@ class AttendanceReportController extends Controller
 		}else if($unit == 1|| $unit == 4 || $unit == 5 || $unit  == 101 || $unit == 100){
 			$query->where('as_location', '!=', 12);
 		}
-		$employees = $query->where('as_doj','<=', $date)
+
+		$allEmps = $query->where('as_doj','<=', $date)
 					->where('as_status',1) 
 					->where('as_ot', $ot)
-					->pluck('associate_id')->toArray();
+					->get();
+
+
+
+
+
+
+
+		$employees = collect($allEmps)->pluck('associate_id')->toArray();
 
 
 
@@ -818,8 +859,7 @@ class AttendanceReportController extends Controller
 				->whereIn('associate_id', $employees)
 				->groupBy('as_subsection_id')
 				->get()
-				->filter(function ($item)
-		        {
+				->filter(function ($item){
 		            return $item->count > 0;
 		        })
 				->pluck('count','as_subsection_id')->toArray();
@@ -869,6 +909,17 @@ class AttendanceReportController extends Controller
     				->pluck('associate_id')->toArray();
 
     	$employees = array_diff($employees, $leaves);
+
+
+    	// modify absent
+
+
+    	if($date == date('Y-m-d')){
+    		// check shift data
+    		/*$shifts = DB::table('hr_shift_roaster')
+    					->whereIn('associate_id', $employees)
+    					->*/
+    	}
 
     	$data['absent'] = DB::table('hr_absent AS a')
     				->where('a.date', $date)

@@ -742,7 +742,9 @@ Route::group(['middleware' => 'permission:Performance Appraisal'], function(){
 
 //shift
 Route::get('hr/operation/shift','Hr\Setup\ShiftController@shift')->middleware(['permission:Shift Assign']);
+Route::get('hr/operation/shift/list','Hr\Setup\ShiftController@list')->middleware(['permission:Shift Assign']);
 Route::get('hr/operation/shift/{id}','Hr\Setup\ShiftController@edit')->middleware(['permission:Shift Assign']);
+Route::get('hr/operation/getshift/{id}','Hr\Setup\ShiftController@view')->middleware(['permission:Shift Assign']);
 Route::get('hr/operation/shift_update/{hr_shift_id}','Hr\Setup\ShiftController@shiftUpdate')->middleware(['permission:Shift Assign']);
 Route::get('hr/setup/getShiftListByLineID','Hr\Setup\ShiftController@getShiftListByLineID');
 Route::get('hr/setup/shift/{hr_shift_id}','Hr\Setup\ShiftController@shiftDelete');

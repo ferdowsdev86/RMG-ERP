@@ -65,6 +65,38 @@ class ShiftController extends Controller
         return view('hr/setup/shift/create', compact('unitList', 'shifts','trashed','ot_shift','designation','bill'));
     	return view('hr/setup/shift', compact('unitList', 'shifts','trashed','ot_shift'));
     }
+
+
+    // 
+    public function list(Request $request)
+    {
+        $unitids = implode(",", auth()->user()->unit_permissions());
+
+        $shifts = DB::select("SELECT
+            s1.*,u.hr_unit_short_name
+            FROM hr_shift s1
+            LEFT JOIN hr_shift s2
+            ON (s1.hr_shift_unit_id = s2.hr_shift_unit_id AND s1.hr_shift_name = s2.hr_shift_name AND s1.hr_shift_id < s2.hr_shift_id)
+            LEFT JOIN hr_unit AS u
+            ON u.hr_unit_id = s1.hr_shift_unit_id
+            WHERE s2.hr_shift_id IS NULL AND s1.hr_shift_unit_id IN ($unitids)
+            ORDER BY s1.hr_shift_id DESC");
+
+        return view('hr.setup.shift.list', compact('shifts'));
+
+    }
+
+
+    public function view($id)
+    {
+        $shift = Shift::with(['unit','bills','breaks','customBreaks','histories'])->find($id);
+
+        return view('hr.setup.shift.shift_details',compact('shift'));
+    }
+
+
+
+
     // updated shift entry
     public function store(Request $request)
     {

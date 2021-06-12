@@ -23,8 +23,8 @@
                 </li>
                 <li class="active"> Shift </li>
                 <li class="top-nav-btn">
-                    
-                    <a class="btn btn-primary pull-right btn-sm" href="{{ url('hr/operation/shift_assign') }}"><i class="fa fa-users"></i> Shift Assign</a>
+                    <a class="btn btn-primary  btn-sm" href="{{ url('hr/operation/shift') }}"><i class="fa fa-plus"></i></a>
+                    <a class="btn btn-primary  btn-sm" href="{{ url('hr/operation/shift_assign') }}"><i class="fa fa-users"></i> Shift Assign</a>
                 </li>
             </ul>
         </div>

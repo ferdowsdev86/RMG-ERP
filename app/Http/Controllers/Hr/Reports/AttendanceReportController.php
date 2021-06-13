@@ -3,17 +3,26 @@
 namespace App\Http\Controllers\Hr\Reports;
 
 use App\Http\Controllers\Controller;
+use App\Models\Employee;
 use App\Models\Hr\Area;
 use App\Models\Hr\Attendace;
-use App\Models\Employee;
 use App\Models\Hr\Section;
 use App\Models\Hr\Subsection;
 use App\Models\Hr\Unit;
+use App\Repository\Hr\AttendanceRepository;
 use DB, PDF;
 use Illuminate\Http\Request;
 
 class AttendanceReportController extends Controller
 {
+
+	protected $attendanceRepository;
+
+	public function __construct(AttendanceRepository $attendanceRepository)
+	{
+		$this->attendanceRepository = $attendanceRepository;
+	}
+
 	public function showForm(Request $request)
     {
     	$data = [];
@@ -23,7 +32,7 @@ class AttendanceReportController extends Controller
 
     public function summaryReport(Request $request)
     {
-    	
+    	return $this->attendanceRepository->getSummary($request->all());
     }
 
 

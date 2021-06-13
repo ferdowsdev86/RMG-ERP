@@ -12,14 +12,11 @@ use DB;
 
 class EmployeeRepository
 {
-    /*
-     * Exclude Employees Based on Parameter
-     * Accepted 'as_unit_id', 'as_location','as_area_id','as_section_id', 'as_subsection_id', 'as_floor_id', 'as_line_id'
-     * @param $exclude = ['as_department_id' => 67, 'as_location' => [12,13]]
-     */
-	public function getEmployees($input, $date = null, $exclude = [])
+    
+	public function getEmployees($input, $date = null)
 	{
 		$date = $date??date('Y-m-d');
+
 
 		return DB::table('hr_as_basic_info')
             ->whereIn('as_unit_id', auth()->user()->unit_permissions())
@@ -64,11 +61,6 @@ class EmployeeRepository
                     }
                 }
             })
-            ->when(count($exclude) > 0, function($query) use ($exclude){
-                foreach($exclude as $key => $value){
-                    $query->whereNotIn($key, $value);
-                }
-            })
             ->where('as_doj' , '<=', $date)
             ->where(function($q) use ($date){
                 $q->where(function($qa) use ($date){
@@ -83,6 +75,70 @@ class EmployeeRepository
             ->orderBy('temp_id', 'ASC')
             ->get();
 	}
+
+    /*
+     * Exclude Employees Based on Parameter
+     * Accepted 'as_unit_id', 'as_location','as_area_id','as_section_id', 'as_subsection_id', 'as_floor_id', 'as_line_id'
+     * @param $exclude = ['as_department_id' => 67, 'as_location' => [12,13]]
+     */
+    public function getEmployeeBy($input, $date = null, $exlude = [])
+    {
+        $date = $date??date('Y-m-d');
+
+
+        return DB::table('hr_as_basic_info')
+            ->whereIn('as_unit_id', auth()->user()->unit_permissions())
+            ->whereIn('as_location', auth()->user()->location_permissions())
+            ->when(!empty($input['unit']), function ($q) use($input){
+                $q->whereIn('as_unit_id', $input['unit']);
+            })
+            ->when(!empty($input['location']), function ($q) use($input){
+                $q->where('as_location',$input['location']);
+            })
+            ->when(!empty($input['area']), function ($q) use($input){
+                $q->where('as_area_id',$input['area']);
+            })
+            ->when(!empty($input['department']), function ($q) use($input){
+                $q->where('as_department_id',$input['department']);
+            })
+            ->when(!empty($input['line_id']), function ($q) use($input){
+                $q->where('as_line_id', $input['line_id']);
+            })
+            ->when(!empty($input['floor_id']), function ($q) use($input){
+                $q->where('as_floor_id',$input['floor_id']);
+            })
+            ->when($input['otnonot'] != null, function ($q) use($input){
+                $q->where('as_ot',$input['otnonot']);
+            })
+            ->when(!empty($input['section']), function ($q) use($input){
+                $q->where('as_section_id', $input['section']);
+            })
+            ->when(!empty($input['subSection']), function ($q) use($input){
+                $q->where('as_subsection_id', $input['subSection']);
+            })
+            /*
+             * Exclude Operation for Employees
+             */
+            ->when(count($exclude) > 0, function($q) use ($exclude){
+                foreach($exclude as $key => $value){
+                    $q->whereNotIn($key, $value);
+                }
+            })
+            ->where('as_doj' , '<=', $date)
+            ->where(function($q) use ($date){
+                $q->where(function($qa) use ($date){
+                    $qa->where('as_status',1);
+                });
+                $q->orWhere(function($qa) use ($date){
+                    $qa->whereIn('as_status',[2,3,4,5,6,7,8]);
+                    $qa->where('as_status_date' , '>=', $date);
+                });
+
+            })
+            ->orderBy('temp_id', 'ASC')
+            ->orderBy('as_oracle_sl', 'ASC')
+            ->get();
+    }
 
     public function getEmployeesByStatus($input)
     {

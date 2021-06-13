@@ -81,6 +81,22 @@ if(!function_exists('salary_lock_date')){
     }
 }
 
+/*
+ * Get maximum salary from benefits table
+ */
+
+if(!function_exists('get_salary_max')){
+    function get_salary_max()
+    {
+        return  Cache::remember('salary_max', 100000000, function () {
+            return DB::table('hr_benefits')->max('ben_current_sallary');
+        });
+
+    }
+}
+
+
+
 if(!function_exists('maritial_bangla')){
     function maritial_bangla($info)
     {

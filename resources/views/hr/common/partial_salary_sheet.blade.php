@@ -245,9 +245,10 @@
                         <td>৩। অফিস কপি</td>
                     </tr>
                 </table>
+                <p>{{$employee->hr_unit_name_bn??''}} এর কাছ থেকে আমি আমার সকল পাওনা বুঝিয়া পাইয়া নিম্নে স্বাক্ষর ও টিপসহি প্রদান করিলাম</p>
                 <div style="margin-right:100px;width:150px; text-align: center;font-size: 12px; ">
                     <hr>
-                    স্বাক্ষর
+                    গ্রহীতার স্বাক্ষর
                 </div>
             </div>
         </div>

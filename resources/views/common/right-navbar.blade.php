@@ -22,6 +22,7 @@
         <form id="filterForm">
           <div class="filter-section">
             @yield('right-nav-top')
+            
             <div class="form-group mb-2">
               <label for="" class="m-0 fwb"><h5>Unit <input type='checkbox' id="unit" class="unit-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></h5></label>
               <hr class="mt-2">

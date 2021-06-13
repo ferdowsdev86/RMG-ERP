@@ -16,29 +16,10 @@ class AttendanceReportController extends Controller
 {
 	public function showForm(Request $request)
     {
-        $unitList  = Unit::where('hr_unit_status', '1')
-	        ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-	        ->pluck('hr_unit_name', 'hr_unit_id');
-
-        $info = (object)array();
-        $info->unit = $request->unit;
-        $info->date = $request->date;
-        $info->non_ot = $this->nonOtReport($request->unit, $request->date);
-
-        $info->unit_name = DB::table("hr_unit")->where("hr_unit_id", $request->unit)->value("hr_unit_name");
-        $info->worker_attendance = $this->workerAttendance($request->unit, $request->date);
-        $info->staff_attendance = $this->staffAttendance($request->unit, $request->date);
-
-        if ($request->get('pdf') == true) {
-            $pdf = PDF::loadView('hr/reports/attendance_report_pdf', ['info' => $info]);
-            return $pdf->download('Attendance_Report_'.date('d_F_Y').'.pdf');
-        }
-
-        return view("hr/reports/attendance_report", compact(
-        	"info",
-        	"unitList"
-        ));
+    	$data = [];
+        return view('hr.reports.attendance.index', compact('data'));
     }
+
 
     public function workerAttendance($unit = null, $date = null)
     {
@@ -454,7 +435,6 @@ class AttendanceReportController extends Controller
 	public function showForm2(Request $request)
     {
     	
-
         $unitList  = Unit::where('hr_unit_status', '1')
 			        ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
 			        ->pluck('hr_unit_name', 'hr_unit_id')->toArray();

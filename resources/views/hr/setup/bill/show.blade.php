@@ -32,7 +32,7 @@
 								<th>Parameter</th>
 								<th>Pay Type</th>
 								<th>Duration</th>
-								<th>Amount</th>
+								<th>Amount (BDT)</th>
 							</tr>
 						</thead>
 						<tbody>

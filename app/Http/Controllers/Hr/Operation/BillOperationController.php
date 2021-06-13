@@ -163,7 +163,7 @@ class BillOperationController extends Controller
             }
 
             $attData = DB::table($tableName)
-            ->select('in_date','as_id', 'in_time', 'out_time')
+            ->select('in_date','as_id', 'in_time', 'out_time', 'remarks')
             ->whereIn('as_id',$employeeKey)
             ->whereBetween('in_date', [$input['from_date'],$input['to_date']])
             ->get()->toArray();

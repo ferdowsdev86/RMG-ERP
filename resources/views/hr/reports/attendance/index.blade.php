@@ -1,3 +1,6 @@
+@php 
+	$salaryMax = get_salary_max();
+@endphp
 @extends('hr.layout')
 @section('title', 'Attendance Summary Report')
 
@@ -44,7 +47,7 @@
     </div>
 </div>
 <!------- include right nav filtering  -->
-@section('right-na-top')
+@section('right-nav-top')
 @endsection
 @section('right-nav')
   	<hr class="mt-2">
@@ -70,5 +73,5 @@
     	</div>
   	</div>
 @endsection
-@include('common.right-modal')
+@include('common.right-navbar', ['filter_status' => 0 ])
 @endsection

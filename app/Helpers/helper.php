@@ -89,7 +89,21 @@ if(!function_exists('get_salary_max')){
     function get_salary_max()
     {
         return  Cache::remember('salary_max', 100000000, function () {
-            return DB::table('hr_benefits')->max('ben_current_sallary');
+            return DB::table('hr_benefits')->max('ben_current_salary');
+        });
+
+    }
+}
+
+/*
+ * Get minimum salary from benefits table
+ */
+
+if(!function_exists('get_salary_min')){
+    function get_salary_min()
+    {
+        return  Cache::remember('salary_min', 100000000, function () {
+            return DB::table('hr_benefits')->min('ben_current_salary');
         });
 
     }

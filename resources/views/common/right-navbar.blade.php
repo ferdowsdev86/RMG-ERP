@@ -1,3 +1,12 @@
+<!----
+   | Include instruction
+   | Pass variable either you want to keep that filtering or not
+   |
+   | Example: include('common.right-navbar', ['filter_status' => 0 ])
+   |
+----->
+
+
 @push('css')
   <style>
     .navbar-modal{width: 260px !important; box-shadow: -2px 0px 6px 1px; }
@@ -22,7 +31,7 @@
         <form id="filterForm">
           <div class="filter-section">
             @yield('right-nav-top')
-            
+
             <div class="form-group mb-2">
               <label for="" class="m-0 fwb"><h5>Unit <input type='checkbox' id="unit" class="unit-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></h5></label>
               <hr class="mt-2">
@@ -134,6 +143,10 @@
               </select>
               <label for="otnonot">OT/Non-OT</label>
             </div>
+
+
+            <!--- check status is passed or not --->
+            @if(!isset($filter_status))
             <hr class="mt-2">
             
             <div class="form-group mb-2">
@@ -168,6 +181,9 @@
                 
               </div>
             </div>
+            @endif
+
+
             @yield('right-nav')
             
             <hr class="mt-2">

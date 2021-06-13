@@ -34,7 +34,7 @@
                          <div class="active-mat clearfix">
                             <div class="container-fluid">
                                <div class="row">
-                                  <div class="col-sm-12"><a class="accordion-title"><span class="header-title">  Bill Setup </span> </a></div>
+                                  <div class="col-sm-12"><a class="accordion-title"><span class="header-title">  Bill Settings</span> </a></div>
                                </div>
                             </div>
                          </div>

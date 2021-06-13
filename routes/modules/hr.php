@@ -813,6 +813,7 @@ Route::middleware(['permission:Basic Setup'])->group( function () {
 });
 // bill-announce-setting
 Route::resource('hr/setup/bill-setting', 'Hr\Setup\BillAnnounceSettingController');
+Route::get('hr/setup/bill-setting-history', 'Hr\Setup\BillAnnounceSettingController@history');
 Route::resource('hr/setup/bill-type', 'Hr\Setup\BillTypeController');
 
 

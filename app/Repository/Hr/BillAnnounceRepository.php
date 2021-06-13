@@ -223,8 +223,6 @@ class BillAnnounceRepository implements BillAnnounceInterface
                     $prePriority = $priority;
                 }
             }
-
-            // dd($payAmount, $prePriority);
             
             // insert/update/delete data
             if($payAmount > 0){

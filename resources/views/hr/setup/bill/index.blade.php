@@ -19,6 +19,9 @@
                     <a href="#">Setup</a>
                 </li>
                 <li class="active"> Bill Setting</li>
+                <li class="top-nav-btn">
+                  <a class="btn btn-sm btn-primary pull-right bill-history" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill History"> <i class="fa fa-list"></i> History</a>
+                </li>
             </ul>
         </div>
 
@@ -188,62 +191,7 @@
                             <div class="row1">
                               <div class="col-12">
                                   <div class="panel-body worker-list">
-                                    <table id="global-datatable" class="table table-striped table-bordered table-head" style="display: block;overflow-x: auto;width: 100%;" border="1">
-                                      <thead>
-                                          <tr>
-                                              <th width="5%">SL.</th>
-                                              <th width="30%">Unit</th>
-                                              <th width="15%">Bill Type</th>
-                                              <th width="15%">Eligible Parameter</th>
-                                              <th width="8%">Amount</th>
-                                              <th width="15%">OT Status</th>   
-                                              <th width="25%">Start Date</th> 
-                                          </tr>
-                                      </thead>
-                                      <tbody>
-                                        @php $i=0; @endphp
-                                        @if(count($billList) > 0)
-                                          @foreach($billList as $bill)
-                                            <tr>
-                                              @php
-                                                $billName = $billType[$bill->bill_type_id]['name']??'';
-                                              @endphp
-                                              <td>{{ ++$i }}</td>
-                                              <td>{{ $unit[$bill->unit_id]['hr_unit_name'] }}</td>
-                                              <td><a style="color:#0aa6b7; font-weight: 600" data-id="{{ $bill->id }}" data-head="{{ $billName }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Details" class="bill-type">{{ $billName }}</a></td>
-                                              
-                                              <td>
-                                                @if($bill->pay_type == 1)
-                                                  All Present
-                                                @elseif($bill->pay_type == 2)
-                                                  Working Hour
-                                                @elseif($bill->pay_type == 3)
-                                                  OT Hour
-                                                @elseif($bill->pay_type == 4)
-                                                  Out Punch
-                                                @endif
-                                                {{ ($bill->pay_type == 1)?'':'- '. $bill->duration }}
-                                              </td>
-                                              <td>{{ $bill->amount }}</td>
-                                              <td>
-                                                @if($bill->as_ot == 0)
-                                                Non-OT
-                                                @elseif($bill->as_ot == 1)
-                                                OT
-                                                @else
-                                                Both
-                                                @endif
-                                              </td>
-                                              <td>{{ $bill->start_date }}</td>
-                                            </tr>
-                                          @endforeach
-                                        @else
-                                          <tr>
-                                            <td colspan="7" class="text-center"> No record found! </td>
-                                          </tr>
-                                        @endif
-                                      </tbody>
-                                  </table>
+                                    @include('hr.setup.bill.list_table')
                                 </div>
                                   <!-- PAGE CONTENT ENDS -->
                               </div>
@@ -258,6 +206,29 @@
             
         </div><!-- /.page-content -->
     </div>
+</div>
+
+{{-- history modal --}}
+<div class="modal right fade" id="right_modal_history" tabindex="-1" role="dialog" aria-labelledby="right_modal_history">
+  <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+    <div class="modal-content">
+      <div class="modal-header">
+        <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+      <i class="las la-chevron-left"></i>
+    </a>
+        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-history"> &nbsp; </h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body" style="padding-top: 0;">
+        <div class="offset-1 col-10 h-min-400">
+          <div class="modal-content-result" id="content-result-history"></div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
 </div>
 @include('common.right-modal')
 @push('js')
@@ -347,6 +318,29 @@
                 if(response !== 'error'){
                   setTimeout(function(){
                     $("#content-result").html(response);
+                  }, 1000);
+                }else{
+                  console.log(response);
+                }
+            }
+        });
+    });
+
+    $(document).on('click', '.bill-history', function(event) {
+      $('#right_modal_history').modal('show');
+      let id = $(this).data('id');
+      let head = $(this).data('head');
+      $('#modal-title-history').html('Bill History');
+      $("#content-result-history").html(loaderContent);
+
+      $.ajax({
+            url: '{{ url('hr/setup/bill-setting-history') }}',
+            type: "GET",
+            success: function(response){
+              // console.log(response);
+                if(response !== 'error'){
+                  setTimeout(function(){
+                    $("#content-result-history").html(response);
                   }, 1000);
                 }else{
                   console.log(response);

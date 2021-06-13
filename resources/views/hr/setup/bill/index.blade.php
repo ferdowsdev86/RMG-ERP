@@ -89,8 +89,8 @@
                                                   </div>
                                                 </div>
                                                 <div class="col-sm-3 pr-0">
-                                                  <div class="form-group has-float-label has-required">
-                                                    <input type="text" class="form-control" id="duration" name="duration" placeholder="Entre Bill duration" value="0" autocomplete="off" onClick="this.select()" />
+                                                  <div class="form-group has-float-label has-required" id="pay-duration">
+                                                    <input type="text" class="form-control duration" id="duration" name="duration" placeholder="Entre Bill duration" value="0" autocomplete="off" onClick="this.select()" />
                                                     <label for="duration">Present</label>
                                                   </div>
                                                 </div>
@@ -137,6 +137,7 @@
                                                                                       <option value="as_section_id"> Section</option>
                                                                                       <option value="as_subsection_id"> Sub Section</option>
                                                                                       <option value="out_time"> Out-time</option>
+                                                                                      <option value="working_hour"> Working Hour</option>
                                                                                   </select>
                                                                                   <label for="special-type-for">Type </label>
                                                                               </div>

@@ -41,14 +41,16 @@
 
 								<tr>
 									<th colspan="4" class="capitalize">
-										@php $typeEx = explode('_', $key); @endphp
+										@php 
+											$typeEx = explode('_', $key); 
+										@endphp
 										{{ $typeEx[1]??$typeEx[0] }}
 									</th>
 								</tr>
 								@foreach($special as $value)
 									<tr>
 										<td>
-											@if($value->adv_type != 'outtime')
+											@if($value->adv_type != 'outtime' && $value->adv_type != 'working_hour')
 												@php
 													$para = $value->adv_type;
 													$group = $value->parameter;

@@ -3,7 +3,10 @@
    | Pass variable either you want to keep that filtering or not
    |
    | Example: include('common.right-navbar', ['filter_status' => 0 ])
-   |
+   | 
+   | Unit : filter_unit
+   | Location : filter_location
+   | 
 ----->
 
 
@@ -30,8 +33,13 @@
       <div class="modal-content-result" id="content-result">
         <form id="filterForm">
           <div class="filter-section">
+
+            <!--- yeild extra options in the top -->
             @yield('right-nav-top')
 
+
+            <!--- check unit is passed or not --->
+            @if(!isset($filter_unit))
             <div class="form-group mb-2">
               <label for="" class="m-0 fwb"><h5>Unit <input type='checkbox' id="unit" class="unit-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></h5></label>
               <hr class="mt-2">
@@ -48,6 +56,11 @@
                 @endforeach
               </div>
             </div>
+            @endif
+            <!--- end unit filter -->
+
+            <!--- check location is passed or not --->
+            @if(!isset($filter_location))
             <div class="form-group mb-2">
               <label for="" class="m-0 fwb"><h5>Location <input type='checkbox' id="location" class="location-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></h5></label>
               <hr class="mt-2">
@@ -64,6 +77,10 @@
                 @endforeach
               </div>
             </div>
+
+            @endif
+            <!-- end filter location -->
+
             <hr class="mt-2">
             <div class="form-group has-float-label select-search-group">
               <select name="area" class="form-control capitalize select-search" id="area">
@@ -134,6 +151,9 @@
               </select>
               <label for="designation">Designation</label>
             </div>
+
+            <!--- check otnonot is passed or not --->
+            @if(!isset($filter_otnonot))
             <hr class="mt-2">
             <div class="form-group has-float-label select-search-group">
               <select name="otnonot" class="form-control capitalize select-search" id="otnonot" >
@@ -143,6 +163,8 @@
               </select>
               <label for="otnonot">OT/Non-OT</label>
             </div>
+            @endif
+            <!-- end ot/nonot filter -->
 
 
             <!--- check status is passed or not --->
@@ -182,6 +204,7 @@
               </div>
             </div>
             @endif
+            <!-- end status section -->
 
 
             @yield('right-nav')

@@ -1149,7 +1149,7 @@ Route::get('hr/reports/floor_ass_by_unit', 'Hr\Reports\IncrementReportController
 
 Route::get('hr/reports/attendance_summary_report', 'Hr\Reports\AttendanceReportController@showForm')->middleware(['permission:Attendance Summary Report']);
 
-Route::get('hr/reports/get_att_summary_report', 'Hr\Reports\AttendanceReportController@attSummaryReport')->middleware(['permission:Attendance Summary Report']);
+Route::get('hr/reports/get_att_summary_report', 'Hr\Reports\AttendanceReportController@summaryReport')->middleware(['permission:Attendance Summary Report']);
 Route::get('hr/reports/get-att-emp', 'Hr\Reports\AttendanceReportController@getAttEmployee')->middleware(['permission:Attendance Summary Report']);
 
 Route::get('hr/reports/get-daily-att-excel', 'Hr\Reports\AttendanceReportController@getAttEmployee');

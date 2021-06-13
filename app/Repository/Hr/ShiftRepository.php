@@ -13,6 +13,12 @@ class ShiftRepository
 
 	}
 
+
+	public function getTodayShift()
+	{
+		
+	}
+
 	public function store($request)
 	{
 		

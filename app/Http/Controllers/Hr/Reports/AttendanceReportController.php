@@ -21,6 +21,12 @@ class AttendanceReportController extends Controller
     }
 
 
+    public function summaryReport(Request $request)
+    {
+    	
+    }
+
+
     public function workerAttendance($unit = null, $date = null)
     {
     	if (empty($unit) && empty($date))

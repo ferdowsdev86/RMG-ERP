@@ -2,7 +2,6 @@
 
 namespace App\Repository\Hr;
 
-use App\Contracts\Hr\EmployeeInterface;
 use Illuminate\Support\Collection;
 use App\Models\Employee;
 use App\Models\Hr\HolidayRoaster;
@@ -11,9 +10,14 @@ use App\Models\Hr\Unit;
 
 use DB;
 
-class EmployeeRepository implements EmployeeInterface
+class EmployeeRepository
 {
-	public function getEmployees($input, $date = null)
+    /*
+     * Exclude Employees Based on Parameter
+     * Accepted 'as_unit_id', 'as_location','as_area_id','as_section_id', 'as_subsection_id', 'as_floor_id', 'as_line_id'
+     * @param $exclude = ['as_department_id' => 67, 'as_location' => [12,13]]
+     */
+	public function getEmployees($input, $date = null, $exclude = [])
 	{
 		$date = $date??date('Y-m-d');
 
@@ -60,10 +64,15 @@ class EmployeeRepository implements EmployeeInterface
                     }
                 }
             })
+            ->when(count($exclude) > 0, function($query) use ($exclude){
+                foreach($exclude as $key => $value){
+                    $query->whereNotIn($key, $value);
+                }
+            })
+            ->where('as_doj' , '<=', $date)
             ->where(function($q) use ($date){
                 $q->where(function($qa) use ($date){
                     $qa->where('as_status',1);
-                    $qa->where('as_doj' , '<=', $date);
                 });
                 $q->orWhere(function($qa) use ($date){
                     $qa->whereIn('as_status',[2,3,4,5,6,7,8]);

@@ -41,7 +41,7 @@
             <!--- check unit is passed or not --->
             @if(!isset($filter_unit))
             <div class="form-group mb-2">
-              <label for="" class="m-0 fwb"><h5>Unit <input type='checkbox' id="unit" class="unit-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></h5></label>
+              <label for="" class="m-0 fwb">Unit <input type='checkbox' id="unit" class="unit-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></label>
               <hr class="mt-2">
               <div class="row">
                 @foreach(unit_by_id()->chunk(2) as $unitList)
@@ -62,7 +62,7 @@
             <!--- check location is passed or not --->
             @if(!isset($filter_location))
             <div class="form-group mb-2">
-              <label for="" class="m-0 fwb"><h5>Location <input type='checkbox' id="location" class="location-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></h5></label>
+              <label for="" class="m-0 fwb">Location <input type='checkbox' id="location" class="location-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></label>
               <hr class="mt-2">
               <div class="row">
                 @foreach(location_by_id()->chunk(3) as $locationList)

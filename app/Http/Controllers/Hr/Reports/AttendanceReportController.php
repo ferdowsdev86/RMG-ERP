@@ -497,19 +497,29 @@ class AttendanceReportController extends Controller
     	$date = $request->date;
     	$ot = $this->otEmpAttendance($request->unit,$date,1);
     	$nonot = $this->otEmpAttendance($request->unit,$date,0);
-    	$area = Area::with('department','department.section','section.subsection')
-    			->whereHas('section', function($q){
+
+    	$area = Area::with(['department','department.section','department.section.subsection'])
+    			->whereHas('department.section', function($q){
 				    $q->where('hr_section_status', 1);
 				})
-				->whereHas('section.subsection', function($q){
+				->whereHas('department.section.subsection', function($q){
 				    $q->where('hr_subsec_status', 1);
 				})
 				->orderBy('hr_area_name','ASC')
 				->where('hr_area_status',1)
 				->get();
 
+		// if today get Employees of night shift
+		/*if($date == date('Y-m-d')){
+			$shift = 
+		}*/
+
+
     	return view('hr.reports.att_summary_report_render', compact('area','ot','nonot','unit','date', 'input'))->render();
     }
+
+
+
 
 
     public function getAttEmployee(Request $request)
@@ -757,217 +767,44 @@ class AttendanceReportController extends Controller
 
     }
 
+    // get employees of a date
 
-
-    /*public function otEmpAttendance($unit = null, $date = null, $ot)
+    /*public function getDateWiseEmployee($unit, $date)
     {
-
-    	if($unit == 100 || $unit == 103 ||$unit == 101 || $unit == 102){
-    		$tablename = 'hr_attendance_mbm AS a';
-    	}else{
-			$tablename = get_att_table($unit).' AS a';
-    	}
-		
-		$data = array();
-
-		$query = DB::table('holiday_roaster AS r')
-					->leftJoin('hr_as_basic_info AS b', 'r.as_id', 'b.associate_id');
-
-		if ($unit  == 101 || $unit == 102 || $unit == 103) {
-		    $query->whereIn('b.as_unit_id',[1,4,5] );
-		}else if($unit  == 100 ){
-			$query->whereIn('b.as_unit_id',[1,4] );
-		}else{
-			$query->where('b.as_unit_id',$unit );
-		}
-		
-		if($unit == 103){
-			// department washing 67
-			$query->where('b.as_department_id', 67);
-		}else{
-			$query->where('b.as_department_id', '!=', 67);
-		}
-
-		if($unit == 102){
-			// head office 12
-			$query->where('b.as_location', 12);
-		}else{
-			$query->where('b.as_location', '!=', 12);
-		}
-
-		$data['dayoff'] = $query->whereIn('b.associate_id', auth()->user()->permitted_associate())
-
-		    				->where('r.date',$date) 
-		    				->where('b.as_ot', $ot)
-		    				->where('r.remarks', 'Holiday')
-		    				->count();
-
-		$query = DB::table('hr_as_basic_info')
-				 ->select([
-					DB::raw('count(*) AS count'),
-					'as_subsection_id'
-				]);
-
-		if ($unit  == 101 || $unit == 102 || $unit == 103) {
-		    $query->whereIn('as_unit_id',[1,4,5] );
-		}else if($unit  == 100 ){
-			$query->whereIn('as_unit_id',[1,4] );
-		}else{
-			$query->where('as_unit_id',$unit );
-		}
-		
-		if($unit == 103){
-			// department washing 67
-			$query->where('as_department_id', 67);
-		}else{
-			$query->where('as_department_id', '!=', 67);
-		}
-
-		if($unit == 102){
-			// head office 12
-			$query->where('as_location', 12);
-		}else{
-			$query->where('as_location', '!=', 12);
-		}
-		$data['total'] = $query->where('as_doj','<=', $date)
-				->whereIn('associate_id', auth()->user()->permitted_associate())
-				->where('as_status',1) 
-				->where('as_ot', $ot)
-				->groupBy('as_subsection_id')
-				->get()
-				->filter(function ($item)
-		        {
-		            return $item->count > 0;
-		        })
-				->pluck('count','as_subsection_id')->toArray();
-
-
-    	$query = DB::table($tablename)
-    				->where('a.in_date', $date)
-    				->select([
-    					DB::raw('count(*) AS count'),
-    					'b.as_subsection_id'
-    				])
-    				->leftJoin('hr_as_basic_info AS b', 'a.as_id', 'b.as_id');
-    	if ($unit  == 101 || $unit == 102 || $unit == 103) {
-		    $query->whereIn('b.as_unit_id',[1,4,5] );
-		}else if($unit  == 100 ){
-			$query->whereIn('b.as_unit_id',[1,4] );
-		}else{
-			$query->where('b.as_unit_id',$unit );
-		}
-		
-		if($unit == 103){
-			// department washing 67
-			$query->where('b.as_department_id', 67);
-		}else{
-			$query->where('b.as_department_id', '!=', 67);
-		}
-
-		if($unit == 102){
-			// head office 12
-			$query->where('b.as_location', 12);
-		}else{
-			$query->where('b.as_location', '!=', 12);
-		}
-    	$data['present']  =	$query->where('b.as_status',1) 
-    				->whereIn('b.associate_id', auth()->user()->permitted_associate())
-    				->where('b.as_ot', $ot)
-    				->groupBy('b.as_subsection_id')
-    				->get()
-    				->pluck('count','as_subsection_id')->toArray();
-
-
-
-    	$query = DB::table('hr_absent AS a')
-    				->where('a.date', $date)
-    				->select([
-    					DB::raw('count(*) AS count'),
-    					'b.as_subsection_id'
-    				])
-    				->leftJoin('hr_as_basic_info AS b', 'a.associate_id', 'b.associate_id');
-    	if ($unit  == 101 || $unit == 102 || $unit == 103) {
-		    $query->whereIn('b.as_unit_id',[1,4,5] );
-		}else if($unit  == 100 ){
-			$query->whereIn('b.as_unit_id',[1,4] );
-		}else{
-			$query->where('b.as_unit_id',$unit );
-		}
-		
-		if($unit == 103){
-			// department washing 67
-			$query->where('b.as_department_id', 67);
-		}else{
-			$query->where('b.as_department_id', '!=', 67);
-		}
-
-		if($unit == 102){
-			// head office 12
-			$query->where('b.as_location', 12);
-		}else{
-			$query->where('b.as_location', '!=', 12);
-		}
-    	$data['absent'] = $query->where('b.as_status',1) 
-    				->whereIn('b.associate_id', auth()->user()->permitted_associate())
-    				->where('b.as_ot', $ot)
-    				->groupBy('b.as_subsection_id')
-    				->get()
-    				->pluck('count','as_subsection_id')->toArray();
-
-    	$query = DB::table('hr_leave AS l')
-    				->select([
-    					DB::raw('count(*) AS count'),
-    					'b.as_subsection_id'
-    				])
-    				->leftJoin('hr_as_basic_info AS b', 'l.leave_ass_id', 'b.associate_id');
-    	if ($unit  == 101 || $unit == 102 || $unit == 103) {
-		    $query->whereIn('b.as_unit_id',[1,4,5] );
-		}else if($unit  == 100 ){
-			$query->whereIn('b.as_unit_id',[1,4] );
-		}else{
-			$query->where('b.as_unit_id',$unit );
-		}
-		
-		if($unit == 103){
-			// department washing 67
-			$query->where('b.as_department_id', 67);
-		}else{
-			$query->where('b.as_department_id', '!=', 67);
-		}
-
-		if($unit == 102){
-			// head office 12
-			$query->where('b.as_location', 12);
-		}else{
-			$query->where('b.as_location', '!=', 12);
-		}
-    	$data['leave'] = $query->where('l.leave_from', "<=", $date)
-    				->whereIn('b.associate_id', auth()->user()->permitted_associate())
-					->where('l.leave_to', ">=", $date)
-    				->where([
-	    				'b.as_status'=> 1, 
-	    				'b.as_ot'=> $ot,
-	    				'l.leave_status' => 1
-	    			])
-    				->groupBy('b.as_subsection_id')
-    				->get()
-    				->pluck('count','as_subsection_id')->toArray();
-        
-		return $data;
+    	return DB::table('hr_as_basic_info')
+    			->whereIn('associate_id', auth()->user()->permitted_associate())
+    			->when($unit == 100, function($q){
+    				$q->whereIn('as_unit_id',[1,4])
+    				  ->where('as_location', '!=', 12)
+    			})
+    			->when($unit == 101, function($q){
+    				$q->whereIn('as_unit_id',[1,4,5])
+    				  ->where('as_department_id', '!=', 67)
+    			})
     }*/
+
+
+
+    // get att table
+    public function getAttTable($unit)
+    {
+    	return ($unit == 100 || $unit == 103 ||$unit == 101 || $unit == 102)?'hr_attendance_mbm AS a':(get_att_table($unit).' AS a');
+    }
+
+
+
+
+
     
     public function otEmpAttendance($unit = null, $date = null, $ot)
     {
 
-    	if($unit == 100 || $unit == 103 ||$unit == 101 || $unit == 102){
-    		$tablename = 'hr_attendance_mbm AS a';
-    	}else{
-			$tablename = get_att_table($unit).' AS a';
-    	}
+    	$tablename = $this->getAttTable($unit);
 		
 		$data = array();
 
 		$query = DB::table('hr_as_basic_info')
+				 ->select('as_id','associate_id','as_shift_id')
 				 ->whereIn('associate_id', auth()->user()->permitted_associate());
 
 		if ($unit  == 101 || $unit == 102 || $unit == 103) {
@@ -991,10 +828,19 @@ class AttendanceReportController extends Controller
 		}else if($unit == 1|| $unit == 4 || $unit == 5 || $unit  == 101 || $unit == 100){
 			$query->where('as_location', '!=', 12);
 		}
-		$employees = $query->where('as_doj','<=', $date)
+
+		$allEmps = $query->where('as_doj','<=', $date)
 					->where('as_status',1) 
 					->where('as_ot', $ot)
-					->pluck('associate_id')->toArray();
+					->get();
+
+
+
+
+
+
+
+		$employees = collect($allEmps)->pluck('associate_id')->toArray();
 
 
 
@@ -1013,8 +859,7 @@ class AttendanceReportController extends Controller
 				->whereIn('associate_id', $employees)
 				->groupBy('as_subsection_id')
 				->get()
-				->filter(function ($item)
-		        {
+				->filter(function ($item){
 		            return $item->count > 0;
 		        })
 				->pluck('count','as_subsection_id')->toArray();
@@ -1065,6 +910,17 @@ class AttendanceReportController extends Controller
 
     	$employees = array_diff($employees, $leaves);
 
+
+    	// modify absent
+
+
+    	if($date == date('Y-m-d')){
+    		// check shift data
+    		/*$shifts = DB::table('hr_shift_roaster')
+    					->whereIn('associate_id', $employees)
+    					->*/
+    	}
+
     	$data['absent'] = DB::table('hr_absent AS a')
     				->where('a.date', $date)
     				->select([
@@ -1080,7 +936,6 @@ class AttendanceReportController extends Controller
     	
         
 		return $data;
-
 
     }
     

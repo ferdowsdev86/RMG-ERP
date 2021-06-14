@@ -459,6 +459,13 @@ Route::post('hr/operation/review-bill-announcement', 'Hr\Operation\BillOperation
 Route::post('hr/operation/pay-bill-announcement', 'Hr\Operation\BillOperationController@pay');
 Route::get('hr/operation/pay-bill-announcement-excel', 'Hr\Operation\BillOperationController@excel');
 
+// incentive bonus operation
+Route::get('hr/operation/incentive-bonus', 'Hr\Operation\IncentiveOperationController@index');
+Route::get('hr/operation/filter-wise-incentive-sheet', 'Hr\Operation\IncentiveOperationController@filterWise');
+Route::post('hr/operation/review-incentive', 'Hr\Operation\IncentiveOperationController@review');
+Route::post('hr/operation/pay-incentive', 'Hr\Operation\IncentiveOperationController@pay');
+Route::get('hr/operation/pay-incentive-excel', 'Hr\Operation\IncentiveOperationController@excel');
+
 // Bonus section
 Route::get('hr/payroll/bonus', 'Hr\Operation\BonusController@index');
 
@@ -735,9 +742,11 @@ Route::group(['middleware' => 'permission:Performance Appraisal'], function(){
 
 //shift
 Route::get('hr/operation/shift','Hr\Setup\ShiftController@shift')->middleware(['permission:Shift Assign']);
+Route::get('hr/operation/shift/list','Hr\Setup\ShiftController@list')->middleware(['permission:Shift Assign']);
+Route::get('hr/operation/shift/{id}','Hr\Setup\ShiftController@edit')->middleware(['permission:Shift Assign']);
+Route::get('hr/operation/getshift/{id}','Hr\Setup\ShiftController@view')->middleware(['permission:Shift Assign']);
 Route::get('hr/operation/shift_update/{hr_shift_id}','Hr\Setup\ShiftController@shiftUpdate')->middleware(['permission:Shift Assign']);
 Route::get('hr/setup/getShiftListByLineID','Hr\Setup\ShiftController@getShiftListByLineID');
-Route::post('hr/setup/shift','Hr\Setup\ShiftController@shiftStore');
 Route::get('hr/setup/shift/{hr_shift_id}','Hr\Setup\ShiftController@shiftDelete');
 Route::post('hr/setup/shift_update','Hr\Setup\ShiftController@shiftUpdateStore');
 
@@ -993,7 +1002,7 @@ Route::post('hr/setup/line_update','Hr\Setup\LineController@lineUpdateStore');
 //shift
 Route::get('hr/setup/shift','Hr\Setup\ShiftController@shift');
 Route::get('hr/setup/getShiftListByLineID','Hr\Setup\ShiftController@getShiftListByLineID');
-Route::post('hr/setup/shift','Hr\Setup\ShiftController@shiftStore');
+Route::post('hr/setup/shift','Hr\Setup\ShiftController@store');
 Route::get('hr/setup/shift/{hr_shift_id}','Hr\Setup\ShiftController@shiftDelete');
 Route::get('hr/setup/shift_update/{hr_shift_id}','Hr\Setup\ShiftController@shiftUpdate');
 Route::post('hr/setup/shift_update','Hr\Setup\ShiftController@shiftUpdateStore');
@@ -1119,6 +1128,9 @@ Route::get('hr/reports/monthly-attendance-activity-data', 'Hr\Reports\SalaryRepo
 Route::get('hr/reports/bill-announcement', 'Hr\Reports\BillReportController@index');
 Route::get('hr/reports/bill-announcement-report', 'Hr\Reports\BillReportController@report');
 Route::get('hr/reports/bill-single-report', 'Hr\Reports\BillReportController@singleReport');
+// incentive bonus 
+Route::get('hr/reports/incentive-bonus', 'Hr\Reports\IncentiveReportController@index');
+Route::get('hr/reports/incentive-bonus-report', 'Hr\Reports\IncentiveReportController@report');
 // warning notice
 Route::get('hr/operation/warning-notice', 'Hr\Operation\WarningNoticeController@index');
 Route::post('hr/operation/warning-notice-first', 'Hr\Operation\WarningNoticeController@firstStep');
@@ -1530,4 +1542,9 @@ Route::group(['prefix' => 'hrm','namespace' => 'Hr\Buyer'], function(){
 	Route::get('reports/monthly-salary-report', 'BuyerSalaryController@salaryReport');
 	Route::get('reports/monthly-salary-excel', 'BuyerSalaryController@salaryReportExcel');
 	Route::get('/reports/group-salary-sheet-details', 'BuyerSalaryController@groupSalary');
+});
+
+// payroll section 
+Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll'], function(){
+	Route::resource('incentive-bonus', 'IncentiveBonusController');
 });

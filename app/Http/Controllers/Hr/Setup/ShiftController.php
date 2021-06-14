@@ -8,11 +8,22 @@ use App\Models\Employee;
 use App\Models\Hr\Shift;
 use App\Models\Hr\ShiftRoaster;
 use App\Models\Hr\Unit;
+use App\Repository\Hr\ShiftRepository;
 use Illuminate\Http\Request;
 use Validator,DB,ACL, Response, Cache;
 
 class ShiftController extends Controller
 {
+    protected $shift;
+
+    protected $shiftRepository;
+
+    public function __construct(Shift $shift, ShiftRepository $shiftRepository)
+    {
+        $this->shift = $shift;
+        $this->shiftRepository = $shiftRepository;
+    }
+
 	#show form
     public function shift()
     {
@@ -45,22 +56,113 @@ class ShiftController extends Controller
             ON u.hr_unit_id = s1.hr_shift_unit_id
             WHERE s2.hr_shift_id IS NULL AND s1.hr_shift_unit_id IN ($unitids)
             ORDER BY s1.hr_shift_id DESC");
+
         $trashed = [];
 
         $ot_shift = collect($shifts)->where('ot_status',1)->pluck('hr_shift_name','hr_shift_name');
 
-        $bill  = [
-            '1' => 'Ifter',
-            '2' => 'Lunch',
-        ];
-
-        return view('hr/setup/shift/create', compact('unitList', 'shifts','trashed','ot_shift','designation'));
+        $bill  = bill_type_by_id();
+        return view('hr/setup/shift/create', compact('unitList', 'shifts','trashed','ot_shift','designation','bill'));
     	return view('hr/setup/shift', compact('unitList', 'shifts','trashed','ot_shift'));
     }
 
+
+    // 
+    public function list(Request $request)
+    {
+        $unitids = implode(",", auth()->user()->unit_permissions());
+
+        $shifts = DB::select("SELECT
+            s1.*,u.hr_unit_short_name
+            FROM hr_shift s1
+            LEFT JOIN hr_shift s2
+            ON (s1.hr_shift_unit_id = s2.hr_shift_unit_id AND s1.hr_shift_name = s2.hr_shift_name AND s1.hr_shift_id < s2.hr_shift_id)
+            LEFT JOIN hr_unit AS u
+            ON u.hr_unit_id = s1.hr_shift_unit_id
+            WHERE s2.hr_shift_id IS NULL AND s1.hr_shift_unit_id IN ($unitids)
+            ORDER BY s1.hr_shift_id DESC");
+
+        return view('hr.setup.shift.list', compact('shifts'));
+
+    }
+
+
+    public function view($id)
+    {
+        $shift = Shift::with(['unit','bills','breaks','customBreaks','histories'])->find($id);
+
+        return view('hr.setup.shift.shift_details',compact('shift'));
+    }
+
+
+
+
+    // updated shift entry
+    public function store(Request $request)
+    {
+        try{
+            // create shift
+            $d = $this->shiftRepository->store($request);
+            // create associate shift and bill entry
+            toastr()->success('Shift successfully created!');
+            return back();
+            
+        }catch(\Exception $e){
+            toastr()->success($e->getMessage());
+            return back();
+
+        }
+
+    }
+
+
+
+    public function getShiftCode($unit, $name)
+    {
+        
+    }
+
+    public function edit($id)
+    {
+        $unitList  = Unit::where('hr_unit_status', '1')
+            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+            ->orderBy('hr_unit_name', 'desc')
+            ->pluck('hr_unit_short_name', 'hr_unit_id');
+
+
+        $designation = collect(designation_by_id())->pluck('hr_designation_name','hr_designation_id');
+
+
+        $unitids = implode(",", auth()->user()->unit_permissions());
+
+        $shifts = DB::select("SELECT
+            s1.hr_shift_id,
+            s1.hr_shift_name,
+            s1.hr_shift_code,
+            s1.hr_shift_start_time,
+            s1.hr_shift_end_time,
+            s1.bill_eligible,
+            s1.ot_status,
+            s1.ot_shift,
+            s1.hr_shift_break_time,u.hr_unit_name
+            FROM hr_shift s1
+            LEFT JOIN hr_shift s2
+            ON (s1.hr_shift_unit_id = s2.hr_shift_unit_id AND s1.hr_shift_name = s2.hr_shift_name AND s1.hr_shift_id < s2.hr_shift_id)
+            LEFT JOIN hr_unit AS u
+            ON u.hr_unit_id = s1.hr_shift_unit_id
+            WHERE s2.hr_shift_id IS NULL AND s1.hr_shift_unit_id IN ($unitids)
+            ORDER BY s1.hr_shift_id DESC");
+
+        $ot_shift = collect($shifts)->where('ot_status',1)->pluck('hr_shift_name','hr_shift_name');
+        $bill  = bill_type_by_id();
+        return view('hr.setup.shift.edit', compact('unitList', 'shifts','ot_shift','designation','bill'));
+    }
+    
+
     public function shiftStore(Request $request)
     {
-    	$validator= Validator::make($request->all(),[
+
+    	/*$validator= Validator::make($request->all(),[
     		'hr_shift_unit_id'    => 'required|max:11',
             'hr_shift_name'       => 'required|max:128',
     		'hr_shift_name_bn'    => 'max:255',
@@ -74,7 +176,7 @@ class ShiftController extends Controller
     			->withErrors($validator)
     			->withInput()
     			->with('error', 'Please fill-up all required fields!');
-    	}
+    	}*/
         $input = $request->all();
         // return $input;
         

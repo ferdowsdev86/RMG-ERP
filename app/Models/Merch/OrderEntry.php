@@ -32,7 +32,7 @@ class OrderEntry extends Model
 
     public  function unit()
     {
-        return $this->belongsTo('App\Models\HR\Unit', 'unit_id', 'hr_unit_id');
+        return $this->belongsTo('App\Models\Hr\Unit', 'unit_id', 'hr_unit_id');
     }
 
     public  function buyer()

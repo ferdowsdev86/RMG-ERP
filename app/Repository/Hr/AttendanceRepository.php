@@ -22,8 +22,6 @@ class AttendanceRepository
 
 	protected $runningShift;
 
-	protected $runningEmployees;
-
 	protected $date;
 
 	protected $unit;
@@ -32,6 +30,7 @@ class AttendanceRepository
 	{
 		$this->shiftRepository 	  = $shiftRepository;
 		$this->employeeRepository = $employeeRepository;
+		ini_set('zlib.output_compression', 1);
 	}
 
 	protected function setDate($date)
@@ -39,29 +38,42 @@ class AttendanceRepository
 		$this->date = isset($date)?$date:date('Y-m-d');
 	}
 
+
+	protected function getEmployees($request)
+	{
+		$this->employees 	  = $this->shiftRepository->getShiftEmployeeByDate($request, $this->date, ['as_id','associate_id','as_area_id','as_unit_id','as_department_id','as_section_id','as_subsection_id','shift_roaster_status','as_ot','as_shift_id']);
+	}
+
 	public function getSummary($request)
 	{
 		$this->setDate($request['report_date']??null);
 		$this->unit   = $request['unit'];
-		$this->runningShift = $this->shiftRepository->getCurrentShift($this->date);
 
-		$this->employees 	  = $this->shiftRepository->getShiftEmployeeByDate($request, $this->date, ['as_id','associate_id','as_area_id','as_unit_id','as_department_id','as_section_id','as_subsection_id','shift_roaster_status','as_ot','as_shift_id']);
+		$this->getEmployees($request);
 
+		$untraced = [];
 
-		$this->runningEmployees = collect($this->employees)
-			->whereIn('as_shift_id', $this->runningShift)
-			->pluck('associate_id', 'as_id');
+		if($this->date == date('Y-m-d')){
 
-		
+			$runningShift = $this->shiftRepository->getCurrentShift($this->date);
 
-		$runningShift = collect($this->employees)
-			->whereIn('as_shift_id', $this->runningShift)
-			->pluck('as_shift_id', 'as_shift_id');
+			$runningShift = collect($this->employees)
+				->whereIn('as_shift_id', $runningShift)
+				->pluck('as_shift_id', 'as_shift_id')
+				->toArray();
 
-		$untraced = collect($this->employees)
-			->whereNotIn('as_shift_id', $this->runningShift)
-			->pluck('associate_id')
-			->toArray();
+			$untraced = collect($this->employees)
+				->whereNotIn('as_shift_id', $runningShift)
+				->pluck('associate_id')
+				->unique()
+				->toArray();
+			}else{
+				$runningShift = collect($this->employees)
+					->pluck('as_shift_id')
+					->unique()
+					->toArray();
+			}
+	
 
 
 		$this->associate = collect($this->employees)->pluck('associate_id', 'as_id')->toArray();
@@ -148,9 +160,11 @@ class AttendanceRepository
 					});
 
 			});
+
+			$date = $this->date;
 					
 
-		return view('hr.reports.attendance.summary',compact('attSummary','attDetails','runningShift'))->render();
+		return view('hr.reports.attendance.summary',compact('attSummary','attDetails','runningShift', 'request','date'))->render();
 
 	}
 

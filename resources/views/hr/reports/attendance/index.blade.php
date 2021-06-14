@@ -24,7 +24,7 @@
 	    	<div class="panel-heading">
 	    		<form id="formReport" role="form" method="get" action="{{ url("hr/reports/get_att_summary_report") }}" >
                     @csrf
-		    		<div class="col-5 pl-0">
+		    		<div class=" pl-0">
 		                <div class="text-right">
 		                  	<a class="btn view no-padding clear-filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Clear Filter">
 		                    	<i class="las la-redo-alt" style="color: #f64b4b; border-color:#be7979"></i>

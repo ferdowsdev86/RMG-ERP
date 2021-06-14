@@ -1,4 +1,8 @@
 @php
+	$unit = unit_by_id();
+	$location = location_by_id();
+	$floor = floor_by_id();
+	$line = line_by_id();
 	$libArea = area_by_id();
 	$libDepartment = department_by_id();
 	$libSection = section_by_id();
@@ -17,7 +21,148 @@
     		font-weight: bold;
 		}
 		.bg-shadow{background: #fcece2;}
+		.table th, .table td {padding: 2px 5px;}
+		.text-right{text-align:right;}
+		.text-center{text-align:center;}
+		.subhead-left-text {
+		    text-align: left;
+		    font-size: 13px;
+		    width: 28%;
+		    display: inline-block;
+		    vertical-align: inherit;
+		}
+		.subhead-right-text {
+		    font-size: 13px;
+		    display: inline-block;
+		    width: 70%;
+		    padding-right: 8px;
+		    vertical-align: top;
+		}
 	</style>
+	<div style="text-align: center;margin-bottom: 10px;">
+		<h4>Attendance Summary Report</h4>
+		<p> <b>	Unit : </b> 
+    				@php
+    					if($request['unit'] != null){
+    						foreach($request['unit'] as $un){
+    							echo $unit[$un]['hr_unit_short_name']??'';
+    							echo ', ';
+    						}
+    					}else{
+    						echo 'ALL';
+    					}
+    				@endphp
+    		</p>
+	</div>
+	<div class="row w-100" style="">
+    	<div style="width:33%; padding-left:15px; padding-right:15px; float:left;">
+    		<p> <b class="subhead-left-text">	Date : </b>
+    			<b class="subhead-right-text"> {{date('d M, Y', strtotime($date))}}</b>
+    		</p>
+    		
+    		<p> <b class="subhead-left-text">	Location : </b> <span class="subhead-right-text">
+    				@php
+    					if($request['location'] != null){
+    						foreach($request['location'] as $lo){
+    							echo $location[$lo]['hr_location_short_name']??'';
+    							echo ', ';
+    						}
+    					}else{
+    						echo 'ALL';
+    					}
+    				@endphp
+    			</span>
+    		</p>
+    		<p><b class="subhead-left-text"> Shift : </b>
+    			<span class="subhead-right-text">{{ implode(", ",$runningShift) }}</span>
+    	</div>
+    	<div style="width:33%; float:left;">
+    		<p> <b class="subhead-left-text"> OT/Non-OT : </b><span class="subhead-right-text">
+    			@php
+    					if($request['otnonot'] != null){  
+    						if($request['otnonot'] == 1){
+    							echo 'OT';
+    						}else{
+    							echo 'Non-OT';
+    						}
+    					}else{
+    						echo 'ALL';
+    					}
+    				@endphp
+    			</span>
+    		</p>
+    		
+    		<p> <b class="subhead-left-text">	Floor : </b><span class="subhead-right-text">
+    			@php
+    					if($request['floor_id'] != null){  
+    						echo $floor[$request['floor_id']]['hr_floor_name']??'';
+    					}else{
+    						echo 'ALL';
+    					}
+    				@endphp
+    			</span>
+    		</p>
+    		<p> <b class="subhead-left-text">	Line : </b><span class="subhead-right-text"> 
+    			@php
+    					if($request['line_id'] != null){  
+    							echo $line[$request['line_id']]['hr_line_name']??'';
+    					}else{
+    						echo 'ALL';
+    					}
+    				@endphp
+    			</span>
+    		</p>
+    	</div>
+    	
+    	<div style="width:33%; float:left;">
+    		<p> <b class="subhead-left-text">	Area : </b><span class="subhead-right-text"> 
+    				@php
+    					if($request['area'] != null){  
+    							echo $libArea[$request['area']]['hr_area_name']??'';
+    					}else{
+    						echo 'ALL';
+    					}
+    				@endphp
+    			</span>
+    		</p>
+    		<p> <b class="subhead-left-text"> Department : </b><span class="subhead-right-text">
+    			@php
+    					if($request['department'] != null){  
+    							echo $libDepartment[$request['department']]['hr_department_name']??'';
+    					}else{
+    						echo 'ALL';
+    					}
+    				@endphp
+    			</span>
+    		</p>
+    		<p> <b class="subhead-left-text"> Section : </b><span class="subhead-right-text">
+    			@php
+    					if($request['section'] != null){  
+    							echo $libSection[$request['section']]['hr_section_name']??'';
+    					}else{
+    						echo 'ALL';
+    					}
+    				@endphp
+    			</span>
+    		</p>
+    		<p> <b class="subhead-left-text"> Sub-section : </b><span class="subhead-right-text"> 
+    			@php
+    					if($request['subSection'] != null){  
+    							echo $libSubSection[$request['subSection']]['hr_subsec_name']??'';
+    					}else{
+    						echo 'ALL';
+    					}
+    				@endphp
+    			</span>
+    		</p>
+    		
+    	</div>
+    </div>
+
+	@if($date == date('Y-m-d'))
+		<small style="color: #000;margin-top:5px;">Attendance report generated till {{date('d F, Y h:i A')}} </small>
+	@endif
+	
 @foreach($attDetails as $key => $ot)
 	<h3 class="tag-title"><strong>@if($key == 1) OT @else NonOT @endif Holder </strong></h3>
 	<div class="ot-content">
@@ -72,17 +217,7 @@
 						</tr>
 						@endforeach
 						@if(count($section) > 1)
-						<tr>
-							<th></th>
-							<th>Total</th>
-							<th class="center">{{$section->sum('t')}}</th>
-							<th class="center">{{$section->sum('t') - $section->sum('p')}}</th>
-							<th class="center">{{$section->sum('p')}}</th>
-							<th class="center">{{$section->sum('a')}}</th>
-							<th class="center">{{$section->sum('h')}}</th>
-							<th class="center">{{$section->sum('l')}}</th>
-							<th></th>
-						</tr>
+						
 						@endif
 					@endforeach
 				@endforeach

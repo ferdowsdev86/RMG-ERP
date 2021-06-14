@@ -32,6 +32,7 @@ class AttendanceReportController extends Controller
 
     public function summaryReport(Request $request)
     {
+    	ini_set('zlib.output_compression', 1);
     	return $this->attendanceRepository->getSummary($request->all());
     }
 

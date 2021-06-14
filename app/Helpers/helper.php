@@ -1238,6 +1238,7 @@ function monthly_navbar($yearMonth){
     }
     return $months;
 }
+
 if(!function_exists('bill_type_by_id')){
     function bill_type_by_id()
     {
@@ -1247,5 +1248,20 @@ if(!function_exists('bill_type_by_id')){
         });
     }
 }
+
+if(!function_exists('attendance_table')){
+    function attendance_table()
+    {
+        return [
+            '1'=>'hr_attendance_mbm',
+            '2'=>'hr_attendance_ceil', 
+            '3'=>'hr_attendance_aql', 
+            '4'=>'hr_attendance_mbm',
+            '5'=>'hr_attendance_mbm',
+            '8'=>'hr_attendance_cew'
+        ];
+    }
+}
+
 
 

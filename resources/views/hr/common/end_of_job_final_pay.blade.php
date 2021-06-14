@@ -217,14 +217,14 @@
                 <td colspan="5"></td>
             </tr>
             <tr>
-                <td colspan="5"> এর কাছ থেকে আমি আমার সকল পাওনা বুঝিয়া পাইয়া নিম্নে স্বাক্ষর ও টিপসহি প্রদান করিলাম</td>
+                <td colspan="5">{{$employee->hr_unit_name_bn??''}} এর কাছ থেকে আমি আমার সকল পাওনা বুঝিয়া পাইয়া নিম্নে স্বাক্ষর ও টিপসহি প্রদান করিলাম</td>
             </tr>
             <tr style="width: 100%">
                 <td colspan="4">
                 </td>
                 <td style="text-align: center;">
                     <br><br><br>
-                    স্বাক্ষর
+                    গ্রহীতার স্বাক্ষর
                 </td>
             </tr>
         </table>

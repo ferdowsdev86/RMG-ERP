@@ -103,7 +103,7 @@ class Shift extends Model
 
     public function histories()
     {
-        return $this->hasMany(ShiftHistory::class,'hr_shift_id','hr_shift_id');
+        return $this->hasMany(ShiftHistory::class,'hr_shift_id','hr_shift_id')->orderBy('id','desc');
     }
 
     // get shift break custom rules

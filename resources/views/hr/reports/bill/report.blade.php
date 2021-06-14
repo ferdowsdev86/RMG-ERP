@@ -71,7 +71,7 @@
 						<div>
 							<h4 style="margin:4px 10px; font-weight: bold; text-align: center;">@if($btype != '') {{ $billType[$btype] }} @endif Bill @if($input['report_format'] == 0) Details @else Summary @endif Report </h4>
 						</div>
-            <div class="row w-100" style="">
+            <div class="row w-100 " style="">
             	<div style="width:26%; padding-left:15px; padding-right:15px; float:left;">
             		<p class="subhead-left-text"> <b>	Unit : </b>
             				@php
@@ -118,6 +118,11 @@
             					}
             				@endphp
             		</p>
+            		@if(isset($input['selected']))
+            		<p class="subhead-left-text"> <b> Selected : </b> 
+            				{{ $input['body'] }}
+            		</p>
+            		@endif
             	</div>
             	<div style="width:10%; float:left;">
             		<p class="subhead-left-text"> <b>	Area : </b> 
@@ -148,7 +153,7 @@
 	        				@endphp
             		</p>
             	</div>
-            	<div style="width:26%; float:left;">
+            	<div style="width:29%; float:left;">
 		            <table class="table no-border f-14" border="0" style="width:100%;margin-bottom:0;font-size:13px;text-align:left"  cellpadding="5">
 		            	<tr>
 		            		<td>
@@ -203,7 +208,7 @@
 	        				@endphp
             		</p>
             	</div>
-            	<div style="width:12%;  float:left;">
+            	<div style="width:10%;  float:left;">
             		<p class="subhead-left-text"> <b> OT/Non-OT : </b> <span class="subhead-right-text">
             			@php
 	        					if($input['otnonot'] != null){  
@@ -343,7 +348,7 @@
 		            		{{ bn_money($employee->amount) }}
 		            	</td>
 		            	<td>
-		            		<a type="button" class="popover-data w-100" data-toggle="popover" title="{{ $employee->as_name }} - Bill Date" data-content="" data-id="{{ $employee->as_id}}" data-ename="{{ $employee->as_name }}" data-paytype="{{ $input['pay_type']??'null' }}" data-unit="{{ $employee->as_unit_id }}" data-fromdate="{{ $input['from_date'] }}" data-todate="{{ $input['to_date'] }}">{{ $employee->bill_count }}</a>
+		            		<a type="button" class="w-100 bill-details" title="{{ $employee->as_name }} - Bill Date" data-id="{{ $employee->as_id}}" data-ename="{{ $employee->as_name }}" data-paytype="{{ $input['pay_type']??'null' }}" data-unit="{{ $employee->as_unit_id }}" data-fromdate="{{ $input['from_date'] }}" data-todate="{{ $input['to_date'] }}">{{ $employee->bill_count }}</a>
 		            	</td>
 	            	</tr>
 	            	

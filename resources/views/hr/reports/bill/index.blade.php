@@ -221,6 +221,34 @@
       // $("#durationType").val(0);
     }
   }
+  $(document).on('click', '.bill-details', function() {
+    let name = $(this).data('ename');
+    $("#modal-title-right").html(' '+name+' Bill Details');
+    $('#right_modal_jobcard').modal('show');
+    $("#content-result").html(loaderContent);
+    $.ajax({
+        url: '{{ url("/hr/reports/bill-single-report") }}',
+        type: "GET",
+        data: {
+          as_id: $(this).data('id'),
+          from_date: $(this).data('fromdate'),
+          to_date: $(this).data('todate'),
+          pay_status: $(this).data('paytype'),
+          unit: $(this).data('unit')
+        },
+        type: "GET",
+        success: function(response){
+          // console.log(response);
+            if(response !== 'error'){
+              setTimeout(function(){
+                $("#content-result").html(response);
+              }, 1000);
+            }else{
+              console.log(response);
+            }
+        }
+      });
+  });
 </script>
 @endpush
 @endsection

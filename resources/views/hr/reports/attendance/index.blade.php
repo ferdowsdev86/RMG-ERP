@@ -24,21 +24,26 @@
 	    	<div class="panel-heading">
 	    		<form id="formReport" role="form" method="get" action="{{ url("hr/reports/get_att_summary_report") }}" >
                     @csrf
-		    		<div class=" pl-0">
-		                <div class="text-right">
+		    		<div class="row pl-0">
+
+		                <div class="col-sm-12 text-right">
+		                	<button type="button" class="btn btn-sm btn-primary hidden-print"
+                                onclick="printDiv('attendance-content')" data-toggle="tooltip"
+                                data-placement="top" title=""
+                                data-original-title="Print Report" style="font-size: 12px;"><i
+                                class="las la-print"></i></button>
 		                  	<a class="btn view no-padding clear-filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Clear Filter">
 		                    	<i class="las la-redo-alt" style="color: #f64b4b; border-color:#be7979"></i>
 		                  	</a>
 		                  	<a class="btn view no-padding filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Advanced Filter">
 		                    	<i class="fa fa-filter"></i>
 		                  	</a>
-		                  	<a class="btn view grid_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Summary Report View" id="1">
+		                  	{{-- <a class="btn view grid_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Summary Report View" id="1">
 		                    	<i class="las la-th-large"></i>
 		                  	</a>
 		                  	<a class="btn view list_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Details Report View" id="0">
 		                    	<i class="las la-list-ul"></i>
-		                  	</a>
-		                  
+		                  	</a> --}}
 		                </div>
 		            </div>
 	            </form>
@@ -56,7 +61,7 @@
 		<label class="m-0 fwb">Date</label>
 		<hr class="mt-1">
 		<div class="form-group has-float-label has-required mb-3">
-			<input id="report_date" type="date" name="report_date" class="form-control" max="{{date('Y-m-d')}}">
+			<input id="report_date" type="date" name="report_date" class="form-control" value="{{date('Y-m-d')}}" max="{{date('Y-m-d')}}">
 			
 		</div>
 		<hr class="mt-2">

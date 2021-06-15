@@ -12,7 +12,7 @@
 
 
 {{-- looping through ot and non ot --}}
-<div class="attendance-content"> 
+<div id="attendance-content"> 
 	<style type="text/css">
 		.center{text-align: center!important;}
 		.dept-title{
@@ -38,10 +38,25 @@
 		    padding-right: 8px;
 		    vertical-align: top;
 		}
+		.tag-title{
+		    background: #f1e9e6;
+		    text-align: center;
+		    margin: 10px 0;
+		}
+		.flex{display: flex;}
+		h3{
+			font-weight: bold;
+			font-size: 20px !important;
+		}
+		@media print {
+			b{font-size: 8pt !important;}
+			span{font-size: 8pt !important;}
+			table{border: none!important;}
+		}
 	</style>
 	<div style="text-align: center;margin-bottom: 10px;">
-		<h4>Attendance Summary Report</h4>
-		<p> <b>	Unit : </b> 
+		<h3 style="margin-bottom:10px;"> Attendance Summary Report</h3>
+		<p style="margin-bottom: 15px;"> <b>	Unit : </b> 
     				@php
     					if($request['unit'] != null){
     						foreach($request['unit'] as $un){
@@ -53,14 +68,15 @@
     					}
     				@endphp
     		</p>
+    	
 	</div>
-	<div class="row w-100" style="">
-    	<div style="width:33%; padding-left:15px; padding-right:15px; float:left;">
-    		<p> <b class="subhead-left-text">	Date : </b>
-    			<b class="subhead-right-text"> {{date('d M, Y', strtotime($date))}}</b>
+<div style="display: flex;">
+	<div style="width:40%">
+		<p class="flex"> <b class="subhead-left-text">	Date : </b>
+    			<b class="subhead-right-text"> {{date('d F, Y', strtotime($date))}}</b>
     		</p>
     		
-    		<p> <b class="subhead-left-text">	Location : </b> <span class="subhead-right-text">
+    		<p class="flex"> <b class="subhead-left-text">	Location : </b> <span class="subhead-right-text">
     				@php
     					if($request['location'] != null){
     						foreach($request['location'] as $lo){
@@ -73,126 +89,151 @@
     				@endphp
     			</span>
     		</p>
-    		<p><b class="subhead-left-text"> Shift : </b>
-    			<span class="subhead-right-text">{{ implode(", ",$runningShift) }}</span>
-    	</div>
-    	<div style="width:33%; float:left;">
-    		<p> <b class="subhead-left-text"> OT/Non-OT : </b><span class="subhead-right-text">
-    			@php
-    					if($request['otnonot'] != null){  
-    						if($request['otnonot'] == 1){
-    							echo 'OT';
-    						}else{
-    							echo 'Non-OT';
-    						}
-    					}else{
-    						echo 'ALL';
-    					}
-    				@endphp
-    			</span>
-    		</p>
-    		
-    		<p> <b class="subhead-left-text">	Floor : </b><span class="subhead-right-text">
-    			@php
-    					if($request['floor_id'] != null){  
-    						echo $floor[$request['floor_id']]['hr_floor_name']??'';
-    					}else{
-    						echo 'ALL';
-    					}
-    				@endphp
-    			</span>
-    		</p>
-    		<p> <b class="subhead-left-text">	Line : </b><span class="subhead-right-text"> 
-    			@php
-    					if($request['line_id'] != null){  
-    							echo $line[$request['line_id']]['hr_line_name']??'';
-    					}else{
-    						echo 'ALL';
-    					}
-    				@endphp
-    			</span>
-    		</p>
-    	</div>
-    	
-    	<div style="width:33%; float:left;">
-    		<p> <b class="subhead-left-text">	Area : </b><span class="subhead-right-text"> 
-    				@php
-    					if($request['area'] != null){  
-    							echo $libArea[$request['area']]['hr_area_name']??'';
-    					}else{
-    						echo 'ALL';
-    					}
-    				@endphp
-    			</span>
-    		</p>
-    		<p> <b class="subhead-left-text"> Department : </b><span class="subhead-right-text">
-    			@php
-    					if($request['department'] != null){  
-    							echo $libDepartment[$request['department']]['hr_department_name']??'';
-    					}else{
-    						echo 'ALL';
-    					}
-    				@endphp
-    			</span>
-    		</p>
-    		<p> <b class="subhead-left-text"> Section : </b><span class="subhead-right-text">
-    			@php
-    					if($request['section'] != null){  
-    							echo $libSection[$request['section']]['hr_section_name']??'';
-    					}else{
-    						echo 'ALL';
-    					}
-    				@endphp
-    			</span>
-    		</p>
-    		<p> <b class="subhead-left-text"> Sub-section : </b><span class="subhead-right-text"> 
-    			@php
-    					if($request['subSection'] != null){  
-    							echo $libSubSection[$request['subSection']]['hr_subsec_name']??'';
-    					}else{
-    						echo 'ALL';
-    					}
-    				@endphp
-    			</span>
-    		</p>
-    		
-    	</div>
-    </div>
 
-	@if($date == date('Y-m-d'))
-		<small style="color: #000;margin-top:5px;">Attendance report generated till {{date('d F, Y h:i A')}} </small>
+    	
+    		@if($request['otnonot'] != null)
+    		<p class="flex"> 
+    			<b class="subhead-left-text"> OT/Non-OT : </b>
+    			<span class="subhead-right-text">
+    				@if($request['otnonot'] == 1) OT @else Non-OT @endif
+    			</span>
+    		</p>
+    		@endif
+    		@if($request['floor_id'] != null)
+    		<p class="flex"> 
+    			<b class="subhead-left-text">	Floor : </b>
+    			<span class="subhead-right-text">
+	    			{{($floor[$request['floor_id']]['hr_floor_name']??'')}}
+	    		</span>
+    		</p>
+    		@endif
+    		@if($request['line_id'] != null)
+    		<p class="flex"> <b class="subhead-left-text">	Line : </b><span class="subhead-right-text"> 
+    			{{($line[$request['line_id']]['hr_line_name']??'')}}
+    			</span>
+    		</p>
+    		@endif
+    		@if($request['area'] != null)
+    		<p class="flex"> <b class="subhead-left-text">	Area : </b><span class="subhead-right-text"> 
+    			{{($libArea[$request['area']]['hr_area_name']??'')}}
+    			</span>
+    		</p>
+    		@endif
+    		@if($request['department'] != null)
+    		<p class="flex"> <b class="subhead-left-text"> Department : </b><span class="subhead-right-text">
+    			{{($libDepartment[$request['department']]['hr_department_name']??'')}}
+    			</span>
+    		</p>
+    		@endif
+    		@if($request['section'] != null)
+    		<p class="flex"> <b class="subhead-left-text"> Section : </b><span class="subhead-right-text">
+    			{{($libSection[$request['section']]['hr_section_name']??'')}}
+    			</span>
+    		</p>
+    		@endif
+    		@if($request['subSection'] != null)
+    		<p class="flex"> <b class="subhead-left-text"> Sub-section : </b><span class="subhead-right-text"> 
+    			{{($libSubSection[$request['subSection']]['hr_subsec_name']??'')}}
+    			</span>
+    		</p>
+    		@endif
+    		<p class="flex"><b class="subhead-left-text">All Shift : </b> <span class="subhead-right-text">{{ implode(", ",$allShift) }} </span> </p>
+    		@if($date == date('Y-m-d'))
+    		<p class="flex"><b class="subhead-left-text">Enrolled Shift : </b> <span class="subhead-right-text">{{ implode(", ",$runningShift) }} </span> </p>
+    		@endif
+		
+	</div>
+	<div style="width:60%">
+		<table class="table table-bordered" style="border:none;">
+			<thead>
+				<tr>
+					<th>OT/NonOT</th>
+					<th class="center">Total Enrolled</th>
+					<th class="center">Current Enrolled</th>
+					<th class="center">Present</th>
+					<th class="center">Absent</th>
+					<th class="center">Holiday</th>
+					<th class="center">Leave</th>
+					<th class="center">Absent (%)</th>
+				</tr>
+				@foreach($attSummary as $key => $ot)
+					<tr>
+						
+						@php 
+							$ctot = $ot->t - $ot->u;
+							$perot = round(($ot->a/($ctot == 0?1:$ctot))*100,2);
+						@endphp
+						<td>
+							@if($key == 1) OT @else NonOT @endif
+						</td>
+						<td class="center">{{$ot->t}}</td>
+						<td class="center">{{$ctot}}</td>
+						<td class="center">{{$ot->p}}</td>
+						<td class="center">{{$ot->a}}</td>
+						<td class="center">{{$ot->h}}</td>
+						<td class="center">{{$ot->l}}</td>
+
+						<td class="center @if($perot > 80)bg-danger @elseif($perot > 50)bg-warning @elseif($perot > 0)bg-shadow @endif ">
+							{{$perot}}
+						</td>
+					</tr>
+				@endforeach
+				<tr>
+					@php
+						$tt = $attSummary->sum('t');
+						$tu = $attSummary->sum('u');
+						$ab = $attSummary->sum('a');
+						$otu = $tt - $tu;
+						$tperot = round(($ab/($otu == 0?1:$otu))*100,2);
+
+					@endphp
+					<th>Total</th>
+					<th class="center">{{$tt}}</th>
+					<th class="center">{{$otu}}</th>
+					<th class="center">{{$attSummary->sum('p')}}</th>
+					<th class="center">{{$ab}}</th>
+					<th class="center">{{$attSummary->sum('h')}}</th>
+					<th class="center">{{$attSummary->sum('l')}}</th>
+					<th class="center @if($tperot > 80)bg-danger @elseif($tperot > 50)bg-warning @elseif($tperot > 0)bg-shadow @endif ">
+							{{$tperot}}
+					</th>
+				</tr>
+			</thead>
+		</table>
+		@if($date == date('Y-m-d'))
+		<small style="color: #000;margin-top:5px;">*Attendance report generated till {{date('d F, Y h:i A')}} </small>
 	@endif
+	</div>
+</div>
+
 	
 @foreach($attDetails as $key => $ot)
 	<h3 class="tag-title"><strong>@if($key == 1) OT @else NonOT @endif Holder </strong></h3>
 	<div class="ot-content">
-		<table class="table table-bordered" style="border:0;">
+		<table class="table table-bordered" style="border:none;">
 				
 			@foreach($ot as $key1 => $area)
 				
-				<thead>
-					<tr style="border: 0;">
-						<td style="border: 0" colspan="9"><i class="fa fa-building"></i> <strong> {{$libArea[$key1]['hr_area_name']??''}}</strong></td>
-					</tr>
-					<tr>
-						<th>Section</th>
-						<th>Subsection</th>
-						<th class="center">Total Enrolled</th>
-						<th class="center">Current Enrolled</th>
-						<th class="center">Present</th>
-						<th class="center">Absent</th>
-						<th class="center">Holiday</th>
-						<th class="center">Leave</th>
-						<th class="center">Absent (%)</th>
-					</tr>
-				</thead>
+				<tr style="border:none;">
+					<td style="border:none" colspan="9"><i class="fa fa-building"></i> <strong> {{$libArea[$key1]['hr_area_name']??''}}</strong></td>
+				</tr>					<tr>
+					<th>Section</th>
+					<th>Subsection</th>
+					<th class="center">Total Enrolled</th>
+					<th class="center">Current Enrolled</th>
+					<th class="center">Present</th>
+					<th class="center">Absent</th>
+					<th class="center">Holiday</th>
+					<th class="center">Leave</th>
+					<th class="center">Absent (%)</th>
+				</tr>
 				@foreach($area as $key2 => $department)
 					<tr>
 						<td colspan="9" class="dept-title"> {{$libDepartment[$key2]['hr_department_name']??''}}</td>
 					</tr>
 					@foreach($department as $key3 => $section)
 						<tr>
-							<td rowspan="{{count($section) + 1}}"> 
+							<td rowspan="@if(count($section) > 1){{count($section) + 2}}@else {{count($section) + 1}} @endif "> 
 								{{$libSection[$key3]['hr_section_name']??''}}
 							</td>
 						</tr>
@@ -217,12 +258,32 @@
 						</tr>
 						@endforeach
 						@if(count($section) > 1)
-						
+							<tr>
+								@php
+									$st = $section->sum('t');
+									$su = $section->sum('u');
+									$sab = $section->sum('a');
+									$sotu = $st - $su;
+									$stperot = round(($sab/($sotu == 0?1:$sotu))*100,2);
+
+								@endphp
+								<th >Total</th>
+								<th class="center">{{$st}}</th>
+								<th class="center">{{$sotu}}</th>
+								<th class="center">{{$section->sum('p')}}</th>
+								<th class="center">{{$sab}}</th>
+								<th class="center">{{$section->sum('h')}}</th>
+								<th class="center">{{$section->sum('l')}}</th>
+								<th class="center @if($stperot > 80)bg-danger @elseif($stperot > 50)bg-warning @elseif($stperot > 0)bg-shadow @endif ">
+										{{$stperot}}
+								</th>
+							</tr>
 						@endif
 					@endforeach
 				@endforeach
 			@endforeach
 		</table>
 	</div>
+	<div style="page-break-after: always;"></div>
 @endforeach
 </div>

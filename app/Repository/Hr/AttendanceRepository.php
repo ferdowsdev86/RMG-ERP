@@ -67,11 +67,18 @@ class AttendanceRepository
 				->pluck('associate_id')
 				->unique()
 				->toArray();
+
+			$allShift = collect($this->employees)
+					->pluck('as_shift_id')
+					->unique()
+					->toArray();
+
 			}else{
 				$runningShift = collect($this->employees)
 					->pluck('as_shift_id')
 					->unique()
 					->toArray();
+				$allShift = $runningShift;
 			}
 	
 
@@ -82,10 +89,6 @@ class AttendanceRepository
 
 		//dd($present);
 		$present    = collect($present)->map(function($q, $i) {
-			if($q == 15295){
-
-				dd($q, $i);
-			}
 			return $this->associate[$q];
 		})->toArray();
 
@@ -164,7 +167,7 @@ class AttendanceRepository
 			$date = $this->date;
 					
 
-		return view('hr.reports.attendance.summary',compact('attSummary','attDetails','runningShift', 'request','date'))->render();
+		return view('hr.reports.attendance.summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift'))->render();
 
 	}
 

@@ -80,7 +80,7 @@
                             </td>
                             <td>{{ ++k }}</td>
                             <td>
-                              <input type="text" v-model="employee.associate_id" class="form-control autocomplete_txt" autocomplete="off" autofocus="autofocus">
+                              <input type="text" v-model="employee.associate_id" class="form-control autocomplete_txt" autocomplete="off" autofocus="autofocus" v-on:keyup="searchEmployee(employee)" onclick="this.select()">
                               <input type="hidden" v-model="employee.as_id">
                             </td>
                             <td>
@@ -146,6 +146,11 @@
       },
       fileUpload() {
 
+      },
+      searchEmployee(employee){
+        if(employee.associate_id !== '' && employee.associate_id !== null){
+          
+        }
       },
       calculateTotal() {
         var total, subtotal;

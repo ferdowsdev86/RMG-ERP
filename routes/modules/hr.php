@@ -1548,4 +1548,5 @@ Route::group(['prefix' => 'hrm','namespace' => 'Hr\Buyer'], function(){
 // payroll section 
 Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll'], function(){
 	Route::resource('incentive-bonus', 'IncentiveBonusController');
+	Route::get('incentive-bonus-employee', 'IncentiveBonusController@employee');
 });

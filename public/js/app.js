@@ -2460,6 +2460,9 @@ __webpack_require__.r(__webpack_exports__);
       console.log(JSON.stringify(this.employees));
     },
     fileUpload: function fileUpload() {},
+    searchEmployee: function searchEmployee(employee) {
+      if (employee.associate_id !== '' && employee.associate_id !== null) {}
+    },
     calculateTotal: function calculateTotal() {
       var total, subtotal;
       subtotal = this.employees.reduce(function (sum, employee) {
@@ -41298,10 +41301,14 @@ var render = function() {
                                   attrs: {
                                     type: "text",
                                     autocomplete: "off",
-                                    autofocus: "autofocus"
+                                    autofocus: "autofocus",
+                                    onclick: "this.select()"
                                   },
                                   domProps: { value: employee.associate_id },
                                   on: {
+                                    keyup: function($event) {
+                                      return _vm.searchEmployee(employee)
+                                    },
                                     input: function($event) {
                                       if ($event.target.composing) {
                                         return

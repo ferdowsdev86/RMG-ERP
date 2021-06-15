@@ -95,7 +95,7 @@
     		<p class="flex"> 
     			<b class="subhead-left-text"> OT/Non-OT : </b>
     			<span class="subhead-right-text">
-    				@if($request['otnonot'] == 1) OT @else Non-OT @endif
+    				@if($request['otnonot'] == 1) OT @elseif($request['otnonot'] == 0) Non-OT @endif
     			</span>
     		</p>
     		@endif
@@ -119,28 +119,68 @@
     			</span>
     		</p>
     		@endif
-    		@if($request['department'] != null)
+
+    		{{-- checking departments --}}
+    		@if(isset($request['excludes']['as_department_id']))
+    			<p class="flex">
+    				<b class="subhead-left-text">Departments :</b> 
+    				<span class="subhead-right-text"> <span style="color:red;"> Excluding </span> 
+    					@foreach($request['excludes']['as_department_id'] as $k => $d)
+    						{{$libDepartment[$d]['hr_department_name']??''}},
+    					@endforeach
+    				</span>
+    			</p>
+    		@elseif($request['department'] != null)
     		<p class="flex"> <b class="subhead-left-text"> Department : </b><span class="subhead-right-text">
     			{{($libDepartment[$request['department']]['hr_department_name']??'')}}
     			</span>
     		</p>
     		@endif
-    		@if($request['section'] != null)
+
+    		{{-- checking sections --}}
+
+    		@if(isset($request['excludes']['as_section_id']))
+    			<p class="flex">
+    				<b class="subhead-left-text">Sections :</b> 
+    				<span class="subhead-right-text"> <span style="color:red;"> Excluding </span> 
+    					@foreach($request['excludes']['as_section_id'] as $k => $d)
+    						{{$libSection[$d]['hr_section_name']??''}},
+    					@endforeach
+    				</span>
+    			</p>
+    		@elseif($request['section'] != null)
     		<p class="flex"> <b class="subhead-left-text"> Section : </b><span class="subhead-right-text">
     			{{($libSection[$request['section']]['hr_section_name']??'')}}
     			</span>
     		</p>
     		@endif
-    		@if($request['subSection'] != null)
+
+    		{{-- checking subsections --}}
+    		@if(isset($request['excludes']['as_subsection_id']))
+    			<p class="flex">
+    				<b class="subhead-left-text">Sub-Sections :</b> 
+    				<span class="subhead-right-text"> <span style="color:red;"> Excluding </span> 
+    					@foreach($request['excludes']['as_subsection_id'] as $k => $d)
+    						{{$libSubSection[$d]['hr_subsec_name']??''}},
+    					@endforeach
+    				</span>
+    			</p>
+    		@elseif($request['subSection'] != null)
     		<p class="flex"> <b class="subhead-left-text"> Sub-section : </b><span class="subhead-right-text"> 
     			{{($libSubSection[$request['subSection']]['hr_subsec_name']??'')}}
     			</span>
     		</p>
     		@endif
+
     		<p class="flex"><b class="subhead-left-text">All Shift : </b> <span class="subhead-right-text">{{ implode(", ",$allShift) }} </span> </p>
     		@if($date == date('Y-m-d'))
     		<p class="flex"><b class="subhead-left-text">Enrolled Shift : </b> <span class="subhead-right-text">{{ implode(", ",$runningShift) }} </span> </p>
     		@endif
+
+
+    		
+
+    		
 		
 	</div>
 	<div style="width:60%">

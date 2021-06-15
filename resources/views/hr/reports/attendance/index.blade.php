@@ -3,6 +3,14 @@
 @endphp
 @extends('hr.layout')
 @section('title', 'Attendance Summary Report')
+@push('css')
+	<style type="text/css">
+		.select2-container .select2-selection--multiple{
+			height: 85px;
+		}
+	</style>
+
+@endpush
 
 @section('main-content')
 	<div class="main-content">
@@ -67,7 +75,7 @@
 		<hr class="mt-2">
 	@endsection
 	@section('right-nav')
-	  	<hr class="mt-2">
+	  	{{-- <hr class="mt-2">
 	  	<div class="form-group mb-2">
 	    	<label for="" class="m-0 fwb">Salary</label>
 	    	<hr class="mt-2">
@@ -89,10 +97,31 @@
 	      		</div>
 	    	</div>
 	  	</div>
-
+ --}}
 	  	<!----- exclude filtering ---->
 	  	<hr class="mt-2">
 	  	<label for="" class="m-0 fwb">Exclude</label>
+	  	<hr class="mt-2">
+	  	@php
+	  		$departments = collect(department_by_id())->pluck('hr_department_name','hr_department_id');
+	  		$sections = collect(section_by_id())->pluck('hr_section_name','hr_section_id');
+	  		$subSections = collect(subSection_by_id())->pluck('hr_subsec_name','hr_subsec_id');
+	  	@endphp
+
+	  	<div class="form-group  has-float-label select-search-group" style="height:85px !important;">
+            {{ Form::select('excludes[as_department_id][]', $departments, [], ['id'=>'exclude_department', 'class'=> 'form-control', 'multiple']) }} 
+            <label  for="exclude_department"> Departments  </label>
+        </div>
+
+        <div class="form-group  has-float-label select-search-group" style="height:85px !important;">
+            {{ Form::select('excludes[as_section_id][]', $sections, [], ['id'=>'exclude_section', 'class'=> 'form-control', 'multiple']) }} 
+            <label  for="exclude_section"> Sections  </label>
+        </div>
+
+        <div class="form-group  has-float-label select-search-group" style="height:85px !important;">
+            {{ Form::select('excludes[as_subsection_id][]', $subSections, [], ['id'=>'exclude_subsection', 'class'=> 'form-control', 'multiple']) }} 
+            <label  for="exclude_subsection"> Sub-Sections  </label>
+        </div>
 
 	@endsection
 	<!--- include right modal -->

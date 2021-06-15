@@ -83,6 +83,7 @@ class EmployeeRepository
     public function getEmployeeBy($input, $date = null, $select = '*')
     {
         $excludes = isset($input['excludes'])?$input['excludes']:[];
+        $input['otnonot'] = isset($input['otnonot'])?$input['otnonot']:null;
 
         $date = $date??date('Y-m-d');
    
@@ -108,7 +109,7 @@ class EmployeeRepository
             ->when(!empty($input['floor_id']), function ($q) use ($input){
                 $q->where('as_floor_id',$input['floor_id']);
             })
-            ->when( !empty($input['otnonot']) && $input['otnonot'] != null, function ($q) use ($input){
+            ->when($input['otnonot'] != null, function ($q) use ($input){
                 $q->where('as_ot',$input['otnonot']);
             })
             ->when(!empty($input['section']), function ($q) use ($input){
@@ -122,7 +123,9 @@ class EmployeeRepository
              */
             ->when(count($excludes) > 0, function($q) use ($excludes){
                 foreach($excludes as $key => $value){
-                    $q->whereNotIn($key, $value);
+                    if(count($value) > 0){
+                        $q->whereNotIn($key, $value);
+                    }
                 }
             })
             ->where('as_doj' , '<=', $date)

@@ -46,6 +46,7 @@ class AttendanceRepository
 
 	public function getSummary($request)
 	{
+
 		$this->setDate($request['report_date']??null);
 		$this->unit   = $request['unit'];
 

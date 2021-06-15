@@ -228,7 +228,7 @@
                     </td>
                 </tr>
             </table>
-            
+            <p style="margin-top: 30px;">{{$employee->hr_unit_name_bn??''}} এর কাছ থেকে আমি আমার সকল পাওনা বুঝিয়া পাইয়া নিম্নে স্বাক্ষর ও টিপসহি প্রদান করিলাম।</p>
             <div style="display:flex; justify-content: space-between;margin-top: 80px;">
                 
                 <table >
@@ -245,7 +245,7 @@
                         <td>৩। অফিস কপি</td>
                     </tr>
                 </table>
-                <p>{{$employee->hr_unit_name_bn??''}} এর কাছ থেকে আমি আমার সকল পাওনা বুঝিয়া পাইয়া নিম্নে স্বাক্ষর ও টিপসহি প্রদান করিলাম</p>
+                
                 <div style="margin-right:100px;width:150px; text-align: center;font-size: 12px; ">
                     <hr>
                     গ্রহীতার স্বাক্ষর

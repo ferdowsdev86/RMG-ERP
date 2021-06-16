@@ -10,12 +10,12 @@ $(".addmore").on('click',function(){
 		html += '<td><button class="btn btn-sm btn-outline-danger delete" type="button" id="deleteItem'+i+'" onClick="deleteItem(this.id)"><i class="las la-trash"></i></button></td>';
 		html += '<td class="index">'+i+'</td>';
 		html += '<td><input type="text" data-type="associateid" name="associate[]" id="associate_'+i+'" class="form-control autocomplete_txt" autofocus="autofocus" autocomplete="off" ><input type="hidden" name="as_id[]" id="asid_'+i+'" value=""></td>';
+		html += '<td><input type="text" name="amount[]" step="any" id="amount_'+i+'" class="form-control amount" autocomplete="off" value="0" onClick="this.select()" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"></td>';
 		html += '<td><input type="text" id="name_'+i+'" class="form-control" readonly></td>';
 		html += '<td><input type="text" id="designation_'+i+'" class="form-control " readonly></td>';
 		html += '<td><input type="text" id="department_'+i+'" class="form-control " readonly></td>';
 		html += '<td><input type="text" id="floor_'+i+'" class="form-control " readonly></td>';
 		html += '<td><input type="text" id="line_'+i+'" class="form-control " readonly></td>';
-		html += '<td><input type="number" step="any" id="amount_'+i+'" class="form-control amount" autocomplete="off" value="0" onClick="this.select()"></td>';
 		
 		html += '</tr>';
 		$('#table-body').append(html);

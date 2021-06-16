@@ -5,8 +5,9 @@ namespace App\Http\Controllers\Hr\Operation;
 use App\Http\Controllers\Controller;
 use App\Models\Hr\Location;
 use App\Models\Hr\Unit;
-use Illuminate\Http\Request;
+use App\Repository\Hr\ShiftRepository;
 use DB;
+use Illuminate\Http\Request;
 
 class UndeclaredEmployeeController extends Controller
 {
@@ -18,7 +19,7 @@ class UndeclaredEmployeeController extends Controller
         return view('hr/operation/undeclared/index', $data);
     }
 
-    public function getData(Request $request)
+    public function getData(Request $request, ShiftRepository $shift)
     {
     	$input = $request->all();
     	// return $input;
@@ -33,7 +34,11 @@ class UndeclaredEmployeeController extends Controller
             $input['section']    = isset($request['section'])?$request['section']:'';
             $input['subSection'] = isset($request['subSection'])?$request['subSection']:'';
             $input['location'] = isset($request['location'])?$request['location']:'';
-
+            if($input['unit'] == 145){
+                $unitId = [1,4,5];
+            }else{
+                $unitId = $input['unit'];
+            }
             $getEmployee = array();
             $data = array();
             $format = $request['report_group'];
@@ -130,6 +135,12 @@ class UndeclaredEmployeeController extends Controller
                 }
             }
 
+            // get employee shift
+            $getRequest = $request->all();
+            $getRequest['unit'] = $unitId;
+            $getShift = $shift->getShiftEmployeeByDate($getRequest, $request['date'], ['associate_id', 'as_id', 'as_shift_id']);
+            $getEmpShift = collect($getShift)->keyBy('associate_id');
+
             $unit = unit_by_id();
             $location = location_by_id();
             $line = line_by_id();
@@ -151,7 +162,7 @@ class UndeclaredEmployeeController extends Controller
                 }
 
             }
-            return view('hr/operation/undeclared/report', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees','totalValue', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'uniqueGroupEmp'));
+            return view('hr/operation/undeclared/report', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees','totalValue', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'uniqueGroupEmp', 'getEmpShift'));
         } catch (\Exception $e) {
             $bug = $e->getMessage();
             return $bug;

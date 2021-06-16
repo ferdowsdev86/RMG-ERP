@@ -17,6 +17,10 @@
                     <a href="#">Payroll</a>
                 </li>
                 <li class="active"> Incentive Bonus</li>
+                <li class="top-nav-btn">
+                    <a href="{{url('hr/reports/incentive-bonus')}}" class="btn btn-sm btn-primary" target="_blank"> <i class="fa fa-list"></i> Incentive List</a>
+                    <a href="{{url('hr/operation/incentive-bonus')}}" class="btn btn-sm btn-success" target="_blank"> <i class="las la-file-invoice-dollar"></i> Incentive Pay</a>
+                </li>
             </ul>
         </div>
 
@@ -63,7 +67,7 @@
                     </div>
                  </div>
                 </div>
-                <form action="#" id="employeeIncentive">
+                <form id="employeeIncentive">
                     <div class="iq-card iq-accordion-block accordion-active">
                         <div class="active-mat clearfix">
                             <div class="container-fluid">
@@ -72,7 +76,7 @@
                                         <a class="accordion-title">
                                             <span class="header-title" style="width:25%"> Entry Base </span> 
                                             <div class="form-group has-float-label has-required" style="display: inline-block; margin-top: 10px; margin-bottom: 0px;">
-                                                <input type="date" class="form-control" id="incentive-date" required value="{{ date('Y-m-d') }}">
+                                                <input type="date" name="date" class="form-control" id="incentive-date" required value="{{ date('Y-m-d') }}">
                                                 <label for="incentive-date">Incentive Date</label>
                                             </div>
                                         </a>
@@ -92,12 +96,12 @@
                                                     </th>
                                                     <th width="2%">SL.</th>
                                                     <th width="15%">ID</th>
+                                                    <th width="8%">Amount</th>
                                                     <th width="15%">Name</th>
                                                     <th width="15%">Designation</th>
                                                     <th width="15%">Department</th>
                                                     <th width="8%">Floor</th>
                                                     <th width="8%">Line</th>
-                                                    <th width="8%">Amount</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="table-body">
@@ -114,6 +118,9 @@
                                                   <input type="hidden" name="as_id[]" id="asid_1" value="">
                                                 </td>
                                                 <td>
+                                                  <input type="text" name="amount[]" step="any" id="amount_1" class="form-control amount" autocomplete="off" value="0" onClick="this.select()" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" >
+                                                </td>
+                                                <td>
                                                   <input type="text" class="form-control" id="name_1" readonly>
                                                 </td>
                                                 <td>
@@ -128,10 +135,6 @@
                                                 <td>
                                                   <input type="text" value="" class="form-control" id="line_1" readonly>
                                                 </td>
-                                                
-                                                <td>
-                                                  <input type="number" step="any" id="amount_1" class="form-control amount" autocomplete="off" value="0" onClick="this.select()">
-                                                </td>
                                               </tr>
                                             </tbody>
                                             <tfoot>
@@ -143,7 +146,7 @@
                                         </table>
                                     </div>
                                     <div class="bottom-section pb-3">
-                                      <button class="btn btn-md btn-outline-success pull-right"> <i class="fa fa-save"></i> Save </button>
+                                      <button type="button" class="btn btn-md btn-outline-success pull-right" onclick="saveIncentive()"> <i class="fa fa-save"></i> Save </button>
                                     </div>
                                 </div>
                             </div>
@@ -172,7 +175,7 @@
         function saveIncentive(){
             $(".app-loader").show();
             var data = $("#employeeIncentive").serialize();
-            let url = '{{ url('incentive-bonus') }}'
+            let url = '{{ url('hr/payroll/incentive-bonus') }}'
             $.ajax({
               type: 'POST',
               url: url,

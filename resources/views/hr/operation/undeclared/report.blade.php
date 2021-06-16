@@ -102,7 +102,7 @@
 									@endphp
 				                	@if($head != '')
 				                    <th colspan="2">{{ $head }}</th>
-				                    <th colspan="10">{{ $body }}</th>
+				                    <th colspan="11">{{ $body }}</th>
 				                    @endif
 				                </tr>
 				                @endif
@@ -117,7 +117,8 @@
 				                    <th width="9%">Sub Section</th>
 				                    <th width="5%">Floor</th>
 				                    <th width="5%">Line</th>
-				                    <th width="5%">Time</th>
+				                    <th width="5%">Shift Name</th>
+				                    <th width="5%">Punch Time</th>
 				                    <th width="5%">
 				                    	@if($input['report_type'] == 1)
 				                    	<input type="checkbox" class="checkBoxGroup"onclick="checkAllGroup(this)" id="{{ $pageKey }}"/>
@@ -152,6 +153,7 @@
 						            	<td>{{ $subSection[$employee->as_subsection_id]['hr_subsec_name']??'' }}</td>
 						            	<td>{{ $floor[$employee->as_floor_id]['hr_floor_name']??'' }}</td>
 						            	<td>{{ $line[$employee->as_line_id]['hr_line_name']??'' }}</td>
+						            	<td>{{ $getEmpShift[$employee->associate_id]->as_shift_id??'' }}</td>
 						            	<td>{{ (($employee->punch_time != null && $employee->punch_time != '00:00:00')?date('H:i:s', strtotime($employee->punch_time)):'') }}</td>
 						            		
 						            	<td>
@@ -164,10 +166,10 @@
 					            @endforeach
 					            @else
 						            <tr>
-						            	<td colspan="12" class="text-center">No Employee Found!</td>
+						            	<td colspan="13" class="text-center">No Employee Found!</td>
 						            </tr>
 					            @endif
-					            <tr style="border:0 !important;"><td colspan="12" style="border: 0 !important;height: 20px;"></td> </tr>
+					            <tr style="border:0 !important;"><td colspan="13" style="border: 0 !important;height: 20px;"></td> </tr>
 				            </tbody>
 						@endforeach
 						</table>

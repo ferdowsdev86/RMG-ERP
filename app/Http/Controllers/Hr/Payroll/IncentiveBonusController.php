@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Hr\Payroll;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Packages\QueryExtra\QueryExtra;
 use DB;
+use Illuminate\Http\Request;
 
 class IncentiveBonusController extends Controller
 {
@@ -38,6 +39,69 @@ class IncentiveBonusController extends Controller
     {
         $input = $request->all();
         return $input;
+        DB::beginTransaction();
+        try {
+            $deleteRow = [];
+            $insertRow = [];
+            $updateRow = [];
+            array_filter($input['as_id']);
+            // get incentive
+            $getIncentive = IncentiveBonus::where('date', $input['date'])->whereIn('as_id', $input['as_id'])->get()->keyBy('as_id');
+            $totalEmp = count($input['as_id']);
+            for ($i=0; $i < $totalEmp; $i++) { 
+                $asId = $input['as_id'][$i];
+                $amount = $input['amount'][$i];
+                if($asId != '' && ($asId != null){
+                    // delete employee incentive
+                    if($amount == 0){
+                        $deleteRow[] = $asId;
+                    }
+                    // update / insert employee incentive
+                    if($amount > 0){
+                        $data = [
+                            'as_id' => $asId,
+                            'amount' => $amount,
+                            'date' => $input['date']
+                        ];
+                        if(isset($getIncentive[$asId]) && $getIncentive[$asId] != null){
+                            $updateRow[] = [
+                                'data' => $data,
+                                'keyval' => $getIncentive[$asId]->id
+                            ];
+                        }else{
+                            $insertRow[] = $data;
+                        }
+                    }
+                    
+                }
+            }
+            // delete
+            if(count($deleteRow) > 0){
+                IncentiveBonus::where('date', $input['date'])
+                ->whereIn('as_id', $deleteRow)
+                ->delete();
+            }
+
+            // update
+            if(count($updateRow) > 0){
+                (new QueryExtra)
+                ->table('hr_incentive_bonus')
+                ->whereKey('id')
+                ->bulkup($updateRow);
+            }
+
+            // insert
+            if(count($insertRow) > 0){
+                $chunk = collect($insertRow)->chunk(50);
+                foreach ($chunk as $key => $n) {        
+                    DB::table('hr_incentive_bonus')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollback();
+        }
     }
 
     /**

@@ -81,7 +81,7 @@
                                                 <option value="Road">Road</option>
                                             </select>
                                         </div>
-                                        <label for="pi_last_date">PI Last Date</label>
+                                        <label for="pi_last_date">Ship mode</label>
                                     </div>
 
                                     <div class="form-group has-float-label has-required">

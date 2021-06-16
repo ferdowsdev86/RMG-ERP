@@ -238,11 +238,11 @@ class BenefitsCalculationController extends Controller
                 $earned_leave = $earned->l??0;
 
 
-                // $data = $this->storeBenefit($employee, $years, $months, $earned_leave, $request);
-                // $benefits = $data['benefit'];
-                // $status = $data['status'];
+                $data = $this->storeBenefit($employee, $years, $months, $earned_leave, $request);
+                $benefits = $data['benefit'];
+                $status = $data['status'];
 
-                // $benefit_page = view('hr.common.end_of_job_final_pay', compact('employee','benefits','years','months'))->render();
+                $benefit_page = view('hr.common.end_of_job_final_pay', compact('employee','benefits','years','months'))->render();
                 $salary_date = Carbon::parse($request->status_date)->subDay();
                 $month_last = $salary_date->copy()->endOfMonth()->toDateString();
 
@@ -251,7 +251,6 @@ class BenefitsCalculationController extends Controller
                 $lock['unit_id'] = $employee->as_unit_id;
                 $lockActivity = monthly_activity_close($lock);
 
-                dd($salary_date);
                 if($salary_date->toDateString() != $month_last && $lockActivity == 0){
 
                     $salary = EmployeeHelper::processPartialSalary($employee, $salary_date->toDateString(), $status);

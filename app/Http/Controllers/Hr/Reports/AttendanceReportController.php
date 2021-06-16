@@ -3,42 +3,39 @@
 namespace App\Http\Controllers\Hr\Reports;
 
 use App\Http\Controllers\Controller;
+use App\Models\Employee;
 use App\Models\Hr\Area;
 use App\Models\Hr\Attendace;
-use App\Models\Employee;
 use App\Models\Hr\Section;
 use App\Models\Hr\Subsection;
 use App\Models\Hr\Unit;
+use App\Repository\Hr\AttendanceRepository;
 use DB, PDF;
 use Illuminate\Http\Request;
 
 class AttendanceReportController extends Controller
 {
+
+	protected $attendanceRepository;
+
+	public function __construct(AttendanceRepository $attendanceRepository)
+	{
+		$this->attendanceRepository = $attendanceRepository;
+	}
+
 	public function showForm(Request $request)
     {
-        $unitList  = Unit::where('hr_unit_status', '1')
-	        ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-	        ->pluck('hr_unit_name', 'hr_unit_id');
-
-        $info = (object)array();
-        $info->unit = $request->unit;
-        $info->date = $request->date;
-        $info->non_ot = $this->nonOtReport($request->unit, $request->date);
-
-        $info->unit_name = DB::table("hr_unit")->where("hr_unit_id", $request->unit)->value("hr_unit_name");
-        $info->worker_attendance = $this->workerAttendance($request->unit, $request->date);
-        $info->staff_attendance = $this->staffAttendance($request->unit, $request->date);
-
-        if ($request->get('pdf') == true) {
-            $pdf = PDF::loadView('hr/reports/attendance_report_pdf', ['info' => $info]);
-            return $pdf->download('Attendance_Report_'.date('d_F_Y').'.pdf');
-        }
-
-        return view("hr/reports/attendance_report", compact(
-        	"info",
-        	"unitList"
-        ));
+    	$data = [];
+        return view('hr.reports.attendance.index', compact('data'));
     }
+
+
+    public function summaryReport(Request $request)
+    {
+    	ini_set('zlib.output_compression', 1);
+    	return $this->attendanceRepository->getSummary($request->all());
+    }
+
 
     public function workerAttendance($unit = null, $date = null)
     {
@@ -454,7 +451,6 @@ class AttendanceReportController extends Controller
 	public function showForm2(Request $request)
     {
     	
-
         $unitList  = Unit::where('hr_unit_status', '1')
 			        ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
 			        ->pluck('hr_unit_name', 'hr_unit_id')->toArray();

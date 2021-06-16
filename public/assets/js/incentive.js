@@ -3,13 +3,13 @@ var i=$('#table-body tr').length;
 $(".addmore").on('click',function(){
 	// check exists empty item
 	var lastId = i;
-	var lastItem = $("#asid_"+lastId).val();
+	var lastItem = $("#associate_"+lastId).val();
 	if(lastItem !== ''){
 		++i;
 		html = '<tr id="itemRow_'+i+'">';
 		html += '<td><button class="btn btn-sm btn-outline-danger delete" type="button" id="deleteItem'+i+'" onClick="deleteItem(this.id)"><i class="las la-trash"></i></button></td>';
 		html += '<td class="index">'+i+'</td>';
-		html += '<td><input type="text" data-type="associateid" name="associate[]" id="associate_'+i+'" class="form-control autocomplete_txt" autofocus="autofocus" autocomplete="off" ><input type="hidden" name="as_id[]" id="asid_'+i+'" value=""></td>';
+		html += '<td><input type="text" data-type="associateid" name="associate[]" id="associate_'+i+'" class="form-control autocomplete_txt" autofocus="autofocus" autocomplete="off" ><div id="extrainput_'+i+'"></div></td>';
 		html += '<td><input type="text" name="amount[]" step="any" id="amount_'+i+'" class="form-control amount" autocomplete="off" value="0" onClick="this.select()" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"></td>';
 		html += '<td><input type="text" id="name_'+i+'" class="form-control" readonly></td>';
 		html += '<td><input type="text" id="designation_'+i+'" class="form-control " readonly></td>';
@@ -57,11 +57,11 @@ function deleteItem(itemId) {
 }
 
 var base_url = window.location.origin;
-let date = $("#incentive-date").val();
 //auto-complete script
 $(document).on('focus keyup','.autocomplete_txt',function(){
 	type = $(this).data('type');
 	typeId = $(this).attr('id');
+	var date = $("#incentive-date").val();
 	// console.log(typeId);
 	inputIdSplit = typeId.split("_");
 
@@ -98,18 +98,27 @@ $(document).on('focus keyup','.autocomplete_txt',function(){
 			var item = ui.item.data;						
 			id_arr = $(this).attr('id');
 	  		id = id_arr.split("_");
-			$('#associate_'+id[1]).val(item.associate);
-			$('#asid_'+id[1]).val(item.as_id);
-			$('#name_'+id[1]).val(item.name);
-			$('#designation_'+id[1]).val(item.designation);
-			$('#department_'+id[1]).val(item.department);
-			$('#line_'+id[1]).val(item.line);
-			$('#floor_'+id[1]).val(item.floor);
-			$('#amount_'+id[1]).val(item.amount);
+	  		if($("#asid_"+item.as_id).length && $("#asid_"+item.as_id).val().length){
+	  			$.notify('Already selected this employee', 'error');
+                setTimeout(function(){
+                    $('#associate_'+id[1]).val('');
+                }, 400);
+	  		}else{
+	  			$('#extrainput_'+id[1]).html('<input type="hidden" name="as_id[]" id="asid_'+item.as_id+'" value="'+item.as_id+'">');
+	  			$('#associate_'+id[1]).val(item.associate);
+				// $('#asid_'+id[1]).val(item.as_id);
+				$('#name_'+id[1]).val(item.name);
+				$('#designation_'+id[1]).val(item.designation);
+				$('#department_'+id[1]).val(item.department);
+				$('#line_'+id[1]).val(item.line);
+				$('#floor_'+id[1]).val(item.floor);
+				$('#amount_'+id[1]).val(item.amount);
+				
+				setTimeout(function() { $('#amount_'+id[1]).focus().select(); }, 200);
+				$(".addmore").click();
+				calculateAmount();
+	  		}
 			
-			setTimeout(function() { $('#amount_'+id[1]).focus().select(); }, 200);
-			$(".addmore").click();
-			calculateAmount();
 		}		      	
 	});
 });

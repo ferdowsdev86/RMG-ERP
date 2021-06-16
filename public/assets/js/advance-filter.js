@@ -178,6 +178,9 @@ $(".grid_view, .list_view").click(function() {
   $('input[name="employee"]').val('');
   advFilter();
 });
+$(".refresh-filter").click(function(){
+  advFilter();
+});
 
 $("#reportGroupHead").on("change", function(){
   var group = $(this).val();

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Hr\Payroll;
 
 use App\Http\Controllers\Controller;
+use App\Models\Employee;
+use App\Models\Hr\IncentiveBonus;
 use App\Packages\QueryExtra\QueryExtra;
 use DB;
 use Illuminate\Http\Request;
@@ -28,7 +30,26 @@ class IncentiveBonusController extends Controller
     {
         //
     }
-
+    public function preview(Request $request)
+    {
+        $input = $request->all();
+        try {
+            // dd($input['as_id']);
+            // array_filter($input['as_id']);
+            $employee = Employee::whereIn('as_id', $input['as_id'])->get()->keyBy('as_id');
+            $totalAmount = 0;
+            $data['input'] = $input;
+            $data['department'] = department_by_id();
+            $data['designation'] = designation_by_id();
+            $data['floor'] = floor_by_id();
+            $data['line'] = line_by_id();
+            $data['employee'] = $employee;
+            $data['totalAmount'] = $totalAmount;
+            return view('hr.payroll.incentive.preview', $data)->render();
+        } catch (\Exception $e) {
+            return $e->getMessage();   
+        }
+    }
     /**
      * Store a newly created resource in storage.
      *
@@ -38,7 +59,7 @@ class IncentiveBonusController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
-        return $input;
+        $result['type'] = 'error';
         DB::beginTransaction();
         try {
             $deleteRow = [];
@@ -51,7 +72,7 @@ class IncentiveBonusController extends Controller
             for ($i=0; $i < $totalEmp; $i++) { 
                 $asId = $input['as_id'][$i];
                 $amount = $input['amount'][$i];
-                if($asId != '' && ($asId != null){
+                if($asId != '' && $asId != null){
                     // delete employee incentive
                     if($amount == 0){
                         $deleteRow[] = $asId;
@@ -97,10 +118,16 @@ class IncentiveBonusController extends Controller
                     DB::table('hr_incentive_bonus')->insertOrIgnore(collect($n)->toArray());
                 }
             }
-            
+
             DB::commit();
+            $result['type'] = 'success';
+            $result['url'] = url()->previous();
+            $result['message'] = 'Incentive Bonus Save Successfully!';
+            return $result;
         } catch (\Exception $e) {
             DB::rollback();
+            $result['message'] = $e->getMessage();
+            return $result;
         }
     }
 

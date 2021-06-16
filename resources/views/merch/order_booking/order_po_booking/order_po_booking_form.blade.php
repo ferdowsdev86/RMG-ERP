@@ -32,6 +32,10 @@
 			background: #dedede !important;
 			padding: 5px !important;
 		}
+
+		input[type="date" i] {
+    padding: 10px !important;
+}
     </style>
 @endpush
 

@@ -81,6 +81,36 @@ if(!function_exists('salary_lock_date')){
     }
 }
 
+/*
+ * Get maximum salary from benefits table
+ */
+
+if(!function_exists('get_salary_max')){
+    function get_salary_max()
+    {
+        return  Cache::remember('salary_max', 100000000, function () {
+            return DB::table('hr_benefits')->max('ben_current_salary');
+        });
+
+    }
+}
+
+/*
+ * Get minimum salary from benefits table
+ */
+
+if(!function_exists('get_salary_min')){
+    function get_salary_min()
+    {
+        return  Cache::remember('salary_min', 100000000, function () {
+            return DB::table('hr_benefits')->min('ben_current_salary');
+        });
+
+    }
+}
+
+
+
 if(!function_exists('maritial_bangla')){
     function maritial_bangla($info)
     {
@@ -1208,6 +1238,7 @@ function monthly_navbar($yearMonth){
     }
     return $months;
 }
+
 if(!function_exists('bill_type_by_id')){
     function bill_type_by_id()
     {
@@ -1217,5 +1248,20 @@ if(!function_exists('bill_type_by_id')){
         });
     }
 }
+
+if(!function_exists('attendance_table')){
+    function attendance_table()
+    {
+        return [
+            '1'=>'hr_attendance_mbm',
+            '2'=>'hr_attendance_ceil', 
+            '3'=>'hr_attendance_aql', 
+            '4'=>'hr_attendance_mbm',
+            '5'=>'hr_attendance_mbm',
+            '8'=>'hr_attendance_cew'
+        ];
+    }
+}
+
 
 

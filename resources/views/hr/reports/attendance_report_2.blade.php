@@ -48,19 +48,19 @@
 </style>
 @endpush
 <div class="main-content">
-  <div class="main-content-inner">
-    <div class="breadcrumbs ace-save-state" id="breadcrumbs">
-      <ul class="breadcrumb">
-        <li>
-          <i class="ace-icon fa fa-home home-icon"></i>
-          <a href="#">Human Resource</a>
-        </li>
-        <li>
-          <a href="#">Reports</a>
-        </li>
-        <li class="active"> Attendance Summary Report</li>
-      </ul><!-- /.breadcrumb -->
-    </div>
+    <div class="main-content-inner">
+        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+            <ul class="breadcrumb">
+                <li>
+                    <i class="ace-icon fa fa-home home-icon"></i>
+                    <a href="#">Human Resource</a>
+                </li>
+                <li>
+                    <a href="#">Reports</a>
+                </li>
+                <li class="active"> Attendance Summary Report</li>
+            </ul>
+        </div>
 
     <div class="page-content">
         <div id="load"></div>

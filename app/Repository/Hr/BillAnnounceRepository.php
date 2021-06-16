@@ -18,6 +18,7 @@ class BillAnnounceRepository implements BillAnnounceInterface
     {
         ini_set('zlib.output_compression', 1);
     }
+    
     public function billAnnounceStoreProcess($value='')
     {
         $value['code'] = $this->getBillCode($value);

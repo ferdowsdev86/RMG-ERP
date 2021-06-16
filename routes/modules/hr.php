@@ -742,7 +742,9 @@ Route::group(['middleware' => 'permission:Performance Appraisal'], function(){
 
 //shift
 Route::get('hr/operation/shift','Hr\Setup\ShiftController@shift')->middleware(['permission:Shift Assign']);
+Route::get('hr/operation/shift/list','Hr\Setup\ShiftController@list')->middleware(['permission:Shift Assign']);
 Route::get('hr/operation/shift/{id}','Hr\Setup\ShiftController@edit')->middleware(['permission:Shift Assign']);
+Route::get('hr/operation/getshift/{id}','Hr\Setup\ShiftController@view')->middleware(['permission:Shift Assign']);
 Route::get('hr/operation/shift_update/{hr_shift_id}','Hr\Setup\ShiftController@shiftUpdate')->middleware(['permission:Shift Assign']);
 Route::get('hr/setup/getShiftListByLineID','Hr\Setup\ShiftController@getShiftListByLineID');
 Route::get('hr/setup/shift/{hr_shift_id}','Hr\Setup\ShiftController@shiftDelete');
@@ -1142,12 +1144,12 @@ Route::get('hr/operation/payslip', 'Hr\Reports\PayslipController@showForm')->mid
 
 Route::get('hr/reports/payslip_buyer', 'Hr\BuyerMode\BmodePaySlipController@showForm');
 
-Route::get('hr/reports/attendance_report', 'Hr\Reports\AttendanceReportController@showForm')->middleware(['permission:Attendance Report']);
+/*Route::get('hr/reports/attendance_report', 'Hr\Reports\AttendanceReportController@showForm')->middleware(['permission:Attendance Report']);*/
 Route::get('hr/reports/floor_ass_by_unit', 'Hr\Reports\IncrementReportController@floorAssByUnit');
 
-Route::get('hr/reports/attendance_summary_report', 'Hr\Reports\AttendanceReportController@showForm2')->middleware(['permission:Attendance Summary Report']);
+Route::get('hr/reports/attendance_summary_report', 'Hr\Reports\AttendanceReportController@showForm')->middleware(['permission:Attendance Summary Report']);
 
-Route::get('hr/reports/get_att_summary_report', 'Hr\Reports\AttendanceReportController@attSummaryReport')->middleware(['permission:Attendance Summary Report']);
+Route::get('hr/reports/get_att_summary_report', 'Hr\Reports\AttendanceReportController@summaryReport')->middleware(['permission:Attendance Summary Report']);
 Route::get('hr/reports/get-att-emp', 'Hr\Reports\AttendanceReportController@getAttEmployee')->middleware(['permission:Attendance Summary Report']);
 
 Route::get('hr/reports/get-daily-att-excel', 'Hr\Reports\AttendanceReportController@getAttEmployee');

@@ -1,5 +1,5 @@
 
-<div class="col-xs-12 no-padding-left" id="payment_slip_data" style="margin:45px 30px; line-height: 2.5;">
+<div class="col-xs-12 no-padding-left" id="payment_slip_data" style="margin:30px; margin-top: 50px; line-height: 2.5;">
     <div class="tinyMceLetter" name="job_application" id="job_application" >
         
         <br>
@@ -11,6 +11,9 @@
             <tr>
                 <td style="width: 20%;">Issue Date </td>
                 <td>: {{ date('d-F-Y') }} </td>
+            </tr>
+            <tr>
+                <td colspan="2"><br></td>
             </tr>
             <tr>
                 <td style="width: 20%;">Employee ID</td>
@@ -38,7 +41,7 @@
             </tr>
             <tr>
                 <td style="width: 20%;"><strong>Subject</strong></td>
-                <td>: <strong>Salary Enhancement (<span id="inType"></span>). </strong></td>
+                <td>: <strong>Salary Enhancement <span id="pro_head"></span> (<span id="inType"></span>). </strong></td>
             </tr>
         </table>
         
@@ -46,7 +49,7 @@
         <p id="dear_name" style="text-transform:capitalize"> </p>
 
         <p style="">We have been keeping a close eye on your performance & we are pleased with the result. Your accomplishments have been integrated to our success & we deeply appreciated that.<br><br>
-        We would like to express our gratitude by awarding you a salary increase of <strong id="increment_amount" style="text-transform:capitalize"></strong>. Your present Gross salary will be <strong id="grand_salary"></strong>/- with effective from <strong id="effective_date"></strong>. This is the least we can do to acknowledge your hard work & commitment. </p>
+        We would like to express our gratitude by awarding you a salary increase of <strong id="increment_amount" style="text-transform:capitalize"></strong> <strong id="pro_designation"></strong>. Your present Gross salary will be <strong id="grand_salary"></strong>/- with effective from <strong id="effective_date"></strong>. This is the least we can do to acknowledge your hard work & commitment. </p>
 
         <br>
         <div class="salary-break-down" style="margin-left: 25%;">
@@ -100,16 +103,17 @@
 
         <br>
         <br>
-        -----------------------------
+        ------------------------------------
         <p id="admin_name"></p>
         <br>
         <p>
-        <b id="admin_deg"></b> <b id="admin_depart">(Hr, Admin & Compliance)</b>
+        <b id="admin_deg"></b> <b id="admin_depart">(HR, Admin & Compliance)</b>
         </p>
+        <p> <b>MBM Group</b> </p>
         <br>
         <br>
         
-        <p><b>Copy</b></p>
+        <p>Copy</p>
         <p>Personal file.</p>
         <p>Finance & Accounts.</p>
         <br>

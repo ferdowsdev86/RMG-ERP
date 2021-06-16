@@ -109,7 +109,7 @@ function printLetter(letter)
     $('#bn_incr').text(letter.inc);
     $('#bn_present_salary').text(letter.new_salary);
     $('#bn_effective_date').text(letter.effective_date);
-    printDiv('increment_letter_bn').click();
+    printDiv('increment_letter_bn');
 }
 
 function printEnLetter(letter)
@@ -136,8 +136,10 @@ function printEnLetter(letter)
     $('#grand_salary').text(letter.grand_total);
     $('#salary_inword').text(letter.salary_inword);
     $('#inType').text(letter.inType);
+    $('#pro_designation').text(letter.pro_designation);
+    $('#pro_head').text(letter.pro_head);
 
-    printDiv1('increment_letter_en').click();
+    printDiv1('increment_letter_en');
 }
 
 $(document).ready(function(){

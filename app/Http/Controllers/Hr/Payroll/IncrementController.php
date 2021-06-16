@@ -108,6 +108,19 @@ class IncrementController extends Controller
                 ->orderBy('inc.effective_date','desc')
                 ->orderBy('inc.created_at','desc')
                 ->get();
+        $incrementHistory = DB::table('hr_increment_approval')
+        ->where('effective_date', '>=', $year.'-01-01')
+        ->where('effective_date', '<=', $year.'-12-31')
+        ->where('status', 1)
+        ->get()
+        ->keyBy('associate_id');
+
+        $promotionHistory = DB::table('hr_promotion')
+        ->where('effective_date', '>=', $year.'-01-01')
+        ->where('effective_date', '<=', $year.'-12-31')
+        ->where('status', 1)
+        ->get()
+        ->keyBy('associate_id');
 
         $perm = check_permission('Manage Increment');
 
@@ -119,7 +132,7 @@ class IncrementController extends Controller
             ->addColumn('effective_date', function($data){
                 return date('Y-m-d', strtotime($data->effective_date));
             })
-            ->addColumn('action', function ($data) use ($perm, $designation,$section,$department) {
+            ->addColumn('action', function ($data) use ($perm, $designation,$section,$department, $incrementHistory, $promotionHistory) {
                 $button = '<div class=\"btn-group\">';
                 if($perm){
 
@@ -142,12 +155,25 @@ class IncrementController extends Controller
                             $inType = $data->increment_type==2?'Yearly':'Special';
                             $dearStatus = $data->as_gender == 'Male'?'Mr.':'Mrs.';
                             $na = explode(' ', $data->as_name);
-                            
+                            $pro_head = '';
+                            $promotionContent = '';
+                            $pre_desg_name = $designation[$data->as_designation_id]['hr_designation_name']??''; 
+                            if(isset($incrementHistory[$data->associate_id]) && $incrementHistory[$data->associate_id]->designation_id != ''){
+                                $pro_designation = $incrementHistory[$data->associate_id]->designation_id;
+
+                                if(isset($promotionHistory[$data->associate_id]) && $promotionHistory[$data->associate_id]->current_designation_id == $pro_designation){
+                                    $pre_desg = $promotionHistory[$data->associate_id]->previous_designation_id;
+                                    $pre_desg_name = $designation[$pre_desg]['hr_designation_name']??'';
+                                    $cur_desg_name = $designation[$pro_designation]['hr_designation_name']??'';
+                                    $promotionContent = '& promotion from '.$pre_desg_name.' to '.$cur_desg_name;
+                                    $pro_head = '& Promotion';
+                                }
+                            }
                             $letter = array(
                                 'name' => $data->as_name,
-                                'designation' => $designation[$data->as_designation_id]['hr_designation_name']??'',
+                                'designation' => $pre_desg_name,
                                 'salary' => bn_money($data->current_salary),
-                                'increment_amount' => bn_money($data->increment_amount).'/-'.'( Taka '.Custom::convertNumberToWord($data->increment_amount).' Only )',
+                                'increment_amount' => bn_money($data->increment_amount).'/-'.' (Taka '.Custom::convertNumberToWord($data->increment_amount).' Only)',
                                 'new_salary' => bn_money(($data->current_salary + $data->increment_amount)),
                                 'department' => $department[$data->as_department_id]['hr_department_name']??'',
                                 'effective_date' => date('d-F-Y', strtotime($data->effective_date)),
@@ -163,7 +189,9 @@ class IncrementController extends Controller
                                 'conveyance_allowance' => bn_money($data->ben_transport),
                                 'salary_inword' => 'Taka '.Custom::convertNumberToWord($data->ben_current_salary).' Only',
                                 'grand_total' => bn_money($data->ben_current_salary),
-                                'inType' => $inType
+                                'inType' => $inType,
+                                'pro_designation' => $promotionContent,
+                                'pro_head' => $pro_head
                                 
                             );
 

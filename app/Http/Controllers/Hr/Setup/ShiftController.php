@@ -89,10 +89,13 @@ class ShiftController extends Controller
 
     public function view($id)
     {
-        $shift = Shift::with(['unit','bills','breaks','customBreaks','histories'])->find($id);
+        $shift = $this->shiftRepository->find($id);
 
         return view('hr.setup.shift.shift_details',compact('shift'));
     }
+
+
+
 
 
 

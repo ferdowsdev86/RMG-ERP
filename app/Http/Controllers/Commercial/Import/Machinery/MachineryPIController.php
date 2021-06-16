@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Commercial\Import\Machinery;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Merch\ShortCodeLib as ShortCodeLib;
-use App\Models\hr\Unit;
+use App\Models\Hr\Unit;
 use App\Models\Merch\Supplier;
 use App\Models\Commercial\MachineType;
 use App\Models\Commercial\MachineManufacturer;

@@ -4,12 +4,103 @@ namespace App\Repository\Hr;
 
 use App\Models\Employee;
 use App\Models\Hr\Shift;
+use App\Models\Hr\ShiftRoaster;
 use DB;
 
 class ShiftRepository 
 {
-	public function __construct()
+
+	protected $employeeRepository;
+
+	protected $date;
+
+	public function __construct(EmployeeRepository $employeeRepository)
 	{
+		$this->employeeRepository = $employeeRepository;
+	}
+
+	public function getShiftRoaster($date = null)
+	{
+		$date = $date??date('Y-m-d');
+		$col  = 'day_'.((int) date('d', strtotime($date)));
+		return  ShiftRoaster::select($col.' as shift','shift_roaster_associate_id')
+			->where('shift_roaster_month', date('n', strtotime($date)))
+			->where('shift_roaster_year',date('Y', strtotime($date)))
+			->get()
+			->filter(function($q){
+				return $q->shift != null;
+			})
+			->pluck('shift','shift_roaster_associate_id');
+	}
+	
+	public function getCurrentShift($date = null, $unit = [])
+	{ 
+		$date = $date??date('Y-m-d');
+
+		$shift = collect(shift_by_code())
+			->where('ot_status',0)
+			->all();
+
+		if($date == date('Y-m-d')){
+			$shift = collect($shift)
+				->where('hr_shift_start_time', '<=', date('H:i:s'))
+				->all();
+		}
+
+		if(count($unit) > 0){
+			$shift = collect($shift)
+				->whereIn('hr_shift_unit_id', $unit)
+				->all();
+
+		}
+
+		return collect($shift)->pluck('hr_shift_name','hr_shift_name');
+					
+	}
+
+
+	// get current shift by unit & name
+	public function all($date = null, $unit = [])
+	{
+		$date 	= $date??date('Y-m-d');
+		$shift  = Shift::with(['bills','breaks','customBreaks','histories'])
+			->when(count($unit) > 0, function($q) use ($unit){
+				$q->whereIn('hr_shift_unit_id', $unit);
+			})
+			->get();
+
+	}
+
+
+	public function find($id, $date = null)
+	{
+		$date 	= $date??date('Y-m-d');
+		$shift  = Shift::with(['unit','bills','breaks','customBreaks','histories'])->findOrFail($id);
+
+
+		// get active shift time 
+
+
+
+		// get active shift bills
+
+		return $shift;
+	}
+
+
+	public function getShiftEmployeeByDate($request = [], $date = null, $select = null)
+	{
+
+		$roaster 	= $this->getShiftRoaster($date);
+
+		$employees 	= $this->employeeRepository->getEmployeeBy($request, $date, $select);
+
+		return collect($employees)->map(function($q) use ($roaster){
+				if(isset($roaster[$q->associate_id])){
+					$q->as_shift_id = $roaster[$q->associate_id]?? $q->as_shift_id;
+				}
+				return $q;
+			});
 
 	}
 

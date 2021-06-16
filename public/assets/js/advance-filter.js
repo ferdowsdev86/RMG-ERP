@@ -143,9 +143,8 @@ function advFilter(){
   $('html, body').animate({
       scrollTop: $("#result-data").offset().top
   }, 2000);
+  var formAction = $("#formReport").attr("action"), formType = $("#formReport").attr("method");
   var data = $("#filterForm").serialize() + '&' + $("#formReport").serialize();
-  var formAction = $("#formReport").attr("action");
-  var formType = $("#formReport").attr("method");
   $.ajax({
       type: formType,
       url: formAction,

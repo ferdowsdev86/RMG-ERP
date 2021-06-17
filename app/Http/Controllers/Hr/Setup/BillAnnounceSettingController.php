@@ -26,8 +26,17 @@ class BillAnnounceSettingController extends Controller
         $data['billTypeList']  = collect($data['billType'])->pluck('name', 'id');
         $data['unit'] = unit_by_id();
         $data['unitList']  = collect($data['unit'])->pluck('hr_unit_short_name', 'hr_unit_id');
-        $data['billList'] = BillSettings::with('available_special')->whereIn('unit_id', auth()->user()->unit_permissions())->get();
+        $data['billList'] = BillSettings::with('available_special')->whereIn('unit_id', auth()->user()->unit_permissions())->where('status', 1)->orderBy('unit_id', 'desc')->orderBy('start_date', 'desc')->get();
         return view('hr.setup.bill.index', $data);
+    }
+
+    public function history()
+    {
+        $data['billType']  = BillType::get()->keyBy('id');
+        $data['billTypeList']  = collect($data['billType'])->pluck('name', 'id');
+        $data['unit'] = unit_by_id();
+        $data['billList'] = BillSettings::with('available_special')->whereIn('unit_id', auth()->user()->unit_permissions())->orderBy('unit_id', 'desc')->orderBy('start_date', 'desc')->get();
+        return view('hr.setup.bill.list_table', $data);
     }
 
     /**

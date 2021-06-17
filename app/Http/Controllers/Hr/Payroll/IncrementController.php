@@ -2,28 +2,29 @@
 
 namespace App\Http\Controllers\Hr\Payroll;
 
-use Illuminate\Http\Request;
+use App\Exports\Hr\IncrementExport;
+use App\Helpers\Custom;
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessUnitWiseSalary;
+use App\Models\Employee;
 use App\Models\Hr\Benefits;
 use App\Models\Hr\Designation;
+use App\Models\Hr\EmpType;
+use App\Models\Hr\FixedSalary;
+use App\Models\Hr\Increment;
+use App\Models\Hr\IncrementType;
+use App\Models\Hr\OtherBenefitAssign;
+use App\Models\Hr\OtherBenefits;
+use App\Models\Hr\Promotion;
+use App\Models\Hr\SalaryAdjustDetails;
+use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\SalaryStructure;
 use App\Models\Hr\Unit;
-use App\Models\Hr\EmpType;
-use App\Models\Employee; 
-use App\Models\Hr\Increment;
-use App\Models\Hr\Promotion;
-use App\Models\Hr\FixedSalary;
-use App\Models\Hr\IncrementType;
-use App\Models\Hr\OtherBenefits;
-use App\Models\Hr\OtherBenefitAssign;
-use App\Models\Hr\SalaryAdjustMaster;
-use App\Models\Hr\SalaryAdjustDetails;
-use App\Jobs\ProcessUnitWiseSalary;
 use Carbon\Carbon;
-use Validator,DB, DataTables, ACL,Auth;
-use Rap2hpoutre\FastExcel\FastExcel;
-use App\Exports\Hr\IncrementExport;
+use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
+use Rap2hpoutre\FastExcel\FastExcel;
+use Validator,DB, DataTables, ACL,Auth;
 
 class IncrementController extends Controller
 {
@@ -90,16 +91,36 @@ class IncrementController extends Controller
                     'b.as_designation_id',
                     'b.as_unit_id',
                     'bn.hr_bn_associate_name',
+                    'ben.ben_current_salary',
+                    'ben.ben_basic',
+                    'ben.ben_house_rent',
+                    'ben.ben_medical',
+                    'ben.ben_transport',
+                    'ben.ben_food'
                 ])
                 ->leftJoin('hr_as_basic_info AS b', 'b.associate_id', 'inc.associate_id')
                 ->where('applied_date', '>=', $year.'-01-01')
                 ->leftJoin('hr_employee_bengali AS bn', 'bn.hr_bn_associate_id', 'b.associate_id')
+                ->leftJoin('hr_benefits AS ben', 'ben.ben_as_id', 'b.associate_id')
                 ->where('applied_date', '<=', $year.'-12-31')
                 ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
                 ->whereIn('b.as_location', auth()->user()->location_permissions())
                 ->orderBy('inc.effective_date','desc')
                 ->orderBy('inc.created_at','desc')
                 ->get();
+        $incrementHistory = DB::table('hr_increment_approval')
+        ->where('effective_date', '>=', $year.'-01-01')
+        ->where('effective_date', '<=', $year.'-12-31')
+        ->where('status', 1)
+        ->get()
+        ->keyBy('associate_id');
+
+        $promotionHistory = DB::table('hr_promotion')
+        ->where('effective_date', '>=', $year.'-01-01')
+        ->where('effective_date', '<=', $year.'-12-31')
+        ->where('status', 1)
+        ->get()
+        ->keyBy('associate_id');
 
         $perm = check_permission('Manage Increment');
 
@@ -111,7 +132,7 @@ class IncrementController extends Controller
             ->addColumn('effective_date', function($data){
                 return date('Y-m-d', strtotime($data->effective_date));
             })
-            ->addColumn('action', function ($data) use ($perm, $designation,$section,$department) {
+            ->addColumn('action', function ($data) use ($perm, $designation,$section,$department, $incrementHistory, $promotionHistory) {
                 $button = '<div class=\"btn-group\">';
                 if($perm){
 
@@ -131,16 +152,47 @@ class IncrementController extends Controller
 
                             $button .=" <button type=\"button\" onclick='printLetter(".json_encode($letter).")' class=\"btn btn-sm btn-danger\"><i class=\"fa fa-print\"></i></button"; 
                         }else{
+                            $inType = $data->increment_type==2?'Yearly':'Special';
+                            $dearStatus = $data->as_gender == 'Male'?'Mr.':'Mrs.';
+                            $na = explode(' ', $data->as_name);
+                            $pro_head = '';
+                            $promotionContent = '';
+                            $pre_desg_name = $designation[$data->as_designation_id]['hr_designation_name']??''; 
+                            if(isset($incrementHistory[$data->associate_id]) && $incrementHistory[$data->associate_id]->designation_id != ''){
+                                $pro_designation = $incrementHistory[$data->associate_id]->designation_id;
+
+                                if(isset($promotionHistory[$data->associate_id]) && $promotionHistory[$data->associate_id]->current_designation_id == $pro_designation){
+                                    $pre_desg = $promotionHistory[$data->associate_id]->previous_designation_id;
+                                    $pre_desg_name = $designation[$pre_desg]['hr_designation_name']??'';
+                                    $cur_desg_name = $designation[$pro_designation]['hr_designation_name']??'';
+                                    $promotionContent = '& promotion from '.$pre_desg_name.' to '.$cur_desg_name;
+                                    $pro_head = '& Promotion';
+                                }
+                            }
                             $letter = array(
                                 'name' => $data->as_name,
-                                'designation' => $designation[$data->as_designation_id]['hr_designation_name']??'',
-                                /*'salary' => bn_money($data->current_salary),
-                                'inc' => bn_money($data->increment_amount),
-                                'new_salary' => bn_money(($data->current_salary + $data->increment_amount)),*/
+                                'designation' => $pre_desg_name,
+                                'salary' => bn_money($data->current_salary),
+                                'increment_amount' => bn_money($data->increment_amount).'/-'.' (Taka '.Custom::convertNumberToWord($data->increment_amount).' Only)',
+                                'new_salary' => bn_money(($data->current_salary + $data->increment_amount)),
                                 'department' => $department[$data->as_department_id]['hr_department_name']??'',
-                                'effective_date' => $data->effective_date,
+                                'effective_date' => date('d-F-Y', strtotime($data->effective_date)),
                                 'associate_id' => $data->associate_id,
-                                'doj' => $data->as_doj
+                                'doj' => date('d-F-Y', strtotime($data->as_doj)),
+                                'gender' => $data->as_gender,
+                                'dear_name' => 'Dear '.$dearStatus.' '.end($na).',',
+                                'prev_desg' => $designation[$data->as_designation_id]['hr_designation_name']??'',
+                                'basic' => bn_money($data->ben_basic),
+                                'house_rent' => bn_money($data->ben_house_rent),
+                                'food_allowance' => bn_money($data->ben_food),
+                                'medical_allowance' => bn_money($data->ben_medical),
+                                'conveyance_allowance' => bn_money($data->ben_transport),
+                                'salary_inword' => 'Taka '.Custom::convertNumberToWord($data->ben_current_salary).' Only',
+                                'grand_total' => bn_money($data->ben_current_salary),
+                                'inType' => $inType,
+                                'pro_designation' => $promotionContent,
+                                'pro_head' => $pro_head
+                                
                             );
 
                             $button .=" <button type=\"button\" onclick='printEnLetter(".json_encode($letter).")' class=\"btn btn-sm btn-danger\"><i class=\"fa fa-print\"></i></button";

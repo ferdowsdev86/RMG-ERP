@@ -252,113 +252,137 @@
 			<div class="content_list_section">
 				@if($input['report_format'] == 0)
 					<table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
-					@foreach($uniqueGroup as $group => $employees)
-					
+						@if(count($uniqueGroup) > 0)
+						@foreach($uniqueGroup as $group => $employees)
+						
+							<thead>
+								@if(count($employees) > 0)
+		              <tr>
+		              	@php
+											if($format == 'as_unit_id'){
+												$head = 'Unit';
+												$body = $unit[$group]['hr_unit_name']??'';
+											}elseif($format == 'as_location'){
+												$head = 'Location';
+												$body = $location[$group]['hr_location_name']??'';
+											}elseif($format == 'as_line_id'){
+												$head = 'Line';
+												$body = $line[$group]['hr_line_name']??'';
+											}elseif($format == 'as_floor_id'){
+												$head = 'Floor';
+												$body = $floor[$group]['hr_floor_name']??'';
+											}elseif($format == 'as_department_id'){
+												$head = 'Department';
+												$body = $department[$group]['hr_department_name']??'';
+											}elseif($format == 'as_designation_id'){
+												$head = 'Designation';
+												$body = $designation[$group]['hr_designation_name']??'';
+											}elseif($format == 'as_section_id'){
+												$head = 'Section';
+												$body = $section[$group]['hr_section_name']??'';
+											}elseif($format == 'as_subsection_id'){
+												$head = 'Sub Section';
+												$body = $subSection[$group]['hr_subsec_name']??'';
+											}else{
+												$head = '';
+											}
+										@endphp
+		              	@if($head != '')
+		                  <th colspan="2">{{ $head }}</th>
+		                  <th colspan="14">{{ $body }}</th>
+		                  @endif
+		              </tr>
+		              @endif
+		              <tr>
+		                  <th>SL.</th>
+		                  <th>ID</th>
+		                  <th>Name</th>
+		                  <th>Designation</th>
+		                  <th>Department</th>
+		                  <th>Section</th>
+		                  <th>Sub Section</th>
+		                  <th>Floor</th>
+		                  <th>Line</th>
+		                  <th>Payment Method</th>
+		                  <th>Incentive Amount</th>
+		                  <th>Days</th>
+		              </tr>
+		          </thead>
+		          <tbody>
+		          @php 
+		          	$i = 0; $month = date('Y-m', strtotime($input['to_date'])); 
+		          @endphp
+		          @if(count($employees) > 0)
+		            @foreach($employees as $employee)
+		            	@php
+		            		$designationName = $designation[$employee->as_designation_id]['hr_designation_name']??'';
+		            	@endphp
+		            	
+		            	<tr>
+		            		<td>{{ ++$i }}</td>
+			            	
+			            	<td>
+			            		<a class="job_card" data-name="{{ $employee->as_name }}" data-associate="{{ $employee->associate_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">{{ $employee->associate_id }}</a>
+			            	</td>
+			            	<td>
+			            		<b>{{ $employee->as_name }}</b>
+			            	</td>
+			            	<td>{{ $designationName }}</td>
+			            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
+			            	<td>{{ $section[$employee->as_section_id]['hr_section_name']??'' }}</td>
+			            	<td>{{ $subSection[$employee->as_subsection_id]['hr_subsec_name']??'' }}</td>
+			            	<td>{{ $floor[$employee->as_floor_id]['hr_floor_name']??'' }}</td>
+			            	<td>{{ $line[$employee->as_line_id]['hr_line_name']??'' }}</td>
+			            	
+			            	<td>
+			            		@if($employee->bank_payable == 0 && $employee->cash_payable > 0)
+			            			Cash
+			            		@elseif($employee->bank_payable > 0)
+			            		<b>{{ $employee->bank_name }}</b>
+			            		<b>{{ ($employee->bank_payable > 0)?$employee->bank_no:'' }}</b>
+			            		@endif
+			            	</td>
+			            	<td>
+			            		{{ bn_money($employee->amount) }}
+			            	</td>
+			            	<td>
+			            		<a class="popover-data w-100">{{ $employee->count }}</a>
+			            	</td>
+		            	</tr>
+		            	
+		            @endforeach
+		          @else
+		            <tr>
+		            	<td colspan="12" class="text-center">No Employee Found!</td>
+		            </tr>
+		          @endif
+		          	<tr style="border:0 !important;"><td colspan="12" style="border: 0 !important;height: 20px;"></td> </tr>
+		          </tbody>
+				            
+						@endforeach
+						@else
 						<thead>
-							@if(count($employees) > 0)
-	              <tr>
-	              	@php
-										if($format == 'as_unit_id'){
-											$head = 'Unit';
-											$body = $unit[$group]['hr_unit_name']??'';
-										}elseif($format == 'as_location'){
-											$head = 'Location';
-											$body = $location[$group]['hr_location_name']??'';
-										}elseif($format == 'as_line_id'){
-											$head = 'Line';
-											$body = $line[$group]['hr_line_name']??'';
-										}elseif($format == 'as_floor_id'){
-											$head = 'Floor';
-											$body = $floor[$group]['hr_floor_name']??'';
-										}elseif($format == 'as_department_id'){
-											$head = 'Department';
-											$body = $department[$group]['hr_department_name']??'';
-										}elseif($format == 'as_designation_id'){
-											$head = 'Designation';
-											$body = $designation[$group]['hr_designation_name']??'';
-										}elseif($format == 'as_section_id'){
-											$head = 'Section';
-											$body = $section[$group]['hr_section_name']??'';
-										}elseif($format == 'as_subsection_id'){
-											$head = 'Sub Section';
-											$body = $subSection[$group]['hr_subsec_name']??'';
-										}else{
-											$head = '';
-										}
-									@endphp
-	              	@if($head != '')
-	                  <th colspan="2">{{ $head }}</th>
-	                  <th colspan="14">{{ $body }}</th>
-	                  @endif
-	              </tr>
-	              @endif
-	              <tr>
-	                  <th>SL.</th>
-	                  <th>ID</th>
-	                  <th>Name</th>
-	                  <th>Designation</th>
-	                  <th>Department</th>
-	                  <th>Section</th>
-	                  <th>Sub Section</th>
-	                  <th>Floor</th>
-	                  <th>Line</th>
-	                  <th>Payment Method</th>
-	                  <th>Incentive Amount</th>
-	                  <th>Days</th>
-	              </tr>
-	          </thead>
-	          <tbody>
-	          @php 
-	          	$i = 0; $month = date('Y-m', strtotime($input['to_date'])); 
-	          @endphp
-	          @if(count($employees) > 0)
-	            @foreach($employees as $employee)
-	            	@php
-	            		$designationName = $designation[$employee->as_designation_id]['hr_designation_name']??'';
-	            	@endphp
-	            	
-	            	<tr>
-	            		<td>{{ ++$i }}</td>
-		            	
-		            	<td>
-		            		<a class="job_card" data-name="{{ $employee->as_name }}" data-associate="{{ $employee->associate_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">{{ $employee->associate_id }}</a>
-		            	</td>
-		            	<td>
-		            		<b>{{ $employee->as_name }}</b>
-		            	</td>
-		            	<td>{{ $designationName }}</td>
-		            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
-		            	<td>{{ $section[$employee->as_section_id]['hr_section_name']??'' }}</td>
-		            	<td>{{ $subSection[$employee->as_subsection_id]['hr_subsec_name']??'' }}</td>
-		            	<td>{{ $floor[$employee->as_floor_id]['hr_floor_name']??'' }}</td>
-		            	<td>{{ $line[$employee->as_line_id]['hr_line_name']??'' }}</td>
-		            	
-		            	<td>
-		            		@if($employee->bank_payable == 0 && $employee->cash_payable > 0)
-		            			Cash
-		            		@elseif($employee->bank_payable > 0)
-		            		<b>{{ $employee->bank_name }}</b>
-		            		<b>{{ ($employee->bank_payable > 0)?$employee->bank_no:'' }}</b>
-		            		@endif
-		            	</td>
-		            	<td>
-		            		{{ bn_money($employee->amount) }}
-		            	</td>
-		            	<td>
-		            		<a type="button" class="popover-data w-100" data-toggle="popover" title="{{ $employee->as_name }} - Incentive Date" data-content="" data-id="{{ $employee->as_id}}" data-ename="{{ $employee->as_name }}" data-paytype="{{ $input['pay_type']??'null' }}" data-unit="{{ $employee->as_unit_id }}" data-fromdate="{{ $input['from_date'] }}" data-todate="{{ $input['to_date'] }}">{{ $employee->count }}</a>
-		            	</td>
-	            	</tr>
-	            	
-	            @endforeach
-	          @else
-	            <tr>
-	            	<td colspan="12" class="text-center">No Employee Found!</td>
-	            </tr>
-	          @endif
-	          	<tr style="border:0 !important;"><td colspan="12" style="border: 0 !important;height: 20px;"></td> </tr>
-	          </tbody>
-			            
-					@endforeach
+              <tr>
+                <th>SL.</th>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Designation</th>
+                <th>Department</th>
+                <th>Section</th>
+                <th>Sub Section</th>
+                <th>Floor</th>
+                <th>Line</th>
+                <th>Payment Method</th>
+                <th>Incentive Amount</th>
+                <th>Days</th>
+              </tr>
+          	</thead>
+          	<tbody>
+          		<tr>
+          			<td colspan="12" class="text-center">No Employee Found!</td>
+          		</tr>
+          	</tbody>
+          	@endif
 				</table>
 				@elseif(($input['report_format'] == 1 && $format != null))
 					@php

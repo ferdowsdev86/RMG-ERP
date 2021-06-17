@@ -198,7 +198,7 @@
                                                                            onkeypress="return IsNumeric(event);"
                                                                            ondrop="return false;"
                                                                            onpaste="return false;"
-                                                                           onClick="this.select()"
+
                                                                            value="{{ $itemBom->precost_fob??'0' }}"
                                                                            readonly>
                                                                 </td>
@@ -212,7 +212,7 @@
                                                                            onkeypress="return IsNumeric(event);"
                                                                            ondrop="return false;"
                                                                            onpaste="return false;"
-                                                                           onClick="this.select()"
+
                                                                            value="{{ $itemBom->precost_lc??'0' }}"
                                                                            readonly>
                                                                 </td>
@@ -226,7 +226,7 @@
                                                                            onkeypress="return IsNumeric(event);"
                                                                            ondrop="return false;"
                                                                            onpaste="return false;"
-                                                                           onClick="this.select()"
+
                                                                            value="{{ $itemBom->precost_freight??'0' }}"
                                                                            readonly>
                                                                 </td>
@@ -240,7 +240,7 @@
                                                                            onkeypress="return IsNumeric(event);"
                                                                            ondrop="return false;"
                                                                            onpaste="return false;"
-                                                                           onClick="this.select()"
+
                                                                            value="{{ $itemPrice??'0' }}">
                                                                 </td>
                                                                 <td>
@@ -329,7 +329,7 @@
                                                                    autocomplete="off"
                                                                    onkeypress="return IsNumeric(event);"
                                                                    ondrop="return false;" onpaste="return false;"
-                                                                   onClick="this.select()"
+
                                                                    value="{{ $spo->unit_price??'0' }}">
                                                             <input type="hidden" name="order_op_id[]"
                                                                    value="{{ $spo->op_id }}">
@@ -363,7 +363,7 @@
                                                                class="form-control sp_price tcunitprice action-input"
                                                                autocomplete="off" onkeypress="return IsNumeric(event);"
                                                                ondrop="return false;" onpaste="return false;"
-                                                               onClick="this.select()"
+
                                                                value="{{ $otherCosting->testing_cost??'0' }}">
                                                     </td>
                                                     <td>
@@ -389,7 +389,7 @@
                                                                class="form-control sp_price cmunitprice action-input"
                                                                autocomplete="off" onkeypress="return IsNumeric(event);"
                                                                ondrop="return false;" onpaste="return false;"
-                                                               onClick="this.select()"
+
                                                                value="{{ $otherCosting->cm??'0' }}">
                                                     </td>
                                                     <td>
@@ -413,7 +413,7 @@
                                                                class="form-control sp_price commercialunitprice action-input"
                                                                autocomplete="off" onkeypress="return IsNumeric(event);"
                                                                ondrop="return false;" onpaste="return false;"
-                                                               onClick="this.select()"
+
                                                                value="{{ $otherCosting->commercial_cost??'0' }}">
                                                     </td>
                                                     <td>
@@ -450,7 +450,7 @@
                                                                class="form-control commission buyer-commission-percent"
                                                                autocomplete="off" onkeypress="return IsNumeric(event);"
                                                                ondrop="return false;" onpaste="return false;"
-                                                               onClick="this.select()"
+
                                                                value="{{ $otherCosting->buyer_comission_percent??'0' }}">
                                                     </td>
                                                     <td>%</td>
@@ -462,7 +462,7 @@
                                                                class="form-control buyer-commission-unitprice"
                                                                autocomplete="off" onkeypress="return IsNumeric(event);"
                                                                ondrop="return false;" onpaste="return false;"
-                                                               onClick="this.select()" value="0" readonly>
+                                                                value="0" readonly>
                                                         <input type="hidden" name="buyer_fob" value="0" id="buyer_fob">
                                                     </td>
                                                     <td>
@@ -485,7 +485,7 @@
                                                                class="form-control commission agent-commission-percent"
                                                                autocomplete="off" onkeypress="return IsNumeric(event);"
                                                                ondrop="return false;" onpaste="return false;"
-                                                               onClick="this.select()"
+
                                                                value="{{ $otherCosting->agent_comission_percent??'0' }}">
                                                     </td>
                                                     <td>%</td>
@@ -497,14 +497,14 @@
                                                                class="form-control agent-commission-unitprice"
                                                                autocomplete="off" onkeypress="return IsNumeric(event);"
                                                                ondrop="return false;" onpaste="return false;"
-                                                               onClick="this.select()" value="0" readonly>
+                                                                value="0" readonly>
 
                                                         <input type="hidden" step="any" min="0" name="agent_fob"
                                                                id="agent_fob"
                                                                class="form-control agent-commission-unitprice"
                                                                autocomplete="off" onkeypress="return IsNumeric(event);"
                                                                ondrop="return false;" onpaste="return false;"
-                                                               onClick="this.select()" value="0">
+                                                                value="0">
                                                     </td>
                                                     <td>
                                                         <p id="agent-fob" class="text-right fwb totalpercost">0</p>
@@ -555,9 +555,9 @@
             </div><!-- /.page-content -->
         </div>
     </div>
-    <div class="calculator_section">
-        @include('common.calculator')
-    </div>
+{{--    <div class="calculator_section">--}}
+{{--        @include('common.calculator')--}}
+{{--    </div>--}}
     @push('js')
         <script src="{{ asset('assets/js/jquery-ui.js')}}"></script>
 

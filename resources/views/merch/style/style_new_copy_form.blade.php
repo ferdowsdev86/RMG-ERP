@@ -119,7 +119,8 @@
                                     {{ Form::open(["url" => "merch/style/style_copy_store", "class"=>"form-horizontal", "files"=>true]) }}
 
                                         {{-- hidden field --}}
-                                       <input type="hidden" name="stl_order_type" id="inlineRadio1" value="{{ $style->stl_type}}" data-validation="required" readonly>
+                                      
+                                       <input type="hidden" name="stl_order_type" id="inlineRadio1" value="D" data-validation="required" readonly>
                                        <input type="hidden" name="style_id" value="{{ $style->stl_id }}">
                                         <div class="col-sm-12" style="padding-top: 20px;">
                                             <div class="col-sm-12">
@@ -180,6 +181,10 @@
                                                     <div class="col-sm-7 col-xs-11">
                                                         <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No" class="form-control col-xs-12" data-validation="required length custom" data-validation-length="1-30" value="{{ $style->stl_no.'-'.$season[$style->mr_season_se_id] }}" />
                                                     </div>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <span id="error_stl_no"></span>
                                                 </div>
 
                                                 <div class="form-group row">
@@ -1326,6 +1331,37 @@ $(document).ready(function()
 
         $('#stl_no').val($('#stl_no_old').val()+'-'+$('#se_id option:selected').text());
     });
+
+    //style copy
+
+    
+    $('#stl_no').blur(function(){
+        //
+        var stl = $('#stl_no').val();
+        var _token = $('input[name="_token"]').val();
+
+        if(stl != '' && stl != null){
+            $.ajax({
+                url:"{{URL::to('/merch/style/check-style-no')}}",
+                method:"POST",
+                data:{stl_no:stl, _token:_token},
+                success:function(result)
+                {
+                    if(result === 'no'){
+                     $('#error_stl_no').html('<label class="control-label status-label" for="inputSuccess" style="color:green;">Style number available</label>');
+                     $('#style-form').removeClass('has-error');
+                     $('#style-form').addClass('has-success');
+                 }else{
+                    $('#error_stl_no').html('<label class="control-label status-label" for="inputError" style="color:red;">Style number not available</label>');
+                    $('#style-form').removeClass('has-success');
+                    $('#style-form').addClass('has-error');
+                }
+
+            }
+        });
+        }
+    });
+
 
     //product type on change garment type change
 

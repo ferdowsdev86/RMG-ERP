@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\Hr\Reports;
 
 use App\Exports\Hr\BillExport;
-use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Controllers\Controller;
+use App\Models\Employee;
 use App\Models\Hr\Benefits;
 use App\Repository\Hr\BillAnnounceRepository;
 use App\Repository\Hr\EmployeeRepository;
-use Illuminate\Http\Request;
 use DB;
+use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class BillReportController extends Controller
 {
@@ -93,9 +94,12 @@ class BillReportController extends Controller
                     });
                 }
             }
-            
+            $data['employee'] = Employee::getEmployeeAsIdWiseSelectedField($input['as_id'], ['as_name', 'as_designation_id', 'as_doj', 'as_section_id', 'as_ot', 'associate_id']);
+            $data['designation'] = designation_by_id();
+            $data['section'] = section_by_id();
             $data['type'] = 'success';
             $data['value'] = $getAtt;
+            $data['totalAmount'] = collect($getAtt)->sum('amount');
             return view('hr.reports.bill.single_report', $data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

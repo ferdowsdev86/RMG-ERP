@@ -63,20 +63,163 @@
 			
 			<div class="top_summery_section">
 				<div class="page-header">
-		            <h4 style="margin:4px 10px; font-weight: bold; text-align: center;">Salary @if($input['report_format'] == 0) Details @else Summary @endif Report </h4>
+					<div>
+						<h4 style="margin:4px 10px; font-weight: bold; text-align: center;">Salary @if($input['report_format'] == 0) Details @else Summary @endif Report </h4>
+					</div>
 		            
-		            <table class="table no-border f-14" border="0" style="width:100%;margin-bottom:0;font-size:14px;text-align:left"  cellpadding="5">
-		            	<tr>
-		            		<td>
-		            			<p style="text-align: center; font-size: 14px;">Month : {{ date('F Y', strtotime($input['year_month'])) }} </p>
-					            <p style="text-align: center; font-size: 14px;">Total Employee : {{ $summary->totalEmployees }} </p>
-					            
-					            <p style="text-align: center; font-size: 14px;">Total Payable : {{ bn_money(round($summary->totalSalary,2)) }} </p>
-		            		</td>
-		            	</tr>
-		            </table>
-		        </div>
-			</div>
+		            
+          
+          <div class="row w-100" style="">
+          	<div style="width:26%; padding-left:15px; padding-right:15px; float:left;">
+          		<p class="subhead-left-text"> <b>	Unit : </b>
+          				@php
+          					if($input['unit'] != null){
+          						foreach($input['unit'] as $un){
+          							echo $unit[$un]['hr_unit_short_name']??'';
+          							echo ', ';
+          						}
+          					}else{
+          						echo 'ALL';
+          					}
+          				@endphp
+          		</p>
+          		<p class="subhead-left-text"> <b>	Location : </b>
+          				@php
+          					if($input['location'] != null){
+          						foreach($input['location'] as $lo){
+          							echo $location[$lo]['hr_location_short_name']??'';
+          							echo ', ';
+          						}
+          					}else{
+          						echo 'ALL';
+          					}
+          				@endphp
+          		</p>
+          		<p class="subhead-left-text"> <b> Status : </b> 
+          				@php
+          					if($input['emp_status'] != null){
+          						foreach($input['emp_status'] as $st){
+          							if($st == 1){
+          								echo 'Active, ';
+          							}elseif($st == 5){
+          								echo 'Left, ';
+          							}elseif($st == 2){
+          								echo 'Resign, ';
+          							}elseif($st == 3){
+          								echo 'Terminate, ';
+          							}elseif($st == 6){
+          								echo 'Maternity';
+          							}
+          						}
+          					}else{
+          						echo 'ALL';
+          					}
+          				@endphp
+          		</p>
+          	</div>
+          	<div style="width:10%; float:left;">
+          		<p class="subhead-left-text"> <b>	Area : </b> 
+        				@php
+        					if($input['area'] != null){  
+        							echo $area[$input['area']]['hr_area_name']??'';
+        					}else{
+        						echo 'ALL';
+        					}
+        				@endphp
+          		</p>
+          		<p class="subhead-left-text"> <b>	Floor : </b>
+          			@php
+        					if($input['floor_id'] != null){  
+        							echo $floor[$input['floor_id']]['hr_floor_name']??'';
+        					}else{
+        						echo 'ALL';
+        					}
+        				@endphp
+          		</p>
+          		<p class="subhead-left-text"> <b>	Line : </b> 
+          			@php
+        					if($input['line_id'] != null){  
+        							echo $line[$input['line_id']]['hr_line_name']??'';
+        					}else{
+        						echo 'ALL';
+        					}
+        				@endphp
+          		</p>
+          	</div>
+          	<div style="width:26%; float:left;">
+	            <table class="table no-border f-14" border="0" style="width:100%;margin-bottom:0;font-size:14px;text-align:left"  cellpadding="5">
+		          	<tr>
+		          		<td>
+		          			<p style="text-align: center; font-size: 14px;">Month : {{ date('F Y', strtotime($input['year_month'])) }} </p>
+				            <p style="text-align: center; font-size: 14px;">Total Employee : {{ $summary->totalEmployees }} </p>
+				            
+				            <p style="text-align: center; font-size: 14px;">Total Payable : {{ bn_money(round($summary->totalSalary,2)) }} </p>
+		          		</td>
+		          	</tr>
+		          </table>
+          	</div>
+          	
+          	<div style="width:21%; float:left;">
+          		<p class="subhead-left-text"> <b> Department : </b>
+          			@php
+        					if($input['department'] != null){  
+        							echo $department[$input['department']]['hr_department_name']??'';
+        					}else{
+        						echo 'ALL';
+        					}
+        				@endphp
+          		</p>
+          		<p class="subhead-left-text"> <b> Section : </b>
+          			@php
+        					if($input['section'] != null){  
+        							echo $section[$input['section']]['hr_section_name']??'';
+        					}else{
+        						echo 'ALL';
+        					}
+        				@endphp
+          		</p>
+          		<p class="subhead-left-text"> <b> Sub-section : </b> 
+          			@php
+        					if($input['subSection'] != null){  
+        							echo $subSection[$input['subSection']]['hr_subsec_name']??'';
+        					}else{
+        						echo 'ALL';
+        					}
+        				@endphp
+          		</p>
+          		
+          	</div>
+          	<div style="width:12%;  float:left;">
+          		
+          		<p class="subhead-left-text"> <b> OT/Non-OT : </b> <span class="subhead-right-text">
+          			@php
+        					if($input['otnonot'] != null){  
+        						if($input['otnonot'] == 1){
+        							echo 'OT';
+        						}else{
+        							echo 'Non-OT';
+        						}
+        					}else{
+        						echo 'ALL';
+        					}
+        				@endphp
+          			</span>
+          		</p>
+          		
+          		<p class="subhead-left-text"> <b> Payment Type : </b> <span class="subhead-right-text"> 
+          				@php
+        					if($input['pay_status'] != null && $input['pay_status'] != 'all'){  
+        						echo $input['pay_status'];
+        					}else{
+        						echo 'ALL';
+        					}
+        					@endphp
+          			</span>
+          		</p>
+          	</div>
+          </div>
+        </div>
+	    </div>
 
 			<div class="content_list_section">
 				@if($input['report_format'] == 0)

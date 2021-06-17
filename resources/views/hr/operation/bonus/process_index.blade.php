@@ -2,7 +2,12 @@
 @section('title', 'Bonus Process')
 @section('main-content')
 @push('css')
-    
+    <style>
+        .display-3 {
+            height: 60px;
+            line-height: .3;
+        }
+    </style>
 @endpush
 <div class="main-content">
     <div class="main-content-inner">
@@ -18,7 +23,7 @@
                 <li class="active">Bonus Process</li>
             </ul><!-- /.breadcrumb --> 
         </div>
-
+        
         <div class="page-content"> 
             <div class="row">
               @if(count($unitBonus) > 0)

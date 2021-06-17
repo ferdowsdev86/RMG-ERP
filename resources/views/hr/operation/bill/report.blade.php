@@ -209,7 +209,13 @@
                                                             <p style="margin:0;padding:0" >
                                                                 
                                                                 <span style="width: 40%; text-align: left; white-space: wrap; float: left;" >
-                                                                    <font > {{ $attendance[$list->as_id][$dateList->bill_date]->in_time == null?'null':Custom::engToBnConvert(date('H:i',strtotime($attendance[$list->as_id][$dateList->bill_date]->in_time))) }}</font>
+                                                                    <font >
+                                                                        @if($attendance[$list->as_id][$dateList->bill_date]->remarks != 'DSI') 
+                                                                        {{ $attendance[$list->as_id][$dateList->bill_date]->in_time == null?'null':Custom::engToBnConvert(date('H:i',strtotime($attendance[$list->as_id][$dateList->bill_date]->in_time))) }}
+                                                                        @else
+                                                                        null
+                                                                        @endif
+                                                                    </font>
                                                                 </span>
                                                                 <span style ="width: 20%; text-align: left; white-space: wrap; float: left;" > -
                                                                 </span>

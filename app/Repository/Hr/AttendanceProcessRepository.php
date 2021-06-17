@@ -485,6 +485,18 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
         ->whereIn('date', $date)
         ->delete();
 
+        // delete undeclared attendance
+        $attDate = DB::table($value['tableName'])
+        ->where('as_id', $value['as_id'])
+        ->where('in_date','>=', $value['firstDayMonth'])
+        ->where('in_date','<=', $value['lastDayMonth'])
+        ->pluck('in_date');
+
+        DB::table('hr_attendance_undeclared')
+        ->where('as_id', $value['as_id'])
+        ->whereIn('punch_date', $attDate)
+        ->delete();
+
         return 'success';
     }
 

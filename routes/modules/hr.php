@@ -813,6 +813,7 @@ Route::middleware(['permission:Basic Setup'])->group( function () {
 });
 // bill-announce-setting
 Route::resource('hr/setup/bill-setting', 'Hr\Setup\BillAnnounceSettingController');
+Route::get('hr/setup/bill-setting-history', 'Hr\Setup\BillAnnounceSettingController@history');
 Route::resource('hr/setup/bill-type', 'Hr\Setup\BillTypeController');
 
 
@@ -1544,7 +1545,11 @@ Route::group(['prefix' => 'hrm','namespace' => 'Hr\Buyer'], function(){
 	Route::get('/reports/group-salary-sheet-details', 'BuyerSalaryController@groupSalary');
 });
 
+Route::get('hr/setup/earn-leave','Hr\Setup\EanrLeaveConfigController@index');
+
 // payroll section 
 Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll'], function(){
 	Route::resource('incentive-bonus', 'IncentiveBonusController');
+	Route::get('incentive-bonus-employee', 'IncentiveBonusController@employee');
+	Route::post('incentive-bonus-preview', 'IncentiveBonusController@preview');
 });

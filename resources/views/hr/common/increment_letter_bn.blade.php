@@ -4,15 +4,7 @@
         <br>
         <br>
         <br>
-        <style type="text/css">
-            table,p{
-                font-size: 13px;
-            }
-            table td{
-                padding: 5px 0;
-                font-size: 13px;
-            }
-        </style>
+        
         <table border="0" style="width: 100%;">
            
             <tr>

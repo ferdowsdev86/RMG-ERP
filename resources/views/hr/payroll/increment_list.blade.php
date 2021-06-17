@@ -109,17 +109,13 @@ function printLetter(letter)
     $('#bn_incr').text(letter.inc);
     $('#bn_present_salary').text(letter.new_salary);
     $('#bn_effective_date').text(letter.effective_date);
-    var myWindow=window.open('','','width=800,height=800');
-    myWindow.document.write('<html><head></head><body style="font-size:10px;">');
-    myWindow.document.write(document.getElementById('increment_letter_bn').innerHTML);
-    myWindow.document.write('</body></html>');
-    myWindow.focus();
-    myWindow.print();
-    myWindow.close();
+    printDiv('increment_letter_bn');
 }
 
 function printEnLetter(letter)
 { 
+    $('#letter_gender').text(letter.gender);
+    $('#dear_name').text(letter.dear_name);
     $('#letter_name').text(letter.name);
     $('#letter_title').text(letter.title);
     $('#letter_doj').text(letter.doj);
@@ -128,14 +124,22 @@ function printEnLetter(letter)
     $('#letter_department').text(letter.department);
     $('#en_prev_desg').text(letter.prev_desg);
     $('#en_curr_desg').text(letter.curr_desg);
-    $('#en_effective_date').text(letter.effective_date);
-    var myWindow=window.open('','','width=800,height=800');
-    myWindow.document.write('<html><head></head><body style="font-size:10px;">');
-    myWindow.document.write(document.getElementById('increment_letter_en').innerHTML);
-    myWindow.document.write('</body></html>');
-    myWindow.focus();
-    myWindow.print();
-    myWindow.close();
+    $('#effective_date').text(letter.effective_date);
+    $('#increment_amount').text(letter.increment_amount);
+    $('#pre_salary').text(letter.pre_salary);
+    $('#basic').text(letter.basic);
+    $('#house_rent').text(letter.house_rent);
+    $('#food_allowance').text(letter.food_allowance);
+    $('#medical_allowance').text(letter.medical_allowance);
+    $('#conveyance_allowance').text(letter.conveyance_allowance);
+    $('#grand_total').text(letter.grand_total);
+    $('#grand_salary').text(letter.grand_total);
+    $('#salary_inword').text(letter.salary_inword);
+    $('#inType').text(letter.inType);
+    $('#pro_designation').text(letter.pro_designation);
+    $('#pro_head').text(letter.pro_head);
+
+    printDiv1('increment_letter_en');
 }
 
 $(document).ready(function(){

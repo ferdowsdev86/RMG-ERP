@@ -59,6 +59,7 @@
                                 <div class="panel-body">
                                     <div class='row'>
                                         <div class='col-sm-12 table-wrapper-scroll-y table-custom-scrollbar'>
+
                                             <table class="table table-bordered table-hover table-fixed table-head"
                                                    id="itemList">
                                                 <thead>
@@ -93,6 +94,7 @@
                                                     </tr>
                                                     @php $totalStylePrice = 0; @endphp
                                                     @if(count($groupBom) > 0 && isset($groupBom[$itemCat->mcat_id]))
+
                                                         @foreach($groupBom[$itemCat->mcat_id] as $itemBom)
                                                             @php
                                                                 $itemStyleUnitPrice = 0;

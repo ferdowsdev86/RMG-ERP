@@ -163,7 +163,7 @@
                                         </table>
                                     </div>
                                     <div id="employee-select"></div>
-                                    <div class="bottom-section pb-3">
+                                    <div class="bottom-section pb-3" style="overflow: hidden;">
                                       {{-- <button type="button" class="btn btn-md btn-outline-success pull-left" onclick="saveIncentive()"> <i class="fa fa-save"></i> Save </button> --}}
                                       <button type="button" class="btn btn-md btn-outline-primary pull-right" onclick="previewIncentive()"> <i class="las la-angle-double-right"></i> Continue </button>
                                     </div>
@@ -222,43 +222,10 @@
             }            
         });
         function saveIncentive(){
-            var r = confirm("Confirm incentive date "+$('#incentive-date').val()+" . Do you want to continue?");
-            if (r == true) {
-                $(".app-loader").show();
-                var data = $("#employeeIncentive").serialize();
-                let url = '{{ url('hr/payroll/incentive-bonus') }}'
-                $.ajax({
-                  type: 'POST',
-                  url: url,
-                  headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                  },
-                  data: data, // serializes the form's elements.
-                  success: function(response)
-                  {
-                    if(response.type === 'success'){
-                        setTimeout(function(){
-                            window.location.href = response.url;
-                        }, 500);
-                    }
-                    $.notify(response.message, response.type);
-                    $(".app-loader").hide();
-                    
-                  },
-                  error: function (reject) {
-                    $.notify('Something wrong, please try again!', 'error');
-                    $(".app-loader").hide();
-                  }
-                });
-            }
             
-        }
-
-        function previewIncentive(){
-            $('#right_modal_lg-group').modal('show');
-            $("#body_result_section").html(loaderContent);
+            $(".app-loader").show();
             var data = $("#employeeIncentive").serialize();
-            let url = '{{ url('hr/payroll/incentive-bonus-preview') }}'
+            let url = '{{ url('hr/payroll/incentive-bonus') }}'
             $.ajax({
               type: 'POST',
               url: url,
@@ -268,17 +235,52 @@
               data: data, // serializes the form's elements.
               success: function(response)
               {
-                console.log(response)
-                if(response !== 'error'){
+                if(response.type === 'success'){
                     setTimeout(function(){
-                        $("#body_result_section").html(response);
-                    }, 1000);
+                        window.location.href = response.url;
+                    }, 500);
                 }
+                $.notify(response.message, response.type);
+                $(".app-loader").hide();
+                
               },
               error: function (reject) {
                 $.notify('Something wrong, please try again!', 'error');
+                $(".app-loader").hide();
               }
             });
+            
+            
+        }
+
+        function previewIncentive(){
+            var r = confirm("Confirm incentive date "+$('#incentive-date').val()+" . Do you want to continue?");
+            if (r == true) {
+                $('#right_modal_lg-group').modal('show');
+                $("#body_result_section").html(loaderContent);
+                var data = $("#employeeIncentive").serialize();
+                let url = '{{ url('hr/payroll/incentive-bonus-preview') }}'
+                $.ajax({
+                  type: 'POST',
+                  url: url,
+                  headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                  },
+                  data: data, // serializes the form's elements.
+                  success: function(response)
+                  {
+                    console.log(response)
+                    if(response !== 'error'){
+                        setTimeout(function(){
+                            $("#body_result_section").html(response);
+                        }, 1000);
+                    }
+                  },
+                  error: function (reject) {
+                    $.notify('Something wrong, please try again!', 'error');
+                  }
+                });
+            }
         }
     </script>
 @endpush

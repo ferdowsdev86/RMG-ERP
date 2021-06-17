@@ -160,14 +160,21 @@ function calculateFOB(){
     $("#totalfob").html(agentFob);
 }
 // auto save
-$(document).on('blur','.commission, .changesNo, .sp_price',function(){
+/*$(document).on('blur','.commission, .changesNo, .sp_price',function(){
     if($("#change-flag").val() === '1'){
         $("#change-flag").val('0');
         setTimeout(function(){
             saveCosting('auto');
         }, 600)
     }
-});
+});*/
+
+setInterval(function (){
+/*    var today = new Date();
+    var time = today.getHours() + ":" + today.getMinutes() + ":" + today.getSeconds();
+    console.log('Save: '+ time)*/
+    saveCosting('auto');
+}, 60000);
 
 $(document).on('keyup', 'input, select', function(e) {
     if (e.which == 39) { // right arrow

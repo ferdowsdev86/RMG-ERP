@@ -166,7 +166,7 @@
                                     </div>
                                     <div class="col-sm-6">
                                         <div class="form-group has-float-label " id="style-form">
-                                            <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No" class="col-xs-12 form-control" autocomplete="off" />
+                                            <input type="text" id="stl_no" name="stl_no" placeholder="Style Reference 1" class="col-xs-12 form-control" autocomplete="off" />
                                             <label for="stl_no" > Style Reference 1 </label>
                                         </div>
                                         <div class="form-group">
@@ -174,7 +174,7 @@
                                         </div>
 
                                         <div class="form-group has-float-label ">
-                                            <input type="text" id="stl_product_name" name="stl_product_name" placeholder="Enter Text" autocomplete="off" class=" form-control"  />
+                                            <input type="text" id="stl_product_name" name="stl_product_name" placeholder="Style Reference 2" autocomplete="off" class=" form-control"  />
                                             <label for="stl_product_name" > Style Reference 2</label>
                                         </div>
 

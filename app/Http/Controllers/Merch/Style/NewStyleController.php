@@ -336,7 +336,7 @@ class NewStyleController extends Controller
   # store Style data
   public function store(Request $request)
   {
-    //dd($request->all()); 
+    //dd($request->all());
 
     $request->merge([
       'mr_buyer_b_id' => $request->b_id,
@@ -2289,11 +2289,11 @@ class NewStyleController extends Controller
   # store New copy data
   public function storeNewCopy(Request $request)
   {
-    //dd($request->all());exit;
+   // dd($request->all());exit;
     $request->merge([
       'mr_buyer_b_id' => $request->b_id,
       'mr_season_se_id' => $request->se_id,
-      'stl_type'=>$request->stl_order_type,
+      'stl_type'=>'D',
     ]);
     $validator = Validator::make($request->all(), [
       "style_id" => "required",
@@ -2354,6 +2354,7 @@ class NewStyleController extends Controller
       $data->stl_status       = 0;
       $data->gender           = $request->gender;
       $data->unit_id          = $styleToCopy->unit_id;
+      $data->stl_type = 'D';
 
       if ($data->save()) {
         $stl_id = $data->id;

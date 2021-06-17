@@ -75,7 +75,11 @@ class StyleController extends Controller
 
 	    $season  = Season::where('b_id','=',$style->b_id)->pluck('se_name','se_id');
 
-	
+      // get samples id
+
+      $samples = DB::table("mr_stl_sample AS ss")
+                        ->where("ss.stl_id", $id)
+                        ->pluck('sample_id')->toArray();
 
       	// get selected operation 
         $operationList = Db::table('mr_style_operation_n_cost AS s')
@@ -314,7 +318,8 @@ class StyleController extends Controller
       'sizegroupListModal',
       'sizeGroupDatatoShow',
       'style_id',
-      'pdSizeList'
+      'pdSizeList',
+      'samples'
     ));
   }
 }

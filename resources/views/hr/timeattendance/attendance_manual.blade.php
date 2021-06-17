@@ -189,6 +189,11 @@
     $('#unit').on('change',function(e){
         var unit =  e.target.value;
         if(unit == 3 || unit == 1){
+            if(unit == 1){
+                $("#device").val(2).change();
+            }else{
+                $("#device").val('').change();
+            }
             $("#choose-device").show();
         }else{
             $("#choose-device").hide();

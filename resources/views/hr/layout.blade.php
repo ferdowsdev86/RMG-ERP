@@ -223,6 +223,17 @@
       $('[data-toggle="popover"]').click(function () {
          $(this).popover('show');
       });
+      $(document).on('keyup', 'input, select', function(e) {
+          if (e.which == 39) { // right arrow
+            $(this).closest('td').next().find('input, select').focus().select();
+          } else if (e.which == 37) { // left arrow
+            $(this).closest('td').prev().find('input, select').focus().select();
+          } else if (e.which == 40) { // down arrow
+            $(this).closest('tr').next().find('td:eq(' + $(this).closest('td').index() + ')').find('input').focus().select();
+          } else if (e.which == 38) { // up arrow
+            $(this).closest('tr').prev().find('td:eq(' + $(this).closest('td').index() + ')').find('input').focus().select();
+          }
+      });
       $(document).ajaxError(function(event, jqxhr, settings, exception) {
         if (exception == 'Unauthorized') {
           $.notify("Your session has expired!", 'error');

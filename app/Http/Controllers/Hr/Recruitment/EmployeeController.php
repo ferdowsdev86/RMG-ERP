@@ -531,6 +531,7 @@ class EmployeeController extends Controller
                 'adv.emp_adv_info_pres_road',
                 'adv.emp_adv_info_pres_po',
                 'adv.emp_adv_info_per_dist',
+                'adv.emp_adv_info_per_upz',
                 'adv.emp_adv_info_spouse'
             ])
             ->leftJoin('hr_area AS a', 'a.hr_area_id', '=', 'b.as_area_id')
@@ -589,6 +590,9 @@ class EmployeeController extends Controller
         // dis
         $getDist = DB::table('hr_dist')
         ->pluck('dis_name', 'dis_id');
+        // dis
+        $getUpa = DB::table('hr_upazilla')
+        ->pluck('upa_name', 'upa_id');
 
         return Datatables::of($data)
             ->addIndexColumn()
@@ -647,6 +651,10 @@ class EmployeeController extends Controller
                 return $getDist[$user->emp_adv_info_per_dist]??'';
                 
             })
+            ->addColumn('permanent_upazila', function($user) use ($getUpa){
+                return $getUpa[$user->emp_adv_info_per_upz]??'';
+                
+            })
             ->addColumn('present_address', function($user){
                 return $user->emp_adv_info_pres_house_no.', '.$user->emp_adv_info_pres_road.', '.$user->emp_adv_info_pres_po;
                 
@@ -674,7 +682,8 @@ class EmployeeController extends Controller
                 'salary',
                 'present_address',
                 'permanent_address',
-                'permanent_dist'
+                'permanent_dist',
+                'permanent_upazila'
             ])
             ->make(true);
     }

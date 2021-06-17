@@ -38,10 +38,10 @@
                                 
                               </div>
 
-                              <input type="hidden" id="reportFormat" name="report_format" value="1">
+                              <input type="hidden" id="reportFormat" name="report_format" value="{{ Request::get('report_format') ?? '1' }}">
                               <div style="width: 40%; float: left">
                                 <div class="row">
-                                  <div class="col-3 p-0">
+                                  <div class="col-2 p-0">
                                       
                                   </div>
                                   <div class="col-4 pr-0">
@@ -63,8 +63,11 @@
                                       </div>
                                     </div>
                                   </div>
-                                  <div class="col-5 pl-0">
+                                  <div class="col-6 pl-0">
                                     <div class="text-right">
+                                      <a class="btn view no-padding refresh-filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Refresh Filter">
+                                        <i class="las la-sync-alt" style="color: rgb(85 154 73); border-color:#be7979"></i>
+                                      </a>
                                       <a class="btn view no-padding clear-filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Clear Filter">
                                         <i class="las la-redo-alt" style="color: #f64b4b; border-color:#be7979"></i>
                                       </a>

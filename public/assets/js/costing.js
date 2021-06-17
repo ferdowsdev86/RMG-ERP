@@ -34,6 +34,7 @@ function termsCondition(thisvalue){
     changeCost(thisvalue, 'select#terms');
 
 }
+
 // on change input cost
 $(document).on("keyup blur", ".changesNo", function(){
     changeCost($(this), 'input');

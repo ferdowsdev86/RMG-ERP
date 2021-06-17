@@ -43,6 +43,11 @@ class AttendanceRepository
 	{
 		$this->employees 	  = $this->shiftRepository->getShiftEmployeeByDate($request, $this->date, ['as_id','associate_id','as_area_id','as_unit_id','as_department_id','as_section_id','as_subsection_id','shift_roaster_status','as_ot','as_shift_id']);
 	}
+	// return subsection id
+	protected function getOperator()
+	{
+		return [138,219,214,306,229,231,343,353];
+	}
 
 	public function getSummary($request)
 	{
@@ -100,9 +105,10 @@ class AttendanceRepository
 		$holiday    = collect($holidayOT['holiday'])->merge($otButHoliday)->toArray();
 
 
-		//dd($this->associate);
+		// washing operator 229,231, 343, 353
+        // operator 138 - sewing, 219 - finishing, 214 - button, 306 - Special Operator
 
-
+		$operator = $this->getOperator();
 
 		$att = collect($this->employees)->map(function($q) use ($present, $absent, $leave, $holiday, $untraced){
 				// make present
@@ -118,9 +124,13 @@ class AttendanceRepository
 					$q->status = 'A';
 				}
 				return $q;
-			})
-			->sortByDesc('as_ot')
-			->groupBy('as_ot', true);
+			});
+			
+
+		$presentOp = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->count();
+
+		$att = collect($att)->sortByDesc('as_ot')->groupBy('as_ot', true);
+
 
 		$attSummary = collect($att)->map(function($q){
 				return (object)[
@@ -166,9 +176,8 @@ class AttendanceRepository
 			});
 
 			$date = $this->date;
-					
 
-		return view('hr.reports.attendance.summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift'))->render();
+		return view('hr.reports.attendance.summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp'))->render();
 
 	}
 

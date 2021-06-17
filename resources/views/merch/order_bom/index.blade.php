@@ -15,6 +15,10 @@
         .select2 {
             width: 100px !important;
         }
+        .checkBoxZindex {
+           
+            z-index: 2 !important;
+        }
     </style>
 @endpush
 <div class="main-content">
@@ -67,7 +71,7 @@
                                                     <th width="100">Description</th>
                                                     <th width="80">Color</th>
                                                     <th width="80">Size/ Width</th>
-                                                    <th width="80">Depen-<br>dency</th>
+                                                    <th class="checkBoxZindex" width="80">Depen-<br>dency</th>
                                                     <th width="130">Supplier</th>
                                                     <th width="130">Article</th>
 

@@ -111,6 +111,7 @@ function changeCost(thisvalue, type) {
     }
 
 
+
     calculateFOB();
 }
 

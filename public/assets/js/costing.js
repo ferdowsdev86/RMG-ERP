@@ -34,6 +34,7 @@ function termsCondition(thisvalue){
     changeCost(thisvalue, 'select#terms');
 
 }
+
 // on change input cost
 $(document).on("keyup blur", ".changesNo", function(){
     changeCost($(this), 'input');
@@ -108,6 +109,7 @@ function changeCost(thisvalue, type) {
         index.find(".totalperqty").html(precost_req_qty);
         index.find(".totalpervalue").html(total_value);
     }
+
 
 
     calculateFOB();

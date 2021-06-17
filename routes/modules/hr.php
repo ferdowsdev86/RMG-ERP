@@ -1544,6 +1544,8 @@ Route::group(['prefix' => 'hrm','namespace' => 'Hr\Buyer'], function(){
 	Route::get('/reports/group-salary-sheet-details', 'BuyerSalaryController@groupSalary');
 });
 
+Route::get('hr/setup/earn-leave','Hr\Setup\EanrLeaveConfigController@index');
+
 // payroll section 
 Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll'], function(){
 	Route::resource('incentive-bonus', 'IncentiveBonusController');

@@ -365,6 +365,31 @@
                 object-fit: cover;
             }
 
+            
+
+            @media print 
+            {
+                .pagebreak {
+                    display: block;
+		            page-break-before: always !important;
+		                
+		            }
+               
+                .pnintNone{
+                    display: none;
+                }
+
+                @page
+                {
+                    size: 8.5in 11in;
+                    size: landscape;
+                }
+                
+            }
+
+           
+  
+
         </style>
         <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
               rel="stylesheet">
@@ -386,7 +411,7 @@
                     <li class="active">Style Profile</li>
                     <li class="top-nav-btn">
                         <button class="btn btn-xs btn-primary pull-right hidden-print"
-                                onclick="printDiv('style_no_div','printMe1', 'printMe2','printMe3','printMe4','printMe5', 'printMe6')"
+                                onclick="printMultipleDiv()"
                                 style="border-radius: 5px;"><span class="glyphicon glyphicon-print"
                                                                   aria-hidden="true"></span> Print
                         </button>
@@ -539,7 +564,7 @@
                                             <div id="accordion"
                                                  class="accordion-style1 panel-group accordion-style2">
                                                 <!-- Basic Information -->
-                                                <div class="panel panel-info">
+                                                <div class="panel panel-info printArea bomClass">
                                                     <div class="panel-heading">
                                                         <h4 class="panel-title">
                                                             <a class="accordion-toggle" data-toggle="collapse"
@@ -657,10 +682,14 @@
                                                         </div>
                                                     </div>
                                                 </div>
+                                                
                                                 <!-- Advance Information -->
-                                                <div class="panel panel-default">
-                                                    <div class="panel-heading">
+                                                <div class="panel panel-default printArea costClass pnintNone">
+                                                    
+                                                    <div class="panel-heading pagebreak">
+                                                        
                                                         <h4 class="panel-title">
+                                                            
                                                             <a class="accordion-toggle collapsed"
                                                                data-toggle="collapse" data-parent="#accordion"
                                                                href="#advanceInfo">
@@ -1003,8 +1032,9 @@
                                                     </div>
                                                 </div>
                                                 <!-- Education History  -->
-                                                <div class="panel panel-default">
-                                                    <div class="panel-heading">
+                                                <div class="panel panel-default printArea pnintNone">
+                                                    
+                                                    <div class="panel-heading pagebreak">
                                                         <h4 class="panel-title">
                                                             <a class="accordion-toggle collapsed"
                                                                data-toggle="collapse" data-parent="#accordion"
@@ -1385,6 +1415,21 @@
             //  }
 
 
+        </script>
+        <script>
+        function printMultipleDiv()
+{
+    var divsToPrint = document.getElementsByClassName('printArea');
+    var printContents = "";
+    for (n = 0; n < divsToPrint.length; n++) 
+    {
+       printContents += divsToPrint[n].innerHTML+"<br>";
+    }
+    var originalContents = document.body.innerHTML;
+    document.body.innerHTML = printContents;
+    window.print();
+    document.body.innerHTML = originalContents;
+}
         </script>
         <!--        <style type="text/css">
                     table {

@@ -559,12 +559,12 @@ class BonusController extends Controller
 		    	foreach ($insertChunk as $key => $n) {		
 		    		DB::table('hr_bonus_sheet')->insertOrIgnore(collect($n)->toArray());
 		    	}
-
+                
                 // update
                 $updateChunk = collect($processdData['update'])
                             ->chunk(100);
-                foreach ($updateChunk as $key => $n) {      
-                    if(count($updateRow) > 0){
+                foreach ($updateChunk->toArray() as $key => $n) {      
+                    if(count($n) > 0){
                         (new QueryExtra)
                         ->table('hr_bonus_sheet')
                         ->whereKey('id')
@@ -599,6 +599,8 @@ class BonusController extends Controller
     {
     	try {
     		$unitBonus = BonusRule::getBonusList();
+            $unitGroup = collect($unitBonus)->groupBy(['bonus_type_id', 'bonus_year']);
+            // dd($unitGroup);
             $approvUser = collect($unitBonus)->pluck('approved_by')->toArray();
             $getUser = [];
             if(count(array_filter($approvUser)) > 0){
@@ -606,7 +608,7 @@ class BonusController extends Controller
             }
     		$bonusType = bonus_type_by_id();
     		$unit = unit_by_id();
-    		return view('hr/operation/bonus/process_index', compact('unitBonus', 'bonusType', 'unit', 'getUser'));
+    		return view('hr/operation/bonus/processing_index', compact('unitBonus', 'bonusType', 'unit', 'getUser', 'unitGroup'));
     	} catch (\Exception $e) {
     		toastr()->error($e->getMessage());
     		return back();
@@ -631,8 +633,7 @@ class BonusController extends Controller
     		$areaList = collect($areaList)->pluck('hr_area_name', 'hr_area_id');
     		$salaryMin = 0;
     		$salaryMax = Benefits::getSalaryRangeMax();
-
-    		return view('hr/operation/bonus/process_report', compact('bonusSheet', 'unitList', 'locationList', 'input', 'areaList', 'salaryMin', 'salaryMax'));
+    		return view('hr/operation/bonus/process_report', compact('bonusSheet', 'unitList', 'locationList', 'input', 'areaList', 'salaryMin', 'salaryMax'))->render();
 
     	} catch (\Exception $e) {
     		toastr()->error($e->getMessage());

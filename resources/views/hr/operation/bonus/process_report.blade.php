@@ -59,7 +59,7 @@
                         <div class="panel">
                             <div class="panel-heading">
                                 <h6>
-                                  Bonus Sheet Approval Process
+                                  Bonus Sheet Process
                                   {{-- <a class="btn btn-primary pull-right" href="{{ url('hr/operation/salary-generate') }}"><i class="fa fa-eye"></i> Bonus Process</a> --}}
                                 </h6>
                             </div>
@@ -205,11 +205,15 @@
                                              </button>
                                           </div>
                                           <div class="modal-body">
-                                            <h4>Bonus Approve  </h4>
+                                            <h4>Bonus process {{ $input['audit'] }} </h4>
                                               <p class="text-muted">-by {{ Auth::user()->name }}</p>
                                             <div class="custom-control custom-switch text-center mb-3">
                                               <input name="status" type="checkbox" class="custom-control-input" id="status" value="1" checked>
                                               <label class="custom-control-label" for="status">Confirm</label>
+                                           </div>
+                                           <div class="form-group has-float-label">
+                                              <input type="text" class="form-control" id="comments" name="comment" placeholder="Type Audit Comments" value="" autocomplete="off" />
+                                              <label for="comments">Comments</label>
                                            </div>
                                            <input type="hidden" name="unitId" value="{{ $bonusSheet->unit_id }}">
                                           </div>
@@ -320,19 +324,19 @@
         bonusProcess();
       });
       $(".grid_view, .list_view").click(function() {
-          var value = $(this).attr('id');
-          // console.log(value);
-          $("#reportformat").val(value);
-          $('input[name="employee"]').val('');
-          bonusProcess();
-        });
-          
-        $("#reportGroupHead").on("change", function(){
-          var group = $(this).val();
-          $("#reportGroup").val(group);
-          bonusProcess();
-        });
-      function bonusProcess(){
+      var value = $(this).attr('id');
+      // console.log(value);
+      $("#reportformat").val(value);
+      $('input[name="employee"]').val('');
+      bonusProcess();
+    });
+      
+    $("#reportGroupHead").on("change", function(){
+      var group = $(this).val();
+      $("#reportGroup").val(group);
+      bonusProcess();
+    });
+    function bonusProcess(){
         // console.log(loader)
         $("#result-data").html(loaderContent);
         $("#single-employee-search").hide();
@@ -353,9 +357,12 @@
               scrollTop: $("#result-data").offset().top
           }, 2000);
           $.ajax({
-              type: "GET",
+              type: "POST",
               url: '{{ url("hr/reports/bonus-report") }}',
               data: form.serialize(), // serializes the form's elements.
+              headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+              },
               success: function(response)
               {
                 // console.log(response);
@@ -383,10 +390,10 @@
           console.log('required');
           $("#result-data").html('');
         }
-      }
+    }
       
-      // change unit
-      $('#unit').on("change", function(){
+    // change unit
+    $('#unit').on("change", function(){
           $.ajax({
               url : "{{ url('hr/attendance/floor_by_unit') }}",
               type: 'get',
@@ -418,9 +425,9 @@
                console.log(reject);
              }
           });
-      });
-      //Load Department List By Area ID
-      $('#area').on("change", function(){
+    });
+    //Load Department List By Area ID
+    $('#area').on("change", function(){
           $.ajax({
              url : "{{ url('hr/setup/getDepartmentListByAreaID') }}",
              type: 'get',
@@ -436,28 +443,28 @@
                console.log(reject);
              }
           });
-      });
+    });
 
-      //Load Section List By department ID
-      $('#department').on("change", function(){
-          $.ajax({
-             url : "{{ url('hr/setup/getSectionListByDepartmentID') }}",
-             type: 'get',
-             data: {area_id: $("#area").val(), department_id: $(this).val()},
-             success: function(data)
-             {
-                  $('#section').removeAttr('disabled');
+    //Load Section List By department ID
+    $('#department').on("change", function(){
+        $.ajax({
+            url : "{{ url('hr/setup/getSectionListByDepartmentID') }}",
+            type: 'get',
+            data: {area_id: $("#area").val(), department_id: $(this).val()},
+            success: function(data)
+            {
+                $('#section').removeAttr('disabled');
                   
-                  $("#section").html(data);
-             },
-             error: function(reject)
-             {
+                $("#section").html(data);
+            },
+            error: function(reject)
+            {
                console.log(reject);
-             }
-          });
-      });
-      //Load Sub Section List by Section
-      $('#section').on("change", function(){
+            }
+        });
+    });
+    //Load Sub Section List by Section
+    $('#section').on("change", function(){
          $.ajax({
            url : "{{ url('hr/setup/getSubSectionListBySectionID') }}",
            type: 'get',
@@ -477,48 +484,49 @@
              console.log(reject);
            }
          });
-      });
+    });
 
       // $('#reportFormat').on("change", function(){
       //   $('input[name="employee"]').val('');
       // });
 
-      $('#auditBonus').on("click", function(){
-
-          var status = 0;
-          if ($("#status").is(":checked")) { 
+    $('#auditBonus').on("click", function(){
+        var status = 0;
+        if ($("#status").is(":checked")) { 
             status = 1;
-          }
-          var sheetId = $('input[name="sheet_id"]').val();
-          // console.log(month);
-        
-          $('.auditbtn').attr('disabled','disabled');
-          $.ajax({
-           url : "{{ url('hr/operation/bonus-audit') }}",
-           type: 'post',
-           headers: {
-              'X-CSRF-TOKEN': '{{ csrf_token() }}',
-            },
-           data: {
-             status: status,
-             id: sheetId
+        }
+        var sheetId = $('input[name="sheet_id"]').val();
+        var comment = $('input[name="comment"]').val();
+        if(status == 0 && comment == ''){
+            $.notify('If Audit Reject then Type Comment', 'error');
+        }else{
+            $('.auditbtn').attr('disabled','disabled');
+            $.ajax({
+               url : "{{ url('hr/operation/bonus-audit') }}",
+               type: 'post',
+               headers: {
+                  'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                },
+               data: {
+                 status: status,
+                 id: sheetId
 
-           },
-           success: function(data)
-           {
-            console.log(data);
-              $.notify(data.message, data.type);
-              if(data.type === 'success'){
-                window.location.href = data.url;
-              }
-           },
-           error: function(reject)
-           {
-             $.notify(data.message, data.type);
-           }
-         });
-         
-      });
+               },
+               success: function(data)
+               {
+                console.log(data);
+                  $.notify(data.message, data.type);
+                  if(data.type === 'success'){
+                    window.location.href = data.url;
+                  }
+               },
+               error: function(reject)
+               {
+                 $.notify(data.message, data.type);
+               }
+            });
+        }
+    });
      
   });
   

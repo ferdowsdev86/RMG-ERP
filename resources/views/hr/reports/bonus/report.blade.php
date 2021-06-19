@@ -2,8 +2,11 @@
 	<div class="panel-body">
 		@php
 			$urldata = http_build_query($input) . "\n";
-			$groupUnit = ($input['group_unit']??($input['unit']??''));
-
+			if(isset($input['group_unit'])){
+				$groupUnit[] = ($input['group_unit']??'');
+			}else{
+				$groupUnit = $input['unit']??[];
+			}
 		@endphp
 		<a href='{{ url("hr/reports/bonus-report?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 21px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
 		<div class="content_list_section"  id="report_section">

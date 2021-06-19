@@ -360,14 +360,14 @@
                    success: function(data)
                    {
                         console.log(data);
-                        // if(data.success == 1){
-                        //     $('#bonus-procesor').hide();
-                        //     $.notify(data.msg,'success');
-                        //     window.location.href = "{{url('hr/payroll/bonus-sheet-process')}}";
-                        // }else{
-                        //     $('#bonus-procesor').hide();
-                        //     $.notify(data.msg,'error');
-                        // }
+                        if(data.success == 1){
+                            $('#bonus-procesor').hide();
+                            $.notify(data.msg,'success');
+                            window.location.href = "{{url('hr/payroll/bonus-sheet-process')}}";
+                        }else{
+                            $('#bonus-procesor').hide();
+                            $.notify(data.msg,'error');
+                        }
                         $('.app-loader').hide();
                    },
                    error: function(reject)

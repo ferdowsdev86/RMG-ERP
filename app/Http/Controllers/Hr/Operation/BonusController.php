@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Hr\Benefits;
 use App\Models\Hr\BonusRule;
 use App\Models\Hr\BonusType;
+use App\Packages\QueryExtra\QueryExtra;
 use App\User;
 use Carbon\Carbon;
 use DB;
@@ -457,15 +458,26 @@ class BonusController extends Controller
         $rules['partial_rule']      = $request->partial_rule??null;
         $rules['excluding_rule']    = $request->excluding_rule??null;
 
-    	$rule = new BonusRule();
-    	$rule->unit_id = auth()->user()->unit_permissions()[0];
-     	$rule->bonus_type_id = $request->type_id;
-     	$rule->bonus_year = date('Y', strtotime($request->cut_date));
-     	$rule->amount = $request->bonus_amount;
-     	$rule->percent_of_basic = $request->bonus_percent;
-     	$rule->cutoff_date = $request->cut_date;
-	    $rule->special_rule = json_encode($rules);
-     	$rule->created_by = auth()->id();
+    	// $rule = new BonusRule();
+    	// $rule->unit_id = auth()->user()->unit_permissions()[0];
+     // 	$rule->bonus_type_id = $request->type_id;
+     // 	$rule->bonus_year = date('Y', strtotime($request->cut_date));
+     // 	$rule->amount = $request->bonus_amount;
+     // 	$rule->percent_of_basic = $request->bonus_percent;
+     // 	$rule->cutoff_date = $request->cut_date;
+	    // $rule->special_rule = json_encode($rules);
+     // 	$rule->created_by = auth()->id();
+        $rule = BonusRule::firstOrNew([
+            'unit_id'       => auth()->user()->unit_permissions()[0],
+            'bonus_type_id' => $request->type_id,
+            'bonus_year'    => date('Y', strtotime($request->cut_date))
+        ]);
+
+        $rule->amount = $request->bonus_amount;
+        $rule->percent_of_basic = $request->bonus_percent;
+        $rule->cutoff_date = $request->cut_date;
+        $rule->special_rule = json_encode($rules);
+        $rule->created_by = auth()->id();
      	$rule->save();
 
      	return $rule;
@@ -473,10 +485,13 @@ class BonusController extends Controller
 
     protected function formatData($data, $rule_id)
     {
+        // get rule wise data from hr_bonus_sheet table
+        $getBonus = DB::table('hr_bonus_sheet')->where('bonus_rule_id', $rule_id)->get()->keyBy('associate_id');
     	$insert = [];
+        $update = [];
 
     	foreach ($data as $k => $v) {
-    		$insert[$k] = [
+    		$value = [
     			'unit_id' => $v->as_unit_id,
     			'location_id' => $v->as_location,
     			'bonus_rule_id' => $rule_id,
@@ -501,11 +516,24 @@ class BonusController extends Controller
     			'ot_status' => $v->as_ot,
                 'override' => $v->override
     		];
+            if(isset($getBonus[$v->associate_id])){
+                $update[] = 
+                [
+                    'data' => $value,
+                    'keyval' => $getBonus[$v->associate_id]->id
+                ];
+            }else{
+                $insert[] = $value;
+            }
     	}
-    	return $insert;
+        return [
+            'insert' => $insert,
+            'update' => $update
+        ];
+    	// return $insert;
     }
 
-    public function toAproval(Request $request)
+    public function toApproval(Request $request)
     {
         DB::beginTransaction();
     	try{
@@ -521,36 +549,47 @@ class BonusController extends Controller
 		    	$input['report_group'] = $input['report_group']??'as_department_id';
 		    	$input['emp_type'] = $input['emp_type']??'all';
 
-
-
 		    	$data = $this->getBonusEligible($input);
+
 		    	$processdData = $this->formatData($data, $rule->id);
-		    	
-		    	$chunk = collect($processdData)
+
+		    	// insert
+		    	$insertChunk = collect($processdData['insert'])
 		    				->chunk(200);
-
-
-		    	foreach ($chunk as $key => $n) {		
+		    	foreach ($insertChunk as $key => $n) {		
 		    		DB::table('hr_bonus_sheet')->insertOrIgnore(collect($n)->toArray());
 		    	}
+
+                // update
+                $updateChunk = collect($processdData['update'])
+                            ->chunk(100);
+                foreach ($updateChunk as $key => $n) {      
+                    if(count($updateRow) > 0){
+                        (new QueryExtra)
+                        ->table('hr_bonus_sheet')
+                        ->whereKey('id')
+                        ->bulkup($n);
+                    }
+                }
+
                 DB::commit();
 		    	return response([
                     'success' =>  1,
-                    'msg' => 'Bonus sheet has been proceed to Approval'
+                    'msg' => 'Bonus sheet has been generate'
                 ]);
 	    	}
             DB::rollback();
             return response([
-                    'success' =>  0,
-                    'msg' => 'Failed to proceed for Approval!'
-                ]);
+                'success' =>  0,
+                'msg' => 'Failed to proceed for Approval!'
+            ]);
 
 	    } catch(\Exception $e){
             DB::rollback();
             return response([
-                    'success' =>  0,
-                    'msg' => $e->getMessage()
-                ]);
+                'success' =>  0,
+                'msg' => $e->getMessage()
+            ]);
 	    }
 
     	

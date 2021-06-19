@@ -219,11 +219,12 @@
         <div id="bonus-eligible-list"></div>
     </div> 
 </div> 
-@include('common.right-modal')
+@include('hr.common.right-modal')
 @push('js')
 <script src="{{ asset('assets/js/jquery-ui.js')}}"></script>
 <script src="{{ asset('assets/js/moment.min.js')}}"></script>
 <script src="{{ asset('assets/js/bonus.js')}}"></script>
+<script src="{{asset('assets/js/sweetalert2.min.js')}}"></script>
 <script type="text/javascript">
     $(document).on('keyup','#bonus_percent', function(){
         if($(this).val() == '' || parseInt($(this).val()) < 1000){
@@ -247,11 +248,32 @@
 
     $(document).on('submit','#bonus-procesor',function(e){
         e.preventDefault();
-        var r = confirm("Bonus is "+$('#bonus_percent').val()+" % of basic. Do you want to continue?");
-        if (r == true) {
-        
-            generateBonus();
-        }
+        swal({
+            title: "Bonus Process",
+            text: "Bonus is "+$('#bonus_percent').val()+" % of basic. Do you want to continue?",
+            icon: "warning",
+            buttons: ['Cancel','Continue'],
+            dangerMode: true,
+            closeModal: false
+        })
+        .then((willDelete) => {
+        //var r = confirm("Bonus is "+$('#bonus_percent').val()+" % of basic. Do you want to continue?");
+            if (willDelete) {
+            
+                generateBonus();
+            }
+        })
+        .then(results => {
+          
+        })
+        .catch(err => {
+            if (err) {
+                swal("Oh noes!", "The request failed!", "error");
+            } else {
+                swal.stopLoading();
+                swal.close();
+            }
+        });
     });
 
     $(document).on('change','#empType', function(){
@@ -287,29 +309,29 @@
     function generateBonus(type = null, val = null)
     {
         
-            $('.app-loader').show();
+        $('.app-loader').show();
 
-            
-            // append to the report_group
-            if(type == 'report_format'){$('#report_format').val(val)};
+        
+        // append to the report_group
+        if(type == 'report_format'){$('#report_format').val(val)};
 
-            var data = $('#bonus-procesor').serializeArray();
+        var data = $('#bonus-procesor').serializeArray();
 
-            $.ajax({
-               url : "{{ url('hr/operation/bonus-process') }}",
-               type: 'get',
-               data: data,
-               success: function(data)
-               {
-                    $('#bonus-procesor').hide();
-                    $('#bonus-eligible-list').html(data);
-                    $('.app-loader').hide();
-               },
-               error: function(reject)
-               {
-                    $('.app-loader').hide();
-               }
-            });
+        $.ajax({
+           url : "{{ url('hr/operation/bonus-process') }}",
+           type: 'get',
+           data: data,
+           success: function(data)
+           {
+                $('#bonus-procesor').hide();
+                $('#bonus-eligible-list').html(data);
+                $('.app-loader').hide();
+           },
+           error: function(reject)
+           {
+                $('.app-loader').hide();
+           }
+        });
 
     }
 
@@ -319,30 +341,52 @@
     });
 
     $(document).on('click','#approval' ,function(){
-        $('.app-loader').show();
-        var data = $('#bonus-procesor').serializeArray();
-
-        $.ajax({
-           url : "{{ url('hr/operation/bonus-to-aproval') }}",
-           type: 'post',
-           data: data,
-           success: function(data)
-           {
-                if(data.success == 1){
-                    $('#bonus-procesor').hide();
-                    $('.app-loader').hide();  
-                    $.notify(data.msg,'success');
-                    window.location.href = "{{url('hr/payroll/bonus-sheet-process')}}";
-                }else{
-                    $('#bonus-procesor').hide();
-                    $('.app-loader').hide();  
-                    $.notify(data.msg,'error');
-                }
-           },
-           error: function(reject)
-           {
-                $('.app-loader').hide();
-           }
+        swal({
+            title: "Bonus Generate",
+            text: "Do you want to continue?",
+            icon: "warning",
+            buttons: ['Cancel','Continue'],
+            dangerMode: true,
+            closeModal: false
+        })
+        .then((willDelete) => {
+            if (willDelete) {
+                $('.app-loader').show();
+                var data = $('#bonus-procesor').serializeArray();
+                $.ajax({
+                   url : "{{ url('hr/operation/bonus-to-approval') }}",
+                   type: 'post',
+                   data: data,
+                   success: function(data)
+                   {
+                        console.log(data);
+                        // if(data.success == 1){
+                        //     $('#bonus-procesor').hide();
+                        //     $.notify(data.msg,'success');
+                        //     window.location.href = "{{url('hr/payroll/bonus-sheet-process')}}";
+                        // }else{
+                        //     $('#bonus-procesor').hide();
+                        //     $.notify(data.msg,'error');
+                        // }
+                        $('.app-loader').hide();
+                   },
+                   error: function(reject)
+                   {
+                        $('.app-loader').hide();
+                   }
+                });
+            }
+        })
+        .then(results => {
+          
+        })
+        .catch(err => {
+            if (err) {
+                swal("Oh noes!", "The request failed!", "error");
+            } else {
+                swal.stopLoading();
+                swal.close();
+            }
         });
     });
 

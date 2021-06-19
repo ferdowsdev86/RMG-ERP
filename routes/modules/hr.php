@@ -470,7 +470,7 @@ Route::get('hr/operation/pay-incentive-excel', 'Hr\Operation\IncentiveOperationC
 Route::get('hr/payroll/bonus', 'Hr\Operation\BonusController@index');
 
 Route::get('hr/operation/bonus-process', 'Hr\Operation\BonusController@process');
-Route::post('hr/operation/bonus-to-aproval', 'Hr\Operation\BonusController@toAproval');
+Route::post('hr/operation/bonus-to-approval', 'Hr\Operation\BonusController@toApproval');
 Route::get('hr/payroll/bonus-disburse', 'Hr\Operation\BonusController@disburse');
 Route::get('hr/operation/unit-wise-bonus-sheet', 'Hr\Operation\BonusController@bonusSheet');
 // bonus sheet approval process

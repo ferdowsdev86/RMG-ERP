@@ -34,6 +34,7 @@ function termsCondition(thisvalue){
     changeCost(thisvalue, 'select#terms');
 
 }
+
 // on change input cost
 $(document).on("keyup blur", ".changesNo", function(){
     changeCost($(this), 'input');
@@ -102,12 +103,13 @@ function changeCost(thisvalue, type) {
     // order & po costing qty, value cal
     if($("#blade_type").val() === 'order' || $("#blade_type").val() === 'po'){
         var orderQty = $("#order-qty").val();
-        // var precost_req_qty = parseFloat((parseFloat(consumption) + parseFloat(comsumptionPer)) * parseFloat(orderQty)).toFixed(6);
-        var precost_req_qty = (parseFloat(consumption)) .toFixed(4);
+        var precost_req_qty = parseFloat((parseFloat(consumption) + parseFloat(comsumptionPer)) * parseFloat(orderQty)).toFixed(4);
+        // var precost_req_qty = (parseFloat(consumption)) .toFixed(4);
         var total_value = parseFloat(parseFloat(unitprice)*parseFloat(precost_req_qty)).toFixed(4);
         index.find(".totalperqty").html(precost_req_qty);
         index.find(".totalpervalue").html(total_value);
     }
+
 
 
     calculateFOB();
@@ -208,6 +210,7 @@ $(document).on('keypress', function(e) {
         }
     }
 });
+
 
 // cal
 $(document).on('contextmenu', 'input', function(event) {

@@ -29,8 +29,8 @@
             			Costing Compare
 						<div class="text-right pull-right">
 
-		                	<a href="{{ url('/merch/costing-compare') }}" rel='tooltip' data-tooltip-location='left' data-tooltip='Costing Compare list' type="button" class="btn btn-info btn-sm">
-								<i class="glyphicon  glyphicon-list"></i>
+		                	<a href="{{ url('/merch/costing-compare') }}" rel='tooltip' data-tooltip-location='left' data-tooltip='Costing Compare list' type="button" class="btn btn-sm btn-primary">
+								<i class="las la-list"></i>
 							</a>
 			            </div>
 					</h6>

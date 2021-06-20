@@ -6,11 +6,11 @@ $(document).on('change', '.pay_type', function(){
 	let relative = $(this).data('duration');
 	$("label[for*='"+relative+"']").html(typeLabel);
 	if(type === '4'){
-		$("#"+relative).prop("type", "text").addClass('outtime');
-		timePicker('outtime');
+        $("#"+relative).prop("type", "text").addClass('outtime');
+        timePicker('outtime')
 	}else{
-		$("#"+relative).prop("type", "number").removeClass('outtime');
-		$("#"+relative).val('0')
+        $("#"+relative).prop("type", "number").removeClass('outtime');
+        $("#"+relative).val('0')
 	}
 });
 function timePicker(calssName){
@@ -105,7 +105,7 @@ function loadContent(category, type, typeText){
     html += '<button title="Remove this!" data-type="'+type+'" data-category="'+category+'" type="button" class="fa fa-close close-button removeContent"></button>';
     html += '<thead><tr class="text-center active">';
     html += '<th width="2%"><button class="btn btn-sm btn-outline-success addmore" data-type="'+type+'" data-category="'+category+'" type="button"><i class="las la-plus-circle"></i></button></th><th width="38%">'+typeText+' </th><th width="20%"> Amount</th>';
-    if(type !== 'outtime'){
+    if(type !== 'out_time'){
     	html += '<th width="20%">Pay Type</th><th width="20%" id="duration-"'+category+type+'>Parameter</th>';
     }
     
@@ -121,16 +121,16 @@ function loadContent(category, type, typeText){
 function entryRow(category, type, index){
     var raw = '';
 	raw += '<tr><td><div id="stack-'+category+'-'+type+'"></div><button class="btn btn-sm btn-outline-danger delete removeRow" type="button" id="delete'+type+index+'"><i class="las la-trash"></i></button></td><td>';
-	
-	if(type !== 'outtime'){
-		raw += '<input type="hidden" data-type="'+type+'" data-category="'+category+'" value="" name="'+category+'_rule['+type+']['+index+'][id]" id="id-'+category+'-'+type+'-'+index+'">';
-        raw += '<input type="text" data-id="'+index+'" data-type="'+type+'" data-category="'+category+'"  id="name-'+category+'-'+type+'-'+index+'" class="form-control autocomplete_txt" autocomplete="off" placeholder="Type Search and enter/selected"></td>';
-    }else{
-    	
+	if(type === 'out_time'){
         raw += '<input type="text" data-id="'+index+'" data-type="'+type+'" data-category="'+category+'" name="'+category+'_rule['+type+']['+index+'][id]" id="name-'+category+'-'+type+'-'+index+'" class="form-control outtime" autocomplete="off" placeholder="Type time (24 hour format)" onClick="this.select()"></td>';
+    }else if(type === 'working_hour'){
+        raw += '<input type="number" data-id="'+index+'" data-type="'+type+'" data-category="'+category+'" name="'+category+'_rule['+type+']['+index+'][id]" id="name-'+category+'-'+type+'-'+index+'" class="form-control" autocomplete="off" placeholder="Type Working Hour" onClick="this.select()"></td>';
+    }else{
+        raw += '<input type="hidden" data-type="'+type+'" data-category="'+category+'" value="" name="'+category+'_rule['+type+']['+index+'][id]" id="id-'+category+'-'+type+'-'+index+'">';
+        raw += '<input type="text" data-id="'+index+'" data-type="'+type+'" data-category="'+category+'"  id="name-'+category+'-'+type+'-'+index+'" class="form-control autocomplete_txt" autocomplete="off" placeholder="Type Search and enter/selected"></td>';
     }
     raw += '<td><input type="number" step="any" min="0" value="0" name="'+category+'_rule['+type+']['+index+'][amount]" id="amount-'+category+'-'+type+'-'+index+'" class="form-control " autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
-    if(type !== 'outtime'){
+    if(type !== 'out_time' && type !== 'working_hour'){
 	    raw += '<td><select id="pay_type-'+category+'-'+type+'-'+index+'" class="form-control select-search no-select pay_type" data-duration="duration-'+category+'-'+type+'-'+index+'" name="'+category+'_rule['+type+']['+index+'][pay_type]"><option value="1" selected="selected" >Present</option><option value="2" >Working Hour</option><option value="3">OT Hour</option><option value="4">Out-time</option></select></td>';
 	    raw += '<td><input type="text" value="0" name="'+category+'_rule['+type+']['+index+'][duration]" id="duration-'+category+'-'+type+'-'+index+'" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
 	}

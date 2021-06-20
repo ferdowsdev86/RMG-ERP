@@ -40,23 +40,27 @@ class BillAnnounceRepository implements BillAnnounceInterface
     {
         $specialData = [];
         if(isset($input['special_rule'])){
+            $special['bill_setup_id'] = $input['bill_setup_id'];
             foreach ($input['special_rule'] as $key => $value) {
                 $special['adv_type'] = $key;
                 $totalKey = count($value);
                 for ($s=0; $s < $totalKey; $s++) { 
                     $keyValue = $value[$s];
-                    if($key == 'out_time'){
-                        $keyValue['pay_type'] = 0;
-                        $keyValue['duration'] = 0;
+                    if($keyValue['id'] != ''){
+                        
+                        if($key == 'out_time' || $key == 'working_hour'){
+                            $keyValue['pay_type'] = 0;
+                            $keyValue['duration'] = 0;
+                        }
+                        $special['parameter'] = $keyValue['id'];
+                        $special['amount'] = $keyValue['amount'];
+                        $special['pay_type'] = $keyValue['pay_type'];
+                        $special['duration'] = $keyValue['duration'];
+                        $special['start_date'] = $input['start_date'];
+                        $special['end_date']  = $input['end_date'];
+                        $special['created_by']  = auth()->user()->id;
+                        $specialData[] = $special;
                     }
-                    $special['parameter'] = $keyValue['id'];
-                    $special['amount'] = $keyValue['amount'];
-                    $special['pay_type'] = $keyValue['pay_type'];
-                    $special['duration'] = $keyValue['duration'];
-                    $special['start_date'] = $input['start_date'];
-                    $special['end_date']  = $input['end_date'];
-                    $special['created_by']  = auth()->user()->id;
-                    $specialData[] = $special;
                 }
             }
             if(count($specialData) > 0){
@@ -101,13 +105,14 @@ class BillAnnounceRepository implements BillAnnounceInterface
     {
 
         try {
-            $shift = Shift::where('hr_shift_unit_id', $value['as_unit_id'])->where('hr_shift_code', $value['hr_shift_code'])->pluck('hr_shift_id')->first();
-            $value['hr_shift_id'] = $shift;
+            $shift = Shift::where('hr_shift_unit_id', $value['as_unit_id'])->where('hr_shift_code', $value['hr_shift_code'])->first();
+            $value['hr_shift_id'] = $shift->hr_shift_id;
             $billTypeId = $this->getBillTypes($value);
+
             // remove extra bill
             $this->removeUndeclearBill($billTypeId, $value);
             // bill entry
-            $this->getBillData($billTypeId, $value);
+            $d = $this->getBillData($billTypeId, $value, $shift);
             return 'success';
         } catch (\Exception $e) {
             DB::table('error')->insert(['msg' => $value['as_id'].' - bill - '.$e->getMessage()]);
@@ -145,7 +150,7 @@ class BillAnnounceRepository implements BillAnnounceInterface
         ->delete();
     }
 
-    protected function getBillData($billTypes, $value)
+    protected function getBillData($billTypes, $value, $shift)
     {
         $bills = BillSettings::with('available_special')
         ->where('unit_id', $value['as_unit_id'])
@@ -159,49 +164,62 @@ class BillAnnounceRepository implements BillAnnounceInterface
         ->get();
         foreach($bills as $bill){
             $prePriority = 0;
-            $payAmount = $this->billProcessRuleBaseAmount($bill, $value);
+            $payAmount = $this->billProcessRuleBaseAmount($bill, $value, $shift);
             foreach($bill->available_special as $special){
                 $amount = 0;
                 $priority = 0;
                 if($special->adv_type == 'out_time'){
-                    if(strtotime($special->parameter) >= strtotime(date('H:i:s', strtotime($value['out_time'])))){
+                    if(strtotime(date('H:i:s', strtotime($value['out_time']))) >= strtotime($special->parameter)){
                         $priority = 1;
-                        $amount = $this->billProcessRuleBaseAmount($special, $value);
+                        $payBill = $special->amount;
+                    }
+                }
+
+                if($special->adv_type == 'working_hour'){
+                    if($value['out_time'] != null && $value['out_time'] != ''){
+                        $shiftStart = $value['in_date'].' '.$shift->hr_shift_start_time;
+                        $timestamp1 = strtotime($shiftStart);
+                        $timestamp2 = strtotime($value['out_time']);
+                        $hour = (abs($timestamp2 - $timestamp1)/(60*60));
+                        if((float)$hour >= (float)$special->parameter){
+                            $priority = 2;
+                            $amount = $special->amount;
+                        }
                     }
                 }
 
                 if($special->adv_type == 'as_location'){
                     if($special->parameter == $value['as_location']){
-                        $priority = 2;
-                        $amount = $this->billProcessRuleBaseAmount($special, $value);
+                        $priority = 3;
+                        $amount = $this->billProcessRuleBaseAmount($special, $value, $shift);
                     }
                 }
 
                 if($special->adv_type == 'as_department_id'){
                     if($special->parameter == $value['as_department_id']){
-                        $priority = 3;
-                        $amount = $this->billProcessRuleBaseAmount($special, $value);
+                        $priority = 4;
+                        $amount = $this->billProcessRuleBaseAmount($special, $value, $shift);
                     }
                 }
 
                 if($special->adv_type == 'as_designation_id'){
                     if($special->parameter == $value['as_designation_id']){
-                        $priority = 4;
-                        $amount = $this->billProcessRuleBaseAmount($special, $value);
+                        $priority = 5;
+                        $amount = $this->billProcessRuleBaseAmount($special, $value, $shift);
                     }
                 }
 
                 if($special->adv_type == 'as_section_id'){
                     if($special->parameter == $value['as_section_id']){
-                        $priority = 5;
-                        $amount = $this->billProcessRuleBaseAmount($special, $value);
+                        $priority = 6;
+                        $amount = $this->billProcessRuleBaseAmount($special, $value, $shift);
                     }
                 }
 
                 if($special->adv_type == 'as_subsection_id'){
                     if($special->parameter == $value['as_subsection_id']){
-                        $priority = 6;
-                        $amount = $this->billProcessRuleBaseAmount($special, $value);
+                        $priority = 7;
+                        $amount = $this->billProcessRuleBaseAmount($special, $value, $shift);
                     }
                 }
                 if($priority > 0 && $prePriority < $priority){
@@ -209,8 +227,6 @@ class BillAnnounceRepository implements BillAnnounceInterface
                     $prePriority = $priority;
                 }
             }
-
-            // dd($payAmount, $prePriority);
             
             // insert/update/delete data
             if($payAmount > 0){
@@ -233,7 +249,7 @@ class BillAnnounceRepository implements BillAnnounceInterface
         return 'success';
     }
 
-    protected function billProcessRuleBaseAmount($bill, $value='')
+    protected function billProcessRuleBaseAmount($bill, $value='', $shift)
     {
         $payBill = 0;
         // 1 = present
@@ -245,11 +261,12 @@ class BillAnnounceRepository implements BillAnnounceInterface
 
         // 2 = Working Hour
         if($bill->pay_type == 2){
-            if(($value['in_time'] != null && $value['in_time'] != '') && ($value['out_time'] != null && $value['out_time'] != '')){
-                $timestamp1 = strtotime($value['in_time']);
+            if($value['out_time'] != null && $value['out_time'] != ''){
+                $shiftStart = $value['in_date'].' '.$shift->hr_shift_start_time;
+                $timestamp1 = strtotime($shiftStart);
                 $timestamp2 = strtotime($value['out_time']);
                 $hour = abs($timestamp2 - $timestamp1)/(60*60);
-                if($hour >= $bill->duration){
+                if((float)$hour >= (float)$bill->duration){
                     $payBill = $bill->amount;
                 }
             }

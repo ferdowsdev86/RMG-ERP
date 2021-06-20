@@ -372,11 +372,13 @@
                   if(response.type === 'success'){
                     if(savetype =='manual' ){
                       $.notify(response.message, response.type);
-                    }else if(savetype =='cost'){
-                      $.notify('Saved '+savetype, response.type);
-                    }else{
-                      $.notify('Item has been '+savetype, response.type);
                     }
+/*                    else if(savetype =='cost'){
+                      $.notify('Saved '+savetype, response.type);
+                    }
+                    else{
+                      $.notify('Item has been '+savetype, response.type);
+                    }*/
                     var bomindex = $('input[name="bomitemid[]"]');
                     $.each(response.value, function(i, el) {
                         var bomid = bomindex[i].getAttribute('id');

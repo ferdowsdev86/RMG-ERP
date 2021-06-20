@@ -6,10 +6,11 @@ $(document).on('change', '.pay_type', function(){
 	let relative = $(this).data('duration');
 	$("label[for*='"+relative+"']").html(typeLabel);
 	if(type === '4'){
-        $("#pay-duration").html('<input type="text" class="form-control duration outtime" id="duration" name="duration" placeholder="Enter Bill duration" value="0" autocomplete="off" onClick="this.select()" /><label for="duration">'+typeLabel+'</label>');
+        $("#"+relative).prop("type", "text").addClass('outtime');
         timePicker('outtime')
 	}else{
-        $("#pay-duration").html('<input type="number" class="form-control duration" id="duration" name="duration" placeholder="Enter Bill duration" value="0" autocomplete="off" onClick="this.select()" /><label for="duration">'+typeLabel+'</label>');
+        $("#"+relative).prop("type", "number").removeClass('outtime');
+        $("#"+relative).val('0')
 	}
 });
 function timePicker(calssName){

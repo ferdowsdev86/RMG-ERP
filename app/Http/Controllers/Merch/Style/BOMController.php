@@ -106,13 +106,14 @@ class BOMController extends Controller
     public function show(Request $request, $id)
     {
 		try {
+            $uomList  = DB::table('uom')->select('measurement_name as id','measurement_name AS text')->get();
 			$style = Style::getStyleIdWiseStyleInfo($id, ['stl_id', 'mr_buyer_b_id', 'stl_type', 'stl_no', 'stl_product_name', 'stl_description', 'stl_smv', 'stl_img_link', 'stl_status', 'bom_status', 'costing_status']);
-	    	
+
 			if($style == null){
 				toastr()->error("Style Not Found!");
 				return back();
 			}
-			
+
 			$uom = uom_by_id();
 			$uom = collect($uom)->pluck('measurement_name','id');
 			$getStyleBom = DB::table('mr_stl_bom_n_costing AS b')
@@ -139,7 +140,7 @@ class BOMController extends Controller
             	->get()
             	->groupBy('mcat_id',true)
             	->toArray();
-            	
+
             	$getItemSupplier = array_column($getStyleBom->toArray(), 'mr_supplier_sup_id');
             	$getItemSup = array_unique($getItemSupplier);
             	// get Article
@@ -150,7 +151,7 @@ class BOMController extends Controller
             	->groupBy('mr_supplier_sup_id',true)
             	->toArray();
 
-            	// item 
+            	// item
             	$itemsId = array_column($getStyleBom->toArray(), 'mr_cat_item_id');
             	$getItems = DB::table('mr_cat_item AS i')
 	            ->select('i.id','i.item_name','i.item_code')
@@ -161,7 +162,7 @@ class BOMController extends Controller
 
             	$uomData = DB::table('uom');
         		$uomData_sql = $uomData->toSql();
-            	
+
             	$getItemUom = DB::table('mr_cat_item_uom AS iu')
             	->select('u.id AS id', 'u.measurement_name AS text','iu.mr_cat_item_id')
             	->whereIn('iu.mr_cat_item_id', $itemsId)
@@ -187,8 +188,8 @@ class BOMController extends Controller
 		    $machines = StyleSpecialMachine::getStyleIdWiseSpMachineName($id);
 		    $getColor = DB::table("mr_material_color")->select('clr_id AS id', 'clr_name AS text')->get();
 		    $itemCategory = item_category_by_id();
-		    
-		    return view('merch.style_bom.index', compact('style', 'samples', 'operations', 'machines', 'getColor', 'itemCategory', 'uom', 'groupStyleBom', 'getArticle', 'getSupplier', 'getItems'));
+
+		    return view('merch.style_bom.index', compact('style', 'uomList', 'samples', 'operations', 'machines', 'getColor', 'itemCategory', 'uom', 'groupStyleBom', 'getArticle', 'getSupplier', 'getItems'));
 		} catch (\Exception $e) {
 			$bug = $e->getMessage();
 		    toastr()->error($bug);
@@ -208,7 +209,7 @@ class BOMController extends Controller
 	    	$getBomId = collect($getItemBom->toArray())->pluck('id')->toArray();
 	    	// return $getBomId;
 	    	$itemDiff = array_diff($getBomId, $oldItem);
-	    	for ($d=0; $d < count($itemDiff); $d++) { 
+	    	for ($d=0; $d < count($itemDiff); $d++) {
 	    		BomCosting::whereIn('id', $itemDiff)->delete();
 	    	}
 
@@ -231,24 +232,24 @@ class BOMController extends Controller
             			'extra_percent' => $input['extraper'][$i],
             			'sl' => $sl,
             		];
-            		if($input['bomitemid'][$i] != null){ 
+            		if($input['bomitemid'][$i] != null){
             			// update
-            			$updateBOM[] = 
+            			$updateBOM[] =
 					    [
 							'data' => $bom,
 							'keyval' => $input['bomitemid'][$i]
 					    ];
-						
+
             			// BomCosting::where('id', $input['bomitemid'][$i])->update($bom);
             		}else{
             			// create
             			$bomId = BomCosting::create($bom)->id;
             			$data['value'][$i] = $bomId;
             		}
-            		
+
             		$sl++;
             	}
-	
+
             }
 
             // update stl_bom_n_costing
@@ -258,7 +259,7 @@ class BOMController extends Controller
 			    ->whereKey('id')
 			    ->bulkup($updateBOM);
             }
-            
+
             // style update
             $getStyle = Style::getStyleIdWiseStyleInfo($input['stl_id'], 'bom_status');
 

@@ -29,6 +29,7 @@ class BOMController extends Controller
     {
 		try {
 			$po = PurchaseOrder::findOrFail($id);
+            $uomList  = DB::table('uom')->select('measurement_name as id','measurement_name AS text')->get();
 			if($po == null){
 				toastr()->error("PO Not Found!");
 				return back();
@@ -52,7 +53,7 @@ class BOMController extends Controller
 			$getArticle = Article::getArticleSupplierIdsWise($getItemSup);
 			$getArticle = collect($getArticle->toArray())->groupBy('mr_supplier_sup_id',true);
 
-        	// item 
+        	// item
         	$itemsId = array_column($getBom->toArray(), 'mr_cat_item_id');
         	$getItems = McatItem::getItemListItemIdsWise($itemsId);
         	$getItems = collect($getItems->toArray())->keyBy('id');
@@ -88,9 +89,9 @@ class BOMController extends Controller
 
 		    $itemCategory = item_category_by_id();
 		    $getBuyer = buyer_by_id();
-		    
-		    return view('merch.po.bom', compact('po','order', 'samples', 'operations', 'machines',  'groupBom', 'getItems', 'getUnit', 'getSupplier', 'getArticle', 'getItem', 'getColor', 'itemCategory', 'getBuyer'));
-			
+
+		    return view('merch.po.bom', compact('po','uomList','order', 'samples', 'operations', 'machines',  'groupBom', 'getItems', 'getUnit', 'getSupplier', 'getArticle', 'getItem', 'getColor', 'itemCategory', 'getBuyer'));
+
 		} catch (\Exception $e) {
 			$bug = $e->getMessage();
 		    toastr()->error($bug);
@@ -113,7 +114,7 @@ class BOMController extends Controller
 	    	// return $itemBomCount;
 	    	$getBomId = collect($getItemBom->toArray())->pluck('id')->toArray();
 	    	$itemDiff = array_diff($getBomId, $oldItem);
-	    	for ($d=0; $d < count($itemDiff); $d++) { 
+	    	for ($d=0; $d < count($itemDiff); $d++) {
 	    		PoBOM::whereIn('id', $itemDiff)->delete();
 	    	}
 
@@ -140,9 +141,9 @@ class BOMController extends Controller
             			'ord_bom_id' => $input['ord_bom_id'][$i],
             			'po_id' => $input['po_id']
             		];
-            		if($input['bomitemid'][$i] != null && $itemBomCount > 0){ 
+            		if($input['bomitemid'][$i] != null && $itemBomCount > 0){
             			// update
-                        $updateBOM[] = 
+                        $updateBOM[] =
                         [
                             'data' => $bom,
                             'keyval' => $input['bomitemid'][$i]
@@ -154,10 +155,10 @@ class BOMController extends Controller
             			$bomId = PoBOM::create($bom)->id;
             			$data['value'][$i] = $bomId;
             		}
-            		
+
             		$sl++;
             	}
-	
+
             }
             // update mr_po_bom_costing_booking
             if(count($updateBOM) > 0){

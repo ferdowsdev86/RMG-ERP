@@ -397,7 +397,7 @@
 <script src="{{ asset('assets/js/jquery-ui.js')}}"></script>
 
 <script>
-    var getColor = {!! json_encode($getColor) !!};
+    var getColor = {!! json_encode($colorList) !!};
     var uomList = {!! json_encode($uomList) !!}
 </script>
 <script src="{{ asset('assets/js/bom.js')}}"></script>

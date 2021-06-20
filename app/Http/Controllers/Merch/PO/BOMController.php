@@ -30,6 +30,7 @@ class BOMController extends Controller
 		try {
 			$po = PurchaseOrder::findOrFail($id);
             $uomList  = DB::table('uom')->select('measurement_name as id','measurement_name AS text')->get();
+            $colorList = DB::table("mr_material_color")->select('clr_id AS id', 'clr_name AS text')->get();
 			if($po == null){
 				toastr()->error("PO Not Found!");
 				return back();
@@ -90,7 +91,7 @@ class BOMController extends Controller
 		    $itemCategory = item_category_by_id();
 		    $getBuyer = buyer_by_id();
 
-		    return view('merch.po.bom', compact('po','uomList','order', 'samples', 'operations', 'machines',  'groupBom', 'getItems', 'getUnit', 'getSupplier', 'getArticle', 'getItem', 'getColor', 'itemCategory', 'getBuyer'));
+		    return view('merch.po.bom', compact('po','colorList', 'uomList','order', 'samples', 'operations', 'machines',  'groupBom', 'getItems', 'getUnit', 'getSupplier', 'getArticle', 'getItem', 'getColor', 'itemCategory', 'getBuyer'));
 
 		} catch (\Exception $e) {
 			$bug = $e->getMessage();

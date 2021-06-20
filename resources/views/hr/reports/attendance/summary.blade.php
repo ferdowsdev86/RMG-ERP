@@ -274,7 +274,7 @@
 			</div>
 		</div>
 		<small style="color: #000;margin-top:5px;">*Attendance report generated till {{date('d F, Y h:i A')}} </small>
-	@endif
+	
 	</div>
 </div>
 
@@ -287,7 +287,7 @@
 			@foreach($ot as $key1 => $area)
 				
 				<tr style="border:none;">
-					<td style="border:none" colspan="9"><i class="fa fa-building"></i> <strong> {{$libArea[$key1]['hr_area_name']??''}}</strong></td>
+					<td style="border:none" colspan="9"><i class="fa fa-building"></i> <strong> {{$key1}}</strong></td>
 				</tr>					<tr>
 					<th>Section</th>
 					<th>Subsection</th>

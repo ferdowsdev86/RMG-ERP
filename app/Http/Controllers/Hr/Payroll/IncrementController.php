@@ -30,7 +30,6 @@ class IncrementController extends Controller
 {
     public function index(Request $request)
     {
-        $this->rollbackIncr();
         if(auth()->user()->canany(['Increment Approval','Increment Process'])){
             return redirect('hr/payroll/increment-approval');
         }else if(auth()->user()->can('Manage Increment')){

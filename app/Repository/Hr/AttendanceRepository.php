@@ -46,6 +46,9 @@ class AttendanceRepository
 	// return subsection id
 	protected function getOperator()
 	{
+		// washing operator 229,231, 343, 353
+        // operator 138 - sewing, 219 - finishing, 214 - button, 306 - Special Operator
+        
 		return [138,219,214,306,229,231,343,353];
 	}
 
@@ -105,12 +108,20 @@ class AttendanceRepository
 		$holiday    = collect($holidayOT['holiday'])->merge($otButHoliday)->toArray();
 
 
-		// washing operator 229,231, 343, 353
-        // operator 138 - sewing, 219 - finishing, 214 - button, 306 - Special Operator
+		// get operator
 
 		$operator = $this->getOperator();
 
 		$att = collect($this->employees)->map(function($q) use ($present, $absent, $leave, $holiday, $untraced){
+				// update area
+				if($q->as_area_id == 1){
+					$q->as_area_id = 'Office';
+				}else if($q->as_area_id == 2){
+					$q->as_area_id = 'Factory';
+				}else if($q->as_area_id == 3){
+					$q->as_area_id = 'General Utilities';
+				}
+
 				// make present
 				if(in_array($q->associate_id, $present)){
 					$q->status = 'P';

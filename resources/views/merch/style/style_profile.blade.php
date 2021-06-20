@@ -381,8 +381,12 @@
 
                 @page
                 {
-                    size: 8.5in 11in;
-                    size: landscape;
+                    size: 11in 17in !important;
+                    size: landscape !important;
+                }
+
+                table, figure {
+                page-break-inside: avoid !important;
                 }
                 
             }
@@ -456,8 +460,8 @@
                                                                 @foreach( $styleImages as $styleImage )
                                                                     <div class=" carousel-item {{ $loop->first ? 'active' : '' }}">
                                                                         <div class="d-flex justify-content-center w-100 h-100">
-                                                                        <img class="img-fluid align-middle slide-image" src="{{ asset(!empty($styleImage->image)?$styleImage->image:'assets/images/avatars/profile-pic.jpg') }}" alt="No Image">
-                                                                          </div>  
+                                                                            <img class="img-fluid align-middle slide-image" src="{{ asset(!empty($styleImage->image)?$styleImage->image:'assets/images/avatars/profile-pic.jpg') }}" alt="No Image">
+                                                                        </div>  
                                                                     </div>
                                                                 @endforeach
                                                             
@@ -686,7 +690,7 @@
                                                 <!-- Advance Information -->
                                                 <div class="panel panel-default printArea costClass pnintNone">
                                                     
-                                                    <div class="panel-heading pagebreak">
+                                                    <div class="panel-heading pagebreak" >
                                                         
                                                         <h4 class="panel-title">
                                                             
@@ -701,10 +705,10 @@
                                                         </h4>
                                                     </div>
                                                     <div class="panel-collapse collapse multi-collapse"
-                                                         id="advanceInfo">
+                                                         id="advanceInfo" >
                                                         <div id="costing" class="panel-body table-responsive">
                                                             <div class="profile-user-info">
-                                                                <div class="widget-body" id="printMe5">
+                                                                <div class="widget-body" id="printMe5" >
                                                                     <table id="bomCostingTable"
                                                                            class="custom-font-table table table-bordered">
                                                                         <thead>
@@ -1429,7 +1433,11 @@
     document.body.innerHTML = printContents;
     window.print();
     document.body.innerHTML = originalContents;
+
+
 }
+
+
         </script>
         <!--        <style type="text/css">
                     table {

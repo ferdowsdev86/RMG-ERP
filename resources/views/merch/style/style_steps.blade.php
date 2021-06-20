@@ -1,7 +1,8 @@
 <style type="text/css">
     .steps-div{
-        padding-bottom: 20px;
-        border-left: 2px solid #d1d1d1;
+        padding-bottom: 0px;
+        padding-top: 15px;
+        border-left: 0px solid #fff;
     }
     .steps>li.active .step, .steps>li.active:before, .steps>li.complete .step, .steps>li.complete:before{
         border-color: #039e08;

@@ -1903,7 +1903,7 @@ class NewStyleController extends Controller
                   ->where('mr_style_stl_id', $stylebom_id)
                   ->get();
       $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
-      return view('merch/style/style_profile', compact(
+      return view('merch/style/style_profile_new', compact(
         "style",
         "samples",
         "operations",

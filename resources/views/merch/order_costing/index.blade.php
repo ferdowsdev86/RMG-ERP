@@ -588,9 +588,11 @@
                             if (response.type === 'success') {
                                 if (savetype == 'manual') {
                                     $.notify(response.message, response.type);
-                                } else {
-                                    $.notify('Costing Save ' + savetype, response.type);
                                 }
+/*
+                                else {
+                                    $.notify('Costing Save ' + savetype, response.type);
+                                }*/
                             } else {
                                 $.notify(response.message, response.type);
                             }

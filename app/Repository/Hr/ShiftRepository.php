@@ -113,17 +113,17 @@ class ShiftRepository
         	try{
 	            $shift = $this->storeShift($request, $unit);
 
-	            if($shift->id){
+	            if($shift->hr_shift_id){
 
 	                // entry bill
-	                $this->attachBill($request->bill_type, $shift->id);
+	                $this->attachBill($request->bill_type, $shift->hr_shift_id);
 	                
 	                // enter extra rules
 	                if(isset($request->break_rule) && count($request->break_rule) > 0){
 	                    $break_rule = [];
 	                    foreach($request->break_rule as $k => $br){
 	                        $break_rule[$k] = [
-	                            'hr_shift_id' => $shift->id,
+	                            'hr_shift_id' => $shift->hr_shift_id,
 	                            'days' => isset($br['days'])?$br['days']:null,
 	                            'designations' => isset($br['designations'])?$br['designations']:null,
 	                            'break_time' => isset($br['break_time'])?$br['break_time']:null,
@@ -140,8 +140,10 @@ class ShiftRepository
 
 	            }
 				DB::commit();
+				return 'success';
 			}catch(\Exception $e){
 				DB::rollback();
+				return $e->getMessage();
 			}
         }
 
@@ -159,7 +161,7 @@ class ShiftRepository
         $shift->hr_shift_start_time = $request->hr_shift_start_time;
         $shift->hr_shift_end_time = $request->hr_shift_end_time;
         $shift->hr_shift_break_time = $request->hr_shift_break_time;
-        $shift->hr_shift_break_start = $request->hr_default_break_start;
+        $shift->hr_default_break_start = $request->hr_default_break_start;
         $shift->hr_shift_default = $request->hr_shift_default??0;
         $shift->ot_status = $request->ot_status??0;
         $shift->ot_shift = $request->ot_shift??null;
@@ -172,6 +174,7 @@ class ShiftRepository
 
 	public function attachBill($bills, $shift_id)
 	{
+
 		if(isset($bills) && count($bills) > 0){
             $bill = [];
             foreach($bills as $k => $bl){

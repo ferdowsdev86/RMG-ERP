@@ -48,6 +48,21 @@
 			font-weight: bold;
 			font-size: 20px !important;
 		}
+		.info-box{
+		    width: 100px;
+		    border: 1px solid #d1d1d1;
+		    border-radius: 5px;
+		    padding: 10px;
+		    text-align: center;
+		    margin: 5px;
+		}
+		.info-box span{display: block;}
+		.info-box span.number{
+		    display: block;
+		    font-size: 18px;
+		    font-weight: 500;
+		    color: #089eaf;
+		}
 		@media print {
 			b{font-size: 8pt !important;}
 			span{font-size: 8pt !important;}
@@ -172,9 +187,9 @@
     		</p>
     		@endif
 
-    		<p class="flex"><b class="subhead-left-text">All Shift : </b> <span class="subhead-right-text">{{ implode(", ",$allShift) }} </span> </p>
     		@if($date == date('Y-m-d'))
-    		<p class="flex"><b class="subhead-left-text">Enrolled Shift : </b> <span class="subhead-right-text">{{ implode(", ",$runningShift) }} </span> </p>
+    		<p class="flex"><b class="subhead-left-text">Performing Shift : </b> <span class="subhead-right-text">{{ count($runningShift)}}/{{count($allShift) }} </span> </p>
+    		{{-- <p class="flex"><b class="subhead-left-text">Enrolled Shift : </b> <span class="subhead-right-text">{{ implode(", ",$runningShift) }} </span> </p> --}}
     		@endif
 
 
@@ -220,11 +235,13 @@
 				@endforeach
 				<tr>
 					@php
+						$tp = $attSummary->sum('p');
 						$tt = $attSummary->sum('t');
 						$tu = $attSummary->sum('u');
 						$ab = $attSummary->sum('a');
 						$otu = $tt - $tu;
 						$tperot = round(($ab/($otu == 0?1:$otu))*100,2);
+						$mmr = round($tp/($presentOp == 0?1:$presentOp),2);
 
 					@endphp
 					<th>Total</th>
@@ -240,9 +257,24 @@
 				</tr>
 			</thead>
 		</table>
-		@if($date == date('Y-m-d'))
+
+		{{-- get mmr report, absent % --}}
+		<div style="display:flex;justify-content: flex-end;">
+			<div class="info-box">
+				<span>Absent</span>
+				<span class="number">
+					{{$tperot}} %
+				</span>
+			</div>
+			<div class="info-box">
+				<span>MMR</span>
+				<span class="number">
+					{{$mmr}}
+				</span>
+			</div>
+		</div>
 		<small style="color: #000;margin-top:5px;">*Attendance report generated till {{date('d F, Y h:i A')}} </small>
-	@endif
+	
 	</div>
 </div>
 
@@ -255,7 +287,7 @@
 			@foreach($ot as $key1 => $area)
 				
 				<tr style="border:none;">
-					<td style="border:none" colspan="9"><i class="fa fa-building"></i> <strong> {{$libArea[$key1]['hr_area_name']??''}}</strong></td>
+					<td style="border:none" colspan="9"><i class="fa fa-building"></i> <strong> {{$key1}}</strong></td>
 				</tr>					<tr>
 					<th>Section</th>
 					<th>Subsection</th>

@@ -40,23 +40,27 @@ class BillAnnounceRepository implements BillAnnounceInterface
     {
         $specialData = [];
         if(isset($input['special_rule'])){
+            $special['bill_setup_id'] = $input['bill_setup_id'];
             foreach ($input['special_rule'] as $key => $value) {
                 $special['adv_type'] = $key;
                 $totalKey = count($value);
                 for ($s=0; $s < $totalKey; $s++) { 
                     $keyValue = $value[$s];
-                    if($key == 'out_time' || $key == 'working_hour'){
-                        $keyValue['pay_type'] = 0;
-                        $keyValue['duration'] = 0;
+                    if($keyValue['id'] != ''){
+                        
+                        if($key == 'out_time' || $key == 'working_hour'){
+                            $keyValue['pay_type'] = 0;
+                            $keyValue['duration'] = 0;
+                        }
+                        $special['parameter'] = $keyValue['id'];
+                        $special['amount'] = $keyValue['amount'];
+                        $special['pay_type'] = $keyValue['pay_type'];
+                        $special['duration'] = $keyValue['duration'];
+                        $special['start_date'] = $input['start_date'];
+                        $special['end_date']  = $input['end_date'];
+                        $special['created_by']  = auth()->user()->id;
+                        $specialData[] = $special;
                     }
-                    $special['parameter'] = $keyValue['id'];
-                    $special['amount'] = $keyValue['amount'];
-                    $special['pay_type'] = $keyValue['pay_type'];
-                    $special['duration'] = $keyValue['duration'];
-                    $special['start_date'] = $input['start_date'];
-                    $special['end_date']  = $input['end_date'];
-                    $special['created_by']  = auth()->user()->id;
-                    $specialData[] = $special;
                 }
             }
             if(count($specialData) > 0){

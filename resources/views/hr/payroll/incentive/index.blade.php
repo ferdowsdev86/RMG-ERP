@@ -210,6 +210,7 @@
 <script src="{{ asset('assets/js/jquery-ui.js')}}"></script>
 <script src="{{ asset('assets/js/moment.min.js')}}"></script>
 <script src="{{ asset('assets/js/incentive.js')}}"></script>
+<script src="{{asset('assets/js/sweetalert2.min.js')}}"></script>
    <script>
         $(document).on('keypress', function(e) {
             var that = document.activeElement;
@@ -254,33 +255,54 @@
         }
 
         function previewIncentive(){
-            var r = confirm("Confirm incentive date "+$('#incentive-date').val()+" . Do you want to continue?");
-            if (r == true) {
-                $('#right_modal_lg-group').modal('show');
-                $("#body_result_section").html(loaderContent);
-                var data = $("#employeeIncentive").serialize();
-                let url = '{{ url('hr/payroll/incentive-bonus-preview') }}'
-                $.ajax({
-                  type: 'POST',
-                  url: url,
-                  headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                  },
-                  data: data, // serializes the form's elements.
-                  success: function(response)
-                  {
-                    console.log(response)
-                    if(response !== 'error'){
-                        setTimeout(function(){
-                            $("#body_result_section").html(response);
-                        }, 1000);
-                    }
-                  },
-                  error: function (reject) {
-                    $.notify('Something wrong, please try again!', 'error');
-                  }
-                });
-            }
+            swal({
+                title: "Incentive Bonus",
+                text: "Confirm date "+$('#incentive-date').val()+" . Do you want to continue?",
+                icon: "warning",
+                buttons: ['Cancel','Continue'],
+                dangerMode: true,
+                closeModal: false
+            })
+            .then((willDelete) => {
+                // var r = confirm("Confirm incentive date "+$('#incentive-date').val()+" . Do you want to continue?");
+                if (willDelete) {
+                    $('#right_modal_lg-group').modal('show');
+                    $("#body_result_section").html(loaderContent);
+                    var data = $("#employeeIncentive").serialize();
+                    let url = '{{ url('hr/payroll/incentive-bonus-preview') }}'
+                    $.ajax({
+                      type: 'POST',
+                      url: url,
+                      headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                      },
+                      data: data, // serializes the form's elements.
+                      success: function(response)
+                      {
+                        // console.log(response)
+                        if(response !== 'error'){
+                            setTimeout(function(){
+                                $("#body_result_section").html(response);
+                            }, 1000);
+                        }
+                      },
+                      error: function (reject) {
+                        $.notify('Something wrong, please try again!', 'error');
+                      }
+                    });
+                }
+            })
+            .then(results => {
+              
+            })
+            .catch(err => {
+                if (err) {
+                    swal("Oh noes!", "The AJAX request failed!", "error");
+                } else {
+                    swal.stopLoading();
+                    swal.close();
+                }
+            });
         }
     </script>
 @endpush

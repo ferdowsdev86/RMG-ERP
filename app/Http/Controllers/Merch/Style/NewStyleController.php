@@ -343,14 +343,10 @@ class NewStyleController extends Controller
       'mr_season_se_id' => $request->se_id,
       'stl_type'=>$request->stl_order_type,
     ]);
-
     $validator = Validator::make($request->all(), [
       "stl_smv"          => "required|max:20",
-      "stl_no"           => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
-      "techpack"         => "required|max:1024"
+      "stl_no"           => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id"
     ]);
-
-    // dd($validator);
 
     if ($validator->fails()) {
       $failedRules = $validator->failed();
@@ -361,7 +357,6 @@ class NewStyleController extends Controller
       }else{
         foreach ($validator->errors()->all() as $message){
             toastr()->error($message);
-
         }
         return redirect()->back()->withErrors($validator)->withInput();
 
@@ -375,8 +370,6 @@ class NewStyleController extends Controller
 
 
       $data = new Style;
-        // dd($data);
-
       // Style Image Upload
       if ($request->style_img_n != "" ) {
         $file     = $request->file('style_img_n');
@@ -397,20 +390,7 @@ class NewStyleController extends Controller
         $stlimg   = $request->style_img;
       }
 
-      //Techpack upload
-              $techpackimage= null;
-
-              if($request->hasFile('techpack')){
-
-                  $file = $request->file('techpack');
-                  $filename = uniqid() . '.' . $file->getClientOriginalExtension();
-                  $dir  = '/assets/files/techpack/'; 
-                  $file->move( public_path($dir) , $filename );
-                  $techpackimage = $dir.$filename;
-                  }
-
         //$stl_type = $request->stl_order_type;
-
 
 /*      if ($request->stl_order_type == true){
           $stl_type = 'D';
@@ -419,6 +399,7 @@ class NewStyleController extends Controller
       }*/
 
       $stl_type = 'D';
+
       $data->stl_type         = $stl_type;
       $data->unit_id          = auth()->user()->unit_permissions()[0];
       $data->mr_buyer_b_id    = $request->b_id;
@@ -434,15 +415,13 @@ class NewStyleController extends Controller
       $data->mr_brand_br_id   = $request->mr_brand_br_id;
       $data->created_by       = auth()->id();
       $data->gender           = $request->gender;
-      $data->techpack         = $techpackimage;
       //$data->mr_sample_style   = $request->mr_sample_style;
 
-       // dd($data);
-       $data->save();
+      //dd($data);
+
       if ($data->save()) {
         $stl_id = $data->id;
         $this->logFileWrite("New Style Saved", $stl_id );
-
         // Store Style Operation
         if (is_array($request->opr_id) && sizeof($request->opr_id) > 0)
 

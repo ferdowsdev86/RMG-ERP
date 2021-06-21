@@ -169,7 +169,7 @@ class SeasonController extends Controller
         if (Cache::has('season_by_id')){
             Cache::forget('season_by_id');
         }
-        
+
 
         return $data;
     }

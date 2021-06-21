@@ -9,6 +9,7 @@ use App\Models\Merch\Supplier;
 use App\Models\Merch\SupplierContact;
 use App\Models\Merch\McatItem;
 use App\Models\Merch\SupplierItemType;
+use Illuminate\Support\Facades\Cache;
 use Yajra\DataTables\DataTables;
 use Validator, DB;
 use Auth;
@@ -28,7 +29,7 @@ class SupplierController extends Controller
 
         $itemList = DB::table("mr_material_category")
                 ->get();
-        
+
     	return view('merch/setup/supplier', compact('countryList','itemList','unit_id'));
     }
 
@@ -61,7 +62,7 @@ class SupplierController extends Controller
             if(isset($getItems[$data->sup_id]) && count($getItems[$data->sup_id]) > 0){
               return implode(', ',$getItems[$data->sup_id]);
             }
-            return ''; 
+            return '';
         })
         ->addColumn('contact_person', function ($data) use ($getContactPerson) {
             if(isset($getContactPerson[$data->sup_id]) && count($getContactPerson[$data->sup_id]) > 0){
@@ -69,13 +70,13 @@ class SupplierController extends Controller
             }
             return '';
         })
-        
+
         // ->addColumn('status', function ($data) {
         //     return $data->status == 2 ? 'Approved' : "Pending";
         // })
-        
+
         ->addColumn('action', function ($data) {
-            
+
             // return '<div class="btn-group"><a type="button" class="btn btn-sm btn-primary generate-drawer text-white" title="Update" data-url="'.url('merch/setup/supplier_edit_ajax/'.$data->sup_id).'" data-headline="'.$data->sup_name.'"><i class="ace-icon fa fa-pencil bigger-120"></i></a><a href="'.url('merch/setup/supplier_delete/'.$data->sup_id).'" type="button" class="btn btn-sm btn-danger" onclick=\'return confirm("Are you sure you want to delete this supplier?");\' title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a></div>';
             return '<div class="btn-group"><a href="'.url('merch/setup/supplier_delete/'.$data->sup_id).'" type="button" class="btn btn-sm btn-danger" onclick=\'return confirm("Are you sure you want to delete this supplier?");\' title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a></div>';
         })
@@ -127,11 +128,14 @@ class SupplierController extends Controller
 
                 }
 
+                if (Cache::has('supplier_by_id')){
+                    Cache::forget('supplier_by_id');
+                }
                 return back()->with('success', "Saved Successfully!!");
             }
             else{
                 return back()->with('error', 'Error saving data!!');
-            }    
+            }
         } catch (\Exception $e) {
             $bug = $e->errorInfo[1];
             $bug1 = $e->errorInfo[2];
@@ -140,7 +144,7 @@ class SupplierController extends Controller
             }
             return back()->with('error', $bug1);
         }
-        
+
     }
     public function ajaxSaveSupplier(Request $request){
 
@@ -161,7 +165,7 @@ class SupplierController extends Controller
             $data['message'] = ' This Supplier already exists';
             return response()->json($data);
         }
-        
+
         DB::beginTransaction();
         try {
             $sup= new Supplier();
@@ -190,6 +194,9 @@ class SupplierController extends Controller
                             'mcat_id' => $request->items[$i],
                         ]);
                     }
+                }
+                if (Cache::has('supplier_by_id')){
+                    Cache::forget('supplier_by_id');
                 }
                 $this->logFileWrite("Supplier Saved", $last_id);
                 $data['type'] = 'success';
@@ -221,6 +228,9 @@ class SupplierController extends Controller
             $this->logFileWrite("Supplier Deleted", $id);
             DB::commit();
             toastr()->success('Supplier  Deleted Successfully!!');
+            if (Cache::has('supplier_by_id')){
+                Cache::forget('supplier_by_id');
+            }
             return back();
         } catch (\Exception $e) {
             DB::rollback();
@@ -228,10 +238,10 @@ class SupplierController extends Controller
             toastr()->error($bug);
             return back();
         }
-        
+
     }
     public function SupplierEdit($id){
-        
+
         #-----------------------------------------------------------#
         $countryList= Country::pluck('cnt_name', 'cnt_id');
         $supplier= Supplier::where('sup_id', $id)->first();
@@ -436,7 +446,7 @@ class SupplierController extends Controller
     }
 
     public function SupplierUpdate(Request $request){
-        
+
         $validator= Validator::make($request->all(),[
             'sup_name' => 'required|max:150',
             'cnt_id' => 'required|max:11',
@@ -584,6 +594,9 @@ class SupplierController extends Controller
                             ->with('success', 'Approved successful.');
 
                 }
+            if (Cache::has('supplier_by_id')){
+                Cache::forget('supplier_by_id');
+            }
             return back()->with('success', "Updated Successfully!!");
         } catch (\Exception $e) {
             $bug = $e->errorInfo[1];

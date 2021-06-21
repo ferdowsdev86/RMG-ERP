@@ -107,8 +107,12 @@ class ShiftController extends Controller
             // create shift
             $d = $this->shiftRepository->store($request);
             // create associate shift and bill entry
-            toastr()->success('Shift successfully created!');
-            return back();
+            if($d == 'success'){
+                toastr()->success('Shift successfully created!');   
+            }else{
+                toastr()->error($d);
+            }
+            return back()->withInput();
             
         }catch(\Exception $e){
             toastr()->success($e->getMessage());

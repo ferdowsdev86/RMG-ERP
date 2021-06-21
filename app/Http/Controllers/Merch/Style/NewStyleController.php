@@ -411,14 +411,14 @@ class NewStyleController extends Controller
 
         //$stl_type = $request->stl_order_type;
 
-                    // dd($techpackimage);
 
-      if ($request->stl_order_type == true){
+/*      if ($request->stl_order_type == true){
           $stl_type = 'D';
       } else{
           $stl_type = 'B';
-      }
-      
+      }*/
+
+      $stl_type = 'D';
       $data->stl_type         = $stl_type;
       $data->unit_id          = auth()->user()->unit_permissions()[0];
       $data->mr_buyer_b_id    = $request->b_id;
@@ -1926,7 +1926,7 @@ class NewStyleController extends Controller
                   ->where('mr_style_stl_id', $stylebom_id)
                   ->get();
       $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
-      return view('merch/style/style_profile', compact(
+      return view('merch/style/style_profile_new', compact(
         "style",
         "samples",
         "operations",

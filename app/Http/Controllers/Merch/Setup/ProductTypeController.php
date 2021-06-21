@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Merch\Setup;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\ProductType;
+use Illuminate\Support\Facades\Cache;
 use Validator, DB;
 
 class ProductTypeController extends Controller
@@ -28,7 +29,7 @@ class ProductTypeController extends Controller
                 toastr()->error($message);
             }
             return back();
-            
+
         }
         $input = $request->all();
         $input = $request->except('_token');
@@ -40,6 +41,9 @@ class ProductTypeController extends Controller
             $last_id = DB::getPDO()->lastInsertId();
             $this->logFileWrite("Product Type Saved", $last_id);
             toastr()->success("Product Type Saved Successfully");
+            if (Cache::has('product_type_by_id')){
+                Cache::forget('product_type_by_id');
+            }
             return back();
         } catch (\Exception $e) {
             $bug = $e->getMessage();
@@ -78,13 +82,16 @@ class ProductTypeController extends Controller
             ]);
 
             $this->logFileWrite("Product Type Updated", $request->prd_type_id );
+            if (Cache::has('product_type_by_id')){
+                Cache::forget('product_type_by_id');
+            }
             return redirect("merch/setup/product_type")
                     ->with('success', 'Update Successful.');
         } catch (\Exception $e) {
             $bug = $e->getMessage();
             return redirect()->back()->with('error', $bug);
         }
-        
+
     }
 
     public function updateAjax(Request $request)
@@ -100,7 +107,9 @@ class ProductTypeController extends Controller
           $this->logFileWrite("Product Updated", $request->prd_type_id);
           $data['type'] = 'success';
           $data['msg'] = 'Product Type Successfully updated';
-          
+            if (Cache::has('product_type_by_id')){
+                Cache::forget('product_type_by_id');
+            }
           return $data;
         } catch (\Exception $e) {
           $data['msg'] = $e->getMessage();
@@ -112,7 +121,11 @@ class ProductTypeController extends Controller
     public function destroy(Request $request)
     {
         ProductType::where('prd_type_id',  $request->id)->delete();
-        
+
+        if (Cache::has('product_type_by_id')){
+            Cache::forget('product_type_by_id');
+        }
+
         $this->logFileWrite("Product Type Deleted", $request->id);
         return back()->with('success', "Delete Successful.");
     }

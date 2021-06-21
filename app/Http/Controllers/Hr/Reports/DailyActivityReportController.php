@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Hr\Reports;
 
+use App\Contracts\Hr\EmployeeInterface;
+use App\Exports\Hr\DailyReportExport;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\Hr\Absent;
@@ -9,17 +11,54 @@ use App\Models\Hr\Benefits;
 use App\Models\Hr\HrMonthlySalary;
 use App\Models\Hr\Location;
 use App\Models\Hr\Unit;
+use App\Repository\Hr\EmployeeRepository;
 use Box\Spout\Writer\Style\StyleBuilder;
 use DB;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
-use App\Contracts\Hr\EmployeeInterface;
-use App\Repository\Hr\EmployeeRepository;
+use Maatwebsite\Excel\Facades\Excel;
 
 class DailyActivityReportController extends Controller
 {
 
     protected $employee;
+
+    protected $globalSelection = [
+        'emp.as_id', 
+        'emp.as_gender', 
+        'emp.as_shift_id', 
+        'emp.as_oracle_code', 
+        'emp.associate_id', 
+        'emp.as_line_id', 
+        'emp.as_unit_id', 
+        'emp.as_location', 
+        'emp.as_designation_id', 
+        'emp.as_department_id', 
+        'emp.as_floor_id', 
+        'emp.as_pic', 
+        'emp.as_name', 
+        'emp.as_contact', 
+        'emp.as_section_id',
+        'emp.as_subsection_id'
+    ];
+
+    protected $views = [
+        'att_statistics'    => 'att_statistics',
+        'employee'          => 'employee', 
+        'present'           => 'late_report', 
+        'absent'            => 'absent_report', 
+        'shift'             => 'assigned_shift', 
+        'before_absent_after_present'=> 'before_after_report', 
+        'in_out_missing'    => 'in_out_mis_report',
+        'leave'             => 'leave_report',
+        'special_ot'        => 'special_ot',
+        'working_hour'      => 'working_hour_report',
+        'executive_attendance' => '',
+        'two_day_att'       => 'two_day_att',
+        'late'              => 'late_report',
+        'missing_token'     => '',
+        'ot'                => 'ot_report'
+    ];
   
     public function __construct(EmployeeRepository $employee)
     {
@@ -214,24 +253,105 @@ class DailyActivityReportController extends Controller
 
     public function attendance()
     {
-        $unitList  = Unit::where('hr_unit_status', '1')
-        ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-        ->orderBy('hr_unit_name', 'desc')
-        ->pluck('hr_unit_name', 'hr_unit_id');
-        $locationList  = Location::where('hr_location_status', '1')
-        ->whereIn('hr_location_id', auth()->user()->location_permissions())
-        ->orderBy('hr_location_name', 'desc')
-        ->pluck('hr_location_name', 'hr_location_id');
-        $salaryMin = Benefits::getSalaryRangeMin();
-        $salaryMax = Benefits::getSalaryRangeMax();
-        $areaList  = DB::table('hr_area')->where('hr_area_status', '1')->pluck('hr_area_name', 'hr_area_id');
-        return view('hr/reports/daily_activity/attendance/index', compact('unitList','areaList', 'locationList', 'salaryMin', 'salaryMax'));
+        $data['unitList']  = Unit::where('hr_unit_status', '1')
+            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+            ->orderBy('hr_unit_name', 'desc')
+            ->pluck('hr_unit_name', 'hr_unit_id');
+
+        $data['locationList']  = Location::where('hr_location_status', '1')
+            ->whereIn('hr_location_id', auth()->user()->location_permissions())
+            ->orderBy('hr_location_name', 'desc')
+            ->pluck('hr_location_name', 'hr_location_id');
+
+        $data['salaryMin'] = get_salary_min();
+        $data['salaryMax'] = get_salary_max();
+        $data['areaList']  = DB::table('hr_area')->where('hr_area_status', '1')
+            ->pluck('hr_area_name', 'hr_area_id');
+
+        $data['reportType'] = $this->getReportType();
+
+        return view('hr.reports.daily_activity.attendance.index', $data);
+    }
+
+    /*
+     * Fetch global report type for daily report selection
+     */
+
+    protected function getReportType()
+    {
+        $reportType = [];
+        if(auth()->user()->hasRole('Planning')){
+            $reportType = [
+                'att_statistics'=>'Attendance Statistics',
+                'absent'=>'Absent',
+                'ot'=>'Overtime(OT)',
+                'working_hour'=>'Working Hour'
+            ];
+        }else{
+            if(auth()->user()->can('Attendance Report')){
+               $reportType = [
+                    //'att_statistics'=>'Attendance Statistics',
+                    'employee' => 'Employee', 
+                    'present'=>'Present', 
+                    'absent'=>'Absent', 
+                    'shift'=>'Assigned Shift', 
+                    'before_absent_after_present'=>'Present After Being Absent', 
+                    'in_out_missing'=>'In/Out Missing',
+                    'leave'=>'Leave'
+                ];
+            }
+            $reportType['ot'] = 'Overtime(OT)';
+            $reportType['special_ot'] = 'Special OT';
+            $reportType['working_hour'] = 'Working Hour';
+            $reportType['executive_attendance'] = 'Executive Attendance';
+
+            if(auth()->user()->can('Attendance Report') || auth()->user()->can('Attendance Upload')){
+                $reportType['late'] = 'Late';
+                $reportType['missing_token'] = 'Punch Missing Token';
+                $reportType['two_day_att'] = 'Two Day Attendance';  
+            }
+        }
+
+        return $reportType;
+    }
+
+    /*
+     * Fetch global report views for daily report selection
+     */
+
+
+    protected function getReportView($report)
+    {
+        return $this->views[$report]??'';
+    }
+
+    /*
+     * return report
+     */
+
+
+    protected function cookDailyReport()
+    {
+        $data['unit']           = unit_by_id();
+        $data['location']       = location_by_id();
+        $data['line']           = line_by_id();
+        $data['floor']          = floor_by_id();
+        $data['department']     = department_by_id();
+        $data['designation']    = designation_by_id();
+        $data['section']        = section_by_id();
+        $data['subSection']     = subSection_by_id();
+        $data['area']           = area_by_id();
+
+        $data['uniqueGroupEmp'] = [];
+        $data['format']         = $request['report_group'];
+
+
     }
 
     public function attendanceReport(Request $request)
     {
         $input = $request->all();
-        // return $input;
+
         try {
             ini_set('zlib.output_compression', 1);
 
@@ -242,7 +362,7 @@ class DailyActivityReportController extends Controller
             $input['floor_id']   = isset($request['floor_id'])?$request['floor_id']:'';
             $input['section']    = isset($request['section'])?$request['section']:'';
             $input['subSection'] = isset($request['subSection'])?$request['subSection']:'';
-            $input['location'] = isset($request['location'])?$request['location']:'';
+            $input['location']   = isset($request['location'])?$request['location']:'';
 
 
             if($input['report_type'] == 'missing_token'){
@@ -259,6 +379,10 @@ class DailyActivityReportController extends Controller
 
             if($input['report_type'] == 'shift'){
                 return $this->getShiftEmployee($input,$request);
+            }
+
+            if($input['report_type'] == 'special_ot'){
+                return $this->getSpecialOt($input,$request);
             }
 
             $unit = unit_by_id();
@@ -403,10 +527,10 @@ class DailyActivityReportController extends Controller
                 $year= date('Y', strtotime($request['date']));
 
                 $absentShift = DB::table('hr_shift_roaster')
-                ->where('shift_roaster_month', $month)
-                ->where('shift_roaster_year', $year)
-                ->whereIn('shift_roaster_associate_id', $absentEmpA)
-                ->pluck('day_'.$day, 'shift_roaster_associate_id');
+                    ->where('shift_roaster_month', $month)
+                    ->where('shift_roaster_year', $year)
+                    ->whereIn('shift_roaster_associate_id', $absentEmpA)
+                    ->pluck('day_'.$day, 'shift_roaster_associate_id');
 
                 // map with current shift
                 $getEmployee = collect($getEmployee)->map(function($q) use ($absentShift){
@@ -585,7 +709,7 @@ class DailyActivityReportController extends Controller
             }
         } catch (\Exception $e) {
             $bug = $e->getMessage();
-            return $bug;
+            return $e;
             return 'error';
         }
     }
@@ -1024,6 +1148,86 @@ class DailyActivityReportController extends Controller
         return view('hr.reports.daily_activity.attendance.assigned_shift', compact('employees', 'totalEmployees', 'input', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area','date','format'))->render();
     }
 
+
+    public function getSpecialOt($input, $request)
+    {
+        $date = $request['date']??date('Y-m-d');
+        $format = $request['report_group']??'';
+
+        $data['date']           = $date;
+        $data['unit']           = unit_by_id();
+        $data['location']       = location_by_id();
+        $data['line']           = line_by_id();
+        $data['floor']          = floor_by_id();
+        $data['department']     = department_by_id();
+        $data['designation']    = designation_by_id();
+        $data['section']        = section_by_id();
+        $data['subSection']     = subSection_by_id();
+        $data['area']           = area_by_id();
+
+
+        $format = $input['report_group'];
+        if(!is_array($input['unit'])){
+            $input['unit'] = ($input['unit'] == 145)?[1,4,5]:[$input['unit']];
+        }
+
+        $data['input'] = $input;
+        $data['format'] = $format;
+
+        $employeeData     = $this->employee->QueryBuild($input, $date);
+        $employeeData_sql = $employeeData->toSql();
+
+        $summary = (object) [];
+
+        $attData = DB::table('hr_att_special AS a')
+                //->select('as_id','in_date','in_time','out_time','hr_shift_code','remarks')
+                ->where('a.in_date', $date)
+                ->join(DB::raw('(' . $employeeData_sql. ') AS emp'), function($join) use ($employeeData) {
+                    $join->on('a.as_id', '=', 'emp.as_id')->addBinding($employeeData->getBindings());
+                });
+        if($input['report_format'] == 1 && $input['report_group'] != null){
+
+            $uniqueGroupEmp = $attData->select(
+                    $format, 
+                    DB::raw('count(*) as total'), 
+                    DB::raw('sum(a.ot_hour) as groupOt')
+                )
+                ->groupBy('emp.'.$format)
+                ->get()
+                ->keyBy($format)
+                ->sortByDesc('groupOt');
+
+            $summary->total_employee = $uniqueGroupEmp->sum('total'); 
+            $summary->total_ot       = $uniqueGroupEmp->sum('groupOt'); 
+
+        }else{
+            $select = $this->globalSelection;
+            array_push($select, 'a.in_time', 'a.out_time', 'a.ot_hour');
+
+            $employees = $attData->select($select)
+                ->orderBy('emp.as_oracle_sl')
+                ->orderBy('emp.temp_id')
+                ->get();
+
+            $summary->total_employee = $employees->count(); 
+            $summary->total_ot       = $employees->sum('ot_hour'); 
+                            
+            $uniqueGroupEmp = $employees->groupBy($format, true);
+        }
+        $data['uniqueGroupEmp'] = $uniqueGroupEmp;
+        $data['summary']        = $summary;
+
+        ini_set('zlib.output_compression', 1);
+        $filename = '';
+        if(isset($input['export'])){
+            $filename .= 'Special OT report - '.$date;
+            $filename .= '.xlsx';
+            return Excel::download(new DailyReportExport($data, 'special_ot'), $filename);
+        }
+
+        return view('hr.reports.daily_activity.attendance.special_ot', $data)->render();
+    }
+
    
 
 
@@ -1242,6 +1446,7 @@ class DailyActivityReportController extends Controller
             return $data;
         }
     }
+
     public function activityExcle(Request $request)
     {
         $input = $request->all();

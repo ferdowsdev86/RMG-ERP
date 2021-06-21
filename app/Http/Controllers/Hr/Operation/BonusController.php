@@ -849,4 +849,10 @@ class BonusController extends Controller
         }
     }
 
+    public function processHistory(Request $request)
+    {
+        $input = $request->all();
+        return $input;
+    }
+
 }

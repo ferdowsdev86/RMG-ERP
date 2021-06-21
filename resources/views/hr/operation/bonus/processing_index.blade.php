@@ -159,7 +159,9 @@
                                </div>
                                <div class="col-7">
                                   <div class="card-body">
-                                    <h4 class="card-title">{{ $bonusType[$bonus->bonus_type_id]['bonus_type_name']??'' }} - {{ $bonus->bonus_year }}</h4>
+                                    <a class="bonus_single_rule" data-ruleid="{{ $bonus->id }}" data-headline="{{ $bonusType[$r]['bonus_type_name']??'' }} - {{ $y }}"><h4 class="card-title">
+                                        {{ $bonusType[$bonus->bonus_type_id]['bonus_type_name']??'' }} - {{ $bonus->bonus_year }}
+                                    </h4></a>
                                     <div class="card-content">
                                          <table border="0" width="100%" class="p-3">
                                             <tr>
@@ -240,7 +242,8 @@
             
         </div> 
     </div> 
-</div> 
+</div>
+@include('hr.common.right-modal') 
 @push('js')
     <script>
         $(document).ready(function(){ 
@@ -271,6 +274,32 @@
                     console.log('error occored');
                 }
             })
+        });
+        $(document).on('click', '.bonus_single_rule', function(){
+            var ruleId = $(this).data('ruleid');
+            var headline = $(this).data('headline')
+            $("#modal-title-common").html(headline);
+            $('#right_modal_common').modal('show');
+            $("#content-result-common").html(loaderContent);
+            $.ajax({
+                url: '{{ url("hr/payroll/bonus-sheet-process-history")}}',
+                data: {
+                  id: ruleId
+                },
+                type: "GET",
+                
+                success: function(response){
+                    console.log(response);
+                    // if(response !== 'error'){
+                    //     setTimeout(function(){
+                    //         $("#content-result-common").html(response);
+                    //     }, 1000);
+                    // }else{
+                    //     console.log(response);
+                    // }
+                }
+            });
+
         });
     </script>
 @endpush

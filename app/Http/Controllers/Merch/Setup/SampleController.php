@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\SampleType;
 use App\Models\Merch\Buyer;
+use Illuminate\Support\Facades\Cache;
 use Validator, DB;
 class SampleController extends Controller
 {
@@ -36,7 +37,7 @@ class SampleController extends Controller
       'buyer'             =>'required'
 
     ]);
-    
+
     if($validator->fails()){
         foreach ($validator->errors()->all() as $message){
             toastr()->error($message);
@@ -57,6 +58,7 @@ class SampleController extends Controller
       SampleType::insertOrIgnore($data);
       $last_id = DB::getPDO()->lastInsertId();
       $this->logFileWrite("Sample Saved", $last_id);
+      Cache::forget('sample_type_by_id');
       toastr()->success("Sample Saved Successfully");
       return back();
     } catch (\Exception $e) {
@@ -120,6 +122,7 @@ class SampleController extends Controller
 
      ]);
      $this->logFileWrite("Sample Updated", $request->sample_id);
+     Cache::forget('sample_type_by_id');
      return redirect('merch/setup/sampletype')
      ->with('success', "Sample Type Successfully updated!!!");
     }
@@ -141,6 +144,7 @@ class SampleController extends Controller
       ->where('b_id', $input['b_id'])
       ->pluck('b_name')
       ->first();
+        Cache::forget('sample_type_by_id');
       return $data;
     } catch (\Exception $e) {
       $data['msg'] = $e->getMessage();

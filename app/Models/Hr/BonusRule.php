@@ -20,6 +20,16 @@ class BonusRule extends Model
     	->get();
     }
 
+    public static function getBonusListByYear($year)
+    {
+        return DB::table('hr_bonus_rule')
+        ->select('hr_bonus_rule.*', DB::raw("CONCAT(bonus_type_id,'-',bonus_year) AS combine_year"))
+        ->where('status', 1)
+        ->where('bonus_year', $year)
+        ->orderBy('id', 'desc')
+        ->get();
+    }
+
     public static function getNonApprovalBonusList()
     {
         return DB::table('hr_bonus_rule')

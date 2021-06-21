@@ -85,7 +85,9 @@
         .tw-bg-black-transparent-10 {
             background-color: rgba(0,0,0,.1);
         }
-        
+        .amount{
+            float: right;
+        }
     </style>
 @endpush
 <div class="main-content">
@@ -121,6 +123,7 @@
                </div>
                 <div class="row justify-content-sm-center">
                   @foreach($getUnitBonus as $bonus) 
+
                     <div class="col-md-4 pr-0">
                         <div class="card expanded-card tw-border-none is-incomplete tw-flex tw-pr-4 is-tooling iq-mb-3">
                             <div class="row no-gutters">
@@ -159,7 +162,7 @@
                                </div>
                                <div class="col-7">
                                   <div class="card-body">
-                                    <a class="bonus_single_rule" data-ruleid="{{ $bonus->id }}" data-headline="{{ $bonusType[$r]['bonus_type_name']??'' }} - {{ $y }}"><h4 class="card-title">
+                                    <a class="bonus_single_rule" data-value="{{ json_encode($bonus) }}" data-ruleid="{{ $bonus->id }}" data-headline="{{ $bonusType[$r]['bonus_type_name']??'' }} - {{ $y }}"><h4 class="card-title">
                                         {{ $bonusType[$bonus->bonus_type_id]['bonus_type_name']??'' }} - {{ $bonus->bonus_year }}
                                     </h4></a>
                                     <div class="card-content">
@@ -278,25 +281,27 @@
         $(document).on('click', '.bonus_single_rule', function(){
             var ruleId = $(this).data('ruleid');
             var headline = $(this).data('headline')
+            var value = $(this).data('value')
             $("#modal-title-common").html(headline);
             $('#right_modal_common').modal('show');
             $("#content-result-common").html(loaderContent);
             $.ajax({
                 url: '{{ url("hr/payroll/bonus-sheet-process-history")}}',
                 data: {
-                  id: ruleId
+                  id: ruleId,
+                  value: value
                 },
                 type: "GET",
                 
                 success: function(response){
-                    console.log(response);
-                    // if(response !== 'error'){
-                    //     setTimeout(function(){
-                    //         $("#content-result-common").html(response);
-                    //     }, 1000);
-                    // }else{
-                    //     console.log(response);
-                    // }
+                    // console.log(response);
+                    if(response !== 'error'){
+                        setTimeout(function(){
+                            $("#content-result-common").html(response);
+                        }, 1000);
+                    }else{
+                        console.log(response);
+                    }
                 }
             });
 

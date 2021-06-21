@@ -604,12 +604,12 @@ class BonusController extends Controller
     	
     }
 
-    public function approvalProcess()
+    public function approvalProcess(Request $request)
     {
     	try {
-    		$unitBonus = BonusRule::getBonusList();
+            $year = $request->year??date('Y');
+    		$unitBonus = BonusRule::getBonusListByYear($year);
             $unitGroup = collect($unitBonus)->groupBy(['combine_year']);
-            
             $approvUser = collect($unitBonus)->pluck('approved_by')->toArray();
             $getUser = [];
             if(count(array_filter($approvUser)) > 0){
@@ -617,6 +617,7 @@ class BonusController extends Controller
             }
     		$bonusType = bonus_type_by_id();
     		$unit = unit_by_id();
+
     		return view('hr/operation/bonus/processing_index', compact('unitBonus', 'bonusType', 'unit', 'getUser', 'unitGroup'));
     	} catch (\Exception $e) {
     		toastr()->error($e->getMessage());
@@ -852,7 +853,19 @@ class BonusController extends Controller
     public function processHistory(Request $request)
     {
         $input = $request->all();
-        return $input;
+        try {
+            $data['users'] = User::with('employee')->get()->keyBy('id');
+            $data['bonusType'] = bonus_type_by_id();
+            $data['designation'] = designation_by_id();
+            $data['unit'] = unit_by_id();
+            $data['bonus'] = $input['value'];
+            $data['auditHistory'] = DB::table('hr_bonus_app_history')->where('bonus_rule_id', $input['value']['id'])->orderBy('id', 'asc')->get();
+
+            return view('hr.operation.bonus.process_status', $data);
+        } catch (\Exception $e) {
+            // return $e->getMessage();
+            return 'error';
+        }
     }
 
 }

@@ -221,7 +221,7 @@ class BuyerController extends Controller
             $newBuyer->b_shortname = $this->quoteReplaceHtmlEntry($request->march_buyer_short_name);
             $newBuyer->b_country = $request->country;
             $newBuyer->b_address = $this->quoteReplaceHtmlEntry($request->march_buyer_address);
-            $newBuyer->created_by = auth()->user()->id;
+            //$newBuyer->created_by = auth()->user()->id;
             $newBuyer->save();
             $last_id = $newBuyer->id;
 

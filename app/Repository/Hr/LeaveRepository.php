@@ -4,7 +4,7 @@ namespace App\Repository\Hr;
 
 
 use App\Models\Employee;
-
+use App\Models\Hr\EarnedLeave;
 use DB;
 
 class LeaveRepository 
@@ -13,27 +13,97 @@ class LeaveRepository
 
     const CASUAL_LEAVE  = 14;
 
+    protected $leaveBalanceStructure = [
+        'sick' => [
+            'total' => self::SICK_LEAVE,
+            'enjoyed' => 0,
+        ],
+        'casual' => [
+            'total' => self::CASUAL_LEAVE,
+            'enjoyed' => 0,
+        ],
+        'earned' => [
+            'total' => 0,
+            'enjoyed' => 0,
+        ],
+    ];
+
     public function __construct()
     {
         
     }
 
-    public function getLeaveBalance($asId)
+    
+
+    public function store($request)
     {
+
+    }
+
+
+    public function leaveEligibleDays($asId, $date)
+    {
+
+    }
+
+    /**
+     * Get present date of a single Employee
+     *
+     * @param  string  $asId 
+     * @param  string  $type 
+     * @param  int     $day 
+     * @return array
+     */
+
+    public function verifyLeaveBalance($asId, $type, $day = 0)
+    {
+        $balance  = $this->getLeaveBalance($asId);
+        $availNow = $balance->{$type}->total - $balance->{$type}->enjoyed;
+
+        if($day > $availNow){
+            return [
+                'success' => true,
+                'message' => 'This employee has only '.$availNow.' day(s) of '.ucwords($type).' leave'  
+            ];
+        }
+
+        return [
+            'success' => false
+        ];
+    }
+
+
+    public function getLeaveBalance($asId, $as_doj = null)
+    {
+
+
         $enjoyed = $this->getEnjoyedLeaveByYear($asId);
         $earned  = $this->getEarnedLeaveBalance($asId);
 
-        $bl = (object)[];
+        // convert array to object
+        $bl = json_decode(json_encode($this->leaveBalanceStructure));
 
-        $bl->sick->total    = self::SICK_LEAVE;
-        $bl->casual->total  = self::CASUAL_LEAVE;
-        $bl->earned->total  = 
-        $bl->sick->enjoyed = self::SICK_LEAVE;
-        $bl->sick->total = self::SICK_LEAVE;
-        $bl->sick->total = self::SICK_LEAVE;
-        $bl->sick->total = self::SICK_LEAVE;
-        $bl->sick->total = self::SICK_LEAVE;
-        $bl->sick->total = self::SICK_LEAVE;
+        // if a employee joined current year ovverride default amount
+        if($as_doj){
+            if($as_doj > date('Y-01-01') ){
+                $month = date('m', strtotime($as_doj));
+                $bl->sick->total    = ceil((self::SICK_LEAVE/12)*(12-($month-1)));
+                $bl->casual->total  = ceil((self::CASUAL_LEAVE/12)*(12-($month-1)));
+            }
+        }
+
+        if($enjoyed){
+            $bl->sick->enjoyed    = $enjoyed->sick;
+            $bl->casual->enjoyed  = $enjoyed->casual;
+            $bl->special          = $enjoyed->special;
+        }
+
+        if($earned){
+            $bl->earned->total   = $earned->total; 
+            $bl->earned->enjoyed = $earned->enjoyed; 
+        }
+
+        return $bl;
 
     }
 
@@ -66,5 +136,6 @@ class LeaveRepository
                 ->first();
 
     }
+
     
 }

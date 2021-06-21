@@ -225,7 +225,7 @@ $(document).ready(function()
         if(($("#leave_ass_id").val())){
             $('.app-loader').show();
             $.ajax({
-                url: '{{ url("hr/ess/associates_leave") }}',
+                url: '{{ url("hr/timeattendance/get-leave-balance") }}',
                 type: 'post',
                 data: {
                     "_token": "{{ csrf_token() }}",
@@ -256,7 +256,41 @@ $(document).ready(function()
         $('#leave_to').val(leave_from).attr('min',leave_from);
     });
 
+    function calculateDays(from, to){
+        from = new Date(from),
+        to   = new Date(to);
+        let diffTime = Math.abs(to.getTime() - from.getTime()),
+            diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        return diffDays;
+    }
+
+    function checkLength()
+    {
+
+    }
+
+
     $(document).on('change','#leave_from,#leave_to', function(){
+        var formval = $('#leave_from').val(),
+            lv_to_date = $('#leave_to').val(),
+            associate_id = $("#leave_ass_id").val(),
+            l_type = $('#leave_type').val()
+
+        if(associate_id && l_type && formval){
+            var days = calculateDays(formval,lv_to_date);
+            if(isNaN(days)){
+                $('#select_day').html('');
+                $('#error_leave_text').html('');
+            }else{
+                $('#select_day').html('You have selected  <span style="color: #ff0909;font-weight:600;">'+(days+1)+'</span> day(s).');
+
+                //checkLength()
+            }
+        }
+    });
+
+    /*$(document).on('change','#leave_from,#leave_to', function(){
         var formval = $('#leave_from').val();
         var lv_to_date = $('#leave_to').val();
         var associate_id = $("#leave_ass_id").val();
@@ -339,7 +373,7 @@ $(document).ready(function()
             $('#leave_from').val('');
             $.notify('Please select associates or leave type!','error');
         }
-    });
+    });*/
 });
 
 </script>

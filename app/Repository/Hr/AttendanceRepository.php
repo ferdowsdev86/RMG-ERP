@@ -300,4 +300,152 @@ class AttendanceRepository
 			->pluck('hr_yhp_unit');
 	}
 
+
+	// for single employee
+
+
+	/**
+     * Handle an incoming request.
+     *
+     * @param  array  $params 
+     * $params = [
+     * 		'as_id' => 
+     *      'associate_id' =>
+     *      'start_date' =>
+     *      'end_date' =>
+     *      'as_doj' =>
+     *      'shift_roaster_status' =>
+     *      'as_unit_id' =>
+     *  ];
+     * 
+     * @return array
+     */
+
+	public function getHolidays($params)
+	{
+		$roaster = $this->getHolidayRoasterByEmployee(
+						$params['associate_id'], 
+						$params['start_date'], 
+						$params['end_date']
+					);
+
+		$holidays = isset($roaster['Holiday'])?$roaster['Holiday']:[];
+		$otDays   = isset($roaster['OT'])?$roaster['OT']:[];
+
+		// if otDays Exist check present
+		if(count($otDays) > 0){
+			$present = $this->getPresentDateByEmployee(
+						$params['as_id'], 
+						$params['as_unit_id'], 
+						$params['start_date'], 
+						$params['end_date']
+					);
+
+			$filterHolidays = collect($otDays)->diff($present)->toArray();
+
+			$holidays = collect($holidays)->merge($filterHolidays);
+		}
+
+		
+		if($params['shift_roaster_status'] == 0){
+			// get holiday planner data
+			$globalHolidays = $this->getHolidayPlannerByUnit(
+								$params['as_unit_id'], 
+								$params['start_date'], 
+								$params['end_date']
+							);
+
+			// get general duty
+			$generalDays    = isset($roaster['General'])?$roaster['General']:[];
+			$filterHolidays = collect($globalHolidays)->diff($generalDays)->toArray();
+			$holidays = collect($holidays)->merge($filterHolidays);
+
+		}
+
+		return $holidays;
+	}
+
+
+	/**
+     * Get Holiday Roaster Information a single Employee
+     *
+     * @param  string  $associate_id 
+     * @param  date    $start_date 
+     * @param  date    $end_date 
+     * @return array
+     */
+
+	public function getHolidayRoasterByEmployee($associate_id, $start_date, $end_date = null)
+	{
+		return HolidayRoaster::where('as_id', $associate_id)
+				->select('date','remarks')
+				->when($end_date != null, function($q) use ($start_date, $end_date) {
+					$q->where('date','>=', $start_date)
+					  ->where('date','<=', $end_date);
+				})
+				->when($end_date == null, function($q) use ($start_date){
+					$q->where('date', $start_date);
+				})
+				->get()
+				->groupBy('remarks', true)
+				->map(function($q){
+					return collect($q)->pluck('date');
+				});
+	}
+
+
+	/**
+     * Get present date of a single Employee
+     *
+     * @param  int     $as_id 
+     * @param  int     $unit_id 
+     * @param  date    $start_date 
+     * @param  date    $end_date 
+     * @return array
+     */
+
+	public function getPresentDateByEmployee($associate_id, $unit_id, $start_date, $end_date = null)
+	{
+		$table = get_att_table($unit_id);
+
+		return DB::table($table)
+				->where('as_id', $as_id)
+				->when($end_date != null, function($q) use ($start_date, $end_date) {
+					$q->where('in_date','>=', $start_date)
+					  ->where('in_date','<=', $end_date);
+				})
+				->when($end_date == null, function($q) use ($start_date){
+					$q->where('in_date', $start_date);
+				})
+				->pluck('in_date');
+	}
+
+
+	/**
+     * Get Holiday Planner date of a unit by given reange or date
+     *
+     * @param  string  $associate_id 
+     * @param  date    $start_date 
+     * @param  date    $end_date 
+     * @return array
+     */
+
+	public function getHolidayPlannerByUnit($unit_id, $start_date, $end_date = null)
+	{
+		return DB::table('hr_yearly_holiday_planner')
+				->when($end_date != null, function($q) use ($start_date, $end_date) {
+					$q->where('hr_yhp_dates_of_holidays','>=', $start_date)
+					  ->where('hr_yhp_dates_of_holidays','<=', $end_date);
+				})
+				->when($end_date == null, function($q) use ($start_date){
+					$q->where('hr_yhp_dates_of_holidays', $start_date);
+				})
+				->where('hr_yhp_open_status', 0)
+				->where('hr_yhp_unit', $unit_id)
+				->pluck('hr_yhp_dates_of_holidays');
+	}
+
+
+
+
 }

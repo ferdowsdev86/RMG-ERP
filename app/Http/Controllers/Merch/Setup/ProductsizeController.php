@@ -8,6 +8,7 @@ use App\Models\Merch\ProductSize;
 use App\Models\Merch\ProductSizeGroup;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\Brand;
+use Illuminate\Support\Facades\Cache;
 use Validator, DB;
 class ProductsizeController extends Controller
 {
@@ -122,7 +123,7 @@ class ProductsizeController extends Controller
       $data['status'] = false;
       $data["error"] = "Please try again.";
     }
-
+    Cache::forget('size_by_id');
     return $data;
   }
 
@@ -170,6 +171,7 @@ class ProductsizeController extends Controller
       $this->logFileWrite("Product Size Group Saved",$last_id );
       toastr()->success("Product Size Saved Successfully!!");
       DB::commit();
+        Cache::forget('size_by_id');
       return back();
     } catch (\Exception $e) {
       DB::rollback();
@@ -188,6 +190,7 @@ class ProductsizeController extends Controller
     productsize::where('mr_product_size_group_id', $id)->delete();
 
     $this->logFileWrite("Product Size Deleted",$id );
+      Cache::forget('size_by_id');
     return back()
     ->with('success', "Product Size  Deleted Successfully!!");
   }
@@ -254,6 +257,8 @@ class ProductsizeController extends Controller
     }
     $sizeModalData[] = view('merch.setup.psize_edit', compact('dataGroup','s_id'))->render();
 
+      Cache::forget('size_by_id');
+
     return view('merch/setup/product_size_edit', compact('product', 'productType','sizeModalData', 'sizeGroups', 'sizegroup','buyer','brand','Prodsizegroup', 'Prodsizegroup_up', 'product_type_id'));
 
   }
@@ -302,6 +307,7 @@ class ProductsizeController extends Controller
       }
 
       $this->logFileWrite("Product Size Group Updated", $request->prod_id );
+        Cache::forget('size_by_id');
       return redirect("merch/setup/productsize")
       ->with('success', "Product Size Successfully updated.");
     }

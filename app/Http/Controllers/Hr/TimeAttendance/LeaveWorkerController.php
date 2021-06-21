@@ -19,13 +19,13 @@ use Illuminate\Http\Request;
 
 class LeaveWorkerController extends Controller
 {
-    # show form
     public function showForm()
     {
-        //ACL::check(["permission" => "hr_time_worker_leave"]);
+    
         return view('hr/timeattendance/leave_worker');
     }
-    # store data
+    
+
     public function saveData(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -44,7 +44,7 @@ class LeaveWorkerController extends Controller
                 ->with('error', 'Please fill up all required fields!');
         }
         $input = $request->all();
-        // return $input;
+        
         DB::beginTransaction();
         try {
             $check = new stdClass();
@@ -103,6 +103,7 @@ class LeaveWorkerController extends Controller
 
                     $getEmployee = Employee::getEmployeeAssociateIdWise($request->leave_ass_id);
                     $tableName = get_att_table($getEmployee->as_unit_id);
+
                     // attendance remove 
                     $attendance = DB::table($tableName)
                                 ->where('as_id', $getEmployee->as_id)

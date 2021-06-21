@@ -475,6 +475,7 @@ Route::get('hr/payroll/bonus-disburse', 'Hr\Operation\BonusController@disburse')
 Route::get('hr/operation/unit-wise-bonus-sheet', 'Hr\Operation\BonusController@bonusSheet');
 // bonus sheet approval process
 Route::get('hr/payroll/bonus-sheet-process', 'Hr\Operation\BonusController@approvalProcess');
+Route::get('hr/payroll/bonus-sheet-by-bonus-rule-summery', 'Hr\Operation\BonusController@bonusRuleSummery');
 Route::get('hr/operation/bonus-sheet-process-for-approval', 'Hr\Operation\BonusController@approvalSheet');
 // bonus audit
 Route::post('hr/operation/bonus-audit', 'Hr\Reports\BonusSheetController@audit');

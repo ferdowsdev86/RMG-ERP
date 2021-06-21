@@ -87,12 +87,12 @@ class SalaryReportController extends Controller
             ->addColumn('hr_department_name', function($data) use ($department){
                 return $department[$data->as_department_id]['hr_department_name']??'';
             })
-            ->addColumn('hr_section_name', function($data) use ($section){
-                return $section[$data->as_section_id]['hr_section_name']??'';
-            })
-            ->addColumn('hr_subsection_name', function($data) use ($subSection){
-                return $subSection[$data->as_subsection_id]['hr_subsec_name']??'';
-            })
+            // ->addColumn('hr_section_name', function($data) use ($section){
+            //     return $section[$data->as_section_id]['hr_section_name']??'';
+            // })
+            // ->addColumn('hr_subsection_name', function($data) use ($subSection){
+            //     return $subSection[$data->as_subsection_id]['hr_subsec_name']??'';
+            // })
             ->addColumn('hr_line_name', function($data) use ($line){
                 return $line[$data->as_line_id]['hr_line_name']??'';
             })

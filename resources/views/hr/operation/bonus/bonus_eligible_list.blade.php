@@ -203,7 +203,7 @@
 		            		</tr>
 
 		            	</table>
-		            	@if(!isset($input['selected']) && auth()->user()->can('Bonus Process'))
+		            	@if(!isset($input['selected']) && auth()->user()->can('Bonus Process') && $getProcess == null)
 	            			<div class="col-12">
 			            		<div class="text-right d-block w-100 pr-3">
 			            			

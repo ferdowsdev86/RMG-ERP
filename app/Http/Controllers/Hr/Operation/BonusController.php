@@ -390,7 +390,16 @@ class BonusController extends Controller
 		    })->all();
         }
 
+        // process check 
+        $getProcess = BonusRule::
+        where('unit_id', auth()->user()->unit_permissions()[0])
+        ->where('bonus_type_id', $input['type_id'])
+        ->where('bonus_year', date('Y', strtotime($input['cut_date'])))
+        ->whereNotNull('hr_by')
+        ->first();
 
+
+        $com['getProcess']  = $getProcess;
         $com['uniqueGroup'] = $list;
     	$com['input']		= $input;
     	$com['format']		= $input['report_group'];
@@ -599,8 +608,8 @@ class BonusController extends Controller
     {
     	try {
     		$unitBonus = BonusRule::getBonusList();
-            $unitGroup = collect($unitBonus)->groupBy(['bonus_type_id', 'bonus_year']);
-            // dd($unitGroup);
+            $unitGroup = collect($unitBonus)->groupBy(['combine_year']);
+            
             $approvUser = collect($unitBonus)->pluck('approved_by')->toArray();
             $getUser = [];
             if(count(array_filter($approvUser)) > 0){
@@ -614,7 +623,41 @@ class BonusController extends Controller
     		return back();
     	}
     }
+    public function bonusRuleSummery(Request $request)
+    {
+        $input = $request->all();
+        if(isset($input['group_unit'])){
+            $groupUnit[] = $input['group_unit'];
+            $unit = unit_by_id();
+            $location = location_by_id();
+            $groupLocation = collect($location)->where('hr_location_unit_id', $input['group_unit'])->pluck('hr_location_id');
+            if($input['group_unit'] == 1){
+                $groupUnit = collect($unit)->pluck('hr_unit_id');
+                $groupLocation = [6,8,10,12,13,14];
+            }
+        }else{
+            $groupUnit = auth()->user()->unit_permissions();
+            $groupLocation = auth()->user()->location_permissions();
+        }
+        $getBonus = DB::table('hr_bonus_sheet')
+        ->where('bonus_rule_id', $input['id'])
+        ->whereIn('unit_id', $groupUnit)
+        ->whereIn('location_id', $groupLocation)
+        ->get();
+        $data = collect($getBonus);
+        $sum  = (object)[];
+        
+        $sum->ot           = $data->where('ot_status', 1)->count();
+        $otAmount          = $data->where('ot_status', 1)->sum('bonus_amount');
+        $sum->ot_amount    = bn_money($otAmount);
+        $sum->nonot        = $data->where('ot_status', 0)->count();
+        $nonOtAmount       = $data->where('ot_status', 0)->sum('bonus_amount');
+        $sum->nonot_amount = bn_money($nonOtAmount);
+        $sum->total_emp    = $sum->ot + $sum->nonot;
+        $sum->total_bonus  = bn_money($otAmount + $nonOtAmount);
 
+        return Response()->json($sum);
+    }
     public function approvalSheet(Request $request)
     {
     	$input = $request->all();
@@ -633,7 +676,15 @@ class BonusController extends Controller
     		$areaList = collect($areaList)->pluck('hr_area_name', 'hr_area_id');
     		$salaryMin = 0;
     		$salaryMax = Benefits::getSalaryRangeMax();
-    		return view('hr/operation/bonus/process_report', compact('bonusSheet', 'unitList', 'locationList', 'input', 'areaList', 'salaryMin', 'salaryMax'))->render();
+            $processBy = 'HR';
+            if(isset($input['audit'])){
+                if($input['audit'] == 3){
+                    $processBy = 'Management';
+                }elseif($input['audit'] == 2){
+                    $processBy = 'Audit';
+                }
+            }
+    		return view('hr/operation/bonus/process_report', compact('bonusSheet', 'unitList', 'locationList', 'input', 'areaList', 'salaryMin', 'salaryMax', 'processBy'))->render();
 
     	} catch (\Exception $e) {
     		toastr()->error($e->getMessage());

@@ -14,6 +14,7 @@ class BonusRule extends Model
     public static function getBonusList()
     {
     	return DB::table('hr_bonus_rule')
+        ->select('hr_bonus_rule.*', DB::raw("CONCAT(bonus_type_id,'-',bonus_year) AS combine_year"))
         ->where('status', 1)
     	->orderBy('id', 'desc')
     	->get();

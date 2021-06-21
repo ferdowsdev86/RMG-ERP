@@ -205,7 +205,7 @@
                                              </button>
                                           </div>
                                           <div class="modal-body">
-                                            <h4>Bonus process {{ $input['audit'] }} </h4>
+                                            <h4>Bonus process {{ $processBy }} </h4>
                                               <p class="text-muted">-by {{ Auth::user()->name }}</p>
                                             <div class="custom-control custom-switch text-center mb-3">
                                               <input name="status" type="checkbox" class="custom-control-input" id="status" value="1" checked>
@@ -216,6 +216,7 @@
                                               <label for="comments">Comments</label>
                                            </div>
                                            <input type="hidden" name="unitId" value="{{ $bonusSheet->unit_id }}">
+                                           <input type="hidden" name="stage" value="{{ $input['audit'] }}">
                                           </div>
                                           <div class="modal-footer">
                                              <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
@@ -497,33 +498,35 @@
         }
         var sheetId = $('input[name="sheet_id"]').val();
         var comment = $('input[name="comment"]').val();
+        var stage = $('input[name="stage"]').val();
         if(status == 0 && comment == ''){
             $.notify('If Audit Reject then Type Comment', 'error');
         }else{
             $('.auditbtn').attr('disabled','disabled');
             $.ajax({
-               url : "{{ url('hr/operation/bonus-audit') }}",
-               type: 'post',
-               headers: {
+                url : "{{ url('hr/operation/bonus-audit') }}",
+                type: 'post',
+                headers: {
                   'X-CSRF-TOKEN': '{{ csrf_token() }}',
                 },
-               data: {
-                 status: status,
-                 id: sheetId
-
-               },
-               success: function(data)
-               {
-                console.log(data);
-                  $.notify(data.message, data.type);
-                  if(data.type === 'success'){
-                    window.location.href = data.url;
-                  }
-               },
-               error: function(reject)
-               {
-                 $.notify(data.message, data.type);
-               }
+                data: {
+                    status: status,
+                    id: sheetId,
+                    comment: comment,
+                    stage:stage
+                },
+                success: function(data)
+                {
+                    console.log(data);
+                    $.notify(data.message, data.type);
+                    if(data.type === 'success'){
+                        window.location.href = data.url;
+                    }
+                },
+                error: function(reject)
+                {
+                    $.notify(data.message, data.type);
+                }
             });
         }
     });

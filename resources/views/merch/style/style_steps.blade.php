@@ -5,7 +5,9 @@
         border-left: 0px solid #fff;
     }
     .steps>li.active .step, .steps>li.active:before, .steps>li.complete .step, .steps>li.complete:before{
-        border-color: #039e08;
+        /* border-color: #039e08; */
+        border-color: #089bab;
+
     }
     .steps>li:last-child:before {
     max-width: 50%;
@@ -20,6 +22,13 @@
     .title:hover{
         cursor: pointer;
         text-decoration: none;
+    }
+
+    @media print{
+        li{
+            display: none;
+        }
+        
     }
 </style>
 <div class="steps-div">

@@ -118,7 +118,7 @@
             }
 
             .accordion-style1.panel-group .panel-heading .accordion-toggle {
-                color: #4c8fbd;
+                color: #fff;
                 background-color: #eef4f9;
                 position: relative;
                 font-weight: 700;
@@ -366,41 +366,13 @@
             }
 
             .infoHeader{
-                background: #eef4f9;
+                
                 padding: 4px;
                 font-weight: 500;
-                color: #4c8fbd;
-            }
-
-            
-
-            @media print 
-            {
-                .pagebreak {
-                    display: block;
-		            page-break-before: always !important;
-		                
-		            }
-                    .carousel-inner{
-                        display: none !important;
-                    }
-               
-                .pnintNone{
-                    display: none;
-                }
-
-                @page
-                {
-                    
-                    size: landscape;
-                }
-
-                table, figure {
-                page-break-inside: avoid !important;
-                }
                 
             }
 
+           
            
   
 
@@ -425,7 +397,7 @@
                     <li class="active">Style Profile</li>
                     <li class="top-nav-btn">
                         <button class="btn btn-xs btn-primary pull-right hidden-print"
-                                onclick="printDiv('printMe')"
+                                onclick="printDivStyleProfile('printMe')"
                                 style="border-radius: 5px;"><span class="glyphicon glyphicon-print"
                                                                   aria-hidden="true"></span> Print
                         </button>
@@ -443,7 +415,7 @@
                                     <div class="col-md-12">
                                     <div class="panel panel-info">
                                         <div class="panel-heading">
-                                                        <h4 class="panel-title d-flex justify-content-center infoHeader">
+                                                        <h4 class="panel-title d-flex justify-content-center bg-primary infoHeader">
                                                             
                                                                 Style Information
                                                             
@@ -529,7 +501,7 @@
                                                     </div>
                                                     <div class="row">
                                                         <div class="col-md-2"></div>
-                                                        <div class="col-md-8">
+                                                        <div class="col-md-8 progressBar">
                                                             {!!$style_steps!!}
                                                         </div>
                                                         <div class="col-md-2"></div>
@@ -552,10 +524,10 @@
                             <div class="col-md-12">
                                 <div id="accordion" class="accordion-style1 panel-group accordion-style2">
                                                 <!-- Basic Information -->
-                                                <div class="panel panel-info printArea bomClass">
+                                                <div class="panel panel-default printArea bomClass">
                                                     <div class="panel-heading">
                                                         <h4 class="panel-title">
-                                                            <a class="accordion-toggle" data-toggle="collapse"
+                                                            <a class="accordion-toggle bg-primary" data-toggle="collapse"
                                                                data-parent="#accordion" href="#basicInfo"
                                                                aria-expanded="false">
                                                                 <i class="bigger-110 las la-plus-circle"
@@ -678,7 +650,7 @@
                                                         
                                                         <h4 class="panel-title">
                                                             
-                                                            <a class="accordion-toggle collapsed"
+                                                            <a class="accordion-toggle collapsed bg-primary"
                                                                data-toggle="collapse" data-parent="#accordion"
                                                                href="#advanceInfo">
                                                                 <i class="bigger-110 las la-plus-circle"

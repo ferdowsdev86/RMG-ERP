@@ -123,7 +123,7 @@
                       @endif
                    </li>
                    <li id="audit" class="">
-                      <a class="tab-link-inline {{ (isset($bonusStatus) && $bonusStatus->initial_audit != null)?'iq-bg-primary':'iq-bg-danger' }}" data-toggle="tooltip" title="">
+                      <a class="tab-link-inline {{ $bonus->audit_by == null || $bonus->audit_by == ''?'iq-bg-danger':'iq-bg-primary' }}" data-toggle="tooltip" title="">
                       <i class="las la-clipboard-check"></i><span class="f-16">Audit</span>
                       </a>
                       @if($bonus->audit_by != null && $bonus->audit_by != '')
@@ -134,7 +134,7 @@
                    </li>
                    
                    <li id="management" class="">
-                      <a class="tab-link-inline {{ (isset($bonusStatus) && $bonusStatus->management_audit != null)?'iq-bg-primary':'iq-bg-danger' }}" data-toggle="tooltip" title="">
+                      <a class="tab-link-inline {{ $bonus->management_by == null || $bonus->management_by == ''?'iq-bg-danger':'iq-bg-primary' }}" data-toggle="tooltip" title="">
                       <i class="las la-user-check"></i><span class="f-16">Management</span>
                       </a>
                       @if($bonus->management_by != null && $bonus->management_by != '')

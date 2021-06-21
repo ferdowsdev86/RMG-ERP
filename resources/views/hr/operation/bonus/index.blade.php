@@ -203,7 +203,7 @@
                                 <div class="process-btn">
                                     <div class="form-group pull-right">
                                         <button class="btn btn-primary" type="submit">
-                                            <i class=" fa fa-check"></i> Generate
+                                            <i class=" fa fa-angle-right"></i> START
                                         </button>
                                             
                                     </div>

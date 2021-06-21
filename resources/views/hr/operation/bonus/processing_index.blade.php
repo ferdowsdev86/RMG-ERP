@@ -162,9 +162,12 @@
                                </div>
                                <div class="col-7">
                                   <div class="card-body">
-                                    <a class="bonus_single_rule" data-value="{{ json_encode($bonus) }}" data-ruleid="{{ $bonus->id }}" data-headline="{{ $bonusType[$r]['bonus_type_name']??'' }} - {{ $y }}"><h4 class="card-title">
+
+                                    <h4 class="card-title">
+                                        <a class="bonus_single_rule" data-value="{{ json_encode($bonus) }}" data-ruleid="{{ $bonus->id }}" data-headline="{{ $bonusType[$r]['bonus_type_name']??'' }} - {{ $y }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Process History" style="font-size:16px;">
                                         {{ $bonusType[$bonus->bonus_type_id]['bonus_type_name']??'' }} - {{ $bonus->bonus_year }}
-                                    </h4></a>
+                                        </a>
+                                    </h4>
                                     <div class="card-content">
                                          <table border="0" width="100%" class="p-3">
                                             <tr>
@@ -200,26 +203,26 @@
                                             <b> &nbsp; &nbsp; -  {{ $getUser[$bonus->approved_by]->name?? ''}}</b>
                                         </p>
                                         @if(auth()->user()->can('Bonus Sheet'))
-                                        <a href='{{ url("hr/payroll/bonus-disburse")}}' class="btn btn-dark mt-2">Get Disburse</a>
+                                        <a href='{{ url("hr/payroll/bonus-disburse")}}' class="btn btn-dark mt-2"><i class="fa fa-check"></i> Disburse</a>
                                         @endif
                                     @else
                                         <p><i>Status </i><br></p>
                                         @if($bonus->hr_by == null || $bonus->hr_by == '')
                                             <b><blockquote style="padding: 0 5px;"><i>- Waiting for HR confirmation</i></blockquote></b>
                                             @if(auth()->user()->can('Bonus Approval Hr'))
-                                            <a href='{{ url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=1")}}' class="btn btn-primary mt-2 rounded-pill"><i class="ri-bill-fill"></i> Get Process</a>
+                                            <a href='{{ url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=1")}}' class="btn btn-primary mt-2 "><i class="fa fa-cogs"></i>  Process</a>
                                             
                                             @endif
                                         @elseif($bonus->audit_by == null || $bonus->audit_by == '')
                                             <b><blockquote style="padding: 0 5px;"><i>- Waiting for Audit confirmation</i></blockquote></b>
                                             @if(auth()->user()->can('Bonus Approval Audit'))
-                                            <a href='{{ url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=2")}}' class="btn btn-primary mt-2 rounded-pill"><i class="ri-bill-fill"></i> Get Process</a>
+                                            <a href='{{ url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=2")}}' class="btn btn-primary mt-2 "><i class="fa fa-cogs"></i>  Process</a>
                                             
                                             @endif
                                         @elseif($bonus->management_by == null || $bonus->management_by == '')
                                             <b><blockquote style="padding: 0 5px;"><i>- Waiting for Management confirmation</i></blockquote></b>
                                             @if(auth()->user()->can('Bonus Approval Management'))
-                                            <a href='{{ url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=3")}}' class="btn btn-primary mt-2 rounded-pill"><i class="fa fa-"></i> Get Process</a>
+                                            <a href='{{ url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=3")}}' class="btn btn-primary mt-2 "><i class="fa fa-cogs"></i>  Process</a>
                                            
                                             @endif
                                         @endif

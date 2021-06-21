@@ -26,6 +26,7 @@ class BonusRule extends Model
         ->select('hr_bonus_rule.*', DB::raw("CONCAT(bonus_type_id,'-',bonus_year) AS combine_year"))
         ->where('status', 1)
         ->where('bonus_year', $year)
+        ->whereIn('unit_id', auth()->user()->unit_permissions())
         ->orderBy('id', 'desc')
         ->get();
     }

@@ -36,7 +36,7 @@
               <li class="top-nav-btn">
                 <a href='{{ url("merch/order/costing/$order->order_id")}}' class="btn btn-outline-success btn-sm pull-right"> <i class="fa fa-plus"></i> Add Costing</a>
                 <a href="{{ url('merch/orders')}}" target="_blank" class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> Order List</a> &nbsp;
-                </li>
+              </li>
             </ul><!-- /.breadcrumb -->
         </div>
 
@@ -61,6 +61,7 @@
 
                                 <div class='row'>
                                     <div class='col-sm-12 table-wrapper-scroll-y table-custom-scrollbar'>
+                                      
                                         <table class="table table-bordered table-hover table-fixed table-head" id="itemList">
                                             <thead>
                                                 <tr class="text-center active">
@@ -68,7 +69,7 @@
 
                                                     </th>
                                                     <th width="150">Item Name</th>
-                                                    <th width="100">Description</th>
+                                                    <th width="150">Description</th>
                                                     <th width="80">Color</th>
                                                     <th width="80">Size/ Width</th>
                                                     <th class="checkBoxZindex" width="80">Depen-<br>dency</th>
@@ -433,6 +434,7 @@
                 if(savetype =='manual' ){
                   $.notify(response.message, response.type);
                 }
+
 /*                else if(savetype =='cost'){
                   $.notify('Saved '+savetype, response.type);
                 }else{

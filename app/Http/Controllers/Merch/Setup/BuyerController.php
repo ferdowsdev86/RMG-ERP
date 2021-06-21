@@ -10,6 +10,7 @@ use App\Models\Merch\Brand;
 use App\Models\Merch\BuyerContact;
 use App\Models\Merch\BrandContact;
 use App\Models\Merch\Country;
+use Illuminate\Support\Facades\Cache;
 Use Validator,DB;
 
 class BuyerController extends Controller
@@ -25,12 +26,12 @@ class BuyerController extends Controller
     $getBuyerContact = collect($getContact)->groupBy('b_id',true)->map(function($row) {
         return collect($row)->pluck('bcontact_person')->toArray();
     });
-    
+
     $country=Country::pluck('cnt_name','cnt_name');
 
     $sizeModalData=array();
 
-    
+
       $sizeTypes= DB::table('mr_prdz_size_pallete')
       ->orderBy('size','ASC')
       ->get();
@@ -54,11 +55,14 @@ class BuyerController extends Controller
       }
 
     $sizeModalData[] = view('merch.setup.psize', compact('dataGroup'))->render();
+
+      Cache::forget('buyer_by_id');
+
     return view('merch/setup/buyer_info', compact('buyers','country','sizeModalData','brand','productType', 'getBuyerContact'));
 	}
 
   public function buyerInfoStore(Request $request){
-      
+
       $validator= Validator::make($request->all(),[
           'march_buyer_name' => 'required|max:50',
           'march_buyer_short_name' => 'required|max:50',
@@ -290,7 +294,7 @@ class BuyerController extends Controller
         $data['message'] = "Buyer successfully done.";
         $data['url'] = url()->previous();
         DB::commit();
-            
+
         return response()->json($data);
       } catch (\Exception $e) {
         DB::rollback();

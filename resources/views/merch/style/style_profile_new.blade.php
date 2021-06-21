@@ -381,6 +381,9 @@
 		            page-break-before: always !important;
 		                
 		            }
+                    .carousel-inner{
+                        display: none !important;
+                    }
                
                 .pnintNone{
                     display: none;
@@ -388,8 +391,8 @@
 
                 @page
                 {
-                    size: 11in 17in !important;
-                    size: landscape !important;
+                    
+                    size: landscape;
                 }
 
                 table, figure {
@@ -422,7 +425,7 @@
                     <li class="active">Style Profile</li>
                     <li class="top-nav-btn">
                         <button class="btn btn-xs btn-primary pull-right hidden-print"
-                                onclick="printDiv1('printMe')"
+                                onclick="printDiv('printMe')"
                                 style="border-radius: 5px;"><span class="glyphicon glyphicon-print"
                                                                   aria-hidden="true"></span> Print
                         </button>
@@ -431,7 +434,7 @@
                 
             </div><!-- /* breadcrumbs */ -->
 
-            <div class="page-content">
+            <div class="page-content" id="printMe">
                 <div class="panel">
                     <div class="panel-body">
                         <div class="row">
@@ -466,11 +469,11 @@
                                                         </div>
                                                         <a class="carousel-control-prev" href="#carouselExampleControls" role="button" data-slide="prev">
                                                         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                                        <span class="sr-only">Previous</span>
+                                                        
                                                         </a>
                                                         <a class="carousel-control-next" href="#carouselExampleControls" role="button" data-slide="next">
                                                         <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                                                        <span class="sr-only">Next</span>
+                                                        
                                                         </a>
                                                     </div>
                                                         @else
@@ -567,7 +570,7 @@
                                                         <div class="panel-body table-responsive">
                                                             <div class="profile-user-info">
                                                                 <div class="widget-body">
-                                                                    <div class="row" id="printMe3">
+                                                                    <div class="row" id="">
                                                                         <div class="col-sm-12">
                                                                             <table
                                                                                 class="table custom-font-table"
@@ -603,7 +606,7 @@
                                                                 </div>
                                                                 <br>
                                                                 <br>
-                                                                <div class="widget-body" id="printMe4">
+                                                                <div class="widget-body" id="">
                                                                     <table id="bomItemTable"
                                                                            class="custom-font-table table table-bordered">
                                                                         <thead>
@@ -689,7 +692,7 @@
                                                          id="advanceInfo" >
                                                         <div id="costing" class="panel-body table-responsive">
                                                             <div class="profile-user-info">
-                                                                <div class="widget-body" id="printMe5" >
+                                                                <div class="widget-body" id="" >
                                                                     <table id="bomCostingTable"
                                                                            class="custom-font-table table table-bordered table-responsive">
                                                                         <thead>
@@ -1032,7 +1035,7 @@
     @push('js')
         <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
         <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
-        
+          
         <script type="text/javascript">
             $(document).ready(function () {
                 /*
@@ -1335,7 +1338,12 @@
 
 
         </script>
-        <script>
+        
+        <script type="text/javascript">
+
+            
+
+
         function printMultipleDiv()
 {
     var divsToPrint = document.getElementsByClassName('printArea');
@@ -1354,27 +1362,7 @@
 
 
 
-
-
-
- 
-
-
-
         </script>
-        <!--        <style type="text/css">
-                    table {
-                        width: 300px;
-                    }
-                </style>-->
-        {{-- <script>
-        $(document).ready(function(){
-          $(".profile-picture").click(function(){
-            $('#largePreview').css("display", "block");
-            }, function(){
-            $('#largePreview').css("display", "none");
-          });
-        });
-        </script> --}}
+
     @endpush
 @endsection

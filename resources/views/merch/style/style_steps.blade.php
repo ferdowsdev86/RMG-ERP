@@ -7,6 +7,10 @@
     .steps>li.active .step, .steps>li.active:before, .steps>li.complete .step, .steps>li.complete:before{
         border-color: #039e08;
     }
+    .steps>li:last-child:before {
+    max-width: 50%;
+    width: 50%;
+}
     .step{
         transform: rotate(-48deg);
     }

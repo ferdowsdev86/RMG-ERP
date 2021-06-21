@@ -47,7 +47,9 @@ class GarmentsTypeController extends Controller
             $last_id = DB::getPDO()->lastInsertId();
             $this->logFileWrite("Garments Type Saved", $last_id);
             toastr()->success("Garments Type Saved Successfully");
-            Cache::forget('garment_type_by_id');
+            if (Cache::has('garment_type_by_id')){
+                Cache::forget('garment_type_by_id');
+            }
             return back();
         } catch (\Exception $e) {
             $bug = $e->getMessage();
@@ -92,7 +94,9 @@ class GarmentsTypeController extends Controller
             ]);
 
             $this->logFileWrite("Garments Type Updated", $request->gmt_id );
-            Cache::forget('garment_type_by_id');
+            if (Cache::has('garment_type_by_id')){
+                Cache::forget('garment_type_by_id');
+            }
             return redirect("merch/setup/garments_type")
                     ->with('success', 'Update Successful.');
         } catch (\Exception $e) {
@@ -120,7 +124,9 @@ class GarmentsTypeController extends Controller
           $this->logFileWrite("Garments Type Updated", $request->gmt_id);
           $data['type'] = 'success';
           $data['msg'] = 'Garments Type Successfully updated';
-            Cache::forget('garment_type_by_id');
+            if (Cache::has('garment_type_by_id')){
+                Cache::forget('garment_type_by_id');
+            }
           return $data;
         } catch (\Exception $e) {
           $data['msg'] = $e->getMessage();
@@ -135,7 +141,11 @@ class GarmentsTypeController extends Controller
             GarmentsType::where('gmt_id',  $request->id)->delete();
             $this->logFileWrite("Garments Type Deleted", $request->id );
             toastr()->success("Garments Type Delete Successfully");
-            Cache::forget('garment_type_by_id');
+
+            if (Cache::has('garment_type_by_id')){
+                Cache::forget('garment_type_by_id');
+            }
+
             return back();
         } catch (\Exception $e) {
             $bug = $e->getMessage();

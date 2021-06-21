@@ -19,8 +19,8 @@
                <h6 class=""><strong>{{$bill_type[$bill->hr_bill_type_id]}}</strong></h6>
 
             </li>
-            @endforeach
-         </ul>
+         @endforeach
+      </ul>
 
 
 

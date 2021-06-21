@@ -3,17 +3,18 @@ namespace App\Http\Controllers\Hr\TimeAttendance;
 use App\Helpers\Custom;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Hr\LeaveRequest;
-
 use App\Jobs\BuyerManualLeaveApproveProcess;
 use App\Jobs\ProcessMonthlySalary;
 use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
 use App\Models\Hr\Absent;
 use App\Models\Hr\Benefits;
+use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\Leave;
 use App\Models\Hr\LeaveApproval;
 use App\Models\Hr\SalaryAdjustDetails;
 use App\Models\Hr\SalaryAdjustMaster;
+use App\Repository\Hr\AttendanceRepository;
 use App\Repository\Hr\LeaveRepository;
 use Auth, Validator, ACL, DB,stdClass,DateTime, DatePeriod, DateInterval;
 use Carbon\Carbon;
@@ -29,8 +30,16 @@ class LeaveWorkerController extends Controller
         $this->leaveRepository = $leaveRepository;
     }
 
-    public function showForm()
+    public function showForm(AttendanceRepository $att)
     {
+
+        //$employees = Employee::getActiveEmployeeAsId();
+
+        $p = EarnedLeave::where('leave_year', date('Y'))
+                ->pluck('id','associate_id');
+
+
+        dd($p['19C100216N']);
         return view('hr.timeattendance.leave_worker');
     }
 
@@ -43,10 +52,6 @@ class LeaveWorkerController extends Controller
         return view('hr.timeattendance.leave-balance-employee', compact('employee','balance'))->render();
     }
 
-
-
-
-    
 
     public function saveData(LeaveRequest $request)
     {

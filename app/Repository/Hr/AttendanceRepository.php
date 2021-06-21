@@ -448,4 +448,37 @@ class AttendanceRepository
 
 
 
+	// summary
+	public function getThisYearAttendance($employees)
+	{
+		$attTable = collect(attendance_table())->unique();
+
+		
+		$query = DB::table(collect($attTable)->first())
+			->where('in_date','>=', date('Y-01-01'))
+			->select(DB::raw('count(*) as present'),'as_id')
+			->whereIn('as_id', $employees)
+			->groupBy('as_id');
+
+
+		// union all atttendance table
+		foreach($attTable as $key => $table){
+			if(collect($attTable)->first() != $table){
+				$q = DB::table($table)
+					->select(DB::raw('count(*) as present'),'as_id')
+					->where('in_date','>=', date('Y-01-01'))
+					->whereIn('as_id', $employees)
+					->groupBy('as_id');
+				$query->union($q);
+			}
+		}
+
+		// fetch and return employees with present count from query
+		return $query->get()
+				->pluck('present','as_id');
+	}
+
+
+
+
 }

@@ -99,8 +99,8 @@ class LeaveRepository
         }
 
         if($earned){
-            $bl->earned->total   = $earned->total; 
-            $bl->earned->enjoyed = $earned->enjoyed; 
+            $bl->earned->total   = $earned->first()->total; 
+            $bl->earned->enjoyed = $earned->first()->enjoyed; 
         }
 
         return $bl;
@@ -131,10 +131,11 @@ class LeaveRepository
 
     public function getEarnedLeaveBalance($asId)
     {
-        return EarnedLeave::where('associate_id', $asId)
-                ->where('leave_year', date('Y'))
-                ->first();
+        $asId = is_array($asId)?$asId:[$asId];
 
+        return EarnedLeave::whereIn('associate_id', $asId)
+                ->where('leave_year', date('Y'))
+                ->get();
     }
 
     

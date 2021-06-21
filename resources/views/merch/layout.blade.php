@@ -212,7 +212,7 @@
 {{--                   </div>--}}
 {{--                </div>--}}
                 {{-- main content --}}
-                  <div id="main-body" style="margin-top: -50px" class="container-fluid">
+                  <div id="main-body" style="margin-top: -50px; margin-bottom: 65px;" class="container-fluid">
                     @yield('main-content')
                   </div>
                 <!-- Footer -->

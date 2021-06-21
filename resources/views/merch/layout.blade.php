@@ -44,6 +44,16 @@
 
 
     </script>
+
+    <style>
+        @media only screen and (max-width: 990px) {
+
+            div#breadcrumbs {
+                margin-top: -102px;
+            }
+
+        }
+    </style>
 </head>
 <body class="@if(request()->segment(3) =='bom' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='po-bom') sidebar-main-menu @endif">
     <!-- loader Start -->

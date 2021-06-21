@@ -13,6 +13,7 @@ use App\Models\Merch\SampleStyle;
 use App\Models\Merch\Season;
 use App\Models\Merch\Style;
 use App\Models\Merch\StyleSpecialMachine;
+use App\Models\UOM;
 use App\Packages\QueryExtra\QueryExtra;
 use DB;
 use Illuminate\Http\Request;
@@ -128,8 +129,11 @@ class BOMController extends Controller
     {
 		try {
 			$order = OrderEntry::orderInfoWithStyle($id);
+            $uomList  = DB::table('uom')->select('measurement_name as id','measurement_name AS text')->get();
+            //$uomList  = UOM::all();
 
 			if($order != null){
+
 				$uom = uom_by_id();
   				$uom = collect($uom)->pluck('measurement_name','id');
   				$getBom = DB::table('mr_order_bom_costing_booking AS b')
@@ -215,7 +219,8 @@ class BOMController extends Controller
 			    $itemCategory = item_category_by_id();
 			    $getUnit = unit_by_id();
 			    $getBuyer = buyer_by_id();
-			    return view('merch.order_bom.index', compact('order', 'samples', 'operations', 'machines', 'getColor', 'itemCategory', 'uom', 'groupBom', 'getArticle', 'getSupplier', 'getItems', 'getUnit', 'getBuyer'));
+			    //dd($getColor);
+			    return view('merch.order_bom.index', compact('order','uomList', 'samples', 'operations', 'machines', 'getColor', 'itemCategory', 'uom', 'groupBom', 'getArticle', 'getSupplier', 'getItems', 'getUnit', 'getBuyer'));
 			}
 			toastr()->error("Order Not Found!");
 			return back();

@@ -155,7 +155,6 @@
                                             <label for="gender"> Gender  </label>
 
                                         </div>
-
                                         <div class="form-group">
                                             <button style="width: 100px;" class="btn btn-success" type="submit">
                                                 Save  &nbsp;
@@ -193,6 +192,13 @@
                                             {{ Form::select('mr_sample_style[]', $sampleType, null, ['id'=>'mr_sample_style', 'class'=> 'form-control ','multiple']) }}
                                             <label for="mr_sample_style"> Sample Type  </label>
                                         </div>
+                                        
+                                        <div class="form-group file-zone">
+                                        <label> Techpack Upload </label>
+                                        <input type="file" name="techpack" id="techpack" data-validation="mime size" data-validation-allowing="docx, doc, pdf, jpg, png, jpeg" data-validation-max-size="1M"
+                                        data-validation-error-msg-size="You can not upload file larger than 1MB" data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
+                                        <span id="upload_error" class="red" style="display: none; font-size: 14px;">You can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(<1 MB).</span>
+                                        </div> 
                                     </div>
                                     <div class="col-sm-12">
 

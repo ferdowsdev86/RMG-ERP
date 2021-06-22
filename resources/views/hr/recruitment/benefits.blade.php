@@ -130,7 +130,7 @@
                                             </div>
                                             <div class="form-group has-float-label has-required  select-search-group">
                                                 <?php
-                                                $bankType = ['rocket'=>'Rocket', 'bKash'=>'bKash', 'dbbl'=>'Duch-Bangla Bank Limited.'];
+                                                $bankType = ['rocket'=>'Rocket', 'bKash'=>'bKash', 'dbbl'=>'Dutch-Bangla Bank Limited.'];
                                                 ?>
                                                 {{ Form::select('bank_name', $bankType, null, ['placeholder'=>'Select Account ', 'class'=>'form-control capitalize select-search', 'id'=>'bank_name']) }}
                                                 

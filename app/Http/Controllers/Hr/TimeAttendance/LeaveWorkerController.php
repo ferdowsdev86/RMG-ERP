@@ -2,16 +2,20 @@
 namespace App\Http\Controllers\Hr\TimeAttendance;
 use App\Helpers\Custom;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Hr\LeaveRequest;
 use App\Jobs\BuyerManualLeaveApproveProcess;
 use App\Jobs\ProcessMonthlySalary;
 use App\Jobs\ProcessUnitWiseSalary;
+use App\Models\Employee;
 use App\Models\Hr\Absent;
 use App\Models\Hr\Benefits;
-use App\Models\Employee;
+use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\Leave;
 use App\Models\Hr\LeaveApproval;
 use App\Models\Hr\SalaryAdjustDetails;
 use App\Models\Hr\SalaryAdjustMaster;
+use App\Repository\Hr\AttendanceRepository;
+use App\Repository\Hr\LeaveRepository;
 use Auth, Validator, ACL, DB,stdClass,DateTime, DatePeriod, DateInterval;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -19,34 +23,41 @@ use Illuminate\Http\Request;
 
 class LeaveWorkerController extends Controller
 {
-    # show form
-    public function showForm()
+    protected $leaveRepository;
+
+    public function __construct(LeaveRepository $leaveRepository)
     {
-        //ACL::check(["permission" => "hr_time_worker_leave"]);
-        return view('hr/timeattendance/leave_worker');
+        $this->leaveRepository = $leaveRepository;
     }
-    # store data
-    public function saveData(Request $request)
+
+    public function showForm(AttendanceRepository $att)
     {
-        $validator = Validator::make($request->all(), [
-            'leave_ass_id'            => 'required',
-            'leave_type'              => 'required',
-            'leave_from'              => 'required|date',
-            'leave_to'                => 'date',
-            'leave_applied_date'      => 'required|date',
-            'leave_supporting_file'   => 'mimes:docx,doc,pdf,jpg,png,jpeg|max:1024',
-        ]);
-        if ($validator->fails())
-        {
-            return back()
-                ->withInput()
-                ->withErrors($validator)
-                ->with('error', 'Please fill up all required fields!');
-        }
-        $input = $request->all();
-        // return $input;
+        return view('hr.timeattendance.leave_worker');
+    }
+
+
+    public function getLeaveBalance(Request $request)
+    {
+        $employee = Employee::where('associate_id', $request->associate_id)->first();
+        $balance  = $this->leaveRepository->getLeaveBalance($request->associate_id, $employee->as_doj);
+        $view     = view('hr.timeattendance.leave-balance-employee', compact('employee','balance'))->render();
+
+        return [
+            'view' => $view,
+            'balance' => $balance
+        ];
+    }
+
+
+    public function saveData(LeaveRequest $request)
+    {
         DB::beginTransaction();
         try {
+
+            return $this->leaveRepository->store($request);
+
+
+
             $check = new stdClass();
             $check->associate_id = $request->leave_ass_id;
             $check->leave_type = $request->leave_type;
@@ -103,6 +114,7 @@ class LeaveWorkerController extends Controller
 
                     $getEmployee = Employee::getEmployeeAssociateIdWise($request->leave_ass_id);
                     $tableName = get_att_table($getEmployee->as_unit_id);
+
                     // attendance remove 
                     $attendance = DB::table($tableName)
                                 ->where('as_id', $getEmployee->as_id)

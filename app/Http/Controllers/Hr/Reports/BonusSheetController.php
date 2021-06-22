@@ -34,6 +34,7 @@ class BonusSheetController extends Controller
                     ->join('hr_unit AS u', 'r.unit_id', 'u.hr_unit_id')
                     ->whereIn('r.unit_id', auth()->user()->unit_permissions())
                     ->where('r.status', 1)
+                    ->orderBy('r.id', 'desc')
                     ->pluck('text', 'id');
         $data['unitList'] = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id');
         $data['locationList'] = collect(location_by_id())->pluck('hr_location_name', 'hr_location_id');
@@ -68,20 +69,62 @@ class BonusSheetController extends Controller
     public function audit(Request $request)
     {
         $input = $request->all();
-        // return $input;
         $data['type'] = 'error';
+        DB::beginTransaction();
         try {
+            $data['url'] = url('hr/payroll/bonus-sheet-process');
+
+            $bonusRule = BonusRule::findOrFail($input['id']);
+            if($bonusRule == null){
+                $data['message'] = 'Something Wrong, Please try again!';
+                return $data;
+            }
+
             if($input['status'] == 1){
-                $bonusRule = BonusRule::findOrFail($input['id']);
+                if($input['stage'] == 3){
+                    if($bonusRule->hr_by == null || $bonusRule->audit_by == null ){
+                        $data['message'] = 'Something Wrong, Please try again!';
+                        return $data;
+                    }
+                    $bonusRule->update([
+                        'approved_at' => date('Y-m-d H:i:s'),
+                        'approved_by' => auth()->user()->id,
+                        'management_by' => auth()->user()->id
+                    ]);
+                }elseif($input['stage'] == 2){
+                    if($bonusRule->hr_by == null){
+                        $data['message'] = 'Something Wrong, Please try again!';
+                        return $data;
+                    }
+                    $bonusRule->update([
+                        'audit_by' => auth()->user()->id
+                    ]);
+                }elseif($input['stage'] == 1){
+                    $bonusRule->update([
+                        'hr_by' => auth()->user()->id
+                    ]);
+                }
+            }else{
                 $bonusRule->update([
-                    'approved_at' => date('Y-m-d H:i:s'),
-                    'approved_by' => auth()->user()->id
+                    'approved_at'   => NULL,
+                    'approved_by'   => NULL,
+                    'hr_by'         => NULL,
+                    'audit_by'      => NULL,
+                    'management_by' => NULL
                 ]);
             }
 
+            // audit history
+            DB::table('hr_bonus_app_history')->insert([
+                'bonus_rule_id' => $bonusRule->id,
+                'stage' => $input['stage'],
+                'audit_by' => auth()->user()->id,
+                'status' => $input['status'],
+                'comment' => $input['comment']
+            ]);
+            DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Process Successfully Done';
-            $data['url'] = url('hr/payroll/bonus-sheet-process');
             return $data;
         } catch (\Exception $e) {
             DB::rollback();

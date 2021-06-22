@@ -9,6 +9,10 @@
         box-shadow: 0px 4px 10px 5px #ece7e7;
         padding: 5px;
     }
+    .notifyjs-wrapper {
+        z-index: 100!important;
+        bottom: 0!important;
+    }
 </style>
 @endpush
 <div class="main-content">
@@ -83,6 +87,9 @@
                                         <p id="select_day" class="text-success"></p>
                                         <p id="error_leave_text" class="text-danger"></p>
                                     </div>
+                                </div>
+                                <div id="leave-date" class="p3">
+                                    
                                 </div>
                                 <div class="form-group  file-zone mb-0">
                                     <label  for="file"> Supporting File </label>
@@ -181,85 +188,131 @@
 <script type="text/javascript">
 $(document).ready(function()
 {
+    $.notify.defaults({globalPosition: 'bottom right'})
+    var balance = '';
+    const sel_type = $("#leave_type"),
+          sel_associate = $("#leave_ass_id"),
+          sel_from = $('#leave_from'),
+          sel_to   = $('#leave_to'),
+          sel_day  = $('#select_day');
 
-
-    $("#leave_type").on("change", function(e){
-        if(!($("#leave_ass_id").val())){
-            $.notify('Please Select Associates!','error');
-            $(this).val(0);
-            $("#leave_type").val('');
-        }
-        else{
-            $('.app-loader').show();
-            $.ajax({
-                url: '{{ url("hr/ess/leave_check") }}',
-                type: 'post',
-                dataType: 'json',
-                data: {
-                    "_token": "{{ csrf_token() }}",
-                    associate_id: $("#leave_ass_id").val(),
-                    leave_type: $(this).val()
-                },
-                success: function(data)
-                {
-                    $('.app-loader').hide();
-                    if(data.stat == 'false'){
-                        $("#leave_type").val('');
-                        $.notify(data.msg,'error');
-                    }
-                },
-                error: function(xhr)
-                {
-                    $.notify('failed...');
-                }
-            });
-        }
-        $('#leave_to').val('');
-        $('#leave_from').val('');
-        $('#select_day').html('');
-        $('#error_leave_text').html('');
+    function resetForm()
+    {
+        sel_type.val(''),sel_from.val(''),sel_to.val(''),
+        sel_day.html(''),
+        $('#error_leave_text').html(''),
         $('#leave_entry').attr("disabled",true);
-    });
+    }
 
-    $("#leave_ass_id").on("change", function(e){
-        if(($("#leave_ass_id").val())){
+    sel_associate.on("change", function(e){
+        if((sel_associate.val())){
             $('.app-loader').show();
             $.ajax({
-                url: '{{ url("hr/ess/associates_leave") }}',
+                url: '{{ url("hr/timeattendance/get-leave-balance") }}',
                 type: 'post',
                 data: {
                     "_token": "{{ csrf_token() }}",
-                    associate_id: $("#leave_ass_id").val()
+                    associate_id: sel_associate.val()
                 },
                 success: function(res)
                 {
-                    $('#associates_leave').html(res);
-                    $("#leave_type").val('');
-                    $('#leave_to').val('');
-                    $('#leave_from').val('');
-                    $('#select_day').html('');
-                    $('#error_leave_text').html('');
-                    $('#leave_entry').attr("disabled",true);
+                    balance = res.balance
+                    $('#associates_leave').html(res.view);
+                    resetForm()
                     $('.app-loader').hide();
                 },
                 error: function(xhr)
-                {
-
-                }
+                {}
             });
         }
     });
 
 
-    $(document).on('change','#leave_from',function(){
-        var leave_from = $('#leave_from').val();
-        $('#leave_to').val(leave_from).attr('min',leave_from);
+    sel_type.on("change", function(e){
+        var type = sel_type.val().toLowerCase();
+        if(!sel_associate.val()){
+            sel_associate.notify('Please Select Associate ID!','error');
+        }else if(type != 'special'){
+            bl = balance[type].total - balance[type].enjoyed;
+            bl = type == 'earned'? bl/2:bl;
+            if(bl < 1){
+                $(this).notify('This employee has no available '+type+' leave','error');
+                //resetForm();
+            }
+        }
+        
     });
 
+    
+
+    $(document).on('change','#leave_from',function(){
+        var leave_from = sel_from.val();
+        sel_to.val(leave_from).attr('min',leave_from);
+    });
+
+    function calculateDays(from, to){
+        from = new Date(from),
+        to   = new Date(to);
+        let diffTime = Math.abs(to.getTime() - from.getTime()),
+            diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        return (diffDays + 1);
+    }
+
+    function checkLength(associate_id, leave_from, leave_to, type, days)
+    {
+
+    }
+
+    function checkBalance(type, days)
+    {
+        console.log(type)
+        if(type != 'special'){
+            bl = balance[type].total - balance[type].enjoyed;
+            bl = type == 'earned'? bl/2:bl;
+            if(bl < days){
+                return 'This employee has available '+bl+' days of '+type+' leave!';
+            }
+        }
+        return 'success';
+        
+    }
+
+
     $(document).on('change','#leave_from,#leave_to', function(){
+        var leave_from = sel_from.val(),
+            leave_to = sel_to.val(),
+            associate_id = sel_associate.val(),
+            type = sel_type.val().toLowerCase();
+
+        if(associate_id && type && leave_from){
+            var days = calculateDays(leave_from,leave_to);
+            if(isNaN(days)){
+                sel_day.html('');
+                $('#error_leave_text').html('');
+            }else{
+                var fm = 'You have selected  <span style="color: #ff0909;font-weight:600;">'+days+'</span> day(s).';
+                sel_day.html(fm);
+                var msg = checkBalance(type, days)
+                //var msg = checkLength(associate_id, leave_from, leave_to, type, days);
+                console.log(msg)
+                if(msg == 'success'){
+                    // go to the next step
+                }else{
+                    sel_day.html(fm+'<br>'+msg)
+                    //sel_from.val(''),sel_to.val('')
+                }
+            }
+        }else{
+            sel_associate.notify('Please select Associate ID and Leave type')
+            $('#leave_from').val(''),$('#leave_to').val('')
+        }
+    });
+
+    /*$(document).on('change','#leave_from,#leave_to', function(){
         var formval = $('#leave_from').val();
         var lv_to_date = $('#leave_to').val();
-        var associate_id = $("#leave_ass_id").val();
+        var associate_id = sel_associate.val();
         var l_type = $('#leave_type').val();
         if(associate_id && l_type){
             const from_date = new Date(formval);
@@ -339,7 +392,7 @@ $(document).ready(function()
             $('#leave_from').val('');
             $.notify('Please select associates or leave type!','error');
         }
-    });
+    });*/
 });
 
 </script>

@@ -127,16 +127,32 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
         return $data;
     }
 
-    public function getEmployeeHolidayDate($value='')
+    /**
+     * Handle an incoming request.
+     *
+     * @param  array  $params 
+     * $params = [
+     *      'associate_id' =>
+     *      'firstDayMonth' =>
+     *      'lastDayMonth' =>
+     *      'as_doj' =>
+     *      'shift_roaster_status' =>
+     *      'as_unit_id' =>
+     *  ];
+     * 
+     * @return array
+     */
+
+    public function getEmployeeHolidayDate($params)
     {
-        $getRosterPlanner = $this->getEmployeeRosterPlannerDate($value, [0,2]);
+        $getRosterPlanner = $this->getEmployeeRosterPlannerDate($params, [0,2]);
         return array_merge($getRosterPlanner['holiday'], $getRosterPlanner['ot']);
     }
 
-    public function getEmployeeRosterPlannerDate($value, $parameter)
+    public function getEmployeeRosterPlannerDate($params, $status)
     {
-        $rosterDate = $this->getEmployeeRosterDate($value);
-        $plannerDate = ($value['shift_roaster_status']==0)?$this->getEmployeePlannerDate($value):[];
+        $rosterDate = $this->getEmployeeRosterDate($params);
+        $plannerDate = ($params['shift_roaster_status']== 0)?$this->getEmployeePlannerDate($params):[];
 
         // Planner List
         $plannerHoliday = isset($plannerDate[0])?$plannerDate[0]->toArray():[];
@@ -155,7 +171,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
 
         // get Holiday
         $result['holiday'] = []; 
-        if(in_array(0, $parameter)){
+        if(in_array(0, $status)){
             $plannerHoliday = array_diff($plannerHoliday, $rosterGeneral);
             $plannerHoliday = array_diff($plannerHoliday, $rosterOT);
             $holidayMerge = array_merge($rosterHoliday, $plannerHoliday);
@@ -164,7 +180,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
 
         // get General
         $result['general'] = []; 
-        if(in_array(1, $parameter)){
+        if(in_array(1, $status)){
             $plannerGeneral = array_diff($plannerGeneral, $rosterHoliday);
             $plannerGeneral = array_diff($plannerGeneral, $rosterOT);
             $generalMerge = array_merge($rosterGeneral, $plannerGeneral);
@@ -173,14 +189,14 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
 
         // get OT 
         $otDate = []; 
-        if(in_array(2, $parameter)){
+        if(in_array(2, $status)){
             $plannerOT = array_diff($plannerOT, $rosterHoliday);
             $plannerOT = array_diff($plannerOT, $rosterGeneral);
             $otMerge = array_merge($rosterOT, $plannerOT);
             $otDate = array_unique($otMerge);
             if(count($otDate)){
-                $attDate = DB::table($value['tableName'])
-                ->where('as_id', $value['as_id'])
+                $attDate = DB::table($params['tableName'])
+                ->where('as_id', $params['as_id'])
                 ->whereIn('in_date', $otDate)
                 ->pluck('in_date');
                 $otDate = array_diff($otDate, $attDate->toArray());
@@ -214,6 +230,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
             ->where('hr_yhp_unit', $value['as_unit_id'])
             ->where('hr_yhp_dates_of_holidays','>=', $value['firstDayMonth'])
             ->where('hr_yhp_dates_of_holidays','<=', $value['lastDayMonth']);
+
             if($value['empdojMonth'] == $yearMonth){
                 $query->where('hr_yhp_dates_of_holidays','>=', $value['as_doj']);
             }

@@ -1,6 +1,6 @@
 <div id="DivIdToPrint" style="padding: 0px 96px; display: none; ">
     <div style="text-align: center; margin-top: -5px">
-        <span style="font-size: 1.5em; font-weight: bolder">{{$unit[$info->as_unit_id]['hr_unit_name']}}</span>
+        <span style="font-size: 1.5em; font-weight: bolder">{{$unit[$employee->as_unit_id]['hr_unit_name']}}</span>
         <hr>
         <span style="font-size: 1.17em; font-weight: bolder">Leave Application Form</span>
         <hr>
@@ -14,27 +14,27 @@
                     <tbody>
                     <tr>
                         <th>Name</th>
-                        <td>: {{$info->as_name}}</td>
+                        <td>: {{$employee->as_name}}</td>
                     </tr>
                     <tr>
                         <th>Designation</th>
-                        <td>: {{$info->designation->hr_designation_name}}</td>
+                        <td>: {{$employee->designation->hr_designation_name}}</td>
                     </tr>
                     <tr>
                         <th>Card No</th>
-                        <td>:  {{$info->associate_id}}</td>
+                        <td>:  {{$employee->associate_id}}</td>
                     </tr>
                     <tr>
                         <th>Dept/ Section</th>
-                        <td>: {{$info->department->hr_department_name}}</td>
+                        <td>: {{$employee->department->hr_department_name}}</td>
                     </tr>
                     <tr>
                         <th>Unit</th>
-                        <td>: {{$unit[$info->as_unit_id]['hr_unit_name']}}</td>
+                        <td>: {{$unit[$employee->as_unit_id]['hr_unit_name']}}</td>
                     </tr>
                     <tr>
                         <th>Date of Joining</th>
-                        <td>: {{$info->as_doj->format('d-m-Y')}}</td>
+                        <td>: {{$employee->as_doj->format('d-m-Y')}}</td>
                     </tr>
                     </tbody>
                 </table>
@@ -123,23 +123,23 @@
                     <tbody>
                     <tr style="border: 1px solid black; padding: 20px">
                         <td style="border: 1px solid black; padding: 7px 0px">Casual</td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{$member_join_year == $this_year ? ceil((10/12)*(12-($member_join_month-1))) : '10'}}</td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{ (!empty($leaves->casual)?$leaves->casual:0) }}</td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{ $member_join_year == $this_year ? ceil((10/12)*(12-($member_join_month-1)))-$leaves->casual : (10-$leaves->casual) }}</td>
+                        <td style="border: 1px solid black; padding: 7px 0px">{{$balance->casual->total??0}}</td>
+                        <td style="border: 1px solid black; padding: 7px 0px">{{ $balance->casual->enjoyed??0 }}</td>
+                        <td style="border: 1px solid black; padding: 7px 0px">{{ $balance->casual->total - $balance->casual->enjoyed }}</td>
                         <td style="border: 1px solid black; padding: 7px 0px"></td>
                     </tr>
                     <tr style="border: 1px solid black; padding: 20px">
                         <td style="border: 1px solid black; padding: 7px 0px">Sick</td>
-                        <td style="border: 1px solid black ; padding: 7px 0px">{{$member_join_year == $this_year ? ceil((14/12)*(12-($member_join_month-1))) : '14'}}</td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{ (!empty($leaves->sick)?$leaves->sick:0) }}</td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{ $member_join_year == $this_year ? ceil((14/12)*(12-($member_join_month-1)))-$leaves->sick : (14-$leaves->sick) }}</td>
+                        <td style="border: 1px solid black ; padding: 7px 0px">{{$balance->sick->total??0}}</td>
+                        <td style="border: 1px solid black; padding: 7px 0px">{{ $balance->sick->enjoyed??0 }}</td>
+                        <td style="border: 1px solid black; padding: 7px 0px">{{ $balance->sick->total - $balance->sick->enjoyed }}</td>
                         <td style="border: 1px solid black; padding: 7px 0px"></td>
                     </tr>
                     <tr style="border: 1px solid black; padding: 20px">
                         <td style="border: 1px solid black; padding: 7px 0px">Earn</td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{($earnedLeaves[date('Y')]['remain']+ $earnedLeaves[date('Y')]['enjoyed'])}}</td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{$earnedLeaves[date('Y')]['enjoyed']??0}}</td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{$earnedLeaves[date('Y')]['remain']}}</td>
+                        <td style="border: 1px solid black; padding: 7px 0px">{{$balance->earned->total??0}}</td>
+                        <td style="border: 1px solid black; padding: 7px 0px">{{$balance->earned->enjoyed??0}}</td>
+                        <td style="border: 1px solid black; padding: 7px 0px">{{$balance->earned->total - $balance->earned->enjoyed}}</td>
                         <td style="border: 1px solid black; padding: 7px 0px"></td>
                     </tr>
                     <tr style="border: 1px solid black; padding: 20px">
@@ -152,7 +152,7 @@
                     <tr style="border: 1px solid black; padding: 20px">
                         <td style="border: 1px solid black; padding: 7px 0px">Special</td>
                         <td style="border: 1px solid black; padding: 7px 0px"></td>
-                        <td style="border: 1px solid black; padding: 7px 0px"></td>
+                        <td style="border: 1px solid black; padding: 7px 0px">{{$balance->special??0}}</td>
                         <td style="border: 1px solid black; padding: 7px 0px"></td>
                         <td style="border: 1px solid black; padding: 7px 0px"></td>
                     </tr>
@@ -171,7 +171,7 @@
     <div style="margin-top: 30px">
         <hr>
         <div >
-            <h4 style="text-align: center">{{$unit[$info->as_unit_id]['hr_unit_name']}}</h4>
+            <h4 style="text-align: center">{{$unit[$employee->as_unit_id]['hr_unit_name']}}</h4>
             <hr style="font-weight: bolder; color: black">
             <div style="margin-top: 30px">
                 <div>
@@ -179,8 +179,8 @@
                     <span style="float: right; border: 1px solid black; padding: 5px;">Date: @for($nb = 1; $nb < 18; $nb++) &nbsp; @endfor </span>
                 </div>
                 <div style="clear: both"></div>
-                <p style="clear: both; line-height: 150%; margin-top: 30px">This is certify that <b>{{$info->as_name}}</b> Designation <b>{{$info->designation->hr_designation_name}}</b> Card No <b>{{$info->associate_id}}</b> Section <b>{{$info->section->hr_section_name}}</b> Department
-                    <b>{{$info->department->hr_department_name}}</b> Unit <b>{{$unit[$info->as_unit_id]['hr_unit_name']}}</b> is given a casual/sick/earn/maternity/without
+                <p style="clear: both; line-height: 150%; margin-top: 30px">This is certify that <b>{{$employee->as_name}}</b> Designation <b>{{$employee->designation->hr_designation_name}}</b> Card No <b>{{$employee->associate_id}}</b> Section <b>{{$employee->section->hr_section_name}}</b> Department
+                    <b>{{$employee->department->hr_department_name}}</b> Unit <b>{{$unit[$employee->as_unit_id]['hr_unit_name']}}</b> is given a casual/sick/earn/maternity/without
                     pay <br> Leave of total _____________ From _______________________ To _______________________</p>
             </div>
         </div>

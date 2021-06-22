@@ -76,7 +76,7 @@
         <table border="0" style="float:left;margin: 20px 10px;width: 200px;height: 290px;background:white;border:1px solid #333;margin-right: 0;">
             <tr>
                 <td style="padding-left: 5px;">
-                    <span style="width:135px;display:block;line-height:16px;font-size:12px;font-weight:700">{{$associate->hr_unit_name_bn}}</span>
+                    <span style="width:135px;display:block;line-height:16px;font-size:11px;font-weight:700">{{$associate->hr_unit_name_bn}}</span>
                     
                 </td>
                 <td style="text-align: right;padding-right:5px;"><img style="width:55px;height:28px;margin-left: auto;" src="{{url(!empty($associate->hr_unit_logo)?$associate->hr_unit_logo:'')}}" alt="Logo"></td>

@@ -136,41 +136,66 @@ $(document).on('click', '.filterBtnSubmit', function(e) {
   advFilter();
 });
 function advFilter(){
-  $(".prev_btn").click();
-  $("#result-data").html(loaderContent);
-  $("#single-employee-search").hide();
-  var format = $('input[name="report_format"]').val();
-  $('html, body').animate({
-      scrollTop: $("#result-data").offset().top
-  }, 2000);
-  var formAction = $("#formReport").attr("action"), formType = $("#formReport").attr("method");
   var data = $("#filterForm").serialize() + '&' + $("#formReport").serialize();
-  $.ajax({
-      type: formType,
-      url: formAction,
-      data: data, // serializes the form's elements.
-      success: function(response)
-      {
-        // console.log(response);
-        if(response !== 'error'){
-          $("#result-data").html(response);
-        }else{
-          $("#result-data").html('');
+  // check require fields
+  var curMeInputs = $("#filterForm").find("input[type='text'],input[type='email'],input[type='password'],input[type='url'],input[type='date'],input[type='checkbox'],input[type='radio'],textarea,select"),
+  isValid = true;
+  jQuery(".form-group").removeClass("has-error");
+  for (var i = 0; i < curMeInputs.length; i++) {
+     if (!curMeInputs[i].validity.valid) {
+        isValid = false;
+        jQuery(curMeInputs[i]).closest(".form-group").addClass("has-error");
+     }
+  }
+
+  var curMeInputs = $("#formReport").find("input[type='text'],input[type='email'],input[type='password'],input[type='url'],input[type='date'],input[type='checkbox'],input[type='radio'],textarea,select");
+  jQuery(".form-group").removeClass("has-error");
+  for (var i = 0; i < curMeInputs.length; i++) {
+     if (!curMeInputs[i].validity.valid) {
+        isValid = false;
+        jQuery(curMeInputs[i]).closest(".form-group").addClass("has-error");
+     }
+  }
+  // console.log(isValid);
+  if(isValid === true){
+    $(".prev_btn").click();
+    $("#result-data").html(loaderContent);
+    $("#single-employee-search").hide();
+    var format = $('input[name="report_format"]').val();
+    $('html, body').animate({
+        scrollTop: $("#result-data").offset().top
+    }, 2000);
+    var formAction = $("#formReport").attr("action"), formType = $("#formReport").attr("method");
+    
+    $.ajax({
+        type: formType,
+        url: formAction,
+        data: data, // serializes the form's elements.
+        success: function(response)
+        {
+          // console.log(response);
+          if(response !== 'error'){
+            $("#result-data").html(response);
+          }else{
+            $("#result-data").html('');
+          }
+          if(format == 0 && response !== 'error'){
+            $("#single-employee-search").show();
+            $('.list_view').addClass('active').attr('disabled', true);
+            $('.grid_view').removeClass('active').attr('disabled', false);
+          }else{
+            $("#single-employee-search").hide();
+            $('.grid_view').addClass('active').attr('disabled', true);
+            $('.list_view').removeClass('active').attr('disabled', false);
+          }
+        },
+        error: function (reject) {
+            console.log(reject);
         }
-        if(format == 0 && response !== 'error'){
-          $("#single-employee-search").show();
-          $('.list_view').addClass('active').attr('disabled', true);
-          $('.grid_view').removeClass('active').attr('disabled', false);
-        }else{
-          $("#single-employee-search").hide();
-          $('.grid_view').addClass('active').attr('disabled', true);
-          $('.list_view').removeClass('active').attr('disabled', false);
-        }
-      },
-      error: function (reject) {
-          console.log(reject);
-      }
-  });
+    });
+  }else{
+    $.notify('Some field are required!', 'error');
+  }
 }
 $(".grid_view, .list_view").click(function() {
   var value = $(this).attr('id');

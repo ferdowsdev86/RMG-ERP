@@ -246,7 +246,10 @@
                                                     </span>
                                                 </p>
                                             </td>
+
+                                            
                                             <td>
+
                                                 <p style="margin:0;padding:0">
 
                                                     <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">অনুপস্থিতির জন্য</span>

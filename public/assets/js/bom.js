@@ -20,9 +20,9 @@ $(document).on('click','.add-arrows',function(){
     //             flag = 1;
     //             return false;
     //         }
-    //     }); 
+    //     });
     // }
-    
+
     if(flag === 0){
         html = '<tr id="itemRow_'+catid+'_'+i+'">';
         html += '<td class="right-btn"><a class="btn btn-sm btn-outline-primary arrows-alt" data-toggle="tooltip" data-placement="top" title="" data-original-title="Right Click Action"><i class="las la-arrows-alt"></i></a><div class="context-menu" id="context-menu-file-" style="display:none;position:absolute;z-index:1;"><ul><li><a class="textblack arrows-context add-arrows" data-catid="'+catid+'"><i class="las la-cart-plus"></i> Add Row</a></li><li><a class="textblack arrows-context remove-arrows" data-catid="'+catid+'" ><i class="las la-trash"></i> Remove Row</a></li><li><a class="textblack arrows-context add-new" data-type="item" data-catid="{{ $itemCat->mcat_id }}" id="additem_'+catid+'_'+i+'"><i class="las la-folder-plus"></i> Add New Item</a></li></ul></div></td>';
@@ -54,10 +54,10 @@ $(document).on('click','.add-arrows',function(){
     }else{
         $('#item_'+catid+'_'+i).focus();
     }
-    
+
 });
 
-// supplier 
+// supplier
 $(document).on('change', '.supplier', function(){
     var id_arr = $(this).attr('id'),
         id = id_arr.split("_");
@@ -95,8 +95,8 @@ $(document).on('focus keyup','.autocomplete_txt',function(){
     // console.log(itemCat);
     inputIdSplit = typeId.split("_");
 
-    if(type =='item' )autoTypeNo=0;  
-    
+    if(type =='item' )autoTypeNo=0;
+
     $(this).autocomplete({
         source: function( request, response ) {
             $.ajax({
@@ -109,7 +109,7 @@ $(document).on('focus keyup','.autocomplete_txt',function(){
                   category: itemCat
                 },
                 success: function( data ) {
-                    
+
                     response( $.map( data.items, function( item ) {
                         if(item.item_name !== ''){
                             if(type =='item') autoTypeShow = item.item_name;
@@ -131,11 +131,12 @@ $(document).on('focus keyup','.autocomplete_txt',function(){
                 }
             });
         },
-        autoFocus: true,            
+        autoFocus: true,
         minLength: 0,
         select: function( event, ui ) {
-            var item = ui.item.data;                        
-            var supplier = ui.item.supplier;                        
+            var item = ui.item.data;
+            var supplier = ui.item.supplier;
+            //var uomList = ui.data.uomList
             // console.log(item);
             // console.log(supplier);
             id_arr = $(this).attr('id');
@@ -144,7 +145,7 @@ $(document).on('focus keyup','.autocomplete_txt',function(){
             $('#article_'+id[1]+'_'+id[2]).empty().select2({data: [{id: '', text: ' Select Article'}]}).attr('disabled', true);
             $('#uom_'+id[1]+'_'+id[2]).empty().select2({data: [{id: '', text: ' Select UOM'}]}).attr('disabled', true);
             if(item !== ''){
-            	
+
                 $('#itemid_'+item.mcat_id+'_'+id[2]).val(item.id);
                 if($("#blade_type").val() === 'order' || $("#blade_type").val() === 'po'){
                     $('#dependson_'+item.mcat_id+'_'+id[2]).val(item.dependent_on);
@@ -155,7 +156,8 @@ $(document).on('focus keyup','.autocomplete_txt',function(){
                 }).removeAttr('disabled');
 
                 $('#uom_'+item.mcat_id+'_'+id[2]).select2({
-                    data: item.uom
+                    //data: item.uom
+                    data: uomList
                 }).removeAttr('disabled');
 
                 $('#supplier_'+item.mcat_id+'_'+id[2]).select2({
@@ -169,8 +171,8 @@ $(document).on('focus keyup','.autocomplete_txt',function(){
                 }
 
             }
-            
-        }               
+
+        }
     });
 });
 
@@ -199,7 +201,7 @@ $(document).on("contextmenu", ".right-btn", function(e) {
       display:"block",
         left: "15px"
     });
-      
+
     // disable default context menu
     return false;
 });
@@ -228,7 +230,7 @@ $(document).on('keypress', function(e) {
         }else{
             e.preventDefault();
         }
-    }            
+    }
 });
 $(function () {
     $(".xyz-body").sortable({
@@ -241,7 +243,7 @@ $(function () {
         },
         stop: function (e, ui) {
             ui.item.removeClass("selected");
-            
+
             $(this).find("tr").each(function (index) {
                 if (index > 0) {
                     // $(this).find("td").eq(2).html(index);
@@ -268,7 +270,7 @@ $(document).on('click', '.add-new', function() {
     	data= {
         	type:type,
             item_category: typeCat,
-            index:i_id[2], 
+            index:i_id[2],
             supplierid: $("#supplierid_"+i_id[1]+'_'+i_id[2]).val()
         }
     }else{
@@ -295,16 +297,16 @@ $(document).on('click', '.add-new', function() {
 			        }else if(type === 'supplier'){
 			        	$('#country_id').select2({
 	                        dropdownParent: $('#right_modal_item')
-	                    });	
+	                    });
 			        }else{
 			        	$('#supplier').select2({
 	                        dropdownParent: $('#right_modal_item')
 	                    });
 			        }
-			        
-                    
+
+
 			    },1000);
-            	
+
             }else{
             	$.notify('Something Error! Please try again');
             }
@@ -313,7 +315,7 @@ $(document).on('click', '.add-new', function() {
           console.log(reject);
         }
     });
-    
+
 });
 
 $("body").on("keyup blur", ".changesNo", function(){
@@ -336,13 +338,13 @@ function changesNo(e){
     $('#extraqty_'+coid[1]+'_'+coid[2]).val(qty);
     $('#total_'+coid[1]+'_'+coid[2]).val(total);
 }
-// article 
+// article
 $(document).on('change', '.articlechange', function(){
 	var article = $(this).val();
     $(this).parent().find('.articleid').val(article);
 });
 
-// uom 
+// uom
 $(document).on('change', '.uomchange', function(){
 	var uom = $(this).val();
     $(this).parent().find('.uomname').val(uom);
@@ -372,7 +374,7 @@ $(document).on('click', '#itemBtn', function () {
     }else if(clickType === 'article'){
     	url += '/merch/setup/ajax_save_article';
     }
-    
+
     if (isValid){
        $.ajax({
           type: "POST",
@@ -389,7 +391,7 @@ $(document).on('click', '#itemBtn', function () {
 	            }else if(clickType === 'supplier'){
 					$("#supplierid_"+cati+'_'+itIndex).val(response.value.id);
 					// $('#supplier'+cati+'_'+itIndex).select2([{id: response.value.id, text: response.value.sup_name}]).trigger('change');
-					// var mySelect = $('#supplier'+cati+'_'+itIndex).append('<option value="104">Delhi</option>'); 
+					// var mySelect = $('#supplier'+cati+'_'+itIndex).append('<option value="104">Delhi</option>');
 					// mySelect.trigger("change");
 					saveBOM('save');
 					setTimeout(function() {
@@ -421,7 +423,7 @@ $(document).on('click', '#itemBtn', function () {
                 var value = errors[key];
                 $.notify(value[0], 'error');
               }
-               
+
             }
           }
        });
@@ -451,7 +453,7 @@ $(document).on('click', '.AddBtn_bu', function () {
   html += '<input type="text" id="contact'+sd+'" name="scp_details[]" placeholder="Enter Contact Person (Name, Cell No, Email)" class="form-control scp_details"/>';
   html += '<label for="contact'+sd+'"> Contact Person </label></div></div><div class="col-2">';
   html += '<button type="button" class="btn btn-sm btn-outline-danger RemoveBtn_bu">-</button></div></div>';
-  
+
   $('#addAddress').append(html);
   $('#contact'+i).focus();
   i++;
@@ -462,6 +464,7 @@ $(document).on('click', '.RemoveBtn_bu', function(){
 });
 
 // auto save
+/*
 $(document).on('blur','.changesNo',function(){
     if($("#change-flag").val() === '1'){
         $("#change-flag").val('0');
@@ -469,8 +472,17 @@ $(document).on('blur','.changesNo',function(){
             saveBOM('cost');
         }, 600)
     }
-    
 });
+*/
+
+
+setInterval(function (){
+/*    var today = new Date();
+    var time = today.getHours() + ":" + today.getMinutes() + ":" + today.getSeconds();
+    console.log('Save: '+ time)*/
+    saveBOM('cost');
+}, 60000);
+
 $(document).ready(function() {
     $(".dependsid").each(function(){
         dependsOnCheck($(this).attr('id'));
@@ -478,7 +490,7 @@ $(document).ready(function() {
 });
 
 function dependsOnCheck(thisid){
-    
+
     deidsp = thisid.split("_");
     if(deidsp.length > 2){
         var deicheckid = deidsp[2],
@@ -494,11 +506,11 @@ function dependsOnCheck(thisid){
             //color
             $('#dependenciescolor_'+deicheckcid+'_'+deicheckid).prop("checked", true).trigger("change");
         }
-        
-    }   
+
+    }
 }
 $(document).on('change', '.depends_on:checkbox', function(){
-    var cid = $(this).attr('id'); 
+    var cid = $(this).attr('id');
     cidsp = cid.split("_");
     if(cidsp.length > 2){
         var depedid = cidsp[2],
@@ -531,8 +543,7 @@ $(document).on('change', '.depends_on:checkbox', function(){
         //     saveBOM('depends');
         // }, 600)
     }
-}); 
-// cal
+});
 $(document).on('contextmenu', 'input', function(event) {
     return false;
 });

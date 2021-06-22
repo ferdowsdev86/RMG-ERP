@@ -139,7 +139,7 @@ class BillOperationController extends Controller
                 $queryData->select('ben.bank_no', 'ben.ben_cash_amount', 'ben.ben_bank_amount','emp.as_name','emp.as_doj', 'emp.as_ot', 'emp.as_designation_id', 'emp.as_section_id', 'emp.as_location', 'emp.as_unit_id','emp.as_id','emp.associate_id', DB::raw('sum(amount) as totalAmount'), DB::raw('count(*) as totalDay'), DB::raw("SUM(IF(pay_status=0,1,0)) AS dueDay"), DB::raw("SUM(IF(pay_status=0,amount,0)) AS dueAmount"))->groupBy('emp.as_id');
                 $totalAmount =  array_sum(array_column($queryData->get()->toArray(),'dueAmount'));
                 $getBillList = $queryData->orderBy('emp.as_oracle_sl', 'asc')->get();
-                return Excel::download(new BillExport($getBillList, $input), 'bill.xlsx');
+                return Excel::download(new BillExport($getBillList, $input, 'operation'), 'bill.xlsx');
 
             }
 	        $listData = clone $queryData;
@@ -163,7 +163,7 @@ class BillOperationController extends Controller
             }
 
             $attData = DB::table($tableName)
-            ->select('in_date','as_id', 'in_time', 'out_time')
+            ->select('in_date','as_id', 'in_time', 'out_time', 'remarks')
             ->whereIn('as_id',$employeeKey)
             ->whereBetween('in_date', [$input['from_date'],$input['to_date']])
             ->get()->toArray();

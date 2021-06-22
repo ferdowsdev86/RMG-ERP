@@ -196,6 +196,11 @@
             @if($user->can('Loan List') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'loan') active @endif"><a href="{{ url('hr/payroll/loan') }}"><i class="las la-dollar-sign"></i>Loan</a></li>
             @endif
+            @if($user->can('Incentive Bonus Operation') || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'incentive-bonus') active @endif">
+               <a href="{{ url('hr/payroll/incentive-bonus') }}"><i class="las la-file-invoice-dollar"></i>Incentive Bonus</a>
+            </li>
+            @endif
          </ul>
       </li>
       @endif
@@ -309,6 +314,11 @@
                <a href="{{ url('hr/operation/bill-announcement') }}"><i class="las la-address-card"></i>Bill Announcement</a>
             </li>
             @endif
+            @if($user->can('Incentive Bonus') || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'incentive-bonus') active @endif">
+               <a href="{{ url('hr/operation/incentive-bonus') }}"><i class="las la-address-card"></i>Incentive Bonus</a>
+            </li>
+            @endif
            {{-- @if($user->can('Bonus Sheet') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'bonus-sheet') active @endif">
                <a href="{{ url('hr/operation/bonus-sheet') }}"><i class="las la-file-invoice-dollar"></i>Bonus Sheet</a>
@@ -411,6 +421,12 @@
             @if($user->can('Salary Report') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'monthly-attendance-activity') active @endif"><a href="{{ url('hr/reports/monthly-attendance-activity') }}"><i class="las la-fingerprint"></i>Monthly Attendance</a></li>
             <li class="@if($segment3 == 'monthly-salary') active @endif"><a href="{{ url('hr/reports/salary') }}"><i class="las la-fingerprint"></i>Monthly Salary</a></li>
+            @endif
+            @if($user->can('Bill Announcement') || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'bill-announcement') active @endif"><a href="{{ url('hr/reports/bill-announcement') }}"><i class="las la-file-alt"></i>Bill </a></li>
+            @endif
+            @if($user->can('Incentive Bonus') || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'incentive-bonus') active @endif"><a href="{{ url('hr/reports/incentive-bonus') }}"><i class="las la-file-alt"></i>Incentive Bonus </a></li>
             @endif
             @if($user->can('Bonus Report') || $user->can('Bonus') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'bonus') active @endif"><a href="{{ url('hr/reports/bonus') }}"><i class="las la-fingerprint"></i>Bonus</a></li>

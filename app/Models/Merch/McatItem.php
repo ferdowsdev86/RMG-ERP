@@ -34,7 +34,7 @@ class McatItem extends Model
 		return McatItem::
 		where('mcat_id', $data['mcat_id'])
 		->where('item_name', $data['item_name'])
-		->where('item_code', $data['item_code'])
+		// ->where('item_code', $data['item_code'])
 		->first();
 	}
 

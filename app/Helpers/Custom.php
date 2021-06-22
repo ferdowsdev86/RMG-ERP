@@ -7,6 +7,7 @@ use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\Unit;
 use App\Models\Merch\MrOrderBooking;
 use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\PoBooking;
 use App\Models\Merch\PoBookingDetail;
 use DB;
@@ -347,9 +348,10 @@ class Custom
             $where['mr_supplier_sup_id'] = $supplierId;
         }
         $cosBookingList = [];
-        $cosBookingList = DB::table('mr_order_bom_costing_booking as a')
+        $cosBookingList = DB::table('mr_po_bom_costing_booking as a')
                     ->select([
                         'a.id as cosId',
+                        'a.order_id',
                         'a.mr_cat_item_id',
                         'b.item_name',
                         'c.sup_name'
@@ -362,7 +364,7 @@ class Custom
                     ->toArray();
         $poBookingDetails = PoBookingDetail::where(['mr_order_entry_order_id' => $orderId])->pluck('mr_order_bom_costing_booking_id','id')->toArray();
         $result = [];
-        if(empty($poBookingDetails)) {
+/*       if(empty($poBookingDetails)) {
             foreach($cosBookingList as $key=>$cosBooking) {
                 $result[] = $cosBooking->sup_name.'('.$cosBooking->item_name.')';
             }
@@ -392,7 +394,20 @@ class Custom
                         $result[] = $cosBooking->sup_name.' ('.$cosBooking->item_name.')'.'~0|0|0.00%';
                     }
                }
+                $result[] = $cosBooking->sup_name.' ('.$cosBooking->item_name.')'.'~0|0|0.00%';
             }
+        }*/
+        foreach($cosBookingList as $key=>$cosBooking) {
+            //return $cosBooking;
+            $mr_order_bom_costing = DB::table('mr_po_bom_costing_booking')->where(['id' => $cosBooking->cosId])->first();
+            $precost_reqQty = $mr_order_bom_costing->precost_req_qty;
+            $mr_booking_qty = DB::table('mr_po_booking_detail')->select(DB::raw('sum(booking_qty) as booking_qty'), 'req_qty')->where(['mr_order_bom_costing_booking_id' => $cosBooking->cosId])->first();
+            //$mr_booking_qty = PoBookingDetail::where(['mr_order_bom_costing_booking_id' => $cosBooking->cosId])->first();
+            $booking_qty = $mr_booking_qty->booking_qty??0;
+            $reqQty = /*$mr_booking_qty->req_qty??*/$precost_reqQty;
+            $precentage = round(ceil((($booking_qty/$reqQty)*100)))??0;
+
+            $result[] = $cosBooking->sup_name.' ('.$cosBooking->item_name.')'.'~'.$booking_qty.'|'.$reqQty.'|'.$precentage.'%';
         }
         return $result;
     }
@@ -594,18 +609,18 @@ class Custom
                     }
                     $att = $otMinute;
                 }
-                $otHour += $att; 
+                $otHour += $att;
             }
         }
         //->get();
-        
+
         return $otHour;
 
     }
 
 
 
-    ///PI get booking 
+    ///PI get booking
     public static function getPiQty($booking_id)
     {
         $bookedPi =  DB::table('cm_pi_bom')
@@ -613,6 +628,14 @@ class Custom
                     ->sum('pi_qty');
         return $bookedPi;
     }
+
+/*    public static function getPiQty($booking_id)
+    {
+        $bookedPi =  DB::table('mr_po_booking_detail')
+            ->where('mr_po_booking_id', $booking_id)
+            ->sum('booking_qty');
+        return $bookedPi;
+    }*/
 
     public static function getPiQtyByPi($booking_id,$pi_id)
     {
@@ -622,13 +645,20 @@ class Custom
                     ->sum('pi_qty');
         return $bookedPi;
     }
-    
-    public static function getPiItemsQty($booking_id,$item)
+
+/*    public static function getPiItemsQty($booking_id,$item)
     {
         $bookedPi =  DB::table('cm_pi_bom')
                     ->where('mr_po_booking_id', $booking_id)
                     ->where('mr_order_booking_id',$item)
                     ->sum('pi_qty');
+        return $bookedPi;
+    }*/
+    public static function getPiItemsQty($booking_id)
+    {
+        $bookedPi =  DB::table('mr_po_booking_detail')
+                    ->where('mr_po_booking_id', $booking_id)
+                    ->sum('booking_qty');
         return $bookedPi;
     }
     public static function getPiItemsQtyByPi($booking_id,$item,$pi_id)
@@ -643,8 +673,8 @@ class Custom
 
     public static function getBookingItemNames($booking_id)
     {
-        $booking = DB::table('mr_order_booking AS mob')
-                    ->where('mob.mr_po_booking_id', $booking_id)
+        $booking = DB::table('mr_po_bom_costing_booking AS mob')
+                    ->where('mob.po_id', $booking_id)
                     ->Join('mr_cat_item As i','i.id','mob.mr_cat_item_id')
                     ->pluck('item_name')
                     ->unique()
@@ -660,7 +690,7 @@ class Custom
                     ->pluck('o.order_code')
                     ->unique()
                     ->toArray();
-        return $order;           
+        return $order;
     }
 
     public static function getCmPiBomInfoBy($btb,$cat,$item,$cons,$color,$size){
@@ -723,7 +753,7 @@ class Custom
                 'mob.size'=>$size,
                 'inv.cm_imp_invoice_id'=> $invoice_id
             ];
-        
+
         $booking = DB::table('mr_order_booking As mob')
                     ->select(
                         "mc.clr_name",
@@ -852,7 +882,7 @@ class Custom
         $number = round($number,1);
         $hour = explode(".", $number);
         if(isset($hour[1])){
-            return $hour[0].':'.round($hour[1]*6);   
+            return $hour[0].':'.round($hour[1]*6);
         }else
             return $hour[0];
     }
@@ -862,13 +892,13 @@ class Custom
         $number = round($number,1);
         $hour = explode(".", $number);
         if(isset($hour[1])){
-            $hour[1] = round($hour[1]*6);    
+            $hour[1] = round($hour[1]*6);
         }else{
             $hour[1] = '00';
         }
         return $hour[0].':'.$hour[1];
     }
-    
+
     public static function getLockDate(){
         return DB::table('hr_system_setting')->first()->salary_lock;
     }

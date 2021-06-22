@@ -21,6 +21,7 @@ class SalesContractController extends Controller
 
       $buyer=Buyer::pluck('b_name','b_id');
       $bank=Bank::pluck('bank_name','id');
+      //$bank=null;
       $country=Country::pluck('cnt_name','cnt_id');
       $unit=Unit::pluck('hr_unit_name','hr_unit_id');
 
@@ -109,18 +110,18 @@ class SalesContractController extends Controller
              ->get();
        }
 
-            $list ='<table class="table table-responsive table-bordered table-striped">
+            $list ='<table class="table table-responsive table-bordered table-striped" style= "width:100%;">
                       <thead>
-                        <th class="">
+                        <th width="30%" class="">
                          Order No
                         </th>
-                        <th class="">
+                        <th width="30%" class="">
                           Style
                         </th>
-                        <th class="">
+                        <th width="30%" class="">
                           Order Qty
                         </th>
-                        <th class="">
+                        <th width="30%" class="">
                         Order Delivary Date
                         </th>
                       </thead>
@@ -216,6 +217,7 @@ class SalesContractController extends Controller
             					->orderBy('po_ex_fty', "DESC")
             					->pluck('po_ex_fty')
             					->first();
+								
 
                 $list.='<tr>
                           <td>
@@ -248,7 +250,7 @@ class SalesContractController extends Controller
 
 	# Sales Store
   	public function salesStore(Request $request){
-  		// dd($request->all());
+  		 //dd($request->all());
 
        	$validator= Validator::make($request->all(),[
             'buyer'               => 'required|max:11',
@@ -301,17 +303,33 @@ class SalesContractController extends Controller
 		        'expire_date'     => $request->exp_date,
 						'cm_sales_contract_id' => $last_id
 					]);
+
+						
 					if(!empty($request->order_id)){
 
-		             	for($i=0; $i<sizeof($request->order_id); $i++){
-		                  	SalesContractOrder::insert([
-		                      	'cm_sales_contract_id'     => $last_sales_id,
-		                      	'mr_order_entry_order_id'  => $request->order_id[$i],
-		                      	'contract_fob'     => ($request->new_fob[$i] != null)? $request->new_fob[$i]: 0,
-		                      	'contract_value'     => ($request->new_order_value[$i] != null)? $request->new_order_value[$i]:0,
-		                      	'cm_sales_contract_amend_id'  => $last_id
-		                  	]);
-		              	}
+						if($request->new_fob){
+							for($i=0; $i<sizeof($request->order_id); $i++){
+								SalesContractOrder::insert([
+									'cm_sales_contract_id'     => $last_sales_id,
+									'mr_order_entry_order_id'  => $request->order_id[$i],
+									'contract_fob'     => ($request->new_fob[$i] != null)? $request->new_fob[$i]: 0,
+									'contract_value'     => ($request->new_order_value[$i] != null)? $request->new_order_value[$i]:0,
+									'cm_sales_contract_amend_id'  => $last_id
+								]);
+							}
+						}else{
+							for($i=0; $i<sizeof($request->order_id); $i++){
+								SalesContractOrder::insert([
+									'cm_sales_contract_id'     => $last_sales_id,
+									'mr_order_entry_order_id'  => $request->order_id[$i],
+									'contract_fob'     => ($request->fob[$i] != null)? $request->fob[$i]: 0,
+									'contract_value'     => ($request->order_value[$i] != null)? $request->order_value[$i]:0,
+									'cm_sales_contract_amend_id'  => $last_id
+								]);
+							}
+						}
+
+		             	
 		            }
 
 		            DB::commit();
@@ -572,18 +590,32 @@ class SalesContractController extends Controller
 
 	         	SalesContractOrder::where('cm_sales_contract_amend_id', $last_id)->delete();
 
-	          	if(!empty($request->order_id)){
+				 if(!empty($request->order_id)){
 
-	             	for($i=0; $i<sizeof($request->order_id); $i++){
-	                  	SalesContractOrder::insert([
-	                      	'cm_sales_contract_id'     => $last_sales_id,
-	                      	'mr_order_entry_order_id'     => $request->order_id[$i],
-	                      	'contract_fob'     => ($request->new_fob[$i] != null)? $request->new_fob[$i]: 0,
-	                      	'contract_value'     => ($request->new_order_value[$i] != null)? $request->new_order_value[$i]:0,
-	                      	'cm_sales_contract_amend_id'  => $last_id
-	                  	]);
-	              	}
-		        }
+					if($request->new_fob){
+						for($i=0; $i<sizeof($request->order_id); $i++){
+							SalesContractOrder::insert([
+								'cm_sales_contract_id'     => $last_sales_id,
+								'mr_order_entry_order_id'  => $request->order_id[$i],
+								'contract_fob'     => ($request->new_fob[$i] != null)? $request->new_fob[$i]: 0,
+								'contract_value'     => ($request->new_order_value[$i] != null)? $request->new_order_value[$i]:0,
+								'cm_sales_contract_amend_id'  => $last_id
+							]);
+						}
+					}else{
+						for($i=0; $i<sizeof($request->order_id); $i++){
+							SalesContractOrder::insert([
+								'cm_sales_contract_id'     => $last_sales_id,
+								'mr_order_entry_order_id'  => $request->order_id[$i],
+								'contract_fob'     => ($request->fob[$i] != null)? $request->fob[$i]: 0,
+								'contract_value'     => ($request->order_value[$i] != null)? $request->order_value[$i]:0,
+								'cm_sales_contract_amend_id'  => $last_id
+							]);
+						}
+					}
+
+					 
+				}
 
 		         DB::commit();
 

@@ -18,7 +18,7 @@
                 @if($input['report_format'] == 0 || ($input['report_format'] == 1 && $format != null))
                 <div class="page-header">
                     <h2 style="margin:4px 10px; font-weight: bold; text-align: center;">Salary @if($input['report_format'] == 0) Details @else Summary @endif Report </h2>
-                    <h4  style="text-align: center;">Month : {{ date('M Y', strtotime($input['month'])) }} </h4>
+                    <h4  style="text-align: center;">Month : {{ date('M Y', strtotime($input['year_month'])) }} </h4>
                 </div>
                 
                 @endif
@@ -99,7 +99,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                        @php $i = 0; $otHourSum=0; $salarySum=0; $month = $input['month']; @endphp
+                        @php $i = 0; $otHourSum=0; $salarySum=0; $month = $input['year_month']; @endphp
                         @if(count($employees) > 0)
                             @foreach($employees as $employee)
                                 @php

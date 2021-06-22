@@ -1,23 +1,24 @@
 <?php
+use App\Models\District;
 use App\Models\Employee;
 use App\Models\Hr\Area;
+use App\Models\Hr\BillType;
+use App\Models\Hr\BonusType;
 use App\Models\Hr\Department;
 use App\Models\Hr\Designation;
+use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\Floor;
 use App\Models\Hr\HrMonthlySalary;
+use App\Models\Hr\Leave;
 use App\Models\Hr\Line;
+use App\Models\Hr\Location;
 use App\Models\Hr\SalaryAudit;
 use App\Models\Hr\Section;
 use App\Models\Hr\Shift;
 use App\Models\Hr\Subsection;
-use App\Models\Hr\Location;
 use App\Models\Hr\Unit;
-use App\Models\Hr\EarnedLeave;
-use App\Models\Hr\Leave;
-use App\Models\District;
 use App\Models\Upazilla;
 use App\Models\UserLog;
-use App\Models\Hr\BonusType;
 use App\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -79,6 +80,36 @@ if(!function_exists('salary_lock_date')){
 
     }
 }
+
+/*
+ * Get maximum salary from benefits table
+ */
+
+if(!function_exists('get_salary_max')){
+    function get_salary_max()
+    {
+        return  Cache::remember('salary_max', 100000000, function () {
+            return DB::table('hr_benefits')->max('ben_current_salary');
+        });
+
+    }
+}
+
+/*
+ * Get minimum salary from benefits table
+ */
+
+if(!function_exists('get_salary_min')){
+    function get_salary_min()
+    {
+        return  Cache::remember('salary_min', 100000000, function () {
+            return DB::table('hr_benefits')->min('ben_current_salary');
+        });
+
+    }
+}
+
+
 
 if(!function_exists('maritial_bangla')){
     function maritial_bangla($info)
@@ -1207,11 +1238,30 @@ function monthly_navbar($yearMonth){
     }
     return $months;
 }
+
 if(!function_exists('bill_type_by_id')){
     function bill_type_by_id()
     {
-        return ['1'=>'Tiffin','2'=>'Dinner', '3'=>'Lunch', '4'=>'Iftar'];
+        //return ['1'=>'Tiffin','2'=>'Dinner', '3'=>'Lunch', '4'=>'Iftar'];
+        return  Cache::remember('bill_type_by_id', Carbon::now()->addHour(12), function () {
+            return BillType::pluck('name', 'id');
+        });
     }
 }
+
+if(!function_exists('attendance_table')){
+    function attendance_table()
+    {
+        return [
+            '1'=>'hr_attendance_mbm',
+            '2'=>'hr_attendance_ceil', 
+            '3'=>'hr_attendance_aql', 
+            '4'=>'hr_attendance_mbm',
+            '5'=>'hr_attendance_mbm',
+            '8'=>'hr_attendance_cew'
+        ];
+    }
+}
+
 
 

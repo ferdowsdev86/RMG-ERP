@@ -1,3 +1,15 @@
+<!----
+   | Include instruction
+   | Pass variable either you want to keep that filtering or not
+   |
+   | Example: include('common.right-navbar', ['filter_status' => 0 ])
+   | 
+   | Unit : filter_unit
+   | Location : filter_location
+   | 
+----->
+
+
 @push('css')
   <style>
     .navbar-modal{width: 260px !important; box-shadow: -2px 0px 6px 1px; }
@@ -5,7 +17,7 @@
     .group-checkbox{margin-top: 5px; margin-left: 5px;}
   </style>
 @endpush
-<div class="modal right fade" id="right_modal_navbar" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
+<div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
   <div class="modal-dialog modal-lg navbar-modal" role="document" >
     <div class="modal-content">
       <div class="modal-header">
@@ -21,9 +33,15 @@
       <div class="modal-content-result" id="content-result">
         <form id="filterForm">
           <div class="filter-section">
+
+            <!--- yeild extra options in the top -->
             @yield('right-nav-top')
+
+
+            <!--- check unit is passed or not --->
+            @if(!isset($filter_unit))
             <div class="form-group mb-2">
-              <label for="" class="m-0 fwb"><h5>Unit <input type='checkbox' id="unit" class="unit-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></h5></label>
+              <label for="" class="m-0 fwb">Unit <input type='checkbox' id="unit" class="unit-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></label>
               <hr class="mt-2">
               <div class="row">
                 @foreach(unit_by_id()->chunk(2) as $unitList)
@@ -38,8 +56,13 @@
                 @endforeach
               </div>
             </div>
+            @endif
+            <!--- end unit filter -->
+
+            <!--- check location is passed or not --->
+            @if(!isset($filter_location))
             <div class="form-group mb-2">
-              <label for="" class="m-0 fwb"><h5>Location <input type='checkbox' id="location" class="location-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></h5></label>
+              <label for="" class="m-0 fwb">Location <input type='checkbox' id="location" class="location-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></label>
               <hr class="mt-2">
               <div class="row">
                 @foreach(location_by_id()->chunk(3) as $locationList)
@@ -54,6 +77,10 @@
                 @endforeach
               </div>
             </div>
+
+            @endif
+            <!-- end filter location -->
+
             <hr class="mt-2">
             <div class="form-group has-float-label select-search-group">
               <select name="area" class="form-control capitalize select-search" id="area">
@@ -116,6 +143,19 @@
             </div>
             <hr class="mt-2">
             <div class="form-group has-float-label select-search-group">
+              <select name="designation" class="form-control capitalize select-search" id="designation" >
+                  <option selected="" value="">Choose Designation...</option>
+                  @foreach(designation_by_id() as $key => $designation)
+                  <option value="{{ $key }}">{{ $designation['hr_designation_name'] }}</option>
+                  @endforeach
+              </select>
+              <label for="designation">Designation</label>
+            </div>
+
+            <!--- check otnonot is passed or not --->
+            @if(!isset($filter_otnonot))
+            <hr class="mt-2">
+            <div class="form-group has-float-label select-search-group">
               <select name="otnonot" class="form-control capitalize select-search" id="otnonot" >
                   <option selected="" value="">Choose...</option>
                   <option value="0">Non-OT</option>
@@ -123,6 +163,12 @@
               </select>
               <label for="otnonot">OT/Non-OT</label>
             </div>
+            @endif
+            <!-- end ot/nonot filter -->
+
+
+            <!--- check status is passed or not --->
+            @if(!isset($filter_status))
             <hr class="mt-2">
             
             <div class="form-group mb-2">
@@ -157,6 +203,10 @@
                 
               </div>
             </div>
+            @endif
+            <!-- end status section -->
+
+
             @yield('right-nav')
             
             <hr class="mt-2">

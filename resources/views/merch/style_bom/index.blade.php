@@ -44,16 +44,16 @@
                 <div class="panel panel-success">
                     <div class="panel-body pb-2">
                         @include('merch.common.style_info')
-                    </div> 
+                    </div>
                 </div>
                 <div class="panel panel-info table-list-section">
                         <form class="form-horizontal" role="form" method="post" id="bomForm">
                             <input type="hidden" name="stl_id" value="{{ $style->stl_id }}">
                             <input type="hidden" id="change-flag" value="0">
                             <input type="hidden" id="bom_status" name="bom_status" value="{{ $style->bom_status}}">
-                            {{ csrf_field() }} 
+                            {{ csrf_field() }}
                             <div class="panel-body">
-                                
+
                                 <div class='row'>
                                     <div class='col-sm-12 table-wrapper-scroll-y table-custom-scrollbar'>
                                         <table class="table table-bordered table-hover table-fixed table-head" id="itemList">
@@ -90,22 +90,22 @@
                                                                 <ul>
                                                                   <li>
                                                                     <a class="textblack arrows-context add-arrows" data-catid="{{ $itemBom->mcat_id }}"><i class="las la-cart-plus"></i> Add Row</a>
-                                                                  </li>   
+                                                                  </li>
                                                                   <li>
                                                                     <a class="textblack arrows-context remove-arrows"  data-catid="{{ $itemBom->mcat_id }}" ><i class="las la-trash"></i> Remove Row</a>
-                                                                  </li>           
+                                                                  </li>
                                                                   <li>
                                                                     <a class="textblack arrows-context add-new" data-type="item" data-catid="{{ $itemBom->mcat_id }}" id="additem_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"><i class="las la-folder-plus"></i> Add New Item</a>
                                                                 </li>
                                                                 </ul>
                                                             </div>
-                                                            
+
                                                         </td>
                                                         <td>
                                                             <input type="hidden" id="bomitemid_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" name="bomitemid[]" value="{{ $itemBom->id }}">
                                                             <input type="hidden" id="itemcatid_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" value="{{ $itemBom->mcat_id }}" name="itemcatid[]">
                                                             <input type="hidden" id="itemid_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" value="{{ $itemBom->mr_cat_item_id }}" class="itemid" name="itemid[]">
-                                                            <input type="text" data-category="{{ $itemBom->mcat_id }}" data-type="item" name="item[]" id="item_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control autocomplete_txt items-{{ $itemBom->mcat_id}}" autocomplete="off" onClick="this.select()" value="{{ $getItems[$itemBom->mr_cat_item_id]->item_name??'' }}">
+                                                            <input type="text" data-category="{{ $itemBom->mcat_id }}" data-type="item" name="item[]" id="item_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control autocomplete_txt items-{{ $itemBom->mcat_id}}" autocomplete="off"  value="{{ $getItems[$itemBom->mr_cat_item_id]->item_name??'' }}">
                                                         </td>
                                                         <td>
                                                           <input type="text" data-type="description" name="description[]" id="description_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" value="{{ $itemBom->item_description }}">
@@ -133,7 +133,7 @@
                                                                       @endforeach
                                                                       @endif
                                                                     </select>
-                                                                    
+
                                                                 </div>
                                                                 <div class="col-3 pl-0 pr-0 pt-2">
                                                                     <a class="btn btn-xs btn-primary text-white addSupplier add-new" data-type="supplier" id="addsupplier_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-catid="{{ $itemBom->mcat_id }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Supplier">
@@ -146,7 +146,7 @@
                                                         <td>
                                                             <div class="row m-0">
                                                                 <div class="col-9 p-0">
-                                                                    
+
                                                                     <select name="article[]" id="article_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control articlechange" >
                                                                       <option value=""> - Select - </option>
                                                                       @if(isset($getArticle[$itemBom->mr_supplier_sup_id]))
@@ -163,32 +163,48 @@
                                                                     </a>
                                                                 </div>
                                                             </div>
-                                                            
+
                                                         </td>
+{{--                                                        <td>--}}
+{{--                                                            <select name="uom[]" id="uom_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control uomchange" >--}}
+{{--                                                              <option value=""> - Select - </option>--}}
+{{--                                                              @if(isset($getItems[$itemBom->mr_cat_item_id]))--}}
+{{--                                                              @foreach($getItems[$itemBom->mr_cat_item_id]->uom as $key => $itemuom)--}}
+{{--                                                              <option value="{{ $itemuom }}" @if($itemuom == $itemBom->uom) selected @endif>{{ $itemuom }}</option>--}}
+{{--                                                              @endforeach--}}
+{{--                                                              @endif--}}
+{{--                                                            </select>--}}
+{{--                                                            <input type="hidden" class="uomname" name="uomname[]" id="uomname_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" value="{{ $itemBom->uom }}">--}}
+{{--                                                        </td>--}}
+
                                                         <td>
-                                                            <select name="uom[]" id="uom_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control uomchange" >
-                                                              <option value=""> - Select - </option>
-                                                              @if(isset($getItems[$itemBom->mr_cat_item_id]))
-                                                              @foreach($getItems[$itemBom->mr_cat_item_id]->uom as $key => $itemuom)
-                                                              <option value="{{ $itemuom }}" @if($itemuom == $itemBom->uom) selected @endif>{{ $itemuom }}</option>
-                                                              @endforeach
-                                                              @endif
+                                                            <select name="uom[]"
+                                                                    id="uom_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
+                                                                    class="form-control uomchange">
+                                                                <option value=""> - Select -</option>
+                                                                @foreach($uomList as $uom)
+                                                                    <option value="{{$uom->text}}" {{$uom->text == $itemBom->uom ? 'selected': ''}}>{{$uom->text}}</option>
+                                                                @endforeach
                                                             </select>
-                                                            <input type="hidden" class="uomname" name="uomname[]" id="uomname_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" value="{{ $itemBom->uom }}">
+                                                            <input type="hidden" class="uomname" name="uomname[]"
+                                                                   id="uomname_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
+                                                                   value="{{ $itemBom->uom }}">
+                                                        </td>
+
+
+                                                        <td>
+                                                            <input type="text" step="any" min="0" name="consumption[]" id="consumption_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-category="{{ $itemBom->mcat_id }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" value="{{ $itemBom->consumption }}">
                                                         </td>
                                                         <td>
-                                                            <input type="text" step="any" min="0" name="consumption[]" id="consumption_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-category="{{ $itemBom->mcat_id }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $itemBom->consumption }}">
+                                                            <input type="text" step="any" min="0" data-category="{{ $itemBom->mcat_id }}" name="extraper[]" id="extraper_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $itemBom->extra_percent }}">
                                                         </td>
                                                         <td>
-                                                            <input type="text" step="any" min="0" data-category="{{ $itemBom->mcat_id }}" name="extraper[]" id="extraper_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $itemBom->extra_percent }}">
-                                                        </td>
-                                                        <td>
-                                                            <input type="text" step="any" min="0" name="extraqty[]" id="extraqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" readonly value="{{ $itemBom->qty }}">
+                                                            <input type="text" step="any" min="0" name="extraqty[]" id="extraqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  readonly value="{{ $itemBom->qty }}">
                                                         </td>
                                                         <td>
                                                             <input type="text" step="any" min="0" name="total[]" id="total_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly value="{{ $itemBom->total }}">
                                                         </td>
-                                                        
+
                                                     </tr>
                                                 @endforeach
                                                 @endif
@@ -199,22 +215,22 @@
                                                             <ul>
                                                               <li>
                                                                 <a class="textblack arrows-context add-arrows" data-catid="{{ $itemCat->mcat_id }}"><i class="las la-cart-plus"></i> Add Row</a>
-                                                              </li>   
+                                                              </li>
                                                               <li>
                                                                 <a class="textblack arrows-context remove-arrows"  data-catid="{{ $itemCat->mcat_id }}" ><i class="las la-trash"></i> Remove Row</a>
-                                                              </li>           
+                                                              </li>
                                                               <li>
                                                                 <a class="textblack arrows-context add-new" data-type="item" data-catid="{{ $itemCat->mcat_id }}" id="additem_{{ $itemCat->mcat_id}}_1"><i class="las la-folder-plus"></i> Add New Item</a>
                                                             </li>
                                                             </ul>
                                                         </div>
-                                                        
+
                                                     </td>
                                                     <td>
                                                         <input type="hidden" id="bomitemid_{{ $itemCat->mcat_id}}_1" name="bomitemid[]" value="">
                                                         <input type="hidden" id="itemcatid_{{ $itemCat->mcat_id}}_1" value="{{ $itemCat->mcat_id}}" name="itemcatid[]">
                                                         <input type="hidden" id="itemid_{{ $itemCat->mcat_id}}_1" value="" class="itemid" name="itemid[]">
-                                                        <input type="text" data-category="{{ $itemCat->mcat_id }}" data-type="item" name="item[]" id="item_{{ $itemCat->mcat_id}}_1" class="form-control autocomplete_txt items-{{ $itemCat->mcat_id}}" autocomplete="off" onClick="this.select()">
+                                                        <input type="text" data-category="{{ $itemCat->mcat_id }}" data-type="item" name="item[]" id="item_{{ $itemCat->mcat_id}}_1" class="form-control autocomplete_txt items-{{ $itemCat->mcat_id}}" autocomplete="off" >
                                                     </td>
                                                     <td>
                                                       <input type="text" data-type="description" name="description[]" id="description_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off">
@@ -222,7 +238,7 @@
                                                     <td>
                                                       <select name="color[]" id="color_{{ $itemCat->mcat_id}}_1" class="form-control" data-toggle="tooltip" data-placement="top" title="" data-original-title="this.value">
                                                           <option value=""> - Select - </option>
-                                                          
+
                                                       </select>
                                                     </td>
                                                     <td>
@@ -235,7 +251,7 @@
                                                                 <select name="supplier[]" id="supplier_{{ $itemCat->mcat_id}}_1" data-category="{{ $itemCat->mcat_id }}" class="form-control supplier" disabled>
                                                                   <option value=""> - Select - </option>
                                                                 </select>
-                                                                
+
                                                             </div>
                                                             <div class="col-3 pl-0 pr-0 pt-2">
                                                                 <a class="btn btn-xs btn-primary text-white addSupplier add-new" data-type="supplier" id="addsupplier_{{ $itemCat->mcat_id}}_1" data-catid="{{ $itemCat->mcat_id }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Supplier">
@@ -248,7 +264,7 @@
                                                     <td>
                                                         <div class="row m-0">
                                                             <div class="col-9 p-0">
-                                                                
+
                                                                 <select name="article[]" id="article_{{ $itemCat->mcat_id}}_1" class="form-control articlechange " disabled>
                                                                   <option value=""> - Select - </option>
                                                                 </select>
@@ -260,35 +276,35 @@
                                                                 </a>
                                                             </div>
                                                         </div>
-                                                        
+
                                                     </td>
                                                     <td>
-                                                        
+
                                                         <select name="uom[]" id="uom_{{ $itemCat->mcat_id}}_1" class="form-control uomchange" disabled>
                                                           <option value=""> - Select - </option>
                                                         </select>
                                                         <input type="hidden" class="uomname" name="uomname[]" id="uomname_{{ $itemCat->mcat_id}}_1" value="">
                                                     </td>
                                                     <td>
-                                                        <input type="text" step="any" min="0" value="0" name="consumption[]" id="consumption_{{ $itemCat->mcat_id}}_1" data-category="{{ $itemCat->mcat_id }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()">
+                                                        <input type="text" step="any" min="0" value="0" name="consumption[]" id="consumption_{{ $itemCat->mcat_id}}_1" data-category="{{ $itemCat->mcat_id }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;">
                                                     </td>
                                                     <td>
-                                                        <input type="text" step="any" min="0" value="5" data-category="{{ $itemCat->mcat_id }}" name="extraper[]" id="extraper_{{ $itemCat->mcat_id}}_1" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()">
+                                                        <input type="text" step="any" min="0" value="5" data-category="{{ $itemCat->mcat_id }}" name="extraper[]" id="extraper_{{ $itemCat->mcat_id}}_1" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" >
                                                     </td>
                                                     <td>
-                                                        <input type="text" step="any" min="0" value="0" name="extraqty[]" id="extraqty_{{ $itemCat->mcat_id}}_1" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" readonly>
+                                                        <input type="text" step="any" min="0" value="0" name="extraqty[]" id="extraqty_{{ $itemCat->mcat_id}}_1" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  readonly>
                                                     </td>
                                                     <td>
                                                         <input type="text" step="any" min="0" value="0" name="total[]" id="total_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly>
                                                     </td>
-                                                    
+
                                                 </tr>
-                                                
+
                                             </tbody>
                                             @endforeach
-                                            
+
                                         </table>
-                                        
+
                                     </div>
                                 </div>
                                 <div class="row">
@@ -300,14 +316,14 @@
                                 </div>
                             </div>
                         </form>
-                    </div> 
+                    </div>
               </div>
             </div>
         </div><!-- /.page-content -->
     </div>
 </div>
 <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
-  <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+  <div class="modal-dialog modal-lg right-modal-width" role="document" >
     <div class="modal-content">
       <div class="modal-header">
         <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
@@ -322,18 +338,19 @@
         <div class="modal-content-result" id="content-result"></div>
 
       </div>
-      
+
     </div>
   </div>
 </div>
-<div class="calculator_section">
-  @include('common.calculator')
-</div>
+{{--<div class="calculator_section">--}}
+{{--  @include('common.calculator')--}}
+{{--</div>--}}
 @push('js')
 <script src="{{ asset('assets/js/jquery-ui.js')}}"></script>
 
 <script>
     var getColor = {!! json_encode($getColor) !!};
+    var uomList = {!! json_encode($uomList) !!}
 </script>
 <script src="{{ asset('assets/js/bom.js')}}"></script>
 <script>
@@ -369,21 +386,22 @@
                 data: form.serialize(), // serializes the form's elements.
                 success: function(response)
                 {
-                  
                   if(response.type === 'success'){
                     if(savetype =='manual' ){
                       $.notify(response.message, response.type);
-                    }else if(savetype =='cost'){
-                      $.notify('Saved '+savetype, response.type);
-                    }else{
-                      $.notify('Item has been '+savetype, response.type);
                     }
+/*                    else if(savetype =='cost'){
+                      $.notify('Saved '+savetype, response.type);
+                    }
+                    else{
+                      $.notify('Item has been '+savetype, response.type);
+                    }*/
                     var bomindex = $('input[name="bomitemid[]"]');
                     $.each(response.value, function(i, el) {
                         var bomid = bomindex[i].getAttribute('id');
                         $("#"+bomid).val(el);
                     });
-                     
+
                   }
                   $(".app-loader").hide();
                 },
@@ -401,7 +419,7 @@
                       var value = errors[key];
                       $.notify(value[0], 'error');
                     }
-                     
+
                   }
                 }
              });
@@ -412,7 +430,6 @@
         }else{
           $(".app-loader").hide();
         }
-        
     };
 </script>
 @endpush

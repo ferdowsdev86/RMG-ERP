@@ -18,6 +18,7 @@ use App\Models\Hr\YearlyHolyDay;
 use App\Repository\Hr\AttendanceProcessRepository;
 use App\Repository\Hr\SalaryRepository;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use DB;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
@@ -33,7 +34,7 @@ class TestXYZController extends Controller
     }
     public function rfidUpdate()
     {
-        return $this->checkNoData();
+        return $this->workingWorkReport();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -2020,242 +2021,15 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId =9071;//15794;//9071; //3762;
+        $asId =16489;//15794;//9071; //3762;
         $year = 2021;
         $month = '05';
-        $totalDay = 26;
+        $totalDay = 31;
         return $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
     }
 
     public function holidayRoasterUpload(){
-        $data = array(
-            0 => array('associate_id' => '19L107572N', 'day' => '19-05-2021'),
-            1 => array('associate_id' => '21A109184N', 'day' => '20-05-2021'),
-            2 => array('associate_id' => '18J105703N', 'day' => '19-05-2021'),
-            3 => array('associate_id' => '19L107571N', 'day' => '05-05-2021'),
-            4 => array('associate_id' => '19M107434N', 'day' => '19-05-2021'),
-            5 => array('associate_id' => '16H105655N', 'day' => '18-05-2021'),
-            6 => array('associate_id' => '18G105584N', 'day' => '19-05-2021'),
-            7 => array('associate_id' => '19M107428N', 'day' => '20-05-2021'),
-            8 => array('associate_id' => '18C105544N', 'day' => '09-05-2021'),
-            9 => array('associate_id' => '15B105413N', 'day' => '19-05-2021'),
-            10 => array('associate_id' => '18M105633N', 'day' => '06-05-2021'),
-            11 => array('associate_id' => '19M107377N', 'day' => '19-05-2021'),
-            12 => array('associate_id' => '21A109170N', 'day' => '09-05-2021'),
-            13 => array('associate_id' => '18E105707N', 'day' => '18-05-2021'),
-            14 => array('associate_id' => '19M107431N', 'day' => '18-05-2021'),
-            15 => array('associate_id' => '18G105604N', 'day' => '06-05-2021'),
-            16 => array('associate_id' => '17M105578N', 'day' => '06-05-2021'),
-            17 => array('associate_id' => '15A105414N', 'day' => '06-05-2021'),
-            18 => array('associate_id' => '21A109093N', 'day' => '04-05-2021'),
-            19 => array('associate_id' => '19H104600N', 'day' => '09-05-2021'),
-            20 => array('associate_id' => '19M107383N', 'day' => '20-05-2021'),
-            21 => array('associate_id' => '17J500675O', 'day' => '19-05-2021'),
-            22 => array('associate_id' => '19M107425N', 'day' => '20-05-2021'),
-            23 => array('associate_id' => '14K104892N', 'day' => '22-05-2021'),
-            24 => array('associate_id' => '13B105402N', 'day' => '20-05-2021'),
-            25 => array('associate_id' => '21C110920N', 'day' => '20-05-2021'),
-            26 => array('associate_id' => '17M104011N', 'day' => '20-05-2021'),
-            27 => array('associate_id' => '21C110789N', 'day' => '19-05-2021'),
-            28 => array('associate_id' => '16G104227N', 'day' => '20-05-2021'),
-            29 => array('associate_id' => '15A104891N', 'day' => '20-05-2021'),
-            30 => array('associate_id' => '21A109189N', 'day' => '20-05-2021'),
-            31 => array('associate_id' => '19H500590O', 'day' => '19-05-2021'),
-            32 => array('associate_id' => '18J103896N', 'day' => '19-05-2021'),
-            33 => array('associate_id' => '13J105044N', 'day' => '19-05-2021'),
-            34 => array('associate_id' => '21D111484N', 'day' => '19-05-2021'),
-            35 => array('associate_id' => '20M108454N', 'day' => '19-05-2021'),
-            36 => array('associate_id' => '18F104626N', 'day' => '19-05-2021'),
-            37 => array('associate_id' => '16A105371N', 'day' => '19-05-2021'),
-            38 => array('associate_id' => '19M107430N', 'day' => '19-05-2021'),
-            39 => array('associate_id' => '20K106868N', 'day' => '20-05-2021'),
-            40 => array('associate_id' => '19M107452N', 'day' => '19-05-2021'),
-            41 => array('associate_id' => '17K104253N', 'day' => '19-05-2021'),
-            42 => array('associate_id' => '19C500648O', 'day' => '20-05-2021'),
-            43 => array('associate_id' => '20L107713N', 'day' => '19-05-2021'),
-            44 => array('associate_id' => '18J105650N', 'day' => '20-05-2021'),
-            45 => array('associate_id' => '17K105442N', 'day' => '20-05-2021'),
-            46 => array('associate_id' => '18F105705N', 'day' => '20-05-2021'),
-            47 => array('associate_id' => '17M105530N', 'day' => '19-05-2021'),
-            48 => array('associate_id' => '12L105136N', 'day' => '19-05-2021'),
-            49 => array('associate_id' => '20M108825N', 'day' => '20-05-2021'),
-            50 => array('associate_id' => '21D501432O', 'day' => '19-05-2021'),
-            51 => array('associate_id' => '16M105467N', 'day' => '20-05-2021'),
-            52 => array('associate_id' => '18M500619O', 'day' => '20-05-2021'),
-            53 => array('associate_id' => '16B500686O', 'day' => '20-05-2021'),
-            54 => array('associate_id' => '16D500689O', 'day' => '20-05-2021'),
-            55 => array('associate_id' => '16J105512N', 'day' => '20-05-2021'),
-            56 => array('associate_id' => '17G105500N', 'day' => '19-05-2021'),
-            57 => array('associate_id' => '19M107457N', 'day' => '20-05-2021'),
-            58 => array('associate_id' => '17M105529N', 'day' => '19-05-2021'),
-            59 => array('associate_id' => '17J105607N', 'day' => '19-05-2021'),
-            60 => array('associate_id' => '21D111290N', 'day' => '20-05-2021'),
-            61 => array('associate_id' => '19M107435N', 'day' => '20-05-2021'),
-            62 => array('associate_id' => '21A108967N', 'day' => '19-05-2021'),
-            63 => array('associate_id' => '12M105293N', 'day' => '19-05-2021'),
-            64 => array('associate_id' => '14K500726O', 'day' => '19-05-2021'),
-            65 => array('associate_id' => '19M107419N', 'day' => '20-05-2021'),
-            66 => array('associate_id' => '17A500671O', 'day' => '19-05-2021'),
-            67 => array('associate_id' => '17M105554N', 'day' => '19-05-2021'),
-            68 => array('associate_id' => '19F105821N', 'day' => '20-05-2021'),
-            69 => array('associate_id' => '10A105299N', 'day' => '19-05-2021'),
-            70 => array('associate_id' => '13B104679N', 'day' => '20-05-2021'),
-            71 => array('associate_id' => '17G104208N', 'day' => '20-05-2021'),
-            72 => array('associate_id' => '15B105416N', 'day' => '20-05-2021'),
-            73 => array('associate_id' => '13H104944N', 'day' => '20-05-2021'),
-            74 => array('associate_id' => '18A500407O', 'day' => '20-05-2021'),
-            75 => array('associate_id' => '15C104857N', 'day' => '19-05-2021'),
-            76 => array('associate_id' => '21A109027N', 'day' => '20-05-2021'),
-            77 => array('associate_id' => '19M107456N', 'day' => '20-05-2021'),
-            78 => array('associate_id' => '16C105469N', 'day' => '19-05-2021'),
-            79 => array('associate_id' => '17L105486N', 'day' => '19-05-2021'),
-            80 => array('associate_id' => '19B105691N', 'day' => '19-05-2021'),
-            81 => array('associate_id' => '14L105296N', 'day' => '19-05-2021'),
-            82 => array('associate_id' => '21C110873N', 'day' => '18-05-2021'),
-            83 => array('associate_id' => '19M107410N', 'day' => '20-05-2021'),
-            84 => array('associate_id' => '15E105476N', 'day' => '19-05-2021'),
-            85 => array('associate_id' => '17E105524N', 'day' => '20-05-2021'),
-            86 => array('associate_id' => '20M108708N', 'day' => '20-05-2021'),
-            87 => array('associate_id' => '17K105504N', 'day' => '20-05-2021'),
-            88 => array('associate_id' => '11L105351N', 'day' => '19-05-2021'),
-            89 => array('associate_id' => '17D105498N', 'day' => '20-05-2021'),
-            90 => array('associate_id' => '19F105694N', 'day' => '19-05-2021'),
-            91 => array('associate_id' => '21D111525N', 'day' => '20-05-2021'),
-            92 => array('associate_id' => '21D111421N', 'day' => '20-05-2021'),
-            93 => array('associate_id' => '15A104476N', 'day' => '20-05-2021'),
-            94 => array('associate_id' => '21B501178O', 'day' => '19-05-2021'),
-            95 => array('associate_id' => '21C501372O', 'day' => '19-05-2021'),
-            96 => array('associate_id' => '11L105289N', 'day' => '19-05-2021'),
-            97 => array('associate_id' => '16C104704N', 'day' => '22-05-2021'),
-            98 => array('associate_id' => '21A108929N', 'day' => '20-05-2021'),
-            99 => array('associate_id' => '17J105622N', 'day' => '19-05-2021'),
-            100 => array('associate_id' => '21D111485N', 'day' => '20-05-2021'),
-            101 => array('associate_id' => '18A105565N', 'day' => '19-05-2021'),
-            102 => array('associate_id' => '20L107726N', 'day' => '20-05-2021'),
-            103 => array('associate_id' => '17A104743N', 'day' => '19-05-2021'),
-            104 => array('associate_id' => '20L107838N', 'day' => '20-05-2021'),
-            105 => array('associate_id' => '19F105754N', 'day' => '20-05-2021'),
-            106 => array('associate_id' => '20L108117N', 'day' => '20-05-2021'),
-            107 => array('associate_id' => '12L104967N', 'day' => '19-05-2021'),
-            108 => array('associate_id' => '20M108717N', 'day' => '20-05-2021'),
-            109 => array('associate_id' => '21C110782N', 'day' => '19-05-2021'),
-            110 => array('associate_id' => '17G105495N', 'day' => '19-05-2021'),
-            111 => array('associate_id' => '08H105311N', 'day' => '19-05-2021'),
-            112 => array('associate_id' => '19M107421N', 'day' => '22-05-2021'),
-            113 => array('associate_id' => '17J104593N', 'day' => '20-05-2021'),
-            114 => array('associate_id' => '19G105819N', 'day' => '20-05-2021'),
-            115 => array('associate_id' => '11L105069N', 'day' => '20-05-2021'),
-            116 => array('associate_id' => '18G105635N', 'day' => '20-05-2021'),
-            117 => array('associate_id' => '20L107822N', 'day' => '19-05-2021'),
-            118 => array('associate_id' => '17A500398O', 'day' => '19-05-2021'),
-            119 => array('associate_id' => '19M107492N', 'day' => '18-05-2021'),
-            120 => array('associate_id' => '13G105406N', 'day' => '19-05-2021'),
-            121 => array('associate_id' => '19M107512N', 'day' => '19-05-2021'),
-            122 => array('associate_id' => '18A500341O', 'day' => '20-05-2021'),
-            123 => array('associate_id' => '20K107177N', 'day' => '19-05-2021'),
-            124 => array('associate_id' => '13D105335N', 'day' => '20-05-2021'),
-            125 => array('associate_id' => '21D111476N', 'day' => '19-05-2021'),
-            126 => array('associate_id' => '19M500956O', 'day' => '19-05-2021'),
-            127 => array('associate_id' => '20E501092O', 'day' => '20-05-2021'),
-            128 => array('associate_id' => '21B109417N', 'day' => '20-05-2021'),
-            129 => array('associate_id' => '21D111383N', 'day' => '19-05-2021'),
-            130 => array('associate_id' => '20L107874N', 'day' => '20-05-2021'),
-            131 => array('associate_id' => '21D111413N', 'day' => '11-05-2021'),
-            132 => array('associate_id' => '20M501082O', 'day' => '20-05-2021'),
-            133 => array('associate_id' => '21C110662N', 'day' => '20-05-2021'),
-            134 => array('associate_id' => '21F111439N', 'day' => '20-05-2021'),
-            135 => array('associate_id' => '15E500556O', 'day' => '20-05-2021'),
-            136 => array('associate_id' => '20L108251N', 'day' => '20-05-2021'),
-            137 => array('associate_id' => '18A104164N', 'day' => '22-05-2021'),
-            138 => array('associate_id' => '17K102993N', 'day' => '19-05-2021'),
-            139 => array('associate_id' => '11L105353N', 'day' => '19-05-2021'),
-            140 => array('associate_id' => '15A105424N', 'day' => '19-05-2021'),
-            141 => array('associate_id' => '14H500745O', 'day' => '20-05-2021'),
-            142 => array('associate_id' => '19G105671N', 'day' => '19-05-2021'),
-            143 => array('associate_id' => '21A108960N', 'day' => '19-05-2021'),
-            144 => array('associate_id' => '15B500691O', 'day' => '19-05-2021'),
-            145 => array('associate_id' => '20L107992N', 'day' => '20-05-2021'),
-            146 => array('associate_id' => '21B110273N', 'day' => '20-05-2021'),
-            147 => array('associate_id' => '17A105403N', 'day' => '19-05-2021'),
-            148 => array('associate_id' => '16B105359N', 'day' => '19-05-2021'),
-            149 => array('associate_id' => '17K105444N', 'day' => '19-05-2021'),
-            150 => array('associate_id' => '20E501093O', 'day' => '19-05-2021'),
-            151 => array('associate_id' => '16G105430N', 'day' => '19-05-2021'),
-            152 => array('associate_id' => '21C110848N', 'day' => '20-05-2021'),
-            153 => array('associate_id' => '18G500636O', 'day' => '19-05-2021'),
-            154 => array('associate_id' => '19F105757N', 'day' => '20-05-2021'),
-            155 => array('associate_id' => '17G500677O', 'day' => '20-05-2021'),
-            156 => array('associate_id' => '20L501033O', 'day' => '19-05-2021'),
-            157 => array('associate_id' => '18G105652N', 'day' => '20-05-2021'),
-            158 => array('associate_id' => '17J500709O', 'day' => '20-05-2021'),
-            159 => array('associate_id' => '21C110738N', 'day' => '19-05-2021'),
-            160 => array('associate_id' => '11C500728O', 'day' => '19-05-2021'),
-            161 => array('associate_id' => '15H105360N', 'day' => '08-05-2021'),
-            162 => array('associate_id' => '21A108909N', 'day' => '19-05-2021'),
-            163 => array('associate_id' => '20L107828N', 'day' => '20-05-2021'),
-            164 => array('associate_id' => '15D105423N', 'day' => '19-05-2021'),
-            165 => array('associate_id' => '19M107474N', 'day' => '19-05-2021'),
-            166 => array('associate_id' => '16L105409N', 'day' => '19-05-2021'),
-            167 => array('associate_id' => '20L107998N', 'day' => '20-05-2021'),
-            168 => array('associate_id' => '21A108996N', 'day' => '20-05-2021'),
-            169 => array('associate_id' => '20L107839N', 'day' => '19-05-2021'),
-            170 => array('associate_id' => '20L107732N', 'day' => '20-05-2021'),
-            171 => array('associate_id' => '21A108966N', 'day' => '20-05-2021'),
-            172 => array('associate_id' => '21D501424O', 'day' => '20-05-2021'),
-            173 => array('associate_id' => '20L500988O', 'day' => '19-05-2021'),
-            174 => array('associate_id' => '19F500644O', 'day' => '20-05-2021'),
-            175 => array('associate_id' => '18F500650O', 'day' => '19-05-2021'),
-            176 => array('associate_id' => '21C501339O', 'day' => '20-05-2021'),
-            177 => array('associate_id' => '14L500754O', 'day' => '20-05-2021'),
-            178 => array('associate_id' => '13F500753O', 'day' => '20-05-2021'),
-            179 => array('associate_id' => '15E065100K', 'day' => '23-05-2021'),
-            180 => array('associate_id' => '19M107429N', 'day' => '22-05-2021'),
-            181 => array('associate_id' => '20L065180K', 'day' => '19-05-2021'),
-            182 => array('associate_id' => '19M107427N', 'day' => '20-05-2021'),
-            183 => array('associate_id' => '18G105601N', 'day' => '25-05-2021'),
-            184 => array('associate_id' => '17A105374N', 'day' => '10-05-2021'),
-            185 => array('associate_id' => '19M107379N', 'day' => '25-05-2021'),
-            186 => array('associate_id' => '19F105732N', 'day' => '29-05-2021'),
-            187 => array('associate_id' => '21D111389N', 'day' => '11-05-2021'),
-            188 => array('associate_id' => '17G105464N', 'day' => '05-05-2021'),
-            189 => array('associate_id' => '15A105432N', 'day' => '20-05-2021'),
-            190 => array('associate_id' => '19M107366N', 'day' => '26-05-2021'),
-            191 => array('associate_id' => '19M107385N', 'day' => '22-05-2021'),
-            192 => array('associate_id' => '21A109155N', 'day' => '19-05-2021'),
-            193 => array('associate_id' => '19M107384N', 'day' => '05-05-2021'),
-            194 => array('associate_id' => '17L105266N', 'day' => '27-05-2021'),
-            195 => array('associate_id' => '18F105255N', 'day' => '09-05-2021'),
-            196 => array('associate_id' => '19D065134K', 'day' => '24-05-2021'),
-            197 => array('associate_id' => '13J065102K', 'day' => '25-05-2021'),
-            198 => array('associate_id' => '21A109144N', 'day' => '22-05-2021'),
-            199 => array('associate_id' => '19M107395N', 'day' => '09-05-2021'),
-            200 => array('associate_id' => '19A500621O', 'day' => '20-05-2021'),
-            201 => array('associate_id' => '21B110289N', 'day' => '25-05-2021'),
-            202 => array('associate_id' => '17G105493N', 'day' => '31-05-2021'),
-            203 => array('associate_id' => '89E110842N', 'day' => '25-05-2021'),
-            204 => array('associate_id' => '17L105484N', 'day' => '08-05-2021'),
-            205 => array('associate_id' => '19M107386N', 'day' => '26-05-2021'),
-            206 => array('associate_id' => '17A105251N', 'day' => '24-05-2021'),
-            207 => array('associate_id' => '19M107382N', 'day' => '05-05-2021'),
-            208 => array('associate_id' => '17D105490N', 'day' => '23-05-2021'),
-            209 => array('associate_id' => '18A105557N', 'day' => '20-05-2021'),
-            210 => array('associate_id' => '19J105751N', 'day' => '06-05-2021'),
-            211 => array('associate_id' => '18C065132K', 'day' => '26-05-2021'),
-            212 => array('associate_id' => '13L103162N', 'day' => '30-05-2021'),
-            213 => array('associate_id' => '19M107378N', 'day' => '31-05-2021'),
-            214 => array('associate_id' => '16H065124K', 'day' => '27-05-2021'),
-            215 => array('associate_id' => '17M065136K', 'day' => '30-05-2021'),
-            216 => array('associate_id' => '20L107829N', 'day' => '20-05-2021'),
-            217 => array('associate_id' => '19G500654O', 'day' => '30-05-2021'),
-            218 => array('associate_id' => '15L105828N', 'day' => '10-05-2021'),
-            219 => array('associate_id' => '19L107564N', 'day' => '29-05-2021'),
-            220 => array('associate_id' => '18B105835N', 'day' => '06-05-2021'),
-            221 => array('associate_id' => '17J105833N', 'day' => '08-05-2021'),
-            222 => array('associate_id' => '21D111482N', 'day' => '20-05-2021'),
-            223 => array('associate_id' => '16A000339A', 'day' => '22-05-2021'),
-            226 => array('associate_id' => '15J105482N', 'day' => '19-05-2021'),
-            227 => array('associate_id' => '10G105305N', 'day' => '19-05-2021')
-        );
+        $data = [];
 
         $getEmployee = DB::table('hr_as_basic_info')
         ->where('as_unit_id', 2)
@@ -2374,5 +2148,278 @@ class TestXYZController extends Controller
         }
 
         return $a;
+    }
+
+    public function unitTransfer(){
+        $getData = array();
+
+        foreach($getData as $data){
+            $associate = $data[0];
+            $floor = $data[1];
+            $line = $data[2];
+            // get Floor
+            $getfloor = '';
+            if($floor != '' && $floor != null){
+                $getfloor = DB::table('hr_floor')
+                ->where('hr_floor_unit_id', 1)
+                ->where('hr_floor_name', $floor)
+                ->pluck('hr_floor_id')
+                ->first();
+            }
+
+            // get Line
+            $getline = '';
+            if($line != '' && $line != null){
+                $getline = DB::table('hr_line')
+                ->where('hr_line_unit_id', 1)
+                ->where('hr_line_name', $line)
+                ->first();
+                if($getline != null){
+                    $getfloor = $getline->hr_line_floor_id;
+                    $getline = $getline->hr_line_id;
+                }
+            }
+            
+            $d = [
+                'as_unit_id' => 1,
+                'as_location' => 6,
+                'as_floor_id' => $getfloor,
+                'as_line_id' => $getline
+            ];
+
+            DB::table('hr_as_basic_info')
+            ->where('associate_id', $associate)
+            ->update($d);
+        }
+        return 'success';
+    }
+
+    public function attendanceEmployeeList()
+    {
+        $getatt = DB::table('hr_attendance_mbm AS a')
+            ->leftJoin('hr_shift AS s', 'a.hr_shift_code', 's.hr_shift_code')
+            ->where('a.in_date', '2021-06-02')
+            ->whereNotNull('a.out_time')
+            ->where('a.out_time', '>', '2021-06-03 12:59:59')
+            ->where('s.hr_shift_night_flag', 0)
+            ->get();
+        $getEmployee = DB::table('hr_as_basic_info')
+        ->whereIn('as_unit_id', [1,4,5])
+        ->where('as_status', 1)
+        ->get()
+        ->keyBy('as_id');
+        $department = department_by_id();
+        $designation = designation_by_id();
+        $d = [];
+        foreach ($getatt as $att) {
+            $emp = $getEmployee[$att->as_id];
+            $d[] = array(
+                'Associate Id' => $emp->associate_id,
+                'Oracle Id' => $emp->as_oracle_code,
+                'Name' => $emp->as_name,
+                'Designation' => $designation[$emp->as_designation_id]['hr_designation_name']??'',
+                'Department' => $department[$emp->as_department_id]['hr_department_name']??'',
+                'Employee Type' => $emp->as_emp_type_id==3?'Worker':'Staff',
+                'In Time' => $att->in_time,
+                'Out Time' =>$att->out_time
+                
+            );
+        }
+        return (new FastExcel(collect($d)))->download('Employee.xlsx');
+    }
+
+    public function lateCountUpdate(){
+        $getatt = DB::table('hr_attendance_cew AS a')
+            //->leftJoin('hr_shift AS s', 'a.hr_shift_code', 's.hr_shift_code')
+            ->where('a.late_status', 1)
+            ->whereBetween('a.in_date', ['2021-05-01', '2021-05-31'])
+            ->where('a.in_time', 'LIKE', '%04:%')
+            ->get();
+        return $getatt;
+    }
+
+    public function auditHistory()
+    {
+        $month = '05';
+        $year = '2021';
+        $unit = 1;
+        $getEmployee = DB::table("hr_as_basic_info")
+        ->where('as_unit_id', $unit)
+        ->get()
+        ->keyBy('as_id');
+
+        $getAudit = DB::table('salary_audit_individual')
+        ->where('unit_id', $unit)
+        ->where('month', $month)
+        ->where('year', $year)
+        ->get();
+
+        $department = department_by_id();
+        $designation = designation_by_id();
+        $unit = unit_by_id();
+        $d = [];
+        foreach ($getAudit as $att) {
+            $emp = $getEmployee[$att->as_id];
+            $d[] = array(
+                'Associate Id' => $emp->associate_id,
+                'Oracle Id' => $emp->as_oracle_code,
+                'Name' => $emp->as_name,
+                'Designation' => $designation[$emp->as_designation_id]['hr_designation_name']??'',
+                'Department' => $department[$emp->as_department_id]['hr_department_name']??'',
+                'Unit' => $unit[$emp->as_unit_id]['hr_unit_name']??'',
+                'Audited' => $getEmployee[$att->audit_by]->as_name??''
+            );
+        }
+        $file = 'Salary Audit History - ('.$unit[$emp->as_unit_id]['hr_unit_short_name']??''.' - '.$year.'-'.$month.')';
+        return (new FastExcel(collect($d)))->download($file.'.xlsx');
+    }
+
+    public function incentiveBonus($value='')
+    {
+        $getData = [];
+        $getEmployee = DB::table('hr_as_basic_info')
+        ->whereIn('as_unit_id', [1,4,5])
+        ->get()
+        ->keyBy('associate_id');
+        $d = [];
+        $ud = [];
+        foreach($getData as $data){
+            $employee = $getEmployee[$data['id']]??'';
+            $associate_id = $getEmployee[$data['id']]??'';
+            if($associate_id != '' && $associate_id != null){
+                $d[] = [
+                    'as_id' => $employee->as_id,
+                    'date' => date('Y-m-d', strtotime($data['date'])),
+                    'amount' => $data['amount'],
+                    'line_id' => $data['Lineno']
+                ];
+            }else{
+                $ud[] = $data;
+            }
+        }
+        return $d;
+        if(count($d) > 0){
+            $chunk = collect($d)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_incentive_bonus')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        return ($ud);
+        return count($d);
+    }
+
+    public function workingWorkReport()
+    {
+//         $day = date('w');
+// echo $week_start = date('m-d-Y', strtotime('-'.$day.' days')); echo " ";
+// echo $week_end = date('m-d-Y', strtotime('+'.(6-$day).' days'));
+// exit;
+
+        
+    
+$en = CarbonImmutable::now()->locale('en_US');
+$ar = CarbonImmutable::now()->locale('ar');
+
+
+// dd($en->firstWeekDay);                           // int(0)
+// dd($en->lastWeekDay);                            // int(6)
+// dd($en->startOfWeek()->format('Y-m-d H:i'));     // string(16) "2021-05-16 00:00"
+// dd($en->endOfWeek()->format('Y-m-d H:i'));       // string(16) "2021-05-22 23:59"
+
+
+
+// We still can force to use an other day as start/end of week
+$start = $en->startOfWeek(Carbon::SATURDAY);
+$end = $en->endOfWeek(Carbon::FRIDAY);
+// dd($start->format('Y-m-d'));                 // string(16) "2021-05-18 00:00"
+// var_dump($end->format('Y-m-d'));                   // string(16) "2021-05-24 23:59"
+ 
+
+
+
+
+
+
+
+
+        $month = '03';
+        $year = '2021';
+        date_default_timezone_set('Asia/Dhaka');
+        $startDate = date('Y-m-d', strtotime($year.'-'.$month.'-01'));
+        $endDate = date('Y-m-t', strtotime($year.'-'.$month.'-01'));
+        // max working work 
+        // $getAtt = DB::table('hr_attendance_mbm AS m')
+        // ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
+        // ->join('hr_monthly_salary AS sa', 'b.associate_id', 'sa.as_id')
+        // ->join('hr_shift AS s', 's.hr_shift_code', 'm.hr_shift_code')
+        // ->select('m.as_id', 'b.associate_id', 'b.as_name', DB::raw('count(*) as total'), DB::raw('sum((TIMESTAMPDIFF(minute, concat(in_date," ",hr_shift_start_time), out_time) - s.hr_shift_break_time) / 60) as groupHourDuration'))
+        // ->whereBetween('m.in_date', [$startDate, $endDate])
+        // ->where('sa.month', $month)
+        // ->where('sa.year', $year)
+        // ->where('sa.ot_status', 1)
+        // ->orderBy('groupHourDuration', 'desc')
+        // ->groupBy('m.as_id')
+        // ->get()
+        // // ->max('groupHourDuration');
+        // ->where('associate_id', '', '21D111214N');
+        // dd($getAtt);
+
+        // weekly
+        $getAtt = DB::table('hr_attendance_mbm AS m')
+        ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
+        ->join('hr_monthly_salary AS sa', 'b.associate_id', 'sa.as_id')
+        ->join('hr_shift AS s', 's.hr_shift_code', 'm.hr_shift_code')
+        ->select('m.as_id', 'm.in_date', DB::raw('((TIMESTAMPDIFF(minute, in_time, out_time) - s.hr_shift_break_time) / 60) as groupHourDuration'))
+        ->whereBetween('m.in_date', [$startDate, $endDate])
+        ->where('sa.month', $month)
+        ->where('sa.year', $year)
+        ->where('sa.ot_status', 1)
+        ->orderBy('groupHourDuration', 'desc')
+        ->get()
+        ->groupBy(function($date) {
+            return Carbon::parse($date->in_date)->format('W');
+        })->map(function($q){
+            return collect($q)->sum('groupHourDuration');
+        });
+        dd($getAtt);
+        // $getAtt = DB::table('hr_attendance_mbm AS m')
+        // ->join('hr_shift AS s', 's.hr_shift_code', 'm.hr_shift_code')
+        // ->select('as_id', 'in_date', DB::raw('((TIMESTAMPDIFF(minute, in_time, out_time) - s.hr_shift_break_time) / 60) as groupHourDuration'))
+        // ->whereBetween('m.in_date', [$startDate, $endDate])
+        // ->orderBy('groupHourDuration', 'desc')
+        // ->get()
+        // ->groupBy(function($date) {
+        //     return Carbon::parse($date->in_date)->format('W');
+        // })->map(function($q){
+        //     return collect($q)->groupBy('as_id')
+        //             ->map(function($p){
+        //                 return $p->sum('groupHourDuration');
+        //             })
+        //             ->filter(function($w){
+        //                 return $w > 72;
+        //             })->count();
+        // });
+        //->where('groupHourDuration', '>', 72);
+        
+        
+        // monthly done
+        $getAtt = DB::table('hr_attendance_mbm AS m')
+        ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
+        ->join('hr_monthly_salary AS sa', 'b.associate_id', 'sa.as_id')
+        ->join('hr_shift AS s', 's.hr_shift_code', 'm.hr_shift_code')
+        ->select('m.as_id' , DB::raw('count(*) as total'), DB::raw('sum((TIMESTAMPDIFF(minute, in_time, out_time) - s.hr_shift_break_time) / 60) as groupHourDuration'))
+        ->whereBetween('m.in_date', [$startDate, $endDate])
+        ->where('sa.month', $month)
+        ->where('sa.year', $year)
+        ->where('sa.ot_status', 1)
+        ->orderBy('groupHourDuration', 'desc')
+        ->groupBy('m.as_id')
+        ->get()
+        ->where('groupHourDuration', '>', 260);
+        // $d = collect($getAtt)->map(function($q){
+
+        // });
+
+        dd($getAtt);
     }
 }

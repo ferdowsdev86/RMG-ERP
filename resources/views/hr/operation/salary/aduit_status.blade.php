@@ -237,7 +237,7 @@
                   Audit
                   @elseif($history->stage == 3)
                   Accounts
-                  @elseif($history->stage == 2)
+                  @elseif($history->stage == 4)
                   Management
                   @endif
                   <small class="float-right mt-1 font-italic">{{ $history->created_at }}</small>

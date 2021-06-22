@@ -3,9 +3,14 @@
 		
 		@php
 			$urldata = http_build_query($input) . "\n";
+			if(auth()->user()->hasRole('Buyer Mode')){
+				$modeUrl = url("hrm/reports/monthly-salary-excel?$urldata");
+			}else{
+				$modeUrl = url("hr/reports/salary-report?$urldata&export=excel");
+			}
 		@endphp
-		
-		<a href='{{ url("hr/reports/salary-report?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 19px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
+
+		<a href='{{ $modeUrl }}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 19px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
 
 		
 		<div id="report_section" class="report_section">
@@ -16,6 +21,14 @@
 				.text-center{text-align:center;}
 			</style>
 			<style>
+							@media print {
+				                      
+				          @page {
+				              size: landscape;
+				          }
+				          
+				          
+				      }
               .table{
                 width: 100%;
               }
@@ -23,8 +36,7 @@
               .table-bordered {
                   border-collapse: collapse;
               }
-              .table-bordered th,
-              .table-bordered td {
+              .table-bordered th{
                 border: 1px solid #777 !important;
                 padding:5px;
               }
@@ -51,20 +63,163 @@
 			
 			<div class="top_summery_section">
 				<div class="page-header">
-		            <h4 style="margin:4px 10px; font-weight: bold; text-align: center;">Salary @if($input['report_format'] == 0) Details @else Summary @endif Report </h4>
+					<div>
+						<h4 style="margin:4px 10px; font-weight: bold; text-align: center;">Salary @if($input['report_format'] == 0) Details @else Summary @endif Report </h4>
+					</div>
 		            
-		            <table class="table no-border f-14" border="0" style="width:100%;margin-bottom:0;font-size:14px;text-align:left"  cellpadding="5">
-		            	<tr>
-		            		<td>
-		            			<p style="text-align: center; font-size: 14px;">Month : {{ date('F Y', strtotime($input['year_month'])) }} </p>
-					            <p style="text-align: center; font-size: 14px;">Total Employee : {{ $summary->totalEmployees }} </p>
-					            
-					            <p style="text-align: center; font-size: 14px;">Total Payable : {{ bn_money(round($summary->totalSalary,2)) }} </p>
-		            		</td>
-		            	</tr>
-		            </table>
-		        </div>
-			</div>
+		            
+          
+          <div class="row w-100" style="">
+          	<div style="width:26%; padding-left:15px; padding-right:15px; float:left;">
+          		<p class="subhead-left-text"> <b>	Unit : </b>
+          				@php
+          					if($input['unit'] != null){
+          						foreach($input['unit'] as $un){
+          							echo $unit[$un]['hr_unit_short_name']??'';
+          							echo ', ';
+          						}
+          					}else{
+          						echo 'ALL';
+          					}
+          				@endphp
+          		</p>
+          		<p class="subhead-left-text"> <b>	Location : </b>
+          				@php
+          					if($input['location'] != null){
+          						foreach($input['location'] as $lo){
+          							echo $location[$lo]['hr_location_short_name']??'';
+          							echo ', ';
+          						}
+          					}else{
+          						echo 'ALL';
+          					}
+          				@endphp
+          		</p>
+          		<p class="subhead-left-text"> <b> Status : </b> 
+          				@php
+          					if($input['emp_status'] != null){
+          						foreach($input['emp_status'] as $st){
+          							if($st == 1){
+          								echo 'Active, ';
+          							}elseif($st == 5){
+          								echo 'Left, ';
+          							}elseif($st == 2){
+          								echo 'Resign, ';
+          							}elseif($st == 3){
+          								echo 'Terminate, ';
+          							}elseif($st == 6){
+          								echo 'Maternity';
+          							}
+          						}
+          					}else{
+          						echo 'ALL';
+          					}
+          				@endphp
+          		</p>
+          	</div>
+          	<div style="width:10%; float:left;">
+          		<p class="subhead-left-text"> <b>	Area : </b> 
+        				@php
+        					if($input['area'] != null){  
+        							echo $area[$input['area']]['hr_area_name']??'';
+        					}else{
+        						echo 'ALL';
+        					}
+        				@endphp
+          		</p>
+          		<p class="subhead-left-text"> <b>	Floor : </b>
+          			@php
+        					if($input['floor_id'] != null){  
+        							echo $floor[$input['floor_id']]['hr_floor_name']??'';
+        					}else{
+        						echo 'ALL';
+        					}
+        				@endphp
+          		</p>
+          		<p class="subhead-left-text"> <b>	Line : </b> 
+          			@php
+        					if($input['line_id'] != null){  
+        							echo $line[$input['line_id']]['hr_line_name']??'';
+        					}else{
+        						echo 'ALL';
+        					}
+        				@endphp
+          		</p>
+          	</div>
+          	<div style="width:26%; float:left;">
+	            <table class="table no-border f-14" border="0" style="width:100%;margin-bottom:0;font-size:14px;text-align:left"  cellpadding="5">
+		          	<tr>
+		          		<td>
+		          			<p style="text-align: center; font-size: 14px;">Month : {{ date('F Y', strtotime($input['year_month'])) }} </p>
+				            <p style="text-align: center; font-size: 14px;">Total Employee : {{ $summary->totalEmployees }} </p>
+				            
+				            <p style="text-align: center; font-size: 14px;">Total Payable : {{ bn_money(round($summary->totalSalary,2)) }} </p>
+		          		</td>
+		          	</tr>
+		          </table>
+          	</div>
+          	
+          	<div style="width:21%; float:left;">
+          		<p class="subhead-left-text"> <b> Department : </b>
+          			@php
+        					if($input['department'] != null){  
+        							echo $department[$input['department']]['hr_department_name']??'';
+        					}else{
+        						echo 'ALL';
+        					}
+        				@endphp
+          		</p>
+          		<p class="subhead-left-text"> <b> Section : </b>
+          			@php
+        					if($input['section'] != null){  
+        							echo $section[$input['section']]['hr_section_name']??'';
+        					}else{
+        						echo 'ALL';
+        					}
+        				@endphp
+          		</p>
+          		<p class="subhead-left-text"> <b> Sub-section : </b> 
+          			@php
+        					if($input['subSection'] != null){  
+        							echo $subSection[$input['subSection']]['hr_subsec_name']??'';
+        					}else{
+        						echo 'ALL';
+        					}
+        				@endphp
+          		</p>
+          		
+          	</div>
+          	<div style="width:12%;  float:left;">
+          		
+          		<p class="subhead-left-text"> <b> OT/Non-OT : </b> <span class="subhead-right-text">
+          			@php
+        					if($input['otnonot'] != null){  
+        						if($input['otnonot'] == 1){
+        							echo 'OT';
+        						}else{
+        							echo 'Non-OT';
+        						}
+        					}else{
+        						echo 'ALL';
+        					}
+        				@endphp
+          			</span>
+          		</p>
+          		
+          		<p class="subhead-left-text"> <b> Payment Type : </b> <span class="subhead-right-text"> 
+          				@php
+        					if($input['pay_status'] != null && $input['pay_status'] != 'all'){  
+        						echo $input['pay_status'];
+        					}else{
+        						echo 'ALL';
+        					}
+        					@endphp
+          			</span>
+          		</p>
+          	</div>
+          </div>
+        </div>
+	    </div>
 
 			<div class="content_list_section">
 				@if($input['report_format'] == 0)
@@ -73,199 +228,199 @@
 					
 						<thead>
 							@if(count($employees) > 0)
-			                <tr>
-			                	@php
-									if($format == 'as_unit_id'){
-										$head = 'Unit';
-										$body = $unit[$group]['hr_unit_name']??'';
-									}elseif($format == 'as_location'){
-										$head = 'Location';
-										$body = $location[$group]['hr_location_name']??'';
-									}elseif($format == 'as_line_id'){
-										$head = 'Line';
-										$body = $line[$group]['hr_line_name']??'';
-									}elseif($format == 'as_floor_id'){
-										$head = 'Floor';
-										$body = $floor[$group]['hr_floor_name']??'';
-									}elseif($format == 'as_department_id'){
-										$head = 'Department';
-										$body = $department[$group]['hr_department_name']??'';
-									}elseif($format == 'as_designation_id'){
-										$head = 'Designation';
-										$body = $designation[$group]['hr_designation_name']??'';
-									}elseif($format == 'as_section_id'){
-										$head = 'Section';
-										$body = $section[$group]['hr_section_name']??'';
-									}elseif($format == 'as_subsection_id'){
-										$head = 'Sub Section';
-										$body = $subSection[$group]['hr_subsec_name']??'';
-									}else{
-										$head = '';
-									}
-								@endphp
-			                	@if($head != '')
-			                    <th colspan="2">{{ $head }}</th>
-			                    <th colspan="14">{{ $body }}</th>
-			                    @endif
-			                </tr>
-			                @endif
-			                <tr>
-			                    <th>Sl</th>
-			                    
-			                    <th>Associate ID</th>
-			                    <th>Name</th>
-			                    <th>Designation</th>
-			                    <th>Department</th>
-			                    <th>Present</th>
-			                    <th>Absent</th>
-			                    <th>OT Hour</th>
-			                    <th>Payment Method</th>
-			                    <th>Payable Salary</th>
-			                    @if($input['pay_status'] == 'all' || ($input['pay_status'] != 'cash' && $input['pay_status'] != null))
-			                    <th>Bank Amount</th>
-			                    <th>Tax Amount</th>
-			                    @endif
-			                    @if($input['pay_status'] == 'all' || $input['pay_status'] == 'cash')
-			                    <th>Cash Amount</th>
-			                    @endif
-			                    <th>Stamp Amount</th>
-			                    <th>Net Pay</th>
-			                    <th>&nbsp;</th>
-			                </tr>
-			            </thead>
-			            <tbody>
-			            @php $i = 0; $otHourSum=0; $salarySum=0; $month = $input['year_month']; @endphp
-			            @if(count($employees) > 0)
-				            @foreach($employees as $employee)
-				            	@php
-				            		$designationName = $designation[$employee->as_designation_id]['hr_designation_name']??'';
-			                        $otHour = numberToTimeClockFormat($employee->ot_hour);
-				            	@endphp
-				            	@if($head == '')
-					            	<tr>
-					            		<td>{{ ++$i }}</td>
-						            	
-						            	<td>
-						            		<a class="job_card" data-name="{{ $employee->as_name }}" data-associate="{{ $employee->as_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">{{ $employee->as_id }}</a>
-						            	</td>
-						            	<td>
-						            		<b>{{ $employee->as_name }}</b>
-						            	</td>
-						            	<td>{{ $designationName }}</td>
+                <tr>
+                	@php
+										if($format == 'as_unit_id'){
+											$head = 'Unit';
+											$body = $unit[$group]['hr_unit_name']??'';
+										}elseif($format == 'as_location'){
+											$head = 'Location';
+											$body = $location[$group]['hr_location_name']??'';
+										}elseif($format == 'as_line_id'){
+											$head = 'Line';
+											$body = $line[$group]['hr_line_name']??'';
+										}elseif($format == 'as_floor_id'){
+											$head = 'Floor';
+											$body = $floor[$group]['hr_floor_name']??'';
+										}elseif($format == 'as_department_id'){
+											$head = 'Department';
+											$body = $department[$group]['hr_department_name']??'';
+										}elseif($format == 'as_designation_id'){
+											$head = 'Designation';
+											$body = $designation[$group]['hr_designation_name']??'';
+										}elseif($format == 'as_section_id'){
+											$head = 'Section';
+											$body = $section[$group]['hr_section_name']??'';
+										}elseif($format == 'as_subsection_id'){
+											$head = 'Sub Section';
+											$body = $subSection[$group]['hr_subsec_name']??'';
+										}else{
+											$head = '';
+										}
+									@endphp
+                	@if($head != '')
+                    <th colspan="2">{{ $head }}</th>
+                    <th colspan="14">{{ $body }}</th>
+                    @endif
+                </tr>
+                @endif
+                <tr>
+                    <th>Sl</th>
+                    
+                    <th>Associate ID</th>
+                    <th>Name</th>
+                    <th>Designation</th>
+                    <th>Department</th>
+                    <th>Present</th>
+                    <th>Absent</th>
+                    <th>OT Hour</th>
+                    <th>Payment Method</th>
+                    <th>Payable Salary</th>
+                    @if($input['pay_status'] == 'all' || ($input['pay_status'] != 'cash' && $input['pay_status'] != null))
+                    <th>Bank Amount</th>
+                    <th>Tax Amount</th>
+                    @endif
+                    @if($input['pay_status'] == 'all' || $input['pay_status'] == 'cash')
+                    <th>Cash Amount</th>
+                    @endif
+                    <th>Stamp Amount</th>
+                    <th>Net Pay</th>
+                    <th>&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody>
+            @php $i = 0; $otHourSum=0; $salarySum=0; $month = $input['year_month']; @endphp
+            @if(count($employees) > 0)
+	            @foreach($employees as $employee)
+	            	@php
+	            		$designationName = $designation[$employee->as_designation_id]['hr_designation_name']??'';
+                        $otHour = numberToTimeClockFormat($employee->ot_hour);
+	            	@endphp
+	            	@if($head == '')
+		            	<tr>
+		            		<td>{{ ++$i }}</td>
+			            	
+			            	<td>
+			            		<a class="job_card" data-name="{{ $employee->as_name }}" data-associate="{{ $employee->as_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">{{ $employee->as_id }}</a>
+			            	</td>
+			            	<td>
+			            		<b>{{ $employee->as_name }}</b>
+			            	</td>
+			            	<td>{{ $designationName }}</td>
 
-						            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
-						            	<td>{{ $employee->present }}</td>
-						            	<td>{{ $employee->absent }}</td>
-						            	<td><b>{{ $otHour }}</b></td>
-						            	<td>
-						            		@if($employee->pay_status == 1)
-						            			Cash
-						            		@elseif($employee->pay_status == 2)
-						            		<b>{{ $employee->pay_type }}</b>
-						            		<b>{{ ($employee->bank_payable > 0)?$employee->bank_no:'' }}</b>
-						            		@else
-						            		Bank & Cash
-						            		<b>{{ ($employee->bank_payable > 0)?$employee->bank_no:'' }}</b>
-						            		@endif
-						            	</td>
-						            	<td>
-						            		@php $totalPay = $employee->total_payable + $employee->stamp; @endphp
-						            		{{ bn_money($totalPay) }}
-						            	</td>	
-						            	@if($input['pay_status'] == 'all' || ($input['pay_status'] != 'cash' && $input['pay_status'] != null))
-						            	<td>{{ bn_money($employee->bank_payable) }}</td>
-						            	<td>{{ bn_money($employee->tds) }}</td>
-						            	@endif
-						            	@if($input['pay_status'] == 'all' || $input['pay_status'] == 'cash')
-						            	<td>{{ bn_money($employee->cash_payable + $employee->stamp) }}</td>
-						            	@endif
-						            	<td>{{ bn_money($employee->stamp) }}</td>
-						            	
-						            	<td>
-						            		@php
-						            			if($input['pay_status'] == 'cash'){
-						            				$totalNet = $employee->cash_payable;
-						            			}else{
-						            				$totalNet = $employee->total_payable - $employee->tds;
-						            			}
-						            		@endphp
-						            		{{ bn_money($totalNet) }}
-						            	</td>
-						            	<td>
-						            		<button type="button" class="btn btn-primary btn-sm yearly-activity" data-id="{{ $employee->as_id}}" data-eaid="{{ $employee->as_id }}" data-ename="{{ $employee->as_name }}" data-edesign="{{ $designationName }}" data-yearmonth="{{ $input['year_month'] }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Employee Salary Report' ><i class="fa fa-eye"></i></button>
-						            	</td>
-					            	</tr>
-				            	@else
-				            	
-					            	<tr>
-					            		<td>{{ ++$i }}</td>
-						            	
-						            	<td>
-						            		<a @if(auth()->user()->hasRole('Buyer Mode'))@else class="job_card" @endif data-name="{{ $employee->as_name }}" data-associate="{{ $employee->as_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">{{ $employee->as_id }}</a>
-						            	</td>
-						            	<td>
-						            		<b>{{ $employee->as_name }}</b>
-						            	</td>
-						            	<td>{{ $designationName }}</td>
-						            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
-						            	<td>{{ $employee->present }}</td>
-						            	<td>{{ $employee->absent }}</td>
-						            	<td><b>{{ $otHour }}</b></td>
-						            	<td>
-						            		@if($employee->pay_status == 1)
-						            			Cash
-						            		@elseif($employee->pay_status == 2)
-						            		<b class="uppercase">{{ $employee->pay_type }}</b>
-						            		<br>
-						            		<b>{{ ($employee->bank_payable > 0)?$employee->bank_no:'' }}</b>
-						            		@else
-						            		<b class="uppercase">{{ $employee->pay_type }}</b> & Cash
-						            		<br>
-						            		<b>{{ ($employee->bank_payable > 0)?$employee->bank_no:'' }}</b>
-						            		@endif
-						            	</td>
-						            	<td>
-						            		@php $totalPay = $employee->total_payable + $employee->stamp; @endphp
-						            		{{ bn_money($totalPay) }}
-						            	</td>	
-						            	@if($input['pay_status'] == 'all' || ($input['pay_status'] != 'cash' && $input['pay_status'] != null))
-						            	<td>{{ bn_money($employee->bank_payable) }}</td>
-						            	<td>{{ bn_money($employee->tds) }}</td>
-						            	@endif
-						            	@if($input['pay_status'] == 'all' || $input['pay_status'] == 'cash')
-						            	<td>{{ bn_money($employee->cash_payable) }}</td>
-						            	@endif
-						            	<td>{{ bn_money($employee->stamp) }}</td>
-						            	<td>
-						            		@php
-						            			if($input['pay_status'] == 'cash'){
-						            				$totalNet = $employee->cash_payable;
-						            			}else{
-						            				$totalNet = $employee->total_payable - $employee->tds;
-						            			}
-						            		@endphp
-						            		{{ bn_money($totalNet) }}
-						            	</td>
-						            	<td>
-						            		<button type="button" class="btn btn-primary btn-sm yearly-activity" data-id="{{ $employee->as_id}}" data-eaid="{{ $employee->as_id }}" data-ename="{{ $employee->as_name }}" data-edesign="{{ $designationName }}" data-yearmonth="{{ $input['year_month'] }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Employee Salary Report' ><i class="fa fa-eye"></i></button>
-						            	</td>
-					            	</tr>
-				            	
-				            	@endif
-				            @endforeach
-			            @else
-				            <tr>
-				            	@if($input['pay_status'] == 'cash')
-				            	<td colspan="15" class="text-center">No Employee Found!</td>
-				            	@elseif($input['pay_status'] != 'cash' && $input['pay_status'] != 'all')
-				            	<td colspan="15" class="text-center">No Employee Found!</td>
-				            	@else
-				            	<td colspan="15" class="text-center">No Employee Found!</td>
-				            	@endif
-				            </tr>
-			            @endif
-			            	<tr style="border:0 !important;"><td colspan="16" style="border: 0 !important;height: 20px;"></td> </tr>
-			            </tbody>
+			            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
+			            	<td>{{ $employee->present }}</td>
+			            	<td>{{ $employee->absent }}</td>
+			            	<td><b>{{ $otHour }}</b></td>
+			            	<td>
+			            		@if($employee->pay_status == 1)
+			            			Cash
+			            		@elseif($employee->pay_status == 2)
+			            		<b>{{ $employee->pay_type }}</b>
+			            		<b>{{ ($employee->bank_payable > 0)?$employee->bank_no:'' }}</b>
+			            		@else
+			            		Bank & Cash
+			            		<b>{{ ($employee->bank_payable > 0)?$employee->bank_no:'' }}</b>
+			            		@endif
+			            	</td>
+			            	<td>
+			            		@php $totalPay = $employee->total_payable + $employee->stamp; @endphp
+			            		{{ bn_money($totalPay) }}
+			            	</td>	
+			            	@if($input['pay_status'] == 'all' || ($input['pay_status'] != 'cash' && $input['pay_status'] != null))
+			            	<td>{{ bn_money($employee->bank_payable) }}</td>
+			            	<td>{{ bn_money($employee->tds) }}</td>
+			            	@endif
+			            	@if($input['pay_status'] == 'all' || $input['pay_status'] == 'cash')
+			            	<td>{{ bn_money($employee->cash_payable + $employee->stamp) }}</td>
+			            	@endif
+			            	<td>{{ bn_money($employee->stamp) }}</td>
+			            	
+			            	<td>
+			            		@php
+			            			if($input['pay_status'] == 'cash'){
+			            				$totalNet = $employee->cash_payable;
+			            			}else{
+			            				$totalNet = $employee->total_payable - $employee->tds;
+			            			}
+			            		@endphp
+			            		{{ bn_money($totalNet) }}
+			            	</td>
+			            	<td>
+			            		<button type="button" class="btn btn-primary btn-sm yearly-activity" data-id="{{ $employee->as_id}}" data-eaid="{{ $employee->as_id }}" data-ename="{{ $employee->as_name }}" data-edesign="{{ $designationName }}" data-yearmonth="{{ $input['year_month'] }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Employee Salary Report' ><i class="fa fa-eye"></i></button>
+			            	</td>
+		            	</tr>
+	            	@else
+	            	
+		            	<tr>
+		            		<td>{{ ++$i }}</td>
+			            	
+			            	<td>
+			            		<a @if(auth()->user()->hasRole('Buyer Mode'))@else class="job_card" @endif data-name="{{ $employee->as_name }}" data-associate="{{ $employee->as_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">{{ $employee->as_id }}</a>
+			            	</td>
+			            	<td>
+			            		<b>{{ $employee->as_name }}</b>
+			            	</td>
+			            	<td>{{ $designationName }}</td>
+			            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
+			            	<td>{{ $employee->present }}</td>
+			            	<td>{{ $employee->absent }}</td>
+			            	<td><b>{{ $otHour }}</b></td>
+			            	<td>
+			            		@if($employee->pay_status == 1)
+			            			Cash
+			            		@elseif($employee->pay_status == 2)
+			            		<b class="uppercase">{{ $employee->pay_type }}</b>
+			            		<br>
+			            		<b>{{ ($employee->bank_payable > 0)?$employee->bank_no:'' }}</b>
+			            		@else
+			            		<b class="uppercase">{{ $employee->pay_type }}</b> & Cash
+			            		<br>
+			            		<b>{{ ($employee->bank_payable > 0)?$employee->bank_no:'' }}</b>
+			            		@endif
+			            	</td>
+			            	<td>
+			            		@php $totalPay = $employee->total_payable + $employee->stamp; @endphp
+			            		{{ bn_money($totalPay) }}
+			            	</td>	
+			            	@if($input['pay_status'] == 'all' || ($input['pay_status'] != 'cash' && $input['pay_status'] != null))
+			            	<td>{{ bn_money($employee->bank_payable) }}</td>
+			            	<td>{{ bn_money($employee->tds) }}</td>
+			            	@endif
+			            	@if($input['pay_status'] == 'all' || $input['pay_status'] == 'cash')
+			            	<td>{{ bn_money($employee->cash_payable) }}</td>
+			            	@endif
+			            	<td>{{ bn_money($employee->stamp) }}</td>
+			            	<td>
+			            		@php
+			            			if($input['pay_status'] == 'cash'){
+			            				$totalNet = $employee->cash_payable;
+			            			}else{
+			            				$totalNet = $employee->total_payable - $employee->tds;
+			            			}
+			            		@endphp
+			            		{{ bn_money($totalNet) }}
+			            	</td>
+			            	<td>
+			            		<button type="button" class="btn btn-primary btn-sm yearly-activity" data-id="{{ $employee->as_id}}" data-eaid="{{ $employee->as_id }}" data-ename="{{ $employee->as_name }}" data-edesign="{{ $designationName }}" data-yearmonth="{{ $input['year_month'] }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Employee Salary Report' ><i class="fa fa-eye"></i></button>
+			            	</td>
+		            	</tr>
+	            	
+	            	@endif
+	            @endforeach
+            @else
+	            <tr>
+	            	@if($input['pay_status'] == 'cash')
+	            	<td colspan="15" class="text-center">No Employee Found!</td>
+	            	@elseif($input['pay_status'] != 'cash' && $input['pay_status'] != 'all')
+	            	<td colspan="15" class="text-center">No Employee Found!</td>
+	            	@else
+	            	<td colspan="15" class="text-center">No Employee Found!</td>
+	            	@endif
+	            </tr>
+            @endif
+            	<tr style="border:0 !important;"><td colspan="16" style="border: 0 !important;height: 20px;"></td> </tr>
+            </tbody>
 			            
 					@endforeach
 				</table>

@@ -10,10 +10,34 @@
             margin-bottom: 15px;
         }
         .select2-container--default .select2-selection--multiple {height: 85px;}
-        .portion{background-color: #dff7f5;padding: 15px 5px;}
         .portion .form-control{background: #fff !important;margin-bottom: 5px;}
         .portion .form-group{margin-bottom: 10px;}
         .portion .has-float-label label { color: #000 !important;}
+        .w-80px{width: 80px!important;}
+        .extra-break-json {
+            padding: 5px;
+            background: #dffafc;
+            margin-bottom: 3px;
+            position: relative;
+        }
+        .close span {
+            font-size: 24px;
+        }
+        .remove-item {
+            color: #ff0000;
+            cursor: pointer;
+            position: absolute;
+            top: 5px;
+            right: 5px;
+        }
+        .label-head{
+            background: #ffefef;
+            padding: 3px 5px;
+        }
+        #primary-additional-break .remove-additional-break{
+            display: none;
+        }
+        
 
     </style>
 @endpush
@@ -32,7 +56,8 @@
                 <li class="active"> Shift </li>
                 <li class="top-nav-btn">
                     
-                    <a class="btn btn-primary pull-right btn-sm" href="{{ url('hr/operation/shift_assign') }}"><i class="fa fa-users"></i> Shift Assign</a>
+                    <a class="btn btn-primary  btn-sm" href="{{ url('hr/operation/shift/list') }}"><i class="fa fa-list"></i></a>
+                    <a class="btn btn-primary btn-sm" href="{{ url('hr/operation/shift_assign') }}"><i class="fa fa-users"></i> Shift Assign</a>
                 </li>
             </ul>
         </div>
@@ -40,110 +65,154 @@
         <div class="page-content"> 
             <div class="panel">
                 <div class="panel-body">
+
+                    
+
                     <form class="form-horizontal" role="form" method="post" action="{{ url('hr/setup/shift')  }}" enctype="multipart/form-data">
                         {{ csrf_field() }} 
                         <div class="row">
-                            <div class="col-sm-3">
-                                <div class="form-group has-required has-float-label select-search-group" style="height:80px;">
-                                    {{ Form::select('hr_shift_unit_id[]', $unitList, [], ['id'=>'hr_shift_unit_id', 'class'=> 'form-control', 'required'=>'required', 'multiple']) }} 
-                                    <label  for="hr_shift_unit_id"> Unit Name  </label>
-                                </div>
-                                <p class="mb-3 mt-3"><strong>
-                                    <i class="fa fa-clock-o text-primary"></i>
-                                    &nbsp; Break
-                                </strong></p>
-                                <div class="portion">                   
-                                    <div class="row">
-                                        <div class="col-sm-6">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" id="hr_shift_break_time" name="hr_shift_break_time" required="required" placeholder="Break time in Minutes" value="{{ old('hr_shift_break_time') ?? 0 }}" class="form-control" onClick="this.select();" />
-                                                <label  for="hr_shift_break_time">Break Minute</label>
-                                            </div>
-                                            
-                                        </div>
-                                        <div class="col-sm-6">
-                                            <div class="form-group has-required has-float-label">
-                                                <input type="text" name="hr_default_break_start" id="hr_default_break_start" class="time form-control" value="{{ old('hr_default_break_start') ?? '00:00:00' }}" required="required" placeholder="--:--:--" onClick="this.select();" />
-                                                <label  for="hr_default_break_start">Start Time</label>
-                                            </div>
-                                            
-                                        </div>
-                                        <div class="col-sm-12">
-                                            <div class="extra-break-rule-div"></div>
-                                            <button  type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#extra_rule">Add Rule</button>
-                                        </div>
-                                    </div>
-                                </div>
+                            <div class="col-sm-9">
                                 
+                                <div class="row">
+                                    <div class="col-sm-4">
+                                        <div class="form-group has-required has-float-label select-search-group" style="height:80px;">
+                                            {{ Form::select('hr_shift_unit_id[]', $unitList, [], ['id'=>'hr_shift_unit_id', 'class'=> 'form-control', 'required'=>'required', 'multiple']) }} 
+                                            <label  for="hr_shift_unit_id"> Unit Name  </label>
+                                        </div>
+                                        <p class="label-head mb-3 mt-3"><strong>
+                                            <i class="fa fa-clock-o text-primary"></i>
+                                            &nbsp; Default Break
+                                        </strong></p>
+                                        <div class="portion">                   
+                                            <div class="row">
+                                                <div class="col-sm-6">
+                                                    <div class="form-group has-required has-float-label">
+                                                        <input type="text" id="hr_shift_break_time" name="hr_shift_break_time" required="required" placeholder="Break time in Minutes" value="{{ old('hr_shift_break_time') ?? 0 }}" class="form-control" onClick="this.select();" />
+                                                        <label  for="hr_shift_break_time">Break Minute</label>
+                                                    </div>
+                                                    
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <div class="form-group has-required has-float-label">
+                                                        <input type="text" name="hr_default_break_start" id="hr_default_break_start" class="time form-control" value="{{ old('hr_default_break_start') ?? '00:00:00' }}" required="required" placeholder="--:--:--" onClick="this.select();" />
+                                                        <label  for="hr_default_break_start">Start Time</label>
+                                                    </div>
+                                                    
+                                                </div>
+                                                <div class="col-sm-12">
+                                                    <div class="extra-break-rule-div"></div>
+                                                    <button  type="button" class="btn btn-custom-danger btn-danger btn-sm btn-rule" data-break="extra-break-rule-div"  style="font-size:11px;" >+ Rule</button>
+                                                </div>
+                                            </div>
+                                        </div>
+
                                         
-                                <div class="form-group">Additional Break</div>
 
-                                
-                            </div>
-                            <div class="col-sm-3">
-                                <div class="form-group has-required has-float-label">
-                                    <input type="text" name="hr_shift_name" id="hr_shift_name" placeholder="Shift Name" class="form-control" required="required" value="{{ old('hr_shift_name') }}" autocomplete="off" />
-                                    <label  for="hr_shift_name" > Name  </label>
-                                </div>
-                                <div class="form-group has-float-label">
-                                    <input type="text" name="hr_shift_name_bn" id="hr_shift_name_bn" placeholder="শিফট এর নাম" class="form-control" autocomplete="off" value="{{ old('hr_shift_name_bn') }}" />
-                                    <label  for="hr_shift_name_bn" > নাম (বাংলা) </label>
-                                </div> 
-                                <p class="mb-3 mt-3"><strong>
-                                    <i class="fa fa-money text-primary"></i>
-                                    &nbsp; Add Bill
-                                </strong></p>
-                                <div class="portion"> 
-                                    <div class="row">
-                                        <div class="col-sm-6">
-                                            <div class="form-group has-float-label">
-                                                <input type="date" name="rule_start_date" id="rule_start_date" class="time form-control" value="" />
-                                                <label  for="rule_start_date">Bill Start Date</label>
-                                            </div>
-                                            
+                                        
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="text" name="hr_shift_name" id="hr_shift_name" placeholder="Shift Name" class="form-control" required="required" value="{{ old('hr_shift_name') }}" autocomplete="off" />
+                                            <label  for="hr_shift_name" > Name  </label>
                                         </div>
-                                        <div class="col-sm-6">
-                                            <div class="form-group has-float-label">
-                                                <input type="date" name="rule_end_date" id="rule_end_date" class="time form-control" value=""  />
-                                                <label  for="rule_end_date">Bill End Date</label>
+                                        <div class="form-group has-float-label">
+                                            <input type="text" name="hr_shift_name_bn" id="hr_shift_name_bn" placeholder="শিফট এর নাম" class="form-control" autocomplete="off" value="{{ old('hr_shift_name_bn') }}" />
+                                            <label  for="hr_shift_name_bn" > নাম (বাংলা) </label>
+                                        </div> 
+                                        <p class="label-head mb-3 mt-3"><strong>
+                                            <i class="fa fa-money text-primary"></i>
+                                            &nbsp; Bill
+                                        </strong></p>
+                                        <div class=""> 
+                                            @foreach($bill as $k => $b)
+                                                <div class="form-group custom-control custom-checkbox custom-checkbox-color-check mb-1">
+                                                   <input type="checkbox" name="bill_type[]" class="custom-control-input bg-primary" id="bill-check-{{$k }}"  value="{{$k }}">
+                                                   <label class="custom-control-label" for="bill-check-{{$k }}"> {{$b}}</label>
+                                                </div>
+                                            @endforeach
+                                        </div>
+
+                                        
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="text" name="hr_shift_start_time" id="hr_shift_start_time" class="time form-control" value="{{ old('hr_shift_start_time') ?? '00:00:00' }}" required="required" placeholder="--:--:--" onClick="this.select();" />
+                                            <label  for="hr_shift_start_time">Start Time</label>
+                                        </div>
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="text" name="hr_shift_end_time" id="hr_shift_end_time" class="time form-control" value="{{ old('hr_shift_end_time') ?? '00:00:00' }}"  placeholder="--:--:--" onClick="this.select();" required/> 
+                                            <label  for="hr_shift_end_time">End Time</label>
+                                        </div>
+                                        <p class="label-head mb-3 mt-3"><strong>
+                                            <i class="fa fa-info-circle text-primary"></i>
+                                            &nbsp; Additional  Information
+                                        </strong></p>
+                                        <div class="form-group has-float-label select-search-group">
+                                            {{ Form::select('ot_shift', $ot_shift, null , ['id'=>'ot_shift', 'class'=> 'form-control','placeholder'=>'Select OT Shift']) }} 
+                                            <label  for="ot_shift"> Include OT Shift  </label>
+                                        </div>
+                                        <div class="form-group custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                           <input type="checkbox" name="hr_shift_default" class="custom-control-input bg-primary" id="customCheck-2"  value="1">
+                                           <label class="custom-control-label" for="customCheck-2"> Mark as default shift</label>
+                                        </div>
+                                        <div class="form-group custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                           <input type="checkbox" name="ot_status" class="custom-control-input bg-primary" id="customCheck-1"  value="1">
+                                           <label class="custom-control-label" for="customCheck-1"> Mark as full OT</label>
+                                        </div>
+                                        
+                                    </div>
+                                    <div class="col-sm-12">
+                                        <p class="label-head mb-3 mt-3"><strong>
+                                            <i class="fa fa-clock-o text-primary"></i>
+                                            &nbsp; Additional Break
+                                        </strong></p>
+                                        <div class="additional-break-parent">
+                                            <div id="primary-additional-break">
+                                                <div  class="row additional-break-child">
+                                                    <div class="col-sm-2 pr-0">
+                                                        <div class="form-group  has-float-label">
+                                                            <input type="text" id="additional_break_time" name="additional_break_time[]" placeholder="Break time in Minutes" value="" class="form-control" onClick="this.select();" />
+                                                            <label  for="additional_break_time">Break Minute</label>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div class="col-sm-2 pr-0">
+                                                        <div class="form-group  has-float-label">
+                                                            <input type="text" name="additional_break_start[]" id="additional_break_start[]" class="time form-control" value="" placeholder="--:--:--" onClick="this.select();" />
+                                                            <label  for="additional_break_start">Start Time</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="date" name="additional_break_start_date[]" id="additional_break_start_date" class=" form-control" value="" />
+                                                            <label  for="additional_break_start_date">Start Date</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="date" name="additional_break_end_date[]" id="additional_break_end_date" class=" form-control" value="" />
+                                                            <label  for="additional_break_end_date">End Date</label>
+                                                        </div>
+                                                        
+                                                    </div>
+                                                    <div class="col-sm-2 pl-0">
+                                                        <button type="button" class="btn btn-danger btn-sm remove-additional-break">
+                                                            <i class="fa fa-trash "></i>
+                                                        </button>
+                                                        <button  type="button" class="btn btn-custom-danger btn-primary btn-sm btn-additional-break" >+</button>
+                                                    </div>
+                                                </div>
                                             </div>
+                                        </div>
+                                        
+                                        <div class="form-group text-right">
                                             
+                                            <button type="submit" class="btn btn-primary">Save</button>
                                         </div>
                                     </div>
                                 </div>
-
-                                
                             </div>
-                            <div class="col-sm-3">
-                                <div class="form-group has-required has-float-label">
-                                    <input type="text" name="hr_shift_start_time" id="hr_shift_start_time" class="time form-control" value="{{ old('hr_shift_start_time') ?? '00:00:00' }}" required="required" placeholder="--:--:--" onClick="this.select();" />
-                                    <label  for="hr_shift_start_time">Start Time</label>
-                                </div>
-                                <div class="form-group has-required has-float-label">
-                                    <input type="text" name="hr_shift_end_time" id="hr_shift_end_time" class="time form-control" value="{{ old('hr_shift_end_time') ?? '00:00:00' }}"  placeholder="--:--:--" onClick="this.select();" required/> 
-                                    <label  for="hr_shift_end_time">End Time</label>
-                                </div>{{-- 
-                                <div class="form-group has-required has-float-label">
-                                    <input type="text" id="hr_shift_out_time" name="hr_shift_out_time" required="required" class="time form-control" disabled="disabled" value="{{ old('hr_shift_out_time')}}" />
-                                    <label  for="hr_shift_out_time">Out Time</label>
-                                </div> --}}
-                                <p class="mb-3 mt-3"><strong>
-                                    <i class="fa fa-info-circle text-primary"></i>
-                                    &nbsp; Additional  Information
-                                </strong></p>
-                                <div class="form-group custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                   <input type="checkbox" name="hr_shift_default" class="custom-control-input bg-primary" id="customCheck-2"  value="1">
-                                   <label class="custom-control-label" for="customCheck-2"> Mark as default shift</label>
-                                </div>
-                                <div class="form-group custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                   <input type="checkbox" name="ot_status" class="custom-control-input bg-primary" id="customCheck-1"  value="1">
-                                   <label class="custom-control-label" for="customCheck-1"> Mark as full OT</label>
-                                </div>
-                                <div class="form-group has-float-label select-search-group">
-                                    {{ Form::select('ot_shift', $ot_shift, null , ['id'=>'ot_shift', 'class'=> 'form-control','placeholder'=>'Select OT Shift']) }} 
-                                    <label  for="ot_shift"> Include OT Shift  </label>
-                                </div>
-                            </div>
+                            
                             <div class="col-sm-3 " style="border-left:1px solid #d1d1d1">
                                 <p class="mb-3"><strong>
                                     <i class="fa fa-history text-primary" aria-hidden="true"></i>
@@ -154,166 +223,26 @@
                             </div>
 
                         </div>
+                        
                     </form>
                     
                 </div> 
             </div>
-
-            <div id="shift-break-rules" style="display:none;">
-                <div class="shift-break-rules">
-                    <div class="center"><h5>Add Break Rule</h5></div>
-                    <hr>
-                    <div class="form-group has-float-label">
-                        <input type="text" name="rule_days" id="rule_days" placeholder="Shift Name" class="form-control"  value="" autocomplete="off" />
-                        <label for="rule_days" > Days  </label>
-                    </div>
-                    <div class="form-group has-float-label">
-                        <input type="text" name="rule_designation" id="rule_designation" placeholder="Shift Name" class="form-control"  value="" autocomplete="off" />
-                        <label for="rule_designation" > Designation  </label>
-                    </div>
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <div class="form-group has-float-label">
-                                <input type="text" name="rule_break_time" id="rule_break_time" class="time form-control" value="" />
-                                <label  for="rule_break_time">Break Time</label>
-                            </div>
-                            
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="form-group has-float-label">
-                                <input type="text" name="rule_break_start" id="rule_break_start" class="time form-control" value=""  />
-                                <label  for="rule_break_start">Break Start</label>
-                            </div>
-                            
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="form-group has-float-label">
-                                <input type="date" name="rule_start_date" id="rule_start_date" class="time form-control" value="" />
-                                <label  for="rule_start_date">Start Date</label>
-                            </div>
-                            
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="form-group has-float-label">
-                                <input type="date" name="rule_end_date" id="rule_end_date" class="time form-control" value=""  />
-                                <label  for="rule_end_date">End Date</label>
-                            </div>
-                            
-                        </div>
-                    </div>
-                    <button type="button" class="btn btn-primary btn-sm">Add</button>
-                </div>
-            </div>
-            
         </div><!-- /.page-content -->
     </div>
 </div>
 
-<div class="modal fade" id="extra_rule" tabindex="-1" role="dialog" aria-labelledby="extra_ruleLabel" aria-hidden="true">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="extra_ruleLabel">Add Extra Rule</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-        </div>
-        <div class="modal-body">
-            <form class="extra-break" >
-                @php
-                    $days = [
-                        'Fri' => 'Friday',
-                        'Sat' => 'Saturday',
-                        'Sun' => 'Sunday',
-                        'Mon' => 'Monday',
-                        'Tue' => 'Tuesday',
-                        'Wed' => 'Wednesday',
-                        'Thu' => 'Thursday'
-                    ];
-                @endphp
-                <div class="row">
-                    <div class="col-sm-6">
-                        <div class="form-group has-required has-float-label select-search-group d-block" style="height:85px !important;">
-                            {{ Form::select('rule_days[]', $days, [], ['id'=>'rule_days', 'class'=> 'form-control', 'required'=>'required', 'multiple']) }} 
-                            <label  for="rule_days"> Days  </label>
-                        </div>
-                        <div class="form-group has-float-label">
-                            <input type="text" name="rule_break_time" id="rule_break_time" class="time form-control" value="" />
-                            <label  for="rule_break_time">Break Minute</label>
-                        </div>
-                        
-                        <div class="form-group has-float-label">
-                            <input type="date" name="rule_start_date" id="rule_start_date" class="time form-control" value="" />
-                            <label  for="rule_start_date">Start Date</label>
-                        </div>
-                        
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="form-group has-required has-float-label select-search-group d-block" style="height:85px !important;">
-                            {{ Form::select('rule_designation[]', $designation, [], ['id'=>'rule_designation', 'class'=> 'form-control', 'required'=>'required', 'multiple']) }} 
-                            <label  for="rule_designation"> Designation  </label>
-                        </div>
-                        <div class="form-group has-float-label">
-                            <input type="text" name="rule_break_start" id="rule_break_start" class="time form-control" value=""  />
-                            <label  for="rule_break_start">Start Time</label>
-                        </div>
-                        
-                        <div class="form-group has-float-label">
-                            <input type="date" name="rule_end_date" id="rule_end_date" class="time form-control" value=""  />
-                            <label  for="rule_end_date">End Date</label>
-                        </div>
-                        
-                    </div>
-                </div>
-            </form>
-            
-        </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-        <button id="add-break" type="button" class="btn btn-primary">Add Break</button>
-      </div>
-    </div>
-  </div>
-</div>
+{{-- include  --}}
+@include('hr.setup.shift.break_rule_modal')
     
-
-<div id="myModal" class="modal fade" role="dialog">
-    <div class="modal-dialog">
-
-        <!-- Modal content-->
-        <div class="modal-content">
-            <div class="modal-header" style="background-color:  lightblue;">
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                <h4 class="modal-title">Shift Times</h4>
-            </div>
-            <div class="modal-body">
-                <table class="table table-striped table-bordered">
-                    <thead>
-                        <tr>
-                            <th>Shift Name</th>
-                            <th>Shift Code</th>
-                            <th>In-Time</th>
-                            <th>Out-Time</th>
-                            <th>Break-Time</th>
-                            <th>Created At</th>
-                        </tr>
-                    </thead>
-                    <tbody  id="modal_table_body">
-
-                    </tbody>
-                </table>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger btn-sm no-padding" style="border-radius: 2px;" data-dismiss="modal">Close</button>
-            </div>
-        </div>
-
-    </div>
-</div>
 @push('js')
 <script src="{{ asset('assets/js/moment.min.js') }}"></script>
 <script src="{{ asset('assets/js/bootstrap-datetimepicker.min.js') }}"></script>
 <script type="text/javascript">
+
+const designation = JSON.parse('{!!json_encode($designation)!!}');
+const pab = $('#primary-additional-break').html();
+var br = 0;
 
 // sum two time ex: 12:00:00+11:30:00
 function additionTime() {
@@ -328,10 +257,92 @@ function additionTime() {
     }).join(':');
 }
 
+$(document).on('click', '.btn-rule',function(){
+    $('#extra_rule').modal('show');
+    $('#add-break').attr('data-div', $(this).data('break'));
+})
+
+$(document).on('click', '.btn-additional-break',function(){
+    $('.additional-break-parent').append(pab)
+})
+
+function generateContent(arr, id = null)
+{
+    let pt  = (id?'additional_break_rule['+id+']':'break_rule');
+        cnt = '<div class="extra-break-json">';
+    cnt += '<p><span class="d-inline-block w-80px">Break </span> : ' +arr.rule_break_time+' Min</p>';
+    if(typeof arr.rule_days !== 'undefined'){ 
+        cnt += '<p><span class="d-inline-block w-80px" >Days</span> : '+arr.rule_days.join()+'</p>';
+        cnt += '<input type="hidden" name="'+pt+'['+br+'][days]" value="'+arr.rule_days.join()+'">';
+    }
+    if(typeof arr.rule_designation !== 'undefined'){ 
+        cnt += '<p><span class="d-inline-block w-80px" >Designations</span> : ';
+        $.each(arr.rule_designation, function(i,v){
+            cnt += '<span class="badge badge-success">'+designation[v]+'</span> ';
+        })
+        cnt +='</p>';
+        cnt += '<input type="hidden" name="'+pt+'['+br+'][designations]" value="'+arr.rule_designation.join()+'">';
+    }
+    if(arr.rule_break_start){ 
+        cnt += '<p><span class="d-inline-block w-80px" >Break Start</span> : ' +arr.rule_break_start+'</p>';
+        cnt += '<input type="hidden" name="'+pt+'['+br+'][break_start]" value="'+arr.rule_break_start+'">';
+    }
+    if(arr.rule_start_date){ 
+        cnt += '<p><span class="d-inline-block w-80px" >Start Date</span> : ' +arr.rule_start_date+'</p>';
+        cnt += '<input type="hidden" name="'+pt+'['+br+'][start_date]" value="'+arr.rule_start_date+'">';
+    }
+    if(arr.rule_end_date){ 
+        cnt += '<p><span class="d-inline-block w-80px" >End Date</span> : ' +arr.rule_end_date+'</p>';
+        cnt += '<input type="hidden" name="'+pt+'['+br+'][end_date]" value="'+arr.rule_end_date+'">';
+    }
+    cnt += '<input type="hidden" name="'+pt+'['+br+'][break_time]" value="'+arr.rule_break_time+'">';
+    cnt += '<i class="fa fa-trash remove-item"></></div>';
+
+    br++;
+    return cnt;
+    
+}
+
+$(document).on('click', '.remove-item', function(){
+    if(confirm('Are you sure?')){
+        $(this).parent().remove();
+    }
+})
+$(document).on('click', '.remove-additional-break', function(){
+    if(confirm('Are you sure?')){
+        $(this).parent().parent().remove();
+    }
+})
+
+
 
 $(document).on('click','#add-break', function(){
-    let form = $('.extra-break').serialize();
-    console.log(form);
+    if($('#rule_break_time').val() == ''){
+        $.notify('Please insert break minute first!','error')
+    }else{ 
+        let fm   = $('.extra-break'),    
+            data = fm.serializeArray().reduce(function (newData, item) {
+                // Treat Arrays
+                if (item.name.substring(item.name.length - 2) === '[]') {
+                    let key = item.name.substring(0, item.name.length - 2);
+                    if(typeof(newData[key]) === 'undefined') {
+                        newData[key] = [];
+                    }
+                    newData[key].push(item.value);
+                } else {
+                    newData[item.name] = item.value;
+                }
+                return newData;
+            }, {}),
+            t  = $(this).data('div'),
+            ct = generateContent(data, $(this).data('id'))
+        if(ct != ''){
+            $('#extra_rule').modal('hide'), $('.'+t).append(ct),
+            $('form.extra-break').trigger("reset"); //Line1
+            $('form.extra-break select').trigger("change");
+            $(this).attr('data-div', '').attr('data-id', '');
+        }
+    }
 });
 
 
@@ -367,7 +378,7 @@ $('#hr_shift_end_time, #hr_shift_break_time').on('keyup', function() {
         });
     });
 
-$(document).ready(function(){
+    $(document).ready(function(){
         // Show Line List by Unit ID
         var unit  = $("#hr_shift_unit_id");
         var floor = $("#hr_shift_floor_id");

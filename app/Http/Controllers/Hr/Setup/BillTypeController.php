@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Hr\BillTypeRequest;
 use App\Models\Hr\BillType;
 use Illuminate\Http\Request;
+use Cache, DB;
 
 class BillTypeController extends Controller
 {
@@ -29,7 +30,9 @@ class BillTypeController extends Controller
     public function store(BillTypeRequest $request)
     {
         try {
+            $request->created_by = auth()->user()->id;
             $request->store();
+            Cache::forget('bill_type_by_id');
             toastr()->success('Successfully Created Bill Type');
             return back();
         } catch (\Exception $e) {

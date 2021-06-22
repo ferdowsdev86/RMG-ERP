@@ -127,6 +127,7 @@ class ProformaInvoiceController extends Controller
 	{
 		try {
 			$buyer_permissions = auth()->user()->buyer_permissions;
+
 			$buyerOrderList = DB::table('mr_order_entry as a')->select([
 									'bu.b_name',
 									'bu.b_id'
@@ -212,8 +213,8 @@ class ProformaInvoiceController extends Controller
 		->leftJoin('mr_supplier as su', 'su.sup_id', 'pob.mr_supplier_sup_id')
 		->leftJoin('hr_unit as u', 'u.hr_unit_id', 'pob.unit_id')
 		->leftJoin('mr_buyer as bu', 'bu.b_id', 'pob.mr_buyer_b_id')
-		->leftJoin('mr_order_booking as ob', 'ob.mr_po_booking_id', 'pob.id')
-		->groupBy('ob.mr_po_booking_id')
+		->leftJoin('mr_po_booking_detail as ob', 'ob.mr_po_booking_id', 'pob.id')
+		->groupBy('pob.id')
 		->get();
 		return view("merch.proforma_invoice.ajax_get_booking", compact('bookingList','supId','checkedBooking','pi_id'))->render();
 	}
@@ -223,7 +224,7 @@ class ProformaInvoiceController extends Controller
 			$booking_id= $request->booking_id;
 			$pi_id = $request->pi_id??'';
 			$BookingInfo = PoBooking::where('id',$booking_id)->first();
-			$booking = DB::table('mr_order_booking As mob')
+			$booking = DB::table('mr_po_booking As mob')
 			->select(
 				"mc.clr_name",
 				"mob.*",
@@ -246,26 +247,28 @@ class ProformaInvoiceController extends Controller
 				"b.order_id",
 				"o.order_code"
 			)
-			->leftJoin('mr_order_bom_costing_booking AS b','b.id','mob.mr_order_bom_costing_booking_id')
+			->leftJoin('mr_po_bom_costing_booking AS b','b.ord_bom_id','mob.id')
 			->leftJoin("mr_material_category AS c", function($join) {
-				$join->on("c.mcat_id", "=", "b.mr_material_category_mcat_id");
+				$join->on("c.mcat_id", "b.mr_material_category_mcat_id");
 			})
 			->leftJoin("mr_cat_item AS i", function($join) {
-				$join->on("i.mcat_id", "=", "b.mr_material_category_mcat_id");
-				$join->on("i.id", "=", "b.mr_cat_item_id");
+				$join->on("i.mcat_id",  "b.mr_material_category_mcat_id");
+				$join->on("i.id", "b.mr_cat_item_id");
 			})
-			->leftJoin("mr_material_color AS mc", "mc.clr_id", "mob.mr_material_color_id")
-			->leftJoin("mr_product_size AS sz", "sz.id","mob.size")
+			->leftJoin("mr_material_color AS mc", "mc.clr_id", "b.clr_id")
+			->leftJoin("mr_product_size AS sz", "sz.id","b.size")
 			->leftJoin("mr_supplier AS s", "s.sup_id", "b.mr_supplier_sup_id")
 			->leftJoin("mr_article AS a", "a.id", "b.mr_article_id")
 			->leftJoin("mr_composition AS com", "com.id", "b.mr_composition_id")
 			->leftJoin("mr_construction AS con", "con.id", "b.mr_construction_id")
 			->leftJoin("mr_order_entry AS o","o.order_id","b.order_id")
-			->where('mr_po_booking_id', $booking_id)
+			->where('mob.id', $booking_id)
 			->orderBy("mob.id")
 			->get();
 			$bookColl= collect($booking)->groupBy('mr_order_bom_costing_booking_id', true);
 			$bookCo=collect($bookColl)->groupBy('mr_cat_item_mcat_id', true);
+			//dd($BookingInfo);
+			//dd($bookCo);
 
 			return view('merch.proforma_invoice.get_items',
 				compact('bookCo','BookingInfo','pi_id'))->render();
@@ -475,7 +478,7 @@ class ProformaInvoiceController extends Controller
 			}else{
 				return back()->with('error', 'PI Not Found');
 			}
-			
+
 		} catch(\Exception $e) {
 			return back();
 		}
@@ -526,7 +529,7 @@ class ProformaInvoiceController extends Controller
 				return back()->with('error', 'PI Not Found');
 			}
 
-			
+
 		} catch(\Exception $e) {
 			$bug = $e->getMessage();
 			return back()->with('error', $bug);

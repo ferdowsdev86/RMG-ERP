@@ -14,18 +14,18 @@ use App\Models\Hr\HrLateCount;
 use App\Models\Hr\Leave;
 use App\Models\Hr\Shift;
 use App\Models\Hr\Unit;
-use App\Repository\Hr\AttendanceProcessRepository;
+use App\Repository\Hr\BillAnnounceRepository;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use PDF, Validator, Auth, ACL, DB, DataTables;
 
 class AttendaceBulkManualController extends Controller
 {
-    protected $attProcess;
+    protected $billProcess;
     public function __construct()
     {
         ini_set('zlib.output_compression', 1);
-        $this->attProcess = new AttendanceProcessRepository;
+        $this->billProcess = new BillAnnounceRepository;
     }
     public function bulkManual(Request $request)
     {
@@ -214,6 +214,13 @@ class AttendaceBulkManualController extends Controller
                             if($getAbsent == null && $checkDay == 'open'){
                                 Absent::insert($absentData);
                             }
+                            $bill = [
+                                'as_id' => $info->as_id,
+                                'in_date' => $date
+                            ];
+                            
+                            $this->billProcess->removeBillAnncement($bill);
+                            
                         }else{
                             if($request->new_intime[$key] == '00:00:00' || $request->new_intime[$key] == null){
                                 $empIntime = $shift_start;
@@ -259,9 +266,7 @@ class AttendaceBulkManualController extends Controller
                             
                             DB::table($tableName)->insert($insert);
 
-                            
-                            
-                            $this->attProcess->processBillAnncement($insert);
+                            $this->billProcess->processBillAnncement($insert);
                             
                             //
                             $absentWhere = [
@@ -288,7 +293,8 @@ class AttendaceBulkManualController extends Controller
                             'as_id' => $info->as_id,
                             'in_date' => $date
                         ];
-                        $this->attProcess->removeBillAnncement($bill);
+                        
+                        $this->billProcess->removeBillAnncement($bill);
                         
                     }
 
@@ -353,6 +359,15 @@ class AttendaceBulkManualController extends Controller
                         $nightFlag = $request->this_shift_night[$key];
                         $billEligible = $request->this_bill_eligible[$key];
                         if($intime == null && $outtime == null){
+                            $absentData = [
+                                'associate_id' => $info->associate_id,
+                                'date' => $date,
+                                // 'hr_unit' => $info->as_unit_id
+                            ];
+                            $billDate = [
+                                'as_id' => $info->as_id,
+                                'in_date'  => $date
+                            ];
                             if($request->old_status[$key] == 'P' && $Att != null) {
                                 $eventPrevious = $Att;
                                 // remove present and insert absent
@@ -360,13 +375,7 @@ class AttendaceBulkManualController extends Controller
                                 ->where('id', $key)
                                 ->where('as_id',$request->ass_id)
                                 ->delete();
-
-                                // insert absent
-                                $absentData = [
-                                    'associate_id' => $info->associate_id,
-                                    'date' => $date,
-                                    // 'hr_unit' => $info->as_unit_id
-                                ];
+                                
                                 $getAbsent = Absent::where($absentData)->first();
                                 if($getAbsent == null && $checkDay == 'open'){
                                     Absent::insert($absentData);
@@ -377,16 +386,13 @@ class AttendaceBulkManualController extends Controller
                                 // present to absent
                             }else{
                                 // insert absent
-                                $absentData = [
-                                    'associate_id' => $info->associate_id,
-                                    'date' => $date,
-                                    // 'hr_unit' => $info->as_unit_id
-                                ];
                                 $getAbsent = Absent::where($absentData)->first();
                                 if($getAbsent == null && $checkDay == 'open'){
                                     Absent::insert($absentData);
                                 }
                             }
+                            // remove bill 
+                            $this->billProcess->removeBillAnncement($billDate);
                         }else{
                             $attInsert = 0;
                             if($request->intime[$key] == '00:00:00' || $request->intime[$key] == null){
@@ -490,9 +496,9 @@ class AttendaceBulkManualController extends Controller
                                 ];
                                 Absent::where($absentWhere)->delete();
                             }
+
+                            $d = $this->billProcess->processBillAnncement($update);
                         }
-                        
-                        $this->attProcess->processBillAnncement($update);
                         
                     }
                     else{
@@ -511,7 +517,8 @@ class AttendaceBulkManualController extends Controller
                             'as_id' => $request->ass_id,
                             'in_date' => $date
                         ];
-                        $this->attProcess->removeBillAnncement($bill);
+                        
+                        $this->billProcess->removeBillAnncement($bill);
                     }
                 }
             }

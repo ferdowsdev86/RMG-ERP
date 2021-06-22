@@ -61,33 +61,31 @@
                           <a href="#">Style</a>
                       </li>
                       <li class="active">Style Copy</li>
+
+                      <li class="top-nav-btn">
+                          <a class="btn btn-primary" href="{{ url('merch/style/style_list') }}"><i class="las la-list"></i> Style List</a>
+                      </li>
                   </ul><!-- /.breadcrumb -->
-       
+
               </div>
               <div class="panel">
-                <div class="panel-heading">
-                      <h6>Style Copy
-                          <div class="pull-right">
-                            
-                            <a class="btn btn-primary" href="{{ url('merch/style/style_list') }}"><i class="las la-list"></i> Style List</a>
-                            
-                        </div>
-                      </h6>
-                </div>
+
                 <div class="panel-body">
                   @include('inc/message')
                   <div class="style_section">
                     <div class="row" style="margin-top: 20px;">
                          <div class="offset-sm-1 form-group col-sm-8">
                             <form action="" class="form-horizontal row" method="get">
-                                <label class="col-sm-4 control-label no-padding-right" for="style_no" style="text-align: right;"> Style<span style="color: warning">&#42;</span> </label>
-                                <div class="col-sm-7">
+                                <div class="col-sm-12">
                                   <div class="row">
                                       <div class="col-sm-9">
-                                        {{ Form::select('style_no', $stylelist, Request::get('style_no'), ['placeholder'=>'Select Style', 'class'=> 'col-xs-12', 'id'=>"style_no", 'data-validation' => 'required']) }}
+                                              <div class="form-group has-float-label select-search-group has-required">
+                                                  {{ Form::select('style_no', $stylelist, Request::get('style_no'), ['placeholder'=>'Select Style', 'class'=> 'col-xs-12 form-control', 'id'=>"style_no", 'data-validation' => 'required']) }}
+                                                  <label for="style" >Style </label>
+                                              </div>
                                       </div>
                                       <div class="col-sm-3">
-                                        <button class="btn btn-info btn-sm pull-right" type="submit" style="border-radius: 5px;">
+                                        <button class="btn btn-primary btn-sm" type="submit" style="border-radius: 5px;">
                                             <i class="ace-icon fa fa-search bigger-110"></i> Search
                                         </button>
                                       </div>
@@ -97,7 +95,7 @@
                          </div>
                       </div>
                       @if (!empty(request()->has('style_no')))
-         
+
                         <div class="panel panel-success">
                             <div class="panel-heading">
                                 <div class="row no-padding no-margin">
@@ -105,7 +103,7 @@
 
                                     </div>
                                     <div class="col-sm-4 no-padding no-margin">
-                                         <center><span style="color: green; font-size: 14px;">Production Type {{ $style->stl_type}}</span></center>
+                                         <center><span style="color: green; font-size: 14px;">Production Type {{ ($style->stl_type == 'D' ? 'Development' : 'Bulk')}}</span></center>
                                     </div>
                                     <div class="col-sm-4 no-padding no-margin">
 
@@ -121,7 +119,8 @@
                                     {{ Form::open(["url" => "merch/style/style_copy_store", "class"=>"form-horizontal", "files"=>true]) }}
 
                                         {{-- hidden field --}}
-                                       <input type="hidden" name="stl_order_type" id="inlineRadio1" value="{{ $style->stl_type}}" data-validation="required" readonly>
+                                      
+                                       <input type="hidden" name="stl_order_type" id="inlineRadio1" value="D" data-validation="required" readonly>
                                        <input type="hidden" name="style_id" value="{{ $style->stl_id }}">
                                         <div class="col-sm-12" style="padding-top: 20px;">
                                             <div class="col-sm-12">
@@ -182,6 +181,10 @@
                                                     <div class="col-sm-7 col-xs-11">
                                                         <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No" class="form-control col-xs-12" data-validation="required length custom" data-validation-length="1-30" value="{{ $style->stl_no.'-'.$season[$style->mr_season_se_id] }}" />
                                                     </div>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <span id="error_stl_no"></span>
                                                 </div>
 
                                                 <div class="form-group row">
@@ -1328,6 +1331,37 @@ $(document).ready(function()
 
         $('#stl_no').val($('#stl_no_old').val()+'-'+$('#se_id option:selected').text());
     });
+
+    //style copy
+
+    
+    $('#stl_no').blur(function(){
+        //
+        var stl = $('#stl_no').val();
+        var _token = $('input[name="_token"]').val();
+
+        if(stl != '' && stl != null){
+            $.ajax({
+                url:"{{URL::to('/merch/style/check-style-no')}}",
+                method:"POST",
+                data:{stl_no:stl, _token:_token},
+                success:function(result)
+                {
+                    if(result === 'no'){
+                     $('#error_stl_no').html('<label class="control-label status-label" for="inputSuccess" style="color:green;">Style number available</label>');
+                     $('#style-form').removeClass('has-error');
+                     $('#style-form').addClass('has-success');
+                 }else{
+                    $('#error_stl_no').html('<label class="control-label status-label" for="inputError" style="color:red;">Style number not available</label>');
+                    $('#style-form').removeClass('has-success');
+                    $('#style-form').addClass('has-error');
+                }
+
+            }
+        });
+        }
+    });
+
 
     //product type on change garment type change
 

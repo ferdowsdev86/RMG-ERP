@@ -70,7 +70,7 @@
                           </div>
                       </div>
                   </div>
-                  <div class="col-sm-8">
+                  <div class="col-sm-8 pl-0">
                       <div class="panel panel-info">
                           <div class="panel-body table-responsive"  style="margin-bottom: 5px;">
                               <table id="global-datatable" class="table table-bordered  table-hover">
@@ -80,7 +80,7 @@
                                           <th width="30%">Name</th>
                                           <th width="30%">Bangla Name</th>
                                           <th width="30%">Status</th>
-                                          <th width="30%">Action</th>
+                                          <th class="text-center" width="30%">Action</th>
                                       </tr>
                                   </thead>
                                   <tbody>
@@ -92,11 +92,12 @@
                                           <td>{{ $type->bangla_name }}</td>
                                           <td>{{ $type->status==1?'Active':'Inactive'}}</td>
 
-                                          <td width="20%">
+                                          <td class="text-center" width="20%">
                                               <div class="btn-group">
+                                                
                                                 {!! Form::open(array('route'=> ['bill-type.destroy',$type->id],'method'=>'DELETE','class'=>'form_delete')) !!}
                                                     <button type="submit" onclick="return confirm('Are you sure you want to delete this type?');" class="btn btn-sm btn-outline-danger">
-                                                      <i class="ace-icon fa fa-trash bigger-120"></i>
+                                                      <i class="ace-icon fa fa-trash"></i>
                                                     </button>
                                                 {!! Form::close() !!}
                                               </div>

@@ -398,7 +398,7 @@ class NewStyleController extends Controller
           $stl_type = 'B';
       }*/
 
-        $stl_type = 'D';
+      $stl_type = 'D';
 
       $data->stl_type         = $stl_type;
       $data->unit_id          = auth()->user()->unit_permissions()[0];

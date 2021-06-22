@@ -10,6 +10,7 @@ use App\Models\Merch\Article;
 use App\Models\Merch\Construction;
 use App\Models\Merch\Composition;
 
+use Illuminate\Support\Facades\Cache;
 use Validator, DB;
 
 class ArticleController extends Controller
@@ -108,6 +109,11 @@ class ArticleController extends Controller
 
         $this->logFileWrite("Article Entry Saved", $data_ar->id );
 
+
+        if (Cache::has('article_by_id')){
+            Cache::key('article_by_id');
+        }
+
         return back()
         ->with('success', "Saved successfully!!");
       }
@@ -121,7 +127,7 @@ class ArticleController extends Controller
       toastr()->error($bug);
       return back();
     }
-    
+
   }
 
   public function articleAjaxStore(Request $request)
@@ -143,7 +149,7 @@ class ArticleController extends Controller
           $data['message'] = ' This Article already exists';
           return response()->json($data);
       }
-      
+
       DB::beginTransaction();
       try {
 
@@ -152,11 +158,15 @@ class ArticleController extends Controller
         $data_ar->mr_supplier_sup_id  = $request->supplier;
         $data_ar->composition         = $request->composition;
         $data_ar->construction    = $request->art_construction;
-        
+
         if($data_ar->save()){
           // $this->logFileWrite("Article Saved", $data_ar->id);
           $data['type'] = 'success';
+
           $data['message'] = "Article successfully done.";
+            if (Cache::has('article_by_id')){
+                Cache::key('article_by_id');
+            }
           DB::commit();
         }else{
           $data['message'] = "Something Wrong, Please try again!";
@@ -180,6 +190,10 @@ class ArticleController extends Controller
     Construction::where('mr_article_id', $art_id)->delete();
 
     $this->logFileWrite("Article Entry Deleted", $art_id);
+
+      if (Cache::has('article_by_id')){
+          Cache::key('article_by_id');
+      }
 
     return back()
     ->with('success', "Article deleted successfully!!");
@@ -262,7 +276,7 @@ class ArticleController extends Controller
       ->withErrors($validator)
       ->withInput();
     }
-    
+
     else{
       if($request->typeval==1){
 
@@ -298,6 +312,10 @@ class ArticleController extends Controller
       }
 
       $this->logFileWrite("Article Entry Updated", $request->art_id );
+
+        if (Cache::has('article_by_id')){
+            Cache::key('article_by_id');
+        }
 
       return redirect('merch/setup/article')
       ->with('success', "Updated successfully!!");

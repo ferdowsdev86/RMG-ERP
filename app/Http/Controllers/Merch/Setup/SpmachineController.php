@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\Spmachine;
 
+use Illuminate\Support\Facades\Cache;
 use Validator, DB;
 class SpmachineController extends Controller
 {
@@ -37,6 +38,11 @@ class SpmachineController extends Controller
         $last_id = DB::getPDO()->lastInsertId();
         $this->logFileWrite("Machine Saved", $last_id);
         toastr()->success("Machine Saved Successfully");
+
+          if (Cache::has('special_machine_by_id')){
+              Cache::forget('special_machine_by_id');
+          }
+
         return back();
       } catch (\Exception $e) {
           $bug = $e->getMessage();
@@ -48,6 +54,11 @@ class SpmachineController extends Controller
     public function spmachineDelete($id){
         Spmachine::where('spmachine_id', $id)->delete();
         $this->logFileWrite("Special Machine Deleted", $id );
+
+        if (Cache::has('special_machine_by_id')){
+            Cache::forget('special_machine_by_id');
+        }
+
         return back()
         ->with('success', "Operation  Deleted Successfully!!");
     }
@@ -77,7 +88,13 @@ class SpmachineController extends Controller
                  'spmachine_name'     => $this->quoteReplaceHtmlEntry($request->sm_name)
 
              ]);
+
           $this->logFileWrite("Special Machine Updated", $request->spm_id );
+
+            if (Cache::has('special_machine_by_id')){
+                Cache::forget('special_machine_by_id');
+            }
+
           return redirect('merch/setup/spmachine')
                   ->with('success', "Operation Successfully updated!!!");
        }
@@ -96,7 +113,11 @@ class SpmachineController extends Controller
             $this->logFileWrite("Special Machine Updated", $request->spmachine_id);
             $data['type'] = 'success';
             $data['msg'] = 'Special Machine Successfully updated';
-          
+
+            if (Cache::has('special_machine_by_id')){
+                Cache::forget('special_machine_by_id');
+            }
+
             return $data;
         } catch (\Exception $e) {
             $data['msg'] = $e->getMessage();

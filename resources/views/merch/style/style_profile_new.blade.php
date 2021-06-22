@@ -447,38 +447,54 @@
                                 </div>
                                 <div class="row">
                                         <div class="col-md-3" style="padding-left:30px;">
-                                            @if(count($styleImages) > 0)
-                                                    <div id="carouselExampleControls" class="carousel slide" data-ride="carousel" data-interval="2500">
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                            @if(count($styleImages) > 0)
+                                                            <div id="carouselExampleControls" class="carousel slide" data-ride="carousel" data-interval="2500">
 
-                                                        <div class="carousel-inner" role="listbox">
-                                                            @foreach( $styleImages as $styleImage )
-                                                                <div class=" carousel-item {{ $loop->first ? 'active' : '' }}">   
-                                                                    <div class="d-flex justify-content-center w-100 h-100 img-thumbnail">
-                                                                            <img class="img-fluid align-middle slide-image" src="{{ asset(!empty($styleImage->image)?$styleImage->image:'assets/images/avatars/profile-pic.jpg') }}" alt="No Image">
-                                                                        </div>    
+                                                                <div class="carousel-inner" role="listbox">
+                                                                    @foreach( $styleImages as $styleImage )
+                                                                        <div class=" carousel-item {{ $loop->first ? 'active' : '' }}">   
+                                                                            <div class="d-flex justify-content-center w-100 h-100 img-thumbnail">
+                                                                                    <img class="img-fluid align-middle slide-image" src="{{ asset(!empty($styleImage->image)?$styleImage->image:'assets/images/avatars/profile-pic.jpg') }}" alt="No Image">
+                                                                                </div>    
+                                                                        </div>
+                                                                    @endforeach
                                                                 </div>
-                                                            @endforeach
-                                                        </div>
-                                                        <a class="carousel-control-prev" href="#carouselExampleControls" role="button" data-slide="prev">
-                                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                                        
-                                                        </a>
-                                                        <a class="carousel-control-next" href="#carouselExampleControls" role="button" data-slide="next">
-                                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                                                        
-                                                        </a>
-                                                    </div>
-                                                        @else
-                                                        <div id="carouselExampleControls" class="carousel slide" data-ride="carousel">
-                                                            <div class="carousel-inner" role="listbox">
-                                                                <div class="carousel-item active">
-                                                                    <div class="d-flex justify-content-center w-100 h-100">
-                                                                        <img width="60%" class="d-block img-fluid" src="{{ asset(!empty($style->stl_img_link)?$style->stl_img_link:'assets/images/avatars/profile-pic.jpg') }}" alt="No Image">
-                                                                    </div>  
-                                                                </div>
+                                                                <a class="carousel-control-prev" href="#carouselExampleControls" role="button" data-slide="prev">
+                                                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                                                
+                                                                </a>
+                                                                <a class="carousel-control-next" href="#carouselExampleControls" role="button" data-slide="next">
+                                                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                                                
+                                                                </a>
                                                             </div>
-                                                    </div>
-                                            @endif
+                                                                @else
+                                                                <div id="carouselExampleControls" class="carousel slide" data-ride="carousel">
+                                                                    <div class="carousel-inner" role="listbox">
+                                                                        <div class="carousel-item active">
+                                                                            <div class="d-flex justify-content-center w-100 h-100">
+                                                                                <img width="60%" class="d-block img-fluid" src="{{ asset(!empty($style->stl_img_link)?$style->stl_img_link:'assets/images/avatars/profile-pic.jpg') }}" alt="No Image">
+                                                                            </div>  
+                                                                        </div>
+                                                                    </div>
+                                                            </div>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            <!--<div class="row">
+                                                <div class="col-md-12">
+                                                    <table style="margin-top:10px;">
+                                                        <tr>
+                                                            <th width="50%">Techpack</th>
+                                                            <td width="50%">Neme</td>
+                                                            <td width="50%"><button class="btn btn-primary hidden-print">View</button></td>
+                                                        </tr>
+                                                        
+                                                    </table>
+                                                </div> 
+                                            </div>-->
                             
                                         </div>
                                                 <div class="col-md-9" style="padding-right:30px;">
@@ -520,11 +536,11 @@
                                                         </div>
                                                     </div>
                                                     <div class="row">
-                                                        <div class="col-md-2"></div>
-                                                        <div class="col-md-8 progressBar">
+                                                        
+                                                        <div class="col-md-12 progressBar">
                                                             {!!$style_steps!!}
                                                         </div>
-                                                        <div class="col-md-2"></div>
+                                                        
                                                     </div>
                                                     
                                                 </div> <!-- end col-md-9 -->

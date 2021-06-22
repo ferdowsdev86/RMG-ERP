@@ -70,8 +70,8 @@
 		}
 	</style>
 	<div style="text-align: center;margin-bottom: 10px;">
-		<h3 style="margin-bottom:10px;"> Attendance Summary Report</h3>
-		<p style="margin-bottom: 15px;"> <b>	Unit : </b> 
+		<h2 style="margin-bottom:10px;">Daily Attendance Summary Report</h2>
+		<h4 style="margin-bottom: 15px;"> 	Unit : 
     				@php
     					if($request['unit'] != null){
     						foreach($request['unit'] as $un){
@@ -82,7 +82,7 @@
     						echo 'ALL';
     					}
     				@endphp
-    		</p>
+    		</h4>
     	
 	</div>
 <div style="display: flex;">
@@ -267,16 +267,39 @@
 				</span>
 			</div>
 			<div class="info-box">
-				<span>MMR</span>
+				<span>MMR 
+					<div class="popover-block-container" style="display: inline-block;">
+					  <button tabindex="0" type="button" class="popover-icon" data-popover-content="#unique-id" data-toggle="popover" data-placement="right">
+					    <i class="fa fa-info-circle text-primary"></i>
+					  </button>
+					  <div id="unique-id" style="display:none;">
+					    <div class="popover-body">
+					      <div class="flex">
+					      	<div>
+					      		<br>
+					      		MMR = &nbsp; &nbsp;
+					      	</div>
+					      	<div class="text-center">
+						      	<span class="mb-1">Present NON OT + Present OT </span>
+						      	<hr class="m-0" >
+						      	Sewing Operator + Finishing Operator
+					      	</div>
+					      </div>
+					    </div>
+					  </div>
+					</div>
+				</span>
 				<span class="number">
 					{{$mmr}}
 				</span>
 			</div>
+
 		</div>
-		<small style="color: #000;margin-top:5px;">*Attendance report generated till {{date('d F, Y h:i A')}} </small>
+		
 	
 	</div>
 </div>
+<p><small style="color: #000;margin-top:5px;">*Attendance report generated till {{date('d F, Y h:i A')}} </small></p>
 
 	
 @foreach($attDetails as $key => $ot)
@@ -359,3 +382,13 @@
 	<div style="page-break-after: always;"></div>
 @endforeach
 </div>
+<script type="text/javascript">
+	$("[data-toggle=popover]").popover({
+	        html : true,
+	        trigger: 'focus',
+	        content: function() {
+	            var content = $(this).attr("data-popover-content");
+	            return $(content).children(".popover-body").html();
+	        }
+	    });
+</script>

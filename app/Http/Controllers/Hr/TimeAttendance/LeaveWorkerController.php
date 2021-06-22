@@ -32,14 +32,6 @@ class LeaveWorkerController extends Controller
 
     public function showForm(AttendanceRepository $att)
     {
-
-        //$employees = Employee::getActiveEmployeeAsId();
-
-        $p = EarnedLeave::where('leave_year', date('Y'))
-                ->pluck('id','associate_id');
-
-
-        dd($p['19C100216N']);
         return view('hr.timeattendance.leave_worker');
     }
 
@@ -48,8 +40,12 @@ class LeaveWorkerController extends Controller
     {
         $employee = Employee::where('associate_id', $request->associate_id)->first();
         $balance  = $this->leaveRepository->getLeaveBalance($request->associate_id, $employee->as_doj);
+        $view     = view('hr.timeattendance.leave-balance-employee', compact('employee','balance'))->render();
 
-        return view('hr.timeattendance.leave-balance-employee', compact('employee','balance'))->render();
+        return [
+            'view' => $view,
+            'balance' => $balance
+        ];
     }
 
 

@@ -9,9 +9,9 @@ use DB;
 
 class LeaveRepository 
 {
-    const SICK_LEAVE    = 10;
+    const SICK_LEAVE    = 14;
 
-    const CASUAL_LEAVE  = 14;
+    const CASUAL_LEAVE  = 10;
 
     protected $leaveBalanceStructure = [
         'sick' => [

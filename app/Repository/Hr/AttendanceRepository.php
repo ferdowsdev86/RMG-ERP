@@ -43,13 +43,28 @@ class AttendanceRepository
 	{
 		$this->employees 	  = $this->shiftRepository->getShiftEmployeeByDate($request, $this->date, ['as_id','associate_id','as_area_id','as_unit_id','as_department_id','as_section_id','as_subsection_id','shift_roaster_status','as_ot','as_shift_id']);
 	}
-	// return subsection id
+	/* List of Operators
+		138	- OPERATOR
+		181	- LIFT OPERATOR
+		187	- DATA ENTRY OPERATOR
+		191	- BOIL & GEN. OPERATOR
+		196	- LAB OPERATOR
+		214	- BUTTON OPERATOR
+		216	- REPAIRING OPERATOR
+		219	- FINISHING OPERATOR
+		229	- WASHING OPERATOR
+		231	- DRYER OPERATOR
+		306	- SPECIAL OPERATOR
+		343	- DRY PROCESS OPERATOR
+		349	- WASHING OPERATOR
+		351	- DRY PROCESS OPERATOR
+		353	- FINISHING OPERATOR
+		356	- SAMPLE OPERATOR
+	*/
 	protected function getOperator()
 	{
-		// washing operator 229,231, 343, 353
-        // operator 138 - sewing, 219 - finishing, 214 - button, 306 - Special Operator
         
-		return [138,219,214,306,229,231,343,353];
+		return [138,214,219,229,231,306,343,349,353,351,353,356];
 	}
 
 	public function getSummary($request)

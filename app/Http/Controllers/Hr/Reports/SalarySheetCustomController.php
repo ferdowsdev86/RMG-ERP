@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Http\Controllers\Hr\Reports;
-
 use App\Helpers\Custom;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
@@ -38,7 +37,7 @@ class SalarySheetCustomController extends Controller
         // encrypt process
         $encrypt = encryptStringValue($value);
         // decrypt process
-        $decrypt = decryptStringValue($encrypt);
+    hr/operation/salary-sheet'    $decrypt = decryptStringValue($encrypt);
         return $decrypt;*/
         try {
             //$data['getEmployees']  = Employee::getSelectIdNameEmployee();

@@ -9,7 +9,7 @@
       width: 80px !important;
     }
     #dataTables th:nth-child(3) input{
-      width: 65px !important;
+      width: 100px !important;
     }
     #dataTables th:nth-child(4) input{
       width: 120px !important;
@@ -18,13 +18,13 @@
       width: 120px !important;
     }
     #dataTables th:nth-child(6) input{
-      width: 120px !important;
+      width: 52px !important;
     }
     #dataTables th:nth-child(7) input{
-      width: 100px !important;
+      width: 52px !important;
     }
     #dataTables th:nth-child(8) input, #dataTables th:nth-child(9) input, #dataTables th:nth-child(10) input{
-      width: 62px !important;
+      width: 52px !important;
     }
     #dataTables th:nth-child(11) input,#dataTables th:nth-child(12) input{
       width: 62px !important;
@@ -220,7 +220,7 @@
                                    <th>Designation</th>
                                    <th>Department</th>
                                    <th>Section</th>
-                                   <th>Subsection</th>
+                                   {{-- <th>Subsection</th> --}}
                                    <th>Line</th>
                                    <th>Present</th>
                                    <th>Absent</th>
@@ -349,8 +349,8 @@
         var selectable = []; //use 4,5,6,7,8,9,10,11,....and * for all
         var dropdownList = {};
 
-        var exportColName = ['Sl.','ID','Name','Designation', 'Department', 'Section','Subsection','Line','Present', 'Absent', 'Leave', 'Holiday', 'Late', 'OT Hour', 'Total Day'];
-        var exportCol = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14];
+        var exportColName = ['Sl.','ID','Name','Designation', 'Department', 'Section','Line','Present', 'Absent', 'Leave', 'Holiday', 'Late', 'OT Hour', 'Total Day'];
+        var exportCol = [0,1,2,3,4,5,6,7,8,9,10,11,12,13];
 
         var dTable =  $('#dataTables').DataTable({
 
@@ -377,8 +377,8 @@
              d.line_id       = $("#line_id").val();
              d.area          = $("#area").val();
              d.department    = $("#department").val();
-             d.section       = $("#section").val();
-             d.subSection    = $("#subSection").val();
+             // d.section       = $("#section").val();
+             // d.subSection    = $("#subSection").val();
              d.year_month    = $("#month").val();
              d.min_sal       = $("#min_sal").val();
              d.max_sal       = $("#max_sal").val();
@@ -496,7 +496,7 @@
            { data: 'hr_designation_name', name: 'hr_designation_name' },
            { data: 'hr_department_name', name: 'hr_department_name' },
            { data: 'hr_section_name', name: 'hr_section_name' },
-           { data: 'hr_subsection_name', name: 'hr_subsection_name' },
+           // { data: 'hr_subsection_name', name: 'hr_subsection_name' },
            { data: 'hr_line_name', name: 'hr_line_name' },
            { data: 'present', name: 'present' },
            { data: 'absent', name: 'absent' },

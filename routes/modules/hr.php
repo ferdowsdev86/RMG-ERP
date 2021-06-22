@@ -470,17 +470,19 @@ Route::get('hr/operation/pay-incentive-excel', 'Hr\Operation\IncentiveOperationC
 Route::get('hr/payroll/bonus', 'Hr\Operation\BonusController@index');
 
 Route::get('hr/operation/bonus-process', 'Hr\Operation\BonusController@process');
-Route::post('hr/operation/bonus-to-aproval', 'Hr\Operation\BonusController@toAproval');
+Route::post('hr/operation/bonus-to-approval', 'Hr\Operation\BonusController@toApproval');
 Route::get('hr/payroll/bonus-disburse', 'Hr\Operation\BonusController@disburse');
 Route::get('hr/operation/unit-wise-bonus-sheet', 'Hr\Operation\BonusController@bonusSheet');
 // bonus sheet approval process
 Route::get('hr/payroll/bonus-sheet-process', 'Hr\Operation\BonusController@approvalProcess');
+Route::get('hr/payroll/bonus-sheet-by-bonus-rule-summery', 'Hr\Operation\BonusController@bonusRuleSummery');
+Route::get('hr/payroll/bonus-sheet-process-history', 'Hr\Operation\BonusController@processHistory');
 Route::get('hr/operation/bonus-sheet-process-for-approval', 'Hr\Operation\BonusController@approvalSheet');
 // bonus audit
 Route::post('hr/operation/bonus-audit', 'Hr\Reports\BonusSheetController@audit');
 // bonus reports
 Route::get('hr/reports/bonus', 'Hr\Reports\BonusSheetController@index');
-Route::post('hr/reports/bonus-report', 'Hr\Reports\BonusSheetController@report');
+Route::get('hr/reports/bonus-report', 'Hr\Reports\BonusSheetController@report');
 
 
 Route::get('hr/search-type', 'Hr\Search\SearchController@type');

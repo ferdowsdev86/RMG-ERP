@@ -18,6 +18,7 @@ use App\Models\Hr\YearlyHolyDay;
 use App\Repository\Hr\AttendanceProcessRepository;
 use App\Repository\Hr\SalaryRepository;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use DB;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
@@ -33,7 +34,7 @@ class TestXYZController extends Controller
     }
     public function rfidUpdate()
     {
-        return $this->incentiveBonus();
+        return $this->workingWorkReport();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -2305,5 +2306,120 @@ class TestXYZController extends Controller
         }
         return ($ud);
         return count($d);
+    }
+
+    public function workingWorkReport()
+    {
+//         $day = date('w');
+// echo $week_start = date('m-d-Y', strtotime('-'.$day.' days')); echo " ";
+// echo $week_end = date('m-d-Y', strtotime('+'.(6-$day).' days'));
+// exit;
+
+        
+    
+$en = CarbonImmutable::now()->locale('en_US');
+$ar = CarbonImmutable::now()->locale('ar');
+
+
+// dd($en->firstWeekDay);                           // int(0)
+// dd($en->lastWeekDay);                            // int(6)
+// dd($en->startOfWeek()->format('Y-m-d H:i'));     // string(16) "2021-05-16 00:00"
+// dd($en->endOfWeek()->format('Y-m-d H:i'));       // string(16) "2021-05-22 23:59"
+
+
+
+// We still can force to use an other day as start/end of week
+$start = $en->startOfWeek(Carbon::SATURDAY);
+$end = $en->endOfWeek(Carbon::FRIDAY);
+// dd($start->format('Y-m-d'));                 // string(16) "2021-05-18 00:00"
+// var_dump($end->format('Y-m-d'));                   // string(16) "2021-05-24 23:59"
+ 
+
+
+
+
+
+
+
+
+        $month = '03';
+        $year = '2021';
+        date_default_timezone_set('Asia/Dhaka');
+        $startDate = date('Y-m-d', strtotime($year.'-'.$month.'-01'));
+        $endDate = date('Y-m-t', strtotime($year.'-'.$month.'-01'));
+        // max working work 
+        // $getAtt = DB::table('hr_attendance_mbm AS m')
+        // ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
+        // ->join('hr_monthly_salary AS sa', 'b.associate_id', 'sa.as_id')
+        // ->join('hr_shift AS s', 's.hr_shift_code', 'm.hr_shift_code')
+        // ->select('m.as_id', 'b.associate_id', 'b.as_name', DB::raw('count(*) as total'), DB::raw('sum((TIMESTAMPDIFF(minute, concat(in_date," ",hr_shift_start_time), out_time) - s.hr_shift_break_time) / 60) as groupHourDuration'))
+        // ->whereBetween('m.in_date', [$startDate, $endDate])
+        // ->where('sa.month', $month)
+        // ->where('sa.year', $year)
+        // ->where('sa.ot_status', 1)
+        // ->orderBy('groupHourDuration', 'desc')
+        // ->groupBy('m.as_id')
+        // ->get()
+        // // ->max('groupHourDuration');
+        // ->where('associate_id', '', '21D111214N');
+        // dd($getAtt);
+
+        // weekly
+        $getAtt = DB::table('hr_attendance_mbm AS m')
+        ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
+        ->join('hr_monthly_salary AS sa', 'b.associate_id', 'sa.as_id')
+        ->join('hr_shift AS s', 's.hr_shift_code', 'm.hr_shift_code')
+        ->select('m.as_id', 'm.in_date', DB::raw('((TIMESTAMPDIFF(minute, in_time, out_time) - s.hr_shift_break_time) / 60) as groupHourDuration'))
+        ->whereBetween('m.in_date', [$startDate, $endDate])
+        ->where('sa.month', $month)
+        ->where('sa.year', $year)
+        ->where('sa.ot_status', 1)
+        ->orderBy('groupHourDuration', 'desc')
+        ->get()
+        ->groupBy(function($date) {
+            return Carbon::parse($date->in_date)->format('W');
+        })->map(function($q){
+            return collect($q)->sum('groupHourDuration');
+        });
+        dd($getAtt);
+        // $getAtt = DB::table('hr_attendance_mbm AS m')
+        // ->join('hr_shift AS s', 's.hr_shift_code', 'm.hr_shift_code')
+        // ->select('as_id', 'in_date', DB::raw('((TIMESTAMPDIFF(minute, in_time, out_time) - s.hr_shift_break_time) / 60) as groupHourDuration'))
+        // ->whereBetween('m.in_date', [$startDate, $endDate])
+        // ->orderBy('groupHourDuration', 'desc')
+        // ->get()
+        // ->groupBy(function($date) {
+        //     return Carbon::parse($date->in_date)->format('W');
+        // })->map(function($q){
+        //     return collect($q)->groupBy('as_id')
+        //             ->map(function($p){
+        //                 return $p->sum('groupHourDuration');
+        //             })
+        //             ->filter(function($w){
+        //                 return $w > 72;
+        //             })->count();
+        // });
+        //->where('groupHourDuration', '>', 72);
+        
+        
+        // monthly done
+        $getAtt = DB::table('hr_attendance_mbm AS m')
+        ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
+        ->join('hr_monthly_salary AS sa', 'b.associate_id', 'sa.as_id')
+        ->join('hr_shift AS s', 's.hr_shift_code', 'm.hr_shift_code')
+        ->select('m.as_id' , DB::raw('count(*) as total'), DB::raw('sum((TIMESTAMPDIFF(minute, in_time, out_time) - s.hr_shift_break_time) / 60) as groupHourDuration'))
+        ->whereBetween('m.in_date', [$startDate, $endDate])
+        ->where('sa.month', $month)
+        ->where('sa.year', $year)
+        ->where('sa.ot_status', 1)
+        ->orderBy('groupHourDuration', 'desc')
+        ->groupBy('m.as_id')
+        ->get()
+        ->where('groupHourDuration', '>', 260);
+        // $d = collect($getAtt)->map(function($q){
+
+        // });
+
+        dd($getAtt);
     }
 }

@@ -59,7 +59,7 @@
                     </div>
                     <div class="col-3 pl-0">
                       <div class="text-right">
-                        <a class="btn view grid_view no-padding " data-toggle="tooltip" data-placement="top" title="" data-original-title="Summary Report View" id="1">
+                        <a class="btn view grid_view no-padding text-white" data-toggle="tooltip" data-placement="top" title="" data-original-title="Summary Report View" id="1">
                           <i class="las la-th-large @if($input['report_format'] == 1) btn-primary @endif"></i>
                         </a>
                         <a class="btn view list_view no-padding " data-toggle="tooltip" data-placement="top" title="" data-original-title="Details Report View" id="0">
@@ -169,9 +169,11 @@
 		            			<td style="width:13.3333%">: <span class="amount" >{{$summary->partial}}</span></td>
 		            			<td style="width: 20%">Rocket Employee</td>
 		            			<td style="width:13.3333%">: <span class="amount" >
-		            				@isset($summary->payment_group['rocket'])
+		            				@if(isset($summary->payment_group['rocket']))
 		            				{{($summary->payment_group['rocket']?$summary->payment_group['rocket']->emp:0)}}
-		            				@endisset
+		            				@else
+		            				0
+		            				@endif
 		            			</span></td>
 		            			
 		            			<td style="width: 20%">Non-OT Employee Bonus</td>
@@ -201,12 +203,12 @@
 		            		</tr>
 
 		            	</table>
-		            	@if(!isset($input['selected']) && auth()->user()->can('Bonus Process'))
+		            	@if(!isset($input['selected']) && auth()->user()->can('Bonus Process') && $getProcess == null)
 	            			<div class="col-12">
 			            		<div class="text-right d-block w-100 pr-3">
 			            			
-			            			<button id="approval" class="btn btn-primary btn-sm" @if($input['emp_type'] == 'all' && $input['pay_type'] == 'all' && $input['otnonot'] == null) @else style="display: none;" @endif >Proceed to Approval</button>
-			            			<p id="proceed-help-text" class="text-danger" @if($input['emp_type'] == 'all' && $input['pay_type'] == 'all' && $input['otnonot'] == null )style="display: none;" @endif>To proceed for Approval, please select Payment Type, OT/Non-OT and Bonus Type <b>All</b>  </p>
+			            			<button id="approval" class="btn btn-primary btn-sm" @if($input['emp_type'] == 'all' && $input['pay_type'] == 'all' && $input['otnonot'] == null) @else style="display: none;" @endif ><i class="las la-save"></i> Generate</button>
+			            			<p id="proceed-help-text" class="text-danger" @if($input['emp_type'] == 'all' && $input['pay_type'] == 'all' && $input['otnonot'] == null )style="display: none;" @endif>To proceed for Generate, please select Payment Type, OT/Non-OT and Bonus Type <b>All</b>  </p>
 		            			</div>
 
 	            			</div>

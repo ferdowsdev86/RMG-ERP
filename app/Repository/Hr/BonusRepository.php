@@ -92,9 +92,11 @@ class BonusRepository implements BonusInterface
 
         $data = DB::table('hr_bonus_sheet')
         ->where('emp_status', $input['emp_status'])
-        ->where('bonus_rule_id', $input['sheet_id'])
         ->whereIn('unit_id', $groupUnit)
         ->whereIn('location_id', $groupLocation)
+        ->when(isset($input['sheet_id']) && !empty($input['sheet_id']), function ($query) use ($input){
+            return $query->where('bonus_rule_id', $input['sheet_id']);
+        })
         ->when(isset($input['emp_type']) && !empty($input['emp_type'] && $input['emp_type'] != 'all'), function ($query) use($input){
             if($input['emp_type'] == 'lessyear'){
                 return $query->where('duration', '<', 12);

@@ -389,11 +389,18 @@ Route::post('hr/shift_roaster/save_roaster', 'Hr\ShiftRoaster\ShiftRoasterContro
 Route::get('hr/shift_roaster/roaster_view_data', 'Hr\ShiftRoaster\ShiftRoasterController@getRoasterData');
 Route::get('hr/shift_roaster/roaster_save_changes', 'Hr\ShiftRoaster\ShiftRoasterController@roasterSaveChanges');
 Route::get('hr/shift_roaster/roaster_updated_changes', 'Hr\ShiftRoaster\ShiftRoasterController@roasterUpdatedChanges');
-//Leave approval for worker
-Route::get('hr/timeattendance/leave-entry',  'Hr\TimeAttendance\LeaveWorkerController@showForm')->middleware(['permission:Manage Leave']);
 
-Route::post('hr/timeattendance/leave_worker',  'Hr\TimeAttendance\LeaveWorkerController@saveData')->middleware(['permission:Manage Leave']);
-Route::get('hr/timeattendance/leave_data/{id}/{type}',  'Hr\TimeAttendance\LeaveWorkerController@leaveApprove')->middleware(['permission:Manage Leave']);
+
+
+//Leave approval for worker
+Route::group(['prefix' => 'hr/timeattendance/','namespace' => 'Hr\TimeAttendance','middleware' => ['permission:Manage Leave']], function(){
+
+	Route::get('leave-entry',  'LeaveWorkerController@showForm');
+	Route::post('get-leave-balance',  'LeaveWorkerController@getLeaveBalance');
+	Route::get('verify-leave',  'LeaveWorkerController@getLeaveBalance');
+	Route::post('leave_worker',  'LeaveWorkerController@saveData');
+	Route::get('leave_data/{id}/{type}',  'LeaveWorkerController@leaveApprove');
+});
 
 Route::get('hr/reports/maternity', 'Hr\Operation\MaternityPaymentController@report');
 

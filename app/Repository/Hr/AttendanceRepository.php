@@ -43,14 +43,32 @@ class AttendanceRepository
 	{
 		$this->employees 	  = $this->shiftRepository->getShiftEmployeeByDate($request, $this->date, ['as_id','associate_id','as_area_id','as_unit_id','as_department_id','as_section_id','as_subsection_id','shift_roaster_status','as_ot','as_shift_id']);
 	}
-	// return subsection id
+	/*  List of Operators
+		--------------------------
+	    138	- OPERATOR
+		181	- LIFT OPERATOR
+		187	- DATA ENTRY OPERATOR
+		191	- BOIL & GEN. OPERATOR
+		196	- LAB OPERATOR
+		214	- BUTTON OPERATOR
+		216	- REPAIRING OPERATOR
+		219	- FINISHING OPERATOR
+		229	- WASHING OPERATOR
+		231	- DRYER OPERATOR
+		306	- SPECIAL OPERATOR
+		343	- DRY PROCESS OPERATOR
+		349	- WASHING OPERATOR
+		351	- DRY PROCESS OPERATOR
+		353	- FINISHING OPERATOR
+		356	- SAMPLE OPERATOR
+	*/
 	protected function getOperator()
 	{
-		// washing operator 229,231, 343, 353
-        // operator 138 - sewing, 219 - finishing, 214 - button, 306 - Special Operator
         
-		return [138,219,214,306,229,231,343,353];
+		return [138,214,219,229,231,306,343,349,353,351,353,356];
 	}
+
+
 
 	public function getSummary($request)
 	{
@@ -169,7 +187,7 @@ class AttendanceRepository
 										return collect($section)->sortBy('as_subsection_id')
 											->groupBy('as_subsection_id', true)
 											->map(function($subsection){
-												// group by status
+												// group by status present, absent, leave, holiday
 												return (object)[
 													't' => collect($subsection)->count(),
 													'p' => collect($subsection)->where('status', 'P')->count(),
@@ -299,5 +317,186 @@ class AttendanceRepository
 			->where('hr_yhp_open_status', 0)
 			->pluck('hr_yhp_unit');
 	}
+
+
+	// for single employee
+
+
+	/**
+     * Handle an incoming request.
+     *
+     * @param  array  $params 
+     * $params = [
+     * 		'as_id' => 
+     *      'associate_id' =>
+     *      'start_date' =>
+     *      'end_date' =>
+     *      'as_doj' =>
+     *      'shift_roaster_status' =>
+     *      'as_unit_id' =>
+     *  ];
+     * 
+     * @return array
+     */
+
+	public function getHolidays($params)
+	{
+		$roaster = $this->getHolidayRoasterByEmployee(
+						$params['associate_id'], 
+						$params['start_date'], 
+						$params['end_date']
+					);
+
+		$holidays = isset($roaster['Holiday'])?$roaster['Holiday']:[];
+		$otDays   = isset($roaster['OT'])?$roaster['OT']:[];
+
+		// if otDays Exist check present
+		if(count($otDays) > 0){
+			$present = $this->getPresentDateByEmployee(
+						$params['as_id'], 
+						$params['as_unit_id'], 
+						$params['start_date'], 
+						$params['end_date']
+					);
+
+			$filterHolidays = collect($otDays)->diff($present)->toArray();
+
+			$holidays = collect($holidays)->merge($filterHolidays);
+		}
+
+		
+		if($params['shift_roaster_status'] == 0){
+			// get holiday planner data
+			$globalHolidays = $this->getHolidayPlannerByUnit(
+								$params['as_unit_id'], 
+								$params['start_date'], 
+								$params['end_date']
+							);
+
+			// get general duty
+			$generalDays    = isset($roaster['General'])?$roaster['General']:[];
+			$filterHolidays = collect($globalHolidays)->diff($generalDays)->toArray();
+			$holidays = collect($holidays)->merge($filterHolidays);
+
+		}
+
+		return $holidays;
+	}
+
+
+	/**
+     * Get Holiday Roaster Information a single Employee
+     *
+     * @param  string  $associate_id 
+     * @param  date    $start_date 
+     * @param  date    $end_date 
+     * @return array
+     */
+
+	public function getHolidayRoasterByEmployee($associate_id, $start_date, $end_date = null)
+	{
+		return HolidayRoaster::where('as_id', $associate_id)
+				->select('date','remarks')
+				->when($end_date != null, function($q) use ($start_date, $end_date) {
+					$q->where('date','>=', $start_date)
+					  ->where('date','<=', $end_date);
+				})
+				->when($end_date == null, function($q) use ($start_date){
+					$q->where('date', $start_date);
+				})
+				->get()
+				->groupBy('remarks', true)
+				->map(function($q){
+					return collect($q)->pluck('date');
+				});
+	}
+
+
+	/**
+     * Get present date of a single Employee
+     *
+     * @param  int     $as_id 
+     * @param  int     $unit_id 
+     * @param  date    $start_date 
+     * @param  date    $end_date 
+     * @return array
+     */
+
+	public function getPresentDateByEmployee($associate_id, $unit_id, $start_date, $end_date = null)
+	{
+		$table = get_att_table($unit_id);
+
+		return DB::table($table)
+				->where('as_id', $as_id)
+				->when($end_date != null, function($q) use ($start_date, $end_date) {
+					$q->where('in_date','>=', $start_date)
+					  ->where('in_date','<=', $end_date);
+				})
+				->when($end_date == null, function($q) use ($start_date){
+					$q->where('in_date', $start_date);
+				})
+				->pluck('in_date');
+	}
+
+
+	/**
+     * Get Holiday Planner date of a unit by given reange or date
+     *
+     * @param  string  $associate_id 
+     * @param  date    $start_date 
+     * @param  date    $end_date 
+     * @return array
+     */
+
+	public function getHolidayPlannerByUnit($unit_id, $start_date, $end_date = null)
+	{
+		return DB::table('hr_yearly_holiday_planner')
+				->when($end_date != null, function($q) use ($start_date, $end_date) {
+					$q->where('hr_yhp_dates_of_holidays','>=', $start_date)
+					  ->where('hr_yhp_dates_of_holidays','<=', $end_date);
+				})
+				->when($end_date == null, function($q) use ($start_date){
+					$q->where('hr_yhp_dates_of_holidays', $start_date);
+				})
+				->where('hr_yhp_open_status', 0)
+				->where('hr_yhp_unit', $unit_id)
+				->pluck('hr_yhp_dates_of_holidays');
+	}
+
+
+
+
+	// summary
+	public function getThisYearAttendance($employees)
+	{
+		$attTable = collect(attendance_table())->unique();
+
+		
+		$query = DB::table(collect($attTable)->first())
+			->where('in_date','>=', date('Y-01-01'))
+			->select(DB::raw('count(*) as present'),'as_id')
+			->whereIn('as_id', $employees)
+			->groupBy('as_id');
+
+
+		// union all atttendance table
+		foreach($attTable as $key => $table){
+			if(collect($attTable)->first() != $table){
+				$q = DB::table($table)
+					->select(DB::raw('count(*) as present'),'as_id')
+					->where('in_date','>=', date('Y-01-01'))
+					->whereIn('as_id', $employees)
+					->groupBy('as_id');
+				$query->union($q);
+			}
+		}
+
+		// fetch and return employees with present count from query
+		return $query->get()
+				->pluck('present','as_id');
+	}
+
+
+
 
 }

@@ -67,6 +67,7 @@
 			b{font-size: 8pt !important;}
 			span{font-size: 8pt !important;}
 			table{border: none!important;}
+			.popover-block-container{display: none !important;}
 		}
 	</style>
 	<div style="text-align: center;margin-bottom: 10px;">
@@ -269,7 +270,7 @@
 			<div class="info-box">
 				<span>MMR 
 					<div class="popover-block-container" style="display: inline-block;">
-					  <button tabindex="0" type="button" class="popover-icon" data-popover-content="#unique-id" data-toggle="popover" data-placement="right">
+					  <button tabindex="0" type="button" class="popover-icon" data-popover-content="#unique-id" data-toggle="popover"  data-placement="right" title="click to see MMR calculation rule">
 					    <i class="fa fa-info-circle text-primary"></i>
 					  </button>
 					  <div id="unique-id" style="display:none;">

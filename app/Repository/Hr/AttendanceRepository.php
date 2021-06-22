@@ -43,8 +43,9 @@ class AttendanceRepository
 	{
 		$this->employees 	  = $this->shiftRepository->getShiftEmployeeByDate($request, $this->date, ['as_id','associate_id','as_area_id','as_unit_id','as_department_id','as_section_id','as_subsection_id','shift_roaster_status','as_ot','as_shift_id']);
 	}
-	/* List of Operators
-		138	- OPERATOR
+	/*  List of Operators
+		--------------------------
+	    138	- OPERATOR
 		181	- LIFT OPERATOR
 		187	- DATA ENTRY OPERATOR
 		191	- BOIL & GEN. OPERATOR
@@ -66,6 +67,8 @@ class AttendanceRepository
         
 		return [138,214,219,229,231,306,343,349,353,351,353,356];
 	}
+
+
 
 	public function getSummary($request)
 	{
@@ -184,7 +187,7 @@ class AttendanceRepository
 										return collect($section)->sortBy('as_subsection_id')
 											->groupBy('as_subsection_id', true)
 											->map(function($subsection){
-												// group by status
+												// group by status present, absent, leave, holiday
 												return (object)[
 													't' => collect($subsection)->count(),
 													'p' => collect($subsection)->where('status', 'P')->count(),

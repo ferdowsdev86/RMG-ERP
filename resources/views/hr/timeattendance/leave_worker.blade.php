@@ -10,9 +10,9 @@
         padding: 5px;
     }
     .notifyjs-wrapper {
-    z-index: 100!important;
-    bottom: 0!important;
-}
+        z-index: 100!important;
+        bottom: 0!important;
+    }
 </style>
 @endpush
 <div class="main-content">
@@ -188,6 +188,7 @@
 <script type="text/javascript">
 $(document).ready(function()
 {
+    $.notify.defaults({globalPosition: 'bottom right'})
     var balance = '';
     const sel_type = $("#leave_type"),
           sel_associate = $("#leave_ass_id"),
@@ -233,9 +234,10 @@ $(document).ready(function()
             sel_associate.notify('Please Select Associate ID!','error');
         }else if(type != 'special'){
             bl = balance[type].total - balance[type].enjoyed;
-            console.log(bl);
-            if((type == 'earned' && bl/2 < 1) || (type != 'earned' && bl < 1) ) {
+            bl = type == 'earned'? bl/2:bl;
+            if(bl < 1){
                 $(this).notify('This employee has no available '+type+' leave','error');
+                //resetForm();
             }
         }
         
@@ -254,7 +256,7 @@ $(document).ready(function()
         let diffTime = Math.abs(to.getTime() - from.getTime()),
             diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-        return diffDays;
+        return (diffDays + 1);
     }
 
     function checkLength(associate_id, leave_from, leave_to, type, days)
@@ -262,8 +264,17 @@ $(document).ready(function()
 
     }
 
-    function checkBalance()
+    function checkBalance(type, days)
     {
+        console.log(type)
+        if(type != 'special'){
+            bl = balance[type].total - balance[type].enjoyed;
+            bl = type == 'earned'? bl/2:bl;
+            if(bl < days){
+                return 'This employee has available '+bl+' days of '+type+' leave!';
+            }
+        }
+        return 'success';
         
     }
 
@@ -272,7 +283,7 @@ $(document).ready(function()
         var leave_from = sel_from.val(),
             leave_to = sel_to.val(),
             associate_id = sel_associate.val(),
-            type = sel_type.val()
+            type = sel_type.val().toLowerCase();
 
         if(associate_id && type && leave_from){
             var days = calculateDays(leave_from,leave_to);
@@ -280,9 +291,17 @@ $(document).ready(function()
                 sel_day.html('');
                 $('#error_leave_text').html('');
             }else{
-                sel_day.html('You have selected  <span style="color: #ff0909;font-weight:600;">'+(days+1)+'</span> day(s).');
-
-                checkLength(associate_id, leave_from, leave_to, type, days)
+                var fm = 'You have selected  <span style="color: #ff0909;font-weight:600;">'+days+'</span> day(s).';
+                sel_day.html(fm);
+                var msg = checkBalance(type, days)
+                //var msg = checkLength(associate_id, leave_from, leave_to, type, days);
+                console.log(msg)
+                if(msg == 'success'){
+                    // go to the next step
+                }else{
+                    sel_day.html(fm+'<br>'+msg)
+                    //sel_from.val(''),sel_to.val('')
+                }
             }
         }else{
             sel_associate.notify('Please select Associate ID and Leave type')

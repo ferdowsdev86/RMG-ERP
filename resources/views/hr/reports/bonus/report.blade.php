@@ -370,9 +370,9 @@
     	var part = e;
     	var input = @json($urldata);
     	var pareUrl = input+part;
-    	$('#right_modal_jobcard').modal('show');
-	    $('#modal-title-right').html(body+' Report');
-	    $("#content-result").html(loaderContent);
+    	$('#right_modal_common').modal('show');
+	    $('#modal-title-common').html(body+' Report');
+	    $("#content-result-common").html(loaderContent);
     	$.ajax({
             url: mainurl+pareUrl,
             data: {
@@ -383,7 +383,7 @@
             	// console.log(response);
                 if(response !== 'error'){
                 	setTimeout(function(){
-                		$("#content-result").html(response);
+                		$("#content-result-common").html(response);
                 	}, 1000);
                 }else{
                 	console.log(response);

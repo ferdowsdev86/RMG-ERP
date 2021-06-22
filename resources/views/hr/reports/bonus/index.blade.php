@@ -68,7 +68,7 @@
 
                 <div class="row">
                     <div class="col">
-                        <form role="form" method="post" action="{{ url("hr/reports/bonus-report") }}" id="formReport">
+                        <form role="form" method="get" action="{{ url("hr/reports/bonus-report") }}" id="formReport">
                             @csrf
                             <div class="iq-card" id="result-section">
                                 <div class="iq-card-header d-flex mb-0">
@@ -251,7 +251,7 @@
     </div>
 @endsection
 {{--  --}}
-@include('common.right-modal')
+@include('hr.common.right-modal')
 @include('common.right-navbar')
 
 @push('js')

@@ -207,16 +207,29 @@
                                                             </div>
 
                                                         </td>
+{{--                                                        <td>--}}
+{{--                                                            <select name="uom[]" id="uom_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control uomchange" >--}}
+{{--                                                              <option value=""> - Select - </option>--}}
+{{--                                                              @if(isset($getItems[$itemBom->mr_cat_item_id]))--}}
+{{--                                                              @foreach($getItems[$itemBom->mr_cat_item_id]->uom as $key => $itemuom)--}}
+{{--                                                              <option value="{{ $itemuom }}" @if($itemuom == $itemBom->uom) selected @endif>{{ $itemuom }}</option>--}}
+{{--                                                              @endforeach--}}
+{{--                                                              @endif--}}
+{{--                                                            </select>--}}
+{{--                                                            <input type="hidden" class="uomname" name="uomname[]" id="uomname_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" value="{{ $itemBom->uom }}">--}}
+{{--                                                        </td>--}}
                                                         <td>
-                                                            <select name="uom[]" id="uom_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control uomchange" >
-                                                              <option value=""> - Select - </option>
-                                                              @if(isset($getItems[$itemBom->mr_cat_item_id]))
-                                                              @foreach($getItems[$itemBom->mr_cat_item_id]->uom as $key => $itemuom)
-                                                              <option value="{{ $itemuom }}" @if($itemuom == $itemBom->uom) selected @endif>{{ $itemuom }}</option>
-                                                              @endforeach
-                                                              @endif
+                                                            <select name="uom[]"
+                                                                    id="uom_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
+                                                                    class="form-control uomchange">
+                                                                <option value=""> - Select -</option>
+                                                                @foreach($uomList as $uom)
+                                                                    <option value="{{$uom->text}}" {{$uom->text == $itemBom->uom ? 'selected': ''}}>{{$uom->text}}</option>
+                                                                @endforeach
                                                             </select>
-                                                            <input type="hidden" class="uomname" name="uomname[]" id="uomname_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" value="{{ $itemBom->uom }}">
+                                                            <input type="hidden" class="uomname" name="uomname[]"
+                                                                   id="uomname_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
+                                                                   value="{{ $itemBom->uom }}">
                                                         </td>
                                                         <td>
                                                             <input type="text" step="any" min="0" name="consumption[]" id="consumption_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-category="{{ $itemBom->mcat_id }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $itemBom->consumption }}">
@@ -388,6 +401,7 @@
 
 <script>
     var getColor = {!! json_encode($getColor) !!};
+    var uomList = {!! json_encode($uomList) !!}
 </script>
 <script src="{{ asset('assets/js/bom.js')}}"></script>
 <script>
@@ -418,11 +432,15 @@
               if(response.type === 'success'){
                 if(savetype =='manual' ){
                   $.notify(response.message, response.type);
+
+                }
+
+/*                else if(savetype =='cost'){
                 }else if(savetype =='cost'){
                   $.notify('Saved '+savetype, response.type);
                 }else{
                   $.notify('Item has been '+savetype, response.type);
-                }
+                }*/
                 var bomindex = $('input[name="bomitemid[]"]');
                 $.each(response.value, function(i, el) {
                     var bomid = bomindex[i].getAttribute('id');

@@ -46,6 +46,31 @@
     .lib-roster-holiday {
         background-color: #09b0ff !important;
     }
+    .report-header-items {
+        width: 32%;
+        padding: 0 0.5%;
+
+    }
+    .report-header{display: flex; flex-wrap: wrap;}
+    .report-header-items span {
+        display: inline-block;
+        width: 60%;
+    }
+    .report-header-items b {width: 38%;display: inline-block;position: relative;}
+    .report-header {
+        display: flex;
+        flex-wrap: wrap;
+        border: 1px solid #a5a5a5;
+        padding: 5px;
+        margin-top: 20px;
+        margin-bottom: 20px;
+    }
+    .report-header-items b::after {
+        content: ':';
+        position: absolute;
+        top: 0;
+        right: 0;
+    }
 </style>
 
 @endpush
@@ -163,40 +188,7 @@
                                     <div class="col-3">
                                       
                                         <div class="form-group has-float-label select-search-group">
-                                            <?php
 
-                                                if(auth()->user()->hasRole('Planning')){
-                                                    $reportType = [
-                                                        'att_statistics'=>'Attendance Statistics',
-                                                        'absent'=>'Absent',
-                                                        'ot'=>'Overtime(OT)',
-                                                        'working_hour'=>'Working Hour'
-                                                    ];
-                                                }else{
-                                                    if(auth()->user()->can('Attendance Report') || auth()->user()->can('Attendance Report')){
-                                                       $reportType = [
-                                                            //'att_statistics'=>'Attendance Statistics',
-                                                            'employee' => 'Employee', 
-                                                            'present'=>'Present', 
-                                                            'absent'=>'Absent', 
-                                                            'shift'=>'Assigned Shift', 
-                                                            'before_absent_after_present'=>'Present After Being Absent', 
-                                                            'in_out_missing'=>'In/Out Missing',
-                                                            'leave'=>'Leave'
-                                                        ];
-                                                    }
-                                                    $reportType['ot'] = 'Overtime(OT)';
-                                                    $reportType['working_hour'] = 'Working Hour';
-                                                    $reportType['executive_attendance'] = 'Executive Attendance';
-
-                                                    if(auth()->user()->can('Attendance Report') || auth()->user()->can('Attendance Upload')){
-                                                        $reportType['late'] = 'Late';
-                                                        $reportType['missing_token'] = 'Punch Missing Token';
-                                                        $reportType['two_day_att'] = 'Two Day Attendance';  
-                                                    }
-                                                }
-                                                
-                                            ?>
                                             {{ Form::select('report_type', $reportType, Request::get('report_type')??null, ['placeholder'=>'Select Report Type ', 'class'=>'form-control capitalize select-search', 'id'=>'reportType']) }}
                                             <label for="reportType">Report Type</label>
                                         </div>
@@ -321,7 +313,7 @@
                        </div>
                     </div>
                     <div class="iq-card-body no-padding" id="print-area">
-                      <style type="text/css">
+                      <style type="text/css" media="print">
                           .table{
                             width: 100%;
                           }
@@ -413,7 +405,7 @@ $(document).ready(function(){
     });
     $(".next_btn").click(function(event) {
       var date = $('input[name="date"]').val();
-      var type = $('select[name="report_type"]').val();
+      var type = $('select[name="report_type"] option:selected').text();
       var dateAfter = moment(date).add(1 , 'day').format("YYYY-MM-DD");
       $('input[name="date"]').val(dateAfter);
       var head = type+' - '+dateAfter;
@@ -423,7 +415,7 @@ $(document).ready(function(){
 
     $(".prev_btn").click(function(event) {
       var date = $('input[name="date"]').val();
-      var type = $('select[name="report_type"]').val();
+      var type = $('select[name="report_type"] option:selected').text();
       var dateBefore = moment(date).subtract(1 , 'day').format("YYYY-MM-DD");
       $('input[name="date"]').val(dateBefore);
       var head = type+' - '+dateBefore;
@@ -456,6 +448,7 @@ $(document).ready(function(){
       var date = $('input[name="date"]').val();
       var format = $('input[name="report_format"]').val();
       var type = $('select[name="report_type"]').val();
+      var typeText = $('select[name="report_type"] option:selected').text();
       // console.log(type);
       if(type === 'before_absent_after_present'){
         $("#head-arrow").hide();
@@ -486,7 +479,7 @@ $(document).ready(function(){
         }else{
           url = '{{ url("hr/reports/daily-attendance-activity-report") }}';
         }
-        var head = type+' - '+date;
+        var head = typeText+' - '+date;
         $("#result-head").html(head);
         
         $.ajax({

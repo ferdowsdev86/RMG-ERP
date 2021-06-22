@@ -115,7 +115,7 @@
                                     <div class="col-3 p-0">
                                       <div class="form-group has-float-label select-search-group">
                                           <?php
-                                            $payType = ['rocket'=>'Rocket', 'bKash'=>'bKash', 'dbbl'=>'Duch-Bangla Bank Limited.'];
+                                            $payType = ['rocket'=>'Rocket', 'bKash'=>'bKash', 'dbbl'=>'Dutch-Bangla Bank Limited.'];
                                           ?>
                                           {{ Form::select('pay_status', $payType, 'dbbl', ['placeholder'=>'Select Payment Type', 'class'=>'form-control capitalize select-search', 'id'=>'paymentType', 'required']) }}
                                           <label for="paymentType">Payment Type</label>

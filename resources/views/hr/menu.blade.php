@@ -325,11 +325,23 @@
                <a href="{{ url('hr/operation/maternity-leave') }}"><i class="las la-file-invoice-dollar"></i>Maternity Leave</a>
             </li>
             @endif
+
+            {{-- aminul create  --}}
             @if($user->can('Partial Salary') || $user->hasRole('Super Admin'))
-            <li class="@if($segment3 == 'partial-salary') active @endif">
-               <a href="{{ url('hr/operation/partial-salary') }}"><i class="las la-file-invoice-dollar"></i>Partial Salary</a>
+            <li class="@if($segment3 == 'partial-salary-sheet') active @endif">
+               <a href="{{ url('hr/operation/partial-salary-sheet') }}"><i class="las la-file-invoice-dollar"></i>Partial Salary Initialised</a>
             </li>
             @endif
+
+            @if($user->can('Partial Salary') || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'partial-salary-print') active @endif">
+               <a href="{{ url('hr/operation/partial-salary-print') }}"><i class="las la-file-invoice-dollar"></i>Partial Salary Print</a>
+            </li>
+            @endif
+
+
+            {{-- aminul create  --}}
+            
             @if($user->can('Station Card') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'line-change') active @endif">
                <a href="{{ url('hr/operation/line-change') }}"><i class="las la-list-ul"></i>Line Change</a>
@@ -358,6 +370,12 @@
                 @if($user->can('Attendance Operation') || $user->hasRole('Super Admin'))
                     <li class="@if($segment3 == 'attendance-form') active @endif"><a href="{{ url('hr/operation/attendance-form') }}"><i class="las la-calendar-alt"></i>Attendance Form</a></li>
                 @endif
+
+
+
+
+
+             <!-- aminul route create menu -->
          </ul>
       </li>
       @endif
@@ -431,9 +449,21 @@
             @if($user->can('Event History') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'event_history') active @endif"><a href="{{ url('hr/reports/event_history') }}"><i class="las la-calendar-alt"></i>Event History</a></li>
             @endif
+
             @if($user->can('Employee Attendance Excel') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'employee-daily-attendance') active @endif"><a href="{{ url('hr/reports/employee-daily-attendance') }}"><i class="las la-calendar-alt"></i>Employee  Excel</a></li>
             @endif
+
+             <!-- aminul route create menu -->
+            @if($user->can('Date Wise Employee') || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'date-wise-employee') active @endif"><a href="{{ url('hr/reports/date-wise-employee') }}"><i class="las la-calendar-alt"></i>Date Wise Employee</a></li>
+            @endif
+
+@if($user->can('Data Annalysis') || $user->hasRole('Super Admin'))
+<li class="@if($segment3 == 'data-annalysis') active @endif"><a href="{{ url('hr/reports/data-annalysis') }}"><i class="las la-calendar-alt"></i>Data Annalysis</a></li>
+@endif
+          <!-- aminul route create menu -->
+          
 
             @if($user->id == 17)
             <li class="@if($segment3 == 'monthly-salary-sheet') active @endif"><a href="{{ url('hr/reports/monthly-salary-sheet') }}"><i class="las la-calendar-alt"></i>Salary  Excel</a></li>

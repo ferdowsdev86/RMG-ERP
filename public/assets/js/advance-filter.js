@@ -136,6 +136,8 @@ $(document).on('click', '.filterBtnSubmit', function(e) {
   advFilter();
 });
 function advFilter(){
+  // check require fields
+  
   $(".prev_btn").click();
   $("#result-data").html(loaderContent);
   $("#single-employee-search").hide();

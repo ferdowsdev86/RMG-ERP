@@ -696,18 +696,17 @@ class BonusController extends Controller
     public function disburse(Request $request)
     {
     	try {
-
             $data['bonus_type'] = DB::table('hr_bonus_rule AS r')
                     ->select('r.id', DB::raw('CONCAT_WS(" - ",hr_unit_short_name, bonus_type_name, bonus_year) AS text'))
                     ->join('hr_bonus_type AS b', 'r.bonus_type_id', 'b.id')
                     ->join('hr_unit AS u', 'r.unit_id', 'u.hr_unit_id')
                     ->whereIn('r.unit_id', auth()->user()->unit_permissions())
                     ->where('r.status', 1)
+                    ->orderBy('r.id', 'desc')
                     ->pluck('text', 'id');
 
             $data['unit'] 		= unit_by_id(); 
-
-            $data['unitList']      = collect(unit_by_id())
+            $data['unitList']   = collect(unit_by_id())
                 		->pluck('hr_unit_name', 'hr_unit_id')
                 		->toArray();
             $data['locationList']  = collect(location_by_id())
@@ -718,9 +717,8 @@ class BonusController extends Controller
             ->pluck('hr_area_name', 'hr_area_id')
             ->toArray();
 
-            
-            $data['salaryMin']     = 0;
-            $data['salaryMax']     = Benefits::getSalaryRangeMax();
+            $data['salaryMin']  = 0;
+            $data['salaryMax']  = Benefits::getSalaryRangeMax();
 
             return view('hr.operation.bonus.bonus_disburse', $data);
             

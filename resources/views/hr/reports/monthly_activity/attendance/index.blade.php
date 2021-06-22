@@ -219,7 +219,7 @@
                                    <th>Name & phone</th>
                                    <th>Designation</th>
                                    <th>Department</th>
-                                   {{-- <th>Section</th> --}}
+                                   <th>Section</th>
                                    {{-- <th>Subsection</th> --}}
                                    <th>Line</th>
                                    <th>Present</th>
@@ -349,8 +349,8 @@
         var selectable = []; //use 4,5,6,7,8,9,10,11,....and * for all
         var dropdownList = {};
 
-        var exportColName = ['Sl.','ID','Name','Designation', 'Department', 'Section','Subsection','Line','Present', 'Absent', 'Leave', 'Holiday', 'Late', 'OT Hour', 'Total Day'];
-        var exportCol = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14];
+        var exportColName = ['Sl.','ID','Name','Designation', 'Department', 'Section','Line','Present', 'Absent', 'Leave', 'Holiday', 'Late', 'OT Hour', 'Total Day'];
+        var exportCol = [0,1,2,3,4,5,6,7,8,9,10,11,12,13];
 
         var dTable =  $('#dataTables').DataTable({
 
@@ -495,7 +495,7 @@
            { data: 'as_name', name: 'as_name' },
            { data: 'hr_designation_name', name: 'hr_designation_name' },
            { data: 'hr_department_name', name: 'hr_department_name' },
-           // { data: 'hr_section_name', name: 'hr_section_name' },
+           { data: 'hr_section_name', name: 'hr_section_name' },
            // { data: 'hr_subsection_name', name: 'hr_subsection_name' },
            { data: 'hr_line_name', name: 'hr_line_name' },
            { data: 'present', name: 'present' },

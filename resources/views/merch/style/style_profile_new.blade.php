@@ -113,12 +113,12 @@
 
             .accordion-style2.panel-group .panel-heading .accordion-toggle {
                 background-color: #edf3f7;
-                border: 2px solid #6eaed1;
-                border-width: 0 0 0 2px;
+                border: 3px solid #089eaf;
+                border-width: 0 0 0 3px;
             }
 
             .accordion-style1.panel-group .panel-heading .accordion-toggle {
-                color: #fff;
+                color: #089eaf;
                 background-color: #eef4f9;
                 position: relative;
                 font-weight: 700;
@@ -351,13 +351,7 @@
                         border-left-color: #abbac3;
                     }
 
-            .profile-contact-info{
-                background: #F8FAFC;
-                border: 1px black solid;
-                margin-top: 10px;
-                padding: 10px;
-                line-height: 1.8em;
-            }
+            
             .slide-image{
                 max-width: 100%;
                 height: 200px;
@@ -368,9 +362,35 @@
             .infoHeader{
                 
                 padding: 4px;
-                font-weight: 500;
+                font-weight: 700;
+                color: #089eaf;
+                background: #eef4f9;
+                border-left: 3px solid #089eaf;
+                padding-left:10px;
+                font-size: 13px;
                 
             }
+
+            @media print {
+                
+                
+                /*div1 */
+                h4{font-size: 10pt;}
+                div,p,td,span,strong,th,b{line-height: 120%;padding: 0;margin: 0;font-size: 6pt;}
+                p{padding: 0;margin: 0;}
+                @import url(https://fonts.googleapis.com/css?family=Poppins:200,200i,300,400,500,600,700,800,900&amp;display=swap);
+                body {font-family: Poppins,sans-serif;}
+                .table{width: 100%;}a{text-decoration: none !important;}
+                .table-bordered {border-collapse: collapse;}
+                .table-bordered th,.table-bordered td {border: 1px solid #777 !important;padding:5px;}
+                .no-border td, .no-border th{border:0 !important;vertical-align: top;}
+                .f-16 th,.f-16 td, .f-16 td b{font-size: 16px !important;}
+                footer{
+                    display: none;
+                }
+            }
+
+            
 
            
            
@@ -397,7 +417,7 @@
                     <li class="active">Style Profile</li>
                     <li class="top-nav-btn">
                         <button class="btn btn-xs btn-primary pull-right hidden-print"
-                                onclick="printDivStyleProfile('printMe')"
+                                onclick="printDivStyleProfile()"
                                 style="border-radius: 5px;"><span class="glyphicon glyphicon-print"
                                                                   aria-hidden="true"></span> Print
                         </button>
@@ -415,7 +435,7 @@
                                     <div class="col-md-12">
                                     <div class="panel panel-info">
                                         <div class="panel-heading">
-                                                        <h4 class="panel-title d-flex justify-content-center bg-primary infoHeader">
+                                                        <h4 class="panel-title infoHeader">
                                                             
                                                                 Style Information
                                                             
@@ -527,7 +547,7 @@
                                                 <div class="panel panel-default printArea bomClass">
                                                     <div class="panel-heading">
                                                         <h4 class="panel-title">
-                                                            <a class="accordion-toggle bg-primary" data-toggle="collapse"
+                                                            <a class="accordion-toggle" data-toggle="collapse"
                                                                data-parent="#accordion" href="#basicInfo"
                                                                aria-expanded="false">
                                                                 <i class="bigger-110 las la-plus-circle"
@@ -650,7 +670,7 @@
                                                         
                                                         <h4 class="panel-title">
                                                             
-                                                            <a class="accordion-toggle collapsed bg-primary"
+                                                            <a class="accordion-toggle collapsed"
                                                                data-toggle="collapse" data-parent="#accordion"
                                                                href="#advanceInfo">
                                                                 <i class="bigger-110 las la-plus-circle"

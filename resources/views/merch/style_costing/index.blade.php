@@ -379,9 +379,10 @@
                     setTimeout(function(){
                       window.location.href=response.url;
                     }, 500);
-                  }else{
-                    $.notify('Costing Save '+savetype, response.type);
                   }
+/*                  else{
+                    $.notify('Costing Save '+savetype, response.type);
+                  }*/
                 }else{
                   $.notify(response.message, response.type);
                 }

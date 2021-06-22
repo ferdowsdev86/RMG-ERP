@@ -136,6 +136,7 @@ $(document).on('focus keyup','.autocomplete_txt',function(){
         select: function( event, ui ) {
             var item = ui.item.data;
             var supplier = ui.item.supplier;
+            //var uomList = ui.data.uomList
             // console.log(item);
             // console.log(supplier);
             id_arr = $(this).attr('id');
@@ -155,7 +156,8 @@ $(document).on('focus keyup','.autocomplete_txt',function(){
                 }).removeAttr('disabled');
 
                 $('#uom_'+item.mcat_id+'_'+id[2]).select2({
-                    data: item.uom
+                    //data: item.uom
+                    data: uomList
                 }).removeAttr('disabled');
 
                 $('#supplier_'+item.mcat_id+'_'+id[2]).select2({

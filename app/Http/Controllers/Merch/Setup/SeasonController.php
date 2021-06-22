@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\Season;
 use App\Models\Merch\SeasonInput;
+use Illuminate\Support\Facades\Cache;
 use Validator, DB;
 
 class SeasonController extends Controller
@@ -50,6 +51,9 @@ class SeasonController extends Controller
             if ($store->save()) {
                 $this->logFileWrite("Season Saved", $store->se_id );
                 toastr()->success('Season Save Successfully');
+                if (Cache::has('season_by_id')){
+                    Cache::forget('season_by_id');
+                }
                 return back();
             } else {
                 toastr()->error('Something Wrong!, Please try again');
@@ -122,6 +126,9 @@ class SeasonController extends Controller
             if ($update)
             {
                 $this->logFileWrite("Season updated", $request->se_id);
+                if (Cache::has('season_by_id')){
+                    Cache::forget('season_by_id');
+                }
                 return redirect("merch/setup/season")
                     ->with('success', 'Update Successful.');
             }
@@ -137,8 +144,11 @@ class SeasonController extends Controller
     public function destroy(Request $request)
     {
         Season::where('se_id',  $request->id)->delete();
-        
+
         $this->logFileWrite("Season Deleted", $request->id );
+        if (Cache::has('season_by_id')){
+            Cache::forget('season_by_id');
+        }
         toastr()->error('Season Delete Successfully');
         return back();
     }
@@ -156,6 +166,10 @@ class SeasonController extends Controller
         foreach ($result as $season) {
             $data[] = $season->se_name.'|'.'yes';
         }
+        if (Cache::has('season_by_id')){
+            Cache::forget('season_by_id');
+        }
+
 
         return $data;
     }

@@ -389,11 +389,18 @@ Route::post('hr/shift_roaster/save_roaster', 'Hr\ShiftRoaster\ShiftRoasterContro
 Route::get('hr/shift_roaster/roaster_view_data', 'Hr\ShiftRoaster\ShiftRoasterController@getRoasterData');
 Route::get('hr/shift_roaster/roaster_save_changes', 'Hr\ShiftRoaster\ShiftRoasterController@roasterSaveChanges');
 Route::get('hr/shift_roaster/roaster_updated_changes', 'Hr\ShiftRoaster\ShiftRoasterController@roasterUpdatedChanges');
-//Leave approval for worker
-Route::get('hr/timeattendance/leave-entry',  'Hr\TimeAttendance\LeaveWorkerController@showForm')->middleware(['permission:Manage Leave']);
 
-Route::post('hr/timeattendance/leave_worker',  'Hr\TimeAttendance\LeaveWorkerController@saveData')->middleware(['permission:Manage Leave']);
-Route::get('hr/timeattendance/leave_data/{id}/{type}',  'Hr\TimeAttendance\LeaveWorkerController@leaveApprove')->middleware(['permission:Manage Leave']);
+
+
+//Leave approval for worker
+Route::group(['prefix' => 'hr/timeattendance/','namespace' => 'Hr\TimeAttendance','middleware' => ['permission:Manage Leave']], function(){
+
+	Route::get('leave-entry',  'LeaveWorkerController@showForm');
+	Route::post('get-leave-balance',  'LeaveWorkerController@getLeaveBalance');
+	Route::get('verify-leave',  'LeaveWorkerController@getLeaveBalance');
+	Route::post('leave_worker',  'LeaveWorkerController@saveData');
+	Route::get('leave_data/{id}/{type}',  'LeaveWorkerController@leaveApprove');
+});
 
 Route::get('hr/reports/maternity', 'Hr\Operation\MaternityPaymentController@report');
 
@@ -1423,6 +1430,30 @@ Route::post('hr/ess/medical_incident_update', 'Hr\Ess\MedicalIncidentController@
 Route::get('hr/employee/medical_incident_list', 'Hr\Ess\MedicalIncidentController@medicalIncidentList');
 Route::post('hr/ess/medical_incident_data', 'Hr\Ess\MedicalIncidentController@medicalIncidentData');
 
+// aminul route create strat
+	Route::get('hr/reports/date-wise-employee', 'Hr\Reports\DateWiseEmployeeController@index');
+	Route::get('hr/reports/date-wiseloaddata', 'Hr\Reports\DateWiseEmployeeController@showfilterdata');
+	Route::get('hr/reports/data-annalysis', 'Hr\Reports\DataAnnalysisController@index');
+	Route::get('hr/reports/data-annalysisloaddata', 'Hr\Reports\DataAnnalysisController@showfilterdata');
+	Route::get('hr/reports/sub_section_callll', 'Hr\Reports\DataAnnalysisController@sub_section_call1');
+
+Route::get('hr/operation/partial-salary-sheet', 'Hr\Reports\PartialSalarySheetController@index');
+Route::post('hr/operation/partial-salary-create', 'Hr\Reports\PartialSalarySheetController@create');
+Route::get('hr/operation/partial-salary-data-load', 'Hr\Reports\PartialSalarySheetController@partdataload');
+Route::get('hr/operation/partial-salary-data-delete/{id}', 'Hr\Reports\PartialSalarySheetController@delete');
+
+Route::get('hr/operation/partial-salary-find-emp/{id}', 'Hr\Reports\PartialSalarySheetController@salaryemp');
+Route::get('hr/operation/partial-salary-unitdtl/{id}', 'Hr\Reports\PartialSalarySheetController@unitdtl');
+Route::post('hr/operation/partial-salary-process', 'Hr\Reports\PartialSalarySheetController@process');
+
+Route::get('hr/operation/partial-salary-print', 'Hr\Reports\PartialSalarySheetController@print');
+Route::get('hr/operation/partial-salary-printload', 'Hr\Reports\PartialSalarySheetController@printload');
+
+	
+// aminul route create end
+
+
+
 //Out Side Request
 
 Route::post('hr/ess/out_side_request/entry', 'Hr\Ess\OutsideRequestController@storeData');
@@ -1545,6 +1576,8 @@ Route::group(['prefix' => 'hrm','namespace' => 'Hr\Buyer'], function(){
 	Route::get('reports/monthly-salary-report', 'BuyerSalaryController@salaryReport');
 	Route::get('reports/monthly-salary-excel', 'BuyerSalaryController@salaryReportExcel');
 	Route::get('/reports/group-salary-sheet-details', 'BuyerSalaryController@groupSalary');
+
+	
 });
 
 Route::get('hr/setup/earn-leave','Hr\Setup\EanrLeaveConfigController@index');

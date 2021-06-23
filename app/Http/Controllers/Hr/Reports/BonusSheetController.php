@@ -34,6 +34,7 @@ class BonusSheetController extends Controller
                     ->join('hr_unit AS u', 'r.unit_id', 'u.hr_unit_id')
                     ->whereIn('r.unit_id', auth()->user()->unit_permissions())
                     ->where('r.status', 1)
+                    ->orderBy('r.id', 'desc')
                     ->pluck('text', 'id');
         $data['unitList'] = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id');
         $data['locationList'] = collect(location_by_id())->pluck('hr_location_name', 'hr_location_id');

@@ -65,5 +65,12 @@ class BonusRule extends Model
     	->get();
     }
 
-    
+    public static function getBonusListById($id)
+    {
+        return DB::table('hr_bonus_rule as r')
+        ->select('b.bonus_type_name','b.eligible_month', 'r.*')
+        ->join('hr_bonus_type AS b', 'r.bonus_type_id', 'b.id')
+        ->where('r.id', $id)
+        ->first();
+    }
 }

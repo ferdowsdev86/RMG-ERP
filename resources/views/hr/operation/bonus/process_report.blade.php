@@ -311,7 +311,7 @@
         </div><!-- /.page-content -->
     </div>
 </div>
-@include('common.right-modal')
+@include('hr.common.right-modal')
 @push('js')
 <script src="{{ asset('assets/js/moment.min.js')}}"></script>
 <script type="text/javascript">
@@ -358,7 +358,7 @@
               scrollTop: $("#result-data").offset().top
           }, 2000);
           $.ajax({
-              type: "POST",
+              type: "GET",
               url: '{{ url("hr/reports/bonus-report") }}',
               data: form.serialize(), // serializes the form's elements.
               headers: {

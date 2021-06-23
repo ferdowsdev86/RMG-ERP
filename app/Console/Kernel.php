@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use App\Jobs\ProcessDailyActivity;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -31,6 +32,10 @@ class Kernel extends ConsoleKernel
                  ->everyMinute()->runInBackground();
 
         $schedule->command('mysql:backup')->weekly()->runInBackground();
+
+
+        // dispatch daily activity job
+        $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('19:13');;
     }
 
     /**

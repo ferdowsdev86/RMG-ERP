@@ -15,12 +15,13 @@
     .navbar-modal{width: 260px !important; box-shadow: -2px 0px 6px 1px; }
     .custom-control-label {line-height: 18px;}
     .group-checkbox{margin-top: 5px; margin-left: 5px;}
+    .fixed-head{position: fixed; padding-bottom: 5px; width: 100%; background: #fff; z-index: 11; box-shadow: 0px 0px 4px #ccc;}
   </style>
 @endpush
 <div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
   <div class="modal-dialog modal-lg navbar-modal" role="document" >
     <div class="modal-content">
-      <div class="modal-header">
+      <div class="modal-header fixed-head">
         <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
           <i class="las la-chevron-left"></i>
         </a>
@@ -29,7 +30,7 @@
         <span aria-hidden="true">&times;</span>
       </button> --}}
     </div>
-    <div class="modal-body">
+    <div class="modal-body" style="margin-top: 45px;">
       <div class="modal-content-result" id="content-result">
         <form id="filterForm">
           <div class="filter-section">

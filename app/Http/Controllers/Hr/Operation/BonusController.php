@@ -808,11 +808,7 @@ class BonusController extends Controller
     {
     	$input = $request->all();
     	$com['input'] 	  = $input;
-        $com['rules']     = DB::table('hr_bonus_rule as r')
-                            ->select('b.bonus_type_name','b.eligible_month', 'r.*')
-                            ->join('hr_bonus_type AS b', 'r.bonus_type_id', 'b.id')
-                            ->where('r.id', $input['bonus_type'])
-                            ->first();
+        $com['rules']     = BonusRule::getBonusListById($input['bonus_type']);
 
         $com['eligible_date'] =  Carbon::parse($com['rules']->cutoff_date)
                                 ->subMonths($com['rules']->eligible_month)->toDateString();

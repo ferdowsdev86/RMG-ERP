@@ -280,7 +280,7 @@ return view('hr.operation.salary.partial_salary_loadtabledata', compact('process
                             ->where('id',$id)
                             ->first();
 // dd($find_partial_paramiter);
- $partial_salary_group_data =  DB::select('select a.hr_unit_name ,count(id) total_employee,round(sum(b.total_payable)) total_salary ,round(nvl(sum(b.ot_amount),0)) ot_amount
+ $partial_salary_group_data =  DB::select('select a.hr_unit_name ,count(id) total_employee,round(sum(b.total_payable)) total_salary ,round((sum(b.ot_amount))) ot_amount
 from hr_basic_info_view a,hr_partial_salary b 
 where a.as_id =b.as_id
 and b.`month` ="'.date('m', strtotime($find_partial_paramiter->salary_from_date )).'"

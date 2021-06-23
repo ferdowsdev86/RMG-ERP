@@ -102,13 +102,14 @@ class SalaryRepository implements SalaryInterface
         ->pluck('food_deduct', 'associate_id');
     }
 
-    public function getSalaryByMonth($input)
+    public function getSalaryByMonth($params)
     {
-        $input['emp_status'] = $input['emp_status']??[1];
-        $yearMonthExp = explode('-', $input['year_month']);
-        
+
+        $params['emp_status'] = $params['emp_status']??[1];
+        $yearMonthExp = explode('-', $params['year_month']);
+
         $data = DB::table('hr_monthly_salary')
-        ->whereIn('emp_status', $input['emp_status'])
+        ->whereIn('emp_status', $params['emp_status'])
         ->where('year', $yearMonthExp[0])
         ->where('month', $yearMonthExp[1])
         ->whereIn('unit_id', auth()->user()->unit_permissions())

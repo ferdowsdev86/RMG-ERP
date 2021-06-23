@@ -112,4 +112,11 @@ class SalaryReportController extends Controller
 
         return view('hr.payroll.bank_part.reports', $result)->render();
     }
+
+    public function disburseSheet(Request $request)
+    {
+        $getSalary = $this->processSalary($request);
+        // $result = $this->salary->getSalaryReport($request, $getSalary);
+        return $getSalary;
+    }
 }

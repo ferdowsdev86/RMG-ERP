@@ -122,7 +122,7 @@
                                         <div class="row">
                                             <div class="col-3">
                                                 <div class="form-group has-float-label select-search-group">
-                                                    <select name="unit" class="form-control capitalize select-search" id="unit" >
+                                                    <select name="unit[]" class="form-control capitalize select-search" id="unit" >
 
                                                         <option selected="" value="">Choose...</option>
                                                         @if(array_intersect(auth()->user()->unit_permissions(), [1,4,5]))
@@ -138,7 +138,7 @@
                                                   <label for="unit">Unit</label>
                                                 </div>
                                                 <div class="form-group has-float-label select-search-group">
-                                                    <select name="location" class="form-control capitalize select-search" id="location">
+                                                    <select name="location[]" class="form-control capitalize select-search" id="location">
                                                         <option selected="" value="">Choose Location...</option>
                                                         @foreach($locationList as $key => $value)
                                                         <option value="{{ $key }}">{{ $value }}</option>
@@ -230,14 +230,14 @@
                                             </div>
                                             <div class="col-3">
                                                 <div class="form-group has-float-label has-required">
-                                                  <input type="month" class="report_date form-control" id="month" name="month_year" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime('-1 month')) }}"autocomplete="off" />
+                                                  <input type="month" class="report_date form-control" id="month" name="year_month" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime('-1 month')) }}"autocomplete="off" />
                                                   <label for="month">Month</label>
                                                 </div>
                                                 <div class="form-group has-float-label select-search-group">
                                                     <?php
                                                       $status = ['1'=>'Active','25' => 'Left & Resign','2'=>'Resign','3'=>'Terminate','4'=>'Suspend','5'=>'Left', '6'=> 'Maternity'];
                                                     ?>
-                                                    {{ Form::select('employee_status', $status, 1, ['placeholder'=>'Select Employee Status ', 'class'=>'form-control capitalize select-search', 'id'=>'estatus']) }}
+                                                    {{ Form::select('emp_status[]', $status, 1, ['placeholder'=>'Select Employee Status ', 'class'=>'form-control capitalize select-search', 'id'=>'estatus']) }}
                                                     <label for="estatus">Status</label>
                                                 </div>
                                                 
@@ -346,15 +346,7 @@
 
 <script>
     var _token = $('input[name="_token"]').val();
-    function printDiv(divName)
-    { 
-        var myWindow=window.open('','','width=800,height=800');
-        myWindow.document.write(document.getElementById(divName).innerHTML); 
-        myWindow.document.close();
-        myWindow.focus();
-        myWindow.print();
-        myWindow.close();
-    }
+
     // show error message
     function errorMsgRepeter(id, check, text){
         var flug1 = false;
@@ -384,34 +376,7 @@
         return $state;
     };
 
-    $('select.associates').select2({
-        templateSelection:formatState,
-        placeholder: 'Select Name or Associate\'s ID',
-        ajax: {
-            url: '{{ url("hr/associate-search") }}',
-            dataType: 'json',
-            delay: 250,
-            data: function (params) {
-                return {
-                    keyword: params.term
-                };
-            },
-            processResults: function (data) {
-                return {
-                    results:  $.map(data, function (item) {
-                        return {
-                            text: $("<span><img src='"+(item.as_pic ==null?'/assets/images/avatars/profile-pic.jpg':item.as_pic)+"' height='50px' width='auto'/> " + item.associate_name + "</span>"),
-                            id: item.associate_id,
-                            name: item.associate_name
-                        }
-                    })
-                };
-          },
-          cache: true
-        }
-    });
-
-    // Reuseable ajax function
+    // Reusable Ajax function
     function ajaxOnChange(ajaxUrl, ajaxType, valueObject, successStoreId) {
         $.ajax({
             url : ajaxUrl,
@@ -532,7 +497,7 @@
             $("#result-process-bar").show();
             $("#result-show").html(loader);
             $('#setFlug').val(0);
-            processbar(0);
+            // processbar(0);
             $.ajax({
                 type: "get",
                 url: '{{ url("hr/operation/unit-wise-salary-sheet")}}',
@@ -543,17 +508,17 @@
                 dataType: "json",
                 success: function(response)
                 {
-                  // console.log(response);
-                  if(response.view !== 'error'){
-                      $('#setFlug').val(1); 
-                      processbar('success');
-                      setTimeout(() => {
-                          $("#result-show").html(response.view);
-                      }, 1000);
-                  }else{
-                      $('#setFlug').val(2); 
-                      processbar('error');
-                  }
+                  console.log(response);
+                  // if(response.view !== 'error'){
+                  //     $('#setFlug').val(1); 
+                  //     processbar('success');
+                  //     setTimeout(() => {
+                  //         $("#result-show").html(response.view);
+                  //     }, 1000);
+                  // }else{
+                  //     $('#setFlug').val(2); 
+                  //     processbar('error');
+                  // }
                 },
                 error: function (reject) {
                     processbar('error');
@@ -616,8 +581,6 @@
         }
 
     }
-    
-    
     
 </script>
 @endpush

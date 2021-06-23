@@ -26,7 +26,8 @@ class LeaveRequest extends FormRequest
         return [
             'leave_ass_id'            => 'required',
             'leave_type'              => 'required',
-            'leave_from'              => 'required|date',
+            'leave_days'              => 'required|array|min:1',
+            'leave_days.*'            => 'required|date',
             'leave_to'                => 'date',
             'leave_applied_date'      => 'required|date',
             'leave_supporting_file'   => 'mimes:docx,doc,pdf,jpg,png,jpeg|max:1024',

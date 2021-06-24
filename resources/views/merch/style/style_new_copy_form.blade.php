@@ -103,7 +103,7 @@
 
                                     </div>
                                     <div class="col-sm-4 no-padding no-margin">
-                                         <center><span style="color: green; font-size: 14px;">Production Type {{ ($style->stl_type == 'D' ? 'Development' : 'Bulk')}}</span></center>
+                                         <center><span style="color: green; font-size: 14px;">Production Type {{ ($style->stl_type == 'Development' ? 'Development' : 'Bulk')}}</span></center>
                                     </div>
                                     <div class="col-sm-4 no-padding no-margin">
 
@@ -120,7 +120,7 @@
 
                                         {{-- hidden field --}}
                                       
-                                       <input type="hidden" name="stl_order_type" id="inlineRadio1" value="D" data-validation="required" readonly>
+                                       <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development" data-validation="required" readonly>
                                        <input type="hidden" name="style_id" value="{{ $style->stl_id }}">
                                         <div class="col-sm-12" style="padding-top: 20px;">
                                             <div class="col-sm-12">

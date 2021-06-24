@@ -251,14 +251,30 @@ class AbsentPresentListController extends Controller
     $getDesignation = designation_by_id();
     $getSection = section_by_id();
     $getEmployee = collect($this->employee->getEmployeesByStatus($request))->keyBy('associate_id');
-    
     $getEmpIds = collect($getEmployee)->pluck('associate_id');
+    $getAsIds = collect($getEmployee)->pluck('as_id');
+    // get Absent
     $absentData = DB::table('hr_absent')
     ->select('associate_id', 'date')
     ->whereIn('associate_id', $getEmpIds)
     ->whereBetween('date',array($request['report_from'], $request['report_to']))
     ->get()
     ->groupBy('associate_id');
+    // get last Present Date
+    if($request['unit'] != ''){
+      $tableName = get_att_table($request['unit']);
+
+      $presentData = DB::table($tableName)
+      ->select('as_id', 'in_date', DB::raw('MAX(in_date) AS last_date'))
+      ->whereIn('as_id', $getAsIds)
+      ->whereBetween('in_date',array($request['report_from'], $request['report_to']))
+      ->groupBy('as_id')
+      ->get()
+      ->pluck('last_date', 'as_id');
+    }else{
+      $presentData = [];
+    }
+    
 
     $absentExists = collect($absentData)->map(function($q) use ($request){
       if($request['consecutive_day'] <= count($q)){
@@ -313,6 +329,7 @@ class AbsentPresentListController extends Controller
         $d->as_pic              = $abs->as_pic;
         $d->as_gender           = $abs->as_gender;
         $d->hr_designation_name = $getDesignation[$abs->as_designation_id]['hr_designation_name']??'';
+        $d->last_date           = $presentData[$abs->as_id]??'';
       } 
       
       $d->first_date = $firstDate;
@@ -631,9 +648,13 @@ return DataTables::of($data)->addIndexColumn()
 ->editColumn('dates', function($data){
     return $data->dates;
 })
+->editColumn('last_present', function($data){
+    return $data->last_date??'';
+})
 ->editColumn('absent_count', function($data){
     return $data->absent_count;
 })
+
 ->addColumn('action', function($data) use ($actionMonth, $type, $perm){
     if($type == 'Absent' && $perm == true){
       $url = url("hr/operation/warning-notice?associate=$data->associate_id&month_year=$actionMonth&start_date=$data->first_date&days=$data->absent_count");
@@ -643,7 +664,7 @@ return DataTables::of($data)->addIndexColumn()
   }
 
 })
-->rawColumns(['pic', 'associate_id', 'dates', 'absent_count', 'action'])
+->rawColumns(['pic', 'associate_id', 'dates', 'last_present', 'absent_count', 'action'])
 ->make(true);
 }
 }

@@ -128,7 +128,7 @@
                                         </div>
                                         <div id="double-date">
                                           <div class="row">
-                                            <div class="col pr-0">
+                                            <div class="col">
                                                 <div class="form-group has-float-label has-required">
                                                   <input type="date" class="report_date datepicker form-control" id="report_from" name="report_from" placeholder="Y-m-d" required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />
                                                   <label for="report_from">Report From</label>
@@ -183,6 +183,7 @@
                                   <th width="10%">Section</th>
                                   <th width="10%">Designation</th>
                                   <th width="30%">Dates</th>
+                                  <th>Last Present</th>
                                   <th>Total</th>
                                   <th>Action</th>
                                 </tr>
@@ -348,8 +349,8 @@
         dt.ajax.reload();
     };
 
-    var exportColName = ['Sl.','','Associate ID','Name','DOJ','Contact','Section','Designation','Dates','Total',''];
-    var exportCol = [2,3,4,5,6,7,8,9];
+    var exportColName = ['Sl.','','Associate ID','Name','DOJ','Contact','Section','Designation','Dates', 'Last Present Data','Total',''];
+    var exportCol = [2,3,4,5,6,7,8,9,10];
     var searchable = [2,5,6,7,8];
     // var selectable = []; //use 4,5,6,7,8,9,10,11,....and * for all
     var dropdownList = {};
@@ -505,6 +506,7 @@
         { data: 'section', name: 'section' },
         { data: 'hr_designation_name', name: 'hr_designation_name' },
         { data: 'dates', name: 'dates' },
+        { data: 'last_present', name: 'last_present' },
         { data: 'absent_count', name: 'absent_count' },
         { data: 'action', name: 'action' },
         // {

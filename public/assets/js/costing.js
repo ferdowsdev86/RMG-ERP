@@ -178,7 +178,7 @@ setInterval(function (){
     saveCosting('auto');
 }, 60000);
 
-$(document).on('keyup', 'input, select', function(e) {
+/*$(document).on('keyup', 'input, select', function(e) {
     if (e.which == 39) { // right arrow
       $(this).closest('td').next().find('input, select').focus().select();
     } else if (e.which == 37) { // left arrow
@@ -188,7 +188,7 @@ $(document).on('keyup', 'input, select', function(e) {
     } else if (e.which == 38) { // up arrow
       $(this).closest('tr').prev().find('td:eq(' + $(this).closest('td').index() + ')').find('input').focus().select();
     }
-});
+});*/
 
 //It restrict the non-numbers
 var specialKeys = new Array();

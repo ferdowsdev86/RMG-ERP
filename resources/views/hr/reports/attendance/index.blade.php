@@ -8,6 +8,64 @@
 		.select2-container .select2-selection--multiple{
 			height: 85px;
 		}
+		.popover-block-container .popover-icon {
+		  background: none;
+		  color: none;
+		  border: none;
+		  padding: 0;
+		  outline: none;
+		  cursor: pointer;
+		}
+		.popover-block-container .popover-icon i {
+		  color: #04a0b2;
+		  text-align: center;
+		  margin-top: 4px;
+		}
+
+		.popover-header {
+		  display: none;
+		}
+
+		.popover {
+		  max-width: 306.6px;
+		  border-radius: 6px;
+		  border: none;
+		  box-shadow: 2px 2px 10px 2px #d1d1d1;
+		  color: #000;
+		  width: 400px;
+
+		}
+		.popover-body hr{
+			border-color: #000 !important;
+		}
+		.popover-body br{
+			content: "";
+			  margin: 2em;
+			  display: block;
+  			font-size: 35%;
+		}
+
+
+		.popover-body {
+		    padding: 20px 49.4px 24px 24px;
+		    z-index: 2;
+		    line-height: 1.53;
+		    letter-spacing: 0.1px;
+		    font-size: 10px !important;
+		    width: 400px;
+		    
+		}
+		.popover-body .popover-close {
+		  position: absolute;
+		  top: 5px;
+		  right: 10px;
+		  opacity: 1;
+		}
+		.popover-body .popover-close .fa {
+		  font-size: 16px;
+		  font-weight: bold;
+		  color: #04a0b2;
+		}
 	</style>
 
 @endpush
@@ -126,9 +184,16 @@
 
 @push('js')
 	<script type="text/javascript">
-
-		/*$(document).on('click','#', function(){
-
-		});*/
+		$(document).ready(function(){
+			advFilter();
+		})
+		$("[data-toggle=popover]").popover({
+	        html : true,
+	        trigger: 'focus',
+	        content: function() {
+	            var content = $(this).attr("data-popover-content");
+	            return $(content).children(".popover-body").html();
+	        }
+	    });
 	</script>
 @endpush

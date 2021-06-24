@@ -97,7 +97,7 @@
                     {{ Form::open(["url" => "merch/style/style_store", "class"=>"form-horizontal", "files"=>true]) }}
                         <div class="row">
                             <div class="col-sm-6">
-                                <input type="hidden" name="stl_order_type" id="inlineRadio1" value="D" required="required" readonly>
+                                <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development" required="required" readonly>
                                 <span style="color: green">* Production Type</span>
                                 <div class="row mt-3">
 

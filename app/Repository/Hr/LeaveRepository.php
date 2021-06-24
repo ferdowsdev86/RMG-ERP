@@ -367,17 +367,17 @@ class LeaveRepository
     /**
      * get editable leave of an Employee after salary lock
      *
+     * @param  date    $cutoffDate 
      * @param  string  $associateId 
-     * @param  int     $unit 
      * @return collection   
      */
-    public function getEditAbleLeave($associateId, $unit)
+    public function getEditAbleLeave($cutoffDate, $associateId = null)
     {
-        $year = ($year == null)?date('Y'):$year;
-
-        return  Leave::whereYear('leave_from', $year)
-                ->where("leave_ass_id", $associateId)
-                ->first();
+        return  Leave::where('leave_from','>=', $cutoffDate)
+                ->when($associateId != null, function($q){
+                    $q->where("leave_ass_id", $associateId);
+                })
+                ->get();
     }
 
     /**

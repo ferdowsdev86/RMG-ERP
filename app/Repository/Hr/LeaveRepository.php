@@ -296,7 +296,14 @@ class LeaveRepository
         ];
     }
 
-
+    /**
+     * get leave balance of an Employee
+     *
+     * @param  string  $asId 
+     * @param  string  $type 
+     * @param  int     $day 
+     * @return array   of balance sheet ref to $this->leaveBalanceStructure
+     */
     public function getLeaveBalance($asId, $as_doj = null)
     {
 
@@ -331,13 +338,18 @@ class LeaveRepository
 
     }
 
-
+    /**
+     * get enjoyed leave balance of a year an Employee
+     *
+     * @param  string  $asId 
+     * @param  int     $year 
+     * @return collection   of leave amount 
+     */
     public function getEnjoyedLeaveByYear($asId, $year = null)
     {
         $year = ($year == null)?date('Y'):$year;
 
-        return  DB::table('hr_leave')
-                ->select(
+        return  Leave::select(
                     DB::raw("
                         SUM(CASE WHEN leave_type = 'Casual' THEN DATEDIFF(leave_to, leave_from)+1 END) AS casual,
                         SUM(CASE WHEN leave_type = 'Earned' THEN DATEDIFF(leave_to, leave_from)+1 END) AS earned,
@@ -352,7 +364,28 @@ class LeaveRepository
                 ->first();
     }
 
+    /**
+     * get editable leave of an Employee after salary lock
+     *
+     * @param  string  $associateId 
+     * @param  int     $unit 
+     * @return collection   
+     */
+    public function getEditAbleLeave($associateId, $unit)
+    {
+        $year = ($year == null)?date('Y'):$year;
 
+        return  Leave::whereYear('leave_from', $year)
+                ->where("leave_ass_id", $associateId)
+                ->first();
+    }
+
+    /**
+     * get earned leave balance of employeees
+     *
+     * @param  string  $asId 
+     * @return collection   of leave amount 
+     */
     public function getEarnedLeaveBalance($asId)
     {
         $asId = is_array($asId)?$asId:[$asId];

@@ -53,8 +53,23 @@
                 <li class="active"> Monthly Salary</li>
             </ul>
         </div>
-
+        @php
+            $library['unit'] = unit_by_id();
+            $library['area'] = area_by_id();
+            $library['department'] = department_by_id();
+            $library['section'] = section_by_id();
+            $library['subsection'] = subSection_by_id();
+            $library['floor'] = floor_by_id();
+            $library['line'] = line_by_id();
+            $unit = collect(unit_by_id())->map(function($q){
+                return [
+                    'label' => $q['hr_unit_name'],
+                    'id' => $q['hr_unit_id']
+                ];
+            });
+        @endphp
         <div class="page-content"> 
+            {{-- <salary-disburse :library="{{ json_encode($library) }}" :unit='{{ $unit }}'></salary-disburse> --}}
             <div class="iq-accordion career-style mat-style  ">
                 <div class="iq-card iq-accordion-block">
                    <div class="active-mat clearfix">
@@ -78,17 +93,14 @@
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-2">
-                                                  <div class="form-group has-float-label select-search-group">
-                                                    <select name="formattype" class="form-control capitalize select-search" id="formattype" >
-                                                        <option value="0" selected>Single</option>
-                                                        <option value="1">Combine</option>
-                                                    </select>
-                                                    <label for="formattype">Format</label>
+                                                  <div class="form-group has-float-label has-required">
+                                                      <input type="number" class="perpage form-control" id="siperpage" name="perpage" placeholder="Per Page" required="required" value="1" min="0" autocomplete="off" />
+                                                      <label for="siperpage">Per Page</label>
                                                   </div>
                                                 </div>
                                                 <div class="col-sm-2">
                                                     <div class="form-group has-float-label has-required">
-                                                      <input type="month" class="report_date form-control" id="emp-month" name="emp_month_year" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime('-1 month')) }}"autocomplete="off" />
+                                                      <input type="month" class="report_date form-control" id="emp-month" name="year_month" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime('-1 month')) }}"autocomplete="off" />
                                                       <label for="emp-month">Month</label>
                                                     </div>
                                                 </div>
@@ -177,13 +189,13 @@
                                                     <label for="subSection">Sub Section</label>
                                                 </div>
                                                 <div class="form-group has-float-label select-search-group">
-                                                    <select name="floor" class="form-control capitalize select-search" id="floor" disabled >
+                                                    <select name="floor_id" class="form-control capitalize select-search" id="floor" disabled >
                                                         <option selected="" value="">Choose...</option>
                                                     </select>
                                                     <label for="floor">Floor</label>
                                                 </div>
                                                 <div class="form-group has-float-label select-search-group">
-                                                    <select name="line" class="form-control capitalize select-search" id="line" disabled >
+                                                    <select name="line_id" class="form-control capitalize select-search" id="line" disabled >
                                                         <option selected="" value="">Choose...</option>
                                                     </select>
                                                     <label for="line">Line</label>
@@ -438,44 +450,52 @@
         ajaxOnChange('{{ url('hr/setup/getSubSectionListBySectionID') }}', 'get', {area_id: area.val(), department_id: department.val(), section_id: $(this).val()}, subSection);
     });
 
+    // disbursed sheet
+    function disburseSheet(form)
+    {
+        $("#result-process-bar").show();
+        $("#result-show").html(loader);
+        $('#setFlug').val(0);
+        processbar(0);
+        $.ajax({
+            type: "get",
+            url: '{{ url("hr/operation/unit-wise-salary-sheet")}}',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            },
+            data: form.serialize(), // serializes the form's elements.
+            dataType: "json",
+            success: function(response)
+            {
+              // console.log(response);
+              if(response !== 'error'){
+                  $('#setFlug').val(1); 
+                  processbar('success');
+                  setTimeout(() => {
+                      $("#result-show").html(response.view);
+                  }, 1400);
+              }else{
+                  $('#setFlug').val(2); 
+                  processbar('error');
+              }
+            },
+            error: function (reject) {
+                console.log(reject);
+                processbar('error');
+                $('#setFlug').val(2); 
+            }
+        });
+    }
+
     //individual salary sheet
-    function individual() {
+    function individual() 
+    {
         var form = $("#employeeWiseSalary");
         var employee = $("#as_id").val();
         var month = $("#emp-month").val();
         
         if(employee.length > 0 && month !== ''){
-            $('.app-loader').show()
-            $("#result-process-bar").show();
-            $('#setFlug').val(0);
-            processbar(0);
-            $.ajax({
-                type: "get",
-                url: '{{ url("hr/operation/employee-wise-salary-sheet")}}',
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                },
-                data: form.serialize(), // serializes the form's elements.
-                success: function(response)
-                {
-                    if(response !== 'error'){
-                        setTimeout(() => {
-                            $('#setFlug').val(1); 
-                            processbar('success');
-                            $("#result-show").html(response);
-                            $('.app-loader').hide();
-                        }, 1000);
-                    }else{
-                        $('#setFlug').val(2); 
-                        $('.app-loader').hide();
-                        processbar('error');
-                    }
-                },
-                error: function (reject) {
-                    processbar('error');
-                    $('#setFlug').val(2); 
-                }
-            });
+            disburseSheet(form)
         }else{
             $("#result-process-bar").hide();
             if(employee.length === 0){
@@ -488,43 +508,14 @@
     }
 
     //multiple salary sheet
-    function multiple() {
+    function multiple() 
+    {
         var form = $("#unitWiseSalary");
         var unit = $("#unit").val();
         var location = $('select[name="location"]').val();
         var month = $("#month").val();
         if((unit !== '' || location !== '') && month !== ''){
-            $("#result-process-bar").show();
-            $("#result-show").html(loader);
-            $('#setFlug').val(0);
-            // processbar(0);
-            $.ajax({
-                type: "get",
-                url: '{{ url("hr/operation/unit-wise-salary-sheet")}}',
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                },
-                data: form.serialize(), // serializes the form's elements.
-                dataType: "json",
-                success: function(response)
-                {
-                  console.log(response);
-                  // if(response.view !== 'error'){
-                  //     $('#setFlug').val(1); 
-                  //     processbar('success');
-                  //     setTimeout(() => {
-                  //         $("#result-show").html(response.view);
-                  //     }, 1000);
-                  // }else{
-                  //     $('#setFlug').val(2); 
-                  //     processbar('error');
-                  // }
-                },
-                error: function (reject) {
-                    processbar('error');
-                    $('#setFlug').val(2); 
-                }
-            });
+            disburseSheet(form);
         }else{
             $("#result-process-bar").hide();
             if((unit === '' || location === '')){
@@ -545,6 +536,7 @@
             $('#progress-bar').html(percentageVaule+'%');
             $('#progress-bar').css({width: percentageVaule+'%'});
             $('#progress-bar').attr('aria-valuenow', percentageVaule+'%');
+            
             setTimeout(() => {
                 percentageVaule = 0;
                 percentage = 0;
@@ -552,7 +544,8 @@
                 $('#progress-bar').css({width: percentageVaule+'%'});
                 $('#progress-bar').attr('aria-valuenow', percentageVaule+'%');
                 //$("#result-process-bar").css('display', 'none');
-            }, 1000);
+                $("#result-show").html(loaderContent);
+            }, 300);
         }else if(parseInt(setFlug) === 2){
             console.log('error');
         }else{

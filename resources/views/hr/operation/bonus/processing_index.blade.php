@@ -160,32 +160,55 @@
                                             <br>
                                         </div>
                                         <div class="status-process">
-                                            @if($bonus->approved_at != null)
-                                        <p><i>Authorized by </i><br>
-                                            <b> &nbsp; &nbsp; -  {{ $getUser[$bonus->approved_by]->name?? ''}}</b>
-                                        </p>
-                                        @if(auth()->user()->can('Bonus Sheet'))
-                                            <a href='{{ url("hr/payroll/bonus-disburse")}}' class="btn btn-dark mt-2"><i class="fa fa-check"></i> Disburse</a>
+                                        @php
+                                            $btn = '';
+                                        @endphp
+                                        @if($bonus->approved_at != null)
+                                            <p><i>Authorized by </i><br>
+                                                <b> &nbsp; &nbsp; -  {{ $getUser[$bonus->approved_by]->name?? ''}}</b>
+                                            </p>
+                                            @if(auth()->user()->can('Bonus Sheet'))
+                                                @php
+                                                    $url = url("hr/payroll/bonus-disburse");
+                                                    $btn = 'Disburse';
+                                                    $aClass = 'btn btn-dark mt-2';
+                                                    $icon = '<i class="fa fa-check"></i>';
+                                                @endphp
                                             @endif
                                         @else
                                             <p><i>Status </i><br></p>
                                             @if($bonus->hr_by == null || $bonus->hr_by == '')
-                                                <b><blockquote style="padding: 0 5px;"><i>- Waiting for HR confirmation</i></blockquote></b>
+                                                <b> &nbsp; &nbsp; -  Waiting for HR confirmation</b>
                                                 @if(auth()->user()->can('Bonus Approval Hr'))
-                                                <a href='{{ url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=1")}}' class="btn btn-primary mt-2 "><i class="fa fa-cogs"></i>  Process</a>
+                                                    @php
+                                                        $url = url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=1");
+                                                        $btn = 'Process';
+                                                        $aClass = 'btn btn-primary mt-2';
+                                                        $icon = '<i class="fa fa-cogs"></i>';
+                                                    @endphp
                                                 
                                                 @endif
                                             @elseif($bonus->audit_by == null || $bonus->audit_by == '')
-                                                <b><blockquote style="padding: 0 5px;"><i>- Waiting for Audit confirmation</i></blockquote></b>
+                                                <b> &nbsp; &nbsp; -  Waiting for Audit confirmation</b>
+
                                                 @if(auth()->user()->can('Bonus Approval Audit'))
-                                                <a href='{{ url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=2")}}' class="btn btn-primary mt-2 "><i class="fa fa-cogs"></i>  Process</a>
-                                                
+                                                    @php
+                                                        $url = url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=2");
+                                                        $btn = 'Process';
+                                                        $aClass = 'btn btn-primary mt-2';
+                                                        $icon = '<i class="fa fa-cogs"></i>';
+                                                    @endphp
                                                 @endif
                                             @elseif($bonus->management_by == null || $bonus->management_by == '')
-                                                <b><blockquote style="padding: 0 5px;"><i>- Waiting for Management confirmation</i></blockquote></b>
+                                                
+                                                <b> &nbsp; &nbsp; -  Waiting for Management confirmation</b>
                                                 @if(auth()->user()->can('Bonus Approval Management'))
-                                                <a href='{{ url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=3")}}' class="btn btn-primary mt-2 "><i class="fa fa-cogs"></i>  Process</a>
-                                               
+                                                    @php
+                                                        $url = url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=3");
+                                                        $btn = 'Process';
+                                                        $aClass = 'btn btn-primary mt-2';
+                                                        $icon = '<i class="fa fa-cogs"></i>';
+                                                    @endphp
                                                 @endif
                                             @endif
                                         @endif
@@ -228,6 +251,10 @@
                                             </tr>
                                             
                                         </table>
+                                        
+                                        @if($btn != '')
+                                        <a href="{{ $url }}" class="{{ $aClass }} pull-right mb-3">{!! $icon !!}  {{ $btn }}</a>
+                                        @endif
                                     </div>
                                      
                                     

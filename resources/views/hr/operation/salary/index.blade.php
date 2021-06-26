@@ -86,17 +86,27 @@
                                   <div class="panel">
                                         <div class="panel-body">
                                             <div class="row">
-                                                <div class="col-sm-6">
+                                                <div class="col-sm-5">
                                                     <div class="form-group has-float-label has-required select-search-group">
                                                         {{ Form::select('as_id[]', [],'', ['id'=>'as_id', 'class'=> 'allassociates form-control select-search no-select', 'multiple'=>"multiple",'style', 'data-validation'=>'required']) }}
                                                         <label for="as_id">Employees</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-2">
+                                                <div class="col-sm-1 pr-0">
                                                   <div class="form-group has-float-label has-required">
-                                                      <input type="number" class="perpage form-control" id="siperpage" name="perpage" placeholder="Per Page" required="required" value="1" min="0" autocomplete="off" />
+                                                      <input type="number" class="perpage form-control" id="siperpage" name="perpage" placeholder="Per Page" required="required" value="1" min="1" autocomplete="off" />
                                                       <label for="siperpage">Per Page</label>
                                                   </div>
+                                                </div>
+                                                <div class="col-sm-2 pr-0">
+                                                    <div class="form-group has-float-label select-search-group has-required">
+                                                        <select name="sheet" class="form-control capitalize select-search" id="emp-sheet" required="required">
+                                                            <option selected="" value="">Choose...</option>
+                                                            <option value="0" selected="">Salary Sheet</option>
+                                                            <option value="1">Payslip</option>
+                                                        </select>
+                                                        <label for="emp-sheet">Sheet</label>
+                                                    </div>
                                                 </div>
                                                 <div class="col-sm-2">
                                                     <div class="form-group has-float-label has-required">
@@ -259,6 +269,15 @@
                                                     ?>
                                                     {{ Form::select('disbursed', $status, null, ['placeholder'=>'Select Salary Status ', 'class'=>'form-control capitalize select-search', 'id'=>'disbursed']) }}
                                                     <label for="disbursed">Disbursed</label>
+                                                </div>
+
+                                                <div class="form-group has-float-label select-search-group has-required">
+                                                    <select name="sheet" class="form-control capitalize select-search" id="sheet" required="required">
+                                                        <option selected="" value="">Choose...</option>
+                                                        <option value="0" selected="">Salary Sheet</option>
+                                                        <option value="1">Payslip</option>
+                                                    </select>
+                                                    <label for="sheet">Sheet</label>
                                                 </div>
                                                 <div class="form-group">
                                                   <button onclick="multiple()" class="btn btn-primary nextBtn btn-lg pull-right" type="button" id="unitFromBtn"><i class="fa fa-save"></i> Generate</button>
@@ -493,8 +512,8 @@
         var form = $("#employeeWiseSalary");
         var employee = $("#as_id").val();
         var month = $("#emp-month").val();
-        
-        if(employee.length > 0 && month !== ''){
+        var sheet = $("#emp-sheet").val();
+        if(employee.length > 0 && month !== '' && sheet !== ''){
             disburseSheet(form)
         }else{
             $("#result-process-bar").hide();
@@ -503,6 +522,9 @@
             }
             if(month === null){
                 $.notify("Please Select Month", 'error');
+            }
+            if(sheet === ''){
+                $.notify("Please Select Sheet", 'error');
             }
         }
     }
@@ -514,7 +536,8 @@
         var unit = $("#unit").val();
         var location = $('select[name="location"]').val();
         var month = $("#month").val();
-        if((unit !== '' || location !== '') && month !== ''){
+        var sheet = $("#sheet").val();
+        if((unit !== '' || location !== '') && month !== '' && sheet !== ''){
             disburseSheet(form);
         }else{
             $("#result-process-bar").hide();
@@ -523,6 +546,9 @@
             }
             if(month === ''){
                 $.notify("Please Select Month", 'error');
+            }
+            if(sheet === ''){
+                $.notify("Please Select Sheet", 'error');
             }
         }
     }

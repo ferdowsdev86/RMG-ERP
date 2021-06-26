@@ -24,7 +24,7 @@
         $sl = 0;
     @endphp
 
-    @php $pageno = 0; $sl = 0; $tEmp = 0; $tStamp = 0; $tBonus = 0;@endphp
+    @php $pageno = 0; $tEmp = 0; $tStamp = 0; $tBonus = 0;@endphp
     @foreach($salaryList as $u => $unitList)
         <!-- lcation loop -->
         @foreach($unitList as $l => $locList)
@@ -122,8 +122,9 @@
                             <tr>
                                 @php
                                     $empBanglaName = $empBangla[$emp->as_id]??'';
+                                    ++$sl;
                                 @endphp
-                                <td style="text-align: center;">{{ eng_to_bn(++$sl) }}</td>
+                                <td style="text-align: center;">{{ eng_to_bn($sl) }}</td>
                                 <td>
                                     <p style="margin:0;padding:0;">{{ $empBanglaName }}</p>
                                     <p style="margin:0;padding:0;">{{ !empty($emp->as_doj)?(eng_to_bn(date('d-m-Y', strtotime($emp->as_doj)))):'' }}</p>

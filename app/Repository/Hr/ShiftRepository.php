@@ -75,7 +75,13 @@ class ShiftRepository
 	public function find($id, $date = null)
 	{
 		$date 	= $date??date('Y-m-d');
-		$shift  = Shift::with(['unit','bills','breaks','customBreaks','histories'])->findOrFail($id);
+		$shift  = Shift::with([
+					'unit',
+					'bills',
+					'breaks',
+					'customBreaks',
+					'histories'
+				])->findOrFail($id);
 
 
 		// get active shift time 

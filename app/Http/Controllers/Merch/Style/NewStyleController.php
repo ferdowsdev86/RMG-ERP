@@ -581,6 +581,10 @@ class NewStyleController extends Controller
               $return .= "<a class=\"btn btn-sm btn-primary text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'>
                     <i class=\"ace-icon fa fa-copy bigger-120\"></i>
               </a>";
+              //View
+              $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Style">
+              <i class="las la-eye"></i>
+          </a>';
             }else{
               $return .= "<a href=".url('merch/style/edit/'.$data->stl_id)." class=\"btn btn-sm btn-primary\" data-toggle=\"tooltip\" title=\"Edit Style\">
                     <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
@@ -2587,7 +2591,7 @@ class NewStyleController extends Controller
         DB::commit();
         $this->logFileWrite("Style ".$request->style_id." copied to ", $stl_id );
 
-        return redirect('merch/style/style_new_edit/'.$stl_id)
+        return redirect('merch/style/style_list/')
         ->with('success', "Style Copied Successfully!!");
       } else {
         return back()->withInput()->with('error', 'Please try again.');
@@ -2614,7 +2618,7 @@ class NewStyleController extends Controller
       $buyerList        = Buyer::pluck('b_name', 'b_id');
       $productTypeList  = ProductType::pluck('prd_type_name', 'prd_type_id');
     $operationList    = Operation::pluck('opr_name', 'opr_id');
-    $machineList      = Spmachine::pluck('spmachine_name', 'spmachine_id');
+    //$machineList      = Spmachine::pluck('spmachine_name', 'spmachine_id');
     $garmentsTypeList = GarmentsType::pluck('gmt_name','gmt_id');
     $sizegroupList    = ProductSizeGroup::pluck('size_grp_name','id');
     $country          = Country::pluck('cnt_name','cnt_name');
@@ -2623,6 +2627,15 @@ class NewStyleController extends Controller
     $buyer            = Buyer::pluck('b_name', 'b_id');
     $brand            = Brand::pluck('br_name', 'br_id');
     $wash             = WashType::pluck('wash_name','id');
+    
+    $machineList      = special_machine_by_id();
+    $spSelectedMachine = DB::table('mr_style_sp_machine')
+      							->where('stl_id', $id)
+      							->pluck('spmachine_id')
+      							->toArray();
+    //$spSelectedMachineData = view('merch.common.get_special_machine', compact('machineList','spSelectedMachine'))->render();
+
+
     $style = DB::table('mr_style AS s')
                 ->select(
                     "s.*",
@@ -2637,6 +2650,9 @@ class NewStyleController extends Controller
                 ->first();
                // dd($style);
     $sampleTypeList   = SampleType::where('b_id',$style->b_id)->pluck('sample_name','sample_id');
+    $samples = DB::table("mr_stl_sample AS ss")
+                        ->where("ss.stl_id", $id)
+                        ->pluck('sample_id')->toArray();
     // $sizegroup        = ProductSize::where('b_id',$style->b_id)->where('size_grp_product_type',$style->prd_type_id)->pluck('mr_product_pallete_name', 'mr_product_size_group_id');
     $season  = Season::where('b_id','=',$style->b_id)->pluck('se_name','se_id');
 
@@ -2662,71 +2678,26 @@ class NewStyleController extends Controller
       $operationData.="</div></div>";
 
 
-      //Selected Operation Show
-      $selectedOpData='';
-      $selectedStyleOps= Db::table('mr_style_operation_n_cost AS s')
+      // get selected operation 
+      $operationList = Db::table('mr_style_operation_n_cost AS s')
       ->where('mr_style_stl_id', $id)
       ->select([
         's.style_op_id',
         'o.opr_id',
         'o.opr_name',
-        'o.opr_type'
+        'o.opr_type',
+        'o.image'
       ])
       ->leftJoin('mr_operation AS o', 'o.opr_id', 's.mr_operation_opr_id')
       ->get();
-      $tr_end         = 0;
-      $selectedOpData .= '<table class="table table-bordered" style="margin-bottom:0px;">';
-      // $selectedOpData .= '<thead>';
-      // $selectedOpData .= '<tr>';
-      // $selectedOpData .= '<td colspan="3" class="text-center">Operations</td>';
-      // $selectedOpData .= '</tr>';
-      // $selectedOpData .= '</thead>';
-      $selectedOpData .= '<tbody>';
-      foreach ($selectedStyleOps as $k=>$selOps) {
-        if(!empty($selOps->opr_name)){
-          if(strlen((string)($k/10)) === 1) {
-            $selectedOpData .= '<tr>';
-            $tr_end = $k+9;
-          }
-          $selectedOpData .= '<td style="border-bottom: 1px solid lightgray;">'.$selOps->opr_name.'</td>';
-          $selectedOpData .= '<input type="hidden" name="opr_id[]" value="'.$selOps->opr_id.'"></input>';
-          $selectedOpData .= '<input type="hidden" name="opr_type[]" value="'.$selOps->opr_type.'"></input>';
-          if($tr_end == 10) {
-            $selectedOpData .= '</tr>';
-          }
-        }
-      }
-      $selectedOpData .= '</tbody>';
-      $selectedOpData .= '</table>';
+    $selectedOpData = view('merch.common.get_default_selected_operation', compact('operationList'))->render();
 
       //wash modal
       $washCategoryList = WashCategory::get();
       $selectedWash   = StlWashType::where('mr_style_stl_id', $id)->pluck('mr_wash_type_id')->toArray();
-      $washData       = '<div class="col-xs-12"><div class="checkbox" id="washStoreDiv">';
-      foreach ($washCategoryList as $washCategory) {
-        // wash type
-        $washData.= "<label class='col-sm-2' style='padding:0px;'>
-          <span class='lbl'> ".$washCategory->category_name."</span>";
-          if(count($washCategory->mr_wash_type) > 0) {
-            $washData .= '<ul>';
-            foreach($washCategory->mr_wash_type as $k=>$wash) {
-              $checked = '';
-              if(!empty($selectedWash)) {
-                $checked = in_array($wash->id, $selectedWash)!==FALSE?'checked="checked"':'';
-              }
-              $washName  = $wash->wash_name;
-              $washData .= "<li style='list-style-type: none;'>";
-              $washData .= "<label style='padding:0px;'>";
-              $washData .= "<input name='washType[]' type='checkbox' class='ace' value='".$wash->id."' ".$checked.">";
-              $washData .= "<span class='lbl'> ".$washName."</span>";
-              $washData .= "</label>";
-              $washData .= "</li>";
-            }
-            $washData .= '</ul>';
-          }
-          $washData .= "</label>";
-      }
-      $washData .= "</div></div>";
+
+      $washData       = view('merch.common.get_wash_type', compact('washCategoryList','selectedWash'))->render();
+
       //Selected Wash Type Show
       $selectedWahsData = '';
       $selectedWashes = DB::table('mr_stl_wash_type AS s')
@@ -2739,30 +2710,25 @@ class NewStyleController extends Controller
                           'w.id as wash_id'
                         ])
                         ->get();
-      $tr_end1           = 0;
-      $selectedWahsData .= '<table class="table" style="margin-top: 30px;">';
-      $selectedWahsData .= '<thead>';
-      $selectedWahsData .= '<tr>';
-      $selectedWahsData .= '<td colspan="3" class="text-center">Wash</td>';
-      $selectedWahsData .= '</tr>';
-      $selectedWahsData .= '</thead>';
-      $selectedWahsData .= '<tbody>';
-      // dd($selectedWashes);
-      foreach ($selectedWashes as $k=>$selW) {
-        if(strlen((string)($k/3)) === 1) {
-          $selectedWahsData .= '<tr>';
-          $tr_end1 = $k+2;
-        }
-
-        $selectedWahsData .= '<td style="border-bottom: 1px solid lightgray;">'.$selW->wash_name.'</td>';
-        $selectedWahsData .= '<input type="hidden" name="wash[]" value="'.$selW->mr_wash_type_id.'"></input>';
-
-        if($tr_end1 == 3 || $tr_end1 == 6 || $tr_end1 == 9) {
-          $selectedWahsData .= '</tr>';
-        }
+    $tr_end1           = 0;
+    $selectedWahsData .= '<table class="table">';
+    $selectedWahsData .= '<tbody>';
+    // dd($selectedWashes);
+    foreach ($selectedWashes as $k=>$selW) {
+      if(strlen((string)($k/3)) === 1) {
+        $selectedWahsData .= '<tr>';
+        $tr_end1 = $k+2;
       }
-      $selectedWahsData .= '</tbody>';
-      $selectedWahsData .= '</table>';
+
+      $selectedWahsData .= '<td style="border-bottom: 1px solid lightgray;">'.$selW->wash_name.'</td>';
+      $selectedWahsData .= '<input class="washType" type="hidden" name="wash[]" value="'.$selW->mr_wash_type_id.'"></input>';
+
+      if($tr_end1 == 3 || $tr_end1 == 6 || $tr_end1 == 9) {
+        $selectedWahsData .= '</tr>';
+      }
+    }
+    $selectedWahsData .= '</tbody>';
+    $selectedWahsData .= '</table>';
 
     //dd($selectedWahsData);exit;
       $StyleSizeGroups= DB::table('mr_stl_size_group AS s')
@@ -2911,9 +2877,11 @@ class NewStyleController extends Controller
       'productTypeList',
       'operationList',
       'machineList',
+      'spSelectedMachine',
       'garmentsTypeList',
       'sizegroupList',
       'sampleTypeList',
+      'samples',
       'buyer',
       'brand',
       'sizegroup',

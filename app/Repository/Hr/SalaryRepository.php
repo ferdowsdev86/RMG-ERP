@@ -119,6 +119,13 @@ class SalaryRepository implements SalaryInterface
         ->when(isset($params['as_id']) && !empty($params['as_id']), function ($query) use($params){
            return $query->whereIn('as_id',$params['as_id']);
         })
+        ->when(isset($params['disbursed']) && !empty($params['disbursed']), function ($query) use($params){
+           if($params['disbursed'] == 1){
+                return $query->whereNotNull('disburse_date');
+            }else{
+                return $query->whereNull('disburse_date');
+            }
+        })
         ->get();
         $benefit = $this->getBenefitData(['bank_no']);
         return collect($data)->map(function($q) use ($benefit){

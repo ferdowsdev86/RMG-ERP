@@ -117,7 +117,6 @@ class SalaryReportController extends Controller
     public function disburseSheet(Request $request)
     {
         try {
-
             $getSalary = $this->processSalary($request);
             $getSalary = collect($getSalary)->sortBy('as_oracle_sl')->sortBy('temp_id');
 
@@ -182,6 +181,7 @@ class SalaryReportController extends Controller
             $com['section']     = section_by_id();
             $com['subSection']  = subSection_by_id();
             $com['area']        = area_by_id();
+
             if(isset($request->sheet) && $request->sheet == '1'){
                 $view = view('hr.operation.salary.payslip', $com)->render();
             }else{

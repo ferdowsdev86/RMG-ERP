@@ -99,6 +99,7 @@
                                      <span class="font-size-12">Available</span>
                                   </div>
                                </a>
+                               <button type="button" class="nav-link ml-10" id="apps_modal_btn" data-toggle="modal" data-target="#appsModal"><i class="fa fa-grid"></i></button>
                                <div class="iq-sub-dropdown iq-user-dropdown">
                                   <div class="iq-card shadow-none m-0">
                                      <div class="iq-card-body p-0 ">
@@ -179,7 +180,7 @@
             
 
         </div>
-
+        @include('hr.modal-menu')
     </div>
     <script src="{{ asset('js/app.js') }}"></script>
     <script src="{{asset('assets/js/all.js')}}"></script>

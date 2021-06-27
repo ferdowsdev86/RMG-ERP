@@ -110,54 +110,65 @@
                 <p style="text-align: center">----------------------------<br>HR Officer</p>
             </div>
             <div style="width: 70%; float: left;">
-                <table style="border: 1px solid black; width: 95%; border-collapse: collapse; text-align: center">
+                <style type="text/css">
+                    table.leave-table {
+                        border: 1px solid black; 
+                        width: 95%; 
+                        border-collapse: collapse; 
+                        text-align: center
+                    }
+                    table.leave-table tr{border: 1px solid black; padding: 20px}
+                    table.leave-table td{border: 1px solid black; padding: 5px 0px;}
+                </style>
+                <table class="leave-table" >
                     <thead>
-                    <tr style="border: 1px solid black; padding: 20px">
-                        <th style="border: 1px solid black; padding: 7px 0px">Leave Type</th>
-                        <th style="border: 1px solid black; padding: 7px 0px">Entitled Leave</th>
-                        <th style="border: 1px solid black; padding: 7px 0px">Availed</th>
-                        <th style="border: 1px solid black; padding: 7px 0px">Not Availed</th>
-                        <th style="border: 1px solid black; padding: 7px 0px">Approved Leave</th>
-                    </tr>
+                        <tr>
+                            <th style="text-align:center;">Leave Type</th>
+                            <th>Entitled Leave</th>
+                            <th>Availed</th>
+                            <th>Not Availed</th>
+                            <th>Approved Leave</th>
+                        </tr>
                     </thead>
                     <tbody>
-                    <tr style="border: 1px solid black; padding: 20px">
-                        <td style="border: 1px solid black; padding: 7px 0px">Casual</td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{$balance->casual->total??0}}</td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{ $balance->casual->enjoyed??0 }}</td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{ $balance->casual->total - $balance->casual->enjoyed }}</td>
-                        <td style="border: 1px solid black; padding: 7px 0px"></td>
-                    </tr>
-                    <tr style="border: 1px solid black; padding: 20px">
-                        <td style="border: 1px solid black; padding: 7px 0px">Sick</td>
-                        <td style="border: 1px solid black ; padding: 7px 0px">{{$balance->sick->total??0}}</td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{ $balance->sick->enjoyed??0 }}</td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{ $balance->sick->total - $balance->sick->enjoyed }}</td>
-                        <td style="border: 1px solid black; padding: 7px 0px"></td>
-                    </tr>
-                    <tr style="border: 1px solid black; padding: 20px">
-                        <td style="border: 1px solid black; padding: 7px 0px">Earn</td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{$balance->earned->total??0}}</td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{$balance->earned->enjoyed??0}}</td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{$balance->earned->total - $balance->earned->enjoyed}}</td>
-                        <td style="border: 1px solid black; padding: 7px 0px"></td>
-                    </tr>
-                    <tr style="border: 1px solid black; padding: 20px">
-                        <td style="border: 1px solid black; padding: 7px 0px">Without Pay</td>
-                        <td style="border: 1px solid black; padding: 7px 0px"></td>
-                        <td style="border: 1px solid black; padding: 7px 0px"></td>
-                        <td style="border: 1px solid black; padding: 7px 0px"></td>
-                        <td style="border: 1px solid black; padding: 7px 0px"></td>
-                    </tr>
-                    <tr style="border: 1px solid black; padding: 20px">
-                        <td style="border: 1px solid black; padding: 7px 0px">Special</td>
-                        <td style="border: 1px solid black; padding: 7px 0px"></td>
-                        <td style="border: 1px solid black; padding: 7px 0px">{{$balance->special??0}}</td>
-                        <td style="border: 1px solid black; padding: 7px 0px"></td>
-                        <td style="border: 1px solid black; padding: 7px 0px"></td>
-                    </tr>
+                        <tr>
+                            <td>Casual</td>
+                            <td>{{$balance->casual->total??0}}</td>
+                            <td>{{ $balance->casual->enjoyed??0 }}</td>
+                            <td>{{ $balance->casual->total - $balance->casual->enjoyed }}</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Sick</td>
+                            <td>{{$balance->sick->total??0}}</td>
+                            <td>{{ $balance->sick->enjoyed??0 }}</td>
+                            <td>{{ $balance->sick->total - $balance->sick->enjoyed }}</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Earn</td>
+                            <td>{{$balance->earned->total??0}}</td>
+                            <td>{{$balance->earned->enjoyed??0}}</td>
+                            <td>{{round(($balance->earned->total/2) - $balance->earned->enjoyed,2)}}</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Without Pay</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Special</td>
+                            <td></td>
+                            <td>{{$balance->special??0}}</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
                     </tbody>
                 </table>
+
             </div>
             <div style="float: right; width: 15%; margin-top: 20%;">
                 <p style="text-align: center">----------------------------<br>Approved By</p>

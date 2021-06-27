@@ -180,7 +180,7 @@
                                         </div>
                                         <div class="form-group has-float-label select-search-group">
                                             <?php
-                                              $payType = ['all'=>'All', 'cash'=>'Cash', 'rocket'=>'Rocket', 'bKash'=>'bKash', 'dbbl'=>'Dutch-Bangla Bank Limited.'];
+                                              $payType = ['all'=>'All', 'cash'=>'Cash', 'rocket'=>'Rocket', 'bKash'=>'bKash', 'dbbl'=>'Duch-Bangla Bank Limited.'];
                                             ?>
                                             {{ Form::select('pay_status', $payType, 'all', ['placeholder'=>'Select Payment Type', 'class'=>'form-control capitalize select-search', 'id'=>'paymentType']) }}
                                             <label for="paymentType">Payment Type</label>
@@ -493,7 +493,7 @@
 
       $('#auditSalary').on("click", function(){
 
-        var status = 0;
+          var status = 0;
           if ($("#status").is(":checked")) { 
               status = 1;
           }

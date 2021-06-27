@@ -397,6 +397,7 @@ Route::group(['prefix' => 'hr/timeattendance/','namespace' => 'Hr\TimeAttendance
 
 	Route::get('leave-entry',  'LeaveWorkerController@showForm');
 	Route::post('get-leave-balance',  'LeaveWorkerController@getLeaveBalance');
+	Route::post('split-leave-days',  'LeaveWorkerController@splitDays');
 	Route::get('verify-leave',  'LeaveWorkerController@getLeaveBalance');
 	Route::post('leave_worker',  'LeaveWorkerController@saveData');
 	Route::get('leave_data/{id}/{type}',  'LeaveWorkerController@leaveApprove');

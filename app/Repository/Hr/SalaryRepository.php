@@ -80,6 +80,8 @@ class SalaryRepository implements SalaryInterface
             $q->as_area_id = $subSection[$q->sub_section_id]['hr_subsec_area_id']??'';
             $q->as_name = $employee[$q->as_id]->as_name??'';
             $q->as_oracle_code = $employee[$q->as_id]->as_oracle_code??'';
+            $q->as_oracle_sl = $employee[$q->as_id]->as_oracle_sl??'';
+            $q->temp_id = $employee[$q->as_id]->temp_id??'';
             $q->as_line_id = $employee[$q->as_id]->as_line_id??'';
             $q->as_floor_id = $employee[$q->as_id]->as_floor_id??'';
             $q->as_unit_id = $q->unit_id;
@@ -102,17 +104,28 @@ class SalaryRepository implements SalaryInterface
         ->pluck('food_deduct', 'associate_id');
     }
 
-    public function getSalaryByMonth($input)
+    public function getSalaryByMonth($params)
     {
-        $input['emp_status'] = $input['emp_status']??[1];
-        $yearMonthExp = explode('-', $input['year_month']);
-        
+        $params['emp_status'] = $params['emp_status']??[1];
+        $yearMonthExp = explode('-', $params['year_month']);
+
         $data = DB::table('hr_monthly_salary')
-        ->whereIn('emp_status', $input['emp_status'])
+        ->select('hr_monthly_salary.*', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'))
+        ->whereIn('emp_status', $params['emp_status'])
         ->where('year', $yearMonthExp[0])
         ->where('month', $yearMonthExp[1])
         ->whereIn('unit_id', auth()->user()->unit_permissions())
         ->whereIn('location_id', auth()->user()->location_permissions())
+        ->when(isset($params['as_id']) && !empty($params['as_id']), function ($query) use($params){
+           return $query->whereIn('as_id',$params['as_id']);
+        })
+        ->when(isset($params['disbursed']) && !empty($params['disbursed']), function ($query) use($params){
+           if($params['disbursed'] == 1){
+                return $query->whereNotNull('disburse_date');
+            }else{
+                return $query->whereNull('disburse_date');
+            }
+        })
         ->get();
         $benefit = $this->getBenefitData(['bank_no']);
         return collect($data)->map(function($q) use ($benefit){
@@ -131,7 +144,7 @@ class SalaryRepository implements SalaryInterface
 
     }
 
-    protected function makeSummarySalary($data)
+    public function makeSummarySalary($data)
     {
         $data = collect($data);
         $sum  = (object)[];
@@ -141,10 +154,12 @@ class SalaryRepository implements SalaryInterface
         $sum->totalNonotAmount = $data->where('ot_status', 0)->sum('total_payable');
         $sum->totalOtHour      = $data->where('ot_status', 1)->sum('ot_hour');
         $sum->totalSalary      = $data->sum('total_payable');
+        $sum->tSalaryPayable   = $data->sum('salary_payable');
         $sum->totalCashSalary  = $data->sum('cash_payable');
         $sum->totalBankSalary  = $data->sum('bank_payable');
         $sum->totalStamp       = $data->sum('stamp');
         $sum->totalTax         = $data->sum('tds');
+        $sum->totalAttBonus    = $data->sum('attendance_bonus');
         $sum->totalEmployees   = $data->count();
         $sum->totalFood        = $data->sum('food_deduct');
         $sum->totalOTHourAmount   = $data->sum(function ($s) {

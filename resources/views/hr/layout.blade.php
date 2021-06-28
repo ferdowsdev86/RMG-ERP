@@ -84,9 +84,13 @@
                          <div class="collapse navbar-collapse" id="navbarSupportedContent">
                             <ul class="navbar-nav ml-auto navbar-list">
 
+                              <li class="nav-item">
+                                 <a class="iq-waves-effect" title="Shortcut Menu" data-original-title="Shortcut Menu" id="apps_modal_btn" data-toggle="modal" data-target="#appsModal"><i class="fa fa-th-large"></i></a>
+                              </li>
                             </ul>
                          </div>
                          <ul class="navbar-list">
+                           
                             <li>
                                <a href="#" class="search-toggle iq-waves-effect d-flex align-items-center">
                                   @if(auth()->user()->employee)
@@ -99,7 +103,7 @@
                                      <span class="font-size-12">Available</span>
                                   </div>
                                </a>
-                               <button type="button" class="nav-link ml-10" id="apps_modal_btn" data-toggle="modal" data-target="#appsModal"><i class="fa fa-grid"></i></button>
+                               
                                <div class="iq-sub-dropdown iq-user-dropdown">
                                   <div class="iq-card shadow-none m-0">
                                      <div class="iq-card-body p-0 ">
@@ -235,6 +239,11 @@
             $(this).closest('tr').prev().find('td:eq(' + $(this).closest('td').index() + ')').find('input').focus().select();
           }
       });
+      $(document).on('click', '#apps_modal_btn', function(event) {
+         setTimeout(function(){
+            $("#quick-search").focus();
+         },500);
+      });
       $(document).ajaxError(function(event, jqxhr, settings, exception) {
         if (exception == 'Unauthorized') {
           $.notify("Your session has expired!", 'error');
@@ -244,6 +253,19 @@
 
         }
       });
+      let panelOptions = [];
+      let Scrollbar = window.Scrollbar;
+      if (jQuery('.col-panel-scroll').length) {
+         Scrollbar.init(document.querySelector('.col-panel-scroll'), panelOptions);
+      }
+      let Scrollbar1 = window.Scrollbar;
+      if (jQuery('.col-panel-scroll1').length) {
+         Scrollbar1.init(document.querySelector('.col-panel-scroll1'), panelOptions);
+      }
+      let Scrollbar2 = window.Scrollbar;
+      if (jQuery('.col-panel-scroll2').length) {
+         Scrollbar2.init(document.querySelector('.col-panel-scroll2'), panelOptions);
+      }
     </script>
     <script src="{{ asset('assets/js/custom.js') }}"></script>
     <script src="{{ asset('js/custom.js') }}"></script>

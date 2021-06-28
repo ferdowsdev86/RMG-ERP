@@ -343,6 +343,7 @@ class NewStyleController extends Controller
       'mr_season_se_id' => $request->se_id,
       'stl_type'=>$request->stl_order_type,
     ]);
+
     $validator = Validator::make($request->all(), [
       "stl_smv"          => "required|max:20",
       "stl_no"           => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id"
@@ -368,8 +369,8 @@ class NewStyleController extends Controller
     DB::beginTransaction();
     try {
 
-
       $data = new Style;
+
       // Style Image Upload
       if ($request->style_img_n != "" ) {
         $file     = $request->file('style_img_n');
@@ -386,17 +387,31 @@ class NewStyleController extends Controller
         $dir  = 'assets/files/style/'.$filename;
         $file->save($dir);
         $stlimg = $dir;
-      } else {
+      }else {
         $stlimg   = $request->style_img;
       }
 
         //$stl_type = $request->stl_order_type;
 
-/*      if ($request->stl_order_type == true){
+/* if ($request->stl_order_type == true){
           $stl_type = 'D';
       } else{
           $stl_type = 'B';
       }*/
+
+
+//Techpack upload
+
+  $techpackimage= null;
+
+  if($request->hasFile('techpack')){
+
+      $file = $request->file('techpack');
+      $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+      $dir  = '/assets/files/techpack/'; 
+      $file->move( public_path($dir) , $filename );
+      $techpackimage = $dir.$filename;
+      }
 
       $stl_type = 'D';
 
@@ -415,6 +430,8 @@ class NewStyleController extends Controller
       $data->mr_brand_br_id   = $request->mr_brand_br_id;
       $data->created_by       = auth()->id();
       $data->gender           = $request->gender;
+      $data->techpack         = $techpackimage;
+
       //$data->mr_sample_style   = $request->mr_sample_style;
 
       //dd($data);
@@ -422,10 +439,12 @@ class NewStyleController extends Controller
       if ($data->save()) {
         $stl_id = $data->id;
         $this->logFileWrite("New Style Saved", $stl_id );
+
+
         // Store Style Operation
         if (is_array($request->opr_id) && sizeof($request->opr_id) > 0)
 
-        foreach($request->opr_id as $k=>$opr) {
+        foreach($request->opr_id as $k=>$opr){
 
           if (!empty($opr)) {
             OperationCost::insert([
@@ -435,6 +454,7 @@ class NewStyleController extends Controller
             ]);
           }
         }
+
 
         if (is_array($request->style_img_multi) && sizeof($request->style_img_multi) > 0)
         foreach($request->style_img_multi as $k=> $img) {
@@ -517,6 +537,7 @@ class NewStyleController extends Controller
     }
 
   }
+
   # show list
   public function showList()
   {
@@ -674,6 +695,12 @@ class NewStyleController extends Controller
 
     $styleOps = OperationCost::where('mr_style_stl_id', $id)->pluck('mr_operation_opr_id')->toArray();
     $brand    = Brand::where('b_id', $style->b_id)->pluck('br_name','br_id');
+
+    $techpack= DB::select("select count(1)  fROM mr_style ms
+              WHERE stl_id ='$id'
+              and techpack is null");
+
+    // dd($techpack);
 
     //Operation List Show in Modal
     $operationList    = Operation::get();
@@ -963,7 +990,8 @@ class NewStyleController extends Controller
       'sizegroupListModal',
       'sizeGroupDatatoShow',
       'style_id',
-      'pdSizeList'
+      'pdSizeList',
+      'techpack'
     ));
   }
 
@@ -982,6 +1010,7 @@ class NewStyleController extends Controller
       'mr_season_se_id' => $request->se_id,
       'stl_type'=>$request->stl_order_type,
     ]);
+
     $validator = Validator::make($request->all(), [
       "stl_order_type"   => "required|max:11",
       "b_id"             => "required|max:11",
@@ -1047,6 +1076,19 @@ class NewStyleController extends Controller
         } else {
             $stl_type = 'B';
         }
+
+     // Techpach upload styleupdate
+       $techpackimage= null;
+
+      if($request->hasFile('techpack')){
+
+      $file = $request->file('techpack');
+      $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+      $dir  = '/assets/files/techpack/'; 
+      $file->move( public_path($dir) , $filename );
+      $techpackimage = $dir.$filename;
+      }
+
       // Style Data Update
       $style_record = Style::where('stl_id', $request->style_id)->update([
         'stl_type'         => $stl_type,
@@ -1062,7 +1104,8 @@ class NewStyleController extends Controller
         'stl_img_link'     => $stlimg,     //Image url
         'mr_brand_br_id'   =>$request->mr_brand_br_id,
         'updated_by'   => (!empty(Auth::id())?(Auth::id()):null),
-        'updated_at'   => null
+        'updated_at'   => null,
+        'techpack'     => $techpackimage
       ]);
 
 

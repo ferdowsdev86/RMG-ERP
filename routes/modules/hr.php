@@ -397,6 +397,7 @@ Route::group(['prefix' => 'hr/timeattendance/','namespace' => 'Hr\TimeAttendance
 
 	Route::get('leave-entry',  'LeaveWorkerController@showForm');
 	Route::post('get-leave-balance',  'LeaveWorkerController@getLeaveBalance');
+	Route::post('split-leave-days',  'LeaveWorkerController@splitDays');
 	Route::get('verify-leave',  'LeaveWorkerController@getLeaveBalance');
 	Route::post('leave_worker',  'LeaveWorkerController@saveData');
 	Route::get('leave_data/{id}/{type}',  'LeaveWorkerController@leaveApprove');
@@ -451,7 +452,7 @@ Route::get('hr/timeattendance/operation/yearly_holidays/modal_save', 'Hr\TimeAtt
 Route::get('hr/timeattendance/operation/yearly_holidays/modal_delete', 'Hr\TimeAttendance\YearlyHolidayController@modalDelete');
 // operation/ salary process
 Route::get('hr/operation/employee-wise-salary-sheet', 'Hr\Operation\SalaryProcessController@employeeWise');
-Route::get('hr/operation/unit-wise-salary-sheet', 'Hr\Operation\SalaryProcessController@unitWise');
+// Route::get('hr/operation/unit-wise-salary-sheet', 'Hr\Operation\SalaryProcessController@unitWise');
 Route::get('hr/operation/salary-generate', 'Hr\Operation\SalaryProcessController@generate');
 Route::get('hr/reports/salary-fail-audit-history/{id}', 'Hr\Operation\SalaryProcessController@failHistory');
 
@@ -1133,6 +1134,9 @@ Route::get('hr/reports/salary-report', 'Hr\Reports\SalaryReportController@report
 
 // salary data-table
 Route::get('hr/reports/monthly-attendance-activity-data', 'Hr\Reports\SalaryReportController@salaryDataTable');
+
+// salary disburse
+Route::get('hr/operation/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@disburseSheet');
 
 // bill announce
 Route::get('hr/reports/bill-announcement', 'Hr\Reports\BillReportController@index');

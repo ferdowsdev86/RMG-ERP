@@ -3,6 +3,8 @@
 namespace App\Repository\Hr;
 
 use App\Models\Employee;
+use App\Models\Hr\Absent;
+use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\Leave;
 use App\Models\Hr\Shift;
 use App\Repository\Hr\EmployeeRepository;
@@ -322,6 +324,20 @@ class AttendanceRepository
 	// for single employee
 
 
+	public function makeParams($employee, $startDate, $endDate)
+    {
+        return [
+           'as_id'          => $employee->as_id,
+           'associate_id'   => $employee->associate_id,
+           'start_date'     => $startDate,
+           'end_date'       => $endDate,
+           'as_doj'         => $employee->as_doj->format('Y-m-d'),
+           'shift_roaster_status' => $employee->shift_roaster_status,
+           'as_unit_id'     => $employee->as_unit_id
+        ];
+    }
+
+
 	/**
      * Handle an incoming request.
      *
@@ -339,8 +355,12 @@ class AttendanceRepository
      * @return array
      */
 
-	public function getHolidays($params)
+	public function getHolidays($employee, $startDate, $endDate)
 	{
+		// generates params array to fetch holidays
+        $params = $this->makeParams($employee, $startDate, $endDate);
+
+
 		$roaster = $this->getHolidayRoasterByEmployee(
 						$params['associate_id'], 
 						$params['start_date'], 
@@ -422,7 +442,7 @@ class AttendanceRepository
      * @return array
      */
 
-	public function getPresentDateByEmployee($associate_id, $unit_id, $start_date, $end_date = null)
+	public function getPresentDateByEmployee($as_id, $unit_id, $start_date, $end_date = null)
 	{
 		$table = get_att_table($unit_id);
 
@@ -496,7 +516,40 @@ class AttendanceRepository
 				->pluck('present','as_id');
 	}
 
+	/**
+     * Remove employee attendance
+     *
+     * @param  int     $as_id 
+     * @param  int     $unit_id 
+     * @param  date|array    $date 
+     * @return boolean
+     */
+
+	public function removePresent($unit_id, $as_id, $date)
+	{
+		$table = get_att_table($unit_id);
+		$data  = is_array($date)?$date:[$date];
+		return DB::table($table)
+			->where('as_id', $as_id)
+			->whereIn('in_date', $date)
+			->delete();
+	}
 
 
+	/**
+     * Remove employee absent
+     *
+     * @param  int     $associate_id 
+     * @param  date|array    $date 
+     * @return boolean
+     */
+
+	public function removeAbsent($associate_id, $date)
+	{
+		$data  = is_array($date)?$date:[$date];
+		return Absent::where('associate_id', $associate_id)
+			->whereIn('date', $date)
+			->delete();
+	}
 
 }

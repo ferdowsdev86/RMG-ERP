@@ -38,17 +38,19 @@
         .time-format span {
             font-family: monospace;
             font-size: 17px;
-            margin-right: 2px;
+            margin-right: 0;
             border-radius: 3px;
             color: #fff;
             background: #454545;
             text-align: center;
             padding: 0;
             line-height: 1.3;
-            margin: 5px;
+            margin: 0;
+            display: inline-block;
+            width: 85px;
         }
         b.shift-label {
-            width: 80px;
+            width: 90px;
             display: inline-block;
         }
         .time-format i{
@@ -70,7 +72,11 @@
         }
         .panel-heading {padding: 5px 15px !important;}
 
-        
+        .s-second-label{
+            font-size: 13px;
+            display: inline-block;
+            width: 100px;
+        }
 
     </style>
 @endpush
@@ -109,15 +115,60 @@
                                 <span>{{$shift->current_shift_time->hr_shift_out_time ?? ''}}</span>
                             </div>
                             <p><b class="shift-label">Unit </b>: {{$shift->unit->hr_unit_name ?? ''}}</p>
-                            <p><b class="shift-label">Shift Start</b>: {{$shift->current_shift_time->hr_shift_start_time ?? ''}}</p>
-                            <p><b class="shift-label">Shift End</b>: {{$shift->current_shift_time->hr_shift_end_time ?? ''}}</p>
-                            <p><b class="shift-label">Break</b>: {{$shift->current_shift_time->hr_shift_break_time ?? ''}} Minute(s)</p>
 
-                            <p><b class="shift-label">Break Start</b>: {{$shift->current_shift_time->hr_break_start_time ?? ''}}</p>
+                            <p>
+                                <b class="shift-label">Shift Start</b>
+                                <span class="s-second-label">: {{$shift->current_shift_time->hr_shift_start_time ?? ''}} </span>
+                                <span class="text-small text-danger">Default : {{$shift->hr_shift_start_time??''}}</span>
+                            </p>
+
+                            <p><b class="shift-label">Shift End</b>
+                                <span class="s-second-label">: {{$shift->current_shift_time->hr_shift_end_time ?? ''}}</span>
+                                <span class="text-small text-danger">Default : {{$shift->hr_shift_end_time??''}}</span>
+                            </p>
+                            <p>
+                                <b class="shift-label">Break</b>
+                                <span class="s-second-label">: {{$shift->current_shift_time->hr_shift_break_time ?? ''}} Minute(s)</span>
+                                <span class="text-small text-danger">Default : {{$shift->hr_shift_break_time??''}} Minute(s)</span>
+                            </p>
+
+                            <p>
+                                <b class="shift-label">Break Start</b>
+                                <span class="s-second-label">: {{$shift->current_shift_time->hr_break_start_time ?? ''}}</span>
+                                <span class="text-small text-danger">
+                                <span class="text-small text-danger">Default : {{$shift->hr_default_break_start??''}}</span>
+                            </p>
+                            <p><b class="shift-label">Shift Outtime</b>
+                                <span class="s-second-label">: {{$shift->current_shift_time->hr_shift_out_time ?? ''}}</span>
+                                <span class="text-small text-danger">Default : {{$shift->hr_shift_out_time??''}}</span>
+                            </p>
+                            @if($shift->current_shift_time->end_date)
+                            <p class="text-success">
+                                Current shift time will run till {{$shift->current_shift_time->end_date}}
+                            </p>
+                            @endif
 
 
                             <b class="d-block mb-2 mt-3 text-primary"> <i class="las la-arrow-right" style="font-size: 20px;vertical-align: middle;"></i> History</b>
+                            @if(count($shift->histories) > 0)
+                                <ul class="iq-timeline">
+                                    @foreach($shift->histories as $history)
+                                    <li>
+                                       <div class="timeline-dots border-success"></div>
+                                       <h6 class=""><strong>{{$history->hr_shift_start_time}}</strong> - <strong>{{$history->hr_shift_end_time}}</strong></h6>
+                                       <p>Break: {{$history->hr_shift_break_time}} Minute(s)</p>
+                                       <span class="text-muted">
+                                            {{$history->start_date??'_______'}}
+                                            to
+                                            {{$history->end_date??'continue'}}
+                                        </span>
+
+                                    </li>
+                                   @endforeach
+                              </ul>
+                            @else
                             <p>No history found!</p>
+                            @endif
                         </div>
                     </div>
 
@@ -140,14 +191,24 @@
                                                 
                                                 <div class="col-sm-6">
                                                     <div class="form-group has-required has-float-label">
-                                                        <input type="text" name="hr_shift_start_time" id="hr_shift_start_time" class="time form-control" value="{{ old('hr_shift_start_time') ?? '00:00:00' }}" required="required" placeholder="--:--:--" onClick="this.select();" />
+                                                        <input type="text" name="hr_shift_start_time" id="hr_shift_start_time" class="time form-control" value="{{$shift->current_shift_time->hr_shift_start_time ?? ''}}" required="required" placeholder="--:--:--" onClick="this.select();" />
                                                         <label  for="hr_shift_start_time">Start Time</label>
                                                     </div>
+                                                    <div class="form-group has-float-label">
+                                                        <input type="date" name="hr_shift_start_date" id="hr_shift_start_date" class=" form-control time"  />
+                                                        <label  for="hr_shift_start_date">Start Date</label>
+                                                    </div>
+                        
+                                                    
                                                 </div>
                                                 <div class="col-sm-6">
                                                     <div class="form-group has-required has-float-label">
-                                                        <input type="text" name="hr_shift_end_time" id="hr_shift_end_time" class="time form-control" value="{{ old('hr_shift_end_time') ?? '00:00:00' }}"  placeholder="--:--:--" onClick="this.select();" required/> 
+                                                        <input type="text" name="hr_shift_end_time" id="hr_shift_end_time" class="time form-control" value="{{$shift->current_shift_time->hr_shift_end_time ?? ''}}"  placeholder="--:--:--" onClick="this.select();" required/> 
                                                         <label  for="hr_shift_end_time">End Time</label>
+                                                    </div>
+                                                    <div class="form-group has-float-label">
+                                                        <input type="date" name="hr_shift_end_date" id="hr_shift_end_date" class=" form-control"  />
+                                                        <label  for="hr_shift_end_date">End Date</label>
                                                     </div>
                                                 </div>
                                             </div>
@@ -163,14 +224,14 @@
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <div class="form-group has-required has-float-label">
-                                                            <input type="text" name="hr_default_break_start" id="hr_default_break_start" class="time form-control" value="{{ $shift->hr_default_break_start ?? '00:00:00' }}" required="required" placeholder="--:--:--" onClick="this.select();" />
+                                                            <input type="text" name="hr_default_break_start" id="hr_default_break_start" class="time form-control" value="{{$shift->current_shift_time->hr_break_start_time ?? ''}}" required="required" placeholder="--:--:--" onClick="this.select();" />
                                                             <label  for="hr_default_break_start">Start Time</label>
                                                         </div>
                                                         
                                                     </div>
                                                     <div class="col-sm-12">
                                                         <div class="extra-break-rule-div"></div>
-                                                        <button  type="button" class="btn btn-custom-danger btn-danger btn-sm btn-rule" data-break="extra-break-rule-div"  style="font-size:11px;" >+ Rule</button>
+                                                        <button  type="button" class="btn btn-custom-danger btn-danger btn-sm btn-rule" data-break="extra-break-rule-div"  style="font-size:11px;" >+ Add Break Rules</button>
                                                     </div>
                                                 </div>
                                             </div>

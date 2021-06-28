@@ -94,6 +94,7 @@ class ShiftRepository
 
 		$shift->current_bills = [];
 		$shift->current_break_rules = [];
+		$shift->current_shift_time = null;
 
 		// get active shift bills
 		if(count($shift->bills)){
@@ -107,7 +108,8 @@ class ShiftRepository
 		// get active shift time 
 		if(count($shift->histories) > 0){
 			$shift->current_shift_time = $this->filterCurrentShiftTime($shift->histories, $date);
-		}else{
+		}
+		if($shift->current_shift_time == null){
 			$shift->current_shift_time = (object)[
 		        "hr_shift_code" => $shift->hr_shift_code,
 		        "hr_shift_start_time" => $shift->hr_shift_start_time,
@@ -115,10 +117,13 @@ class ShiftRepository
 		        "hr_shift_break_time" => $shift->hr_shift_break_time,
 		        "ot_status" => $shift->ot_status,
 		        "ot_shift" => $shift->ot_shift,
-		        "hr_break_start_time" => $shift->hr_default_break_start
+		        "hr_break_start_time" => $shift->hr_default_break_start,
+		        "hr_shift_out_time" => $shift->hr_shift_out_time,
+		        "start_date" => null,
+		        "end_date" => null
 			]; 
 		}
-		$shift->current_shift_time->hr_shift_out_time = $this->getShiftOutTime($shift->hr_shift_end_time, $shift->hr_shift_break_time);
+
 		return $shift;
 	}
 

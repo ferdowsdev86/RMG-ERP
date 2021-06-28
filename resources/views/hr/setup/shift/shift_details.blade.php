@@ -61,16 +61,19 @@
 	</div>
 	<div class="col-sm-4">
 		<h6 class="label-head mb-3">History </h6>
-		<p>No history found!</p>
-		<ul class="iq-timeline">
-			@foreach($shift->histories as $history)
+		@if(count($shift->histories) > 0)
+        <ul class="iq-timeline">
+            @foreach($shift->histories as $history)
             <li>
                <div class="timeline-dots border-success"></div>
                <h6 class=""><strong>{{$history->hr_shift_start_time}}</strong> - <strong>{{$history->hr_shift_end_time}}</strong></h6>
 
             </li>
-            @endforeach
-         </ul>
+           @endforeach
+      </ul>
+    @else
+    <p>No history found!</p>
+    @endif
 		
 	</div>
 	

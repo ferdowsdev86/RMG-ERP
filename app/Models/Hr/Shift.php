@@ -11,6 +11,7 @@ use App\Models\Hr\ShiftHistory;
 use App\Models\Hr\Unit;
 use Awobaz\Compoships\Compoships;
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class Shift extends Model
 { 
@@ -20,7 +21,16 @@ class Shift extends Model
 
     public $timestamps= false;
 
+
+    protected $appends = ['hr_shift_out_time'];
+
     use Compoships;
+
+
+    public function getHrShiftOutTimeAttribute()
+    {
+        return Carbon::parse($this->hr_shift_end_time)->addMinutes($this->hr_shift_break_time)->format('H:i:s');
+    }
 
     public static function getShiftIdWise($id)
     {

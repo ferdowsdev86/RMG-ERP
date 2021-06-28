@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Hr\Reports\JobCardController as JobCard;
 use App\Models\Employee;
 use App\Models\Hr\AttendanceBonus;
+use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\HrAllGivenBenefits;
 use App\Models\Hr\HrMonthlySalary;

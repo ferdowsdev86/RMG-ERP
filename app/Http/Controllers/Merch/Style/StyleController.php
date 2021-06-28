@@ -116,7 +116,9 @@ class StyleController extends Controller
       	$washCategoryList = WashCategory::get();
       	$selectedWash   = StlWashType::where('mr_style_stl_id', $id)->pluck('mr_wash_type_id')->toArray();
 
-      	$washData       = view('merch.common.get_wash_type', compact('washCategoryList','selectedWash'))->render();
+      	$washData = view('merch.common.get_wash_type', compact('washCategoryList','selectedWash'))->render();
+
+        // dd($washData);
 
 	      //Selected Wash Type Show
 	      $selectedWahsData = '';

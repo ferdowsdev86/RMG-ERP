@@ -1,6 +1,7 @@
 @extends('merch.layout')
 @section('title', 'Order BOM')
 
+
 @section('main-content')
 @push('css')
     <link href="{{ asset('assets/css/jquery-ui.min.css') }}" rel="stylesheet">
@@ -46,11 +47,11 @@
             <div class="row">
               <div class="col-12">
                 <div class="panel panel-success">
-                    <div class="panel-body pb-2">
+                    <div class="panel-body pb-2" >
                         @include('merch.common.order_info')
                     </div>
                 </div>
-                <div class="panel panel-info table-list-section">
+                <div class="panel panel-info table-list-section" id='bomdetail'>
                         <form class="form-horizontal" role="form" method="post" id="bomForm">
                             <input type="hidden" name="stl_id" value="{{ $order->mr_style_stl_id }}">
                             <input type="hidden" name="order_id" value="{{ $order->order_id }}">
@@ -78,8 +79,10 @@
                                                     <th width="80">UOM</th>
                                                     <th width="80">Consumption</th>
                                                     <th width="80">Extra (%)</th>
-                                                    <th width="80">Extra Qty</th>
-                                                    <th width="80">Total</th>
+                                                    {{-- <th width="80">Extra Qty</th> --}}
+                                                    <th width="80">Total<br>Consumption</th>
+                                                {{--<th width="80">Order <br> Qty</th>--}}
+                                                <th width="80">Required <br> Qty</th> 
                                                 </tr>
                                             </thead>
                                             @foreach($itemCategory as $itemCat)
@@ -237,13 +240,17 @@
                                                         <td>
                                                             <input type="text" step="any" min="0" data-category="{{ $itemBom->mcat_id }}" name="extraper[]" id="extraper_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $itemBom->extra_percent }}">
                                                         </td>
+                                                        {{-- <td>
+                                                        <input type="text" step="any" min="0" name="extraqty[]" id="extraqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  readonly value="{{ $itemBom->qty }}">
+                                                        </td> --}}
                                                         <td>
-                                                            <input type="text" step="any" min="0" name="extraqty[]" id="extraqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  readonly value="{{ $itemBom->qty }}">
-                                                        </td>
-                                                        <td>
-                                                            <input type="text" step="any" min="0" name="total[]" id="total_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly value="{{ $itemBom->total }}">
+                                                            <input type="text" step="any" min="0" name="totalconsumption[]" id="totalconsumption_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly value="{{ round($itemBom->total,4) }}">
                                                         </td>
 
+                                                        <td>
+                                                            <input type="text" step="any" min="0" name="requiredqty[]" id="requiredqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly value="{{ round($itemBom->required_qty,4)}}">
+                                                        </td>
+                                                          
                                                     </tr>
                                                 @endforeach
                                                 @endif
@@ -473,6 +480,23 @@
           $.notify("Some field are required", 'error');
       }
     };
+
+
+
+
+$("#headingOne").click(
+function(){
+    if($('#bomdetail').hasClass('table-list-section')){
+$("#bomdetail").removeClass("table-list-section").addClass("table-list-section-toggle");
+} else if ($('#bomdetail').hasClass('table-list-section-toggle')){
+    $("#bomdetail").removeClass("table-list-section-toggle").addClass("table-list-section");
+}
+else{
+    console.log('sorry');
+}
+
+});
+ 
 
 </script>
 

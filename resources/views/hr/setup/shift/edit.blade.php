@@ -196,7 +196,9 @@
                                     <h6>Change Shift Time </h6>
                                 </div>
                                 <div class="panel-body " style="min-height: 200px;padding: 10px 15px;">
-                                    <form action="" method="POST" enctype="multipart/form-data"  class="needs-validation form" novalidate >
+                                    <form action="{{ url('hr/operation/shift/update-time/'.$shift->hr_shift_id) }}" method="POST" enctype="multipart/form-data"  class="needs-validation form" novalidate >
+                                        @csrf 
+
                                         <div class="row">
                                             <div class="col-sm-7">
                                                 <b class="d-block mb-3"> <i class="las la-arrow-right" style="font-size: 20px;vertical-align: middle;"></i> Shift</b>
@@ -208,7 +210,7 @@
                                                             <label  for="hr_shift_start_time">Start Time</label>
                                                         </div>
                                                         <div class="form-group has-float-label has-required">
-                                                            <input type="date" name="hr_shift_start_date" id="hr_shift_start_date" class=" form-control time" required="required" />
+                                                            <input type="date" name="hr_shift_start_date" id="hr_shift_start_date" class=" form-control" required="required" />
                                                             <label  for="hr_shift_start_date">Start Date</label>
                                                         </div>
                             
@@ -243,6 +245,14 @@
                                                             
                                                         </div>
                                                         <div class="col-sm-12">
+                                                            @if(count($shift->current_break_rules ) > 0)
+                                                                <p>Custom Rules</p>
+                                                                @foreach($shift->current_break_rules as $k => $rules)
+                                                                <div class="break-rule">
+                                                                    Break: {{$rules->break_time}}
+                                                                </div>
+                                                                @endforeach
+                                                            @endif
                                                             <div class="extra-break-rule-div"></div>
                                                             <button  type="button" class="btn btn-custom-danger btn-danger btn-sm btn-rule" data-break="extra-break-rule-div"  style="font-size:11px;" >+ Add Break Rules</button>
                                                         </div>
@@ -279,15 +289,18 @@
                                     <h6>Bill</h6>
                                 </div>
                                 <div class="panel-body " style="min-height: 200px;padding: 10px 15px;">
-                                    @foreach($bill as $k => $b)
-                                        <div class="form-group custom-control custom-checkbox custom-checkbox-color-check mb-1">
-                                           <input type="checkbox" name="bill_type[]" class="custom-control-input bg-primary" id="bill-check-{{$k }}"  value="{{$k }}" @if(in_array($k, $shift->current_bills)) checked @endif >
-                                           <label class="custom-control-label" for="bill-check-{{$k }}"> {{$b}}</label>
+                                    <form action="{{ url('hr/operation/shift/sync-bill/'.$shift->hr_shift_id) }}" method="POST" enctype="multipart/form-data"  class="needs-validation form" novalidate >
+                                        @csrf 
+                                        @foreach($bill as $k => $b)
+                                            <div class="form-group custom-control custom-checkbox custom-checkbox-color-check mb-1">
+                                               <input type="checkbox" name="bill_type[]" class="custom-control-input bg-primary" id="bill-check-{{$k }}"  value="{{$k }}" @if(in_array($k, $shift->current_bills)) checked @endif >
+                                               <label class="custom-control-label" for="bill-check-{{$k }}"> {{$b}}</label>
+                                            </div>
+                                        @endforeach
+                                        <div class="form-group text-center">
+                                            <button type="submit" class="btn btn-special">Update</button>
                                         </div>
-                                    @endforeach
-                                    <div class="form-group text-center">
-                                        <button type="submit" class="btn btn-special">Update</button>
-                                    </div>
+                                    </form>
                                 </div>
                             </div>
 

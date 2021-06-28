@@ -144,15 +144,14 @@ class BenefitsCalculationController extends Controller
 	        $details->service_months = $months;
 	        $details->service_days   = $days;
 
-	        $earned = DB::table('hr_earned_leave')
-                        ->select(DB::raw('sum(earned - enjoyed) as l'),'earned','enjoyed')
-                        ->where('associate_id', $request->emp_id)
-                        ->where('associate_id', $request->emp_id)
+	        $earned = EarnedLeave::where('associate_id', $request->emp_id)
+                        ->where('year', date('Y'))
                         ->first();
             
-            $details->remain = $earned->l??0;
-            $details->earned = $earned->earned??0;
+            $details->remain = $earned->remaining??0;
+            $details->earned = $earned->total??0;
 	        $details->enjoyed = $earned->lenjoyed??0;
+
             if(empty($benefits)){
                 $input = [];
                 $input['associate'] = $request->emp_id;
@@ -229,13 +228,12 @@ class BenefitsCalculationController extends Controller
                 // To get the month, subtract it with years and 
                 $months = floor(($diff - $years * 365*60*60*24) / (30*60*60*24));  
 
-                $earned = DB::table('hr_earned_leave')
-                        ->select(DB::raw('sum(earned - enjoyed) as l'))
-                        ->where('associate_id', $request->associate_id)
-                        ->where('associate_id', $request->associate_id)
+                $earned = EarnedLeave::where('associate_id', $request->associate_id)
+                        ->where('year', date('Y'))
                         ->first();
+            
 
-                $earned_leave = $earned->l??0;
+                $earned_leave = $earned->remaining;
 
 
                 $data = $this->storeBenefit($employee, $years, $months, $earned_leave, $request);

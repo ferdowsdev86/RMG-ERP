@@ -4,9 +4,11 @@ namespace App\Repository\Hr;
 
 use App\Models\Employee;
 use App\Models\Hr\Shift;
+use App\Models\Hr\ShiftBill;
+use App\Models\Hr\ShiftHistory;
 use App\Models\Hr\ShiftRoaster;
 use Carbon\Carbon;
-use DB;
+use DB, Cache;
 
 
 class ShiftRepository 
@@ -171,6 +173,7 @@ class ShiftRepository
         {
         	DB::beginTransaction();
         	try{
+        		// store shift information
 	            $shift = $this->storeShift($request, $unit);
 
 	            if($shift->hr_shift_id){
@@ -200,6 +203,8 @@ class ShiftRepository
 
 	            }
 				DB::commit();
+				Cache::forget('cached_shift_code');
+
 				return 'success';
 			}catch(\Exception $e){
 				DB::rollback();
@@ -211,13 +216,118 @@ class ShiftRepository
 	}
 
 
+	public function updateShiftTime($id, $request)
+	{
+		$shift = Shift::with(['histories'])->findOrFail($id);
+
+		// unique check
+		if($shift->hr_shift_start_time == $request->hr_shift_start_time && $shift->hr_shift_end_time == $request->hr_shift_end_time && $shift->hr_shift_break_time == $request->hr_shift_break_time){
+			// already exist
+			return [
+				'status' => 'failed',
+				'message' => 'Information already exist in this shift! Please set as default.'
+			];
+		}
+
+		$code = $this->shiftCodeGenerator($shift->hr_shift_unit_id, $shift->hr_shift_name);
+
+		DB::beginTransaction();
+		try{
+			$history = new ShiftHistory;
+			$history->hr_shift_id  = $shift->hr_shift_id;
+	        $history->hr_shift_code = $code;
+	        $history->hr_shift_start_time = $request->hr_shift_start_time;
+	        $history->hr_shift_end_time = $request->hr_shift_end_time;
+	        $history->hr_shift_break_time = $request->hr_shift_break_time;
+	        $history->hr_break_start_time = $request->hr_default_break_start;
+	        $history->start_date = $request->hr_shift_start_date;
+	        $history->end_date = $request->hr_shift_end_date;
+	        $history->ot_status = $request->ot_status??0;
+	        $history->ot_shift = $request->ot_shift??null;
+	        $history->created_by = auth()->id();
+
+
+	        $history->save();
+	        // end previous history
+	        if(count($shift->histories) > 0){
+	        	$lastDate = Carbon::parse($request->hr_shift_start_date)->subDay()->toDateString();
+	        	$exhistory = $shift->histories->first();
+	        	if($exhistory->start_date < $lastDate && $exhistory->end_date == null){
+		        	$exhistory->end_date = $lastDate;
+		        	$exhistory->save();
+	        	}
+	        }
+
+	        // add end date of previous shift history
+	    	DB::commit();
+	        Cache::forget('cached_shift_code');
+
+	        return [
+	        	'status' => 'success',
+	        	'data' => $shift
+	        ];
+		}catch(\Exception $e){
+			DB::rollback();
+			dd($e);
+			return [
+				'status' => 'failed',
+				'message' => 'Something went wrong! Please try again'
+			];
+		}
+	}
+
+	public function syncBill($id, $request)
+	{
+		$shift = Shift::with(['bills'])->findOrFail($id);
+
+		$bills = $shift->bills->pluck('hr_bill_type_id');
+
+		$reqBills = collect($request->bill_type);
+
+		DB::beginTransaction();
+		try{
+			// close shift
+			$closeBill = $bills->diff($reqBills);
+			$lastDate  = Carbon::now()->subDay()->toDateString();
+			
+			ShiftBill::where('hr_shift_id',$id)
+				->whereIn('hr_bill_type_id', $closeBill)
+				->whereNull('end_date')
+				->update([
+					'end_date' => $lastDate
+				]);
+
+			// attatch new bill shift
+			$attach = $reqBills->diff($bills);
+			if(count($attach) > 0){
+				$this->attachBill($attach, $shift->hr_shift_id);
+			}
+
+			// add end date of previous shift history
+	    	DB::commit();
+
+	        return [
+	        	'status' => 'success'
+	        ];
+		}catch(\Exception $e){
+			DB::rollback();
+			dd($e);
+			return [
+				'status' => 'failed',
+				'message' => 'Something went wrong! Please try again'
+			];
+		}
+
+	}
+
+
 	public function storeShift($request, $unit)
 	{
 		$shift = new Shift(); 
         $shift->hr_shift_unit_id  = $unit;
         $shift->hr_shift_name     = $request->hr_shift_name;
         $shift->hr_shift_name_bn  = $request->hr_shift_name_bn??null;
-        $shift->hr_shift_code     = $this->generateShiftCode($unit, $request->hr_shift_name);
+        $shift->hr_shift_code     = $this->shiftCodeGenerator($unit, $request->hr_shift_name);
         $shift->hr_shift_start_time = $request->hr_shift_start_time;
         $shift->hr_shift_end_time = $request->hr_shift_end_time;
         $shift->hr_shift_break_time = $request->hr_shift_break_time;
@@ -227,6 +337,8 @@ class ShiftRepository
         $shift->ot_shift = $request->ot_shift??null;
         $shift->created_by = auth()->id();
         $shift->save();
+
+        Cache::forget('cached_shift_code');
 
         return $shift;
 
@@ -246,13 +358,30 @@ class ShiftRepository
 
 	}
 
-	protected function generateShiftCode($unit, $name)
+	protected function shiftCodeGenerator($unit, $name)
 	{
+
 		$words = preg_split("/\s+/", $name);
         $acronym = '';
         foreach ($words as $w) {
             $acronym .= $w[0];
         }
-        return 'U'.$unit.$acronym;
+        // U = unit, second value is unit code, and next is shift
+        $code = 'U'.$unit.$acronym;
+        return $this->getShiftCodeExist($code, $code);
+
+	}
+
+	protected function getShiftCodeExist($code, $newCode = null, $count = 0)
+	{
+		$shiftCode = cached_shift_code();
+
+		if(in_array($newCode, $shiftCode->keys()->toArray())){
+			$count++;
+			$newCode = $code.'-'.$count; 
+			return $this->getShiftCodeExist($code, $newCode, $count);
+		}
+
+		return $newCode;
 	}
 }

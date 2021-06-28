@@ -621,7 +621,7 @@
                                                                         <tr>
                                                                             <th>Main Category</th>
                                                                             <th>Item</th>
-                                                                            <th>Item Code</th>
+                                                                            <!--th>Item Code</th-->
                                                                             <th>Description</th>
                                                                             <th width="80">Color</th>
                                                                             <th>Size/Width</th>
@@ -650,7 +650,7 @@
                                                                         <tr>
                                                                             <td>{{ $styleCatMcat->mcat_name}}</td>
                                                                             <td>{{ $styleCatMcat->item_name}}</td>
-                                                                            <td>{{ $styleCatMcat->item_code}}</td>
+                                                                            <!--td>{{ $styleCatMcat->item_code}}</td-->
                                                                             <td>{{ $styleCatMcat->item_description}}</td>
                                                                             <td width="80">{{ $styleCatMcat->clr_name}}</td>
                                                                             <td>{{ $styleCatMcat->size}}</td>
@@ -707,7 +707,7 @@
                                                                         <tr>
                                                                             <th>Main Category</th>
                                                                             <th>Item</th>
-                                                                            <th>Item Code</th>
+                                                                            <!--th>Item Code</th-->
                                                                             <th>Description</th>
                                                                             <th>Color</th>
                                                                             <th>Size / Width</th>
@@ -741,7 +741,7 @@
                                                                             ?>
                                                                             <td> {{ $styleCatMcat->mcat_name}}</td>
                                                                             <td>{{ $styleCatMcat->item_name}}</td>
-                                                                            <td>{{ $styleCatMcat->item_code}}</td>
+                                                                            <!-- <td>{{ $styleCatMcat->item_code}}</td> -->
                                                                             <td>{{ $styleCatMcat->item_description}}</td>
                                                                             <td width="80">{{ $styleCatMcat->clr_name}}</td>
                                                                             <td>{{ $styleCatMcat->size}}</td>
@@ -782,8 +782,7 @@
                                                                             <td>{{ $styleCatMcat->mcat_name}}</td>
                                                                             <td>
                                                                             {{ $styleCatMcat->item_name}}</td>
-                                                                            <td>
-                                                                            {{ $styleCatMcat->item_code}}</td>
+                                                                            <!-- <td>{{ $styleCatMcat->item_code}}</td> -->
                                                                             <td>
                                                                             {{ $styleCatMcat->item_description}}</td>
                                                                             <td width="80">
@@ -838,7 +837,7 @@
                                                                             ?>
                                                                             <td>{{ $styleCatMcat->mcat_name}}</td>
                                                                             <td>{{ $styleCatMcat->item_name}}</td>
-                                                                            <td>{{ $styleCatMcat->item_code}}</td>
+                                                                            <!-- <td>{{ $styleCatMcat->item_code}}</td> -->
                                                                             <td>{{ $styleCatMcat->item_description}}</td>
                                                                             <td width="80">{{ $styleCatMcat->clr_name}}</td>
                                                                             <td>{{ $styleCatMcat->size}}</td>

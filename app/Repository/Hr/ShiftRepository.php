@@ -23,6 +23,43 @@ class ShiftRepository
 		$this->employeeRepository = $employeeRepository;
 	}
 
+
+	public function get($date = null, $unit = [])
+	{
+
+		//$this->getBillByTodaysCode('2021-02-03', ['U1T-2','G22','B1']);
+
+		$unitList = auth()->user()->unit_permissions();
+		$date 	= $date??date('Y-m-d');
+		$unit   = !empty($unit)?collect($unitList)->intersect($unit):$unitList;
+
+		$getShifts  = Shift::with(['unit','bills','breaks','customBreaks','histories'])
+					->whereIn('hr_shift_unit_id', $unit)
+					->where('hr_shift_status', 1)
+					->orderBy('hr_shift_id', 'desc')
+					->get();
+
+		$shifts = [];
+		//get information based on current day
+		foreach($getShifts as $k => $shift){
+			$shifts[$k] = $shift;
+			$shifts[$k]->current_break_rules = [];
+			$shifts[$k]->current_shift_time = $shift->default_shift_time;
+
+			if(count($shift->customBreaks) > 0){
+				$shifts[$k]->current_break_rules = $this->filterCurrentBreakRules($shift->customBreaks, $date);
+			}
+
+			// get active shift time 
+			if(count($shift->histories) > 0){
+				$current = $this->filterCurrentShiftTime($shift->histories, $date);
+				$shifts[$k]->current_shift_time = $current == null?$shift->default_shift_time:$current;
+			}
+		}
+
+		return $shifts;
+	}
+
 	public function getShiftRoaster($date = null)
 	{
 		$date = $date??date('Y-m-d');
@@ -75,13 +112,6 @@ class ShiftRepository
 			->get();
 
 	}
-
-
-	public function getTodaysShift($date = null, $unit = [])
-	{
-
-	}
-
 
 	public function find($id, $date = null)
 	{
@@ -268,7 +298,6 @@ class ShiftRepository
 	        ];
 		}catch(\Exception $e){
 			DB::rollback();
-			dd($e);
 			return [
 				'status' => 'failed',
 				'message' => 'Something went wrong! Please try again'
@@ -311,7 +340,6 @@ class ShiftRepository
 	        ];
 		}catch(\Exception $e){
 			DB::rollback();
-			dd($e);
 			return [
 				'status' => 'failed',
 				'message' => 'Something went wrong! Please try again'
@@ -355,6 +383,29 @@ class ShiftRepository
             }
             DB::table('hr_shift_bills')->insert($bill);
         }
+
+	}
+
+	protected function getBillByTodaysCode($date = null, $code = [])
+	{
+		$date 	= $date??date('Y-m-d');
+		$shift  = Shift::with(['bills','breaks','customBreaks','histories'])
+					->when(!empty($code), function($q){
+						$q->whereIn('hr_shift_code',$code)
+						  ->whereHas('histories', function($p){
+							$p->orWhereIn('hr_shift_code',$code);
+						});
+					})->get();
+		
+
+		$shift->current_bills = [];
+		$shift->current_break_rules = [];
+		$shift->current_shift_time = $shift->default_shift_time;
+
+		// get active shift bills
+		if(count($shift->bills)){
+			$shift->current_bills = $this->filterCurrentBill($shift->bills, $date);
+		}
 
 	}
 

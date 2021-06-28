@@ -47,22 +47,14 @@ class ShiftController extends Controller
 
         $bill  = bill_type_by_id();
 
-        return view('hr/setup/shift/create', compact('unitList', 'shifts','trashed','ot_shift','designation','bill'));
+        return view('hr/setup/shift/create', compact('unitList','ot_shift','designation','bill'));
     }
 
 
     // 
     public function list(Request $request)
     {
-        $shifts = DB::select("SELECT
-            s1.*,u.hr_unit_short_name
-            FROM hr_shift s1
-            LEFT JOIN hr_shift s2
-            ON (s1.hr_shift_unit_id = s2.hr_shift_unit_id AND s1.hr_shift_name = s2.hr_shift_name AND s1.hr_shift_id < s2.hr_shift_id)
-            LEFT JOIN hr_unit AS u
-            ON u.hr_unit_id = s1.hr_shift_unit_id
-            WHERE s2.hr_shift_id IS NULL AND s1.hr_shift_unit_id IN ($unitids)
-            ORDER BY s1.hr_shift_id DESC");
+        $shifts = $this->shiftRepository->get();
 
         return view('hr.setup.shift.list', compact('shifts'));
 
@@ -130,7 +122,7 @@ class ShiftController extends Controller
 
             // run todays jobcard for auto update
 
-            toastr()->error('Shift information successfully updated');
+            toastr()->success('Shift information successfully updated');
             return back();
 
         }else{
@@ -148,7 +140,7 @@ class ShiftController extends Controller
 
             // run todays jobcard for auto update
 
-            toastr()->error('Bill information successfully updated');
+            toastr()->success('Bill information successfully updated');
             return back();
 
         }else{

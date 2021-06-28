@@ -11,7 +11,7 @@ class ShiftHistory extends Model
 	protected $primaryKey = 'id';
     protected $guarded = [];
 
-    protected $appends = ['hr_shift_out_time'];
+    protected $appends = ['hr_shift_out_time','has_default_value'];
 
     protected $dates = [
         'created_at', 'updated_at'
@@ -21,5 +21,10 @@ class ShiftHistory extends Model
     public function getHrShiftOutTimeAttribute()
     {
         return Carbon::parse($this->hr_shift_end_time)->addMinutes($this->hr_shift_break_time)->format('H:i:s');
+    }
+
+    public function getHasDefaultValueAttribute()
+    {
+        return true;
     }
 }

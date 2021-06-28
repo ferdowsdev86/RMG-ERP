@@ -87,9 +87,10 @@ class ShiftController extends Controller
     }
 
 
-    public function view($id)
+    public function view($id, Request $request)
     {
-        $shift = $this->shiftRepository->find($id);
+        $date  = $request->date??null;
+        $shift = $this->shiftRepository->find($id, $date);
 
 
         return view('hr.setup.shift.shift_details',compact('shift'));
@@ -130,9 +131,11 @@ class ShiftController extends Controller
         
     }
 
-    public function edit($id)
+    public function edit($id, Request $request)
     {
-        $shift = $this->shiftRepository->find($id);
+        $date  = $request->date??null;
+
+        $shift = $this->shiftRepository->find($id, $date);
 
         $unitList  = Unit::where('hr_unit_status', '1')
             ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
@@ -145,7 +148,7 @@ class ShiftController extends Controller
 
         $ot_shift = [];//collect($shifts)->where('ot_status',1)->pluck('hr_shift_name','hr_shift_name');
         $bill  = bill_type_by_id();
-        return view('hr.setup.shift.edit', compact('shift', 'ot_shift','designation','bill'));
+        return view('hr.setup.shift.edit', compact('shift', 'ot_shift','designation','bill', 'date'));
     }
     
 

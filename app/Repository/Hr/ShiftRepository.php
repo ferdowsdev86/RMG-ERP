@@ -5,7 +5,9 @@ namespace App\Repository\Hr;
 use App\Models\Employee;
 use App\Models\Hr\Shift;
 use App\Models\Hr\ShiftRoaster;
+use Carbon\Carbon;
 use DB;
+
 
 class ShiftRepository 
 {
@@ -65,6 +67,7 @@ class ShiftRepository
 		$date 	= $date??date('Y-m-d');
 		$shift  = Shift::with(['bills','breaks','customBreaks','histories'])
 			->when(count($unit) > 0, function($q) use ($unit){
+				$unit = is_array($unit)?$unit:[$unit];
 				$q->whereIn('hr_shift_unit_id', $unit);
 			})
 			->get();
@@ -72,19 +75,83 @@ class ShiftRepository
 	}
 
 
+	public function getTodaysShift($date = null, $unit = [])
+	{
+
+	}
+
+
 	public function find($id, $date = null)
 	{
 		$date 	= $date??date('Y-m-d');
-		$shift  = Shift::with(['unit','bills','breaks','customBreaks','histories'])->findOrFail($id);
+		$shift  = Shift::with([
+					'unit',
+					'bills',
+					'breaks',
+					'customBreaks',
+					'histories'
+				])->findOrFail($id);
 
-
-		// get active shift time 
-
-
+		$shift->current_bills = [];
+		$shift->current_break_rules = [];
 
 		// get active shift bills
+		if(count($shift->bills)){
+			$shift->current_bills = $this->filterCurrentBill($shift->bills, $date);
+		}
 
+		if(count($shift->customBreaks) > 0){
+			$shift->current_break_rules = $this->filterCurrentBreakRules($shift->customBreaks, $date);
+		}
+
+		// get active shift time 
+		if(count($shift->histories) > 0){
+			$shift->current_shift_time = $this->filterCurrentShiftTime($shift->histories, $date);
+		}else{
+			$shift->current_shift_time = (object)[
+		        "hr_shift_code" => $shift->hr_shift_code,
+		        "hr_shift_start_time" => $shift->hr_shift_start_time,
+		        "hr_shift_end_time" => $shift->hr_shift_end_time,
+		        "hr_shift_break_time" => $shift->hr_shift_break_time,
+		        "ot_status" => $shift->ot_status,
+		        "ot_shift" => $shift->ot_shift,
+		        "hr_break_start_time" => $shift->hr_default_break_start
+			]; 
+		}
+		$shift->current_shift_time->hr_shift_out_time = $this->getShiftOutTime($shift->hr_shift_end_time, $shift->hr_shift_break_time);
 		return $shift;
+	}
+
+
+	public function filterCurrentBill($bills, $date)
+	{
+		return collect($bills)->filter(function($bill) use ($date) {
+						return $bill->end_date >= $date || is_null($bill->end_date);
+					})
+					->pluck('hr_bill_type_id')
+					->unique()
+					->toArray();
+	}
+
+
+
+	public function filterCurrentBreakRules($rules, $date)
+	{
+		return collect($rules)->filter(function($shift) use ($date) {
+						return ($shift->end_date >= $date || is_null($shift->end_date)) && ($shift->start_date <= $date || is_null($shift->start_date));
+					})->all();
+	}
+
+	public function filterCurrentShiftTime($shifts, $date)
+	{
+		return collect($shifts)->filter(function($shift) use ($date) {
+						return ($shift->end_date >= $date || is_null($shift->end_date)) && ($shift->start_date <= $date || is_null($shift->start_date));
+					})->first();
+	}
+
+	public function getShiftOutTime($shift_time, $break)
+	{
+		return Carbon::parse($shift_time)->addMinutes($break)->format('H:i:s');
 	}
 
 

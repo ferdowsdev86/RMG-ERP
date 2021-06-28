@@ -4,11 +4,11 @@
 @push('css')
 <style type="text/css">
     .user-action-content{
-                                    padding: 10px 20px;
-                                    border: 1px solid #000;
-                                    border-radius: 5px;
-                                    margin-top: 10px;
-                                }
+        padding: 10px 20px;
+        border: 1px solid #000;
+        border-radius: 5px;
+        margin-top: 10px;
+    }
 </style>
 @endpush
 <div class="main-content">
@@ -499,7 +499,7 @@
                                         <p>নামঃ {{$info->hr_bn_associate_name??'' }}</p>
                                         <p>পিতাঃ {{ $info->hr_bn_father_name??'' }} </p>
                                         <p><b>বর্তমান ঠিকানাঃ</b></p>
-                                        <p>বাসা নংঃ {{ $info->hr_bn_present_house??'' }},  {{$info->hr_bn_present_po??''}},</p>
+                                        <p>বাসা নংঃ {{ $info->hr_bn_present_house??'' }},</p>
                                         <p> ডাকঘরঃ {{ $info->hr_bn_present_po??'' }}</p>
                                         <p>থানাঃ {{ $info->present_upazilla_bn??'' }}, জেলাঃ {{ $info->present_district_bn??'' }} </p>
                                     </div>

@@ -132,13 +132,14 @@
                                         <h4 class="expanded-card-skill-button tw-w-full tw-bg-black-transparent-10 tw-rounded-full tw-py-2 tw-leading-none p-2 text-white uppercase text-center">{{ $unit[$bonus->unit_id]['hr_unit_short_name']??''}}</h4>
                                         
                                         <a class="tw-relative card-thumbnail tw-block tw-my-4 md:tw-my-0">
-                                            <div class="radial-progress-container" style="height: 113px; width: 113px;     margin: 0 auto;">
+
+                                            {{-- <div class="radial-progress-container" style="height: 113px; width: 113px;     margin: 0 auto;">
                                                 <div class="radial-progress-inner" style="width: 105px;">
                                                     
                                                     <img class=" ls-is-cached lazyloaded" data-src="{{ asset('assets/images/developer-practice.png')}}" alt="Developer Practice" width="98" height="98" src="{{ asset('assets/images/developer-practice.png')}}">
                                                 </div>
                                                 <svg class="radial-progress-bar" width="113" height="113" version="1.1" xmlns=""><defs><radialGradient id="radial-gradient4643.394709251333" fx="1" fy="0.5" cx="0.5" cy="0.5" r="0.65"><stop offset="30%" stop-color="white"></stop><stop offset="100%" stop-color="white"></stop></radialGradient></defs><circle r="52.5" cx="56.5" cy="56.5" fill="transparent" stroke="rgba(0, 0, 0, 0.2)" stroke-dasharray="329.8672286269283" stroke-dashoffset="0" stroke-linecap="round" style="height: 113px; width: 113px; stroke-width: 4px;"></circle><circle transform="rotate(270, 56.5,56.5)" r="52.5" cx="56.5" cy="56.5" fill="transparent" stroke="url(#radial-gradient4643.394709251333)" stroke-dasharray="329.8672286269283" stroke-dashoffset="329.8672286269283" stroke-linecap="round" style="height: 113px; width: 113px; stroke-width: 4px; stroke-dashoffset: 329.867; transition: stroke-dashoffset 1000ms linear 0s;"></circle></svg>
-                                            </div>
+                                            </div> --}}
                                         </a>
                                         <div class="expanded-card-difficulty tw-w-full tw-text-center">
                                             <div class="tw-font-semibold tw-text-white tw-text-3xs tw-mb-2">
@@ -157,6 +158,60 @@
                                               </div>
                                             </div>
                                             <br>
+                                        </div>
+                                        <div class="status-process">
+                                        @php
+                                            $btn = '';
+                                        @endphp
+                                        @if($bonus->approved_at != null)
+                                            <p><i>Authorized by </i><br>
+                                                <b> &nbsp; &nbsp; -  {{ $getUser[$bonus->approved_by]->name?? ''}}</b>
+                                            </p>
+                                            @if(auth()->user()->can('Bonus Sheet'))
+                                                @php
+                                                    $url = url("hr/payroll/bonus-disburse");
+                                                    $btn = 'Disburse';
+                                                    $aClass = 'btn btn-dark mt-2';
+                                                    $icon = '<i class="fa fa-check"></i>';
+                                                @endphp
+                                            @endif
+                                        @else
+                                            <p><i>Status </i><br></p>
+                                            @if($bonus->hr_by == null || $bonus->hr_by == '')
+                                                <b> &nbsp; &nbsp; -  Waiting for HR confirmation</b>
+                                                @if(auth()->user()->can('Bonus Approval Hr'))
+                                                    @php
+                                                        $url = url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=1");
+                                                        $btn = 'Process';
+                                                        $aClass = 'btn btn-primary mt-2';
+                                                        $icon = '<i class="fa fa-cogs"></i>';
+                                                    @endphp
+                                                
+                                                @endif
+                                            @elseif($bonus->audit_by == null || $bonus->audit_by == '')
+                                                <b> &nbsp; &nbsp; -  Waiting for Audit confirmation</b>
+
+                                                @if(auth()->user()->can('Bonus Approval Audit'))
+                                                    @php
+                                                        $url = url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=2");
+                                                        $btn = 'Process';
+                                                        $aClass = 'btn btn-primary mt-2';
+                                                        $icon = '<i class="fa fa-cogs"></i>';
+                                                    @endphp
+                                                @endif
+                                            @elseif($bonus->management_by == null || $bonus->management_by == '')
+                                                
+                                                <b> &nbsp; &nbsp; -  Waiting for Management confirmation</b>
+                                                @if(auth()->user()->can('Bonus Approval Management'))
+                                                    @php
+                                                        $url = url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=3");
+                                                        $btn = 'Process';
+                                                        $aClass = 'btn btn-primary mt-2';
+                                                        $icon = '<i class="fa fa-cogs"></i>';
+                                                    @endphp
+                                                @endif
+                                            @endif
+                                        @endif
                                         </div>
                                     </div>
                                </div>
@@ -196,37 +251,13 @@
                                             </tr>
                                             
                                         </table>
+                                        
+                                        @if($btn != '')
+                                        <a href="{{ $url }}" class="{{ $aClass }} pull-right mb-3">{!! $icon !!}  {{ $btn }}</a>
+                                        @endif
                                     </div>
                                      
-                                    @if($bonus->approved_at != null)
-                                        <p><i>Authorized by </i><br>
-                                            <b> &nbsp; &nbsp; -  {{ $getUser[$bonus->approved_by]->name?? ''}}</b>
-                                        </p>
-                                        @if(auth()->user()->can('Bonus Sheet'))
-                                        <a href='{{ url("hr/payroll/bonus-disburse")}}' class="btn btn-dark mt-2"><i class="fa fa-check"></i> Disburse</a>
-                                        @endif
-                                    @else
-                                        <p><i>Status </i><br></p>
-                                        @if($bonus->hr_by == null || $bonus->hr_by == '')
-                                            <b><blockquote style="padding: 0 5px;"><i>- Waiting for HR confirmation</i></blockquote></b>
-                                            @if(auth()->user()->can('Bonus Approval Hr'))
-                                            <a href='{{ url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=1")}}' class="btn btn-primary mt-2 "><i class="fa fa-cogs"></i>  Process</a>
-                                            
-                                            @endif
-                                        @elseif($bonus->audit_by == null || $bonus->audit_by == '')
-                                            <b><blockquote style="padding: 0 5px;"><i>- Waiting for Audit confirmation</i></blockquote></b>
-                                            @if(auth()->user()->can('Bonus Approval Audit'))
-                                            <a href='{{ url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=2")}}' class="btn btn-primary mt-2 "><i class="fa fa-cogs"></i>  Process</a>
-                                            
-                                            @endif
-                                        @elseif($bonus->management_by == null || $bonus->management_by == '')
-                                            <b><blockquote style="padding: 0 5px;"><i>- Waiting for Management confirmation</i></blockquote></b>
-                                            @if(auth()->user()->can('Bonus Approval Management'))
-                                            <a href='{{ url("hr/operation/bonus-sheet-process-for-approval?bonus_sheet=$bonus->id&audit=3")}}' class="btn btn-primary mt-2 "><i class="fa fa-cogs"></i>  Process</a>
-                                           
-                                            @endif
-                                        @endif
-                                    @endif
+                                    
                                   </div>
                                </div>
                             </div>

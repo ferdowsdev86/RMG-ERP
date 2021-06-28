@@ -666,11 +666,11 @@
 
 		          <div class="inner_body" id="modal-details-content" style="display: none">
 		            <div class="inner_body_content">
-		               	<div class="body_top_section">
+		               	{{-- <div class="body_top_section">
 		               		<h3 class="text-center modal-h3"><strong>Name :</strong> <b id="eName"></b></h3>
 		               		<h3 class="text-center modal-h3"><strong>Id :</strong> <b id="eId"></b></h3>
 		               		<h3 class="text-center modal-h3"><strong>Designation :</strong> <b id="eDesgination"></b></h3>
-		               	</div>
+		               	</div> --}}
 		               	<div class="body_content_section">
 			               	<div class="body_section" id="employee-salary">
 			               		
@@ -735,17 +735,20 @@
         $(".inner_body").show();
         // ajax call
         $.ajax({
-            url: '/hr/reports/employee-salary-modal',
+            url: '/hr/operation/unit-wise-salary-sheet',
             type: "GET",
             data: {
-                as_id: associateId,
-                year_month: yearMonth
+                as_id: [associateId],
+                year_month: yearMonth,
+                sheet:0,
+              	perpage:1
             },
+            dataType: "json",
             success: function(response){
             	// console.log(response);
                 if(response !== 'error'){
                 	setTimeout(function(){
-                		$("#employee-salary").html(response);
+                		$("#employee-salary").html(response.view);
                 	}, 1000);
                 }else{
                 	console.log(response);

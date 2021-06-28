@@ -53,8 +53,23 @@
                 <li class="active"> Monthly Salary</li>
             </ul>
         </div>
-
+        @php
+            $library['unit'] = unit_by_id();
+            $library['area'] = area_by_id();
+            $library['department'] = department_by_id();
+            $library['section'] = section_by_id();
+            $library['subsection'] = subSection_by_id();
+            $library['floor'] = floor_by_id();
+            $library['line'] = line_by_id();
+            $unit = collect(unit_by_id())->map(function($q){
+                return [
+                    'label' => $q['hr_unit_name'],
+                    'id' => $q['hr_unit_id']
+                ];
+            });
+        @endphp
         <div class="page-content"> 
+            {{-- <salary-disburse :library="{{ json_encode($library) }}" :unit='{{ $unit }}'></salary-disburse> --}}
             <div class="iq-accordion career-style mat-style  ">
                 <div class="iq-card iq-accordion-block">
                    <div class="active-mat clearfix">
@@ -71,24 +86,31 @@
                                   <div class="panel">
                                         <div class="panel-body">
                                             <div class="row">
-                                                <div class="col-sm-6">
+                                                <div class="col-sm-5">
                                                     <div class="form-group has-float-label has-required select-search-group">
                                                         {{ Form::select('as_id[]', [],'', ['id'=>'as_id', 'class'=> 'allassociates form-control select-search no-select', 'multiple'=>"multiple",'style', 'data-validation'=>'required']) }}
                                                         <label for="as_id">Employees</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-2">
-                                                  <div class="form-group has-float-label select-search-group">
-                                                    <select name="formattype" class="form-control capitalize select-search" id="formattype" >
-                                                        <option value="0" selected>Single</option>
-                                                        <option value="1">Combine</option>
-                                                    </select>
-                                                    <label for="formattype">Format</label>
+                                                <div class="col-sm-1 pr-0">
+                                                  <div class="form-group has-float-label has-required">
+                                                      <input type="number" class="perpage form-control" id="siperpage" name="perpage" placeholder="Per Page" required="required" value="1" min="1" autocomplete="off" />
+                                                      <label for="siperpage">Per Page</label>
                                                   </div>
+                                                </div>
+                                                <div class="col-sm-2 pr-0">
+                                                    <div class="form-group has-float-label select-search-group has-required">
+                                                        <select name="sheet" class="form-control capitalize select-search" id="emp-sheet" required="required">
+                                                            <option selected="" value="">Choose...</option>
+                                                            <option value="0" selected="">Salary Sheet</option>
+                                                            <option value="1">Payslip</option>
+                                                        </select>
+                                                        <label for="emp-sheet">Sheet</label>
+                                                    </div>
                                                 </div>
                                                 <div class="col-sm-2">
                                                     <div class="form-group has-float-label has-required">
-                                                      <input type="month" class="report_date form-control" id="emp-month" name="emp_month_year" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime('-1 month')) }}"autocomplete="off" />
+                                                      <input type="month" class="report_date form-control" id="emp-month" name="year_month" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime('-1 month')) }}"autocomplete="off" />
                                                       <label for="emp-month">Month</label>
                                                     </div>
                                                 </div>
@@ -122,7 +144,7 @@
                                         <div class="row">
                                             <div class="col-3">
                                                 <div class="form-group has-float-label select-search-group">
-                                                    <select name="unit" class="form-control capitalize select-search" id="unit" >
+                                                    <select name="unit[]" class="form-control capitalize select-search" id="unit" >
 
                                                         <option selected="" value="">Choose...</option>
                                                         @if(array_intersect(auth()->user()->unit_permissions(), [1,4,5]))
@@ -138,7 +160,7 @@
                                                   <label for="unit">Unit</label>
                                                 </div>
                                                 <div class="form-group has-float-label select-search-group">
-                                                    <select name="location" class="form-control capitalize select-search" id="location">
+                                                    <select name="location[]" class="form-control capitalize select-search" id="location">
                                                         <option selected="" value="">Choose Location...</option>
                                                         @foreach($locationList as $key => $value)
                                                         <option value="{{ $key }}">{{ $value }}</option>
@@ -177,13 +199,13 @@
                                                     <label for="subSection">Sub Section</label>
                                                 </div>
                                                 <div class="form-group has-float-label select-search-group">
-                                                    <select name="floor" class="form-control capitalize select-search" id="floor" disabled >
+                                                    <select name="floor_id" class="form-control capitalize select-search" id="floor" disabled >
                                                         <option selected="" value="">Choose...</option>
                                                     </select>
                                                     <label for="floor">Floor</label>
                                                 </div>
                                                 <div class="form-group has-float-label select-search-group">
-                                                    <select name="line" class="form-control capitalize select-search" id="line" disabled >
+                                                    <select name="line_id" class="form-control capitalize select-search" id="line" disabled >
                                                         <option selected="" value="">Choose...</option>
                                                     </select>
                                                     <label for="line">Line</label>
@@ -230,14 +252,14 @@
                                             </div>
                                             <div class="col-3">
                                                 <div class="form-group has-float-label has-required">
-                                                  <input type="month" class="report_date form-control" id="month" name="month_year" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime('-1 month')) }}"autocomplete="off" />
+                                                  <input type="month" class="report_date form-control" id="month" name="year_month" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime('-1 month')) }}"autocomplete="off" />
                                                   <label for="month">Month</label>
                                                 </div>
                                                 <div class="form-group has-float-label select-search-group">
                                                     <?php
                                                       $status = ['1'=>'Active','25' => 'Left & Resign','2'=>'Resign','3'=>'Terminate','4'=>'Suspend','5'=>'Left', '6'=> 'Maternity'];
                                                     ?>
-                                                    {{ Form::select('employee_status', $status, 1, ['placeholder'=>'Select Employee Status ', 'class'=>'form-control capitalize select-search', 'id'=>'estatus']) }}
+                                                    {{ Form::select('emp_status[]', $status, 1, ['placeholder'=>'Select Employee Status ', 'class'=>'form-control capitalize select-search', 'id'=>'estatus']) }}
                                                     <label for="estatus">Status</label>
                                                 </div>
                                                 
@@ -247,6 +269,15 @@
                                                     ?>
                                                     {{ Form::select('disbursed', $status, null, ['placeholder'=>'Select Salary Status ', 'class'=>'form-control capitalize select-search', 'id'=>'disbursed']) }}
                                                     <label for="disbursed">Disbursed</label>
+                                                </div>
+
+                                                <div class="form-group has-float-label select-search-group has-required">
+                                                    <select name="sheet" class="form-control capitalize select-search" id="sheet" required="required">
+                                                        <option selected="" value="">Choose...</option>
+                                                        <option value="0" selected="">Salary Sheet</option>
+                                                        <option value="1">Payslip</option>
+                                                    </select>
+                                                    <label for="sheet">Sheet</label>
                                                 </div>
                                                 <div class="form-group">
                                                   <button onclick="multiple()" class="btn btn-primary nextBtn btn-lg pull-right" type="button" id="unitFromBtn"><i class="fa fa-save"></i> Generate</button>
@@ -346,15 +377,7 @@
 
 <script>
     var _token = $('input[name="_token"]').val();
-    function printDiv(divName)
-    { 
-        var myWindow=window.open('','','width=800,height=800');
-        myWindow.document.write(document.getElementById(divName).innerHTML); 
-        myWindow.document.close();
-        myWindow.focus();
-        myWindow.print();
-        myWindow.close();
-    }
+
     // show error message
     function errorMsgRepeter(id, check, text){
         var flug1 = false;
@@ -384,34 +407,7 @@
         return $state;
     };
 
-    $('select.associates').select2({
-        templateSelection:formatState,
-        placeholder: 'Select Name or Associate\'s ID',
-        ajax: {
-            url: '{{ url("hr/associate-search") }}',
-            dataType: 'json',
-            delay: 250,
-            data: function (params) {
-                return {
-                    keyword: params.term
-                };
-            },
-            processResults: function (data) {
-                return {
-                    results:  $.map(data, function (item) {
-                        return {
-                            text: $("<span><img src='"+(item.as_pic ==null?'/assets/images/avatars/profile-pic.jpg':item.as_pic)+"' height='50px' width='auto'/> " + item.associate_name + "</span>"),
-                            id: item.associate_id,
-                            name: item.associate_name
-                        }
-                    })
-                };
-          },
-          cache: true
-        }
-    });
-
-    // Reuseable ajax function
+    // Reusable Ajax function
     function ajaxOnChange(ajaxUrl, ajaxType, valueObject, successStoreId) {
         $.ajax({
             url : ajaxUrl,
@@ -473,44 +469,52 @@
         ajaxOnChange('{{ url('hr/setup/getSubSectionListBySectionID') }}', 'get', {area_id: area.val(), department_id: department.val(), section_id: $(this).val()}, subSection);
     });
 
+    // disbursed sheet
+    function disburseSheet(form)
+    {
+        $("#result-process-bar").show();
+        $("#result-show").html(loader);
+        $('#setFlug').val(0);
+        processbar(0);
+        $.ajax({
+            type: "get",
+            url: '{{ url("hr/operation/unit-wise-salary-sheet")}}',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            },
+            data: form.serialize(), // serializes the form's elements.
+            dataType: "json",
+            success: function(response)
+            {
+              // console.log(response);
+              if(response !== 'error'){
+                  $('#setFlug').val(1); 
+                  processbar('success');
+                  setTimeout(() => {
+                      $("#result-show").html(response.view);
+                  }, 1400);
+              }else{
+                  $('#setFlug').val(2); 
+                  processbar('error');
+              }
+            },
+            error: function (reject) {
+                console.log(reject);
+                processbar('error');
+                $('#setFlug').val(2); 
+            }
+        });
+    }
+
     //individual salary sheet
-    function individual() {
+    function individual() 
+    {
         var form = $("#employeeWiseSalary");
         var employee = $("#as_id").val();
         var month = $("#emp-month").val();
-        
-        if(employee.length > 0 && month !== ''){
-            $('.app-loader').show()
-            $("#result-process-bar").show();
-            $('#setFlug').val(0);
-            processbar(0);
-            $.ajax({
-                type: "get",
-                url: '{{ url("hr/operation/employee-wise-salary-sheet")}}',
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                },
-                data: form.serialize(), // serializes the form's elements.
-                success: function(response)
-                {
-                    if(response !== 'error'){
-                        setTimeout(() => {
-                            $('#setFlug').val(1); 
-                            processbar('success');
-                            $("#result-show").html(response);
-                            $('.app-loader').hide();
-                        }, 1000);
-                    }else{
-                        $('#setFlug').val(2); 
-                        $('.app-loader').hide();
-                        processbar('error');
-                    }
-                },
-                error: function (reject) {
-                    processbar('error');
-                    $('#setFlug').val(2); 
-                }
-            });
+        var sheet = $("#emp-sheet").val();
+        if(employee.length > 0 && month !== '' && sheet !== ''){
+            disburseSheet(form)
         }else{
             $("#result-process-bar").hide();
             if(employee.length === 0){
@@ -519,47 +523,22 @@
             if(month === null){
                 $.notify("Please Select Month", 'error');
             }
+            if(sheet === ''){
+                $.notify("Please Select Sheet", 'error');
+            }
         }
     }
 
     //multiple salary sheet
-    function multiple() {
+    function multiple() 
+    {
         var form = $("#unitWiseSalary");
         var unit = $("#unit").val();
         var location = $('select[name="location"]').val();
         var month = $("#month").val();
-        if((unit !== '' || location !== '') && month !== ''){
-            $("#result-process-bar").show();
-            $("#result-show").html(loader);
-            $('#setFlug').val(0);
-            processbar(0);
-            $.ajax({
-                type: "get",
-                url: '{{ url("hr/operation/unit-wise-salary-sheet")}}',
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                },
-                data: form.serialize(), // serializes the form's elements.
-                dataType: "json",
-                success: function(response)
-                {
-                  // console.log(response);
-                  if(response.view !== 'error'){
-                      $('#setFlug').val(1); 
-                      processbar('success');
-                      setTimeout(() => {
-                          $("#result-show").html(response.view);
-                      }, 1000);
-                  }else{
-                      $('#setFlug').val(2); 
-                      processbar('error');
-                  }
-                },
-                error: function (reject) {
-                    processbar('error');
-                    $('#setFlug').val(2); 
-                }
-            });
+        var sheet = $("#sheet").val();
+        if((unit !== '' || location !== '') && month !== '' && sheet !== ''){
+            disburseSheet(form);
         }else{
             $("#result-process-bar").hide();
             if((unit === '' || location === '')){
@@ -567,6 +546,9 @@
             }
             if(month === ''){
                 $.notify("Please Select Month", 'error');
+            }
+            if(sheet === ''){
+                $.notify("Please Select Sheet", 'error');
             }
         }
     }
@@ -580,6 +562,7 @@
             $('#progress-bar').html(percentageVaule+'%');
             $('#progress-bar').css({width: percentageVaule+'%'});
             $('#progress-bar').attr('aria-valuenow', percentageVaule+'%');
+            
             setTimeout(() => {
                 percentageVaule = 0;
                 percentage = 0;
@@ -587,7 +570,8 @@
                 $('#progress-bar').css({width: percentageVaule+'%'});
                 $('#progress-bar').attr('aria-valuenow', percentageVaule+'%');
                 //$("#result-process-bar").css('display', 'none');
-            }, 1000);
+                $("#result-show").html(loaderContent);
+            }, 300);
         }else if(parseInt(setFlug) === 2){
             console.log('error');
         }else{
@@ -616,9 +600,78 @@
         }
 
     }
-    
-    
-    
+    $(".overlay-modal, .item_details_dialog").css("opacity", 0);
+    /*Remove inline styles*/
+    $(".overlay-modal, .item_details_dialog").removeAttr("style");
+    /*Set min height to 90px after  has been set*/
+    detailsheight = $(".item_details_dialog").css("min-height", "115px");
+    $(document).on('click','.disbursed_salary',function(){
+        let id = $(this).data('id');
+        let associateId = $(this).data('eaid');
+        let date = $(this).data('date');
+        let name = $(this).data('name');
+        let post = $(this).data('post');
+        $("#modal-id").val(id);
+        $("#modal-associateId").val(associateId);
+        $("#modal-month").val($(this).data('month'));
+        $("#modal-year").val($(this).data('year'));
+        $('#disbursed_name').html(name);
+        $('#disbursed_post').html(post);
+        $('#disbursed_id').html('আইডি: '+associateId);
+        $('#disbursed_body').html(date+' মাসের বেতন প্রদান করা হচ্ছে । ');
+        /*Show the dialog overlay-modal*/
+        $(".overlay-modal-details").show();
+        $(".inner_body").show();
+        /*Animate Dialog*/
+        $(".show_item_details_modal").css("width", "225").animate({
+          "opacity" : 1,
+          height : detailsheight,
+          width : "40%"
+        }, 600, function() {
+          /*When animation is done show inside content*/
+          $(".fade-box").show();
+        });
+        // 
+        
+    });
+    $(document).on('click','#confirm-disbursed',function(){
+        let associate_id = $("#modal-associateId").val();
+        let month = $("#modal-month").val();
+        let year = $("#modal-year").val();
+        let select_id = $("#modal-id").val();
+        //alert(id);
+        var _token = $('input[name="_token"]').val();
+
+        $.ajax({
+            url: '/hr/reports/employee-salary-disbursed',
+            type: "post",
+            data: { _token : _token,
+                as_id: associate_id,
+                year: year,
+                month: month
+            },
+            success: function(response){
+                console.log(response);
+                if(response.status === 'success'){
+                    $("#"+select_id).html( $.trim(response.value) ).effect('highlight',{},2500);
+                }
+
+            }
+        });
+
+        $(".overlay-modal-details, .show_item_details_modal").fadeOut("slow", function() {
+          $(".overlay-modal, .item_details_dialog").removeAttr("style");
+          $('body').css('overflow', 'unset');
+        });
+    });
+    $(document).on('click','.cancel_details',function(){
+        $(".overlay-modal-details, .show_item_details_modal").fadeOut("slow", function() {
+          /*Remove inline styles*/
+
+          $(".overlay-modal, .item_details_dialog").removeAttr("style");
+          $('body').css('overflow', 'unset');
+        });
+    });
 </script>
 @endpush
 @endsection

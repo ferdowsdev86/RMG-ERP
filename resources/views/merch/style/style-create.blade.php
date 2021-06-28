@@ -195,7 +195,7 @@
                                         </div>
 
                                                                                 
-{{--                                         <div class="form-group file-zone">
+                                   {{-- <div class="form-group file-zone">
                                         <label> Techpack Upload </label>
                                         <input type="file" name="techpack" id="techpack" data-validation="mime size" data-validation-allowing="docx, doc, pdf, jpg, png, jpeg" data-validation-max-size="1M"
                                         data-validation-error-msg-size="You can not upload file larger than 1MB" data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
@@ -1287,9 +1287,7 @@ $(document).ready(function()
             data: {prd_id : $(this).val()},
             success: function(data)
             {
-
                 $('#gmt_id').html(data.gmlist);
-
             },
             error: function()
             {

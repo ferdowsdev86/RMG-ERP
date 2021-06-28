@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Hr\Setup;
 
 use App\Helpers\Custom;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Hr\ShiftUpdateRequest;
 use App\Models\Employee;
 use App\Models\Hr\Shift;
 use App\Models\Hr\ShiftRoaster;
@@ -28,77 +29,46 @@ class ShiftController extends Controller
     public function shift()
     {
     
+        $unitids = auth()->user()->unit_permissions();
         $unitList  = Unit::where('hr_unit_status', '1')
-            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+            ->whereIn('hr_unit_id', $unitids)
             ->orderBy('hr_unit_name', 'desc')
             ->pluck('hr_unit_short_name', 'hr_unit_id');
 
 
-        $designation = collect(designation_by_id())->pluck('hr_designation_name','hr_designation_id');
+        $designation = collect(designation_by_id())
+                ->pluck('hr_designation_name','hr_designation_id');
 
 
-        $unitids = implode(",", auth()->user()->unit_permissions());
 
-        $shifts = DB::select("SELECT
-            s1.hr_shift_id,
-            s1.hr_shift_name,
-            s1.hr_shift_code,
-            s1.hr_shift_start_time,
-            s1.hr_shift_end_time,
-            s1.bill_eligible,
-            s1.ot_status,
-            s1.ot_shift,
-            s1.hr_shift_break_time,u.hr_unit_name
-            FROM hr_shift s1
-            LEFT JOIN hr_shift s2
-            ON (s1.hr_shift_unit_id = s2.hr_shift_unit_id AND s1.hr_shift_name = s2.hr_shift_name AND s1.hr_shift_id < s2.hr_shift_id)
-            LEFT JOIN hr_unit AS u
-            ON u.hr_unit_id = s1.hr_shift_unit_id
-            WHERE s2.hr_shift_id IS NULL AND s1.hr_shift_unit_id IN ($unitids)
-            ORDER BY s1.hr_shift_id DESC");
-
-        $trashed = [];
-
-        $ot_shift = collect($shifts)->where('ot_status',1)->pluck('hr_shift_name','hr_shift_name');
+        $ot_shift = Shift::whereIn('hr_shift_unit_id',$unitids)
+                ->where('ot_status',1)
+                ->pluck('hr_shift_name','hr_shift_name');
 
         $bill  = bill_type_by_id();
-        return view('hr/setup/shift/create', compact('unitList', 'shifts','trashed','ot_shift','designation','bill'));
-    	return view('hr/setup/shift', compact('unitList', 'shifts','trashed','ot_shift'));
+
+        return view('hr/setup/shift/create', compact('unitList','ot_shift','designation','bill'));
     }
 
 
     // 
     public function list(Request $request)
     {
-        $unitids = implode(",", auth()->user()->unit_permissions());
-
-        $shifts = DB::select("SELECT
-            s1.*,u.hr_unit_short_name
-            FROM hr_shift s1
-            LEFT JOIN hr_shift s2
-            ON (s1.hr_shift_unit_id = s2.hr_shift_unit_id AND s1.hr_shift_name = s2.hr_shift_name AND s1.hr_shift_id < s2.hr_shift_id)
-            LEFT JOIN hr_unit AS u
-            ON u.hr_unit_id = s1.hr_shift_unit_id
-            WHERE s2.hr_shift_id IS NULL AND s1.hr_shift_unit_id IN ($unitids)
-            ORDER BY s1.hr_shift_id DESC");
+        $shifts = $this->shiftRepository->get();
 
         return view('hr.setup.shift.list', compact('shifts'));
 
     }
 
 
-    public function view($id)
+    public function view($id, Request $request)
     {
-        $shift = $this->shiftRepository->find($id);
+        $date  = $request->date??null;
+        $shift = $this->shiftRepository->find($id, $date);
+
 
         return view('hr.setup.shift.shift_details',compact('shift'));
     }
-
-
-
-
-
-
 
     // updated shift entry
     public function store(Request $request)
@@ -123,14 +93,12 @@ class ShiftController extends Controller
     }
 
 
-
-    public function getShiftCode($unit, $name)
+    public function edit($id, Request $request)
     {
-        
-    }
+        $date  = $request->date??null;
 
-    public function edit($id)
-    {
+        $shift = $this->shiftRepository->find($id, $date);
+
         $unitList  = Unit::where('hr_unit_status', '1')
             ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
             ->orderBy('hr_unit_name', 'desc')
@@ -140,31 +108,49 @@ class ShiftController extends Controller
         $designation = collect(designation_by_id())->pluck('hr_designation_name','hr_designation_id');
 
 
-        $unitids = implode(",", auth()->user()->unit_permissions());
+        $ot_shift = [];
 
-        $shifts = DB::select("SELECT
-            s1.hr_shift_id,
-            s1.hr_shift_name,
-            s1.hr_shift_code,
-            s1.hr_shift_start_time,
-            s1.hr_shift_end_time,
-            s1.bill_eligible,
-            s1.ot_status,
-            s1.ot_shift,
-            s1.hr_shift_break_time,u.hr_unit_name
-            FROM hr_shift s1
-            LEFT JOIN hr_shift s2
-            ON (s1.hr_shift_unit_id = s2.hr_shift_unit_id AND s1.hr_shift_name = s2.hr_shift_name AND s1.hr_shift_id < s2.hr_shift_id)
-            LEFT JOIN hr_unit AS u
-            ON u.hr_unit_id = s1.hr_shift_unit_id
-            WHERE s2.hr_shift_id IS NULL AND s1.hr_shift_unit_id IN ($unitids)
-            ORDER BY s1.hr_shift_id DESC");
-
-        $ot_shift = collect($shifts)->where('ot_status',1)->pluck('hr_shift_name','hr_shift_name');
         $bill  = bill_type_by_id();
-        return view('hr.setup.shift.edit', compact('unitList', 'shifts','ot_shift','designation','bill'));
+        return view('hr.setup.shift.edit', compact('shift', 'ot_shift','designation','bill', 'date'));
     }
     
+    // update shift time
+    public function updateShiftTime($id, ShiftUpdateRequest $request)
+    {
+        $res =  $this->shiftRepository->updateShiftTime($id, $request);
+        if($res['status'] == 'success'){
+
+            // run todays jobcard for auto update
+
+            toastr()->success('Shift information successfully updated');
+            return back();
+
+        }else{
+            toastr()->error($res['message']??'failed');
+            return back()->withInput();
+        }
+
+    }
+
+    public function syncBill($id, Request $request)
+    {
+        $res =  $this->shiftRepository->syncBill($id, $request);
+
+        if($res['status'] == 'success'){
+
+            // run todays jobcard for auto update
+
+            toastr()->success('Bill information successfully updated');
+            return back();
+
+        }else{
+            toastr()->error($res['message']??'failed');
+            return back()->withInput();
+        }
+    }
+
+    //-------------
+
 
     public function shiftStore(Request $request)
     {

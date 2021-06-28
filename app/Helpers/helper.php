@@ -1249,6 +1249,22 @@ if(!function_exists('bill_type_by_id')){
     }
 }
 
+
+if(!function_exists('cached_shift_code')){
+    function cached_shift_code()
+    {
+        //return ['1'=>'Tiffin','2'=>'Dinner', '3'=>'Lunch', '4'=>'Iftar'];
+        return  Cache::remember('cached_shift_code', Carbon::now()->addHour(12), function () {
+            $code = DB::table('hr_shift')->pluck('hr_shift_name','hr_shift_code');
+            $history = DB::table('hr_shift_history as h')
+                ->leftJoin('hr_shift as s','s.hr_shift_id','h.hr_shift_id')
+                ->pluck('s.hr_shift_name','h.hr_shift_code');
+
+            return $code->merge($history);
+        });
+    }
+}
+
 if(!function_exists('attendance_table')){
     function attendance_table()
     {

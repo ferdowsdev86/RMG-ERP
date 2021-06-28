@@ -257,7 +257,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('coloredit/{clr_id}', 'MaterialController@colorEdit');
 	Route::post('colorupdate', 'MaterialController@colorUpdate');
 
-	// article 
+	//article 
 	Route::get('article/{sup_id}', 'ArticleController@articleForm');
 	Route::get('article', 'ArticleController@articleForm');
 	Route::post('article_store', 'ArticleController@articleStore');

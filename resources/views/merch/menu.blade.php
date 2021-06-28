@@ -30,9 +30,14 @@
                     @endif
                     @if($user->can('Style List' ) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'style' && $segment3=='style_list') active @endif">
-                            <a href="{{ url('merch/style/style_list') }}"><i class="las la-list-ol"></i> Style List</a>
+                            <a href="{{ url('merch/style/style_list') }}"><i class="las la-list-ol"></i> Style Bom & Costing List</a>
                         </li>
                     @endif
+                   {{--  @if($user->can('Style List' ) || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'style' && $segment3=='style_list') active @endif">
+                            <a href="{{ url('merch/style/style_list') }}"><i class="las la-list-ol"></i> Style Bom Create</a>
+                        </li>
+                    @endif --}}
                 </ul>
             </li>
         @endif
@@ -55,7 +60,7 @@
                     @endif
                     @if($user->can('Order List' ) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'orders' && $segment3=='') active @endif">
-                            <a href="{{ url('merch/orders') }}"><i class="las la-list-ol"></i> Order List</a>
+                            <a href="{{ url('merch/orders') }}"><i class="las la-list-ol"></i> Order Bom & Costing List</a>
                         </li>
                     @endif
 

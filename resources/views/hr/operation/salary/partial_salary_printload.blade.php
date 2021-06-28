@@ -1,4 +1,7 @@
+ 
+ <div>
  <button class="btn btn-sm btn-primary hidden-print" onclick="printDiv('salary-print')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
+ </div>
 <div id="salary-print">
 
  @php
@@ -399,7 +402,7 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
 
 
 
-        {{-- @if(isset($pageHead->totalStamp)) $pageKey --}}
+        @if($pageKey>0) 
         <div id="unit-info">
             <table class="table" style="width:100%;border-bottom:1px solid #ccc;margin-bottom:0;font-size:12px;color:lightseagreen;text-align:left" cellpadding="5">
                 <tr>
@@ -433,9 +436,11 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
                 </tr>
             </table>
         </div>
-    {{-- @endif --}}
-
-
+    @endif
+   @if($pageKey==0) 
+   <br>
+   <br>No Record Found..
+   @endif
 
                         
 </div>

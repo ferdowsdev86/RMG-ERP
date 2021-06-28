@@ -1187,6 +1187,10 @@ Route::get('hr/reports/employee-yearly-activity-report-modal', 'Hr\Reports\Daily
 
 // Daily Attendance Report
 Route::get('hr/reports/daily-attendance-activity', 'Hr\Reports\DailyActivityReportController@attendance');
+
+Route::get('hr/reports/daily-attendance-management', 'Hr\Reports\DailyActivityReportController@management');
+
+
 Route::get('hr/reports/daily-attendance-activity-report', 'Hr\Reports\DailyActivityReportController@attendanceReport');
 Route::get('hr/reports/daily-present-absent-activity-report', 'Hr\Reports\DailyActivityReportController@presentAbsentReport');
 Route::get('hr/reports/activity-report-excle', 'Hr\Reports\DailyActivityReportController@activityExcle');
@@ -1461,7 +1465,17 @@ Route::post('hr/operation/partial-salary-process', 'Hr\Reports\PartialSalaryShee
 Route::get('hr/operation/partial-salary-print', 'Hr\Reports\PartialSalarySheetController@print');
 Route::get('hr/operation/partial-salary-printload', 'Hr\Reports\PartialSalarySheetController@printload');
 
-	
+
+Route::get('hr/recruitment/employee/employee_data_Bangla', 'Hr\Recruitment\EmployeeBanglaController@index');
+
+Route::get('hr/recruitment/employee/dropdown_data_Bangla', 'Hr\Recruitment\EmployeeBanglaController@getDropdownData');
+
+Route::get('hr/recruitment/employee/bangla_employee_data', 'Hr\Recruitment\EmployeeBanglaController@getData');
+
+
+
+
+
 // aminul route create end
 
 

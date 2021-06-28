@@ -433,7 +433,7 @@ class NewStyleController extends Controller
       $data->mr_brand_br_id   = $request->mr_brand_br_id;
       $data->created_by       = auth()->id();
       $data->gender           = $request->gender;
-      $data->techpack         = $techpackimage;
+      //$data->techpack         = $techpackimage;
 
       //$data->mr_sample_style   = $request->mr_sample_style;
 
@@ -1115,7 +1115,7 @@ class NewStyleController extends Controller
         'mr_brand_br_id'   =>$request->mr_brand_br_id,
         'updated_by'   => (!empty(Auth::id())?(Auth::id()):null),
         'updated_at'   => null,
-        'techpack'     => $techpackimage
+        //'techpack'     => $techpackimage
       ]);
 
 

@@ -38,17 +38,19 @@
         .time-format span {
             font-family: monospace;
             font-size: 17px;
-            margin-right: 2px;
+            margin-right: 0;
             border-radius: 3px;
             color: #fff;
             background: #454545;
             text-align: center;
             padding: 0;
             line-height: 1.3;
-            margin: 5px;
+            margin: 0;
+            display: inline-block;
+            width: 85px;
         }
         b.shift-label {
-            width: 80px;
+            width: 90px;
             display: inline-block;
         }
         .time-format i{
@@ -70,7 +72,11 @@
         }
         .panel-heading {padding: 5px 15px !important;}
 
-        
+        .s-second-label{
+            font-size: 13px;
+            display: inline-block;
+            width: 100px;
+        }
 
     </style>
 @endpush
@@ -100,24 +106,81 @@
                 <div class="col-sm-4 pr-0">
                     <div class="panel">
                         <div class="panel-heading text-left">
-                            <h6>Shift : {{$shift->hr_shift_name}}</h6>
+                            <h6>{{$shift->hr_shift_name}}</h6>
                         </div>
                         <div class="panel-body">
-                            <div class="time-format mb-3">
-                                <span>{{$shift->current_shift_time->hr_shift_start_time ?? ''}} </span>
-                                <i class="las la-arrow-right"></i>
-                                <span>{{$shift->current_shift_time->hr_shift_out_time ?? ''}}</span>
+                            <div class=" mb-3">
+                                <div class="time-format">
+                                    <span>{{$shift->current_shift_time->hr_shift_start_time ?? ''}} </span>
+                                    <i class="las la-arrow-right"></i>
+                                    <span>{{$shift->current_shift_time->hr_shift_out_time ?? ''}}</span>
+                                </div>
+                                @if($date) <p class="text-danger">Shift time for {{$date}} </p> @endif
                             </div>
                             <p><b class="shift-label">Unit </b>: {{$shift->unit->hr_unit_name ?? ''}}</p>
-                            <p><b class="shift-label">Shift Start</b>: {{$shift->current_shift_time->hr_shift_start_time ?? ''}}</p>
-                            <p><b class="shift-label">Shift End</b>: {{$shift->current_shift_time->hr_shift_end_time ?? ''}}</p>
-                            <p><b class="shift-label">Break</b>: {{$shift->current_shift_time->hr_shift_break_time ?? ''}} Minute(s)</p>
 
-                            <p><b class="shift-label">Break Start</b>: {{$shift->current_shift_time->hr_break_start_time ?? ''}}</p>
+                            <p>
+                                <b class="shift-label">Shift Start</b>
+                                <span class="s-second-label">: {{$shift->current_shift_time->hr_shift_start_time ?? ''}} </span>
+                                @if($shift->current_shift_time->has_default_value)
+                                <span class="text-small text-danger">Default : {{$shift->hr_shift_start_time??''}}</span>
+                                @endif
+                            </p>
+
+                            <p><b class="shift-label">Shift End</b>
+                                <span class="s-second-label">: {{$shift->current_shift_time->hr_shift_end_time ?? ''}}</span>
+                                @if($shift->current_shift_time->has_default_value)
+                                <span class="text-small text-danger">Default : {{$shift->hr_shift_end_time??''}}</span>
+                                @endif
+                            </p>
+                            <p>
+                                <b class="shift-label">Break</b>
+                                <span class="s-second-label">: {{$shift->current_shift_time->hr_shift_break_time ?? ''}} Minute(s)</span>
+                                @if($shift->current_shift_time->has_default_value)
+                                <span class="text-small text-danger">Default : {{$shift->hr_shift_break_time??''}} Minute(s)</span>
+                                @endif
+                            </p>
+
+                            <p>
+                                <b class="shift-label">Break Start</b>
+                                <span class="s-second-label">: {{$shift->current_shift_time->hr_break_start_time ?? ''}}</span>
+                                @if($shift->current_shift_time->has_default_value)
+                                <span class="text-small text-danger">Default : {{$shift->hr_default_break_start??''}}</span>
+                                @endif
+                            </p>
+                            <p><b class="shift-label">Shift Outtime</b>
+                                <span class="s-second-label">: {{$shift->current_shift_time->hr_shift_out_time ?? ''}}</span>
+                                @if($shift->current_shift_time->has_default_value)
+                                <span class="text-small text-danger">Default : {{$shift->hr_shift_out_time??''}}</span>
+                                @endif
+                            </p>
+                            @if($shift->current_shift_time->end_date)
+                            <p class="text-success">
+                                This shift time will run till {{$shift->current_shift_time->end_date}}
+                            </p>
+                            @endif
 
 
                             <b class="d-block mb-2 mt-3 text-primary"> <i class="las la-arrow-right" style="font-size: 20px;vertical-align: middle;"></i> History</b>
+                            @if(count($shift->histories) > 0)
+                                <ul class="iq-timeline">
+                                    @foreach($shift->histories->take(5) as $history)
+                                    <li>
+                                       <div class="timeline-dots border-success"></div>
+                                       <h6 class=""><strong>{{$history->hr_shift_start_time}}</strong> - <strong>{{$history->hr_shift_out_time}}</strong></h6>
+                                       <p>Break: {{$history->hr_shift_break_time}} Minute(s)</p>
+                                       <span class="text-muted">
+                                            {{$history->start_date??'_______'}}
+                                            to
+                                            {{$history->end_date??'continue'}}
+                                        </span>
+
+                                    </li>
+                                   @endforeach
+                              </ul>
+                            @else
                             <p>No history found!</p>
+                            @endif
                         </div>
                     </div>
 
@@ -129,72 +192,94 @@
                         <div class="col-sm-9">
                             
                             <div class="panel">
-                                <div class="panel-heading text-center">
+                                <div class="panel-heading">
                                     <h6>Change Shift Time </h6>
                                 </div>
                                 <div class="panel-body " style="min-height: 200px;padding: 10px 15px;">
-                                    <div class="row">
-                                        <div class="col-sm-7">
-                                            <b class="d-block mb-3"> <i class="las la-arrow-right" style="font-size: 20px;vertical-align: middle;"></i> Shift</b>
-                                            <div class="row">
-                                                
-                                                <div class="col-sm-6">
-                                                    <div class="form-group has-required has-float-label">
-                                                        <input type="text" name="hr_shift_start_time" id="hr_shift_start_time" class="time form-control" value="{{ old('hr_shift_start_time') ?? '00:00:00' }}" required="required" placeholder="--:--:--" onClick="this.select();" />
-                                                        <label  for="hr_shift_start_time">Start Time</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-sm-6">
-                                                    <div class="form-group has-required has-float-label">
-                                                        <input type="text" name="hr_shift_end_time" id="hr_shift_end_time" class="time form-control" value="{{ old('hr_shift_end_time') ?? '00:00:00' }}"  placeholder="--:--:--" onClick="this.select();" required/> 
-                                                        <label  for="hr_shift_end_time">End Time</label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <b class="d-block mb-3"> <i class="las la-arrow-right" style="font-size: 20px;vertical-align: middle;"></i> Break</b>
-                                            <div class="portion">                   
+                                    <form action="{{ url('hr/operation/shift/update-time/'.$shift->hr_shift_id) }}" method="POST" enctype="multipart/form-data"  class="needs-validation form" novalidate >
+                                        @csrf 
+
+                                        <div class="row">
+                                            <div class="col-sm-7">
+                                                <b class="d-block mb-3"> <i class="las la-arrow-right" style="font-size: 20px;vertical-align: middle;"></i> Shift</b>
                                                 <div class="row">
+                                                    
                                                     <div class="col-sm-6">
                                                         <div class="form-group has-required has-float-label">
-                                                            <input type="text" id="hr_shift_break_time" name="hr_shift_break_time" required="required" placeholder="Break time in Minutes" value="{{ $shift->hr_shift_break_time}}" class="form-control" onClick="this.select();" />
-                                                            <label  for="hr_shift_break_time">Break Minute</label>
+                                                            <input type="text" name="hr_shift_start_time" id="hr_shift_start_time" class="time form-control" value="{{$shift->current_shift_time->hr_shift_start_time ?? ''}}" required="required" placeholder="--:--:--" onClick="this.select();" />
+                                                            <label  for="hr_shift_start_time">Start Time</label>
                                                         </div>
+                                                        <div class="form-group has-float-label has-required">
+                                                            <input type="date" name="hr_shift_start_date" id="hr_shift_start_date" class=" form-control" required="required" />
+                                                            <label  for="hr_shift_start_date">Start Date</label>
+                                                        </div>
+                            
                                                         
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <div class="form-group has-required has-float-label">
-                                                            <input type="text" name="hr_default_break_start" id="hr_default_break_start" class="time form-control" value="{{ $shift->hr_default_break_start ?? '00:00:00' }}" required="required" placeholder="--:--:--" onClick="this.select();" />
-                                                            <label  for="hr_default_break_start">Start Time</label>
+                                                            <input type="text" name="hr_shift_end_time" id="hr_shift_end_time" class="time form-control" value="{{$shift->current_shift_time->hr_shift_end_time ?? ''}}"  placeholder="--:--:--" onClick="this.select();" required/> 
+                                                            <label  for="hr_shift_end_time">End Time</label>
                                                         </div>
-                                                        
-                                                    </div>
-                                                    <div class="col-sm-12">
-                                                        <div class="extra-break-rule-div"></div>
-                                                        <button  type="button" class="btn btn-custom-danger btn-danger btn-sm btn-rule" data-break="extra-break-rule-div"  style="font-size:11px;" >+ Rule</button>
+                                                        <div class="form-group has-float-label">
+                                                            <input type="date" name="hr_shift_end_date" id="hr_shift_end_date" class=" form-control"  />
+                                                            <label  for="hr_shift_end_date">End Date</label>
+                                                        </div>
                                                     </div>
                                                 </div>
+                                                <b class="d-block mb-3"> <i class="las la-arrow-right" style="font-size: 20px;vertical-align: middle;"></i> Break</b>
+                                                <div class="portion">                   
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <input type="text" id="hr_shift_break_time" name="hr_shift_break_time" required="required" placeholder="Break time in Minutes" value="{{ $shift->hr_shift_break_time}}" class="form-control" onClick="this.select();" />
+                                                                <label  for="hr_shift_break_time">Break Minute</label>
+                                                            </div>
+                                                            
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <input type="text" name="hr_default_break_start" id="hr_default_break_start" class="time form-control" value="{{$shift->current_shift_time->hr_break_start_time ?? ''}}" required="required" placeholder="--:--:--" onClick="this.select();" />
+                                                                <label  for="hr_default_break_start">Start Time</label>
+                                                            </div>
+                                                            
+                                                        </div>
+                                                        <div class="col-sm-12">
+                                                            @if(count($shift->current_break_rules ) > 0)
+                                                                <p>Custom Rules</p>
+                                                                @foreach($shift->current_break_rules as $k => $rules)
+                                                                <div class="break-rule">
+                                                                    Break: {{$rules->break_time}}
+                                                                </div>
+                                                                @endforeach
+                                                            @endif
+                                                            <div class="extra-break-rule-div"></div>
+                                                            <button  type="button" class="btn btn-custom-danger btn-danger btn-sm btn-rule" data-break="extra-break-rule-div"  style="font-size:11px;" >+ Add Break Rules</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
                                             </div>
-                                            
+                                            <div class="col-sm-5">
+                                                <b class="d-block mb-3"> <i class="las la-arrow-right" style="font-size: 20px;vertical-align: middle;"></i> Additional  Info</b>
+                                                <div class="form-group custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                                   <input type="checkbox" name="hr_shift_default" class="custom-control-input bg-primary" id="customCheck-2"  value="1">
+                                                   <label class="custom-control-label" for="customCheck-2"> Mark as default shift</label>
+                                                </div>
+                                                <div class="form-group custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                                   <input type="checkbox" name="ot_status" class="custom-control-input bg-primary" id="customCheck-1"  value="1">
+                                                   <label class="custom-control-label" for="customCheck-1"> Mark as full OT</label>
+                                                </div>
+                                                <div class="form-group has-float-label select-search-group">
+                                                    {{ Form::select('ot_shift', $ot_shift, null , ['id'=>'ot_shift', 'class'=> 'form-control','placeholder'=>'Select OT Shift']) }} 
+                                                    <label  for="ot_shift"> Include OT Shift  </label>
+                                                </div>
+                                            </div>
                                         </div>
-                                        <div class="col-sm-5">
-                                            <b class="d-block mb-3"> <i class="las la-arrow-right" style="font-size: 20px;vertical-align: middle;"></i> Additional  Info</b>
-                                            <div class="form-group custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                               <input type="checkbox" name="hr_shift_default" class="custom-control-input bg-primary" id="customCheck-2"  value="1">
-                                               <label class="custom-control-label" for="customCheck-2"> Mark as default shift</label>
-                                            </div>
-                                            <div class="form-group custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                               <input type="checkbox" name="ot_status" class="custom-control-input bg-primary" id="customCheck-1"  value="1">
-                                               <label class="custom-control-label" for="customCheck-1"> Mark as full OT</label>
-                                            </div>
-                                            <div class="form-group has-float-label select-search-group">
-                                                {{ Form::select('ot_shift', $ot_shift, null , ['id'=>'ot_shift', 'class'=> 'form-control','placeholder'=>'Select OT Shift']) }} 
-                                                <label  for="ot_shift"> Include OT Shift  </label>
-                                            </div>
+                                        <div class="form-group text-right">
+                                            <button type="submit" class="btn btn-special">Update</button>
                                         </div>
-                                    </div>
-                                    <div class="form-group text-right">
-                                        <button type="submit" class="btn btn-special">Update</button>
-                                    </div>
+                                    </form>
                                 </div>
                             </div>
                         </div>
@@ -204,15 +289,18 @@
                                     <h6>Bill</h6>
                                 </div>
                                 <div class="panel-body " style="min-height: 200px;padding: 10px 15px;">
-                                    @foreach($bill as $k => $b)
-                                        <div class="form-group custom-control custom-checkbox custom-checkbox-color-check mb-1">
-                                           <input type="checkbox" name="bill_type[]" class="custom-control-input bg-primary" id="bill-check-{{$k }}"  value="{{$k }}" @if(in_array($k, $shift->current_bills)) checked @endif >
-                                           <label class="custom-control-label" for="bill-check-{{$k }}"> {{$b}}</label>
+                                    <form action="{{ url('hr/operation/shift/sync-bill/'.$shift->hr_shift_id) }}" method="POST" enctype="multipart/form-data"  class="needs-validation form" novalidate >
+                                        @csrf 
+                                        @foreach($bill as $k => $b)
+                                            <div class="form-group custom-control custom-checkbox custom-checkbox-color-check mb-1">
+                                               <input type="checkbox" name="bill_type[]" class="custom-control-input bg-primary" id="bill-check-{{$k }}"  value="{{$k }}" @if(in_array($k, $shift->current_bills)) checked @endif >
+                                               <label class="custom-control-label" for="bill-check-{{$k }}"> {{$b}}</label>
+                                            </div>
+                                        @endforeach
+                                        <div class="form-group text-center">
+                                            <button type="submit" class="btn btn-special">Update</button>
                                         </div>
-                                    @endforeach
-                                    <div class="form-group text-center">
-                                        <button type="submit" class="btn btn-special">Update</button>
-                                    </div>
+                                    </form>
                                 </div>
                             </div>
 

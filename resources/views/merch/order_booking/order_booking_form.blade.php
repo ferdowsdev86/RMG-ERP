@@ -140,6 +140,7 @@ $(document).ready(function(){
 	});
 
 	// CATEGORY PRICE CALCULATION 
+	
 	$("body").on("keyup onchange", ".fob, .lc, .freight, .unit_price, .total_category_price", function(){
 		var fob = $(this).parent().parent().find(".fob").val();
 		var lc = $(this).parent().parent().find(".lc").val();

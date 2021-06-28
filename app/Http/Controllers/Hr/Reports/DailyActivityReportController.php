@@ -304,6 +304,7 @@ class DailyActivityReportController extends Controller
             $reportType['special_ot'] = 'Special OT';
             $reportType['working_hour'] = 'Working Hour';
             $reportType['executive_attendance'] = 'Executive Attendance';
+            $reportType['management_attendance'] = 'Management Attendance';
 
             if(auth()->user()->can('Attendance Report') || auth()->user()->can('Attendance Upload')){
                 $reportType['late'] = 'Late';
@@ -1632,4 +1633,28 @@ class DailyActivityReportController extends Controller
             return back();
         }
     }
+
+
+    public function management(Request $request)
+    {
+     
+                    $data =  DB::select('call hr_management_attendance_prc
+                    (
+                    )
+                    ');
+                    //  "'.$value['as_id'].'"
+                    // ,"'.$salary_from_date.'"
+                    $data=collect($data)
+                    ->groupBy('hr_area_name')
+                    ->sortBy('hr_area_name');
+// dd($data);
+
+                    $managementdate=$data;
+       return view('hr.reports.daily_activity.attendance.unit_wise_management_att',
+        compact('managementdate'))->render();
+    }
+
+
+
+    
 }

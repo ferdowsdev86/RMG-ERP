@@ -72,12 +72,25 @@
 					<a href="#">Employee</a>
 				</li>
 				<li class="active">Employee List</li>
-				<li class="top-nav-btn">
-					{{-- <button class="btn btn-sm btn-primary" id="employee_summary" data-type="employee">
-						<i class="fa fa-grid"></i>
-					</button> --}}
+				
+				<li class="top-nav-btn" style="text-align: Right">
+					 <a id="" href="{{ url('/hr/recruitment/employee/employee_data_Bangla')}}" class="btn-sm btn btn-primary" >
+        View Bangla
+        </a>
 				</li>
+{{-- <div class="container" style="text-align: Right">
+			 <a id="" href="{{ url('/hr/recruitment/employee/employee_data_Bangla')}}" class="btn-sm btn btn-primary" >
+        View Bangla
+        </a>
+</div> --}}
+
+
+
 			</ul><!-- /.breadcrumb -->
+
+
+
+
 		</div>
 
         @include('inc/message')
@@ -139,13 +152,30 @@
 	                        </div>
 	                    </div>
 	                    <div class="row ">
-	                        <div class="col-2 pull-right">
-	                            <button type="button" id="" class="btn btn-primary  empFilter">
+	          
+	                        {{-- <div class="col-10 pull-right">
+	                               <a id="" href="{{ url('/hr/recruitment/employee/employee_data_Bangla')}}" class="btn-sm btn btn-primary">
+	                            <i></i>
+	                            View Bangla
+	                            </a>
+	                        </div> --}}
+	             
+
+	                  {{--       <div class="col-2 pull-right">
+	                     
+
+	                                <button type="button" id="" class="btn btn-primary  empFilter">
 	                            <i class="fa fa-search"></i>
 	                            Search
 	                            </button>
 	                        </div>
+ --}}
+
 	                    </div>
+
+	                
+
+
 		            </form>
 		        </div>
 		    </div>

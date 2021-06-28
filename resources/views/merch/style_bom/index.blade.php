@@ -46,7 +46,7 @@
                         @include('merch.common.style_info')
                     </div>
                 </div>
-                <div class="panel panel-info table-list-section">
+                <div class="panel panel-info table-list-section" id='styledetail'>
                         <form class="form-horizontal" role="form" method="post" id="bomForm">
                             <input type="hidden" name="stl_id" value="{{ $style->stl_id }}">
                             <input type="hidden" id="change-flag" value="0">
@@ -431,6 +431,20 @@
           $(".app-loader").hide();
         }
     };
+
+$("#headingOne").click(
+function(){
+    if($('#styledetail').hasClass('table-list-section')){
+$("#styledetail").removeClass("table-list-section").addClass("table-list-section-toggle");
+} else if ($('#styledetail').hasClass('table-list-section-toggle')){
+    $("#styledetail").removeClass("table-list-section-toggle").addClass("table-list-section");
+}
+else{
+    console.log('sorry');
+}
+
+});
+ 
 </script>
 @endpush
 @endsection

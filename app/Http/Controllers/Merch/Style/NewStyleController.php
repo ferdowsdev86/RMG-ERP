@@ -2343,6 +2343,7 @@ class NewStyleController extends Controller
 
       $data = new Style;
       // Style Data Store
+      $data->stl_year         = $request->stl_year;
       $data->stl_type         = $request->stl_order_type;
       $data->mr_buyer_b_id    = $request->b_id;
       $data->prd_type_id      = $request->prd_type_id;

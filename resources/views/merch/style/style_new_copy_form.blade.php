@@ -135,7 +135,8 @@
                             <div class="row">
                                 <div class="col-sm-6">
     
-                                    <span style="color: green">* Production Type ({{ $style->stl_type == 'Development' ? 'Development' : 'Bulk'}})</span>
+                                    {{-- <span style="color: green">* Production Type ({{ $style->stl_type == 'Development' ? 'Development' : 'Bulk'}})</span> --}}
+                                    <span style="color: green">* Production Type </span>
                                     <div class="row mt-3">
     
                                         <div class="col-sm-6" id="buyerSection">

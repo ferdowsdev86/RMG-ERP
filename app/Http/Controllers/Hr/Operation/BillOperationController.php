@@ -45,6 +45,7 @@ class BillOperationController extends Controller
     	$input['subSection'] = $input['subSection']??'';
         $input['area'] = $input['area']??'';
         $input['location'] = $input['location']??'';
+        $input['designation'] = $input['designation']??'';
         
     	try {
             if($input['date_type'] == 'month'){
@@ -87,6 +88,9 @@ class BillOperationController extends Controller
             })
             ->when(!empty($input['department']), function ($query) use($input){
                return $query->where('emp.as_department_id',$input['department']);
+            })
+            ->when(!empty($input['designation']), function ($query) use($input){
+               return $query->where('emp.as_designation_id',$input['designation']);
             })
             ->when(!empty($input['line']), function ($query) use($input){
                return $query->where('emp.as_line_id', $input['line']);

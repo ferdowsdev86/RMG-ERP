@@ -927,6 +927,7 @@ a.permission-item.card-link {
 }
 .navbar-list li>a{
     min-height: 0;
+    line-height: 0;
 }
 .iq-search-bar .search-input {
     border-radius: 15px;

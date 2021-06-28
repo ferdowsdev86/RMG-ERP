@@ -330,13 +330,13 @@ $(document).on('change','#section', function(){
   $("#subsection").empty().html('<option value="">All Sub Section</option>');
 $.ajax({
 type:'get',
-url: '{{url("hr/reports/sub_section_call1")}}',           
+url: '{{url("hr/reports/sub_section_callll")}}',           
 data:{
 'section':$('#section').val(),
 },
 success:function(data){
-  // $('#tabledata').html(data);
-  // console.log(data)
+  $('#tabledata').html(data);
+  console.log(data)
   $("#subsection").select2({
      data: data
  })

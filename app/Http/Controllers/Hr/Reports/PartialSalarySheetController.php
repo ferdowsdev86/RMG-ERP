@@ -26,6 +26,12 @@ use Illuminate\Http\Request;
 
 class PartialSalarySheetController extends Controller
 {
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+    }
+
+    
     public function convertMonthNameToNumber($month)
     {
         return Carbon::parse("1 $month")->month;
@@ -34,6 +40,15 @@ class PartialSalarySheetController extends Controller
     public function index()
     {
 
+// $x= DB::select('call get_unit_name_by_id()');
+// // return $x;
+//              $x=$x[0];
+//              $x=collect($x)->pluck('hr_unit_name')->first();
+//              // ->first();
+               
+//                 // ->pluck('hr_unit_name')
+//                 // ->first();
+// dd($x);
         // dd('ddd');
         if(auth()->user()->hasRole('Buyer Mode')){
             return redirect('hrm/operation/salary-sheet');
@@ -669,7 +684,7 @@ public function printload(Request $request)
             $location_name = location_by_id()
           ->pluck('hr_location_name', 'hr_location_id');
 
-// dd($location);
+// dd($unit_name);
 
         $printload_date =  DB::select('call hr_partial_salary_print_prc
             ("'.$unit.'"

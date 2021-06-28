@@ -68,7 +68,7 @@
 
                 <div class="row">
                     <div class="col">
-                        <form role="form" method="post" action="{{ url("hr/reports/bonus-report") }}" id="formReport">
+                        <form role="form" method="get" action="{{ url("hr/reports/bonus-report") }}" id="formReport">
                             @csrf
                             <div class="iq-card" id="result-section">
                                 <div class="iq-card-header d-flex mb-0">
@@ -76,7 +76,7 @@
                                         <div class="row">
                                             <div style="width: 10%; float: left; margin-left: 15px; margin-top: 2px;">
                                                 <div id="result-section-btn">
-                                                    <button class="btn btn-sm btn-primary hidden-print"
+                                                    <button type="button" class="btn btn-sm btn-primary hidden-print"
                                                             onclick="printDiv('report_section')" data-toggle="tooltip"
                                                             data-placement="top" title=""
                                                             data-original-title="Print Report"><i
@@ -115,8 +115,11 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="col-5 pl-0">
+                                                    <div class="col-8 pl-0">
                                                         <div class="text-right">
+                                                            <a class="btn view no-padding refresh-filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Refresh Filter">
+                                                                <i class="las la-sync-alt" style="color: rgb(85 154 73); border-color:#be7979"></i>
+                                                            </a>
                                                             <a class="btn view no-padding clear-filter"
                                                                data-toggle="tooltip" data-placement="top" title=""
                                                                data-original-title="Clear Filter">
@@ -241,14 +244,14 @@
     <hr class="mt-2">
     <div class="form-group has-float-label select-search-group">
         <?php
-        $payType = ['all' => 'All', 'cash' => 'Cash', 'rocket' => 'Rocket', 'bKash' => 'bKash', 'dbbl' => 'Duch-Bangla Bank Limited.'];
+        $payType = ['all' => 'All', 'cash' => 'Cash', 'rocket' => 'Rocket', 'bKash' => 'bKash', 'dbbl' => 'Dutch-Bangla Bank Limited.'];
         ?>
         {{ Form::select('pay_status', $payType, 'all', ['placeholder'=>'Select Payment Type', 'class'=>'form-control capitalize select-search', 'id'=>'paymentType']) }}
         <label for="paymentType">Payment Type</label>
     </div>
 @endsection
 {{--  --}}
-@include('common.right-modal')
+@include('hr.common.right-modal')
 @include('common.right-navbar')
 
 @push('js')

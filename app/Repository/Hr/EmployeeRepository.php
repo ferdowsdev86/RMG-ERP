@@ -214,19 +214,21 @@ class EmployeeRepository
 
     public function getEmployeeByAssociateId($selected = null){
         $query = DB::table('hr_as_basic_info')
-        ->whereIn('as_unit_id', auth()->user()->unit_permissions())
-        ->whereIn('as_location', auth()->user()->location_permissions());
-        if($selected != null){
-            $query->select($selected);
-        }
-        return $query->get();
+            ->whereIn('as_unit_id', auth()->user()->unit_permissions())
+            ->whereIn('as_location', auth()->user()->location_permissions());
+            if($selected != null){
+                $query->select($selected);
+            }
+            return $query->get();
     }
 
     /* Employee filter */
     public function getEmployeeByFilter($input, $dataRow)
     {
+        $input['unit'] = collect($input['unit'])->filter();
+        $input['location'] = collect($input['location'])->filter();
+        
         $collection = collect($dataRow)->whereNotIn('as_id', config('base.ignore_salary'))->sortByDesc('gross');
-
         if(isset($input['employee']) && $input['employee'] != null && $input['report_format'] == 0){
             $collection = collect($collection)->where('as_id', 'LIKE', '%'.$input['employee'] .'%');
         }
@@ -235,14 +237,13 @@ class EmployeeRepository
             $collection = collect($collection)->whereBetween('gross', [$input['min_sal'], $input['max_sal']]);
         }
 
-        if(isset($input['unit']) && $input['unit'] != null){
+        if(isset($input['unit']) && count($input['unit']) > 0){
             $collection = collect($collection)->whereIn('as_unit_id', $input['unit']);
         }
 
-        if(isset($input['location']) && $input['location'] != null){
+        if(isset($input['location']) && count($input['location']) > 0){
             $collection = collect($collection)->whereIn('as_location', $input['location']);
         }
-
         if(isset($input['pay_status']) && $input['pay_status'] != null){
             if($input['pay_status'] == 'cash'){
                 $collection = collect($collection)->where('cash_payable', '>', 0);
@@ -252,7 +253,7 @@ class EmployeeRepository
         }
 
         if(isset($input['area']) && $input['area'] != null){
-            $collection = collect($collection)->whereIn('as_area_id', $input['area']);
+            $collection = collect($collection)->where('as_area_id', $input['area']);
         }
 
         if(isset($input['department']) && $input['department'] != null){
@@ -348,4 +349,7 @@ class EmployeeRepository
 
             });
     }
+
+
+    
 }

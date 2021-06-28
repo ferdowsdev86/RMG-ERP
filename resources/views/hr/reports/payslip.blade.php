@@ -122,7 +122,7 @@
                         </div>
                         <div class="form-group has-float-label select-search-group">
                             <?php
-                              $payType = ['all'=>'All', 'cash'=>'Cash', 'rocket'=>'Rocket', 'bKash'=>'bKash', 'dbbl'=>'Duch-Bangla Bank Limited.'];
+                              $payType = ['all'=>'All', 'cash'=>'Cash', 'rocket'=>'Rocket', 'bKash'=>'bKash', 'dbbl'=>'Dutch-Bangla Bank Limited.'];
                             ?>
                             {{ Form::select('pay_status', $payType, 'all', ['placeholder'=>'Select Payment Type', 'class'=>'form-control capitalize select-search', 'id'=>'paymentType']) }}
                             <label for="paymentType">Payment Type</label>
@@ -199,7 +199,7 @@
                     <div class="col-sm-12 align-right no-padding-right no-padding-left">
 
                             @if (!empty(request()->has('unit')))
-                              <button type="button" onClick="printPayslip('html-2-pdfwrapper')" class="btn btn-warning btn-sm" title="Print" style="margin-bottom: 20px;">
+                              <button type="button" onClick="printDiv('html-2-pdfwrapper')" class="btn btn-warning btn-sm" title="Print" style="margin-bottom: 20px;">
                                  <i class="fa fa-print"></i>
                               </button>
                               <button type="button"  id="excel"  class="showprint btn btn-success btn-sm" style="margin-bottom: 20px;">
@@ -440,19 +440,6 @@ $(document).ready(function(){
         }
 
     }
-
-    function printPayslip(divName)
-    {
-        var myWindow=window.open('','PRINT','width=800,height=800');
-        myWindow.document.write('<html><head></head><body>');
-        myWindow.document.write(document.getElementById(divName).innerHTML);
-        myWindow.document.write('</body></html>');
-        myWindow.document.close();
-        myWindow.focus();
-        myWindow.print();
-        myWindow.close();
-    }
-
 
     function attLocation(loc){
     window.location = loc;

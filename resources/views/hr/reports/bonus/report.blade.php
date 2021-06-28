@@ -2,10 +2,15 @@
 	<div class="panel-body">
 		@php
 			$urldata = http_build_query($input) . "\n";
-			$groupUnit = ($input['group_unit']??($input['unit']??''));
-
+			if(isset($input['group_unit'])){
+				$groupUnit[] = ($input['group_unit']??'');
+			}else{
+				$groupUnit = $input['unit']??[];
+			}
 		@endphp
-		<a href='{{ url("hr/reports/bonus-report?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 21px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
+		
+		<a href='{{ url("hr/reports/bonus-report?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 21px; left: 72px;"><i class="fa fa-file-excel-o"></i></a>
+		
 		<div class="content_list_section"  id="report_section">
 			<style type="text/css">
 				.page-data{
@@ -367,9 +372,9 @@
     	var part = e;
     	var input = @json($urldata);
     	var pareUrl = input+part;
-    	$('#right_modal_jobcard').modal('show');
-	    $('#modal-title-right').html(body+' Report');
-	    $("#content-result").html(loaderContent);
+    	$('#right_modal_common').modal('show');
+	    $('#modal-title-common').html(body+' Report');
+	    $("#content-result-common").html(loaderContent);
     	$.ajax({
             url: mainurl+pareUrl,
             data: {
@@ -380,7 +385,7 @@
             	// console.log(response);
                 if(response !== 'error'){
                 	setTimeout(function(){
-                		$("#content-result").html(response);
+                		$("#content-result-common").html(response);
                 	}, 1000);
                 }else{
                 	console.log(response);

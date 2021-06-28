@@ -64,7 +64,7 @@
                             <div class="row">
                               <div style="width: 10%; float: left; margin-left: 15px; margin-top: 2px;">
                                 <div id="result-section-btn">
-                                  <button type="button" class="btn btn-sm btn-primary hidden-print" onclick="printDiv('report_section')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
+                                  <button type="button" class="btn btn-sm btn-primary hidden-print" onclick="printDiv('report_section')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="margin-top: 3px;"><i class="las la-print"></i> </button>
                                 </div>
                               </div>
                               <div class="text-center" style="width: 47%; float: left">
@@ -189,7 +189,7 @@
   <hr class="mt-2">
   <div class="form-group has-float-label select-search-group">
     <?php
-      $payType = ['all'=>'All', 'cash'=>'Cash', 'rocket'=>'Rocket', 'bKash'=>'bKash', 'dbbl'=>'Duch-Bangla Bank Limited.'];
+      $payType = ['all'=>'All', 'cash'=>'Cash', 'rocket'=>'Rocket', 'bKash'=>'bKash', 'dbbl'=>'Dutch-Bangla Bank Limited.'];
     ?>
     {{ Form::select('pay_status', $payType, 'all', ['placeholder'=>'Select Payment Type', 'class'=>'form-control capitalize select-search', 'id'=>'paymentType']) }}
     <label for="paymentType">Payment Type</label>
@@ -205,6 +205,38 @@
   @if(!Request::get('unit')) 
     advFilter();
   @endif
+  $(document).on('click', '.yearly-activity', function() {
+      let id = $(this).data('id');
+      let associateId = $(this).data('eaid');
+      let name = $(this).data('ename');
+      let designation = $(this).data('edesign');
+      let yearMonth = $(this).data('yearmonth');
+      $("#modal-title-right").html(' '+name+' Salary Details');
+      $('#right_modal_jobcard').modal('show');
+      $("#content-result").html(loaderContent);
+      $.ajax({
+          url: '/hr/operation/unit-wise-salary-sheet',
+          type: "GET",
+          data: {
+              as_id: [associateId],
+              year_month: yearMonth,
+              sheet:0,
+              perpage:1
+          },
+          type: "GET",
+          dataType: "json",
+          success: function(response){
+              if(response !== 'error'){
+                setTimeout(function(){
+                  $("#content-result").html(response.view);
+                }, 1000);
+              }else{
+                console.log(response.view);
+              }
+          }
+      });
+  });
+  
 </script>
 @endpush
 @endsection

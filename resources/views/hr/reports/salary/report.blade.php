@@ -10,7 +10,7 @@
 			}
 		@endphp
 
-		<a href='{{ $modeUrl }}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 19px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
+		<a href='{{ $modeUrl }}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 21px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
 
 		
 		<div id="report_section" class="report_section">
@@ -73,7 +73,7 @@
           	<div style="width:26%; padding-left:15px; padding-right:15px; float:left;">
           		<p class="subhead-left-text"> <b>	Unit : </b>
           				@php
-          					if($input['unit'] != null){
+          					if(isset($input['unit']) && $input['unit'] != null){
           						foreach($input['unit'] as $un){
           							echo $unit[$un]['hr_unit_short_name']??'';
           							echo ', ';
@@ -85,7 +85,7 @@
           		</p>
           		<p class="subhead-left-text"> <b>	Location : </b>
           				@php
-          					if($input['location'] != null){
+          					if(isset($input['location']) && $input['location'] != null){
           						foreach($input['location'] as $lo){
           							echo $location[$lo]['hr_location_short_name']??'';
           							echo ', ';
@@ -120,7 +120,7 @@
           	<div style="width:10%; float:left;">
           		<p class="subhead-left-text"> <b>	Area : </b> 
         				@php
-        					if($input['area'] != null){  
+        					if(isset($input['area']) && $input['area'] != null){  
         							echo $area[$input['area']]['hr_area_name']??'';
         					}else{
         						echo 'ALL';
@@ -129,7 +129,7 @@
           		</p>
           		<p class="subhead-left-text"> <b>	Floor : </b>
           			@php
-        					if($input['floor_id'] != null){  
+        					if(isset($input['floor_id']) && $input['floor_id'] != null){  
         							echo $floor[$input['floor_id']]['hr_floor_name']??'';
         					}else{
         						echo 'ALL';
@@ -138,7 +138,7 @@
           		</p>
           		<p class="subhead-left-text"> <b>	Line : </b> 
           			@php
-        					if($input['line_id'] != null){  
+        					if(isset($input['line_id']) && $input['line_id'] != null){  
         							echo $line[$input['line_id']]['hr_line_name']??'';
         					}else{
         						echo 'ALL';
@@ -162,7 +162,7 @@
           	<div style="width:21%; float:left;">
           		<p class="subhead-left-text"> <b> Department : </b>
           			@php
-        					if($input['department'] != null){  
+        					if(isset($input['department']) && $input['department'] != null){  
         							echo $department[$input['department']]['hr_department_name']??'';
         					}else{
         						echo 'ALL';
@@ -171,7 +171,7 @@
           		</p>
           		<p class="subhead-left-text"> <b> Section : </b>
           			@php
-        					if($input['section'] != null){  
+        					if(isset($input['section']) && $input['section'] != null){  
         							echo $section[$input['section']]['hr_section_name']??'';
         					}else{
         						echo 'ALL';
@@ -180,7 +180,7 @@
           		</p>
           		<p class="subhead-left-text"> <b> Sub-section : </b> 
           			@php
-        					if($input['subSection'] != null){  
+        					if(isset($input['subSection']) && $input['subSection'] != null){  
         							echo $subSection[$input['subSection']]['hr_subsec_name']??'';
         					}else{
         						echo 'ALL';
@@ -193,7 +193,7 @@
           		
           		<p class="subhead-left-text"> <b> OT/Non-OT : </b> <span class="subhead-right-text">
           			@php
-        					if($input['otnonot'] != null){  
+        					if(isset($input['otnonot']) && $input['otnonot'] != null){  
         						if($input['otnonot'] == 1){
         							echo 'OT';
         						}else{
@@ -208,7 +208,7 @@
           		
           		<p class="subhead-left-text"> <b> Payment Type : </b> <span class="subhead-right-text"> 
           				@php
-        					if($input['pay_status'] != null && $input['pay_status'] != 'all'){  
+        					if(isset($input['pay_status']) && $input['pay_status'] != null && $input['pay_status'] != 'all'){  
         						echo $input['pay_status'];
         					}else{
         						echo 'ALL';
@@ -347,7 +347,7 @@
 			            		{{ bn_money($totalNet) }}
 			            	</td>
 			            	<td>
-			            		<button type="button" class="btn btn-primary btn-sm yearly-activity" data-id="{{ $employee->as_id}}" data-eaid="{{ $employee->as_id }}" data-ename="{{ $employee->as_name }}" data-edesign="{{ $designationName }}" data-yearmonth="{{ $input['year_month'] }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Employee Salary Report' ><i class="fa fa-eye"></i></button>
+			            		<button type="button" class="btn btn-primary btn-sm yearly-activity" data-id="{{ $employee->as_id}}" data-eaid="{{ $employee->as_id }}" data-ename="{{ $employee->as_name }}" data-edesign="{{ $designationName }}" data-yearmonth="{{ $input['year_month'] }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Employee Salary Sheet' ><i class="fa fa-eye"></i></button>
 			            	</td>
 		            	</tr>
 	            	@else
@@ -402,7 +402,7 @@
 			            		{{ bn_money($totalNet) }}
 			            	</td>
 			            	<td>
-			            		<button type="button" class="btn btn-primary btn-sm yearly-activity" data-id="{{ $employee->as_id}}" data-eaid="{{ $employee->as_id }}" data-ename="{{ $employee->as_name }}" data-edesign="{{ $designationName }}" data-yearmonth="{{ $input['year_month'] }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Employee Salary Report' ><i class="fa fa-eye"></i></button>
+			            		<button type="button" class="btn btn-primary btn-sm yearly-activity" data-id="{{ $employee->as_id}}" data-eaid="{{ $employee->as_id }}" data-ename="{{ $employee->as_name }}" data-edesign="{{ $designationName }}" data-yearmonth="{{ $input['year_month'] }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Employee Salary Sheet' ><i class="fa fa-eye"></i></button>
 			            	</td>
 		            	</tr>
 	            	
@@ -608,35 +608,6 @@
 {{--  --}}
 
 <script type="text/javascript">
-    $(document).on('click', '.yearly-activity', function() {
-    	let id = $(this).data('id');
-        let associateId = $(this).data('eaid');
-        let name = $(this).data('ename');
-        let designation = $(this).data('edesign');
-        let yearMonth = $(this).data('yearmonth');
-    	$("#modal-title-right").html(' '+name+' Salary Details');
-      	$('#right_modal_jobcard').modal('show');
-      	$("#content-result").html(loaderContent);
-    	$.ajax({
-            url: '/hr/reports/employee-salary-modal',
-            type: "GET",
-            data: {
-                as_id: associateId,
-                year_month: yearMonth
-            },
-            type: "GET",
-            success: function(response){
-            	// console.log(response);
-                if(response !== 'error'){
-                	setTimeout(function(){
-                		$("#content-result").html(response);
-                	}, 1000);
-                }else{
-                	console.log(response);
-                }
-            }
-        });
-    });
     
     @if(auth()->user()->hasRole('Buyer Mode'))
     	var mainurl = '/hrm/reports/salary-report?';
@@ -648,7 +619,7 @@
     	var input = $("#filterForm").serialize() + '&' + $("#formReport").serialize();
     	{{-- var input = @json($urldata); --}}
     	var pareUrl = input+part;
-    	// console.log(mainurl+pareUrl)
+    	console.log(mainurl+pareUrl)
     	$("#modal-title-right-group").html(' '+body+' Salary Details');
     	$('#right_modal_lg-group').modal('show');
     	$("#content-result-group").html(loaderContent);

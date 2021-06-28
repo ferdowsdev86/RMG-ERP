@@ -126,7 +126,9 @@
 
 
 
-                $total = $salary_pay + $ot - $salary['absent_deduct'] + $salary['adjust'];
+                $total  = $salary['total_payable'] + $salary['stamp'];
+                $adjust = $total - ($salary['salary_payable'] + $ot); 
+                $adjust = $adjust > 2?$adjust:0;
 
 
 
@@ -165,7 +167,7 @@
                     <td>মজুরী সমন্বয় বাবদ</td>
                     <td></td>
                     <td></td>
-                    <td style="text-align: right;">{{eng_to_bn(bn_money(number_format(($salary['adjust']),2,".","")))}}</td>
+                    <td style="text-align: right;">{{eng_to_bn(bn_money(number_format(($adjust),2,".","")))}}</td>
                 </tr>
                 <tr>
                     <td></td>

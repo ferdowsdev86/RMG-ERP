@@ -493,7 +493,7 @@
 
       $('#auditSalary').on("click", function(){
 
-        var status = 0;
+          var status = 0;
           if ($("#status").is(":checked")) { 
               status = 1;
           }

@@ -316,5 +316,11 @@ class Employee extends Model
         return (int) $diff;
     }
 
+
+    public static function getActiveEmployeeAsId()
+    {
+        return self::where('as_status',1)->pluck('associate_id','as_id');
+    }
+
    
 }

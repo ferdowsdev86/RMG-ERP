@@ -13,9 +13,9 @@
     max-width: 50%;
     width: 50%;
 }
-    .step{
+    /* .step{
         transform: rotate(-48deg);
-    }
+    } */
     li.a{
         text-decoration: none;
     }

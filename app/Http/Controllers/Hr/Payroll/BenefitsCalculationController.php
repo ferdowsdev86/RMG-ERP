@@ -146,7 +146,7 @@ class BenefitsCalculationController extends Controller
 	        $details->service_days   = $days;
 
 	        $earned = EarnedLeave::where('associate_id', $request->emp_id)
-                        ->where('year', date('Y'))
+                        ->where('leave_year', date('Y'))
                         ->first();
             
             $details->remain = $earned->remaining??0;
@@ -230,7 +230,7 @@ class BenefitsCalculationController extends Controller
                 $months = floor(($diff - $years * 365*60*60*24) / (30*60*60*24));  
 
                 $earned = EarnedLeave::where('associate_id', $request->associate_id)
-                        ->where('year', date('Y'))
+                        ->where('leave_year', date('Y'))
                         ->first();
             
 

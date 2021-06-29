@@ -305,6 +305,14 @@ class ShiftRepository
 		}
 	}
 
+	/**
+     * sync bill with a shift, if not exist add 
+     *
+     * @param  int     $id  shift_id 
+     * @param  Request $request
+     * 
+     */
+
 	public function syncBill($id, $request)
 	{
 		$shift = Shift::with(['bills'])->findOrFail($id);
@@ -349,6 +357,15 @@ class ShiftRepository
 	}
 
 
+	/**
+     * store shift data 
+     *
+     * @param  Request  $request 
+     * @param  integer  $unit
+     * @return collection
+     */
+
+
 	public function storeShift($request, $unit)
 	{
 		$shift = new Shift(); 
@@ -372,6 +389,14 @@ class ShiftRepository
 
 	}
 
+	/**
+     * add bill to a shift
+     *
+     * @param  array    $bills  bill_type_id 
+     * @param  int      $shift_id
+     * 
+     */
+
 	public function attachBill($bills, $shift_id)
 	{
 
@@ -385,6 +410,14 @@ class ShiftRepository
         }
 
 	}
+
+	/**
+     * get a days shift and bill information by code 
+     *
+     * @param  date     $date 
+     * @param  array    $code
+     * @return collection
+     */
 
 	protected function getBillByTodaysCode($date = null, $code = [])
 	{
@@ -409,6 +442,15 @@ class ShiftRepository
 
 	}
 
+	/**
+     * generate unique shift code 
+     * U = unit, second value is unit code, and next is shift
+     *
+     * @param  int     $unit 
+     * @param  string  $name 
+     * @return string  
+     */
+
 	protected function shiftCodeGenerator($unit, $name)
 	{
 
@@ -417,11 +459,20 @@ class ShiftRepository
         foreach ($words as $w) {
             $acronym .= $w[0];
         }
-        // U = unit, second value is unit code, and next is shift
+        
         $code = 'U'.$unit.$acronym;
         return $this->getShiftCodeExist($code, $code);
 
 	}
+
+	/**
+     * check shift code exist or not, if exist increment 
+     *
+     * @param  string     $code 
+     * @param  string     $newcode modified code 
+     * @param  int        $count  this will added to the code for unique code 
+     * @return string
+     */
 
 	protected function getShiftCodeExist($code, $newCode = null, $count = 0)
 	{

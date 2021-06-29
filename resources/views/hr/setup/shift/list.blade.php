@@ -63,7 +63,7 @@
                                             {{-- <button type="button" class="btn btn-xs btn-success shift_times_btn" value="{{ $letters }}" data-toggle="modal" data-target="#myModal"><i class="fa fa-eye"></i></button> --}}
                                             {{--  --}}
                                             {{-- <a href="{{ url('hr/setup/shift/'.$shift->hr_shift_id) }}" type="button" class='btn btn-xs btn-danger' data-toggle="tooltip" title="Delete" onclick="return confirm('Are you sure?')"><i class="ace-icon fa fa-trash bigger-120"></i></a> --}}
-                                            <a type="button" href="{{ url('hr/operation/shift/'.$shift->hr_shift_id) }}" class='btn btn-xs btn-primary' data-toggle="tooltip" title="Edit"> <i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                            <a type="button" href="{{ url('hr/operation/shift/'.$shift->hr_shift_id) }}" class='btn btn-xs btn-primary' data-toggle="tooltip" title="Edit"> <i class="ace-icon fa fa-pencil bigger-120"></i></a> &nbsp;
                                             <button type="button" class="btn btn-xs btn-success shift_history_btn" data-id="{{ $shift->hr_shift_id }}" ><i class="fa fa-history"></i></button>
                                         </div>
                                     </td>

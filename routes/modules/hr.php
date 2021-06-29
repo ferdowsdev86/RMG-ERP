@@ -751,14 +751,22 @@ Route::group(['middleware' => 'permission:Performance Appraisal'], function(){
 });
 
 //shift
-Route::get('hr/operation/shift','Hr\Setup\ShiftController@shift')->middleware(['permission:Shift Assign']);
-Route::get('hr/operation/shift/list','Hr\Setup\ShiftController@list')->middleware(['permission:Shift Assign']);
-Route::get('hr/operation/shift/{id}','Hr\Setup\ShiftController@edit')->middleware(['permission:Shift Assign']);
-Route::get('hr/operation/getshift/{id}','Hr\Setup\ShiftController@view')->middleware(['permission:Shift Assign']);
-Route::get('hr/operation/shift_update/{hr_shift_id}','Hr\Setup\ShiftController@shiftUpdate')->middleware(['permission:Shift Assign']);
+Route::get('hr/operation/shift','Hr\Setup\ShiftController@shift');
+Route::get('hr/operation/shift/list','Hr\Setup\ShiftController@list');
+
+// shift edit
+Route::group(['middleware' => 'permission:Shift Assign'], function(){
+	Route::get('hr/operation/shift/{id}','Hr\Setup\ShiftController@edit');
+	Route::post('hr/operation/shift/update-time/{id}','Hr\Setup\ShiftController@updateShiftTime');
+	Route::post('hr/operation/shift/sync-bill/{id}','Hr\Setup\ShiftController@syncBill');
+
+	Route::get('hr/operation/getshift/{id}','Hr\Setup\ShiftController@view');
+	Route::get('hr/operation/shift_update/{hr_shift_id}','Hr\Setup\ShiftController@shiftUpdate');
+});
+
 Route::get('hr/setup/getShiftListByLineID','Hr\Setup\ShiftController@getShiftListByLineID');
 Route::get('hr/setup/shift/{hr_shift_id}','Hr\Setup\ShiftController@shiftDelete');
-Route::post('hr/setup/shift_update','Hr\Setup\ShiftController@shiftUpdateStore');
+Route::post('hr/setup/shift/update','Hr\Setup\ShiftController@shiftUpdateStore');
 
 //---------HR / Setup-----------//
 
@@ -1179,6 +1187,10 @@ Route::get('hr/reports/employee-yearly-activity-report-modal', 'Hr\Reports\Daily
 
 // Daily Attendance Report
 Route::get('hr/reports/daily-attendance-activity', 'Hr\Reports\DailyActivityReportController@attendance');
+
+Route::get('hr/reports/daily-attendance-management', 'Hr\Reports\DailyActivityReportController@management');
+
+
 Route::get('hr/reports/daily-attendance-activity-report', 'Hr\Reports\DailyActivityReportController@attendanceReport');
 Route::get('hr/reports/daily-present-absent-activity-report', 'Hr\Reports\DailyActivityReportController@presentAbsentReport');
 Route::get('hr/reports/activity-report-excle', 'Hr\Reports\DailyActivityReportController@activityExcle');
@@ -1453,7 +1465,17 @@ Route::post('hr/operation/partial-salary-process', 'Hr\Reports\PartialSalaryShee
 Route::get('hr/operation/partial-salary-print', 'Hr\Reports\PartialSalarySheetController@print');
 Route::get('hr/operation/partial-salary-printload', 'Hr\Reports\PartialSalarySheetController@printload');
 
-	
+
+Route::get('hr/recruitment/employee/employee_data_Bangla', 'Hr\Recruitment\EmployeeBanglaController@index');
+
+Route::get('hr/recruitment/employee/dropdown_data_Bangla', 'Hr\Recruitment\EmployeeBanglaController@getDropdownData');
+
+Route::get('hr/recruitment/employee/bangla_employee_data', 'Hr\Recruitment\EmployeeBanglaController@getData');
+
+
+
+
+
 // aminul route create end
 
 

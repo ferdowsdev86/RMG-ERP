@@ -723,15 +723,14 @@ class AttendaceBulkManualController extends Controller
 
              // check firday outtime
             $friday_att = [];
-            if($info->shift_roaster_status == 1 ){
 
-                $friday_att = DB::table('hr_att_special')
-                                ->where('as_id', $info->as_id)
-                                ->where('in_date','>=', $startDay)
-                                ->where('in_date','<=', $endDay)
-                                ->get()
-                                ->keyBy('in_date');
-            }
+            $friday_att = DB::table('hr_att_special')
+                            ->where('as_id', $info->as_id)
+                            ->where('in_date','>=', $startDay)
+                            ->where('in_date','<=', $endDay)
+                            ->get()
+                            ->keyBy('in_date');
+            
        
           for($i=$iEx; $i<=$totalDays; $i++) {
             $date       = ($year."-".$month."-".$i);

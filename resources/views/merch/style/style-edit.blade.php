@@ -109,8 +109,9 @@
                         <div class="row">
                             <div class="col-sm-6">
 {{--                                <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development" required="required" readonly>--}}
-      {{-- communt out 24.06.21  --}}
-                               {{--  <span style="color: green">* Production Type ({{ $style->stl_type == 'D' ? 'Development' : 'Bulk'}})</span> --}}
+                                <span style="color: green">* Production Type </span>
+                                {{-- <span style="color: green">* Production Type ({{ $style->stl_type == 'Development' ? 'Development' : 'Bulk'}})</span> --}}
+
                                 <div class="row mt-3">
 
                                     <div class="col-sm-6" id="buyerSection">

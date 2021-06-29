@@ -135,7 +135,7 @@ class EmployeeRepository
                 });
                 $q->orWhere(function($qa) use ($date){
                     $qa->whereIn('as_status',[2,3,4,5,6,7,8]);
-                    $qa->where('as_status_date' , '>=', $date);
+                    $qa->where('as_status_date' , '>', $date);
                 });
 
             })

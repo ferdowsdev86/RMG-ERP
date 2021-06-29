@@ -24,84 +24,6 @@ class ShiftRepository
 	}
 
 
-	public function get($date = null, $unit = [])
-	{
-
-		$data = $this->getBillByTodaysCode('2021-06-28', ['U1T-2','G22','B1','U1T-1']);
-
-		dd($data);
-
-		$unitList = auth()->user()->unit_permissions();
-		$date 	= $date??date('Y-m-d');
-		$unit   = !empty($unit)?collect($unitList)->intersect($unit):$unitList;
-
-		$getShifts  = Shift::with(['unit','bills','breaks','customBreaks','histories'])
-					->whereIn('hr_shift_unit_id', $unit)
-					->where('hr_shift_status', 1)
-					->orderBy('hr_shift_id', 'desc')
-					->get();
-
-		$shifts = [];
-		//get information based on current day
-		foreach($getShifts as $k => $shift){
-			$shifts[$k] = $shift;
-			$shifts[$k]->current_break_rules = [];
-			$shifts[$k]->current_shift_time = $shift->default_shift_time;
-
-			if(count($shift->customBreaks) > 0){
-				$shifts[$k]->current_break_rules = $this->filterCurrentBreakRules($shift->customBreaks, $date);
-			}
-
-			// get active shift time 
-			if(count($shift->histories) > 0){
-				$current = $this->filterCurrentShiftTime($shift->histories, $date);
-				$shifts[$k]->current_shift_time = $current == null?$shift->default_shift_time:$current;
-			}
-		}
-
-		return $shifts;
-	}
-
-	public function getShiftRoaster($date = null)
-	{
-		$date = $date??date('Y-m-d');
-		$col  = 'day_'.((int) date('d', strtotime($date)));
-		return  ShiftRoaster::select($col.' as shift','shift_roaster_associate_id')
-			->where('shift_roaster_month', date('n', strtotime($date)))
-			->where('shift_roaster_year',date('Y', strtotime($date)))
-			->get()
-			->filter(function($q){
-				return $q->shift != null;
-			})
-			->pluck('shift','shift_roaster_associate_id');
-	}
-	
-	public function getCurrentShift($date = null, $unit = [])
-	{ 
-		$date = $date??date('Y-m-d');
-
-		$shift = collect(shift_by_code())
-			->where('ot_status',0)
-			->all();
-
-		if($date == date('Y-m-d')){
-			$shift = collect($shift)
-				->where('hr_shift_start_time', '<=', date('H:i:s'))
-				->all();
-		}
-
-		if(count($unit) > 0){
-			$shift = collect($shift)
-				->whereIn('hr_shift_unit_id', $unit)
-				->all();
-
-		}
-
-		return collect($shift)->pluck('hr_shift_name','hr_shift_name');
-					
-	}
-
-
 	// get current shift by unit & name
 	public function all($date = null, $unit = [])
 	{
@@ -150,10 +72,72 @@ class ShiftRepository
 	}
 
 
+	public function get($date = null, $unit = [])
+	{
+
+		$unitList = auth()->user()->unit_permissions();
+		$date 	= $date??date('Y-m-d');
+		$unit   = !empty($unit)?collect($unitList)->intersect($unit):$unitList;
+
+		$getShifts  = Shift::with(['unit','bills','breaks','customBreaks','histories'])
+					->whereIn('hr_shift_unit_id', $unit)
+					->where('hr_shift_status', 1)
+					->orderBy('hr_shift_id', 'desc')
+					->get();
+
+		$shifts = [];
+		//get information based on current day
+		foreach($getShifts as $k => $shift){
+			$shifts[$k] = $shift;
+			$shifts[$k]->current_break_rules = [];
+			$shifts[$k]->current_shift_time = $shift->default_shift_time;
+
+			if(count($shift->customBreaks) > 0){
+				$shifts[$k]->current_break_rules = $this->filterCurrentBreakRules($shift->customBreaks, $date);
+			}
+
+			// get active shift time 
+			if(count($shift->histories) > 0){
+				$current = $this->filterCurrentShiftTime($shift->histories, $date);
+				$shifts[$k]->current_shift_time = $current == null?$shift->default_shift_time:$current;
+			}
+		}
+
+		return $shifts;
+	}
+
+	
+	public function getCurrentShift($date = null, $unit = [])
+	{ 
+		$date = $date??date('Y-m-d');
+
+		$shift = collect(shift_by_code())
+			->where('ot_status',0)
+			->all();
+
+		if($date == date('Y-m-d')){
+			$shift = collect($shift)
+				->where('hr_shift_start_time', '<=', date('H:i:s'))
+				->all();
+		}
+
+		if(count($unit) > 0){
+			$shift = collect($shift)
+				->whereIn('hr_shift_unit_id', $unit)
+				->all();
+
+		}
+
+		return collect($shift)->pluck('hr_shift_name','hr_shift_name');
+					
+	}
+
+
+
 	public function filterCurrentBill($bills, $date)
 	{
 		return collect($bills)->filter(function($bill) use ($date) {
-						return $bill->end_date >= $date || is_null($bill->end_date);
+						return ($bill->end_date >= $date || is_null($bill->end_date)) && (is_null($bill->start_date) || $bill->start_date <= $date);
 					})
 					->pluck('hr_bill_type_id')
 					->unique()
@@ -176,11 +160,6 @@ class ShiftRepository
 					})->first();
 	}
 
-	public function getShiftOutTime($shift_time, $break)
-	{
-		return Carbon::parse($shift_time)->addMinutes($break)->format('H:i:s');
-	}
-
 
 	public function getShiftEmployeeByDate($request = [], $date = null, $select = null)
 	{
@@ -196,6 +175,197 @@ class ShiftRepository
 				return $q;
 			});
 
+	}
+
+	
+	
+
+	/**
+     * get todays shift code by shift name and unit 
+     *
+     * @param  int      $unit 
+     * @param  date     $date
+     * @param  string   $name
+     * @return collection
+     */
+
+	protected function getTodaysShiftCodeByName($unit, $date = null, $name = null)
+	{
+		$date 	= $date??date('Y-m-d');
+		
+		$shifts  = Shift::with(['unit','bills','breaks','customBreaks','histories'])
+			->when($name != null, function($q) use ($name){
+				$q->where('hr_shift_name', $name);
+			})
+			->where('hr_shift_unit_id', $unit)
+			->get();
+
+		$output = [];
+		foreach($shifts as $k => $shift){
+			$key = $shift->hr_shift_name;
+
+			$output[$key] = (object)[];
+			$output[$key]->time = $shift->default_shift_time;
+			$output[$key]->bills = $this->filterCurrentBill($shift->bills, $date);
+			$output[$key]->break_rules = null;
+
+			if(count($shift->histories) > 0){
+				$current = $this->filterCurrentShiftTime($shift->histories, $date);
+				$output[$key]->time = $current == null?$shift->default_shift_time:$current;
+			}
+			if(count($shift->customBreaks) > 0){
+				$output[$key]->break_rules = $this->filterCurrentBreakRules($shift->customBreaks, $date);
+			}
+
+
+		}
+
+		// return shift information by shift name
+		if($name != null){
+			return $output[$name]??null;
+		}
+
+		return $output;
+
+	}
+
+
+	/**
+     * get bill type id by shift code 
+     *
+     * @param  date     $date 
+     * @param  array    $code
+     * @return collection
+     */
+
+	protected function getBillByTodaysCode($date = null, $code = [])
+	{
+		$date 	= $date??date('Y-m-d');
+		$properties = $this->getShiftPropertiesByTodaysCode($date, $code);
+
+		return collect($properties)->map(function($q){
+			return $q->bills;
+		})->all();
+	}
+
+	/**
+     * get a days shift properties with bill information by code 
+     *
+     * @param  date     $date 
+     * @param  array    $code
+     * @return collection
+     */
+
+	protected function getShiftPropertiesByTodaysCode($date = null, $code = [])
+	{
+		$date 	= $date??date('Y-m-d');
+		$shifts  = Shift::with(['bills','breaks','customBreaks','histories'])
+					->when(!empty($code), function($q) use ($code){
+						$q->whereIn('hr_shift_code',$code)
+						  ->orWhereHas('histories', function($p) use ($code){
+							$p->whereIn('hr_shift_code',$code);
+						});
+					})->get();
+
+		$output = [];
+		foreach($shifts as $k => $shift)
+		{
+
+			$code = $shift->hr_shift_code;
+			$bill = $this->filterCurrentBill($shift->bills, $date);
+			$break_rules = $this->filterCurrentBreakRules($shift->customBreaks, $date);
+
+			$output[$code] = (object)[];
+			$output[$code]->time = $shift->default_shift_time;
+			$output[$code]->bills = $bill;
+			$output[$code]->break_rules = $break_rules;
+
+			if(count($shift->histories) > 0 ){
+
+				foreach($shift->histories as $k1 => $history){
+					$ncode = $history->hr_shift_code;
+					$output[$ncode] = (object)[];
+					$output[$ncode]->time = $history;
+					$output[$ncode]->bills = $bill;
+					$output[$ncode]->break_rules = $break_rules;
+				}
+			}
+		}
+
+		return $output;
+
+	}
+
+	public function getShiftRoaster($date = null)
+	{
+		$date = $date??date('Y-m-d');
+		$col  = 'day_'.((int) date('d', strtotime($date)));
+		return  ShiftRoaster::select($col.' as shift','shift_roaster_associate_id')
+			->where('shift_roaster_month', date('n', strtotime($date)))
+			->where('shift_roaster_year',date('Y', strtotime($date)))
+			->get()
+			->filter(function($q){
+				return $q->shift != null;
+			})
+			->pluck('shift','shift_roaster_associate_id');
+	}
+
+	/**
+     * calculate shift out time
+     *
+     * @param  time $shift_time 
+     * @param  int  $break 
+     * @return time  
+     */
+
+	public function calculateShiftOutTime($shift_time, $break)
+	{
+		return Carbon::parse($shift_time)->addMinutes($break)->format('H:i:s');
+	}
+
+	/**
+     * generate unique shift code 
+     * U = unit, second value is unit code, and next is shift
+     *
+     * @param  int     $unit 
+     * @param  string  $name 
+     * @return string  
+     */
+
+	protected function shiftCodeGenerator($unit, $name)
+	{
+
+		$words = preg_split("/\s+/", $name);
+        $acronym = '';
+        foreach ($words as $w) {
+            $acronym .= $w[0];
+        }
+        
+        $code = 'U'.$unit.$acronym;
+        return $this->getShiftCodeExist($code, $code);
+
+	}
+
+	/**
+     * check shift code exist or not, if exist increment 
+     *
+     * @param  string     $code 
+     * @param  string     $newcode modified code 
+     * @param  int        $count  this will added to the code for unique code 
+     * @return string
+     */
+
+	protected function getShiftCodeExist($code, $newCode = null, $count = 0)
+	{
+		$shiftCode = cached_shift_code();
+
+		if(in_array($newCode, $shiftCode->keys()->toArray())){
+			$count++;
+			$newCode = $code.'-'.$count; 
+			return $this->getShiftCodeExist($code, $newCode, $count);
+		}
+
+		return $newCode;
 	}
 
 	public function store($request)
@@ -413,115 +583,4 @@ class ShiftRepository
 
 	}
 
-
-	/**
-     * get bill type id by shift code 
-     *
-     * @param  date     $date 
-     * @param  array    $code
-     * @return collection
-     */
-
-	protected function getBillByTodaysCode($date = null, $code = [])
-	{
-		$date 	= $date??date('Y-m-d');
-		$properties = $this->getShiftPropertiesByTodaysCode($date, $code);
-
-		return collect($properties)->map(function($q){
-			return $q->bills;
-		})->all();
-	}
-
-	/**
-     * get a days shift properties with bill information by code 
-     *
-     * @param  date     $date 
-     * @param  array    $code
-     * @return collection
-     */
-
-	protected function getShiftPropertiesByTodaysCode($date = null, $code = [])
-	{
-		$date 	= $date??date('Y-m-d');
-		$shifts  = Shift::with(['bills','breaks','customBreaks','histories'])
-					->when(!empty($code), function($q) use ($code){
-						$q->whereIn('hr_shift_code',$code)
-						  ->orWhereHas('histories', function($p) use ($code){
-							$p->whereIn('hr_shift_code',$code);
-						});
-					})->get();
-
-		$output = [];
-		foreach($shifts as $k => $shift)
-		{
-
-			$code = $shift->hr_shift_code;
-			$bill = $this->filterCurrentBill($shift->bills, $date);
-			$break_rules = $this->filterCurrentBreakRules($shift->customBreaks, $date);
-
-			$output[$code] = (object)[];
-			$output[$code]->time = $shift->default_shift_time;
-			$output[$code]->bills = $bill;
-			$output[$code]->break_rules = $break_rules;
-
-			if(count($shift->histories) > 0 ){
-
-				foreach($shift->histories as $k1 => $history){
-					$ncode = $history->hr_shift_code;
-					$output[$ncode] = (object)[];
-					$output[$ncode]->time = $history;
-					$output[$ncode]->bills = $bill;
-					$output[$ncode]->break_rules = $break_rules;
-				}
-			}
-		}
-
-		return $output;
-
-	}
-
-	/**
-     * generate unique shift code 
-     * U = unit, second value is unit code, and next is shift
-     *
-     * @param  int     $unit 
-     * @param  string  $name 
-     * @return string  
-     */
-
-	protected function shiftCodeGenerator($unit, $name)
-	{
-
-		$words = preg_split("/\s+/", $name);
-        $acronym = '';
-        foreach ($words as $w) {
-            $acronym .= $w[0];
-        }
-        
-        $code = 'U'.$unit.$acronym;
-        return $this->getShiftCodeExist($code, $code);
-
-	}
-
-	/**
-     * check shift code exist or not, if exist increment 
-     *
-     * @param  string     $code 
-     * @param  string     $newcode modified code 
-     * @param  int        $count  this will added to the code for unique code 
-     * @return string
-     */
-
-	protected function getShiftCodeExist($code, $newCode = null, $count = 0)
-	{
-		$shiftCode = cached_shift_code();
-
-		if(in_array($newCode, $shiftCode->keys()->toArray())){
-			$count++;
-			$newCode = $code.'-'.$count; 
-			return $this->getShiftCodeExist($code, $newCode, $count);
-		}
-
-		return $newCode;
-	}
 }

@@ -22,10 +22,10 @@ use PDF, Validator, Auth, ACL, DB, DataTables;
 class AttendaceBulkManualController extends Controller
 {
     protected $billProcess;
-    public function __construct()
+    public function __construct(BillAnnounceRepository $billProcess)
     {
         ini_set('zlib.output_compression', 1);
-        $this->billProcess = new BillAnnounceRepository;
+        $this->billProcess = $billProcess;
     }
     public function bulkManual(Request $request)
     {
@@ -498,6 +498,7 @@ class AttendaceBulkManualController extends Controller
                             }
 
                             $d = $this->billProcess->processBillAnncement($update);
+                            
                         }
                         
                     }

@@ -189,7 +189,7 @@ class ShiftRepository
      * @return collection
      */
 
-	protected function getTodaysShiftCodeByName($unit, $date = null, $name = null)
+	public function getTodaysShiftCodeByName($unit, $date = null, $name = null)
 	{
 		$date 	= $date??date('Y-m-d');
 		
@@ -238,7 +238,7 @@ class ShiftRepository
      * @return collection
      */
 
-	protected function getBillByTodaysCode($date = null, $code = [])
+	public function getBillByTodaysCode($date = null, $code = [])
 	{
 		$date 	= $date??date('Y-m-d');
 		$properties = $this->getShiftPropertiesByTodaysCode($date, $code);
@@ -256,7 +256,7 @@ class ShiftRepository
      * @return collection
      */
 
-	protected function getShiftPropertiesByTodaysCode($date = null, $code = [])
+	public function getShiftPropertiesByTodaysCode($date = null, $code = [])
 	{
 		$date 	= $date??date('Y-m-d');
 		$shifts  = Shift::with(['bills','breaks','customBreaks','histories'])
@@ -290,6 +290,50 @@ class ShiftRepository
 					$output[$ncode]->break_rules = $break_rules;
 				}
 			}
+		}
+
+		return $output;
+
+	}
+
+	/**
+     * get a  shift properties with bill information by a single code 
+     *
+     * @param  string    $code
+     * @param  date     $date 
+     * @return collection
+     */
+
+	public function getShiftPropertiesByTodaysSingleCode($code, $date = null)
+	{
+		$date 	= $date??date('Y-m-d');
+		$shift  = Shift::with(['bills','breaks','customBreaks','histories'])
+					->when($code != null, function($q) use ($code){
+						$q->where('hr_shift_code',$code)
+						  ->orWhereHas('histories', function($p) use ($code){
+							$p->where('hr_shift_code',$code);
+						});
+					})->first();
+
+		$output = (object)[];
+		if($shift){
+			$bill = $this->filterCurrentBill($shift->bills, $date);
+			$break_rules = $this->filterCurrentBreakRules($shift->customBreaks, $date);
+
+			if($shift->hr_shift_code != $code){
+				$history = $shift->histories->where('hr_shift_code', $code)->first();
+				if($history){
+					$output->time = $history;
+					$output->bills = $bill;
+					$output->break_rules = $break_rules;
+				}
+			}else{
+				$output->time = $shift->default_shift_time;
+				$output->bills = $bill;
+				$output->break_rules = $break_rules;
+			}
+
+
 		}
 
 		return $output;

@@ -406,14 +406,29 @@ class NewStyleController extends Controller
 //Techpack upload
 
   $techpackimage= null;
+  $techpackName= null;
 
   if($request->hasFile('techpack')){
+  
+    // techpack name with original name
+    // $file = $request->file('techpack');
+    // $filOriginalName = $file->getClientOriginalName();
+    // $fileName = explode(".",$filOriginalName);
+    // array_pop($fileName);
+    
+    // $fileFullName = implode($fileName) . '-' . uniqid() . '.' . $file->getClientOriginalExtension();
+    // $dir  = '/assets/files/techpack/'; 
+    // $file->move( public_path($dir) , $fileFullName );
+    // $techpackimage = $dir.$fileFullName;
 
+    // techpack name with unique id
       $file = $request->file('techpack');
       $filename = uniqid() . '.' . $file->getClientOriginalExtension();
       $dir  = '/assets/files/techpack/'; 
       $file->move( public_path($dir) , $filename );
       $techpackimage = $dir.$filename;
+      $techpackName = $file->getClientOriginalName();
+      
       }
 
 
@@ -433,7 +448,8 @@ class NewStyleController extends Controller
       $data->mr_brand_br_id   = $request->mr_brand_br_id;
       $data->created_by       = auth()->id();
       $data->gender           = $request->gender;
-      //$data->techpack         = $techpackimage;
+      $data->techpack         = $techpackimage;
+      $data->techpack_name    = $techpackName;
 
       //$data->mr_sample_style   = $request->mr_sample_style;
 
@@ -702,12 +718,6 @@ class NewStyleController extends Controller
 
     $styleOps = OperationCost::where('mr_style_stl_id', $id)->pluck('mr_operation_opr_id')->toArray();
     $brand    = Brand::where('b_id', $style->b_id)->pluck('br_name','br_id');
-
-    $techpack= DB::select("select count(1)  fROM mr_style ms
-              WHERE stl_id ='$id'
-              and techpack is null");
-
-    // dd($techpack);
 
     //Operation List Show in Modal
     $operationList    = Operation::get();
@@ -1088,6 +1098,7 @@ class NewStyleController extends Controller
 
      // Techpach upload styleupdate
        $techpackimage= null;
+       $techpackName= null;
 
       if($request->hasFile('techpack')){
 
@@ -1096,6 +1107,7 @@ class NewStyleController extends Controller
       $dir  = '/assets/files/techpack/'; 
       $file->move( public_path($dir) , $filename );
       $techpackimage = $dir.$filename;
+      $techpackName = $file->getClientOriginalName();
       }
 
 
@@ -1115,7 +1127,8 @@ class NewStyleController extends Controller
         'mr_brand_br_id'   =>$request->mr_brand_br_id,
         'updated_by'   => (!empty(Auth::id())?(Auth::id()):null),
         'updated_at'   => null,
-        //'techpack'     => $techpackimage
+        'techpack'     => $techpackimage,
+        'techpack_name'     => $techpackName
       ]);
 
 
@@ -1861,7 +1874,9 @@ class NewStyleController extends Controller
                   "s.stl_added_on",
                   "s.updated_by",
                   "s.updated_at",
-                  "s.stl_status"
+                  "s.stl_status",
+                  "s.techpack",
+                  "s.techpack_name"
                   )
                   ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
                   ->whereIn('b.b_id', auth()->user()->buyer_permissions())
@@ -1871,6 +1886,8 @@ class NewStyleController extends Controller
                   ->where("s.stl_id", $stylebom_id)
                   ->first();
               //dd($style);exit;
+
+              //$techPackName = $style->techpack;
               $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
       //sampleTypes
       $style_steps = $this->getStyleSteps($styleId);
@@ -2344,7 +2361,7 @@ class NewStyleController extends Controller
   # store New copy data
   public function storeNewCopy(Request $request)
   {
-   // dd($request->all());exit;
+    //dd($request->all());exit;
     $request->merge([
       'mr_buyer_b_id' => $request->b_id,
       'mr_season_se_id' => $request->se_id,
@@ -2390,6 +2407,22 @@ class NewStyleController extends Controller
       }
       // dd($stlimg);exit;
 
+      //Techpack upload
+
+  $techpackimage= null;
+  $techpackName= null;
+
+  if($request->hasFile('techpack')){
+    // techpack name with unique id
+      $file = $request->file('techpack');
+      $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+      $dir  = '/assets/files/techpack/'; 
+      $file->move( public_path($dir) , $filename );
+      $techpackimage = $dir.$filename;
+      $techpackName = $file->getClientOriginalName();
+      
+      }
+
       $data = new Style;
       // Style Data Store
       $data->stl_year         = $request->stl_year;
@@ -2410,7 +2443,8 @@ class NewStyleController extends Controller
       $data->stl_status       = 0;
       $data->gender           = $request->gender;
       $data->unit_id          = $styleToCopy->unit_id;
-      $data->stl_type = $request->stl_type;
+      $data->techpack         = $techpackimage;
+      $data->techpack_name    = $techpackName;
       //dd($data);
 
       if ($data->save()) {

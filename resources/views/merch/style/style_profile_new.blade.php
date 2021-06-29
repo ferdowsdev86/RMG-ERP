@@ -483,18 +483,27 @@
                                                     @endif
                                                 </div>
                                             </div>
-                                            <!--<div class="row">
+                                            <div class="row">
                                                 <div class="col-md-12">
                                                     <table style="margin-top:10px;">
+                                                    
                                                         <tr>
+                                                            
+                                                            @if($style->techpack)
                                                             <th width="50%">Techpack</th>
-                                                            <td width="50%">Neme</td>
-                                                            <td width="50%"><button class="btn btn-primary hidden-print">View</button></td>
+                                                            <td width="50%">{{(!empty($style->techpack_name)?$style->techpack_name:'No Techpack Uploaded') }}</td>
+                                                            <td width="50%"><a href="{{ asset($style->techpack) }}" target="blank" class="btn btn-lg btn-primary"><i class="las la-eye"></i></a></td>
+                                                            @else
+                                                            <th width="10%">Techpack</th>
+                                                            <td width="50%" style="color:red;">No Techpack Uploaded</td>
+                                                            @endif
+                                                            
+                                                            
                                                         </tr>
                                                         
                                                     </table>
                                                 </div> 
-                                            </div>-->
+                                            </div>
                             
                                         </div>
                                                 <div class="col-md-9" style="padding-right:30px;">

@@ -171,7 +171,8 @@ class OrderController extends Controller
             OrderBomOtherCosting::insert($ordOtherCosting);
 
             Style::where('stl_id', $request->mr_style_stl_id)->update([
-                'stl_type' => 'B',
+                // 'stl_type' => 'B',
+                'stl_type' => 'Bulk',
             ]);
 
 

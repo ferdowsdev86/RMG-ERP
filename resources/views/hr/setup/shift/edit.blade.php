@@ -50,7 +50,34 @@
         }
         .panel-heading {padding: 5px 15px !important;}
 
-        
+        .time-format span {
+            font-family: monospace;
+            font-size: 17px;
+            margin-right: 0;
+            border-radius: 3px;
+            color: #fff;
+            background: #454545;
+            text-align: center;
+            padding: 0;
+            line-height: 1.3;
+            margin: 0;
+            display: inline-block;
+            width: 85px;
+        }
+        b.shift-label {
+            width: 90px;
+            display: inline-block;
+        }
+        .time-format i{
+            font-size: 20px;
+            display: inline-block;
+            text-align: center;
+        }
+        .s-second-label{
+            font-size: 13px;
+            display: inline-block;
+            width: 100px;
+    }
 
     </style>
 @endpush

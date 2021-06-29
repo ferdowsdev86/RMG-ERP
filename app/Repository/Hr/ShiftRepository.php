@@ -27,7 +27,9 @@ class ShiftRepository
 	public function get($date = null, $unit = [])
 	{
 
-		//$this->getBillByTodaysCode('2021-02-03', ['U1T-2','G22','B1']);
+		$data = $this->getBillByTodaysCode('2021-06-28', ['U1T-2','G22','B1','U1T-1']);
+
+		dd($data);
 
 		$unitList = auth()->user()->unit_permissions();
 		$date 	= $date??date('Y-m-d');
@@ -411,8 +413,9 @@ class ShiftRepository
 
 	}
 
+
 	/**
-     * get a days shift and bill information by code 
+     * get bill type id by shift code 
      *
      * @param  date     $date 
      * @param  array    $code
@@ -422,23 +425,58 @@ class ShiftRepository
 	protected function getBillByTodaysCode($date = null, $code = [])
 	{
 		$date 	= $date??date('Y-m-d');
-		$shift  = Shift::with(['bills','breaks','customBreaks','histories'])
-					->when(!empty($code), function($q){
+		$properties = $this->getShiftPropertiesByTodaysCode($date, $code);
+
+		return collect($properties)->map(function($q){
+			return $q->bills;
+		})->all();
+	}
+
+	/**
+     * get a days shift properties with bill information by code 
+     *
+     * @param  date     $date 
+     * @param  array    $code
+     * @return collection
+     */
+
+	protected function getShiftPropertiesByTodaysCode($date = null, $code = [])
+	{
+		$date 	= $date??date('Y-m-d');
+		$shifts  = Shift::with(['bills','breaks','customBreaks','histories'])
+					->when(!empty($code), function($q) use ($code){
 						$q->whereIn('hr_shift_code',$code)
-						  ->whereHas('histories', function($p){
-							$p->orWhereIn('hr_shift_code',$code);
+						  ->orWhereHas('histories', function($p) use ($code){
+							$p->whereIn('hr_shift_code',$code);
 						});
 					})->get();
-		
 
-		$shift->current_bills = [];
-		$shift->current_break_rules = [];
-		$shift->current_shift_time = $shift->default_shift_time;
+		$output = [];
+		foreach($shifts as $k => $shift)
+		{
 
-		// get active shift bills
-		if(count($shift->bills)){
-			$shift->current_bills = $this->filterCurrentBill($shift->bills, $date);
+			$code = $shift->hr_shift_code;
+			$bill = $this->filterCurrentBill($shift->bills, $date);
+			$break_rules = $this->filterCurrentBreakRules($shift->customBreaks, $date);
+
+			$output[$code] = (object)[];
+			$output[$code]->time = $shift->default_shift_time;
+			$output[$code]->bills = $bill;
+			$output[$code]->break_rules = $break_rules;
+
+			if(count($shift->histories) > 0 ){
+
+				foreach($shift->histories as $k1 => $history){
+					$ncode = $history->hr_shift_code;
+					$output[$ncode] = (object)[];
+					$output[$ncode]->time = $history;
+					$output[$ncode]->bills = $bill;
+					$output[$ncode]->break_rules = $break_rules;
+				}
+			}
 		}
+
+		return $output;
 
 	}
 

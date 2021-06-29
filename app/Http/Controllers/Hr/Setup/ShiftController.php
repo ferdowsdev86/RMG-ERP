@@ -65,9 +65,10 @@ class ShiftController extends Controller
     {
         $date  = $request->date??null;
         $shift = $this->shiftRepository->find($id, $date);
+        $designation = collect(designation_by_id())->pluck('hr_designation_name','hr_designation_id');
 
 
-        return view('hr.setup.shift.shift_details',compact('shift'));
+        return view('hr.setup.shift.shift_details',compact('shift','date','designation'));
     }
 
     // updated shift entry

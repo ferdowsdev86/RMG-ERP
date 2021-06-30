@@ -27,6 +27,8 @@ class Shift extends Model
     use Compoships;
 
 
+    
+
     public function getHrShiftOutTimeAttribute()
     {
         return Carbon::parse($this->hr_shift_end_time)->addMinutes($this->hr_shift_break_time)->format('H:i:s');
@@ -35,7 +37,6 @@ class Shift extends Model
 
     public function getDefaultShiftTimeAttribute()
     {
-
         return (object)[
                 "hr_shift_code" => $this->hr_shift_code,
                 "hr_shift_start_time" => $this->hr_shift_start_time,
@@ -45,6 +46,7 @@ class Shift extends Model
                 "ot_shift" => $this->ot_shift,
                 "hr_break_start_time" => $this->hr_default_break_start,
                 "hr_shift_out_time" => $this->hr_shift_out_time,
+                "hr_shift_night_flag" => $this->hr_shift_night_flag,
                 "start_date" => null,
                 "end_date" => null,
                 "has_default_value" => false

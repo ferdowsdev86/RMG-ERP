@@ -672,7 +672,7 @@
                 yAxis: {
                     min: 0,
                     title: {
-                        text: 'Population (millions)',
+                        text: '',
                         align: 'high'
                     },
                     labels: {

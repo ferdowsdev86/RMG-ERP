@@ -558,16 +558,16 @@
          e.preventDefault();
          var location= $("#location").val();
          var unit= $("#unit").val();
-         
-          if(location == "" && unit == "")
-          {
-            $.notify("Please Select Following Field", 'error');
-          }
-          else{
+         $(".d-table1").removeClass('hide');
+         dTable.draw();
+          // if(location == "" && unit == "")
+          // {
+          //   $.notify("Please Select Following Field", 'error');
+          // }
+          // else{
             
-            $(".d-table1").removeClass('hide');
-            dTable.draw();
-          }
+            
+          // }
        });
        
        

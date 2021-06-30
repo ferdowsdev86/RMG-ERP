@@ -1484,13 +1484,13 @@ class EmployeeController extends Controller
         $validator = Validator::make($request->all(), [
             'as_pic'            => 'image|mimes:jpeg,png,jpg',
         ]);
-
+        dd($request->all());
         if ($validator->fails())
         {
             return back()
                     ->withErrors($validator)
                     ->withInput()
-                    ->with('error', 'Please fillup all required fields!');
+                    ->with('error', 'Please fill up all required fields!');
         }
         $input = $request->all();
 

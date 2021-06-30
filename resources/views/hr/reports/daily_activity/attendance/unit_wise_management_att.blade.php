@@ -4,8 +4,8 @@
   <p> <b>Date : {{ $input}} <b></p>            
   <table class="table table-bordered" style="font-family:Calibri;">
     <thead style="text-align: center;">
-    	 @foreach($managementdate as $key=>$q)
-    	<tr >
+       @foreach($managementdate as $key=>$q)
+      <tr >
         <th colspan="4"  > {{ $key}}</th>
         <th colspan="5" style="text-align: center !important;">In Date [{{$input}}] </th>
         <th colspan="5">Out Date [{{ \Carbon\Carbon::parse($input)->subDay()->toDateString()}}]</th>
@@ -35,8 +35,8 @@
     </thead>
     <tbody style="text-align: center;">
    
-			{{-- <tr>{{ $key}} <td> --}}
-		@php
+      {{-- <tr>{{ $key}} <td> --}}
+    @php
         $s1=collect($q)->count('associate_id');
 
         @endphp
@@ -84,7 +84,7 @@
    
 
 @if ($managementdate1->mbm_in==0  && $managementdate1->aql_in==0 && $managementdate1->ceg_in==0 && $managementdate1->cew_in==0)
-	   @if ($managementdate1->in_leave==0)
+     @if ($managementdate1->in_leave==0)
          
           @if ($managementdate1->in_absent==0)
           <td colspan="5" style="color:green;" ><b>Holiday</b></td>
@@ -96,16 +96,14 @@
        <td colspan="5" style="color:green;" ><b>On Leave</b></td>
      @endif
 @else
-		    @php
-            $inpunchunit= DB::table('hr_attendance_view')
-            ->where('in_date',$input)
-            ->where('as_id',$managementdate1->as_id)
-            ->first()->in_unit;
-            // dd($managementdate1->as_unit_id);
+        @php
+        $inpunchunit=$managementdate1->in_unit;
+        // dd($inpunchunit);
+       
         @endphp
 
-        @if (in_array($inpunchunit, [1,4,5] ))
-		    <td ><b>{{$managementdate1->mbm_in}}</b></td>
+        @if ($inpunchunit==1 or $inpunchunit==4 or $inpunchunit==5 )
+        <td ><b>{{$managementdate1->mbm_in}}</b></td>
         @else
         <td ><b>0</b></td>
         @endif
@@ -134,7 +132,7 @@
          @endif
 
 
-         @if ($inpunchunit==4)
+         @if ($inpunchunit==2)
          <td ><b>{{$managementdate1->ceg_in}}</b></td>
          @else
          <td ><b>0</b></td>
@@ -156,11 +154,11 @@
 @if ($managementdate1->mbm_out==0  && $managementdate1->aql_out==0 && $managementdate1->ceg_out==0 && $managementdate1->cew_out==0)
        @if ($managementdate1->out_leave==0)
          
-          @if ($managementdate1->out_absent==0)
-             <td colspan="5" style="color:green;border-left: 2px solid tomato;" ><b>Holiday</b></td>
-          @else
-            <td colspan="5" style="color:#E74C3C;border-left: 2px solid tomato;" ><b>Absent</b></td>
-          @endif
+            @if ($managementdate1->out_absent==0)
+               <td colspan="5" style="color:green;border-left: 2px solid tomato;" ><b>Holiday</b></td>
+              @else
+              <td colspan="5" style="color:#E74C3C;border-left: 2px solid tomato;" ><b>Absent</b></td>
+            @endif
 
       
        @else
@@ -170,29 +168,18 @@
             
 
             @php
-            $outpunchunit= DB::table('hr_attendance_view')
-            ->where('in_date',\Carbon\Carbon::parse($input)->subDay()->toDateString())
-            ->where('as_id',$managementdate1->as_id)
-            ->first()->out_unit;
-            // dd($outpunchunit);
+            $outpunchunit=$managementdate1->out_unit;
+         
             @endphp
 
-            {{-- <td style="border-left: 2px solid tomato;">
-            <b>{{ $managementdate1->mbm_out}}</b>
-            </td>
-            <td ><b>66666</b></td>
-            <td ><b>{{ $managementdate1->aql_out}}</b></td>
-            <td ><b>{{ $managementdate1->ceg_out}}</b></td>
-            <td ><b>{{ $managementdate1->cew_out}}</b></td> --}}
-
-              @if (in_array($outpunchunit, [1,4,5] ))
+             @if ($outpunchunit==1 or $outpunchunit==4 or $outpunchunit==5 )
               <td style="border-left: 2px solid tomato;"><b>{{$managementdate1->mbm_out}}</b></td>
               @else
              <td style="border-left: 2px solid tomato;"><b>0</b></td>
               @endif
 
               @if ($outpunchunit==1001)
-              @if (in_array($managementdate1->as_unit_id, [1,4,5]))
+               @if (in_array($managementdate1->as_unit_id, [1,4,5]))
               <td ><b>{{$managementdate1->mbm_out}}</b></td>
               @endif
               @if ($managementdate1->as_unit_id==2)
@@ -215,7 +202,7 @@
                @endif
 
 
-               @if ($outpunchunit==4)
+               @if ($outpunchunit==2)
                <td ><b>{{$managementdate1->ceg_out}}</b></td>
                @else
                <td ><b>0</b></td>
@@ -233,8 +220,8 @@
       </tr> 
     @endforeach
     <tr>
-    	<td ><b> Emp Count : <b></td>
-    	<td ><b>  {{$s1}}<b></td>
+      <td ><b> Emp Count : <b></td>
+      <td ><b>  {{$s1}}<b></td>
     </tr>
     @endforeach
 

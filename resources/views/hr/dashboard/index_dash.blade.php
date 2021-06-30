@@ -58,7 +58,7 @@
                     <div class="card mb-3">
                         <div class="card-body">
                             <h4 class="card-title">Today's Attendance statistics</h4>
-                            <b>Unit Wise Absenteeism</b>
+                            {{-- <b>Unit Wise Absenteeism</b>
                             <div class="row">
                                 <div class="col-sm-3">
                                     <a href="#">
@@ -92,7 +92,7 @@
                                         </div>
                                     </a>
                                 </div>
-                            </div>
+                            </div> --}}
                             @if($today_att_chart['present'] > 0 )
                                <div id="today-att" style="width: 100%; height: 400px;"></div>
                             @else
@@ -130,7 +130,7 @@
                                </div>
                                <div class="col-sm-3 pl-0" style="padding-right:20px;">
                                     <a href="#">
-                                        <div class="link-summery-head border-0" style="box-shadow:none;">
+                                        <div class="link-summery-head border-0 text-center" style="box-shadow:none;">
                                             <h5>This Month statistics </h5>
                                         </div>
                                     </a>
@@ -547,14 +547,25 @@
                  series.dataFields.category = "title";
 
              }); // end am4core.ready()
+             am4core.getInteraction().body.events.on("hit", function(ev) {
+                  // $(".apexcharts-bar-area").attr('data-name', 'mmr');
+                  console.log(ev)
+             });
           }
         @endif
         if (jQuery('#apex-bar').length) {
             var options = {
+                
                 chart: {
                     height: 180,
                     type: 'bar',
+                    events: {
+                      click: function(event, chartContext, config) {
+                        
+                      }
+                    }
                 },
+
                 colors: ['#089bab'],
                 plotOptions: {
                     bar: {
@@ -570,13 +581,15 @@
                 xaxis: {
                     categories: ['MBM', 'CEIL', 'AQL', 'CEW'],
                 }
+                
+
             }
 
             var chart = new ApexCharts(
                 document.querySelector("#apex-bar"),
                 options
             );
-
+            
             chart.render();
         }
         if (jQuery('#apex-column').length) {
@@ -659,7 +672,7 @@
                 yAxis: {
                     min: 0,
                     title: {
-                        text: 'Population (millions)',
+                        text: '',
                         align: 'high'
                     },
                     labels: {
@@ -709,6 +722,10 @@
                 }]
             });
         }
+
+        $(".apexcharts-bar-area").dblclick(function() {
+            console.log('dbclick')
+        })
 
       </script>
    @endpush 

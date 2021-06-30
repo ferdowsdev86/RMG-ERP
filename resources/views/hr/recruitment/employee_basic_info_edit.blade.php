@@ -87,16 +87,16 @@
                                 <input type="hidden" name="as_id" value="{{ $employee->as_id }}">
                                 <div class="form-group text-center" style="margin-bottom: -60px;" id="uploadPhoto">
                                     <label class="slide_upload" for="file_image" title="Click to change picture" style="top: -60px;"> 
-                                    <img id="image_load_id" src='{{ url(emp_profile_picture($employee)) }}' >
+                                    <img id="image_load_id" src='{{ url(emp_profile_picture($employee)) }}'>
                                     </label>
                                     <input type="file" id="file_image" name="as_pic" onchange="readURL(this,this.id)" style="display:none">
-                                    
                                 </div>
                                 <div id="my_camera"></div>
                                 <br>
                                 <div class="form-group text-center">
-                                    <a onClick="configure()" class="btn btn-sm btn-outline-success" id="takephoto"> <i class="las la-camera"></i> Take Photo</a>
-                                    <a onClick="take_snapshot()" class="btn btn-sm btn-outline-primary" style="display:none" id="snapshot"> <i class="las la-camera-retro"></i> Take Snapshot</a>
+                                    <input type="hidden" name="take_photo" id="capture-photo">
+                                    <a onClick="configure()" class="btn btn-sm btn-success" id="takephoto"> <i class="las la-camera"></i> Take Photo</a>
+                                    <a onClick="take_snapshot()" class="btn btn-sm btn-primary" style="display:none" id="snapshot"> <i class="las la-camera-retro"></i> Take Snapshot</a>
                                 </div>
                                 <input type="hidden" name="old_pic" value="{{ $employee->as_pic }}">
                                 <p class="help-text text-center mb-3">Picture <strong>(jpg, jpeg, png)</strong>  Maximum Size: 200KB</p>
@@ -536,6 +536,7 @@ $(document).ready(function()
 
                     reader.onload = function (e) {
                         $(target_image).attr('src', e.target.result);
+                        $("#capture-photo").val('');
                     }
                     reader.readAsDataURL(input.files[0]);
                 }
@@ -609,6 +610,8 @@ $(document).ready(function()
                 // display results in page
                 // document.getElementById('results').innerHTML = '<img id="imageprev" src="'+data_uri+'"/>';
                 $("#image_load_id").attr('src', data_uri);
+                $("#capture-photo").val(data_uri);
+                $("#file_image").val('');
             } );
 
             Webcam.reset();

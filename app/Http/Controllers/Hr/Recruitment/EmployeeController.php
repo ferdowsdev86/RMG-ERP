@@ -1456,7 +1456,7 @@ class EmployeeController extends Controller
             $cost_mapping_unit_status= MapCostUnit::where('associate_id', $request->associate_id)->exists();
             //Cost Mapping status(Area)
             $cost_mapping_area_status= MapCostArea::where('associate_id', $request->associate_id)->exists();
-
+            
             return view("hr.recruitment.employee_basic_info_edit", compact(
                 'employee',
                 // 'all_employee_list',
@@ -1484,7 +1484,7 @@ class EmployeeController extends Controller
         $validator = Validator::make($request->all(), [
             'as_pic'            => 'image|mimes:jpeg,png,jpg',
         ]);
-        dd($request->all());
+        // dd($request->all());
         if ($validator->fails())
         {
             return back()
@@ -1501,7 +1501,43 @@ class EmployeeController extends Controller
         try {
             $update_array = [];
             $as_pic = $request->old_pic;
-            if($request->hasFile('as_pic'))
+            if($request->take_photo != null){
+                if (preg_match('/data:image\/(gif|jpeg|png|jpg|JPG|PNG);base64,(.*)/i', $request->take_photo, $matches)) {
+                    $imageType = $matches[1];
+                    $imageData = base64_decode($matches[2]);
+
+                    $image = imagecreatefromstring($imageData);
+                    
+                    $img = Image::make($imageData);
+                            
+                    $filename = rand(1,1000).date('dmyhis').".".$imageType;
+                    $directory = 'assets/images/employee/'.date("Y").'/'.date("m").'/'.date("d").'/';
+                    //If the directory doesn't already exists.
+                    if(!is_dir($directory)){
+                        //Create our directory.
+                        mkdir($directory, 755, true);
+                    }
+
+                    $as_pic = '/'.$directory . $filename;
+                    $img->resize(800, null, function ($constraint) {
+                                            $constraint->aspectRatio();
+                                        })
+                                       ->save(public_path( $as_pic ) );
+                    if($emp->as_pic != null && file_exists($emp->as_pic)){
+                        unlink($emp->as_pic);
+                    }
+                    $data1 = DB::table('hr_as_basic_info')
+                        ->where('as_id', $input['as_id'])
+                        ->update(['as_pic' => $as_pic]);
+                    
+                    DB::commit();
+
+                    return back()->with('success', 'Employee photo updated successfully!.');
+                }else{
+                    return back()->with('error', 'Something wrong.');
+                }
+            }
+            elseif($request->hasFile('as_pic'))
             {
                 $file = $request->file('as_pic');
                 $filename = uniqid() . '.' . $file->getClientOriginalExtension();
@@ -1841,7 +1877,7 @@ class EmployeeController extends Controller
         $data['printbutton'] = "";
         if (strlen($data['idcard'])>1)
         {
-            $data['printbutton'] .= "<button onclick=\"printContent('idCardPrint')\" type=\"button\" class=\"btn btn-success btn-xs\"><i class=\"fa fa-print\"></i> Print</button>";
+            $data['printbutton'] .= "<button onclick=\"printDiv('idCardPrint')\" type=\"button\" class=\"btn btn-success btn-xs\"><i class=\"fa fa-print\"></i> Print</button>";
         }
 
         return response()->json($data);

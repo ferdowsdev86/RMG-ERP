@@ -24,7 +24,7 @@ class DashboardController extends Controller
     {
         $permitted_associate = auth()->user()->permitted_associate()->toArray();
         $permitted_asid      = auth()->user()->permitted_asid()->toArray();
-        // $att_chart = $this->att_data($permitted_asid );
+        $att_chart = $this->att_data($permitted_asid );
         $ot_chart = $this->ot_data($permitted_associate);
         $salary_chart = $this->salary_data($permitted_associate);
         $today_att_chart = $this->today_att($permitted_associate);
@@ -42,8 +42,8 @@ class DashboardController extends Controller
         // ->limit(10)->get();
         $getHolidayRecord = [];
         $getLeaveRecord = [];
-        // return view('hr.dashboard.index', compact('ot_chart','salary_chart','att_chart','today_att_chart', 'getHolidayRecord', 'getLeaveRecord'));
-        return view('hr.dashboard.index_dash', compact('ot_chart','salary_chart','today_att_chart', 'getHolidayRecord', 'getLeaveRecord'));
+        return view('hr.dashboard.index', compact('ot_chart','salary_chart','att_chart','today_att_chart', 'getHolidayRecord', 'getLeaveRecord'));
+        // return view('hr.dashboard.index_dash', compact('ot_chart','salary_chart','today_att_chart', 'getHolidayRecord', 'getLeaveRecord'));
     }
 
     public function att_data($per_id)

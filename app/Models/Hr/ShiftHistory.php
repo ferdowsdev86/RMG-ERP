@@ -11,7 +11,7 @@ class ShiftHistory extends Model
 	protected $primaryKey = 'id';
     protected $guarded = [];
 
-    protected $appends = ['hr_shift_out_time','has_default_value'];
+    protected $appends = ['hr_shift_out_time','has_default_value', 'hr_shift_night_flag'];
 
     protected $dates = [
         'created_at', 'updated_at'
@@ -26,5 +26,10 @@ class ShiftHistory extends Model
     public function getHasDefaultValueAttribute()
     {
         return true;
+    }
+
+    public function getHrShiftNightFlagAttribute()
+    {
+        return ($this->hr_shift_start_time > $this->hr_shift_end_time)?1:0;
     }
 }

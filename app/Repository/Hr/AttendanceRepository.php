@@ -358,7 +358,7 @@ class AttendanceRepository
 	public function getHolidays($employee, $startDate, $endDate)
 	{
 		// generates params array to fetch holidays
-        $params = $this->makeParams($employee, $startDate, $endDate);
+      $params = $this->makeParams($employee, $startDate, $endDate);
 
 
 		$roaster = $this->getHolidayRoasterByEmployee(
@@ -551,5 +551,83 @@ class AttendanceRepository
 			->whereIn('date', $date)
 			->delete();
 	}
+
+	/**
+     * get today working status 
+     *
+     * @param  string     $associateId 
+     * @param  date|null    $date 
+     * @return string  ['Leave', 'General', 'Holiday', 'OT']
+     */
+
+	public function getTodayEmployeeStatus($associateId, $date = null)
+	{
+		$date = ($date == null)?date('Y-m-d'):$date;
+
+		if($this->getEmployeeLeave($associateId, $date)){
+			return 'Leave';
+		}
+
+		//now check roaster
+		$roaster = $this->getEmployeeRoasterStatus($associateId, $date);
+
+		if($roaster){
+			return $roaster;
+		}
+
+		// now check for holiday planner
+		return $this->getEmployeeHolidayPlan($associateId, $date);
+
+
+	}
+
+	public function getEmployeeRoasterStatus($associateId, $date = null)
+	{
+		$date = ($date == null)?date('Y-m-d'):$date;
+
+		return HolidayRoaster::where('as_id', $associateId)
+			->where('date', $date)
+			->first()
+			->remarks;
+	}
+
+
+	/**
+     * get today holiday plan data by id
+     *
+     * @param  string     $associateId 
+     * @param  date|null    $date 
+     * @return string
+     */
+
+	public function getEmployeeHolidayPlan($associateId, $date = null)
+	{
+		$date = ($date == null)?date('Y-m-d'):$date;
+
+		$plan = DB::table('hr_yearly_holiday_planner as p')
+			->leftJoin('hr_as_basic_info as b','p.hr_yhp_unit', 'b.as_unit_id')
+			->where('b.associate_id', $associateId)
+			->where('p.hr_yhp_dates_of_holidays', $date)
+			->first()->hr_yhp_open_status;
+
+		if($plan == 1){
+			return 'Holiday';
+		}else if($plan == 2){
+			return 'OT';
+		}else{
+			return 'General';
+		}
+	}
+
+
+	public function getEmployeeLeave($associateId, $date)
+	{
+		return Leave::where('leave_ass_id', $associateId)
+			->where('leave_from','>=', $date)
+		   ->where('leave_to','<=', $date)
+			->first();
+
+	}
+
 
 }

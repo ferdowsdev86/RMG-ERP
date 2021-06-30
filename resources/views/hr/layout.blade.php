@@ -213,7 +213,8 @@
     @stack('js')
     @toastr_render
     <script>
-
+      // 
+      
       $( document ).ajaxComplete(function() {
         // Required for Bootstrap tooltips in DataTables
         $('[data-toggle="tooltip"]').tooltip({

@@ -480,6 +480,16 @@ class MaternityPaymentController extends Controller
     	}
 	}	
 
+
+
+	public function calcMaternityPayment($leave, $employee, $request = null)
+	{
+		// calculation for first baby
+
+		// calculation for 3rd Baby
+
+	}
+
 	public function calculateMaternityPayment($leave, $employee, $request = null)
 	{
 		$salary = array();
@@ -540,14 +550,12 @@ class MaternityPaymentController extends Controller
 			$totalcalc['total_pay'] = ($payment['first_payment'] + $payment['second_payment']); 
 			$totalcalc = array_merge ($totalcalc, $payment);
 
-			//dd($totalcalc);
-
 		}else if($leave->status == 'Processing'){
 			# per wages calculation
 			$total_present = $totalcalc['present'] == 0 ? 1: $totalcalc['present'];
 			$totalcalc['per_wages'] = round(($totalcalc['total'] / $total_present),2);
 
-			if(($leave->no_of_son + $leave->no_of_daughter) > 1){
+			if(($leave->no_of_son + $leave->no_of_daughter) > 2){
 				$benefit = $employee->ben_house_rent + $employee->medical + $employee->transport + $employee->food;
 				$totalcalc['per_benefits'] = round(($benefit/30),2);
 				$total_leave = $request->earned_leave + $request->sick_leave;

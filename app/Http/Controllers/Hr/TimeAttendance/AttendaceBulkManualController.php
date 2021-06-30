@@ -16,16 +16,17 @@ use App\Models\Hr\Shift;
 use App\Models\Hr\Unit;
 use App\Repository\Hr\BillAnnounceRepository;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use PDF, Validator, Auth, ACL, DB, DataTables;
 
 class AttendaceBulkManualController extends Controller
 {
     protected $billProcess;
-    public function __construct()
+    public function __construct(BillAnnounceRepository $billProcess)
     {
         ini_set('zlib.output_compression', 1);
-        $this->billProcess = new BillAnnounceRepository;
+        $this->billProcess = $billProcess;
     }
     public function bulkManual(Request $request)
     {
@@ -498,6 +499,7 @@ class AttendaceBulkManualController extends Controller
                             }
 
                             $d = $this->billProcess->processBillAnncement($update);
+                            
                         }
                         
                     }
@@ -703,14 +705,19 @@ class AttendaceBulkManualController extends Controller
           // holiday roster
           $getHolidayRoster = DB::table('holiday_roaster')
           ->where('as_id',$associate)
-          ->where('date', 'LIKE', $request->month_year.'%')
+          ->where('date','>=', $startDay)
+          ->where('date','<=', $endDay)
+          // ->whereBetween('date', [$startDay, $endDay])
+          // ->where('date', 'LIKE', $request->month_year.'%')
           ->get()
           ->keyBy('date')->toArray();
 
           // get attendance
           $getAttendance = DB::table($tableName)
-                        ->where('a.as_id', $info->as_id)
-                        ->where('a.in_date', 'LIKE', $request->month_year.'%')
+                        ->where('as_id', $info->as_id)
+                        // ->where('in_date', 'LIKE', $request->month_year.'%')
+                        ->where('in_date','>=', $startDay)
+                        ->where('in_date','<=', $endDay)
                         ->get()
                         ->keyBy('in_date')->toArray();
 
@@ -731,7 +738,40 @@ class AttendaceBulkManualController extends Controller
                             ->get()
                             ->keyBy('in_date');
             
-       
+            $leaveDate = DB::table('hr_leave')
+            ->where('leave_status', 1)
+            ->where('leave_ass_id', $associate)
+            ->where('leave_to','>=', $startDay)
+            ->where('leave_from','<=', $endDay)
+            ->get();
+            $dates = [];
+            foreach ($leaveDate as $key => $leave) {
+                $period = CarbonPeriod::create($leave->leave_from, $leave->leave_to);
+                foreach ($period as $date) {
+                    if($date->format('Y-m-d') <= $endDay){
+                        $comment = ($leave->leave_comment!='')?('- '.$leave->leave_comment):'';
+                        $dates[$date->format('Y-m-d')] = $leave->leave_type.' Leave '.$comment;
+                    }
+                }
+            }
+            
+            $getLeave = $dates;
+
+            $outsideInfo = DB::table('hr_outside')
+                ->where('as_id', $associate)
+                ->where('start_date', '>=', $startDay)
+                ->where('end_date', '<=', $endDay)
+                ->where('status', 1)
+                ->get();
+                $outdates = [];
+                foreach ($outsideInfo as $key => $outside) {
+                    $period = CarbonPeriod::create($outside->start_date, $outside->end_date);
+                    foreach ($period as $date) {
+                        $outdates[$date->format('Y-m-d')] = $outside->requested_location;
+                    }
+                }
+                
+            $getOutSide = $outdates;
           for($i=$iEx; $i<=$totalDays; $i++) {
             $date       = ($year."-".$month."-".$i);
             $thisDay   = date('Y-m-d', strtotime($date));
@@ -764,14 +804,15 @@ class AttendaceBulkManualController extends Controller
               $attendance[$i]['shift_night'] = $info->shift['hr_shift_night_flag'];
               $attendance[$i]['bill_eligible'] = $info->shift['bill_eligible'];
             }
-            $lineFloorInfo = DB::table('hr_station')
-                        ->where('associate_id',$associate)
-                        ->whereDate('start_date','<=',$thisDay)
-                        ->where(function ($q) use($thisDay) {
-                          $q->whereDate('end_date', '>=', $thisDay);
-                          $q->orWhereNull('end_date');
-                        })
-                        ->first();
+            $lineFloorInfo =null;
+            // $lineFloorInfo = DB::table('hr_station')
+            //             ->where('associate_id',$associate)
+            //             ->whereDate('start_date','<=',$thisDay)
+            //             ->where(function ($q) use($thisDay) {
+            //               $q->whereDate('end_date', '>=', $thisDay);
+            //               $q->orWhereNull('end_date');
+            //             })
+            //             ->first();
 
             //Default Values
             $attendance[$i]['in_time']      = null;
@@ -791,16 +832,20 @@ class AttendaceBulkManualController extends Controller
             $attendance[$i]['holiday']   = null;
 
             //check leave first
-            $leaveCheck = Leave::where('leave_ass_id', $associate)
-                            ->where(function ($q) use($thisDay) {
-                              $q->where('leave_from', '<=', $thisDay);
-                              $q->where('leave_to', '>=', $thisDay);
-                            })
-                            ->where('leave_status',1)
-                            ->first();
-            if($leaveCheck){
-              $attendance[$i]['present_status']=$leaveCheck->leave_type." Leave";
-            } else {
+            // $leaveCheck = Leave::where('leave_ass_id', $associate)
+            //                 ->where(function ($q) use($thisDay) {
+            //                   $q->where('leave_from', '<=', $thisDay);
+            //                   $q->where('leave_to', '>=', $thisDay);
+            //                 })
+            //                 ->where('leave_status',1)
+            //                 ->first();
+            // if($leaveCheck){
+            //   $attendance[$i]['present_status']=$leaveCheck->leave_type." Leave";
+            // }
+            if(isset($getLeave[$thisDay])) {
+                $attendance[$i]['present_status']=$getLeave[$thisDay]." Leave";
+            }
+            else {
                 // check attendance
           
                 $attendCheck = $getAttendance[$thisDay]??'';
@@ -860,32 +905,36 @@ class AttendaceBulkManualController extends Controller
                   $total_attends++;
                 }
             }
-
-            $outsideCheck= DB::table('hr_outside')
-                          ->where('start_date','<=',$thisDay)
-                          ->where('end_date','>=',$thisDay)
-                          ->where('status',1)
-                          ->where('as_id',$associate)
-                          ->first();
-            if($outsideCheck){
-                  $loc = $outsideCheck->requested_location;
-                  if($outsideCheck->requested_location == 'WFHOME'){
-                    $attendance[$i]['outside'] = 'Work from Home';
-                    $loc = 'Home';
-                  }else if ($outsideCheck->requested_location == 'Outside'){
-                    $attendance[$i]['outside'] = 'Outside';
-                    $loc = $outsideCheck->requested_place;
-                  }else{
-                     $attendance[$i]['outside'] = $outsideCheck->requested_location;
-                  }
-                  if($outsideCheck->type==1){
-                    $attendance[$i]['outside_msg'] = 'Full Day at '.$loc;
-                  }else if($outsideCheck->type==2){
-                    $attendance[$i]['outside_msg'] = 'First Half at '.$loc;
-                  }else if($outsideCheck->type==3){
-                    $attendance[$i]['outside_msg'] = 'Second Half at '.$loc;
-                  }
-                }
+            $outsideCheck= null;
+            // $outsideCheck= DB::table('hr_outside')
+            //               ->where('start_date','<=',$thisDay)
+            //               ->where('end_date','>=',$thisDay)
+            //               ->where('status',1)
+            //               ->where('as_id',$associate)
+            //               ->first();
+            // if($outsideCheck){
+            //   $loc = $outsideCheck->requested_location;
+            //   if($outsideCheck->requested_location == 'WFHOME'){
+            //     $attendance[$i]['outside'] = 'Work from Home';
+            //     $loc = 'Home';
+            //   }else if ($outsideCheck->requested_location == 'Outside'){
+            //     $attendance[$i]['outside'] = 'Outside';
+            //     $loc = $outsideCheck->requested_place;
+            //   }else{
+            //      $attendance[$i]['outside'] = $outsideCheck->requested_location;
+            //   }
+            //   if($outsideCheck->type==1){
+            //     $attendance[$i]['outside_msg'] = 'Full Day at '.$loc;
+            //   }else if($outsideCheck->type==2){
+            //     $attendance[$i]['outside_msg'] = 'First Half at '.$loc;
+            //   }else if($outsideCheck->type==3){
+            //     $attendance[$i]['outside_msg'] = 'Second Half at '.$loc;
+            //   }
+            // }
+            if(isset($getOutSide[$thisDay])){
+                $attendance[$i]['outside'] = $getOutSide[$thisDay];
+                $attendance[$i]['outside_msg'] = '';
+            }
             if($attendance[$i]['present_status'] == 'A'){
               $absent++;
             }

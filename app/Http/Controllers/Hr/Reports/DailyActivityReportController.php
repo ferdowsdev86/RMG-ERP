@@ -17,9 +17,12 @@ use DB;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Maatwebsite\Excel\Facades\Excel;
+use Carbon\Carbon;
 
 class DailyActivityReportController extends Controller
 {
+
+
 
     protected $employee;
 
@@ -63,6 +66,7 @@ class DailyActivityReportController extends Controller
     public function __construct(EmployeeRepository $employee)
     {
         $this->employee = $employee;
+        ini_set('zlib.output_compression', 1);
     }
 
     public function beforeAfterStatus()
@@ -1637,21 +1641,53 @@ class DailyActivityReportController extends Controller
 
     public function management(Request $request)
     {
-     
+
+       // $xx= Carbon::parse($request->date)->subDay(10)->toDateString();
+
+     //     $subsection_by_id= DB::table('hr_attendance_view')
+     //        ->where('in_date', '2021-04-01')
+     //        ->where('as_id', 761)
+     //        ->first()->in_unit;
+                 // dd($request->unit);
+             
+
+                // $unit= Unit::where('hr_unit_status', '1')
+                // ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+                // if($request->unit != null){
+                // ->where('hr_unit_id', $request->unit)
+                //  }
+                // ->first()->hr_unit_id;  
+
+        $unit_query = DB::table('hr_unit')
+       ->whereIn('hr_unit_id', auth()->user()->unit_permissions());
+        if($request->unit != '' && $request->unit != null){
+        $unit_query->where('hr_unit_id',$request->unit);
+          }   
+ 
+        $unit= implode(',',$unit_query->pluck('hr_unit_id')->toArray());         
+               
+
+                if ($request->unit ==145){
+                    $unit =implode(',',str_split($request->unit));
+                }
+     // dd($unit);
+    
+        $input=$request->date;
                     $data =  DB::select('call hr_management_attendance_prc
                     (
+                    "'.$unit.'"
+                    ,"'.$request->date.'"
                     )
                     ');
-                    //  "'.$value['as_id'].'"
-                    // ,"'.$salary_from_date.'"
+
                     $data=collect($data)
                     ->groupBy('hr_area_name')
                     ->sortBy('hr_area_name');
-// dd($data);
-
+ // dd($data);
                     $managementdate=$data;
+
        return view('hr.reports.daily_activity.attendance.unit_wise_management_att',
-        compact('managementdate'))->render();
+        compact('managementdate','input'))->render();
     }
 
 

@@ -15,6 +15,7 @@ use App\Models\Hr\Leave;
 use App\Models\Hr\Shift;
 use App\Models\Hr\Unit;
 use App\Repository\Hr\BillAnnounceRepository;
+use App\Repository\Hr\OvertimeRepository;
 use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
@@ -25,11 +26,13 @@ class AttendaceBulkManualController extends Controller
 {
     protected $billProcess;
     protected $shiftRepository;
-    public function __construct(BillAnnounceRepository $billProcess, ShiftRepository $shiftRepository)
+    protected $overtimeRepository;
+    public function __construct(BillAnnounceRepository $billProcess, ShiftRepository $shiftRepository, OvertimeRepository $overtimeRepository)
     {
         ini_set('zlib.output_compression', 1);
         $this->billProcess = $billProcess;
         $this->shiftRepository = $shiftRepository;
+        $this->overtimeRepository = $overtimeRepository;
     }
     public function bulkManual(Request $request)
     {
@@ -457,9 +460,13 @@ class AttendaceBulkManualController extends Controller
                                     $update['out_time'] = date('Y-m-d H:i:s', strtotime($dateDSI.' '.$outtime));
                                 }
                             }
-
+                            $update['as_id'] = $request->ass_id;
+                            $update['in_date'] = date('Y-m-d', strtotime($date));
                             if($intime != null && $outtime != null && $info->as_ot == 1){
-                                $overtimes = EmployeeHelper::daliyOTCalculation($update['in_time'],$update['out_time'], $shift_start, $shift_end, $break, $nightFlag, $info->associate_id, $info->shift_roaster_status, $unit);
+                                $punch = (object)$update;
+                                $overtimes = $this->overtimeRepository->calculateOvertime($punch, $info->associate_id);
+                                
+                                // $overtimes = EmployeeHelper::daliyOTCalculation($update['in_time'],$update['out_time'], $shift_start, $shift_end, $break, $nightFlag, $info->associate_id, $info->shift_roaster_status, $unit);
                                 // dd($overtimes);
                                 /*$h = floor($overtimes/60) ? ((floor($overtimes/60)<10)?("0".floor($overtimes/60)):floor($overtimes/60)) : '00';
                                 $m = $overtimes%60 ? (($overtimes%60<10)? ("0".$overtimes%60):($overtimes%60)) : '00';
@@ -470,8 +477,7 @@ class AttendaceBulkManualController extends Controller
                             }
 
                             $event['ot_new'] = $update['ot_hour'];
-                            $update['as_id'] = $request->ass_id;
-                            $update['in_date'] = date('Y-m-d', strtotime($date));
+                            
                             if($request->old_status[$key] == 'A' && $Att == null) {
                                 // insert present and remove absent
                                 DB::table($tableName)->insert($update);

@@ -89,7 +89,7 @@ class OvertimeRepository
 			$startTime = $punch->in_time;
 		}
 
-		$minutes  = $this->toOtMinutes($startTime, $endTime, $totalBreak);
+		$minutes  = $this->toOtSeconds($startTime, $endTime, $totalBreak);
 
 
 		return $this->toOtHours($minutes);
@@ -201,9 +201,9 @@ class OvertimeRepository
      * @return float   overtime amount in hours
      */
 
-	public function toOtHours($minutes)
+	public function toOtHours($seconds)
 	{
-		$minexp  = explode('.', ($minutes/60));
+		$minexp  = explode('.', ($seconds/3600));
 		$minutes = (isset($minexp[1]) ? $minexp[1] : 0);
 		$hour    = floatval('0.'.$minutes);
 
@@ -234,5 +234,21 @@ class OvertimeRepository
 		$endTime   = Carbon::parse($endTime);
 
 		return $endTime->diffInMinutes($startTime);
+	}
+
+	/**
+     * difference between to date in minutes
+     *
+     * @param  datetime     $startTime   
+     * @param  datetime     $endTime 
+     * @return int    in minute
+     */
+
+	public function toOtSeconds($startTime, $endTime)
+	{
+		$startTime = Carbon::parse($startTime);
+		$endTime   = Carbon::parse($endTime);
+
+		return $endTime->diffInSeconds($startTime);
 	}
 }

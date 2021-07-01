@@ -588,7 +588,7 @@ class AttendanceRepository
 		return HolidayRoaster::where('as_id', $associateId)
 			->where('date', $date)
 			->first()
-			->remarks;
+			->remarks??null;
 	}
 
 
@@ -608,7 +608,7 @@ class AttendanceRepository
 			->leftJoin('hr_as_basic_info as b','p.hr_yhp_unit', 'b.as_unit_id')
 			->where('b.associate_id', $associateId)
 			->where('p.hr_yhp_dates_of_holidays', $date)
-			->first()->hr_yhp_open_status;
+			->first()->hr_yhp_open_status??null;
 
 		if($plan == 1){
 			return 'Holiday';

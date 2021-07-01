@@ -35,14 +35,20 @@ class OvertimeRepository
      * @return float   overtime amount in hours
      */
 
-	public function calculateOvertime($punch, $associateId)
+	public function calculateOvertime($punch, $employee = null, $shift = null)
 	{
 		$date      = $punch->in_date;
 		$dateOut   = $punch->in_date;
-		$employee  = Employee::where('associate_id', $associateId)->first();
 
-		// get todays shift information
-		$shift 	   = $this->shiftRepository->getShiftPropertiesByTodaysSingleCode($punch->hr_shift_code, $date);
+		// if employee not exist, fetch employee information
+		if($employee == null){
+			$employee  = Employee::where('as_id', $punch->as_id)->first();
+		}
+
+		// get todays shift information, if shift not exist
+		if($shift == null){
+			$shift 	   = $this->shiftRepository->getShiftPropertiesByTodaysSingleCode($punch->hr_shift_code, $date);
+		}
 
 		$shiftIntime = date('Y-m-d H:i:s', strtotime($date.' '.$shift->time->hr_shift_start_time));
 

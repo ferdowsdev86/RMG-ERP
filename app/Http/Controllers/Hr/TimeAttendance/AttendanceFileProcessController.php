@@ -19,13 +19,19 @@ use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\YearlyHolyDay;
 use App\Repository\Hr\AttendanceProcessRepository;
 use App\Repository\Hr\EmployeeRepository;
+use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
 use DB, Validator, Input, FastExcel, File;
 use Illuminate\Http\Request;
 
 class AttendanceFileProcessController extends Controller
 {
-
+    protected $shiftRepository;
+    public function __construct(ShiftRepository $shiftRepository)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->shiftRepository = $shiftRepository;
+    }
     public function importFile(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -306,42 +312,44 @@ class AttendanceFileProcessController extends Controller
 
                         $day_of_date = date('j', strtotime($checktime));
                         $day_num = "day_".$day_of_date;
+                        $getShift = $this->shiftRepository->getEmployeeShiftByDate($as_info->associate_id, $today);
+                        $shift = $getShift->time;
+                        
+                        // $shift= DB::table("hr_shift_roaster")
+                        // ->where('shift_roaster_month', $month)
+                        // ->where('shift_roaster_year', $year)
+                        // ->where("shift_roaster_user_id", $as_info->as_id)
+                        // ->select([
+                        //     $day_num,
+                        //     'hr_shift.*',
 
-                        $shift= DB::table("hr_shift_roaster")
-                        ->where('shift_roaster_month', $month)
-                        ->where('shift_roaster_year', $year)
-                        ->where("shift_roaster_user_id", $as_info->as_id)
-                        ->select([
-                            $day_num,
-                            'hr_shift.*',
+                        // ])
+                        // ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
+                        //     $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
+                        //     $q->where('hr_shift.hr_shift_unit_id', $unitId);
+                        // })
+                        // ->orderBy('hr_shift.hr_shift_id', 'desc')
+                        // ->first();
 
-                        ])
-                        ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
-                            $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
-                            $q->where('hr_shift.hr_shift_unit_id', $unitId);
-                        })
-                        ->orderBy('hr_shift.hr_shift_id', 'desc')
-                        ->first();
-
-                        if(!empty($shift) && $shift->$day_num != null){
-                            /*$shift_name= $shift->hr_shift_name;
-                            $shift_code= $shift->hr_shift_code;
-                            $shift_start= $shift->hr_shift_start_time;
-                            $shift_end= $shift->hr_shift_end_time;
-                            $shift_break= $shift->hr_shift_break_time;
-                            $nightFlag = $shift->hr_shift_night_flag;
-                            $billEligible = $shift->bill_eligible;*/
-                        }
-                        else{
-                            $shift = (object) ($as_info->shift);
-                            /*$shift_name= $as_info->shift['hr_shift_name'];
-                            $shift_code= $as_info->shift['hr_shift_code'];
-                            $shift_start= $as_info->shift['hr_shift_start_time'];
-                            $shift_end= $as_info->shift['hr_shift_end_time'];
-                            $shift_break= $as_info->shift['hr_shift_break_time'];
-                            $nightFlag = $as_info->shift['hr_shift_night_flag'];
-                            $billEligible = $as_info->shift['bill_eligible'];*/
-                        }
+                        // if(!empty($shift) && $shift->$day_num != null){
+                        //     /*$shift_name= $shift->hr_shift_name;
+                        //     $shift_code= $shift->hr_shift_code;
+                        //     $shift_start= $shift->hr_shift_start_time;
+                        //     $shift_end= $shift->hr_shift_end_time;
+                        //     $shift_break= $shift->hr_shift_break_time;
+                        //     $nightFlag = $shift->hr_shift_night_flag;
+                        //     $billEligible = $shift->bill_eligible;*/
+                        // }
+                        // else{
+                        //     $shift = (object) ($as_info->shift);
+                        //     /*$shift_name= $as_info->shift['hr_shift_name'];
+                        //     $shift_code= $as_info->shift['hr_shift_code'];
+                        //     $shift_start= $as_info->shift['hr_shift_start_time'];
+                        //     $shift_end= $as_info->shift['hr_shift_end_time'];
+                        //     $shift_break= $as_info->shift['hr_shift_break_time'];
+                        //     $nightFlag = $as_info->shift['hr_shift_night_flag'];
+                        //     $billEligible = $as_info->shift['bill_eligible'];*/
+                        // }
                         // return $checktime.' '.$shift_code.' '.$shift_start.' '.$shift_end;
                         if($shift){
 
@@ -616,57 +624,12 @@ class AttendanceFileProcessController extends Controller
                 if($checkLockP == 1){
                     return "Month Activity Lock";
                 }
-                    
-                // return $day_num;
-                $shift= DB::table("hr_shift_roaster")
-                ->where('shift_roaster_month', $month)
-                ->where('shift_roaster_year', $year)
-                ->where("shift_roaster_user_id", $as_info->as_id)
-                ->orderBy('shift_roaster_id', "DESC")
-                ->select([
-                    $day_num,
-                    'hr_shift.hr_shift_start_time',
-                    'hr_shift.hr_shift_end_time',
-                    'hr_shift.hr_shift_name',
-                    'hr_shift.hr_shift_code',
-                    'hr_shift.hr_shift_night_flag',
-                    'hr_shift.hr_shift_break_time',
-                    'hr_shift.bill_eligible'
-                ])
-                ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
-                    $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
-                    $q->where('hr_shift.hr_shift_unit_id', $unitId);
-                })
-                ->orderBy('hr_shift.hr_shift_id', 'desc')
-                ->first();
-
-                if(!empty($shift) && $shift->$day_num != null){
-                    $shift_name= $shift->hr_shift_name;
-                    $shift_code_new= $shift->hr_shift_code;
-                    $shift_start_time= $shift->hr_shift_start_time;
-                    $shift_end_time= $shift->hr_shift_end_time;
-                    $shift_night_flag= $shift->hr_shift_night_flag;
-                    $shift_break_time = $shift->hr_shift_break_time;
-                    $billEligible = $shift->bill_eligible;
-                }
-                else{
-                    $defaultshift = $as_info->shift;
-                    $shift_name= $defaultshift['hr_shift_name'];
-                    $shift_code_new= $defaultshift['hr_shift_code'];
-                    $shift_start_time= $defaultshift['hr_shift_start_time'];
-                    $shift_end_time= $defaultshift['hr_shift_end_time'];
-                    $shift_night_flag= $defaultshift['hr_shift_night_flag'];
-                    $shift_break_time = $defaultshift['hr_shift_break_time'];
-                    $billEligible = $defaultshift['bill_eligible'];
-                }
-
                 
                 $last_punch= DB::table($tableName)
                 ->where('as_id', $as_info->as_id)
                 ->where('in_date', $check_time->copy()->subDays(1)->format('Y-m-d'))
                 ->orderBy('id', "DESC")
                 ->first();
-
 
                 // return $check_time->copy()->subDays(1)->format('Y-m-d');
                 $outPunchDate = $punch_date;
@@ -677,6 +640,17 @@ class AttendanceFileProcessController extends Controller
                         $punch_date = $check_time->copy()->subDays(1)->format('Y-m-d');
                     }
                 }
+
+                $getShift = $this->shiftRepository->getEmployeeShiftByDate($as_info->associate_id, $punch_date);
+                $shift = $getShift->time;
+
+                $shift_name= $shift->hr_shift_name;
+                $shift_code_new= $shift->hr_shift_code;
+                $shift_start_time= $shift->hr_shift_start_time;
+                $shift_end_time= $shift->hr_shift_end_time;
+                $shift_night_flag= $shift->hr_shift_night_flag;
+                $shift_break_time = $shift->hr_shift_break_time;
+                $billEligible = $shift->bill_eligible;
 
                 $shift_start = $punch_date." ".$shift_start_time;
                 $shift_end = $punch_date." ".$shift_end_time;

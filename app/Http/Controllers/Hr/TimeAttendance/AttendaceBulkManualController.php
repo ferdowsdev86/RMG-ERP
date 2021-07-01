@@ -15,6 +15,8 @@ use App\Models\Hr\Leave;
 use App\Models\Hr\Shift;
 use App\Models\Hr\Unit;
 use App\Repository\Hr\BillAnnounceRepository;
+use App\Repository\Hr\OvertimeRepository;
+use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
@@ -23,10 +25,14 @@ use PDF, Validator, Auth, ACL, DB, DataTables;
 class AttendaceBulkManualController extends Controller
 {
     protected $billProcess;
-    public function __construct(BillAnnounceRepository $billProcess)
+    protected $shiftRepository;
+    protected $overtimeRepository;
+    public function __construct(BillAnnounceRepository $billProcess, ShiftRepository $shiftRepository, OvertimeRepository $overtimeRepository)
     {
         ini_set('zlib.output_compression', 1);
         $this->billProcess = $billProcess;
+        $this->shiftRepository = $shiftRepository;
+        $this->overtimeRepository = $overtimeRepository;
     }
     public function bulkManual(Request $request)
     {
@@ -454,9 +460,13 @@ class AttendaceBulkManualController extends Controller
                                     $update['out_time'] = date('Y-m-d H:i:s', strtotime($dateDSI.' '.$outtime));
                                 }
                             }
-
+                            $update['as_id'] = $request->ass_id;
+                            $update['in_date'] = date('Y-m-d', strtotime($date));
                             if($intime != null && $outtime != null && $info->as_ot == 1){
-                                $overtimes = EmployeeHelper::daliyOTCalculation($update['in_time'],$update['out_time'], $shift_start, $shift_end, $break, $nightFlag, $info->associate_id, $info->shift_roaster_status, $unit);
+                                $punch = (object)$update;
+                                $overtimes = $this->overtimeRepository->calculateOvertime($punch, $info->associate_id);
+                                
+                                // $overtimes = EmployeeHelper::daliyOTCalculation($update['in_time'],$update['out_time'], $shift_start, $shift_end, $break, $nightFlag, $info->associate_id, $info->shift_roaster_status, $unit);
                                 // dd($overtimes);
                                 /*$h = floor($overtimes/60) ? ((floor($overtimes/60)<10)?("0".floor($overtimes/60)):floor($overtimes/60)) : '00';
                                 $m = $overtimes%60 ? (($overtimes%60<10)? ("0".$overtimes%60):($overtimes%60)) : '00';
@@ -467,8 +477,7 @@ class AttendaceBulkManualController extends Controller
                             }
 
                             $event['ot_new'] = $update['ot_hour'];
-                            $update['as_id'] = $request->ass_id;
-                            $update['in_date'] = date('Y-m-d', strtotime($date));
+                            
                             if($request->old_status[$key] == 'A' && $Att == null) {
                                 // insert present and remove absent
                                 DB::table($tableName)->insert($update);
@@ -777,33 +786,42 @@ class AttendaceBulkManualController extends Controller
             $thisDay   = date('Y-m-d', strtotime($date));
 
             //shift in time
-            $shift_day= "day_".(int)$i;
-            //get shift code from shift roaster
+            // $shift_day= "day_".(int)$i;
 
-            $shift_code = DB::table('hr_shift_roaster')
-                              ->where('shift_roaster_associate_id',$associate)
-                              ->where('shift_roaster_year', $year)
-                              ->where('shift_roaster_month', $month)
-                              ->pluck($shift_day)
-                              ->first();
-            if($shift_code){
-              $shift = Shift::getCheckUniqueUnitIdShiftName($info->as_unit_id, $shift_code);
-              $attendance[$i]['shift_id'] = $shift->hr_shift_name??'';
-              $attendance[$i]['shift_code'] = $shift->hr_shift_code;
-              $attendance[$i]['shift_start'] = $shift->hr_shift_start_time;
-              $attendance[$i]['shift_end'] = $shift->hr_shift_end_time;
-              $attendance[$i]['shift_break'] = $shift->hr_shift_break_time;
-              $attendance[$i]['shift_night'] = $shift->hr_shift_night_flag;
-              $attendance[$i]['bill_eligible'] = $shift->bill_eligible;
-            } else {
-              $attendance[$i]['shift_id'] = $info->shift['hr_shift_name'];
-              $attendance[$i]['shift_code'] = $info->shift['hr_shift_code'];
-              $attendance[$i]['shift_start'] = $info->shift['hr_shift_start_time'];
-              $attendance[$i]['shift_end'] = $info->shift['hr_shift_end_time'];
-              $attendance[$i]['shift_break'] = $info->shift['hr_shift_break_time'];
-              $attendance[$i]['shift_night'] = $info->shift['hr_shift_night_flag'];
-              $attendance[$i]['bill_eligible'] = $info->shift['bill_eligible'];
-            }
+            // $shift_code = DB::table('hr_shift_roaster')
+            //                   ->where('shift_roaster_associate_id',$associate)
+            //                   ->where('shift_roaster_year', $year)
+            //                   ->where('shift_roaster_month', $month)
+            //                   ->pluck($shift_day)
+            //                   ->first();
+            // if($shift_code){
+            //   $shift = Shift::getCheckUniqueUnitIdShiftName($info->as_unit_id, $shift_code);
+            //   $attendance[$i]['shift_id'] = $shift->hr_shift_name??'';
+            //   $attendance[$i]['shift_code'] = $shift->hr_shift_code;
+            //   $attendance[$i]['shift_start'] = $shift->hr_shift_start_time;
+            //   $attendance[$i]['shift_end'] = $shift->hr_shift_end_time;
+            //   $attendance[$i]['shift_break'] = $shift->hr_shift_break_time;
+            //   $attendance[$i]['shift_night'] = $shift->hr_shift_night_flag;
+            //   $attendance[$i]['bill_eligible'] = $shift->bill_eligible;
+            // } else {
+            //   $attendance[$i]['shift_id'] = $info->shift['hr_shift_name'];
+            //   $attendance[$i]['shift_code'] = $info->shift['hr_shift_code'];
+            //   $attendance[$i]['shift_start'] = $info->shift['hr_shift_start_time'];
+            //   $attendance[$i]['shift_end'] = $info->shift['hr_shift_end_time'];
+            //   $attendance[$i]['shift_break'] = $info->shift['hr_shift_break_time'];
+            //   $attendance[$i]['shift_night'] = $info->shift['hr_shift_night_flag'];
+            //   $attendance[$i]['bill_eligible'] = $info->shift['bill_eligible'];
+            // }
+            $getShift = $this->shiftRepository->getEmployeeShiftByDate($associate, $thisDay);
+            $shift = $getShift->time;
+            $attendance[$i]['shift_id'] = $shift->hr_shift_name??'';
+            $attendance[$i]['shift_code'] = $shift->hr_shift_code;
+            $attendance[$i]['shift_start'] = $shift->hr_shift_start_time;
+            $attendance[$i]['shift_end'] = $shift->hr_shift_end_time;
+            $attendance[$i]['shift_break'] = $shift->hr_shift_break_time;
+            $attendance[$i]['shift_night'] = $shift->hr_shift_night_flag;
+            $attendance[$i]['bill_eligible'] = '';
+
             $lineFloorInfo =null;
             // $lineFloorInfo = DB::table('hr_station')
             //             ->where('associate_id',$associate)

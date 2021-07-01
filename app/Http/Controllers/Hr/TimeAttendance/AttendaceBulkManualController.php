@@ -261,15 +261,17 @@ class AttendaceBulkManualController extends Controller
                                     }
                                 }
                             }
-
+                            $insert['in_date'] = $date;
                             //check OT hour if out time exist
                             if($intime != null && $outtime != null && $info->as_ot != 0 && $insert['remarks'] != 'DSI'){
-                                $overtimes = EmployeeHelper::daliyOTCalculation($insert['in_time'], $insert['out_time'], $shift_start, $shift_end, $break, $nightFlag, $info->associate_id, $info->shift_roaster_status, $unit);
+                                $punch = (object)$insert;
+                                $overtimes = $this->overtimeRepository->calculateOvertime($punch, $info->associate_id);
+                                // $overtimes = EmployeeHelper::daliyOTCalculation($insert['in_time'], $insert['out_time'], $shift_start, $shift_end, $break, $nightFlag, $info->associate_id, $info->shift_roaster_status, $unit);
                                 $insert['ot_hour'] = $overtimes;
                             }else{
                                 $insert['ot_hour'] = 0;
                             }
-                            $insert['in_date'] = $date;
+                            
                             
                             DB::table($tableName)->insert($insert);
 
@@ -465,7 +467,7 @@ class AttendaceBulkManualController extends Controller
                             if($intime != null && $outtime != null && $info->as_ot == 1){
                                 $punch = (object)$update;
                                 $overtimes = $this->overtimeRepository->calculateOvertime($punch, $info->associate_id);
-                                
+
                                 // $overtimes = EmployeeHelper::daliyOTCalculation($update['in_time'],$update['out_time'], $shift_start, $shift_end, $break, $nightFlag, $info->associate_id, $info->shift_roaster_status, $unit);
                                 // dd($overtimes);
                                 /*$h = floor($overtimes/60) ? ((floor($overtimes/60)<10)?("0".floor($overtimes/60)):floor($overtimes/60)) : '00';

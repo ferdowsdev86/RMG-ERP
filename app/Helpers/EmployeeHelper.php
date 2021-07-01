@@ -39,14 +39,19 @@ class EmployeeHelper
 	{
 		$overtimes = 0;
 		$outTimeEx = explode(' ', $outtimePunch);
-		if(isset($outTimeEx[1]) && $outTimeEx[1] != '00:00:00'){
+		$inTimeEx = explode(' ', $intimePunch);
+		if((isset($outTimeEx[1]) && $outTimeEx[1] != '00:00:00') && (isset($inTimeEx[1]) && $inTimeEx[1] != '00:00:00')){
 			$shiftIntime = date('Y-m-d', strtotime($intimePunch)).' '.$shiftIntime;
 			if($shiftNight == 0){
 				$shiftOuttime = date('Y-m-d', strtotime($shiftIntime)).' '.$shiftOuttime;
 			}else{
-				$shiftOuttime = date('Y-m-d', strtotime($outtimePunch)).' '.$shiftOuttime;
+				if($outTimeEx[0] == $inTimeEx[0]){
+					$shiftOuttime = date('Y-m-d', strtotime('+1 day', strtotime($outtimePunch))).' '.$shiftOuttime;
+				}else{
+					$shiftOuttime = date('Y-m-d', strtotime($outtimePunch)).' '.$shiftOuttime;
+				}
 			}
-
+			
 		    $cOut = strtotime(date("H:i", strtotime($outtimePunch)));
 		    // CALCULATE OVER TIME
 		    if(!empty($cOut))

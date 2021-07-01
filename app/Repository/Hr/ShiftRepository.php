@@ -242,8 +242,6 @@ class ShiftRepository
 			});
 
 	}
-
-	
 	
 
 	/**
@@ -491,6 +489,83 @@ class ShiftRepository
 				return $q->shift != null;
 			})
 			->pluck('shift','shift_roaster_associate_id');
+	}
+
+
+
+	/**
+     * get todays shift code by shift name and unit 
+     *
+     * @param  int      $unit 
+     * @param  date     $date
+     * @param  string   $name
+     * @return collection
+     */
+
+	public function getMonthlyShiftPropertiesByEmployee($associateId, $monthYear)
+	{
+		//dd($monthYear);
+		$month = date('n', strtotime($monthYear));
+		$year  = date('Y', strtotime($monthYear));
+		$firstDate = date('Y-m-d', strtotime($monthYear.'-01'));
+		$lastDate  = date('Y-m-t', strtotime($firstDate));
+
+
+
+		$employee = Employee::where('associate_id', $associateId)->first();
+		
+		$shifts  = Shift::with(['unit','bills','breaks','customBreaks','histories'])
+					->where('hr_shift_unit_id', $employee->as_unit_id)
+					->get()
+					->keyBy('hr_shift_name');
+
+		$roaster = ShiftRoaster::where('shift_roaster_month', $month)
+			->where('shift_roaster_year', $year)
+			->where('shift_roaster_associate_id', $associateId)
+			->first();
+
+		$dates = []; $i = $firstDate;
+
+		while($i <= $lastDate){
+			$dates[$i] = (object)[];
+			$shiftName = $employee->as_shift_id;
+			if($roaster){
+				$col  = 'day_'.((int) date('d', strtotime($date)));
+				if($roaster->{$col}){
+					$shiftName = $roaster->{$col};
+				}
+			}
+			$shift = $shifts[$shiftName]??null;
+
+			$bill = []; $break_rules = null; $breaks = null;
+
+			if(count($shift->bills) > 0){
+				$bill = $this->filterCurrentBill($shift->bills, $date);
+			}
+			if(count($shift->breaks) > 0){
+				$breaks = $this->filterByCurrentDate($shift->breaks, $date);
+			}
+			if(count($shift->customBreaks) > 0){
+				$break_rules = $this->filterByCurrentDate($shift->customBreaks, $date);
+			}
+
+			$dates[$i] = (object)[];
+			$dates[$i]->time = $shift->default_shift_time;
+			$dates[$i]->bills = $bill;
+			$dates[$i]->break_rules = $break_rules;
+			$dates[$i]->breaks = $breaks;
+
+			if(count($shift->histories) > 0){
+				$current = $this->filterCurrentShiftTime($shift->histories, $date);
+				$dates[$i]->time = $current == null?$shift->default_shift_time:$current;
+			}
+
+			$i = Carbon::parse($i)->addDay()->toDateString();
+
+		}
+
+		return $dates;
+
 	}
 
 	/**

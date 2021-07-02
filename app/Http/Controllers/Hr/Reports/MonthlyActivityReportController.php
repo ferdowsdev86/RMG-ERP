@@ -427,7 +427,7 @@ class MonthlyActivityReportController extends Controller
         $areaList  = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
         $salaryMin = 0;
         $salaryMax = Benefits::getSalaryRangeMax();
-        return view('hr/reports/monthly_activity/attendance.index', compact('unitList','areaList', 'salaryMin', 'salaryMax', 'locationList'));
+        return view('hr/reports/monthly_activity/attendance.filter', compact('unitList','areaList', 'salaryMin', 'salaryMax', 'locationList'));
     }
 
     public function attendanceData(Request $request)

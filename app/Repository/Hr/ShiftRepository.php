@@ -504,13 +504,10 @@ class ShiftRepository
 
 	public function getMonthlyShiftPropertiesByEmployee($associateId, $monthYear)
 	{
-		//dd($monthYear);
 		$month = date('n', strtotime($monthYear));
 		$year  = date('Y', strtotime($monthYear));
 		$firstDate = date('Y-m-d', strtotime($monthYear.'-01'));
 		$lastDate  = date('Y-m-t', strtotime($firstDate));
-
-
 
 		$employee = Employee::where('associate_id', $associateId)->first();
 		
@@ -530,7 +527,7 @@ class ShiftRepository
 			$dates[$i] = (object)[];
 			$shiftName = $employee->as_shift_id;
 			if($roaster){
-				$col  = 'day_'.((int) date('d', strtotime($date)));
+				$col  = 'day_'.((int) date('d', strtotime($i)));
 				if($roaster->{$col}){
 					$shiftName = $roaster->{$col};
 				}
@@ -540,13 +537,13 @@ class ShiftRepository
 			$bill = []; $break_rules = null; $breaks = null;
 
 			if(count($shift->bills) > 0){
-				$bill = $this->filterCurrentBill($shift->bills, $date);
+				$bill = $this->filterCurrentBill($shift->bills, $i);
 			}
 			if(count($shift->breaks) > 0){
-				$breaks = $this->filterByCurrentDate($shift->breaks, $date);
+				$breaks = $this->filterByCurrentDate($shift->breaks, $i);
 			}
 			if(count($shift->customBreaks) > 0){
-				$break_rules = $this->filterByCurrentDate($shift->customBreaks, $date);
+				$break_rules = $this->filterByCurrentDate($shift->customBreaks, $i);
 			}
 
 			$dates[$i] = (object)[];
@@ -556,14 +553,13 @@ class ShiftRepository
 			$dates[$i]->breaks = $breaks;
 
 			if(count($shift->histories) > 0){
-				$current = $this->filterCurrentShiftTime($shift->histories, $date);
+				$current = $this->filterCurrentShiftTime($shift->histories, $i);
 				$dates[$i]->time = $current == null?$shift->default_shift_time:$current;
 			}
 
 			$i = Carbon::parse($i)->addDay()->toDateString();
 
 		}
-
 		return $dates;
 
 	}

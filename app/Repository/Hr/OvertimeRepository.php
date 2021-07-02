@@ -56,8 +56,7 @@ class OvertimeRepository
 		 * check employee working status for today 
 		 * output: Leave/General/Holiday/OT
 		 */
-
-		$otCheck = $this->attendanceRepository->getTodayEmployeeStatus($associateId, $date);
+		$otCheck = $this->attendanceRepository->getTodayEmployeeStatus($employee->associate_id, $date);
 
 		/* 
 		 * Get default break properties

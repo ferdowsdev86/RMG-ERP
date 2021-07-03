@@ -170,6 +170,7 @@ class AttendaceBulkManualController extends Controller
         $tableName= get_att_table($unit);
         // dd($request->all());
         DB::beginTransaction();
+        $getShift = $this->shiftRepository->getMonthlyShiftPropertiesByEmployee($info->associate_id, date('Y-m', strtotime($request->month)));
         try {
             //new attendance entry
             if(isset($request->new_date)){
@@ -261,15 +262,21 @@ class AttendaceBulkManualController extends Controller
                                     }
                                 }
                             }
-
+                            $insert['in_date'] = $date;
                             //check OT hour if out time exist
                             if($intime != null && $outtime != null && $info->as_ot != 0 && $insert['remarks'] != 'DSI'){
-                                $overtimes = EmployeeHelper::daliyOTCalculation($insert['in_time'], $insert['out_time'], $shift_start, $shift_end, $break, $nightFlag, $info->associate_id, $info->shift_roaster_status, $unit);
+                                $punch = (object)$insert;
+                                $shift = null;
+                                if(isset($getShift[$date])){
+                                    $shift = $getShift[$date];
+                                }
+                                $overtimes = $this->overtimeRepository->calculateOvertime($punch, $info, $shift);
+                                // $overtimes = EmployeeHelper::daliyOTCalculation($insert['in_time'], $insert['out_time'], $shift_start, $shift_end, $break, $nightFlag, $info->associate_id, $info->shift_roaster_status, $unit);
                                 $insert['ot_hour'] = $overtimes;
                             }else{
                                 $insert['ot_hour'] = 0;
                             }
-                            $insert['in_date'] = $date;
+                            
                             
                             DB::table($tableName)->insert($insert);
 
@@ -464,10 +471,16 @@ class AttendaceBulkManualController extends Controller
                             $update['in_date'] = date('Y-m-d', strtotime($date));
                             if($intime != null && $outtime != null && $info->as_ot == 1){
                                 $punch = (object)$update;
-                                $overtimes = $this->overtimeRepository->calculateOvertime($punch, $info->associate_id);
-                                
+                                $shift = null;
+                                if(isset($getShift[$date])){
+                                    $shift = $getShift[$date];
+                                }
+                                $overtimes = $this->overtimeRepository->calculateOvertime($punch, $info, $shift);
+
                                 // $overtimes = EmployeeHelper::daliyOTCalculation($update['in_time'],$update['out_time'], $shift_start, $shift_end, $break, $nightFlag, $info->associate_id, $info->shift_roaster_status, $unit);
-                                // dd($overtimes);
+                                // if($date == '2021-06-11'){
+                                //     dd($overtimes);
+                                // }
                                 /*$h = floor($overtimes/60) ? ((floor($overtimes/60)<10)?("0".floor($overtimes/60)):floor($overtimes/60)) : '00';
                                 $m = $overtimes%60 ? (($overtimes%60<10)? ("0".$overtimes%60):($overtimes%60)) : '00';
                                 $update['ot_hour'] = ($h.'.'.($m =='30'?'50':'00'));*/
@@ -781,6 +794,9 @@ class AttendaceBulkManualController extends Controller
                 }
                 
             $getOutSide = $outdates;
+
+            // shift 
+            $getShift = $this->shiftRepository->getMonthlyShiftPropertiesByEmployee($associate, date('Y-m', strtotime($date)));
           for($i=$iEx; $i<=$totalDays; $i++) {
             $date       = ($year."-".$month."-".$i);
             $thisDay   = date('Y-m-d', strtotime($date));
@@ -812,16 +828,18 @@ class AttendaceBulkManualController extends Controller
             //   $attendance[$i]['shift_night'] = $info->shift['hr_shift_night_flag'];
             //   $attendance[$i]['bill_eligible'] = $info->shift['bill_eligible'];
             // }
-            $getShift = $this->shiftRepository->getEmployeeShiftByDate($associate, $thisDay);
-            $shift = $getShift->time;
-            $attendance[$i]['shift_id'] = $shift->hr_shift_name??'';
-            $attendance[$i]['shift_code'] = $shift->hr_shift_code;
-            $attendance[$i]['shift_start'] = $shift->hr_shift_start_time;
-            $attendance[$i]['shift_end'] = $shift->hr_shift_end_time;
-            $attendance[$i]['shift_break'] = $shift->hr_shift_break_time;
-            $attendance[$i]['shift_night'] = $shift->hr_shift_night_flag;
-            $attendance[$i]['bill_eligible'] = '';
 
+            if(isset($getShift[$thisDay])){
+                $shift = $getShift[$thisDay]->time;
+                $attendance[$i]['shift_id'] = $shift->hr_shift_name??'';
+                $attendance[$i]['shift_code'] = $shift->hr_shift_code;
+                $attendance[$i]['shift_start'] = $shift->hr_shift_start_time;
+                $attendance[$i]['shift_end'] = $shift->hr_shift_end_time;
+                $attendance[$i]['shift_break'] = $shift->hr_shift_break_time;
+                $attendance[$i]['shift_night'] = $shift->hr_shift_night_flag;
+                $attendance[$i]['bill_eligible'] = '';
+            }
+            
             $lineFloorInfo =null;
             // $lineFloorInfo = DB::table('hr_station')
             //             ->where('associate_id',$associate)

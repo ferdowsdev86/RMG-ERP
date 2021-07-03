@@ -296,9 +296,9 @@
             <div class="panel">
                 <div class="panel-heading report-print-section hide">
                     <h6 class="">
-                        <button type="button" onClick="printLetter('result-data')" class="btn btn-success" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="fa fa-print"></i>
+                        <button type="button" onClick="printDiv('result-data')" class="btn btn-success" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="fa fa-print"></i>
                         </button>
-                        <button type="button" onClick="printLetter('result-data-cover',11)" class="btn btn-info" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Envelope"><i class="las la-envelope"></i>
+                        <button type="button" onClick="printDiv('result-data-cover',11)" class="btn btn-info" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Envelope"><i class="las la-envelope"></i>
                         </button>
                     </h6>
                 </div>
@@ -533,18 +533,7 @@
 </div>
 @push('js')
 <script type="text/javascript">
-    function printLetter(divName, font = 9)
-    { 
-        var myWindow=window.open('','','width=800,height=800');
-        myWindow.document.write('<html><head><title></title>');
-        myWindow.document.write('<style>div,p,td,span,strong,th,b{font-size:'+font+'pt;padding: 0;margin: 0;}p{padding: 0;margin: 0;}@import url(https://fonts.googleapis.com/css?family=Poppins:200,200i,300,400,500,600,700,800,900&amp;display=swap);body {font-family: Poppins,sans-serif;}.table{width: 100%;}a{text-decoration: none;}.table-bordered {border-collapse: collapse;}.table-bordered th,.table-bordered td {border: 1px solid #777 !important;padding:5px;}.no-border td, .no-border th{border:0 !important;vertical-align: top;}.f-16 th,.f-16 td, .f-16 td b{font-size: 16px !important;}.text-center{text-align:center!important;}.text-justy{text-align: justify!important;}.page-break{page-break-after: always;}.mb-2{margin-bottom:10px!important;}</style>');
-        myWindow.document.write('</head><body>');
-        myWindow.document.write(document.getElementById(divName).innerHTML); 
-        myWindow.document.close();
-        myWindow.focus();
-        myWindow.print();
-        myWindow.close();
-    }
+    
     function stepOne() {
         let issueDate = $('#first_step_date').val();
         let startDate = $('#absent_start_date').val();

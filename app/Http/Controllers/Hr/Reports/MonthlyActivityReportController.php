@@ -418,8 +418,12 @@ class MonthlyActivityReportController extends Controller
         
     }
 
-    public function attendance()
+    public function attendance(Request $request)
     {
+        $yearMonth = $request->year_month??date('Y-m');
+        if(date('d') < 10){
+            $yearMonth = date('Y-m', strtotime('-1 month'));
+        }
         $unitList  = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id');
 
         $locationList  = collect(location_by_id())->pluck('hr_location_name', 'hr_location_id');
@@ -427,7 +431,7 @@ class MonthlyActivityReportController extends Controller
         $areaList  = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
         $salaryMin = 0;
         $salaryMax = Benefits::getSalaryRangeMax();
-        return view('hr/reports/monthly_activity/attendance.index', compact('unitList','areaList', 'salaryMin', 'salaryMax', 'locationList'));
+        return view('hr/reports/monthly_activity/attendance.filter', compact('unitList','areaList', 'salaryMin', 'salaryMax', 'locationList', 'yearMonth'));
     }
 
     public function attendanceData(Request $request)

@@ -19,6 +19,7 @@ use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\YearlyHolyDay;
 use App\Repository\Hr\AttendanceProcessRepository;
 use App\Repository\Hr\EmployeeRepository;
+use App\Repository\Hr\OvertimeRepository;
 use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
 use DB, Validator, Input, FastExcel, File;
@@ -27,10 +28,12 @@ use Illuminate\Http\Request;
 class AttendanceFileProcessController extends Controller
 {
     protected $shiftRepository;
-    public function __construct(ShiftRepository $shiftRepository)
+    protected $overtimeRepository;
+    public function __construct(ShiftRepository $shiftRepository, OvertimeRepository $overtimeRepository)
     {
         ini_set('zlib.output_compression', 1);
         $this->shiftRepository = $shiftRepository;
+        $this->overtimeRepository = $overtimeRepository;
     }
     public function importFile(Request $request)
     {
@@ -313,7 +316,6 @@ class AttendanceFileProcessController extends Controller
                         $day_of_date = date('j', strtotime($checktime));
                         $day_num = "day_".$day_of_date;
                         $getShift = $this->shiftRepository->getEmployeeShiftByDate($as_info->associate_id, $today);
-                        $shift = $getShift->time;
                         
                         // $shift= DB::table("hr_shift_roaster")
                         // ->where('shift_roaster_month', $month)
@@ -338,7 +340,7 @@ class AttendanceFileProcessController extends Controller
                         //     $shift_end= $shift->hr_shift_end_time;
                         //     $shift_break= $shift->hr_shift_break_time;
                         //     $nightFlag = $shift->hr_shift_night_flag;
-                        //     $billEligible = $shift->bill_eligible;*/
+                        //     $billEligible = '';*/
                         // }
                         // else{
                         //     $shift = (object) ($as_info->shift);
@@ -351,9 +353,10 @@ class AttendanceFileProcessController extends Controller
                         //     $billEligible = $as_info->shift['bill_eligible'];*/
                         // }
                         // return $checktime.' '.$shift_code.' '.$shift_start.' '.$shift_end;
-                        if($shift){
+                        if($getShift){
 
-                            $att = $this->attendanceCrud($checktime, $shift,$tableName, $as_info, $checkHolidayFlag, $unit, $day_of_date, $month, $year, $unitId, $checkLeaveFlag);
+                            $att = $this->attendanceCrud($checktime, $getShift,$tableName, $as_info, $checkHolidayFlag, $unit, $day_of_date, $month, $year, $unitId, $checkLeaveFlag);
+                            
                             if($fileDate == ''){
                                 $fileDate[] = $today;
                             }else{
@@ -390,19 +393,19 @@ class AttendanceFileProcessController extends Controller
         
     }
 
-    public function attendanceCrud($checktime, $shift, $tableName, $as_info, $checkHolidayFlag, $unit, $day_of_date, $month, $year, $unitId, $checkLeaveFlag)
+    public function attendanceCrud($checktime, $getShift, $tableName, $as_info, $checkHolidayFlag, $unit, $day_of_date, $month, $year, $unitId, $checkLeaveFlag)
     {
 
         try {
 
-
+            $shift = $getShift->time;
             $shift_name         = $shift->hr_shift_name;
             $shift_code         = $shift->hr_shift_code;
             $shift_start_time   = $shift->hr_shift_start_time;
             $shift_end_time     = $shift->hr_shift_end_time;
             $shift_break_time   = $shift->hr_shift_break_time;
             $shift_night_flag   = $shift->hr_shift_night_flag;
-            $billEligible       = $shift->bill_eligible;
+            $billEligible       = '';
             //
             $queueName = 'default';
             if($unit == 2){
@@ -650,7 +653,7 @@ class AttendanceFileProcessController extends Controller
                 $shift_end_time= $shift->hr_shift_end_time;
                 $shift_night_flag= $shift->hr_shift_night_flag;
                 $shift_break_time = $shift->hr_shift_break_time;
-                $billEligible = $shift->bill_eligible;
+                $billEligible = '';
 
                 $shift_start = $punch_date." ".$shift_start_time;
                 $shift_end = $punch_date." ".$shift_end_time;
@@ -860,7 +863,12 @@ class AttendanceFileProcessController extends Controller
                         ->first();
                     $otHour = 0;
                     if($getPunch != null){
-                        $otHour = EmployeeHelper::daliyOTCalculation($getPunch->in_time, $getPunch->out_time, $shift_start_time, $shift_end_time, $shift_break_time, $shift_night_flag, $as_info->associate_id, $as_info->shift_roaster_status, $as_info->as_unit_id);
+                        $punch = (object)$getPunch;
+
+                        $otHour = $this->overtimeRepository->calculateOvertime($punch, $as_info, $getShift);
+
+                        // $otHour = EmployeeHelper::daliyOTCalculation($getPunch->in_time, $getPunch->out_time, $shift_start_time, $shift_end_time, $shift_break_time, $shift_night_flag, $as_info->associate_id, $as_info->shift_roaster_status, $as_info->as_unit_id);
+
                         
                     }
                     
@@ -878,6 +886,7 @@ class AttendanceFileProcessController extends Controller
             if($bug == 1062){
                 return 'duplicate';
             }*/
+            // return $e->getMessage();
             return 'error';
         }
     }

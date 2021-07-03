@@ -502,7 +502,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
         ->where('as_id', $value['as_id'])
         ->where('in_date','>=', $value['firstDayMonth'])
         ->where('in_date','<=', $value['lastDayMonth'])
-        ->pluck('in_date');
+        ->pluck('in_date')->toArray();
         
         $dateMerge = array_merge($date, $attDate);
         $dateUnique = array_unique(array_keys($dateMerge)); 

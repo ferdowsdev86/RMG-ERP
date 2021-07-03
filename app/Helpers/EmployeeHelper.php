@@ -126,13 +126,26 @@ class EmployeeHelper
 			    	$shiftBreak = $shiftBreak + (int)$extraMin;
 			    }
 			    
-			    $otCheck = HolidayRoaster::getHolidayYearMonthAsIdDateWiseRemark($year, $month, $eAsId, $today, 'OT');
-			    
-			    if($otCheck == null && $eSRStatus == 0){
-			      $otCheck = YearlyHolyDay::getCheckUnitDayWiseHolidayStatus($eUnit, $today, 2);
+			    $otCheck = '';			    
+			    if($eSRStatus == 0){
+			      $holidayPlanner = YearlyHolyDay::getCheckUnitDayWiseHolidayStatus($eUnit, $today, 2);
+			      if($holidayPlanner != ''){
+			      	$otCheck = 'OT';
+			      }
 			    }
-			    // return $otCheck;
 
+			    if($otCheck != ''){
+			    	$holidayRoaster = HolidayRoaster::getHolidayYearMonthAsIdDateWiseRemarkMulti($year, $month, $eAsId, $today, ['General', 'OT', 'Holiday']);
+			    	if($holidayRoaster != ''){
+				      	$otCheck = $holidayRoaster->remarks;
+				    }
+			    }else{
+					$holidayRoaster = HolidayRoaster::getHolidayYearMonthAsIdDateWiseRemark($year, $month, $eAsId, $today, 'OT');
+					if($holidayRoaster != ''){
+				      	$otCheck = $holidayRoaster->remarks;
+				    }
+			    }
+			    
 			    $shiftIntime = strtotime($shiftIntime);
 			    $shiftOuttime = strtotime($shiftOuttime);
 			    $intimePunch = strtotime($intimePunch);
@@ -140,7 +153,8 @@ class EmployeeHelper
 			    if($shiftIntime < $intimePunch){
 			    	$shiftIntime = $intimePunch;
 			    }
-			    if($otCheck != null){
+
+			    if($otCheck != '' && $otCheck == 'OT'){
 			    	$date1 = $shiftIntime;
 			    }else{
 			    	$date1 = $shiftOuttime;

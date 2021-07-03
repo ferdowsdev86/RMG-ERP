@@ -478,7 +478,9 @@ class AttendaceBulkManualController extends Controller
                                 $overtimes = $this->overtimeRepository->calculateOvertime($punch, $info, $shift);
 
                                 // $overtimes = EmployeeHelper::daliyOTCalculation($update['in_time'],$update['out_time'], $shift_start, $shift_end, $break, $nightFlag, $info->associate_id, $info->shift_roaster_status, $unit);
-                                // dd($overtimes);
+                                // if($date == '2021-06-11'){
+                                //     dd($overtimes);
+                                // }
                                 /*$h = floor($overtimes/60) ? ((floor($overtimes/60)<10)?("0".floor($overtimes/60)):floor($overtimes/60)) : '00';
                                 $m = $overtimes%60 ? (($overtimes%60<10)? ("0".$overtimes%60):($overtimes%60)) : '00';
                                 $update['ot_hour'] = ($h.'.'.($m =='30'?'50':'00'));*/

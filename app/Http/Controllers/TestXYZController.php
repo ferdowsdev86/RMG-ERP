@@ -34,20 +34,20 @@ class TestXYZController extends Controller
     }
     public function rfidUpdate()
     {
-        return $this->workingWorkReport();
+        return $this->slaryjob();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
         ->select('as_id', 'as_rfid_code', 'as_oracle_code', 'as_unit_id')
         ->whereIn('as_unit_id', [3,8])
-    //  ->where('as_rfid_code', 'LIKE', '#%')
+         // ->where('as_rfid_code', 'LIKE', '#%')
         ->whereRaw('LENGTH(as_rfid_code) < 10')
         ->get();
-    //  ->pluck('as_oracle_code');
+         // ->pluck('as_oracle_code');
         return ($getBasic);
         foreach ($getBasic as $emp) {
             $rfid = ltrim($emp->as_rfid_code,'#');
-    //      $rfid = str_pad($emp->as_rfid_code, 10, "0", STR_PAD_LEFT); 
+             // $rfid = str_pad($emp->as_rfid_code, 10, "0", STR_PAD_LEFT); 
        //     if($rfid == '0000000000'){
        //       $rfid = null;
        //     }
@@ -2021,10 +2021,10 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId =16489;//15794;//9071; //3762;
+        $asId =6936;//15794;//9071; //3762;
         $year = 2021;
-        $month = '05';
-        $totalDay = 31;
+        $month = '06';
+        $totalDay = 30;
         return $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
     }
 
@@ -2310,29 +2310,29 @@ class TestXYZController extends Controller
 
     public function workingWorkReport()
     {
-//         $day = date('w');
-// echo $week_start = date('m-d-Y', strtotime('-'.$day.' days')); echo " ";
-// echo $week_end = date('m-d-Y', strtotime('+'.(6-$day).' days'));
-// exit;
+        //         $day = date('w');
+        // echo $week_start = date('m-d-Y', strtotime('-'.$day.' days')); echo " ";
+        // echo $week_end = date('m-d-Y', strtotime('+'.(6-$day).' days'));
+        // exit;
 
-        
-    
-$en = CarbonImmutable::now()->locale('en_US');
-$ar = CarbonImmutable::now()->locale('ar');
-
-
-// dd($en->firstWeekDay);                           // int(0)
-// dd($en->lastWeekDay);                            // int(6)
-// dd($en->startOfWeek()->format('Y-m-d H:i'));     // string(16) "2021-05-16 00:00"
-// dd($en->endOfWeek()->format('Y-m-d H:i'));       // string(16) "2021-05-22 23:59"
+                
+            
+        $en = CarbonImmutable::now()->locale('en_US');
+        $ar = CarbonImmutable::now()->locale('ar');
 
 
+        // dd($en->firstWeekDay);                           // int(0)
+        // dd($en->lastWeekDay);                            // int(6)
+        // dd($en->startOfWeek()->format('Y-m-d H:i'));     // string(16) "2021-05-16 00:00"
+        // dd($en->endOfWeek()->format('Y-m-d H:i'));       // string(16) "2021-05-22 23:59"
 
-// We still can force to use an other day as start/end of week
-$start = $en->startOfWeek(Carbon::SATURDAY);
-$end = $en->endOfWeek(Carbon::FRIDAY);
-// dd($start->format('Y-m-d'));                 // string(16) "2021-05-18 00:00"
-// var_dump($end->format('Y-m-d'));                   // string(16) "2021-05-24 23:59"
+
+
+        // We still can force to use an other day as start/end of week
+        $start = $en->startOfWeek(Carbon::SATURDAY);
+        $end = $en->endOfWeek(Carbon::FRIDAY);
+        // dd($start->format('Y-m-d'));                 // string(16) "2021-05-18 00:00"
+        // var_dump($end->format('Y-m-d'));                   // string(16) "2021-05-24 23:59"
  
 
 

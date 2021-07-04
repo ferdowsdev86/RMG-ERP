@@ -491,7 +491,7 @@
                                                             
                                                             @if($style->techpack)
                                                             <th width="50%">Techpack</th>
-                                                            <td width="50%">{{(!empty($style->techpack_name)?$style->techpack_name:'No Techpack Uploaded') }}</td>
+                                                            <td width="50%">{{(!empty($style->techpack_name)?$style->techpack_name:'No Name') }}</td>
                                                             <td width="50%"><a href="{{ asset($style->techpack) }}" target="blank" class="btn btn-lg btn-primary"><i class="las la-eye"></i></a></td>
                                                             @else
                                                             <th width="10%">Techpack</th>

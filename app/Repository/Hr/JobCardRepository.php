@@ -71,7 +71,7 @@ class JobCardRepository
         }
         // special attendance for check if Friday has extra OT
         $specialAttDate = [];
-        if($value['as_ot']==1 && $value['shift_roaster_status'] == 1 ){
+        if($value['as_ot']==1){
             $specialInfo = $this->attProcess->getEmployeeSpecialInfo($value);
             $specialAttDate = collect($specialInfo)->keyBy('in_date');
             $fridayOt = collect($specialInfo)->sum('ot_hour');

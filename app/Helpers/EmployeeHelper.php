@@ -39,14 +39,19 @@ class EmployeeHelper
 	{
 		$overtimes = 0;
 		$outTimeEx = explode(' ', $outtimePunch);
-		if(isset($outTimeEx[1]) && $outTimeEx[1] != '00:00:00'){
+		$inTimeEx = explode(' ', $intimePunch);
+		if((isset($outTimeEx[1]) && $outTimeEx[1] != '00:00:00') && (isset($inTimeEx[1]) && $inTimeEx[1] != '00:00:00')){
 			$shiftIntime = date('Y-m-d', strtotime($intimePunch)).' '.$shiftIntime;
 			if($shiftNight == 0){
 				$shiftOuttime = date('Y-m-d', strtotime($shiftIntime)).' '.$shiftOuttime;
 			}else{
-				$shiftOuttime = date('Y-m-d', strtotime($outtimePunch)).' '.$shiftOuttime;
+				if($outTimeEx[0] == $inTimeEx[0]){
+					$shiftOuttime = date('Y-m-d', strtotime('+1 day', strtotime($outtimePunch))).' '.$shiftOuttime;
+				}else{
+					$shiftOuttime = date('Y-m-d', strtotime($outtimePunch)).' '.$shiftOuttime;
+				}
 			}
-
+			
 		    $cOut = strtotime(date("H:i", strtotime($outtimePunch)));
 		    // CALCULATE OVER TIME
 		    if(!empty($cOut))
@@ -121,13 +126,26 @@ class EmployeeHelper
 			    	$shiftBreak = $shiftBreak + (int)$extraMin;
 			    }
 			    
-			    $otCheck = HolidayRoaster::getHolidayYearMonthAsIdDateWiseRemark($year, $month, $eAsId, $today, 'OT');
-			    
-			    if($otCheck == null && $eSRStatus == 0){
-			      $otCheck = YearlyHolyDay::getCheckUnitDayWiseHolidayStatus($eUnit, $today, 2);
+			    $otCheck = '';			    
+			    if($eSRStatus == 0){
+			      $holidayPlanner = YearlyHolyDay::getCheckUnitDayWiseHolidayStatus($eUnit, $today, 2);
+			      if($holidayPlanner != ''){
+			      	$otCheck = 'OT';
+			      }
 			    }
-			    // return $otCheck;
 
+			    if($otCheck != ''){
+			    	$holidayRoaster = HolidayRoaster::getHolidayYearMonthAsIdDateWiseRemarkMulti($year, $month, $eAsId, $today, ['General', 'OT', 'Holiday']);
+			    	if($holidayRoaster != ''){
+				      	$otCheck = $holidayRoaster->remarks;
+				    }
+			    }else{
+					$holidayRoaster = HolidayRoaster::getHolidayYearMonthAsIdDateWiseRemark($year, $month, $eAsId, $today, 'OT');
+					if($holidayRoaster != ''){
+				      	$otCheck = $holidayRoaster->remarks;
+				    }
+			    }
+			    
 			    $shiftIntime = strtotime($shiftIntime);
 			    $shiftOuttime = strtotime($shiftOuttime);
 			    $intimePunch = strtotime($intimePunch);
@@ -135,7 +153,8 @@ class EmployeeHelper
 			    if($shiftIntime < $intimePunch){
 			    	$shiftIntime = $intimePunch;
 			    }
-			    if($otCheck != null){
+
+			    if($otCheck != '' && $otCheck == 'OT'){
 			    	$date1 = $shiftIntime;
 			    }else{
 			    	$date1 = $shiftOuttime;

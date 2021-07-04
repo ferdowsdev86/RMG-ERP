@@ -28,7 +28,6 @@ class ShiftController extends Controller
 	#show form
     public function shift()
     {
-    
         $unitids = auth()->user()->unit_permissions();
         $unitList  = Unit::where('hr_unit_status', '1')
             ->whereIn('hr_unit_id', $unitids)

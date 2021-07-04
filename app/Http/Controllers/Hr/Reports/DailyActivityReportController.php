@@ -17,9 +17,12 @@ use DB;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Maatwebsite\Excel\Facades\Excel;
+use Carbon\Carbon;
 
 class DailyActivityReportController extends Controller
 {
+
+
 
     protected $employee;
 
@@ -63,6 +66,7 @@ class DailyActivityReportController extends Controller
     public function __construct(EmployeeRepository $employee)
     {
         $this->employee = $employee;
+        ini_set('zlib.output_compression', 1);
     }
 
     public function beforeAfterStatus()
@@ -1637,21 +1641,87 @@ class DailyActivityReportController extends Controller
 
     public function management(Request $request)
     {
-     
-                    $data =  DB::select('call hr_management_attendance_prc
-                    (
-                    )
-                    ');
-                    //  "'.$value['as_id'].'"
-                    // ,"'.$salary_from_date.'"
-                    $data=collect($data)
+
+               $beforeday= Carbon::parse($request->date)->subDay()->toDateString();
+// dd($beforeday);
+                $input=$request->date;
+                $unit= Unit::where('hr_unit_status', '1')
+                ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+                ->first()->hr_unit_id;  
+
+                $unit_query = DB::table('hr_unit')
+                ->whereIn('hr_unit_id', auth()->user()->unit_permissions());
+                 if($request->unit != '' && $request->unit != null){
+                $unit_query->where('hr_unit_id',$request->unit);
+                 }   
+ 
+                $unit= implode(',',$unit_query->pluck('hr_unit_id')->toArray());         
+                    if ($request->unit ==145){
+                        $unit =implode(',',str_split($request->unit));
+                }
+
+                
+
+                $data =  DB::select('call hr_management_attendance_prc
+                (
+                "'.$unit.'"
+                ,"'.$request->date.'"
+                )
+                ');
+
+// dd($data);
+                    // $unit=(array)$request->unit;
+                    // $unit = [1,2,3,4,5,8];
+                    $date = $request->date;
+                    $attTable = collect(attendance_table())
+                    ->unique();
+
+                 
+                    // union all atttendance table
+                    $query = [];
+                     foreach($attTable as $key => $table){
+                     $qr = DB::table($table)
+                    ->select('as_id','in_unit','out_unit','in_date')
+                    ->where('in_date', $date)
+                    ->get()
+                    ->keyBy('as_id',true);
+                     $query=collect($query)->union($qr);
+                    }
+
+                    
+                    $query2 = [];
+                     foreach($attTable as $key => $table){
+                     $qr2 = DB::table($table)
+                    ->select('as_id','in_unit','out_unit','in_date')
+                    ->where('in_date', $beforeday)
+                    ->get()
+                    ->keyBy('as_id',true);
+                     $query2=collect($query2)->union($qr2);
+                    }
+
+
+                    $data=collect($data)->map(function($q) use ($query,$query2) {
+                        $q->in_unit = null;
+                        $q->out_unit = null;
+                        if(isset($query[$q->as_id])){
+                            $q->in_unit = $query[$q->as_id]->in_unit;
+                        }
+                         if(isset($query2[$q->as_id])){
+                            $q->out_unit = $query2[$q->as_id]->out_unit;
+                        }
+                        return $q;
+                     })
                     ->groupBy('hr_area_name')
                     ->sortBy('hr_area_name');
-// dd($data);
+
 
                     $managementdate=$data;
+
+                    // dd($managementdate);
+
+
        return view('hr.reports.daily_activity.attendance.unit_wise_management_att',
-        compact('managementdate'))->render();
+        compact('managementdate','input'))->render();
     }
 
 

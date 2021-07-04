@@ -114,7 +114,7 @@
                                     <i class="bigger-110 ace-icon fa fa-angle-right" data-icon-hide="ace-icon fa fa-angle-down" data-icon-show="ace-icon fa fa-angle-right"></i>
                                     &nbsp;Log
                                 </a>
-                                <a class="btn btn-info btn-xx pull-right" onClick="printMe('log-section')">
+                                <a class="btn btn-info btn-xx pull-right" onClick="printDiv('log-section')">
                                     <i class="bigger-110 ace-icon fa fa-print"></i> Print
                                 </a>
                             </h2>
@@ -238,17 +238,7 @@ function absentCheck(unit, dates){
         }
     });
 }
-function printMe(divName)
-{
-    var myWindow=window.open('','','width=800,height=800');
-    myWindow.document.write('<html><body style="font-size:5px;>');
-    myWindow.document.write(document.getElementById(divName).innerHTML);
-    myWindow.document.write('</html></body>');
-    myWindow.document.close();
-    myWindow.focus();
-    myWindow.print();
-    myWindow.close();
-}
+
 </script>
 @endpush
 @endsection

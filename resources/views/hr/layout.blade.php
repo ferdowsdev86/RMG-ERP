@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
     
 </head>
-<body>
+<body class="@if(request()->segment(3) =='monthly-attendance-activity') sidebar-main-menu @endif">
     <!-- loader Start -->
     <div id="loading">
         <div id="loading-center">
@@ -213,7 +213,8 @@
     @stack('js')
     @toastr_render
     <script>
-
+      // 
+      
       $( document ).ajaxComplete(function() {
         // Required for Bootstrap tooltips in DataTables
         $('[data-toggle="tooltip"]').tooltip({

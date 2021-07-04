@@ -235,7 +235,7 @@ class MaternityPaymentController extends Controller
 
 	public function process($id, Request $request)
 	{
-
+		//$this->maternityRepository->set();
 		$leave = MaternityLeave::with('medical','medical.record')->findOrFail($id);
 		$employee = get_employee_by_id($leave->associate_id);
 

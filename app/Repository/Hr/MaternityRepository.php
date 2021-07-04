@@ -86,7 +86,7 @@ class MaternityRepository
 		if(($leave->no_of_son + $leave->no_of_daughter) >= 2){
 			$payment->maternity_for_3 = 1;
 			// per day benefits
-			$payment->per_day_benefits = round(($employee->ben_current_salary - $employee->ben_basic)/30,2);
+			$payment->per_day_benefit = round(($employee->ben_current_salary - $employee->ben_basic)/30,2);
 			$payment->earned_leave = $request->earned_leave;
 			$payment->sick_leave = $request->sick_leave;
 
@@ -96,10 +96,10 @@ class MaternityRepository
 
 			$payment->benefits_day = 112 - $total_leave;
 			$first_pay_day = 56 - $total_leave;
-			$first_ben_payment = $payment->per_day_benefits*$first_pay_day;
+			$first_ben_payment = $payment->per_day_benefit*$first_pay_day;
 
 			$payment->first_payment = ceil($leave_payment + $first_ben_payment);
-			$payment->second_payment = ceil($payment->per_day_benefits * 56);
+			$payment->second_payment = ceil($payment->per_day_benefit * 56);
 
 			// need to update earn leave
 		}else{
@@ -129,9 +129,9 @@ class MaternityRepository
 			'ben_current_salary' => $employee->ben_current_salary,
 			'ben_basic' => $employee->ben_basic,
 			'ben_house_rent' => $employee->ben_house_rent,
-			'medical' => $employee->medical,
-			'transport' => $employee->transport,
-			'food' => $employee->food
+			'medical' => 600,
+			'transport' => 350,
+			'food' => 900
 		];
 	}
 

@@ -12,4 +12,12 @@ class MaternityPayment extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    protected $appends = ['total_payment'];
+
+
+    public function getTotalPaymentAttribute()
+    {
+        return $this->first_payment + $this->second_payment;
+    }
 }

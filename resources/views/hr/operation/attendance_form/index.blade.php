@@ -73,7 +73,7 @@
                                         <div class="row">
                                             <div style="width: 10%; float: left; margin-left: 15px; margin-top: 2px;">
                                                 <div id="result-section-btn">
-                                                    <button class="btn btn-sm btn-primary hidden-print"
+                                                    <button type="button" class="btn btn-sm btn-primary hidden-print"
                                                             onclick="printDiv('report_section')" data-toggle="tooltip"
                                                             data-placement="top" title=""
                                                             data-original-title="Print Report"><i

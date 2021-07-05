@@ -33,7 +33,7 @@
 				}
 			</style>
 
-            @foreach($results->chunk(14) as $resultData)
+            @foreach($results->chunk(7) as $resultData)
 			<div class="content_list_section">
                 <div class="row">
                     <div class="col-md-12">
@@ -66,9 +66,14 @@
                             @foreach($resultData as $result)
                                 <tr>
                                     <td style="border: 1px solid black; font-family: Tahoma, sans-serif; font-size: 10pt;">{{$i}}</td>
-                                    <td  style="border: 1px solid black; font-family: Tahoma, sans-serif; font-size: 10pt;"> {{$result->as_name}}
-                                        <br><span>ID:(<b>{{$result->associate_id}}</b>)</span>
-                                        <br>DOJ: {{$result->as_doj}}
+                                    <td  style="border: 1px solid black; font-family: Tahoma, sans-serif; font-size: 10pt;"><br> 
+                                        <p>{{$result->as_name}}</p>
+                                        <br>
+                                        <span>ID:(<b>{{$result->associate_id}}</b>)</span>
+                                        <br>
+                                        <p>DOJ: {{$result->as_doj}}</p>
+                                        <br>
+                                        <br>
                                     </td>
                                     @for($day = 1; $day <= $total_days_month+2; $day++)
                                         <td style="border: 1px solid black; font-family: Tahoma, sans-serif; font-size: 10pt;" ></td>
@@ -84,7 +89,7 @@
                     </div>
                 </div>
             </div>
-                <br><br>@endforeach
+        @endforeach
 		</div>
 	</div>
 </div>

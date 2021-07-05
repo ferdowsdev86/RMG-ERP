@@ -40,7 +40,6 @@ class AttendanceFormController extends Controller
         $data['results'] = $this->employee->getEmployeeByFilter($request, $getEmployee);
         $data['total_days_month'] =$total_days_month;
         $data['month_year'] = $month_year;
-//        dd($data);
         return view('hr.operation.attendance_form.report', $data)->render();
     }
 }

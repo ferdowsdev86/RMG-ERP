@@ -1614,3 +1614,13 @@ Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll'], function()
 	Route::get('incentive-bonus-employee', 'IncentiveBonusController@employee');
 	Route::post('incentive-bonus-preview', 'IncentiveBonusController@preview');
 });
+
+
+// audit routes
+
+Route::get('hr/payroll/maternity-audit', 'Audit\Hr\MaternityAuditController@index');
+
+Route::get('hr/audit/fetch/maternity_leave', 'Audit\Hr\MaternityAuditController@fetch');
+Route::post('hr/audit/action/maternity_leave', 'Audit\Hr\MaternityAuditController@action');
+
+Route::get('hr/preview/maternity-benefits/{id}', 'Hr\Operation\MaternityPaymentController@previewBenefits');

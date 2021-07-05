@@ -104,12 +104,12 @@
                             <td class="text-center action-{{$leave->id}}" >
                                 @if($leave->audit)
                                     @if($leave->audit->status == 1)
-                                        <i class="las la-check-circle text-success" style="font-size: 16px"></i>
+                                        <i class="las la-check-circle text-success" style="font-size: 16px" data-toggle="tooltip" data-placement="top" title="" data-original-title="Audited by ......"></i>
                                     @elseif($leave->audit->status == 2)
                                         <i class="las la-times-circle text-danger" style="font-size: 16px" id="crossReason" data-message="{{$leave->audit->comment}}" data-date="{{$leave->audit->date}}"></i>
                                     @endif
                                 @else
-                                    <button class="btn btn-primary btn-xs" id="auditAction"  data-id="{{$leave->id}}" data-toggle="tooltip" data-placement="top" title="" data-original-title="View Maternity Benefits">Audit</button>
+                                    <button class="btn btn-primary btn-xs" id="auditAction"  data-id="{{$leave->id}}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit Process">Audit</button>
                                 @endif
                             </td>
                         </tr>
@@ -134,37 +134,3 @@
 	</div>
 </div>
 
-<script>
-	@if(auth()->user()->hasRole('Buyer Mode'))
-    	var mainurl = '/hrm/reports/bonus-report?';
-    @else
-    	var mainurl = '/hr/reports/bonus-report?';
-    @endif
-    function selectedGroup(e, body){
-    	// console.log(body)
-    	var part = e;
-    	var input = @json($urldata);
-    	var pareUrl = input+part;
-    	$('#right_modal_common').modal('show');
-	    $('#modal-title-common').html(body+' Report');
-	    $("#content-result-common").html(loaderContent);
-    	$.ajax({
-            url: mainurl+pareUrl,
-            data: {
-                body: body
-            },
-            type: "GET",
-            success: function(response){
-            	// console.log(response);
-                if(response !== 'error'){
-                	setTimeout(function(){
-                		$("#content-result-common").html(response);
-                	}, 1000);
-                }else{
-                	console.log(response);
-                }
-            }
-        });
-
-    }
-</script>

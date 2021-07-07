@@ -832,15 +832,9 @@ class EmployeeHelper
 	        	DB::table('hr_monthly_salary')->insert($salary);
 	            
 	        }
-
-	        $salary['adjust'] = $leaveAdjust - $deductCost + $deductSalaryAdd + $productionBonus;
-	        $salary['per_day_basic'] = $perDayBasic;
-	        $salary['per_day_gross'] = $perDayGross;
-	        $salary['salary_date'] = $total_day;
-	        $salary['disburse_date'] = null;
 	        
 
-	        return $salary;
+	        return (object) $salary;
 	    }else{
 	    	$getSalary = HrMonthlySalary::where('as_id', $employee->associate_id)
                 ->where('month', $month)

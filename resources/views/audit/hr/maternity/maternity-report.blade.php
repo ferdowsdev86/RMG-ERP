@@ -33,28 +33,28 @@
                 <hr>
 	            <table border="0" width="100%" class="p-3">
             		<tr>
-            			<td style="width: 20%">Audited</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >{{$audited}}/{{count($employees)}}</span></td>
-            			<td style="width: 20%">OT Employee</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >{{$summary->ot}}</span></td>
-            			<td style="width: 20%">First Payment</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >৳ {{bn_money(round($summary->first_payment))}}</span></td>
+            			<td style="width: 18%">Audited</td>
+            			<td style="width:11.3333%; padding-right:1%;">: <span class="amount" >{{$audited}}/{{count($employees)}}</span></td>
+            			<td style="width: 18%">OT Employee</td>
+            			<td style="width:11.3333%; padding-right:1%;">: <span class="amount" >{{$summary->ot}}</span></td>
+            			<td style="width: 18%">First Payment</td>
+            			<td style="width:11.3333%; padding-right:1%;">: <span class="amount" >৳ {{bn_money(round($summary->first_payment))}}</span></td>
             		</tr>
             		<tr>
-            			<td style="width: 20%"> 3rd Child Employee</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >{{$summary->third_child}} </span></td>
-            			<td style="width: 20%">Non OT Employee</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <b><span class="amount" >{{$summary->non_ot}} </td>
-            			<td style="width: 20%;font-weight:  normal;">Second Payment</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >৳ {{bn_money(round($summary->second_payment))}}</span></td>
+            			<td style="width: 18%"> 3rd Child Employee</td>
+            			<td style="width:11.3333%; padding-right:1%;">: <span class="amount" >{{$summary->third_child}} </span></td>
+            			<td style="width: 18%">Non OT Employee</td>
+            			<td style="width:11.3333%; padding-right:1%;">: <b><span class="amount" >{{$summary->non_ot}} </td>
+            			<td style="width: 18%;font-weight:  normal;">Second Payment</td>
+            			<td style="width:11.3333%; padding-right:1%;">: <span class="amount" >৳ {{bn_money(round($summary->second_payment))}}</span></td>
             		</tr >
             		<tr style="font-weight: bold;">
-            			<td style="width: 20%">For 3rd Child Payment</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >৳ {{bn_money(round($summary->third_child_payment))}}</span></td>
-            			<td style="width: 20%">Total Employee</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <b><span class="amount" >{{count($employees)}} </td>
-            			<td style="width: 20%;">Total Payment</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount">৳ {{bn_money(round($summary->total_payment))}}</span></td>
+            			<td style="width: 18%">For 3rd Child Payment</td>
+            			<td style="width:11.3333%; padding-right:1%;">: <span class="amount" >৳ {{bn_money(round($summary->third_child_payment))}}</span></td>
+            			<td style="width: 18%">Total Employee</td>
+            			<td style="width:11.3333%; padding-right:1%;">: <b><span class="amount" >{{count($employees)}} </td>
+            			<td style="width: 18%;">Total Payment</td>
+            			<td style="width:11.3333%; padding-right:1%;">: <span class="amount">৳ {{bn_money(round($summary->total_payment))}}</span></td>
             		</tr >
             		
 

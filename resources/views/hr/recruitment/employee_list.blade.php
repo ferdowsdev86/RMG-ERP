@@ -216,6 +216,7 @@
 								<th>Permanent District</th>
 								<th>Permanent Upazila</th>
 								<th>Spouse Name</th>
+								<th>Religion</th>
 								<th>Salary</th>
 							</tr>
 						</thead>
@@ -272,8 +273,8 @@ $(document).ready(function()
 		
 
 		
-		var exportColName = ['Sl.','','Associate ID','Name','Designation','Oracle ID','RFID','Date of Join','Unit','Location',  'Floor','Line','Department','Section','Subsection','Employee Type','Gender','Date Of Birth','OT Status','Grade','Shift', 'Education', 'Present Address', 'Permanent Address', 'Permanent District', 'Permanent Upazila', 'Spouse', 'Salary'];
-      	var exportCol = [2,3,4,5,10,11,12,13,14,15, 16, 17, 18,19,20,21,22,23,24, 25,26,27];
+		var exportColName = ['Sl.','','Associate ID','Name','Designation','Oracle ID','RFID','Date of Join','Unit','Location',  'Floor','Line','Department','Section','Subsection','Employee Type','Gender','Date Of Birth','OT Status','Grade','Shift', 'Education', 'Present Address', 'Permanent Address', 'Permanent District', 'Permanent Upazila', 'Spouse','Religion', 'Salary'];
+      	var exportCol = [2,3,4,5,10,11,12,13,14,15, 16, 17, 18,19,20,21,22,23,24, 25,26,27,28];
 
 	    var dt = $('#dataTables').DataTable({
 
@@ -335,6 +336,7 @@ $(document).ready(function()
 		        {data:'permanent_dist', name: 'permanent_dist'},
 		        {data:'permanent_upazila', name: 'permanent_upazila'},
 		        {data:'emp_adv_info_spouse', name: 'emp_adv_info_spouse'},
+		        {data:'emp_adv_info_religion', name: 'emp_adv_info_religion'},
 		        {data:'salary', name: 'salary'}
 
 		    ],
@@ -363,7 +365,7 @@ $(document).ready(function()
                   header: true,
                   footer: false,
                   exportOptions: {
-                      columns: [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19, 20, 21,22,23,24,25,26,27],
+                      columns: [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19, 20, 21,22,23,24,25,26,27,28],
                       format: {
                           header: function ( data, columnIdx ) {
                               return exportColName[columnIdx];

@@ -296,9 +296,9 @@ $(document).ready(function(){
 				{data: 'prd_type_name',  name: 'prd_type_name'},
 				{data: 'gmt_name',  name: 'gmt_name'},
 				{data: 'gender',  name: 'gender'},
-				{data: 'prd_type_name',  name: 'sample_type'},
-				{data: 'prd_type_name',  name: 'opoeration'},
-				{data: 'prd_type_name',  name: 'special_machine'},
+				{data: 'sample',  name: 'sample'},
+				{data: 'operation',  name: 'Operation'},
+				{data: 'spmachine_name',  name: 'spmachine_name'},
 				
                 
                 {data: 'stl_smv', name: 'stl_smv'},

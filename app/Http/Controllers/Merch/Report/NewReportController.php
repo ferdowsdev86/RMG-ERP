@@ -50,6 +50,7 @@ class NewReportController extends Controller
     ->pluck('b.b_name', 'b.b_id')
     ->toArray();
     //$buyerList  = Buyer::pluck('b_name', 'b_id');
+   
     $productTypeList  = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
     $seasonList = Season::pluck('se_name','se_id');
     return view("merch.report.style_details", compact(
@@ -72,9 +73,17 @@ class NewReportController extends Controller
     
 
     // $data = Style::getStyleInfo(["stl_id","gmt_id","gender", "stl_description", "stl_type", "prd_type_id", "stl_img_link", "mr_buyer_b_id", "mr_brand_br_id", "prd_type_id", "stl_no", "stl_product_name", "stl_smv", "mr_season_se_id", 'stl_year', 'bom_status', 'costing_status']);
-    $data = DB::table('mr_style AS b')
-            ->select([
+    
+$style = new Style;
 
+    $data = DB::table('mr_style AS b')
+    
+            ->select([
+                DB::raw("GROUP_CONCAT( distinct (o.opr_name) order by oc.mr_operation_opr_id asc) AS operation "),
+                DB::raw("GROUP_CONCAT(distinct (m.spmachine_name) ) AS spmachine_name"),
+                DB::raw("GROUP_CONCAT(distinct (st.sample_name)) AS sample"),
+                
+                
                 'b.stl_id',
                 'b.mr_buyer_b_id',
                 'b.stl_no',
@@ -88,8 +97,16 @@ class NewReportController extends Controller
                 'b.stl_smv',
                 'b.stl_img_link',
                 'b.stl_year'
+                
  
             ])
+            ->leftJoin('mr_style_operation_n_cost AS oc', 'oc.mr_style_stl_id','=',  'b.stl_id')
+            ->leftJoin('mr_operation AS o', 'o.opr_id', '=',  'oc.mr_operation_opr_id')
+            ->leftJoin('mr_style_sp_machine AS sm', 'sm.stl_id','=',  'b.stl_id')
+            ->leftJoin('mr_special_machine AS m', 'm.spmachine_id', '=',  'sm.spmachine_id')
+            ->leftJoin('mr_stl_sample AS ss', 'ss.stl_id','=',  'b.stl_id')
+            ->leftJoin('mr_sample_type AS st', 'st.sample_id', '=',  'ss.sample_id')
+            
             ->where(function ($query) use ($request) {
                 if($request->gender != null){
                     $query->where('b.gender', $request->gender);
@@ -105,9 +122,23 @@ class NewReportController extends Controller
                   }
               
           })    
-            ->orderBy('stl_id', 'desc')
+            ->orderBy('b.stl_id', 'desc')
+            
+            ->groupBy('oc.mr_style_stl_id') 
             ->get();
+
+           
             $stlIds = collect($data)->pluck('stl_id');
+
+            
+            $special_machine = DB::table('mr_style AS e')
+            ->select(DB::raw("GROUP_CONCAT(m.spmachine_name SEPARATOR ', ') AS spmachine_name"),'e.stl_id')
+            ->leftJoin('mr_style_sp_machine AS sm', 'sm.stl_id','=',  'e.stl_id')
+            ->leftJoin('mr_special_machine AS m', 'm.spmachine_id', '=',  'sm.spmachine_id')
+            ->get();
+
+
+            
                   
     
     
@@ -135,10 +166,15 @@ class NewReportController extends Controller
         ->editColumn('se_name', function ($data) use ($getSeason) {
             return $getSeason[$data->mr_season_se_id]->se_name.'-'.date('y', strtotime($data->stl_year))??'';
         })
+      //   ->addColumn('special_machine', function($special_machine) {
+          
+      //       return $special_machine;
+          
+      // })
         
         
         
-        ->rawColumns(['stl_img_link','se_name','b_name','stl_no'])
+        ->rawColumns(['stl_img_link','se_name','b_name','stl_no','spmachine_name'])
         ->make(true);
   }
 

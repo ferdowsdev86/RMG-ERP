@@ -349,6 +349,12 @@
             </li>
             @endif
 
+            @if($user->can('Partial Salary') || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'partial-salary-approve') active @endif">
+               <a href="{{ url('hr/operation/partial-salary-approve') }}"><i class="las la-file-invoice-dollar"></i>Partial Salary Approval</a>
+            </li>
+            @endif
+
 
             {{-- aminul create  --}}
             

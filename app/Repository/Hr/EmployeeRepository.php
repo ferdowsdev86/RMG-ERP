@@ -305,7 +305,7 @@ class EmployeeRepository
                 return $query->whereIn('as_unit_id', $input['unit']);
             })
             ->when(!empty($input['location']), function ($query) use($input){
-               return $query->where('as_location', $input['location']);
+               return $query->whereIn('as_location', $input['location']);
             })
             ->when(!empty($input['area']), function ($query) use($input){
                return $query->where('as_area_id',$input['area']);

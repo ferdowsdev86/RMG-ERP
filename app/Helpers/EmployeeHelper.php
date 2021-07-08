@@ -768,10 +768,16 @@ class EmployeeHelper
             'attendance_bonus' => $attBonus,
             'production_bonus' => $productionBonus,
             'emp_status' => $status,
-            'stamp' => 0,
+            'stamp' => $stamp,
             'pay_status' => 1,
             'bank_payable' => 0,
             'tds' => 0,
+            'ot_status'=> $employee->as_ot,
+            'designation_id' => $employee->as_designation_id,
+            'sub_section_id' => $employee->as_subsection_id,
+            'location_id' => $employee->as_location,
+            'roaster_status' => $employee->shift_roaster_status,
+            'unit_id' => $employee->as_unit_id,
             'created_by' => auth()->id()
             
         ];
@@ -818,22 +824,17 @@ class EmployeeHelper
                 ->where('year', $year)
                 ->first();
 
-	        if($getSalary == null){
-	            DB::table('hr_monthly_salary')->insert($salary);
-	        }else{
+	        if($getSalary){
 	            DB::table('hr_monthly_salary')
 	            	->where('id', $getSalary->id)
 	            	->update($salary);  
+	        }else{
+	        	DB::table('hr_monthly_salary')->insert($salary);
+	            
 	        }
-
-	        $salary['adjust'] = $leaveAdjust - $deductCost + $deductSalaryAdd + $productionBonus;
-	        $salary['per_day_basic'] = $perDayBasic;
-	        $salary['per_day_gross'] = $perDayGross;
-	        $salary['salary_date'] = $total_day;
-	        $salary['disburse_date'] = null;
 	        
 
-	        return $salary;
+	        return (object) $salary;
 	    }else{
 	    	$getSalary = HrMonthlySalary::where('as_id', $employee->associate_id)
                 ->where('month', $month)

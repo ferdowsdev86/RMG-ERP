@@ -298,7 +298,8 @@ Route::get('hr/operation/unit-wise-activity-lock', 'Hr\Operation\AttendanceOpera
 
 //Attendance Form
 Route::get('hr/operation/attendance-form', 'Hr\Operation\AttendanceFormController@index')->middleware(['permission:Attendance Operation']);
-Route::post('hr/operation/attendance-form/report', 'Hr\Operation\AttendanceFormController@report')->middleware(['permission:Attendance Operation']);
+
+Route::get('hr/operation/attendance-form/report', 'Hr\Operation\AttendanceFormController@report')->middleware(['permission:Attendance Operation']);
 
 
 //Attendance Report
@@ -1201,6 +1202,14 @@ Route::get('hr/reports/daily-attendance-management', 'Hr\Reports\DailyActivityRe
 
 Route::get('hr/reports/daily-attendance-activity-report', 'Hr\Reports\DailyActivityReportController@attendanceReport');
 Route::get('hr/reports/daily-present-absent-activity-report', 'Hr\Reports\DailyActivityReportController@presentAbsentReport');
+
+Route::get('hr/reports/habitual-absent', 'Hr\Reports\DailyActivityReportController@habitualabsent');
+
+Route::get('hr/reports/latewarning', 'Hr\Reports\DailyActivityReportController@latewarning');
+
+Route::get('hr/reports/habitual-absent-excel', 'Hr\Reports\DailyActivityReportController@habitualabsentexcel');
+
+
 Route::get('hr/reports/activity-report-excle', 'Hr\Reports\DailyActivityReportController@activityExcle');
 // monthly report
 Route::get('hr/reports/monthly-attendance-activity', 'Hr\Reports\MonthlyActivityReportController@attendance');
@@ -1463,15 +1472,33 @@ Route::post('hr/ess/medical_incident_data', 'Hr\Ess\MedicalIncidentController@me
 
 Route::get('hr/operation/partial-salary-sheet', 'Hr\Reports\PartialSalarySheetController@index');
 Route::post('hr/operation/partial-salary-create', 'Hr\Reports\PartialSalarySheetController@create');
+
+Route::get('hr/operation/partial-salary-getupdatedata/{id}', 'Hr\Reports\PartialSalarySheetController@getupdatedata');
+Route::get('hr/operation/partial-salary-updatedata', 'Hr\Reports\PartialSalarySheetController@updatedata');
+
+
 Route::get('hr/operation/partial-salary-data-load', 'Hr\Reports\PartialSalarySheetController@partdataload');
 Route::get('hr/operation/partial-salary-data-delete/{id}', 'Hr\Reports\PartialSalarySheetController@delete');
 
 Route::get('hr/operation/partial-salary-find-emp/{id}', 'Hr\Reports\PartialSalarySheetController@salaryemp');
+
 Route::get('hr/operation/partial-salary-unitdtl/{id}', 'Hr\Reports\PartialSalarySheetController@unitdtl');
+
+Route::get('hr/operation/partial-salary-submitforapprove/{id}', 'Hr\Reports\PartialSalarySheetController@submitforapprove');
+
+Route::get('hr/operation/partial-salary-locksalary/{id}', 'Hr\Reports\PartialSalarySheetController@locksalary');
+
 Route::post('hr/operation/partial-salary-process', 'Hr\Reports\PartialSalarySheetController@process');
 
 Route::get('hr/operation/partial-salary-print', 'Hr\Reports\PartialSalarySheetController@print');
 Route::get('hr/operation/partial-salary-printload', 'Hr\Reports\PartialSalarySheetController@printload');
+Route::get('hr/operation/partial-salary-partsalaryexcel', 'Hr\Reports\PartialSalarySheetController@partsalaryexcel');
+
+Route::get('hr/operation/partial-salary-approve', 'Hr\Reports\PartialSalarySheetController@approveview');
+
+Route::get('hr/operation/partial-salary-approve-flag/{id}', 'Hr\Reports\PartialSalarySheetController@approveflag');
+
+
 
 
 Route::get('hr/recruitment/employee/employee_data_Bangla', 'Hr\Recruitment\EmployeeBanglaController@index');
@@ -1622,3 +1649,20 @@ Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll'], function()
 	Route::get('incentive-bonus-employee', 'IncentiveBonusController@employee');
 	Route::post('incentive-bonus-preview', 'IncentiveBonusController@preview');
 });
+
+
+// audit routes
+
+Route::get('hr/payroll/maternity-audit', 'Audit\Hr\MaternityAuditController@index');
+
+Route::get('hr/audit/fetch/maternity_leave', 'Audit\Hr\MaternityAuditController@fetch');
+Route::post('hr/audit/action/maternity_leave', 'Audit\Hr\MaternityAuditController@action');
+
+Route::get('hr/preview/maternity-benefits/{id}', 'Hr\Operation\MaternityPaymentController@previewBenefits');
+
+Route::get('hr/payroll/end-of-job-audit', 'Audit\Hr\MaternityAuditController@index');
+
+Route::get('hr/audit/fetch/end-of-job', 'Audit\Hr\MaternityAuditController@fetch');
+Route::post('hr/audit/action/end-of-job', 'Audit\Hr\MaternityAuditController@action');
+
+Route::get('hr/preview/end-of-job-benefits/{id}', 'Hr\Operation\MaternityPaymentController@previewBenefits');

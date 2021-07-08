@@ -34,7 +34,7 @@ class TestXYZController extends Controller
     }
     public function rfidUpdate()
     {
-        return $this->slaryjob();
+        return $this->manualInPunch();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -1342,36 +1342,502 @@ class TestXYZController extends Controller
         
             
         
-        $data = [];
+        $data = array(
+            '21F113140N' => array('Name' => 'MD. BABUL MIA', 'Rocket Account Number' => '019571036953'),
+            '21F112609N' => array('Name' => 'MST. JAKIYA AKTER', 'Rocket Account Number' => '019116524089'),
+            '21F113252N' => array('Name' => 'MD. SHAMIM', 'Rocket Account Number' => '019169340300'),
+            '21F000624A' => array('Name' => 'Sanjit Kumar', 'Rocket Account Number' => '017238245894'),
+            '21F113456N' => array('Name' => 'MD. SHOHANUR RAHMAN', 'Rocket Account Number' => '016080851772'),
+            '21F113457N' => array('Name' => 'SHANU AKTER PRIYA', 'Rocket Account Number' => '019168890598'),
+            '21F112702N' => array('Name' => 'MD. MOMIN MIA', 'Rocket Account Number' => '017831516647'),
+            '21F112961N' => array('Name' => 'MD. JUWEL SHEIKH', 'Rocket Account Number' => '017783590995'),
+            '21F112600N' => array('Name' => 'MD. SUMON MIA', 'Rocket Account Number' => '017844174508'),
+            '21F112971N' => array('Name' => 'POLASH CHANDRA SARKER', 'Rocket Account Number' => '017738302069'),
+            '21F113121N' => array('Name' => 'JUNAYED', 'Rocket Account Number' => '017513621614'),
+            '21F113138N' => array('Name' => 'MD. RAJON', 'Rocket Account Number' => '019108851795'),
+            '21F113180N' => array('Name' => 'BRISTI AKTER', 'Rocket Account Number' => '017039897169'),
+            '21F113229N' => array('Name' => 'FATEMA', 'Rocket Account Number' => '017998864802'),
+            '21F113433N' => array('Name' => 'MST. TANIA', 'Rocket Account Number' => '019796351064'),
+            '21F113498N' => array('Name' => 'MD. KANCHAN MRIDHA', 'Rocket Account Number' => '018617977821'),
+            '21F112437N' => array('Name' => 'MD. SHARIFUL ISLAM', 'Rocket Account Number' => '019095655767'),
+            '21F112508N' => array('Name' => 'HRIDOY AHMMED', 'Rocket Account Number' => '017548739049'),
+            '21F112509N' => array('Name' => 'ATIQUR RAHMAN', 'Rocket Account Number' => '019801126982'),
+            '21F112515N' => array('Name' => 'MD.ABDUL KADER ISLAM', 'Rocket Account Number' => '017961176391'),
+            '21F112517N' => array('Name' => 'MD.MANIK HOSSAIN', 'Rocket Account Number' => '017062384395'),
+            '21F112736N' => array('Name' => 'MD. MIZAN', 'Rocket Account Number' => '017586638741'),
+            '21F112775N' => array('Name' => 'MD. AJIM UDDIN', 'Rocket Account Number' => '013066646250'),
+            '21F112779N' => array('Name' => 'TAUFIK NOOR', 'Rocket Account Number' => '016453338662'),
+            '21F112993N' => array('Name' => 'PARUL', 'Rocket Account Number' => '015171678713'),
+            '21F113153N' => array('Name' => 'MD. JULHAS', 'Rocket Account Number' => '016242351555'),
+            '21F113626N' => array('Name' => 'MST. SHATHI AKTER', 'Rocket Account Number' => '017775697570'),
+            '21F112447N' => array('Name' => 'TALEB', 'Rocket Account Number' => '019877152392'),
+            '21F112550N' => array('Name' => 'SAMIM MIA', 'Rocket Account Number' => '015525759952'),
+            '21F112554N' => array('Name' => 'MD. HAFIZUR RAHMAN', 'Rocket Account Number' => '017453988701'),
+            '21F112559N' => array('Name' => 'MST. TASLIMA BEGUM', 'Rocket Account Number' => '017542966355'),
+            '21F112602N' => array('Name' => 'MOST. REYA MONI', 'Rocket Account Number' => '013082270658'),
+            '21F113222N' => array('Name' => 'MST. JOSNA', 'Rocket Account Number' => '018622885085'),
+            '21F113225N' => array('Name' => 'MD. RUHUL AMIN', 'Rocket Account Number' => '017860736435'),
+            '21F113428N' => array('Name' => 'OPOLA', 'Rocket Account Number' => '017047418792'),
+            '21F113621N' => array('Name' => 'MST. ASMA KHATUN', 'Rocket Account Number' => '019565018965'),
+            '21F112738N' => array('Name' => 'MD. JASHIM', 'Rocket Account Number' => '018668113144'),
+            '21F112957N' => array('Name' => 'MST. SHIRIN AKTAR', 'Rocket Account Number' => '019797585931'),
+            '21F113228N' => array('Name' => 'SALMA AKTER', 'Rocket Account Number' => '019273861569'),
+            '21F113429N' => array('Name' => 'MST. BEAUTY AKTER', 'Rocket Account Number' => '013102307812'),
+            '21F113444N' => array('Name' => 'MST. RONJONA KHATUN', 'Rocket Account Number' => '017455276420'),
+            '21F112747N' => array('Name' => 'MD. SHORIFUL ISLAM', 'Rocket Account Number' => '019251960432'),
+            '21F112566N' => array('Name' => 'MST. ROJINA AKHTER', 'Rocket Account Number' => '017914206595'),
+            '21F112610N' => array('Name' => 'NADIRA AKTER', 'Rocket Account Number' => '017577977146'),
+            '21F112626N' => array('Name' => 'RESHMI AKTER', 'Rocket Account Number' => '019266198559'),
+            '21F112714N' => array('Name' => 'SHAHNAJ', 'Rocket Account Number' => '019274859159'),
+            '21F112755N' => array('Name' => 'MST. ALPONA KHATUN', 'Rocket Account Number' => '017030278800'),
+            '21F112974N' => array('Name' => 'SHIKHA AKTAR', 'Rocket Account Number' => '019745288030'),
+            '21F112991N' => array('Name' => 'MST. RIA', 'Rocket Account Number' => '018481063370'),
+            '21F113210N' => array('Name' => 'MD. ALIM', 'Rocket Account Number' => '019416236497'),
+            '21F113221N' => array('Name' => 'MD. HANIF', 'Rocket Account Number' => '019936709462'),
+            '21F112440N' => array('Name' => 'MAJEDA AKTER', 'Rocket Account Number' => '019252259087'),
+            '21F112561N' => array('Name' => 'MST. GOLAPI BEGUM', 'Rocket Account Number' => '017788486549'),
+            '21F112570N' => array('Name' => 'TAMANNA AKTER', 'Rocket Account Number' => '019597636184'),
+            '21F112575N' => array('Name' => 'MD. ALAK JANDAR', 'Rocket Account Number' => '016425543477'),
+            '21F112604N' => array('Name' => 'MST. SHARIFA BEGUM', 'Rocket Account Number' => '019550814393'),
+            '21F112615N' => array('Name' => 'SHORNA', 'Rocket Account Number' => '017746981481'),
+            '21F112621N' => array('Name' => 'PAKHI', 'Rocket Account Number' => '017602238510'),
+            '21F112660N' => array('Name' => 'SUMI', 'Rocket Account Number' => '013225557163'),
+            '21F112661N' => array('Name' => 'MOSSAMAT SAMSUN NAHAR', 'Rocket Account Number' => '019720553521'),
+            '21F112776N' => array('Name' => 'SALMA', 'Rocket Account Number' => '019050266533'),
+            '21F112819N' => array('Name' => 'MD. RUBEL', 'Rocket Account Number' => '019595372098'),
+            '21F112980N' => array('Name' => 'MD. PARVEZ HAWLADER', 'Rocket Account Number' => '019492060444'),
+            '21F113216N' => array('Name' => 'MST. SALMA KHATUN', 'Rocket Account Number' => '013139458337'),
+            '21F113219N' => array('Name' => 'ARAFAT HOSSAIN SUMON', 'Rocket Account Number' => '017392764927'),
+            '21F113465N' => array('Name' => 'HUSNA', 'Rocket Account Number' => '017588038263'),
+            '21F112446N' => array('Name' => 'MST. SUMI KHATUN', 'Rocket Account Number' => '013149965350'),
+            '21F112552N' => array('Name' => 'AKHI AKTER', 'Rocket Account Number' => '019177534950'),
+            '21F112617N' => array('Name' => 'HELENA', 'Rocket Account Number' => '018849134832'),
+            '21F112997N' => array('Name' => 'LAIZU AKTER', 'Rocket Account Number' => '017392550229'),
+            '21F112438N' => array('Name' => 'MD. KHAIRUL ISLAM', 'Rocket Account Number' => '018909516647'),
+            '21F112556N' => array('Name' => 'MST. JANNATUL FERDOUS', 'Rocket Account Number' => '019191651138'),
+            '21F112571N' => array('Name' => 'MD. RAKIBUL HASAN', 'Rocket Account Number' => '019216739657'),
+            '21F113001N' => array('Name' => 'MD. JAHIDUL ISLAM BAPPI', 'Rocket Account Number' => '019971383008'),
+            '21F113274N' => array('Name' => 'PARVIN', 'Rocket Account Number' => '019570225887'),
+            '21F113213N' => array('Name' => 'MST. BINA KHATUN', 'Rocket Account Number' => '017448287497'),
+            '21E111952N' => array('Name' => 'ALEYA', 'Rocket Account Number' => '017745049760'),
+            '21F112436N' => array('Name' => 'CHAMPA AKTER', 'Rocket Account Number' => '019232139151'),
+            '21F112450N' => array('Name' => 'JAWEL', 'Rocket Account Number' => '019930486239'),
+            '21F112551N' => array('Name' => 'MST. SELINA BEGUM', 'Rocket Account Number' => '016811183645'),
+            '21F112574N' => array('Name' => 'MD. MAHAMUDUL', 'Rocket Account Number' => '017998276884'),
+            '21F112598N' => array('Name' => 'MST. AYESHA', 'Rocket Account Number' => '019074490231'),
+            '21F112599N' => array('Name' => 'PAPIA AKTAR PRIA', 'Rocket Account Number' => '017607453960'),
+            '21F112740N' => array('Name' => 'BOBITA', 'Rocket Account Number' => '017975398454'),
+            '21F112995N' => array('Name' => 'SULTANA PARVEEN', 'Rocket Account Number' => '018395318360'),
+            '21F113217N' => array('Name' => 'SHOFIQUL ISLAM', 'Rocket Account Number' => '019955586858'),
+            '21F113289N' => array('Name' => 'SHAPNA AKTER', 'Rocket Account Number' => '019273856711'),
+            '21F113432N' => array('Name' => 'REHANA BEGUM', 'Rocket Account Number' => '019536946310'),
+            '21F113458N' => array('Name' => 'SUMA AKTER', 'Rocket Account Number' => '018762005901'),
+            '21F113178N' => array('Name' => 'MST. SHARMIN AKTER', 'Rocket Account Number' => '017468019651'),
+            '21F112444N' => array('Name' => 'MST. RUKIYA AKTER', 'Rocket Account Number' => '018107588747'),
+            '21F112638N' => array('Name' => 'MD. MOJAHID', 'Rocket Account Number' => '013114774694'),
+            '21F112966N' => array('Name' => 'BILKIS AKTER', 'Rocket Account Number' => '019222896456'),
+            '21F112988N' => array('Name' => 'BITHI AKTER', 'Rocket Account Number' => '016118221939'),
+            '21F113231N' => array('Name' => 'RINA BEGUM', 'Rocket Account Number' => '016443302703'),
+            '21F113232N' => array('Name' => 'FAHIMA AKTER BITHI', 'Rocket Account Number' => '017062408283'),
+            '21F112531N' => array('Name' => 'MD. RIFAT AHMMED', 'Rocket Account Number' => '013169721769'),
+            '21F112983N' => array('Name' => 'MST. SURAYA AKTER', 'Rocket Account Number' => '017808634472'),
+            '21F113502N' => array('Name' => 'JESMIN AKTER', 'Rocket Account Number' => '019148679188'),
+            '21F113694N' => array('Name' => 'MD. SHAH  ALAM', 'Rocket Account Number' => '017999251423'),
+            '21E111767N' => array('Name' => 'MD. RIPON MOLLA', 'Rocket Account Number' => '016428193955'),
+            '21F112503N' => array('Name' => 'LIMA BEGUM', 'Rocket Account Number' => '019178925255'),
+            '21F112532N' => array('Name' => 'ECNUR RAHMAN', 'Rocket Account Number' => '013063565307'),
+            '21F112567N' => array('Name' => 'SIMA BEGUM', 'Rocket Account Number' => '019295414760'),
+            '21F112572N' => array('Name' => 'SHIPON SHIKDER', 'Rocket Account Number' => '017805354924'),
+            '21F112613N' => array('Name' => 'MST. FATEMA BEGUM', 'Rocket Account Number' => '019256257849'),
+            '21F112637N' => array('Name' => 'SHAHANAZ AKTER', 'Rocket Account Number' => '019950939064'),
+            '21F112648N' => array('Name' => 'MD. BABUL SARDAR', 'Rocket Account Number' => '019413952532'),
+            '21F112649N' => array('Name' => 'ROKEYA', 'Rocket Account Number' => '017483236721'),
+            '21F112699N' => array('Name' => 'MD. MIZAN MIA', 'Rocket Account Number' => '019267368733'),
+            '21F112707N' => array('Name' => 'DULAL MIA', 'Rocket Account Number' => '017251571257'),
+            '21F112720N' => array('Name' => 'MD. AJMAL HOSSAIN', 'Rocket Account Number' => '017631929197'),
+            '21F112721N' => array('Name' => 'MD. ABUL HOSSAIN', 'Rocket Account Number' => '013071072117'),
+            '21F112768N' => array('Name' => 'SUMON AZAD', 'Rocket Account Number' => '017946426192'),
+            '21F112818N' => array('Name' => 'JIBON MIA', 'Rocket Account Number' => '016376898403'),
+            '21F112821N' => array('Name' => 'NAZMUN NAHAR NARGIS', 'Rocket Account Number' => '019761230945'),
+            '21F112823N' => array('Name' => 'MD. ABDUL MANNAN PRAMANIK', 'Rocket Account Number' => '017005559521'),
+            '21F112959N' => array('Name' => 'MD. REZAUL RAHMAN', 'Rocket Account Number' => '019216739913'),
+            '21F113034N' => array('Name' => 'MD. IBRAHIM HOSSAIN', 'Rocket Account Number' => '019902043628'),
+            '21F113038N' => array('Name' => 'MD. ISLAM', 'Rocket Account Number' => '017548742155'),
+            '21F113136N' => array('Name' => 'SHOHAG MIA', 'Rocket Account Number' => '017872562914'),
+            '21F501689O' => array('Name' => 'MD. ZAKARIA HOSSAIN', 'Rocket Account Number' => '017609048349'),
+            '21F065216K' => array('Name' => 'MD. SOBUJ MIA', 'Rocket Account Number' => '019252560630'),
+            '21F113218N' => array('Name' => 'SHAKIL MOLLA', 'Rocket Account Number' => '019236753159'),
+            '21F113226N' => array('Name' => 'MST. SUFIA BEGUM', 'Rocket Account Number' => '019026120019'),
+            '21F113230N' => array('Name' => 'MST. MAZEDA KHATUN', 'Rocket Account Number' => '017461794279'),
+            '21F113353N' => array('Name' => 'MD. SHAMIM', 'Rocket Account Number' => '014097336399'),
+            '21F501737O' => array('Name' => 'MD. AKHTAR HOSSAIN', 'Rocket Account Number' => '017432643418'),
+            '21F113451N' => array('Name' => 'MST. NAFUJA KHATUN', 'Rocket Account Number' => '014038036227'),
+            '21F113462N' => array('Name' => 'MST. RANU', 'Rocket Account Number' => '019833212260'),
+            '21F113581N' => array('Name' => 'IBRAHIM', 'Rocket Account Number' => '019330914547'),
+            '21F113582N' => array('Name' => 'MD. FAJLUL HAQUE', 'Rocket Account Number' => '019492566487'),
+            '21F112502N' => array('Name' => 'ARMAN MIA', 'Rocket Account Number' => '018757024503'),
+            '21E111752N' => array('Name' => 'ANJUARA KHATUN', 'Rocket Account Number' => '017037458777'),
+            '21F112439N' => array('Name' => 'MD. IMRAN HOSSAIN', 'Rocket Account Number' => '018704965304'),
+            '21F112565N' => array('Name' => 'NASIMA', 'Rocket Account Number' => '017658762227'),
+            '21F112752N' => array('Name' => 'MST. POLY AKTER', 'Rocket Account Number' => '019898024904'),
+            '21F112968N' => array('Name' => 'MARINA AKTER', 'Rocket Account Number' => '018162892497'),
+            '21F113431N' => array('Name' => 'MST. JHINU BEGUM', 'Rocket Account Number' => '017424116391'),
+            '21F113577N' => array('Name' => 'MST. IRANI AKTER', 'Rocket Account Number' => '017576041172'),
+            '21F113416N' => array('Name' => 'MST. TASLIMA KHATUN', 'Rocket Account Number' => '017930928727'),
+            '21F112625N' => array('Name' => 'MD. AL AMIN KHAN', 'Rocket Account Number' => '017448839820'),
+            '21F113208N' => array('Name' => 'JERIN KHATUN', 'Rocket Account Number' => '019647183769'),
+            '21F113380N' => array('Name' => 'MD. RAHUL SHAIKH', 'Rocket Account Number' => '019910988009'),
+            '21F501597O' => array('Name' => 'MD. NURNOBI', 'Rocket Account Number' => '019185114071'),
+            '21F501628O' => array('Name' => 'FARHAD AHMED', 'Rocket Account Number' => '017953152041'),
+            '21F112534N' => array('Name' => 'MD. SUMON ALI', 'Rocket Account Number' => '017246684209'),
+            '21F112760N' => array('Name' => 'MD. ALI AKBAR', 'Rocket Account Number' => '018761894237'),
+            '21F112766N' => array('Name' => 'MD. BABUL MIA', 'Rocket Account Number' => '018808669874'),
+            '21F112963N' => array('Name' => 'MST. TANZILA', 'Rocket Account Number' => '017857617049'),
+            '21F501700O' => array('Name' => 'RAKIB MIA', 'Rocket Account Number' => '018866448228'),
+            '21F501722O' => array('Name' => 'MD. MAHMUDUR RAHMAN', 'Rocket Account Number' => '017518894800'),
+            '21F113578N' => array('Name' => 'RATNA BEGUM', 'Rocket Account Number' => '018823407874'),
+            '21F113587N' => array('Name' => 'MST. MST. ALPINA AKTHER', 'Rocket Account Number' => '017947754384'),
+            '21F113619N' => array('Name' => 'MST. RAZIA AKTER', 'Rocket Account Number' => '018324444197'),
+            '21F501591O' => array('Name' => 'SHAHIDA AKTAR', 'Rocket Account Number' => '017293826233'),
+            '21F501594O' => array('Name' => 'NAHID HOSEN', 'Rocket Account Number' => '017966962660'),
+            '21F501595O' => array('Name' => 'MD. ANISUR RAHMAN', 'Rocket Account Number' => '017593440840'),
+            '21F501596O' => array('Name' => 'TAUSHIF ISLAM KAJOL', 'Rocket Account Number' => '015713432186'),
+            '21F112518N' => array('Name' => 'MD. SUMON', 'Rocket Account Number' => '017952371946'),
+            '21F112568N' => array('Name' => 'ROZINA AKTER', 'Rocket Account Number' => '018309630731'),
+            '21F112596N' => array('Name' => 'MST. URMI', 'Rocket Account Number' => '017254286691'),
+            '21F112703N' => array('Name' => 'MD. REAJUL ISLAM', 'Rocket Account Number' => '019656260328'),
+            '21F501615O' => array('Name' => 'DILRUBA KHANOM', 'Rocket Account Number' => '019329240456'),
+            '21F112730N' => array('Name' => 'MD. SHOHEL RANA', 'Rocket Account Number' => '017038796001'),
+            '21F501632O' => array('Name' => 'MD. LIMON AHMMED', 'Rocket Account Number' => '017671445158'),
+            '88A501644O' => array('Name' => 'MD. MOSHIUR RAHMAN (MILON)', 'Rocket Account Number' => '017776723660'),
+            '21F112985N' => array('Name' => 'AL AMIN', 'Rocket Account Number' => '018251195265'),
+            '21F501662O' => array('Name' => 'MD. ISMAILE HOSSAIN', 'Rocket Account Number' => '017759373626'),
+            '21F113147N' => array('Name' => 'MD. SELIM MIA', 'Rocket Account Number' => '019340049259'),
+            '21F501688O' => array('Name' => 'MD. ENAYET HOSSAIN', 'Rocket Account Number' => '017560234696'),
+            '21F501694O' => array('Name' => 'MOST. PAPYARA KHATUN', 'Rocket Account Number' => '017502515803'),
+            '21F113254N' => array('Name' => 'FARJANA AKTER JOTI', 'Rocket Account Number' => '017281844067'),
+            '21F113264N' => array('Name' => 'MD. ALAMIN MIA', 'Rocket Account Number' => '019211358934'),
+            '21F113276N' => array('Name' => 'HABIBULLAH', 'Rocket Account Number' => '018829100687'),
+            '21F113373N' => array('Name' => 'MOUSUMI AKTER', 'Rocket Account Number' => '017217254797'),
+            '21F501728O' => array('Name' => 'FEROJ BAPARY', 'Rocket Account Number' => '017072017245'),
+            '21F113586N' => array('Name' => 'SUVO TARA', 'Rocket Account Number' => '019707054727'),
+            '21F113688N' => array('Name' => 'MD. ALA UDDIN PRAMANIK', 'Rocket Account Number' => '019549649764'),
+            '21F113692N' => array('Name' => 'MD. SHAH ALOM', 'Rocket Account Number' => '017554073449'),
+            '21F113120N' => array('Name' => 'MD. BADAL MIA', 'Rocket Account Number' => '017512215974'),
+            '21F112478N' => array('Name' => 'AL MAMUN', 'Rocket Account Number' => '018378202692'),
+            '21F112480N' => array('Name' => 'MD. ASIK MIA', 'Rocket Account Number' => '017018649145'),
+            '21F112976N' => array('Name' => 'MD. SHAFIQUL BISWAS', 'Rocket Account Number' => '018698627448'),
+            '21F113145N' => array('Name' => 'ALIULLAH', 'Rocket Account Number' => '019413574572'),
+            '21F113449N' => array('Name' => 'MD. ALADIN', 'Rocket Account Number' => '019597700138'),
+            '21F113583N' => array('Name' => 'MUNNA BEPARI', 'Rocket Account Number' => '013165400203'),
+            '21F113663N' => array('Name' => 'ABDUL RAZZAK TALUKDER', 'Rocket Account Number' => '015525759952'),
+            '21F113686N' => array('Name' => 'MD. SAJIB AHMED', 'Rocket Account Number' => '019909218214'),
+            '21F501592O' => array('Name' => 'MD. ALAMGIR HOSSAIN', 'Rocket Account Number' => '019114514912'),
+            '21F112512N' => array('Name' => 'SHABUDDIN', 'Rocket Account Number' => '013086344862'),
+            '21F112652N' => array('Name' => 'MAMUN HASASN', 'Rocket Account Number' => '017779134407'),
+            '21F501639O' => array('Name' => 'MERAJUL ISLAM', 'Rocket Account Number' => '019206605688'),
+            '21F113042N' => array('Name' => 'SURAJ ALI', 'Rocket Account Number' => '013138047314'),
+            '21F113047N' => array('Name' => 'ACHINTO DAS', 'Rocket Account Number' => '017174957380'),
+            '21F501674O' => array('Name' => 'AKHIRI HABIB ANCHAFUL ISLAM', 'Rocket Account Number' => '017734704449'),
+            '21F113062N' => array('Name' => 'MST. LIZA AKTAR', 'Rocket Account Number' => '019227036952'),
+            '21F113098N' => array('Name' => 'SHAHIN', 'Rocket Account Number' => '019266193509'),
+            '21F113099N' => array('Name' => 'MD. SHAKIL ALOM', 'Rocket Account Number' => '017529348079'),
+            '21F501683O' => array('Name' => 'CHANDNI KHANAM', 'Rocket Account Number' => '017806412216'),
+            '21F501699O' => array('Name' => 'MAHABUBUL ALAM', 'Rocket Account Number' => '019904885060'),
+            '21F501701O' => array('Name' => 'ISRAFIL BOKGTIAR', 'Rocket Account Number' => '018753884347'),
+            '21F501703O' => array('Name' => 'MS. SHAMIM KHONDOKAR', 'Rocket Account Number' => '017612844720'),
+            '21F501704O' => array('Name' => 'MD. SOMRAT HOSSAIN', 'Rocket Account Number' => '015810124158'),
+            '21F113394N' => array('Name' => 'MOHAMMAD MENHAZ ALI', 'Rocket Account Number' => '017398076220'),
+            '21F112629N' => array('Name' => 'MD. SAHED HOSSAIN', 'Rocket Account Number' => '016114499137'),
+            '21F501686O' => array('Name' => 'MOST. SHUMA KHATUN', 'Rocket Account Number' => '019779120287'),
+            '96G112978N' => array('Name' => 'MD. MOTAHAR HOSSAIN', 'Rocket Account Number' => '018905642171'),
+            '21F501659O' => array('Name' => 'AHSAN HABIB', 'Rocket Account Number' => '017398224860'),
+            '21F113154N' => array('Name' => 'MD. RUBEL HOSSAIN SADDAM', 'Rocket Account Number' => '013174246593'),
+            '21F501710O' => array('Name' => 'MD. SHAWON KHAN', 'Rocket Account Number' => '019186260623'),
+            '21F501714O' => array('Name' => 'KOMOL CHANDRA DAS', 'Rocket Account Number' => '017466643828'),
+            '21F501715O' => array('Name' => 'MD. ABDULLAH', 'Rocket Account Number' => '017430865814'),
+            '21F113238N' => array('Name' => 'ROMON MIA', 'Rocket Account Number' => '017955229783'),
+            '21F113270N' => array('Name' => 'MD. SAYED NUR', 'Rocket Account Number' => '019232137675'),
+            '21F113381N' => array('Name' => 'MD. RASHIDUL ISLAM', 'Rocket Account Number' => '017517269025'),
+            '21F112465N' => array('Name' => 'MD. FARUK', 'Rocket Account Number' => '017062526766'),
+            '21F112507N' => array('Name' => 'MD. JIHAD', 'Rocket Account Number' => '017875686311'),
+            '21F112526N' => array('Name' => 'MD. AL AMIN', 'Rocket Account Number' => '019378400457'),
+            '21F112627N' => array('Name' => 'JAHIDUL ISLAM', 'Rocket Account Number' => '019819012840'),
+            '21F112634N' => array('Name' => 'TAMIM SHEIKH', 'Rocket Account Number' => '017565208498'),
+            '21F112742N' => array('Name' => 'MD. RONY', 'Rocket Account Number' => '018186682633'),
+            '21F112744N' => array('Name' => 'MD. RAIHAN', 'Rocket Account Number' => '017423443682'),
+            '21F112745N' => array('Name' => 'MOBARAK HOSSAIN', 'Rocket Account Number' => '019630747024'),
+            '21F112749N' => array('Name' => 'MD. MOSARRAF HOSSAIN', 'Rocket Account Number' => '017067190648'),
+            '21F112969N' => array('Name' => 'JUWEL', 'Rocket Account Number' => '017289022654'),
+            '21F113240N' => array('Name' => 'MD. ARSHAD HOSSAIN', 'Rocket Account Number' => '019085004950'),
+            '21F113282N' => array('Name' => 'MD. SIDDIQUR RAHMAN', 'Rocket Account Number' => '017791075470'),
+            '21F113203N' => array('Name' => 'MD. MAJNU', 'Rocket Account Number' => '019974275243'),
+            '21F112464N' => array('Name' => 'MD.  BABUL  ISLAM', 'Rocket Account Number' => '017595471223'),
+            '21F112469N' => array('Name' => 'SWAPAN KUMAR GAIN', 'Rocket Account Number' => '014046379664'),
+            '21F501590O' => array('Name' => 'MD. AL AMIN', 'Rocket Account Number' => '017753089698'),
+            '21F501598O' => array('Name' => 'MD. SAHADAT HOSSAIN', 'Rocket Account Number' => '017598565893'),
+            '21F501601O' => array('Name' => 'MD. IBRAHIM', 'Rocket Account Number' => '016102879598'),
+            '21F501602O' => array('Name' => 'RAKIBUL ISLAM', 'Rocket Account Number' => '017272804022'),
+            '21F501603O' => array('Name' => 'MD. IMRAN SHEIKH', 'Rocket Account Number' => '017417129177'),
+            '21F501624O' => array('Name' => 'MD. ATIKUR RAHMAN', 'Rocket Account Number' => '017247277562'),
+            '21F501627O' => array('Name' => 'MD. ARAFAT IMROZ SHADHIN', 'Rocket Account Number' => '016892707090'),
+            '21F501631O' => array('Name' => 'MD. UZZAL HOSSAIN', 'Rocket Account Number' => '013005759601'),
+            '21F501635O' => array('Name' => 'MD. LITON MIAH', 'Rocket Account Number' => '017621027991'),
+            '21F501656O' => array('Name' => 'MD. ABDUR RAHMAN', 'Rocket Account Number' => '018166510610'),
+            '21F501660O' => array('Name' => 'SHAMIM HOSSAIN', 'Rocket Account Number' => '013027359250'),
+            '21F113036N' => array('Name' => 'MD. JAHID HASAN', 'Rocket Account Number' => '013180130784'),
+            '21F501673O' => array('Name' => 'ASHRAFUL MOLLAH', 'Rocket Account Number' => '018846914690'),
+            '21F113125N' => array('Name' => 'MD. RIPON PRAMANIK', 'Rocket Account Number' => '017049635353'),
+            '21F113169N' => array('Name' => 'RAKIB HOWLADER', 'Rocket Account Number' => '018532090705'),
+            '21F501685O' => array('Name' => 'BAIZID BOSTAMI', 'Rocket Account Number' => '017242043780'),
+            '21F501691O' => array('Name' => 'AYSHA AKTER', 'Rocket Account Number' => '019108520657'),
+            '21F501695O' => array('Name' => 'ABUL KALAM', 'Rocket Account Number' => '017076690653'),
+            '21F501698O' => array('Name' => 'MST. AYESA AKTER', 'Rocket Account Number' => '016087958496'),
+            '21F501706O' => array('Name' => 'MD. SHOURAV HOSSAIN', 'Rocket Account Number' => '017057621330'),
+            '21F501708O' => array('Name' => 'SARKAR AHMED ZOBEER', 'Rocket Account Number' => '013232761713'),
+            '21F501709O' => array('Name' => 'MD. SHAHADAT HOSSAIN', 'Rocket Account Number' => '017995176490'),
+            '21F501713O' => array('Name' => 'MD. ROMJAN MIA', 'Rocket Account Number' => '019374824397'),
+            '21F501716O' => array('Name' => 'MD. KAYSAR HOSEN', 'Rocket Account Number' => '017061991270'),
+            '21F113255N' => array('Name' => 'MD. AL HABIB', 'Rocket Account Number' => '013083916648'),
+            '21F501720O' => array('Name' => 'MD. TUFAN SHEIKH', 'Rocket Account Number' => '017604260870'),
+            '21F501723O' => array('Name' => 'MOTALIB MIA', 'Rocket Account Number' => '013224906122'),
+            '21F501724O' => array('Name' => 'FAISAL HOSSAN', 'Rocket Account Number' => '019508770735'),
+            '21F501734O' => array('Name' => 'TANVIR AHMED', 'Rocket Account Number' => '017322164520'),
+            '21F501736O' => array('Name' => 'MD. SOHAG MONDAL', 'Rocket Account Number' => '018145501815'),
+            '21F501740O' => array('Name' => 'MD. ALI MASHRUR', 'Rocket Account Number' => '013124861768'),
+            '21F501741O' => array('Name' => 'MD. AKIJ HOSSAIN', 'Rocket Account Number' => '018759171249'),
+            '21F113584N' => array('Name' => 'MST. SHILPI KHATUN', 'Rocket Account Number' => '017894693405'),
+            '21F501745O' => array('Name' => 'MD. ARIFUL ISLAM', 'Rocket Account Number' => '017408165196'),
+            '21F700736P' => array('Name' => 'MD. MIZANUR RAHMAN', 'Rocket Account Number' => '018733682478'),
+            '21F112521N' => array('Name' => 'MD. NAZMUL SHEIKH', 'Rocket Account Number' => '017320885966'),
+            '21F112527N' => array('Name' => 'GOLAM MORSHED', 'Rocket Account Number' => '017030439389'),
+            '21F112541N' => array('Name' => 'RAFI MIA', 'Rocket Account Number' => '019180734513'),
+            '21F112630N' => array('Name' => 'TUTUL MINA', 'Rocket Account Number' => '017842322902'),
+            '21F112636N' => array('Name' => 'MD. TOFAEL HOSSAIN', 'Rocket Account Number' => '013166652590'),
+            '21F112639N' => array('Name' => 'MD. MEHEDI HASAN', 'Rocket Account Number' => '016467779760'),
+            '21F112750N' => array('Name' => 'MD. ZAHID HASAN', 'Rocket Account Number' => '018169175291'),
+            '21F112765N' => array('Name' => 'BABUL MIA', 'Rocket Account Number' => '019305390204'),
+            '21F112967N' => array('Name' => 'RAHEL', 'Rocket Account Number' => '017835409287'),
+            '21F113048N' => array('Name' => 'MD. TANGIL HOSSEN', 'Rocket Account Number' => '017652396923'),
+            '21F113256N' => array('Name' => 'MD. CHAN MIA MONDOL', 'Rocket Account Number' => '019785245908'),
+            '21F700712P' => array('Name' => 'MD. HABIBUR RAHMAN  HABIB', 'Rocket Account Number' => '019250990496'),
+            '21F000596A' => array('Name' => 'MRS. BILKIS KHATUN', 'Rocket Account Number' => '013164264530'),
+            '21F000598A' => array('Name' => 'MST. HUSNA BANU', 'Rocket Account Number' => '016216042901'),
+            '21F000599A' => array('Name' => 'MD. JALIL MIA', 'Rocket Account Number' => '017842745492'),
+            '21F000619A' => array('Name' => 'TARA BEGUM', 'Rocket Account Number' => '013217864539'),
+            '21F000620A' => array('Name' => 'MD. SIDDIKUR RAHMAN', 'Rocket Account Number' => '016861828002'),
+            '21F000621A' => array('Name' => 'MD. HABIBULLAH PRAMANIK', 'Rocket Account Number' => '017230854442'),
+            '21F113446N' => array('Name' => 'MD. RAKIB HOSSAIN', 'Rocket Account Number' => '018641260731'),
+            '21F112511N' => array('Name' => 'MD. JONY ISLAM', 'Rocket Account Number' => '017263424498'),
+            '21F112516N' => array('Name' => 'MD. RONY KHAN', 'Rocket Account Number' => '019202273595'),
+            '21F112632N' => array('Name' => 'MD. SOHEL RANA', 'Rocket Account Number' => '019464281617'),
+            '21F112635N' => array('Name' => 'MD. RAZIB HOSSAIN', 'Rocket Account Number' => '019252560885'),
+            '21F112754N' => array('Name' => 'ZUEL HOSSEN', 'Rocket Account Number' => '018870670345'),
+            '21F112756N' => array('Name' => 'MD. IMRAN ALI', 'Rocket Account Number' => '019169534224'),
+            '21F112758N' => array('Name' => 'MD. AYUB ALI', 'Rocket Account Number' => '013138908269'),
+            '21F112764N' => array('Name' => 'MD. NOYON MIA', 'Rocket Account Number' => '015300941125'),
+            '21E113253N' => array('Name' => 'MD. ABU KALAM', 'Rocket Account Number' => '018145696820'),
+            '21F113260N' => array('Name' => 'MD.SABU', 'Rocket Account Number' => '018927650495'),
+            '21F113262N' => array('Name' => 'ALAMIN', 'Rocket Account Number' => '019940443668'),
+            '21F113263N' => array('Name' => 'KAZI NUR MOHAMMED RONI', 'Rocket Account Number' => '018694343176'),
+            '21F113265N' => array('Name' => 'MD. MAJAHARUL', 'Rocket Account Number' => '017998801329'),
+            '21F113266N' => array('Name' => 'MD. MEHEDY HASAN', 'Rocket Account Number' => '019805751043'),
+            '21F113267N' => array('Name' => 'MD. BORJU MIA', 'Rocket Account Number' => '019538446940'),
+            '21F113268N' => array('Name' => 'MAZHARUL ISLAM', 'Rocket Account Number' => '017013561875'),
+            '21F113272N' => array('Name' => 'MD.FOZOR ALY', 'Rocket Account Number' => '013049063911'),
+            '21F113275N' => array('Name' => 'MD. BABUL', 'Rocket Account Number' => '019885055184'),
+            '21F113290N' => array('Name' => 'MD.AZIZUL ISLAM', 'Rocket Account Number' => '017504754746'),
+            '21E111686N' => array('Name' => 'HOSNAHAR BEGUM', 'Rocket Account Number' => '017822044394'),
+            '21E111887N' => array('Name' => 'NARGIS KHARUN', 'Rocket Account Number' => '017667747025'),
+            '21E111888N' => array('Name' => 'REZINA BEGUM', 'Rocket Account Number' => '017746150326'),
+            '21F112462N' => array('Name' => 'MSST. SUMAYA AKTAR', 'Rocket Account Number' => '013144148799'),
+            '21F112467N' => array('Name' => 'MST. HASINA AKTAR', 'Rocket Account Number' => '019186591549'),
+            '21F112470N' => array('Name' => 'MST. SUVA AKTAR', 'Rocket Account Number' => '018609482082'),
+            '21F112473N' => array('Name' => 'MST. ANNI KHATUN', 'Rocket Account Number' => '018903701586'),
+            '21F112489N' => array('Name' => 'MST. SHEULI KHATUN', 'Rocket Account Number' => '017256248406'),
+            '21F112493N' => array('Name' => 'MISS. MOMI AKTER', 'Rocket Account Number' => '013224277840'),
+            '21F112494N' => array('Name' => 'MST. JUTI AKTER', 'Rocket Account Number' => '013077315468'),
+            '21F112510N' => array('Name' => 'SONIA AKTER', 'Rocket Account Number' => '019250979057'),
+            '21F112514N' => array('Name' => 'MD. SHORIFUL ISLAM', 'Rocket Account Number' => '017856337971'),
+            '21F112522N' => array('Name' => 'RONI AKTAR', 'Rocket Account Number' => '017433421705'),
+            '21F700711P' => array('Name' => 'NASIR UDDIN', 'Rocket Account Number' => '019980826301'),
+            '21F112647N' => array('Name' => 'SREE MOTI ONJONA RANI', 'Rocket Account Number' => '017475239525'),
+            '21F112650N' => array('Name' => 'URMI AKTAR', 'Rocket Account Number' => '019350174227'),
+            '21F112654N' => array('Name' => 'SHAPLA KHATUN', 'Rocket Account Number' => '018227476160'),
+            '21F112655N' => array('Name' => 'SHAPLA KHATUN', 'Rocket Account Number' => '013025619379'),
+            '21F112700N' => array('Name' => 'MD. MASUM PARVEZ', 'Rocket Account Number' => '017234121746'),
+            '21F112711N' => array('Name' => 'MYNA', 'Rocket Account Number' => '019273464424'),
+            '21F112723N' => array('Name' => 'MST. ALPONA BEGUM', 'Rocket Account Number' => '016107841103'),
+            '21F112725N' => array('Name' => 'SHOMPA MONI', 'Rocket Account Number' => '013071848051'),
+            '21F112732N' => array('Name' => 'MST. BOBI AKTER', 'Rocket Account Number' => '017242768468'),
+            '21F112734N' => array('Name' => 'RAHIMA KHATUN', 'Rocket Account Number' => '013238440657'),
+            '21F112735N' => array('Name' => 'MD. JUMON MIA', 'Rocket Account Number' => '017224827644'),
+            '21F112739N' => array('Name' => 'MD. ABDULLAH AL ROTON', 'Rocket Account Number' => '017645011959'),
+            '21F700714P' => array('Name' => 'MOHAMMAD HANIF ALI', 'Rocket Account Number' => '019713787962'),
+            '21F700715P' => array('Name' => 'MD. MAMUN MIA', 'Rocket Account Number' => '018317007375'),
+            '21F112773N' => array('Name' => 'MD. MEHEDI HASAN EMON', 'Rocket Account Number' => '015808409751'),
+            '21F700717P' => array('Name' => 'MD. LITON', 'Rocket Account Number' => '018235445693'),
+            '21F700719P' => array('Name' => 'MD. HASAN SARKAR', 'Rocket Account Number' => '017978579248'),
+            '21F700720P' => array('Name' => 'MD. OMAR FARUK', 'Rocket Account Number' => '017295001338'),
+            '21F112778N' => array('Name' => 'RAHIMA', 'Rocket Account Number' => '019808849364'),
+            '21F700721P' => array('Name' => 'BOKTIAR RAHMAN', 'Rocket Account Number' => '017552822777'),
+            '21F112822N' => array('Name' => 'MST. SHULI KHATUN', 'Rocket Account Number' => '019273861870'),
+            '21F112824N' => array('Name' => 'MST. NIPA KHATUN', 'Rocket Account Number' => '014060037568'),
+            '21F112825N' => array('Name' => 'MST. KULSUM', 'Rocket Account Number' => '019457080840'),
+            '21F112826N' => array('Name' => 'MAHFUZA AKTER', 'Rocket Account Number' => '016275571425'),
+            '21F112827N' => array('Name' => 'MST. LIPI', 'Rocket Account Number' => '018870235551'),
+            '21F112830N' => array('Name' => 'MST. SHAPLA KHATUN', 'Rocket Account Number' => '017548617837'),
+            '21F112844N' => array('Name' => 'MST. RUMA KHATUN', 'Rocket Account Number' => '013096344034'),
+            '21F112846N' => array('Name' => 'MST. MOHA RANI', 'Rocket Account Number' => '017534348585'),
+            '21F112850N' => array('Name' => 'JAYNAB KHATUN', 'Rocket Account Number' => '017917195377'),
+            '21F112851N' => array('Name' => 'MD. AL AMIN', 'Rocket Account Number' => '016426165646'),
+            '21F112852N' => array('Name' => 'TOPOTI RANI PRAMANIK', 'Rocket Account Number' => '017379786445'),
+            '21F112853N' => array('Name' => 'AFROZA KHATUN', 'Rocket Account Number' => '017637092393'),
+            '21F112854N' => array('Name' => 'MST. JULEKHA', 'Rocket Account Number' => '017497129844'),
+            '21F112855N' => array('Name' => 'MST. SHOPNA KHATUN', 'Rocket Account Number' => '017860694705'),
+            '21F112856N' => array('Name' => 'MST. MUKTA KHATUN', 'Rocket Account Number' => '017586240327'),
+            '21F112857N' => array('Name' => 'MST. JAHIRON BEGUM', 'Rocket Account Number' => '019227033277'),
+            '21F112952N' => array('Name' => 'MST. MUKTI KHATUN', 'Rocket Account Number' => '017855920132'),
+            '21F112953N' => array('Name' => 'MST. LOTA KHATUN', 'Rocket Account Number' => '019834665683'),
+            '21F112955N' => array('Name' => 'MST. SALMA BEGUM', 'Rocket Account Number' => '017470989279'),
+            '21F112956N' => array('Name' => 'MST. FATEMA KHATUN', 'Rocket Account Number' => '017549135347'),
+            '21F700724P' => array('Name' => 'MD. NUR JAMAL HAQUE', 'Rocket Account Number' => '018707566836'),
+            '21F112964N' => array('Name' => 'SUMAIYA AKTAR', 'Rocket Account Number' => '014073503332'),
+            '21F700725P' => array('Name' => 'MD. NURUL ISLAM', 'Rocket Account Number' => '018409666100'),
+            '21F112998N' => array('Name' => 'MST. BITHI AKTER', 'Rocket Account Number' => '017182240327'),
+            '21F113000N' => array('Name' => 'MST. BINA KHATUN', 'Rocket Account Number' => '017998783257'),
+            '21F700727P' => array('Name' => 'MD. DELWAR HOSSAIN', 'Rocket Account Number' => '017454838299'),
+            '21F700728P' => array('Name' => 'MD. ABDUL ALIM', 'Rocket Account Number' => '017066448523'),
+            '21F113039N' => array('Name' => 'AFSANA AKTAR', 'Rocket Account Number' => '017960496870'),
+            '21F113041N' => array('Name' => 'PANNA AKTAR', 'Rocket Account Number' => '019248595285'),
+            '21F700729P' => array('Name' => 'MD. OLI ULLAH', 'Rocket Account Number' => '017228620652'),
+            '21F113126N' => array('Name' => 'SIRINA', 'Rocket Account Number' => '017424129774'),
+            '21F113127N' => array('Name' => 'ROMECHA', 'Rocket Account Number' => '017637401545'),
+            '21F113128N' => array('Name' => 'LUCKY BEGUM', 'Rocket Account Number' => '013043468402'),
+            '21F113131N' => array('Name' => 'MORIOM KHATUN', 'Rocket Account Number' => '017466137465'),
+            '21F113132N' => array('Name' => 'SELINA BEGUM NIPA', 'Rocket Account Number' => '018273359032'),
+            '21F113133N' => array('Name' => 'RUMA AKTAR', 'Rocket Account Number' => '017599791768'),
+            '21F113150N' => array('Name' => 'MST. HOSNE ARA', 'Rocket Account Number' => '017578846608'),
+            '21F113151N' => array('Name' => 'ASMA AKTAR', 'Rocket Account Number' => '019254172230'),
+            '21F113160N' => array('Name' => 'KHOSH NAHAR', 'Rocket Account Number' => '017632041216'),
+            '21F113164N' => array('Name' => 'DIPTI RANI DAS', 'Rocket Account Number' => '019515424760'),
+            '21F113166N' => array('Name' => 'KHADIZA BEGUM', 'Rocket Account Number' => '013060884985'),
+            '21F113168N' => array('Name' => 'ROKEYA KHATUN', 'Rocket Account Number' => '017076177755'),
+            '21F113171N' => array('Name' => 'RIGIA BEGUM', 'Rocket Account Number' => '017952376774'),
+            '21F113239N' => array('Name' => 'MD. ABU EUSUF FARHAD', 'Rocket Account Number' => '013084137221'),
+            '21F113242N' => array('Name' => 'MST. FAHIMA BEGUM', 'Rocket Account Number' => '017539707559'),
+            '21F113243N' => array('Name' => 'LOLITA RANI', 'Rocket Account Number' => '017704597149'),
+            '21F113244N' => array('Name' => 'BISHUKA RANI', 'Rocket Account Number' => '019532036482'),
+            '21F113245N' => array('Name' => 'RUBY AKTER', 'Rocket Account Number' => '019895177668'),
+            '21F113247N' => array('Name' => 'MST. MORSHEDA KHATUN', 'Rocket Account Number' => '017434401749'),
+            '21F113248N' => array('Name' => 'RUMA AKTAR', 'Rocket Account Number' => '018292130035'),
+            '21F113249N' => array('Name' => 'RAZIYA AKTER', 'Rocket Account Number' => '019162300017'),
+            '21F113250N' => array('Name' => 'MST. MAYA KHATUN', 'Rocket Account Number' => '013217699689'),
+            '21F113259N' => array('Name' => 'MST. SETU AKTER', 'Rocket Account Number' => '017359396212'),
+            '21F113280N' => array('Name' => 'TOPIN', 'Rocket Account Number' => '017357640962'),
+            '21F113283N' => array('Name' => 'TAJMINA KHATUN', 'Rocket Account Number' => '017790362747'),
+            '21F113284N' => array('Name' => 'HALIMA AKTER', 'Rocket Account Number' => '019266199670'),
+            '21F113285N' => array('Name' => 'PAKHIA BEGUM', 'Rocket Account Number' => '017576569797'),
+            '21F113286N' => array('Name' => 'ARJINA AKTER', 'Rocket Account Number' => '019152259261'),
+            '21F113292N' => array('Name' => 'KAJOL REKHA', 'Rocket Account Number' => '019266172559'),
+            '21F113294N' => array('Name' => 'MST. SULTANA KHATUN', 'Rocket Account Number' => '017548316248'),
+            '21F113296N' => array('Name' => 'MST. FERDOSI KHATUN', 'Rocket Account Number' => '019614575186'),
+            '21F113346N' => array('Name' => 'MST. SUNDORI KHATUN', 'Rocket Account Number' => '017677513404'),
+            '21F113347N' => array('Name' => 'AMBIA KHATUN', 'Rocket Account Number' => '017552094508'),
+            '21F113348N' => array('Name' => 'MST. ROHENA AKTER', 'Rocket Account Number' => '019266232510'),
+            '21F113349N' => array('Name' => 'MOMTAJ BEGUM', 'Rocket Account Number' => '017160280041'),
+            '21F113351N' => array('Name' => 'MST. KOLPONA BEGUM', 'Rocket Account Number' => '017627538511'),
+            '21F113352N' => array('Name' => 'MST. ALEYA KHATUN', 'Rocket Account Number' => '016484693723'),
+            '21F113354N' => array('Name' => 'DEPULI KHATUN', 'Rocket Account Number' => '017470189428'),
+            '21F113355N' => array('Name' => 'NAZMA BEGUM', 'Rocket Account Number' => '019273854702'),
+            '21F113356N' => array('Name' => 'MST. JONI  KHATUN', 'Rocket Account Number' => '018764405312'),
+            '21F113357N' => array('Name' => 'NUR MOHAMMAD', 'Rocket Account Number' => '016239223282'),
+            '21F113358N' => array('Name' => 'MAHMUDA BEGUM', 'Rocket Account Number' => '013169008289'),
+            '21F113359N' => array('Name' => 'MD. RABBI MIA', 'Rocket Account Number' => '019035494655'),
+            '21F113360N' => array('Name' => 'MD. SUBEL MIA', 'Rocket Account Number' => '019763467993'),
+            '21F113361N' => array('Name' => 'ASADUL HAQUE', 'Rocket Account Number' => '019760075731'),
+            '21F113369N' => array('Name' => 'ASMA', 'Rocket Account Number' => '013003320817'),
+            '21F113370N' => array('Name' => 'MST. EMILI KHATUN', 'Rocket Account Number' => '017031901006'),
+            '21F113371N' => array('Name' => 'MST. MORJINA KHATUN', 'Rocket Account Number' => '019550873692'),
+            '21F113374N' => array('Name' => 'MST. SOMSUNNAHER BEGUM', 'Rocket Account Number' => '019527219604'),
+            '21F113375N' => array('Name' => 'SHAGIA KHATUN', 'Rocket Account Number' => '014061120336'),
+            '21F113386N' => array('Name' => 'MST. NASIMA KHATUN', 'Rocket Account Number' => '017708063671'),
+            '21F113387N' => array('Name' => 'SELIM', 'Rocket Account Number' => '013017427738'),
+            '21F113388N' => array('Name' => 'SAJEDA AKTER', 'Rocket Account Number' => '017400341589'),
+            '21F113396N' => array('Name' => 'Sonya Begum', 'Rocket Account Number' => '019874171957'),
+            '21F113397N' => array('Name' => 'MST. MONOARA  KHATUN', 'Rocket Account Number' => '019833952761'),
+            '21F113398N' => array('Name' => 'BIBI RASHEDA BEGUM', 'Rocket Account Number' => '017239489458'),
+            '21F113399N' => array('Name' => 'MST. REHENA KHATUN', 'Rocket Account Number' => '019849358564'),
+            '21F113402N' => array('Name' => 'MST. SHABANA KHATUN', 'Rocket Account Number' => '017424062465'),
+            '21F113403N' => array('Name' => 'MST. BIPUL AKTER', 'Rocket Account Number' => '019520531218'),
+            '21F113404N' => array('Name' => 'SABINA YASMIN', 'Rocket Account Number' => '018591224903'),
+            '21F113405N' => array('Name' => 'SUMAYA AKTER', 'Rocket Account Number' => '018359819946'),
+            '21F113406N' => array('Name' => 'MST. MINA AKTER', 'Rocket Account Number' => '018626713722'),
+            '21F113418N' => array('Name' => 'JARINA BEGUM', 'Rocket Account Number' => '013203828545'),
+            '21F113422N' => array('Name' => 'PANNA KHATUN', 'Rocket Account Number' => '019249553970'),
+            '21F113423N' => array('Name' => 'BILKIS AKTER SWEETY', 'Rocket Account Number' => '017401847028'),
+            '21F113424N' => array('Name' => 'ARJU AKTER', 'Rocket Account Number' => '019790318469'),
+            '21F113425N' => array('Name' => 'MST. GOLAPI KHATUN', 'Rocket Account Number' => '017314327582'),
+            '21F113426N' => array('Name' => 'MST. MOMINA BEGUM', 'Rocket Account Number' => '017660196077'),
+            '21F113427N' => array('Name' => 'MST. ASMA KHATUN', 'Rocket Account Number' => '017548577905'),
+            '21F113439N' => array('Name' => 'AYASHA BEGUM', 'Rocket Account Number' => '014052003186'),
+            '21F113441N' => array('Name' => 'SHORNA AKTER', 'Rocket Account Number' => '017548514222'),
+            '21F113454N' => array('Name' => 'AMOL KARMAKER', 'Rocket Account Number' => '017926808592'),
+            '21F113470N' => array('Name' => 'MD. JOYDEB CHANDRO ROY', 'Rocket Account Number' => '013109037395'),
+            '21F113494N' => array('Name' => 'MST. RABIA KHATUN', 'Rocket Account Number' => '019200545143'),
+            '21F113495N' => array('Name' => 'MD. ROKY AHMED', 'Rocket Account Number' => '013243590660'),
+            '21F113497N' => array('Name' => 'MD. NAHID HASAN', 'Rocket Account Number' => '019121893059'),
+            '21F113504N' => array('Name' => 'RAKIB HOSSAIN', 'Rocket Account Number' => '019285854921'),
+            '21F113506N' => array('Name' => 'NAZMA AKTER', 'Rocket Account Number' => '016484598487'),
+            '21F113509N' => array('Name' => 'MOST. FAJJI BEGUM', 'Rocket Account Number' => '019274861132'),
+            '21F700733P' => array('Name' => 'MD. SHAHIN MIA', 'Rocket Account Number' => '018133797529'),
+            '21F113579N' => array('Name' => 'MST. SHAMOLI KHATUN', 'Rocket Account Number' => '017678436839'),
+            '21F113585N' => array('Name' => 'KHUSHNARA BEGUM', 'Rocket Account Number' => '017056258866'),
+            '21F113615N' => array('Name' => 'HASINA BEGUM', 'Rocket Account Number' => '017051315286'),
+            '21F700734P' => array('Name' => 'EJAJUL MIA', 'Rocket Account Number' => '019121336164'),
+            '21F113616N' => array('Name' => 'MD. TUSHAR HOSSAIN', 'Rocket Account Number' => '018366787533'),
+            '21F113630N' => array('Name' => 'FARIDA AKTER', 'Rocket Account Number' => '019327674529'),
+            '21F113664N' => array('Name' => 'ROJE', 'Rocket Account Number' => '019256251078'),
+            '21F113666N' => array('Name' => 'MST. MAYMUNA', 'Rocket Account Number' => '019482981447'),
+            '21F113667N' => array('Name' => 'MIM AKTER', 'Rocket Account Number' => '019210624640'),
+            '21F113670N' => array('Name' => 'MD. RAZU MIA', 'Rocket Account Number' => '017955700514'),
+            '21F113678N' => array('Name' => 'MST. NURJAHAN AKTER', 'Rocket Account Number' => '018850381918'),
+            '21F113679N' => array('Name' => 'ANGURI', 'Rocket Account Number' => '019179064362'),
+            '21F113681N' => array('Name' => 'MST. FUYARA KHATUN', 'Rocket Account Number' => '019273856544'),
+            '21F113683N' => array('Name' => 'MST. KEYA KHATUN', 'Rocket Account Number' => '017030593502'),
+            '21F113685N' => array('Name' => 'MST. MINA KHATUN', 'Rocket Account Number' => '017554073449'),
+            '21F113689N' => array('Name' => 'MST. MORIUM', 'Rocket Account Number' => '014061407023'),
+            '21F113697N' => array('Name' => 'AYSHA AKTER', 'Rocket Account Number' => '017399164205'),
+            '21F113460N' => array('Name' => 'MST. HALIMA', 'Rocket Account Number' => '018733705367')
+        );
         
         $emp = DB::table('hr_as_basic_info as b')
-                ->select('b.as_id','b.associate_id','ben.ben_current_salary','b.as_oracle_code')
+                ->select('b.as_id','b.associate_id','ben.ben_current_salary','b.as_oracle_code', 'ben.bank_no')
                 ->leftJoin('hr_benefits as ben','b.associate_id','ben.ben_as_id')
-                ->where('b.as_unit_id', 8)
-                ->where('b.as_location', 11)
+                ->whereIn('b.as_unit_id', [1,4,5])
+                // ->where('b.as_location', 7)
                 ->where('b.as_status',1)
-                ->whereIn('b.as_oracle_code', array_keys($data))
-                ->get()->keyBy('as_oracle_code');
+                ->whereIn('b.associate_id', array_keys($data))
+                ->get()->keyBy('associate_id');
         $dp = [];
         foreach($data as $key => $d){
             //$key = isset($emp[$key])?$key:'A'.$key;
             if(isset($emp[$key])){
-                
-            DB::table('hr_benefits')
-                ->where('ben_as_id', $emp[$key]->associate_id)
-                ->update([
-                    'ben_bank_amount' => $emp[$key]->ben_current_salary,
-                    'ben_cash_amount' => 0,
-                    'bank_name' => 'rocket',
-                    'bank_no' => $d
-                  ]);
+                    DB::table('hr_benefits')
+                    ->where('ben_as_id', $emp[$key]->associate_id)
+                    ->update([
+                        'ben_bank_amount' => $emp[$key]->ben_current_salary,
+                        'ben_cash_amount' => 0,
+                        'bank_name' => 'rocket',
+                        'bank_no' => $d['Rocket Account Number']
+                      ]);
                   
-           $queue = (new ProcessUnitWiseSalary('hr_attendance_cew', '03', 2021, $emp[$key]->as_id, 31))
-                            ->onQueue('salarygenerate')
-                            ->delay(Carbon::now()->addSeconds(2));
-                            dispatch($queue);
+                $queue = (new ProcessUnitWiseSalary('hr_attendance_mbm', '06', 2021, $emp[$key]->as_id, 30))
+                    ->onQueue('salarygenerate')
+                    ->delay(Carbon::now()->addSeconds(2));
+                    dispatch($queue);
             }else{
-                $dp[$key] = $d;
+                $dp[] = $key;
             }
         }
         return $dp;
@@ -2421,5 +2887,85 @@ class TestXYZController extends Controller
         // });
 
         dd($getAtt);
+    }
+
+    public function manualLateRemove()
+    {
+        $startDate = '2021-06-01';
+        $endDate = '2021-06-01';
+        $month = '06';
+        $year = 2021;
+        $tb = 'hr_attendance_mbm';
+        $getAtt = DB::table('hr_attendance_mbm AS m')
+        ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
+        ->join('hr_monthly_salary AS sa', 'b.associate_id', 'sa.as_id')
+        ->join('hr_shift AS s', 's.hr_shift_code', 'm.hr_shift_code')
+        ->select('m.*', 's.hr_shift_start_time')
+        ->whereBetween('m.in_date', [$startDate, $endDate])
+        ->where('s.hr_shift_night_flag', 0)
+        ->where('m.late_status', 1)
+        ->where('sa.month', $month)
+        ->where('sa.year', $year)
+        ->where('sa.ot_status', 1)
+        ->get();
+        $d = [];
+        foreach ($getAtt as $v) {
+            
+            DB::table('hr_attendance_mbm')
+            ->where('id', $v->id)
+            ->update([
+                'late_status' => 0,
+                'remarks' => 'BM'
+            ]);
+            
+            if($v->out_time){
+                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 1))
+                        ->delay(Carbon::now()->addSeconds(2));
+                        dispatch($queue);
+            } 
+        }
+        return 'success';
+    }
+    public function manualInPunch()
+    {
+        $startDate = '2021-06-01';
+        $endDate = '2021-06-30';
+        $month = '06';
+        $year = 2021;
+        $tb = 'hr_attendance_mbm';
+        $getAtt = DB::table('hr_attendance_mbm AS m')
+        ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
+        ->join('hr_monthly_salary AS sa', 'b.associate_id', 'sa.as_id')
+        ->join('hr_shift AS s', 's.hr_shift_code', 'm.hr_shift_code')
+        ->select('m.*', 's.hr_shift_start_time')
+        ->whereBetween('m.in_date', [$startDate, $endDate])
+        ->where(function($query) {
+            $query->where('m.remarks', 'DSI')
+                  ->orWhereNull('m.in_time');
+        })
+        ->where('sa.month', $month)
+        ->where('sa.year', $year)
+        ->where('sa.ot_status', 1)
+        ->get();
+        $d = [];
+        foreach ($getAtt as $v) {
+            $inDate = $v->in_date.' '.$v->hr_shift_start_time;
+            $inTime = date('Y-m-d H:i:s', strtotime('+5 minutes', strtotime($inDate)));
+            $d[] = $inTime;
+            DB::table('hr_attendance_mbm')
+            ->where('id', $v->id)
+            ->update([
+                'in_time' => $inTime,
+                'late_status' => 1,
+                'remarks' => 'BM'
+            ]);
+            
+            if($v->out_time){
+                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 1))
+                        ->delay(Carbon::now()->addSeconds(2));
+                        dispatch($queue);
+            } 
+        }
+        return $d;
     }
 }

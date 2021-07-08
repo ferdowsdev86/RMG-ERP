@@ -1677,7 +1677,7 @@ class DailyActivityReportController extends Controller
                     ->unique();
 
                  
-                    // union all atttendance table
+                    // union all atttendance table and queary atttendance  a date
                     $query = [];
                      foreach($attTable as $key => $table){
                      $qr = DB::table($table)
@@ -1688,7 +1688,7 @@ class DailyActivityReportController extends Controller
                      $query=collect($query)->union($qr);
                     }
 
-                    
+                    // queary atttendance table a before date
                     $query2 = [];
                      foreach($attTable as $key => $table){
                      $qr2 = DB::table($table)
@@ -1699,7 +1699,7 @@ class DailyActivityReportController extends Controller
                      $query2=collect($query2)->union($qr2);
                     }
 
-
+                    //join query1 and query2 in data query
                     $data=collect($data)->map(function($q) use ($query,$query2) {
                         $q->in_unit = null;
                         $q->out_unit = null;
@@ -1724,6 +1724,300 @@ class DailyActivityReportController extends Controller
         compact('managementdate','input'))->render();
     }
 
+
+   public function habitualabsent(Request $request)
+    {
+
+            try {
+                
+            $input=$request->all();
+
+            $unit_name= DB::table('hr_unit')
+                ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+                ->where('hr_unit_id', $request->unit)
+                ->pluck('hr_unit_name')
+                ->first();
+            if ($request->unit==145)
+            {
+                 $unit_name='MBM+MFW+MBM2';
+            } 
+
+            $department_by_id= DB::table('hr_department')
+            ->where('hr_department_id', $request->department)
+            ->pluck('hr_department_name')
+            ->first();
+
+              $area_by_id= DB::table('hr_area')
+            ->where('hr_area_id', $request->area)
+            ->pluck('hr_area_name')
+            ->first();
+
+               $section_by_id= DB::table('hr_section')
+            ->where('hr_section_id',$request->section)
+            ->pluck('hr_section_name')
+            ->first();
+
+            $hr_line= DB::table('hr_line')
+            ->where('hr_line_id', $request->line_id)
+            ->pluck('hr_line_name')
+            ->first();
+
+            $hr_floor= DB::table('hr_floor')
+            ->where('hr_floor_id', $request->floor_id)
+            ->pluck('hr_floor_name')
+            ->first();
+
+              $subsection_by_id= DB::table('hr_subsection')
+            ->where('hr_subsec_id', $request->subSection)
+            ->pluck('hr_subsec_name')
+            ->first();
+
+
+
+            $location_name = location_by_id()
+            ->where('hr_location_id', $request->location)
+            ->pluck('hr_location_name', 'hr_location_id')
+            ->first();
+
+     
+            $unit_id=$request->unit;
+            if ($request->unit==145)
+            {
+                $unit_id='1,4,5';
+            }
+
+            $absentreason=DB::Select('call hr_habitual_absent (
+                "'.$request->from_date.'"
+                ,"'.$request->to_date.'"
+                ,"'.$unit_id.'"
+                ,"'.$request->location.'"
+                ,"'.$request->area.'"
+                ,"'.$request->department.'"
+                ,"'.$request->section.'"
+                ,"'.$request->subSection.'"
+                ,"'.$request->floor_id.'"
+                ,"'.$request->line_id.'"
+                ,"'.$request->otnonot.'"
+                )');
+            } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            return $bug;
+            return 'error';
+             }
+
+           
+     return view('hr.reports.summary.habitual_absent',
+        compact('absentreason','input','unit_name','department_by_id','area_by_id'
+            ,'section_by_id','subsection_by_id','location_name','hr_line','hr_floor'))->render();
+
+    }
+
+  public function habitualabsentexcel(Request $request)
+    {
+        try {
+                
+            $input=$request->all();
+
+            $unit_name= DB::table('hr_unit')
+                ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+                ->where('hr_unit_id', $request->unit)
+                ->pluck('hr_unit_name')
+                ->first();
+            if ($request->unit==145)
+            {
+                 $unit_name='MBM+MFW+MBM2';
+            } 
+
+            $department_by_id= DB::table('hr_department')
+            ->where('hr_department_id', $request->department)
+            ->pluck('hr_department_name')
+            ->first();
+
+              $area_by_id= DB::table('hr_area')
+            ->where('hr_area_id', $request->area)
+            ->pluck('hr_area_name')
+            ->first();
+
+               $section_by_id= DB::table('hr_section')
+            ->where('hr_section_id',$request->section)
+            ->pluck('hr_section_name')
+            ->first();
+
+            $hr_line= DB::table('hr_line')
+            ->where('hr_line_id', $request->line_id)
+            ->pluck('hr_line_name')
+            ->first();
+
+            $hr_floor= DB::table('hr_floor')
+            ->where('hr_floor_id', $request->floor_id)
+            ->pluck('hr_floor_name')
+            ->first();
+
+              $subsection_by_id= DB::table('hr_subsection')
+            ->where('hr_subsec_id', $request->subSection)
+            ->pluck('hr_subsec_name')
+            ->first();
+
+
+
+            $location_name = location_by_id()
+            ->where('hr_location_id', $request->location)
+            ->pluck('hr_location_name', 'hr_location_id')
+            ->first();
+
+     
+            $unit_id=$request->unit;
+            if ($request->unit==145)
+            {
+                $unit_id='1,4,5';
+            }
+
+            $absentreason=DB::Select('call hr_habitual_absent (
+                "'.$request->from_date.'"
+                ,"'.$request->to_date.'"
+                ,"'.$unit_id.'"
+                ,"'.$request->location.'"
+                ,"'.$request->area.'"
+                ,"'.$request->department.'"
+                ,"'.$request->section.'"
+                ,"'.$request->subSection.'"
+                ,"'.$request->floor_id.'"
+                ,"'.$request->line_id.'"
+                ,"'.$request->otnonot.'"
+                )');
+            } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            return $bug;
+            return 'error';
+             }
+          return (new FastExcel($absentreason))->download('Absent Reason List.csv');
+    }
+
+
+
+   public function latewarning(Request $request)
+    {
+        // dd('ddd');
+
+            try {
+                
+            $input=$request->all();
+
+            $unit_name= DB::table('hr_unit')
+                ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+                ->where('hr_unit_id', $request->unit)
+                ->pluck('hr_unit_name')
+                ->first();
+            if ($request->unit==145)
+            {
+                 $unit_name='MBM+MFW+MBM2';
+            } 
+
+            $department_by_id= DB::table('hr_department')
+            ->where('hr_department_id', $request->department)
+            ->pluck('hr_department_name')
+            ->first();
+
+              $area_by_id= DB::table('hr_area')
+            ->where('hr_area_id', $request->area)
+            ->pluck('hr_area_name')
+            ->first();
+
+               $section_by_id= DB::table('hr_section')
+            ->where('hr_section_id',$request->section)
+            ->pluck('hr_section_name')
+            ->first();
+
+            $hr_line= DB::table('hr_line')
+            ->where('hr_line_id', $request->line_id)
+            ->pluck('hr_line_name')
+            ->first();
+
+            $hr_floor= DB::table('hr_floor')
+            ->where('hr_floor_id', $request->floor_id)
+            ->pluck('hr_floor_name')
+            ->first();
+
+              $subsection_by_id= DB::table('hr_subsection')
+            ->where('hr_subsec_id', $request->subSection)
+            ->pluck('hr_subsec_name')
+            ->first();
+
+
+
+            $location_name = location_by_id()
+            ->where('hr_location_id', $request->location)
+            ->pluck('hr_location_name', 'hr_location_id')
+            ->first();
+
+     
+            $unit_id=$request->unit;
+            if ($request->unit==145)
+            {
+                $unit_id='1,4,5';
+            }
+
+     
+            $query2=DB::table('hr_basic_info_view')
+                        ->select('as_id','as_name')
+                        ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+                        ->whereIn('as_location_id', auth()->user()->location_permissions())
+                        ->whereIn('as_status',[1,6] )
+                        ->get()
+                        ->toArray();
+
+
+            
+// dd($query2);
+
+         
+
+            $attTable = collect(attendance_table())
+            ->unique();
+
+             $query1 = [];
+             foreach($attTable as $key => $table){
+             $query = DB::table($table)
+             ->select('as_id', DB::raw('count(*) as count'))
+             ->where('in_date','>=', $request->from_date)
+             ->where('in_date','<=', $request->to_date)
+             ->where('late_status',1)
+             ->groupBy('as_id')
+             ->having('count', '>=', 4)
+            ->get()
+            ->keyBy('as_id',true);
+            $query1=collect($query1)->union($query)->keyBy('as_id', true);
+            }
+
+            //      
+
+       // dd($query1);
+           $data=collect($query2)->map(function($q) use ($query1) {
+                    $q->count= isset($query1[$q->as_id])?$query1[$q->as_id]->count:0;
+                    
+                        return $q;
+                     })
+                    ->sortBy('as_id');
+
+                    // $data=$data->toArray();
+                   
+// dd($data[2950]);
+
+
+            } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            return $bug;
+            return 'error';
+             }
+
+
+           
+     return view('hr.reports.summary.latewarningletter',
+        compact('data','input','unit_name','department_by_id','area_by_id'
+            ,'section_by_id','subsection_by_id','location_name','hr_line','hr_floor'))->render();
+
+    }
+                    
 
 
     

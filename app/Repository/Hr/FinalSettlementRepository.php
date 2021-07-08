@@ -54,6 +54,9 @@ class FinalSettlementRepository extends BaseRepository
         	$response->has_benefits = 0;
         	$response->attendance = $this->getJobCardofLastWorking($employee->associate_id, $employee->as_unit_id);
         	$year = Carbon::parse($response->attendance->last_date)->format('Y');
+        	$lastOfLastDate = Carbon::parse($response->attendance->last_date)->endOfMonth()->toDateString();
+        	$firstDayCurrent = Carbon::now()->startOfMonth()->toDateString();
+        	$response->last_date_for_left = $response->attendance->last_date >= date('Y-m').'-01'?date('Y-m-d'):$lastOfLastDate;
 
         	$earnedLeave = EarnedLeave::where('associate_id', $employee->associate_id)
                 ->where('leave_year', $year)
@@ -94,23 +97,22 @@ class FinalSettlementRepository extends BaseRepository
 
         $serviceBenefit = $this->serviceBenefit($jobDuration, $perDayBasic, $designationGrade);
         $earnedLeave = $this->earnleaveBenefits($jobDuration, $perDayGross);
+        $earnedAndServiceBenefit = $earnedLeave->earn_leave_payment + $serviceBenefit->service_benefi;
+
 
         $benefits = new HrAllGivenBenefits();
         $benefits->associate_id = $request->associate_id;
+        $benefits->benefit_on = $status;   
         $benefits->status_date = $request->status_date;
         $benefits->earned_leave = $earnedLeave->earned_leave;
         $benefits->earn_leave_amount = $earnedLeave->earn_leave_payment;
         $benefits->service_days = $serviceBenefit->service_days;
         $benefits->service_benefits = $serviceBenefit->service_benefit; 
-
-        $earnedAndServiceBenefit = $earnedLeave->earn_leave_payment + $serviceBenefit->service_benefi;
-
+        $benefits->suspension_days = $request->suspension_days??0;  
 
         $subsistance_allowance = 0;
         $notice_pay = 0;
         $total_payment = 0;
-        $service_days = 0;
-        $death_days = 0;
         $termination_benefits = 0;
         $notice_pay_month = 0;
 
@@ -123,16 +125,18 @@ class FinalSettlementRepository extends BaseRepository
             $total_payment = $earnedAndServiceBenefit - $notice_pay;
             $status = 2;
         }else if($request->benefit_on == 'on_left'){
+        	// notice pay qill deducted
             $notice_pay_month = 2;
             $notice_pay = 2*$employee->ben_basic;
             $total_payment = $earnedAndServiceBenefit - $notice_pay;
             $status = 5;
         }else if($request->benefit_on == 'on_dismiss') {
-            $subsistance_allowance = ($request->suspension_days*$perDayBasic)+1850;
+            $subsistance_allowance = ($request->suspension_days*$perDayBasic) + 1850;
             $total_payment = $earnedLeave->earn_leave_payment + $subsistance_allowance;
             $status = 4;
         }
         else if($request->benefit_on == 'on_terminate') {
+        	// notice pay will be added
             if($request->notice_pay == 1){
                 $notice_pay = 4*$employee->ben_basic;
                 $notice_pay_month = 4;
@@ -146,24 +150,20 @@ class FinalSettlementRepository extends BaseRepository
             $benefits->death_days               = round($deathBenefit->death_days??0,2);  
 	        $benefits->death_reason             = $request->death_reason; 
 	        $benefits->death_benefits           = round($deathBenefit->death_benefit??0,2);
-            
             $status = 7;
-
-            $total_payment = $earnedAndServiceBenefit + $death_benefit;
+            $total_payment = $earnedAndServiceBenefit +$deathBenefit->death_benefit;
         }else if($request->benefit_on == 'on_retirement') {
             $total_payment = $earnedAndServiceBenefit;
             $status = 8;
         }
 
-        $benefits->benefit_on               = $status;   
-        $benefits->suspension_days          = $request->suspension_days??0;    
-        $benefits->subsistance_allowance    = round($subsistence_allowance??0,2); 
-        $benefits->notice_pay_month         = $notice_pay_month; 
-        $benefits->notice_pay               = round($notice_pay??0,2);
-        $benefits->termination_benefits     = $termination_benefits??0;  
-
-        $benefits->salary_date              = Carbon::parse($request->status_date)->subDay();
-        $benefits->created_by               = auth()->user()->id;
+          
+        $benefits->subsistance_allowance = round($subsistence_allowance??0,2); 
+        $benefits->notice_pay_month  = $notice_pay_month; 
+        $benefits->notice_pay = round($notice_pay??0,2);
+        $benefits->termination_benefits = $termination_benefits??0;  
+        $benefits->salary_date = $request->salary_date; // salary will calculate based on this
+        $benefits->created_by = auth()->user()->id;
         $benefits->save();
 
         if($benefits){

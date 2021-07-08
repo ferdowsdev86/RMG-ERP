@@ -159,6 +159,7 @@
     $(document).ready(function(){
 
         var associate = '{{request()->get('associate')}}';
+        var left_date = '{{date("Y-m-d")}}'
         if(associate){
             employe_info(associate);
         }

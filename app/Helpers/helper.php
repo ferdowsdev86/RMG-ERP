@@ -1279,5 +1279,18 @@ if(!function_exists('attendance_table')){
     }
 }
 
+if(!function_exists('unit_authorization_check')){
+    function unit_authorization_check($unit)
+    {
+        // get Location
+        $getLocation = collect(location_by_id())->where('hr_location_unit_id', $unit)->pluck('hr_location_id')->all();
+
+        if(count(array_intersect(auth()->user()->location_permissions(), $getLocation)) > 0){
+            return 'yes';
+        }
+        return 'no';
+    }
+}
+
 
 

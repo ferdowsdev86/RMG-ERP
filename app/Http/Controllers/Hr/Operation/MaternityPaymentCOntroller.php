@@ -3,25 +3,35 @@
 namespace App\Http\Controllers\Hr\Operation;
 
 use App\Helpers\Custom;
+use App\Helpers\EmployeeHelper;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Collective\Html\HtmlFacade;
-use App\Models\Hr\Absent;
 use App\Models\District;
-use App\Models\Hr\MaternityLeave;
+use App\Models\Hr\Absent;
 use App\Models\Hr\Leave;
+use App\Models\Hr\MaternityLeave;
 use App\Models\Hr\MaternityMedical;
 use App\Models\Hr\MaternityMedicalRecord;
 use App\Models\Hr\MaternityNominee;
 use App\Models\Hr\MaternityPayment;
-use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\SalaryAdjustDetails;
-use App\Helpers\EmployeeHelper;
+use App\Models\Hr\SalaryAdjustMaster;
+use App\Repository\Hr\LeaveRepository;
+use App\Repository\Hr\MaternityRepository;
 use Carbon\Carbon;
+use Collective\Html\HtmlFacade;
 use DB,Response,DataTables,Validator, Cache;
+use Illuminate\Http\Request;
 
 class MaternityPaymentController extends Controller
 {
+	protected $maternityRepository;
+
+	protected $leaveRepository;
+
+	public function __construct(MaternityRepository $maternityRepository, LeaveRepository $leaveRepository)
+	{
+		$this->maternityRepository = $maternityRepository;
+	}
 
 	public function index()
 	{
@@ -86,6 +96,7 @@ class MaternityPaymentController extends Controller
 
 		return view('hr.operation.maternity.maternity_report', compact('appoxleave','month','appoxbacklist'));
 	}
+
 	
 	public function listData()
 	{
@@ -122,6 +133,17 @@ class MaternityPaymentController extends Controller
 	            ->make(true);
 
 		return [];
+	}
+
+	public function previewBenefits($id)
+	{
+		$leave = MaternityLeave::with('payment','employee')->findOrFail($id);
+		$employee = get_employee_by_id($leave->associate_id);
+		$payment = $leave->payment;
+		$salary_history  =  json_decode($payment->salary_history??'');
+		$benefits  = json_decode($payment->salary??'');
+
+		return view('hr.operation.maternity.payment_slip', compact('leave','employee','payment','salary_history','benefits'))->render();
 	}
 
 	public function leaveApplication(Request $request)
@@ -223,8 +245,11 @@ class MaternityPaymentController extends Controller
 
 	}
 
+
+
 	public function process($id, Request $request)
 	{
+		//$this->maternityRepository->set();
 		$leave = MaternityLeave::with('medical','medical.record')->findOrFail($id);
 		$employee = get_employee_by_id($leave->associate_id);
 
@@ -250,7 +275,13 @@ class MaternityPaymentController extends Controller
 					$tabs['leave_approval'] = true;
 					$tabs['reports'] = true;
 
-					$view = $this->calculateMaternityPayment($leave, $employee, []);
+					$payment = MaternityPayment::where('hr_maternity_leave_id', $leave->id)->first();
+					$salary_history  =  json_decode($payment->salary_history??'');
+					$benefits  = json_decode($payment->salary??'');
+
+
+
+					$view = view('hr.operation.maternity.payment_slip', compact('leave','employee','payment','salary_history','benefits'))->render();
 				}
 
 			}
@@ -481,204 +512,91 @@ class MaternityPaymentController extends Controller
 	}	
 
 
-
-	public function calcMaternityPayment($leave, $employee, $request = null)
-	{
-		// calculation for first baby
-
-		// calculation for 3rd Baby
-
-	}
-
-	public function calculateMaternityPayment($leave, $employee, $request = null)
-	{
-		$salary = array();
-		$totalcalc = array(
-			'present' => 0,
-			'absent'  => 0,
-			'leave' => 0,
-			'salary_payable' => 0,
-			'attendance_bonus' => 0,
-			'ot_payment' => 0,
-			'leave_adjust' => 0,
-			'eid_bonus' => 0,
-			'total' => 0
-		);
-
-		$lastmonth = $leave->leave_from->subMonth()->format('Y-m');
-
-		// get last 3 month salary
-		for ($i=0; $i < 3 ; $i++) { 
-
-			$monthyear = explode('-', $lastmonth);
-			$salary[$lastmonth]  = DB::table('hr_monthly_salary')
-									->where([
-										'as_id' => $leave->associate_id,
-										'year' => $monthyear[0],
-										'month' => $monthyear[1]
-									])
-									->first();
-
-			if($salary[$lastmonth])
-			{
-				$ot_payment = round(($salary[$lastmonth]->ot_hour*$salary[$lastmonth]->ot_rate),2);
-				$salary[$lastmonth]->ot_payment = $ot_payment;
-				$total_payable = $salary[$lastmonth]->total_payable;
-
-				$totalcalc['present'] += $salary[$lastmonth]->present;
-				$totalcalc['absent'] += $salary[$lastmonth]->absent;
-				$totalcalc['leave'] += $salary[$lastmonth]->leave;
-				$totalcalc['salary_payable'] += $salary[$lastmonth]->salary_payable;
-				$totalcalc['attendance_bonus'] += $salary[$lastmonth]->attendance_bonus;
-				$totalcalc['ot_payment'] += $ot_payment;
-				$totalcalc['leave_adjust'] += $salary[$lastmonth]->leave_adjust;
-				$totalcalc['eid_bonus'] += 0;
-				$totalcalc['total'] += $total_payable;
-			}
-			$lastmonth = $dt = Carbon::create($monthyear[0], $monthyear[1], 1, 0)->subMonth()->format('Y-m');
-		}
-
-		if($leave->status == 'Approved'){
-			$payment = MaternityPayment::where('hr_maternity_leave_id', $leave->id)->first()->toArray();
-			$totalcalc['ben_day'] = $payment['benefits_day']; 
-			$totalcalc['total_leave'] = ($payment['earned_leave'] + $payment['sick_leave']); 
-			$totalcalc['first_pay_day'] = (56 - $totalcalc['total_leave']) ; 
-			$totalcalc['per_wages'] = $payment['per_day_wages']; 
-			$totalcalc['per_benefits'] = $payment['per_day_benefit']; 
-			$totalcalc['first_pay'] = $payment['first_payment']; 
-			$totalcalc['second_pay'] = $payment['second_payment']; 
-			$totalcalc['total_pay'] = ($payment['first_payment'] + $payment['second_payment']); 
-			$totalcalc = array_merge ($totalcalc, $payment);
-
-		}else if($leave->status == 'Processing'){
-			# per wages calculation
-			$total_present = $totalcalc['present'] == 0 ? 1: $totalcalc['present'];
-			$totalcalc['per_wages'] = round(($totalcalc['total'] / $total_present),2);
-
-			if(($leave->no_of_son + $leave->no_of_daughter) > 2){
-				$benefit = $employee->ben_house_rent + $employee->medical + $employee->transport + $employee->food;
-				$totalcalc['per_benefits'] = round(($benefit/30),2);
-				$total_leave = $request->earned_leave + $request->sick_leave;
-				$ben_day = 112 - $total_leave;
-				$first_pay_day = 56 - $total_leave;
-				$totalcalc['earned_leave'] = $request->earned_leave;
-				$totalcalc['sick_leave'] = $request->sick_leave;
-				$totalcalc['total_leave'] = $total_leave;
-				$totalcalc['ben_day'] = $ben_day;
-				$totalcalc['first_pay_day'] = $first_pay_day;
-				$totalcalc['first_pay'] = ceil((($totalcalc['per_wages']*$total_leave) + ($totalcalc['per_benefits']*$first_pay_day)));
-				$totalcalc['second_pay'] = ceil(($totalcalc['per_wages']*56));
-				$totalcalc['total_pay'] = ceil(($totalcalc['first_pay'] + $totalcalc['second_pay']));
-
-				// insert into tabel
-				$payment = new MaternityPayment();
-				$payment->hr_maternity_leave_id = $request->hr_maternity_leave_id;
-				$payment->wages_day = $totalcalc['total_leave'];
-				$payment->benefits_day = $totalcalc['ben_day'];
-				$payment->per_day_wages = $totalcalc['per_wages'];
-				$payment->earned_leave = $totalcalc['earned_leave'];
-				$payment->sick_leave = $totalcalc['sick_leave'];
-				$payment->per_day_benefit = $totalcalc['per_benefits'];
-				$payment->first_payment = $totalcalc['first_pay'];
-				$payment->second_payment = $totalcalc['second_pay'];
-				$payment->maternity_for_3 = 1;
-				$payment->save();
-
-			}else{
-
-				$totalcalc['total_pay'] = ceil(($totalcalc['per_wages']*112));
-				$totalcalc['first_pay'] = ceil(($totalcalc['total_pay']/2));
-				$totalcalc['second_pay'] = $totalcalc['first_pay'];
-
-				$payment = new MaternityPayment();
-				$payment->hr_maternity_leave_id = $request->hr_maternity_leave_id;
-				$payment->wages_day = 112;
-				$payment->per_day_wages = $totalcalc['per_wages'];
-				$payment->first_payment = $totalcalc['first_pay'];
-				$payment->second_payment = $totalcalc['second_pay'];
-				$payment->save();
-
-			}
-
-		}
-
-		return view('hr.operation.maternity.payment_slip', compact('leave','employee','totalcalc','salary'))->render();
-	}
-
 	public function approve(Request $request)
 	{
 		$leave = MaternityLeave::with('medical','medical.record')->findOrFail($request->hr_maternity_leave_id);
 		$view = '';
-		if($leave->status == 'Processing'){
-			$leave->leave_from = $request->leave_from;
-			$leave->leave_to = $request->leave_to;
-			$leave->status = 'Approved';
-			
-
-			if($leave->save()){
-				# update employee status
-				DB::table('hr_as_basic_info')
-	            ->where('associate_id', $leave->associate_id)
-	            ->update([
-	                 'as_status' => 6,  
-	                 'as_status_date' => $request->leave_from 
-	            ]);
-
-	            # store leave record
-	            Leave::create([
-	            	'leave_ass_id' => $leave->associate_id,
-	            	'leave_type' => 'Maternity',
-	            	'leave_from' => $request->leave_from,
-	            	'leave_to' => $request->leave_to,
-	            	'leave_applied_date' => $leave->applied_date,
-	            	'leave_status' => 1,
-	            	'leave_updated_by' => auth()->user()->associate_id
-	            ]);
-
-	            
-	            # remove absent record
-	            Absent::where('associate_id',$leave->associate_id)
-	            ->where('date','>=',$request->leave_from)
-	            ->where('date','>=',$request->leave_to)
-	            ->delete();
-
-				# store nominee information
-
-				$nominee = new MaternityNominee();
-				$nominee->hr_maternity_leave_id = $request->hr_maternity_leave_id;
-				$nominee->nominee = $request->nominee;
-				$nominee->fathers_name = $request->fathers_name;
-				$nominee->mobile_no = $request->mobile_no;
-				$nominee->pr_house_no = $request->pr_house_no;
-				$nominee->pr_road_no = $request->pr_road_no;
-				$nominee->pr_village = $request->pr_village;
-				$nominee->pr_post = $request->pr_post;
-				$nominee->pr_upzila = $request->pr_upzila;
-				$nominee->pr_district = $request->pr_district;
-				$nominee->per_village = $request->per_village;
-				$nominee->per_post = $request->per_post;
-				$nominee->per_upzila = $request->per_upzila;
-				$nominee->per_district = $request->per_district;
-				$nominee->created_by = auth()->id();
-				$nominee->save();
-
-				$leave->status = 'Processing';
-				
+		DB::beginTransaction();
+		try{
+			if($leave->status == 'Processing'){
 				$employee = get_employee_by_id($leave->associate_id);
-				$salary_date = Carbon::parse($request->leave_from)->subDays(1);
-				$salary = EmployeeHelper::processPartialSalary($employee, $salary_date, 6);
-				$view = $this->calculateMaternityPayment($leave, $employee, $request);
+				$employeeHistory = $this->maternityRepository->getCurrentEmployeeInformationStructure($employee);
+				$leave->leave_from = $request->leave_from;
+				$leave->leave_to = $request->leave_to;
+				$leave->status = 'Approved';
+				$leave->unit_id = $employee->as_unit_id;
+				$leave->employee_history = json_encode($employeeHistory);
+				
+
+				if($leave->save()){
+					# update employee status
+					DB::table('hr_as_basic_info')
+		            ->where('associate_id', $leave->associate_id)
+		            ->update([
+		                 'as_status' => 6,  
+		                 'as_status_date' => $request->leave_from 
+		            ]);
+
+		            # store leave record
+		            Leave::create([
+		            	'leave_ass_id' => $leave->associate_id,
+		            	'leave_type' => 'Maternity',
+		            	'leave_from' => $request->leave_from,
+		            	'leave_to' => $request->leave_to,
+		            	'leave_applied_date' => $leave->applied_date,
+		            	'leave_status' => 1,
+		            	'leave_updated_by' => auth()->user()->associate_id
+		            ]);
+
+		            
+		            # remove absent record
+		            Absent::where('associate_id',$leave->associate_id)
+		            ->where('date','>=',$request->leave_from)
+		            ->where('date','>=',$request->leave_to)
+		            ->delete();
+
+					# store nominee information
+
+					$nominee = new MaternityNominee();
+					$nominee->hr_maternity_leave_id = $request->hr_maternity_leave_id;
+					$nominee->nominee = $request->nominee;
+					$nominee->fathers_name = $request->fathers_name;
+					$nominee->mobile_no = $request->mobile_no;
+					$nominee->pr_house_no = $request->pr_house_no;
+					$nominee->pr_road_no = $request->pr_road_no;
+					$nominee->pr_village = $request->pr_village;
+					$nominee->pr_post = $request->pr_post;
+					$nominee->pr_upzila = $request->pr_upzila;
+					$nominee->pr_district = $request->pr_district;
+					$nominee->per_village = $request->per_village;
+					$nominee->per_post = $request->per_post;
+					$nominee->per_upzila = $request->per_upzila;
+					$nominee->per_district = $request->per_district;
+					$nominee->created_by = auth()->id();
+					$nominee->save();
+
+					$leave->status = 'Processing';
+					
+					
+					$salary_date = Carbon::parse($request->leave_from)->subDays(1);
+					$salary = EmployeeHelper::processPartialSalary($employee, $salary_date, 6);
+
+					$view = $this->maternityRepository->processMaternityPayment($leave, $employee, $request);
 
 
-				if($salary != ''){
-					$view .= view('hr.common.partial_salary_sheet', compact('salary','employee' ))->render();
+					if($salary != ''){
+						$view .= view('hr.common.partial_salary_sheet', compact('salary','employee'))->render();
+					}
+
+
+
 				}
-
-
-
+				DB::commit();
 			}
+			return response(['view' => $view]);
+		}catch(\Exception $e){
+			return response(['view' => $e->getMessage()]);
 		}
-		return response(['view' => $view]);
 	}
 
 	

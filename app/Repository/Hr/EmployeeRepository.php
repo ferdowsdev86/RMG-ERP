@@ -78,7 +78,7 @@ class EmployeeRepository
     /*
      * Exclude Employees Based on Parameter
      * Accepted 'as_unit_id', 'as_location','as_area_id','as_section_id', 'as_subsection_id', 'as_floor_id', 'as_line_id'
-     * @param $exclude = ['as_department_id' => 67, 'as_location' => [12,13]]
+     * @params $exclude = ['as_department_id' => 67, 'as_location' => [12,13]]
      */
     public function getEmployeeBy($input, $date = null, $select = '*')
     {
@@ -305,7 +305,7 @@ class EmployeeRepository
                 return $query->whereIn('as_unit_id', $input['unit']);
             })
             ->when(!empty($input['location']), function ($query) use($input){
-               return $query->where('as_location', $input['location']);
+               return $query->whereIn('as_location', $input['location']);
             })
             ->when(!empty($input['area']), function ($query) use($input){
                return $query->where('as_area_id',$input['area']);

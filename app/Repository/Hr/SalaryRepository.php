@@ -84,6 +84,7 @@ class SalaryRepository implements SalaryInterface
             $q->temp_id = $employee[$q->as_id]->temp_id??'';
             $q->as_line_id = $employee[$q->as_id]->as_line_id??'';
             $q->as_floor_id = $employee[$q->as_id]->as_floor_id??'';
+            $q->as_contact = $employee[$q->as_id]->as_contact??'';
             $q->as_unit_id = $q->unit_id;
             $q->as_location = $q->location_id;
             $q->as_doj = $employee[$q->as_id]->as_doj??'';

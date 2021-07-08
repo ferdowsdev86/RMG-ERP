@@ -39,14 +39,19 @@ class EmployeeHelper
 	{
 		$overtimes = 0;
 		$outTimeEx = explode(' ', $outtimePunch);
-		if(isset($outTimeEx[1]) && $outTimeEx[1] != '00:00:00'){
+		$inTimeEx = explode(' ', $intimePunch);
+		if((isset($outTimeEx[1]) && $outTimeEx[1] != '00:00:00') && (isset($inTimeEx[1]) && $inTimeEx[1] != '00:00:00')){
 			$shiftIntime = date('Y-m-d', strtotime($intimePunch)).' '.$shiftIntime;
 			if($shiftNight == 0){
 				$shiftOuttime = date('Y-m-d', strtotime($shiftIntime)).' '.$shiftOuttime;
 			}else{
-				$shiftOuttime = date('Y-m-d', strtotime($outtimePunch)).' '.$shiftOuttime;
+				if($outTimeEx[0] == $inTimeEx[0]){
+					$shiftOuttime = date('Y-m-d', strtotime('+1 day', strtotime($outtimePunch))).' '.$shiftOuttime;
+				}else{
+					$shiftOuttime = date('Y-m-d', strtotime($outtimePunch)).' '.$shiftOuttime;
+				}
 			}
-
+			
 		    $cOut = strtotime(date("H:i", strtotime($outtimePunch)));
 		    // CALCULATE OVER TIME
 		    if(!empty($cOut))
@@ -121,13 +126,26 @@ class EmployeeHelper
 			    	$shiftBreak = $shiftBreak + (int)$extraMin;
 			    }
 			    
-			    $otCheck = HolidayRoaster::getHolidayYearMonthAsIdDateWiseRemark($year, $month, $eAsId, $today, 'OT');
-			    
-			    if($otCheck == null && $eSRStatus == 0){
-			      $otCheck = YearlyHolyDay::getCheckUnitDayWiseHolidayStatus($eUnit, $today, 2);
+			    $otCheck = '';			    
+			    if($eSRStatus == 0){
+			      $holidayPlanner = YearlyHolyDay::getCheckUnitDayWiseHolidayStatus($eUnit, $today, 2);
+			      if($holidayPlanner != ''){
+			      	$otCheck = 'OT';
+			      }
 			    }
-			    // return $otCheck;
 
+			    if($otCheck != ''){
+			    	$holidayRoaster = HolidayRoaster::getHolidayYearMonthAsIdDateWiseRemarkMulti($year, $month, $eAsId, $today, ['General', 'OT', 'Holiday']);
+			    	if($holidayRoaster != ''){
+				      	$otCheck = $holidayRoaster->remarks;
+				    }
+			    }else{
+					$holidayRoaster = HolidayRoaster::getHolidayYearMonthAsIdDateWiseRemark($year, $month, $eAsId, $today, 'OT');
+					if($holidayRoaster != ''){
+				      	$otCheck = $holidayRoaster->remarks;
+				    }
+			    }
+			    
 			    $shiftIntime = strtotime($shiftIntime);
 			    $shiftOuttime = strtotime($shiftOuttime);
 			    $intimePunch = strtotime($intimePunch);
@@ -135,7 +153,8 @@ class EmployeeHelper
 			    if($shiftIntime < $intimePunch){
 			    	$shiftIntime = $intimePunch;
 			    }
-			    if($otCheck != null){
+
+			    if($otCheck != '' && $otCheck == 'OT'){
 			    	$date1 = $shiftIntime;
 			    }else{
 			    	$date1 = $shiftOuttime;
@@ -749,10 +768,16 @@ class EmployeeHelper
             'attendance_bonus' => $attBonus,
             'production_bonus' => $productionBonus,
             'emp_status' => $status,
-            'stamp' => 0,
+            'stamp' => $stamp,
             'pay_status' => 1,
             'bank_payable' => 0,
             'tds' => 0,
+            'ot_status'=> $employee->as_ot,
+            'designation_id' => $employee->as_designation_id,
+            'sub_section_id' => $employee->as_subsection_id,
+            'location_id' => $employee->as_location,
+            'roaster_status' => $employee->shift_roaster_status,
+            'unit_id' => $employee->as_unit_id,
             'created_by' => auth()->id()
             
         ];
@@ -799,22 +824,17 @@ class EmployeeHelper
                 ->where('year', $year)
                 ->first();
 
-	        if($getSalary == null){
-	            DB::table('hr_monthly_salary')->insert($salary);
-	        }else{
+	        if($getSalary){
 	            DB::table('hr_monthly_salary')
 	            	->where('id', $getSalary->id)
 	            	->update($salary);  
+	        }else{
+	        	DB::table('hr_monthly_salary')->insert($salary);
+	            
 	        }
-
-	        $salary['adjust'] = $leaveAdjust - $deductCost + $deductSalaryAdd + $productionBonus;
-	        $salary['per_day_basic'] = $perDayBasic;
-	        $salary['per_day_gross'] = $perDayGross;
-	        $salary['salary_date'] = $total_day;
-	        $salary['disburse_date'] = null;
 	        
 
-	        return $salary;
+	        return (object) $salary;
 	    }else{
 	    	$getSalary = HrMonthlySalary::where('as_id', $employee->associate_id)
                 ->where('month', $month)

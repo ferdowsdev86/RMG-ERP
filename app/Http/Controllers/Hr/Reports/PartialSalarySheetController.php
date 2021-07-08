@@ -15,11 +15,14 @@ use App\Models\Hr\Section;
 use App\Models\Hr\Subsection;
 use App\Models\Hr\Unit;
 use App\Models\Hr\YearlyHolyDay;
+use Rap2hpoutre\FastExcel\FastExcel;
 use Attendance2;
 use Attendance;
 use Carbon\Carbon;
-use DB, auth;
+use DB, auth; 
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Validator;
 
 
 
@@ -60,6 +63,7 @@ class PartialSalarySheetController extends Controller
                 ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
                 ->orderBy('hr_unit_name', 'desc')
                 ->pluck('hr_unit_name', 'hr_unit_id');
+
             $data['locationList']  = Location::where('hr_location_status', '1')
             ->whereIn('hr_location_id', auth()->user()->location_permissions())
             ->orderBy('hr_location_name', 'desc')
@@ -74,19 +78,18 @@ class PartialSalarySheetController extends Controller
             $data['salaryMax']      = Benefits::getSalaryRangeMax();
             $data['getYear']       = HrMonthlySalary::select('year')->distinct('year')->orderBy('year', 'desc')->pluck('year');
 
-            // $uu=auth()->user()->unit_permissions();
-            // $uu =implode(',',$uu);
-            
+             $data['monthyear']= DB::table('hr_partial_salary_master')
+                   ->select(DB::raw('DATE_FORMAT(salary_from_date,"%Y-%b") as salary_from_date,DATE_FORMAT(salary_from_date,"%Y-%m") as salary_from_date1'))
+                   ->distinct('salary_from_date')
+                   ->orderBy('salary_from_date1', 'desc')
+                   ->pluck('salary_from_date');
+
+
+                
                $data_query = DB::table('hr_partial_salary_process_view')
                ->whereIn('unit_id', auth()->user()->unit_permissions());
                 $data['process_paramiter']= $data_query->get();
             
-
-            // $data['process_paramiter'] =  DB::select('select *
-            // from hr_partial_salary_process_view
-            // where  unit_id in ("'.$uu.'")  
-            // ');
-// dd($data);
 
 
              // dd($data);
@@ -128,56 +131,56 @@ public function create(Request $request)
 
 
          $month_cheque = DB::table('hr_partial_salary_master')
-                    ->where('unit_id',$unit)
-                    ->where('as_status',$otnonot)
-                    ->where('salary_from_date','like',$from_date_month.'%')
-                    ->count();
+                        ->where('unit_id',$unit)
+                        ->where('as_status',$otnonot)
+                        ->where('salary_from_date','like',$from_date_month.'%')
+                        ->count();
 
 
-        if ( $month_cheque>0){
-        toastr()->error('Process can not complite .This unit data process complite. please check view');
-         return redirect('hr/operation/partial-salary-sheet');
-         };
+                        if ( $month_cheque>0){
+                            toastr()->error('Process can not complite .This unit data process complite. please check view');
+                            return redirect('hr/operation/partial-salary-sheet');
+                        };
 
-        if ( $from_date_month<$sysmonth or $to_date_month<$sysmonth){
-        toastr()->error('Process can not complite . Salary month is less then current month.');
-         return redirect('hr/operation/partial-salary-sheet');
-         };
+                        if ( $from_date_month<$sysmonth or $to_date_month<$sysmonth){
+                            toastr()->error('Process can not complite . Salary month is less then current month.');
+                            return redirect('hr/operation/partial-salary-sheet');
+                        };
 
-          if ( $from_date_month>$sysmonth or $to_date_month>$sysmonth){
-        toastr()->error('Process can not complite . Salary month is gater then current month.');
-         return redirect('hr/operation/partial-salary-sheet');
-         };
+                        if ( $from_date_month>$sysmonth or $to_date_month>$sysmonth){
+                            toastr()->error('Process can not complite . Salary month is gater then current month.');
+                            return redirect('hr/operation/partial-salary-sheet');
+                        };
 
-       if ($from_date>$to_date){
-                toastr()->error('From date is gater then to date. Please correct');
-                 return redirect('hr/operation/partial-salary-sheet');
-       };
-    
-        if ($diff->days<=8 ){
-                toastr()->error('From date to date difference should be 10 days. Please correct');
-                 return redirect('hr/operation/partial-salary-sheet');
-       };
-       if ($otnonot=='1' ){
-             $salary=50000;
-       };
-       if ($otnonot=='0' ){
-            $otgiven='NO';
-            $from_date1='0000-00-00';
-            $to_date1='0000-00-00';
-       };
+                        if ($from_date>$to_date){
+                            toastr()->error('From date is gater then to date. Please correct');
+                            return redirect('hr/operation/partial-salary-sheet');
+                        };
 
-        if ($otgiven=='NO' ){
-            $from_date1='0000-00-00';
-            $to_date1='0000-00-00';
-       };
+                        if ($diff->days<=8 ){
+                            toastr()->error('From date to date difference should be 10 days. Please correct');
+                            return redirect('hr/operation/partial-salary-sheet');
+                        };
+                        if ($otnonot=='1' ){
+                           $salary=50000;
+                       };
+                       if ($otnonot=='0' ){
+                        $otgiven='NO';
+                        $from_date1='0000-00-00';
+                        $to_date1='0000-00-00';
+                    };
 
-       if ($otgiven=='YES' ){
-            if ($diff1->days<=8 ){
-            toastr()->error('OT From date and to date difference should be 10 days. Please correct');
-            return redirect('hr/operation/partial-salary-sheet');
-            };
-       }
+                    if ($otgiven=='NO' ){
+                        $from_date1='0000-00-00';
+                        $to_date1='0000-00-00';
+                    };
+
+                    if ($otgiven=='YES' ){
+                        if ($diff1->days<=8 ){
+                            toastr()->error('OT From date and to date difference should be 10 days. Please correct');
+                            return redirect('hr/operation/partial-salary-sheet');
+                        };
+                    }
        
 ############# conition check end ##############
 
@@ -216,7 +219,8 @@ public function create(Request $request)
                         'ot_to_date' => $to_date1,
                         'salary_below' => $salary,
                         'create_by' => $user,
-                        'last_update_by' => $user
+                        'last_update_by' => $user,
+                        'last_update_date' => Carbon::now()->toDateString()
                     ]
                 ]);
 
@@ -265,6 +269,272 @@ return redirect('hr/operation/partial-salary-sheet');
        
     }
 
+public function getupdatedata($id)
+    {
+            $partial_salary_master_data = DB::table('hr_partial_salary_master')
+                                        ->where('id',$id)
+                                        ->first();
+                                        
+
+            $partial_salary_location_data = DB::table('hr_partial_salary_location_child')
+                                            ->where('hr_partial_m_id',$id)
+                                            ->pluck('hr_location_id')
+                                            ->toArray();
+            $partial_salary_area_data = DB::table('hr_partial_salary_area_child')
+                                            ->where('hr_partial_m_id',$id)
+                                            ->pluck('hr_area_id')
+                                            ->toArray();
+// dd($partial_salary_master_data);
+
+        return [
+            'master' => $partial_salary_master_data,
+            'location'  => $partial_salary_location_data,
+            'area'  => $partial_salary_area_data
+        ];
+    }
+    
+
+public function updatedata(Request $request)
+    {
+
+        // dd($request->all());
+       $id=$request->id;
+       $unit=$request->unit;
+       $otnonot=$request->otnonot;
+       $from_date=$request->from_date;
+       $to_date=$request->to_date;
+       $location=$request->location;
+       $area=$request->area;
+       $otgiven=$request->otgiven;
+       $from_date1=$request->from_date1;
+       $to_date1=$request->to_date1;
+       $salary=$request->salary;  
+       $user=auth()->user()->id;
+       $start=date_create($from_date);
+       $end=date_create($to_date);
+       $diff=date_diff($start,$end);
+       $start1=date_create($from_date1);
+       $end1=date_create($to_date1);
+       $diff1=date_diff($start1,$end1);
+
+       // dd($diff->days);
+       $from_date_month=date('Y-m', strtotime($from_date));
+       $to_date_month=date('Y-m', strtotime($to_date));
+       $sysmonth=date('Y-m');
+       $from_date1_month=date('Y-m', strtotime($from_date1));
+       $to_date1_month=date('Y-m', strtotime($to_date1));
+        // dd($sysmonth);
+        
+      // dd($request->all());
+############# conition check start ################
+
+                            // $validator = Validator::make($request->all(), [
+                            //     'unit_id' => 'required|unique:hr_partial_salary_master',
+                            //     'as_status' => 'required',
+                            //     'salary_from_date' => 'required',
+                            //     'salary_to_date' => 'required',
+                            //     'ot_give_status' => 'required',
+                            //     'ot_from_date' => 'required',
+                            //     'ot_to_date' => 'required',
+                            //     'salary_below' => 'required',
+                            //     'hr_location_id' => 'required',
+                            //     'hr_area_id' => 'required'
+                               
+                            // ]);
+
+                            // if($validator->fails()){
+                            //     $data['type'] = 'error';
+                            //     $data['message'] = [];
+                            //     foreach ($validator->errors()->all() as $message){
+                            //         $data['messages'][] = $message;
+                            //     }
+                            //     return $data;
+                            // };
+
+                        $month_cheque = DB::table('hr_partial_salary_master')
+                        ->where('unit_id',$unit)
+                        ->where('as_status',$otnonot)
+                        ->where('salary_from_date','like',$from_date_month.'%')
+                        ->where('id','<>',$id)
+                        ->count();
+
+
+                        if ( $month_cheque>0){
+                            return [
+                                    'type' => 'error',
+                                    'msg' => 'Already exist data this condition..'
+                             ];
+                        };
+
+                        if ( $location=='' or $area==''){
+                            return [
+                                    'type' => 'error',
+                                    'msg' => 'Please type location and area'
+                             ];
+                        };
+
+
+
+                        if ( $from_date_month<$sysmonth or $to_date_month<$sysmonth){
+                            return [
+                                    'type' => 'error',
+                                    'msg' => 'Process can not complite . Salary month is less then current month.'
+                             ];
+                        };
+
+                        if ( $from_date_month>$sysmonth or $to_date_month>$sysmonth){
+                      return [
+                            'type' => 'error',
+                            'msg' => 'Process can not complite . Salary month is gater then current month.'
+                        ];
+                        };
+
+                        if ($from_date>$to_date){
+                            return [
+                                'type' => 'error',
+                                'msg' => 'From date is gater then to date. Please correct'
+                            ];
+                        };
+
+                        if ($diff->days<=8 ){
+                            return [
+                                'type' => 'error',
+                                'msg' => '10 days below salary are not allow. Please correct'
+                            ];
+                        };
+
+                        if ($otnonot=='1' ){
+                           $salary=50000;
+                        };
+
+                       if ($otnonot=='0' ){
+                            $otgiven='NO';
+                            $from_date1='0000-00-00';
+                            $to_date1='0000-00-00';
+                        };
+
+                        if ($otgiven=='NO' ){
+                            $from_date1='0000-00-00';
+                            $to_date1='0000-00-00';
+                        };
+
+                    if ($otgiven=='YES' ){
+
+                        if ($from_date1>$to_date1){
+                            return [
+                                'type' => 'error',
+                                'msg' => 'OT From date is gater then OT to-date. Please correct'
+                            ];
+                        };
+
+
+                        if ($diff1->days<=8 ){
+                             return [
+                                'type' => 'error',
+                                'msg' => '10 days below OT are not allow. Please correct'
+                            ];
+                        };
+
+                        if ( $from_date1_month<$sysmonth or $to_date1_month<$sysmonth){
+                            return [
+                                    'type' => 'error',
+                                    'msg' => 'Process can not complite . Salary month is less then current month.'
+                             ];
+                        };
+
+                        if ( $from_date1_month>$sysmonth or $to_date1_month>$sysmonth){
+                      return [
+                            'type' => 'error',
+                            'msg' => 'Process can not complite . Salary month is gater then current month.'
+                        ];
+                        };
+
+                   
+                    }
+       
+############# conition check end ##############
+
+                
+
+          DB::beginTransaction();
+          try {
+
+            // dd();
+                     DB::table('hr_partial_salary_master')
+                        ->where('id', $id)
+                        ->update([
+                                    'unit_id' => $unit,
+                                    'as_status' =>$otnonot,
+                                    'salary_from_date' => $from_date,
+                                    'salary_to_date' => $to_date,
+                                    'ot_give_status' =>$otgiven,
+                                    'ot_from_date' => $from_date1,
+                                    'ot_to_date' => $to_date1,
+                                    'salary_below' => $salary,
+                                    'create_by' => $user,
+                                    'last_update_by' => $user,
+                                    'last_update_date' => Carbon::now()->toDateString()
+                        ]);
+
+        $delete=DB::table('hr_partial_salary')
+            ->where('partial_master_id',$id)
+            ->delete();
+
+        $affected1=DB::table('hr_partial_salary_location_child')->where('hr_partial_m_id',$id)->delete();
+        $affected2=DB::table('hr_partial_salary_area_child')->where('hr_partial_m_id',$id)->delete();
+     
+
+                foreach ($location as $key => $value) { 
+     // dd($id);
+                    DB::table('hr_partial_salary_location_child')->insert([
+                        [
+                            'hr_partial_m_id' => $id,
+                            'hr_location_id' =>$value,
+                            'create_by' => $user,
+                            'last_update_by' => $user
+                        ]
+                    ]);
+
+                }
+
+
+                foreach ($area as $key => $value) { 
+
+                    DB::table('hr_partial_salary_area_child')->insert([
+                        [
+                            'hr_partial_m_id' => $id,
+                            'hr_area_id' =>$value,
+                            'create_by' => $user,
+                            'last_update_by' => $user
+                        ]
+                    ]);
+
+                }
+
+       
+            DB::commit();
+             return [
+                    'type' => 'success',
+                    'msg' => 'update Successful'
+                    ];
+
+        } catch (\Exception $e) {
+            // dd($e->getMessage())
+            // dd($e->getMessage());
+            DB::rollback();
+            // return back()->withInput();
+             return [
+                    'type' => 'error',
+                    'msg' => $e->getMessage()
+             ];
+        }
+
+
+                   
+
+  
+       
+    }
 
 
 
@@ -285,47 +555,33 @@ return redirect('hr/operation/partial-salary-sheet');
         and substr(salary_from_date,4,8)="'.$month.'"
         ');
 
+// dd($process_paramiter);
 return view('hr.operation.salary.partial_salary_loadtabledata', compact('process_paramiter'))->render();
     }
 
 
  public function unitdtl($id)
+
     {
-        $find_partial_paramiter = DB::table('hr_partial_salary_master')
-                            ->where('id',$id)
-                            ->first();
-// dd($find_partial_paramiter);
- $partial_salary_group_data =  DB::select('select a.hr_unit_name ,count(id) total_employee,round(sum(b.total_payable)) total_salary ,round((sum(b.ot_amount))) ot_amount
-from hr_basic_info_view a,hr_partial_salary b 
-where a.as_id =b.as_id
-and b.`month` ="'.date('m', strtotime($find_partial_paramiter->salary_from_date )).'"
-and b.`year` ="'.date('Y', strtotime($find_partial_paramiter->salary_from_date )).'"
-and a.hr_unit_id ="'.$find_partial_paramiter->unit_id.'"
-group by a.hr_unit_name,b.ot_status
-        ');
-        // and b.ot_status ="'.$find_partial_paramiter->as_status.'"
-// dd($partial_salary_group_data);
+                    $find_partial_paramiter = DB::table('hr_partial_salary_master')
+                    ->where('id',$id)
+                    ->first();
+                            
 
-return view('hr.operation.salary.partial_salary_loadtabledata2', compact('partial_salary_group_data'))->render();
-    
+                    $partial_salary_group_data =  DB::select('select a.hr_unit_name ,count(id) total_employee,round(sum(b.total_payable)) total_salary ,round((sum(b.ot_amount))) ot_amount,a.as_ot_name
+                        from hr_basic_info_view a,hr_partial_salary b 
+                        where a.as_id =b.as_id
+                        and b.`month` ="'.date('m', strtotime($find_partial_paramiter->salary_from_date )).'"
+                        and b.`year` ="'.date('Y', strtotime($find_partial_paramiter->salary_from_date )).'"
+                        and a.hr_unit_id ="'.$find_partial_paramiter->unit_id.'"
+                        group by a.hr_unit_name,b.ot_status,a.as_ot_name
+                        ');
+                                    // and b.ot_status ="'.$find_partial_paramiter->as_status.'"
+                            // dd($partial_salary_group_data);
 
-        
-//        $unit=$request->unit1;
-//        $month=$request->month;
-      
-//         $month=date('m-Y', strtotime($month));
+                    return view('hr.operation.salary.partial_salary_loadtabledata2', compact('partial_salary_group_data','find_partial_paramiter'))->render();
 
-//         if($unit ==145){
 
-//         $unit =implode(',',str_split($unit));
-//           }   
-//         $process_paramiter =  DB::select('select * 
-//             from hr_partial_salary_process_view
-//         where find_in_set(unit_id  ,"'.$unit.'")
-//         and substr(salary_from_date,4,8)="'.$month.'"
-//         ');
-
-// return view('hr.operation.salary.partial_salary_loadtabledata', compact('process_paramiter'))->render();
     }
 
 
@@ -337,6 +593,10 @@ return view('hr.operation.salary.partial_salary_loadtabledata2', compact('partia
 
       DB::beginTransaction();
       try {
+         $delete=DB::table('hr_partial_salary')
+            ->where('partial_master_id',$id)
+            ->delete();
+
         $affected1=DB::table('hr_partial_salary_location_child')->where('hr_partial_m_id',$id)->delete();
         $affected2=DB::table('hr_partial_salary_area_child')->where('hr_partial_m_id',$id)->delete();
         $affected3=DB::table('hr_partial_salary_master')->where('id',$id)->delete();
@@ -362,13 +622,27 @@ $find_emp_list = DB::table('hr_partial_salary_master')
                             ->where('id',$id)
                             ->first();
 
+                            $find_location = DB::table('hr_partial_salary_location_child')
+                            ->where('hr_partial_m_id',$id)
+                            ->pluck('hr_location_id');
+               
+                            $find_area = DB::table('hr_partial_salary_area_child')
+                            ->where('hr_partial_m_id',$id)
+                            ->pluck('hr_area_id');
+
+
+
         $basic_employee = DB::table('hr_basic_info_view')
                             ->select('as_id')
                             ->where('as_ot', $find_emp_list->as_status)
                             ->where('hr_unit_id', $find_emp_list->unit_id)
                             ->where('salary','<=', $find_emp_list->salary_below)
                             ->where('as_status',1)
+                            ->whereIn('as_location_id',$find_location)
+                            ->whereIn('as_area_id',$find_area)
                             ->get();
+
+                // dd($basic_employee);            
 
             $delete=DB::table('hr_partial_salary')
             ->where('month', date('m', strtotime($find_emp_list->salary_from_date )))
@@ -389,6 +663,8 @@ return view('hr.operation.salary.partial_salary_loadtabledata1', compact('basic_
     public function process(Request $request)
     {
          
+         // dd($request->rules['unit_id']);
+
         $data=$request->data;
         $rules=$request->rules;
         $salary_from_date=$request->rules['salary_from_date'];
@@ -398,6 +674,7 @@ return view('hr.operation.salary.partial_salary_loadtabledata1', compact('basic_
         $ot_from_date=$request->rules['ot_from_date'];
         $ot_to_date=$request->rules['ot_to_date'];
         $unit_id=$request->rules['unit_id'];
+        $partial_master_id=$request->rules['id'];
 
          $for_emp_insert = DB::table('hr_partial_salary')
                         ->where('month', date('m', strtotime($salary_from_date )))
@@ -424,14 +701,15 @@ return view('hr.operation.salary.partial_salary_loadtabledata1', compact('basic_
                     ,"'.$ot_give_status.'"
                     ,"'.$ot_from_date.'"
                     ,"'.$ot_to_date.'"
+                    ,"'.$unit_id.'"
                     )
                     ');
 
                               if(isset($arrr[0])){
 
-                                $tot_holiday=($arrr[0]->general_holiday +$arrr[0]->emergency_holiday_ot+$arrr[0]->holiday_roaster);
-                    $tot_present=($arrr[0]->present+$arrr[0]->general_holiday +$arrr[0]->emergency_holiday_ot+$arrr[0]->holiday_roaster +$arrr[0]->leaves);
-                    $tot_ot_amount= (($arrr[0]->ben_basic/104) * $arrr[0]->ot_hour);
+        $tot_holiday=($arrr[0]->general_holiday +$arrr[0]->emergency_holiday_ot+$arrr[0]->holiday_roaster);
+        $tot_present=($arrr[0]->present+$arrr[0]->general_holiday +$arrr[0]->emergency_holiday_ot+$arrr[0]->holiday_roaster +$arrr[0]->leaves);
+        $tot_ot_amount= (($arrr[0]->ben_basic/104) * $arrr[0]->ot_hour);
                             
                             if ($arrr[0]->as_ot==1){
                                     $ot_rate1=$arrr[0]->ben_basic/104;
@@ -440,44 +718,45 @@ return view('hr.operation.salary.partial_salary_loadtabledata1', compact('basic_
                                 }
 
 $last_day=date('t', strtotime($salary_from_date ));
-                    $arr[] = [
-                        'as_id' => $arrr[0]->as_id,
-                        'ot_status' => $arrr[0]->as_ot,
-                        'month' => date('m', strtotime($salary_from_date )),
-                        'year' => date('Y', strtotime($salary_from_date )),
-                        'gross' => $arrr[0]->ben_current_salary,
-                        'basic' => $arrr[0]->ben_basic,
-                        'house' => $arrr[0]->ben_house_rent,
-                        'medical' => $arrr[0]->ben_medical,
-                        'transport' => $arrr[0]->ben_transport,
-                        'food' => $arrr[0]->ben_food,
-                        'late_count' => $arrr[0]->late,
-                        'present' => $arrr[0]->present,
-                        'holiday' => $tot_holiday,
-                        'absent' => $arrr[0]->absent,
-                        'leave' => $arrr[0]->leaves,
-                        'absent_deduct' => ($arrr[0]->ben_basic/
-                        30)*$arrr[0]->absent,
-                        'salary_payable' => ($arrr[0]->ben_current_salary/$last_day) *($tot_present) ,
-                        'ot_rate' => $ot_rate1,
-                        'ot_hour' => $arrr[0]->ot_hour,
-                        'ot_amount' => $tot_ot_amount,
-                        'stamp' => 10,
-                        'emp_status' => $arrr[0]->as_status,
-                        'total_payable' => (((($arrr[0]->ben_current_salary/$last_day) *($tot_present) +$tot_ot_amount)) -10),
-                        'cash_payable' => 0,
-                        'bank_payable' => 0,
-                        'unit_id' => $arrr[0]->as_unit_id,
-                        'designation_id' => $arrr[0]->as_designation_id,
-                        'sub_section_id' => $arrr[0]->as_section_id,
-                        'location_id' => $arrr[0]->as_location,
-                        'pay_status' => 0,
-                        'pay_type' => 0,
-                        'created_by' => auth()->user()->id,
-                        'roaster_status' => $arrr[0]->shift_roaster_status,
-                        'updated_by' => auth()->user()->id,
+$arr[] = [
+    'as_id' => $arrr[0]->as_id,
+    'partial_master_id' => $partial_master_id,
+    'ot_status' => $arrr[0]->as_ot,
+    'month' => date('m', strtotime($salary_from_date )),
+    'year' => date('Y', strtotime($salary_from_date )),
+    'gross' => $arrr[0]->ben_current_salary,
+    'basic' => $arrr[0]->ben_basic,
+    'house' => $arrr[0]->ben_house_rent,
+    'medical' => $arrr[0]->ben_medical,
+    'transport' => $arrr[0]->ben_transport,
+    'food' => $arrr[0]->ben_food,
+    'late_count' => $arrr[0]->late,
+    'present' => $arrr[0]->present,
+    'holiday' => $tot_holiday,
+    'absent' => $arrr[0]->absent,
+    'leave' => $arrr[0]->leaves,
+    'absent_deduct' => ($arrr[0]->ben_basic/
+    30)*$arrr[0]->absent,
+    'salary_payable' => ($arrr[0]->ben_current_salary/$last_day) *($tot_present) ,
+    'ot_rate' => $ot_rate1,
+    'ot_hour' => $arrr[0]->ot_hour,
+    'ot_amount' => $tot_ot_amount,
+    'stamp' => 10,
+    'emp_status' => $arrr[0]->as_status,
+    'total_payable' => (((($arrr[0]->ben_current_salary/$last_day) *($tot_present) +$tot_ot_amount)) -10),
+    'cash_payable' => 0,
+    'bank_payable' => 0,
+    'unit_id' => $arrr[0]->as_unit_id,
+    'designation_id' => $arrr[0]->as_designation_id,
+    'sub_section_id' => $arrr[0]->as_section_id,
+    'location_id' => $arrr[0]->as_location,
+    'pay_status' => 0,
+    'pay_type' => 0,
+    'created_by' => auth()->user()->id,
+    'roaster_status' => $arrr[0]->shift_roaster_status,
+    'updated_by' => auth()->user()->id,
 
-                    ];
+];
 
                                                 }
 
@@ -600,6 +879,8 @@ public function printload(Request $request)
 {
     try
     {
+        // dd($request->all());
+            $input=$request->all();
             $unit=$request->unit;
             $location=$request->location;
             $area=$request->area;
@@ -616,7 +897,7 @@ public function printload(Request $request)
             $month=date('m', strtotime($request->month));
             $year=date('Y', strtotime($request->month));
             $estatus=$request->estatus;
-// dd($request->all());
+// dd($input);
             if($unit ==145 or $unit ==14 or $unit ==15){
             $unit =implode(',',str_split($unit));
             } 
@@ -624,36 +905,7 @@ public function printload(Request $request)
             $location = $location??auth()->user()->location_permission;
             $input=$request->all();
 
-            //  $area_query = DB::table('hr_area');
-            // if($area != '' && $area != null){
-            // $area_query->where('hr_area_id',$area);
-            //   }   
-            // $area= implode(',',$area_query->pluck('hr_area_id')->toArray());
-
-
-            // $department_query = DB::table('hr_department');
-            // if($department != '' && $department != null){
-            // $department_query->where('hr_department_id',$department);
-            //   }   
-            // $department= implode(',',$department_query->pluck('hr_department_id')->toArray());
-
-
-            // $section_query = DB::table('hr_section');
-            // if($section != '' && $section != null){
-            // $section_query->where('hr_section_id',$section);
-            //   }   
-            // $section= implode(',',$section_query->pluck('hr_section_id')->toArray());
-
-
-            // $subSection_query = DB::table('hr_subsection');
-            // if($subSection != '' && $subSection != null){
-            // $subSection_query->where('hr_subsec_id',$subSection);
-            //   }   
-            // $subSection= implode(',',$subSection_query->pluck('hr_subsec_id')->toArray());
-
-            // if($otnonot=='' && $otnonot==null){
-            // $otnonot ='1,2';
-            // } 
+            
              $month_year= eng_to_bn(date('F-Y', strtotime($request->month)));
              $unit_name= DB::table('hr_unit')
                 ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
@@ -675,7 +927,7 @@ public function printload(Request $request)
             ->pluck('hr_section_name_bn')
             ->first();
 
-               $subsection_by_id= DB::table('hr_subsection')
+             $subsection_by_id= DB::table('hr_subsection')
             ->where('hr_subsec_id', $subSection)
             ->pluck('hr_subsec_name_bn')
             ->first();
@@ -684,7 +936,6 @@ public function printload(Request $request)
             $location_name = location_by_id()
           ->pluck('hr_location_name', 'hr_location_id');
 
-// dd($unit_name);
 
         $printload_date =  DB::select('call hr_partial_salary_print_prc
             ("'.$unit.'"
@@ -699,13 +950,14 @@ public function printload(Request $request)
             ,"'.$max_sal.'"
             ,"'.$paymentType.'"
             ,"'.$location.'"
+            ,"'.$request->printtype.'"
             )
             ');
-
+   // dd($printload_date);
         $chank_size=$perpage;
         $printload_date=collect($printload_date)->chunk($chank_size)->toArray();
-      
-        return view('hr.operation.salary.partial_salary_printload',compact('printload_date','unit_name','month_year','input','location_name','department_by_id','area_by_id','section_by_id','subsection_by_id'))->render();
+   
+        return view('hr.operation.salary.partial_salary_printload',compact('printload_date','unit_name','month_year','input','location_name','department_by_id','area_by_id','section_by_id','subsection_by_id','input'))->render();
 
 
     } catch(\Exception $e) {
@@ -715,7 +967,289 @@ public function printload(Request $request)
 
 }
 
+public function partsalaryexcel(Request $request)
+{
+    try
+    {
+        
+            $unit=$request->unit;
+            $location=$request->location;
+            $area=$request->area;
+            $department=$request->department;
+            $section=$request->section;
+            $subSection=$request->subSection;
+            $floor=$request->floor;
+            $line=$request->line;
+            $otnonot=$request->otnonot;
+            $min_sal=$request->min_sal;
+            $max_sal=$request->max_sal;
+            $perpage=$request->perpage;
+            $paymentType=$request->paymentType;
+            $month=date('m', strtotime($request->month));
+            $year=date('Y', strtotime($request->month));
+            $estatus=$request->estatus;
 
+            if($unit ==145 or $unit ==14 or $unit ==15){
+            $unit =implode(',',str_split($unit));
+            } 
+
+            $location = $location??auth()->user()->location_permission;
+
+            $input=$request->all();
+      
+
+        $printload_date =  DB::select('call hr_partial_salary_print_prc
+            ("'.$unit.'"
+            ,"'.$otnonot.'"
+            ,"'.$area.'"
+            ,"'.$department.'"
+            ,"'.$section.'"
+            ,"'.$subSection.'"
+            ,"'.$month.'"
+            ,"'.$year.'"
+            ,"'.$min_sal.'"
+            ,"'.$max_sal.'"
+            ,"'.$paymentType.'"
+            ,"'.$location.'"
+            ,"'.$request->printtype.'"
+            )
+            ');
+        // $printload_date=$printload_date
+        //                 ->select('associate_id')
+        //                 ->get()
+        //                 ->toArray();
+        // dd($printload_date);
+
+
+    } catch(\Exception $e) {
+        return $e->getMessage();
+    }
+return (new FastExcel($printload_date))->download('Part Salary.csv');
+
+}
+
+
+
+
+    public function submitforapprove($id)
+
+    {
+
+       try {
+                $approve_type=DB::table('hr_partial_salary_master')
+                         ->Select('approve_status')
+                         ->where('id',$id)
+                         ->pluck('approve_status')
+                         ->first();
+
+                $process_count=DB::table('hr_partial_salary_process_view')
+                         ->Select('Process_emp')
+                         ->where('id',$id)
+                         ->pluck('Process_emp')
+                         ->first();
+                // dd($process_count);
+
+                if ($approve_type=='S'){
+                    return [
+                        'type' => 'error',
+                        'msg' => 'Already Submited..'
+                    ];
+
+                }else if($process_count==0){
+                        return [
+                        'type' => 'error',
+                        'msg' => 'Please Process Salary first..'
+                    ];
+
+                }else{
+
+
+                        $affected=DB::table('hr_partial_salary_master')
+                            ->where('id', $id)
+                            ->update([
+                                'approve_status'=>'S',
+                                'approval_submit_date'=>Carbon::now()->toDateString(),
+                                'last_update_by'=>auth()->id(),
+                                'last_update_date'=>Carbon::now()->toDateTimeString()
+                            ]);
+
+                        return [
+                                'type' => 'success',
+                                'msg' => 'Update successful'
+                            ];
+                    }
+
+
+             } catch (\Exception $e) {
+         
+                    return [
+                        'type' => 'error',
+                        'msg' => $e->getMessage()
+                    ];
+                 }
+
+    }
+
+
+
+     public function locksalary($id)
+
+    {
+
+       try {
+                $approve_type=DB::table('hr_partial_salary_master')
+                         ->Select('audit_status')
+                         ->where('id',$id)
+                         ->pluck('audit_status')
+                         ->first();
+
+                $process_count=DB::table('hr_partial_salary_process_view')
+                         ->Select('Process_emp','Active_emp')
+                         ->where('id',$id)
+                         ->get()
+                         ->toArray();
+
+
+                // dd($process_count);
+
+                if ($approve_type=='S'){
+                    return [
+                        'type' => 'error',
+                        'msg' => 'Already Submited..'
+                    ];
+
+                }else if($process_count[0]->Process_emp==0){
+                        return [
+                        'type' => 'error',
+                        'msg' => 'Please Process Salary first..'
+                    ];
+
+                }else if($process_count[0]->Active_emp!=$process_count[0]->Process_emp){
+                        return [
+                        'type' => 'error',
+                        'msg' => 'Process employeee and Active employee are not same. please check'
+                    ];
+
+                }else{
+
+// dd($process_count);
+                        $affected=DB::table('hr_partial_salary_master')
+                            ->where('id', $id)
+                            ->update([
+                                'audit_status'=>'S',
+                                'audit_submit_date'=>Carbon::now()->toDateString(),
+                                'last_update_by'=>auth()->id(),
+                                'last_update_date'=>Carbon::now()->toDateTimeString()
+                            ]);
+
+                        return [
+                                'type' => 'success',
+                                'msg' => 'Update successful'
+                            ];
+                    }
+
+
+             } catch (\Exception $e) {
+         
+                    return [
+                        'type' => 'error',
+                        'msg' => $e->getMessage()
+                    ];
+                 }
+
+    }
+
+
+
+
+
+public function approveview()
+    {
+
+        try {
+
+            $process_paramiter=DB::table('hr_partial_salary_process_view')
+                            ->where('approve_status','S')
+                            // ->where('salary_from_date','like','%'.date('m-Y'))
+                            ->orderBy('hr_unit_name','asc','Employee_status','asc')
+                            ->get()
+                            ->toArray();
+
+           $approve_paramiter=DB::table('hr_partial_salary_process_view')
+                        ->where('approve_status','Y')
+                        // ->where('salary_from_date','like','%'.date('m-Y'))
+                        ->orderBy('hr_unit_name','asc','Employee_status','asc')
+                        ->get()
+                        ->toArray();
+
+
+             // dd($process_paramiter);
+            return view('hr.operation.salary.partial_salary_approval',compact('process_paramiter','approve_paramiter'));
+        } catch(\Exception $e) {
+            return $e->getMessage();
+        }
+    }
+
+
+
+
+
+public function approveflag(Request $request ,$id)
+
+
+    {
+// dd($id,$request->all());
+       try {
+                $approve_type=DB::table('hr_partial_salary_master')
+                         ->Select('approve_status')
+                         ->where('id',$id)
+                         ->pluck('approve_status')
+                         ->first();
+
+                if ($approve_type=='Y'){
+                    return [
+                        'type' => 'error',
+                        'msg' => 'Already Approved..'
+                    ];
+
+                }else{
+                    
+                        if($request->redo_flag=='N'){
+                        $affected=DB::table('hr_partial_salary_master')
+                            ->where('id', $id)
+                            ->update([
+                                'approve_status'=>'Y',
+                                'approval_date'=>Carbon::now()->toDateString(),
+                                'last_update_by'=>auth()->id(),
+                                'last_update_date'=>Carbon::now()->toDateTimeString()
+                            ]);
+                        }else{
+                        $affected=DB::table('hr_partial_salary_master')
+                        ->where('id', $id)
+                        ->update([
+                            'approve_status'=>'N',
+                            'approval_date'=>'',
+                            'coment'=>Str::upper($request->coment),
+                            'last_update_by'=>auth()->id(),
+                            'last_update_date'=>Carbon::now()->toDateTimeString()
+                        ]);
+                        }
+                        return [
+                                'type' => 'success',
+                                'msg' => 'Update successful'
+                            ];
+                    }
+
+
+             } catch (\Exception $e) {
+         
+                    return [
+                        'type' => 'error',
+                        'msg' => $e->getMessage()
+                    ];
+                 }
+
+    }
 
 
 

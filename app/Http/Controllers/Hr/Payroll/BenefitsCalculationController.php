@@ -87,58 +87,7 @@ class BenefitsCalculationController extends Controller
 
     public function saveBenefits(EndofJobBenefitRequest $request)
     {
-        
-
-        $diff = abs(strtotime($request->status_date) - strtotime($employee->as_doj));            
-        // To get the year divide the resultant date into 
-        $years = floor($diff / (365*60*60*24));  
-        // To get the month, subtract it with years and 
-        $months = floor(($diff - $years * 365*60*60*24) / (30*60*60*24));  
-
-        $earned = EarnedLeave::where('associate_id', $request->associate_id)
-                ->where('leave_year', date('Y'))
-                ->first();
-    
-
-        $earned_leave = $earned->remaining;
-
-
-        $data = $this->storeBenefit($employee, $years, $months, $earned_leave, $request);
-        $benefits = $data['benefit'];
-        $status = $data['status'];
-
-        $benefit_page = view('hr.common.end_of_job_final_pay', compact('employee','benefits','years','months'))->render();
-        $salary_date = Carbon::parse($request->status_date)->subDay();
-        $month_last = $salary_date->copy()->endOfMonth()->toDateString();
-
-        $lock['month'] = date('m', strtotime($salary_date));
-        $lock['year'] = date('Y', strtotime($salary_date));
-        $lock['unit_id'] = $employee->as_unit_id;
-        $lockActivity = monthly_activity_close($lock);
-
-        if($salary_date->toDateString() != $month_last && $lockActivity == 0){
-
-            $salary = EmployeeHelper::processPartialSalary($employee, $salary_date->toDateString(), $status);
-            $salary_page = '';
-            if($salary != ''){
-
-                $salary_page = view('hr.common.partial_salary_sheet', compact('salary','employee' ))->render();
-            }
-        }else{
-
-            // remove current month salary
-            DB::table('hr_monthly_salary')
-                ->where('month', date('m'))
-                ->where('year', date('Y'))
-                ->where('as_id', $employee->associate_id)
-                ->delete();
-
-            $salary_page = '<div class="text-center alert alert-primary"><p class="iq-alert-text">Salary of this employee already recorded in active salary sheet!</p></div>';
-        }
-
-        
-
-        return ['benefit' => $benefit_page, 'salary' => $salary_page, 'status' => 1];
+        return $this->finalSettlement->processBenefits($request);
     }
 
 

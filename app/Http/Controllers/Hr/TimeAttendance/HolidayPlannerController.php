@@ -17,7 +17,7 @@ class HolidayPlannerController extends Controller
     public function index(Request $request)
     {
         $months = [];
-        $unit = collect(unit_by_id())->pluck('hr_unit_name');
+        $unit = collect(unit_authorization_by_id())->pluck('hr_unit_name');
         $month = $request->year_month??date('Y-m');
         $date = Carbon::parse($month);
         $now = Carbon::now();
@@ -46,10 +46,12 @@ class HolidayPlannerController extends Controller
         $unit = unit_by_id();
         $startDate = date('Y-m-d', strtotime($request->year_month.'-01'));
         $endDate = date('Y-m-t', strtotime($startDate));
+
+        $unitId = collect(unit_authorization_by_id())->pluck('hr_unit_id');
         
         $data = YearlyHolyDay::
             whereBetween('hr_yhp_dates_of_holidays', [$startDate, $endDate])
-            ->whereIn('hr_yhp_unit', auth()->user()->unit_permissions())
+            ->whereIn('hr_yhp_unit', $unitId)
             ->orderBy('hr_yhp_dates_of_holidays', 'asc')
             ->get();
         
@@ -90,15 +92,7 @@ class HolidayPlannerController extends Controller
      */
     public function create()
     {
-        $unitList  = collect(unit_by_id())->filter(function($q, $key){
-            $checkUnit = unit_authorization_check($q['hr_unit_id']);
-            if($checkUnit == 'no'){
-                unset($key);
-            }else{
-                return $q;
-            }
-
-        })->pluck('hr_unit_short_name', 'hr_unit_id');
+        $unitList  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
 
         return view('hr.operation.holiday_planner.create', compact('unitList'));
     }
@@ -168,7 +162,8 @@ class HolidayPlannerController extends Controller
                         'hr_yhp_comments' => $input['hr_yhp_comments'][$w],
                         'hr_yhp_status' => 1,
                         'hr_yhp_open_status' => 0,
-                        'flag' => 0
+                        'flag' => 0,
+                        'created_by' => auth()->user()->id
                     ];
                     YearlyHolyDay::insertOrIgnore($weekendData);
                 }
@@ -187,7 +182,8 @@ class HolidayPlannerController extends Controller
                             'hr_yhp_open_status' => 0,
                             'reference_comment' => $input['ref_comment'][$o],
                             'reference_date' => $input['ref_date'][$o],
-                            'flag' => 1
+                            'flag' => 1,
+                            'created_by' => auth()->user()->id
                         ];
                         YearlyHolyDay::insertOrIgnore($otherData);
                     }
@@ -280,6 +276,7 @@ class HolidayPlannerController extends Controller
                 DB::rollback();
                 return $data;
             }
+            $input['updated_by'] = auth()->user()->id;
             $holiday->update($input);
             DB::commit();
             $data['type'] = 'success';

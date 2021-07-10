@@ -75,35 +75,7 @@
                                             <div class="col-sm-2"></div>
                                         </div>
                                     </div>
-                                    <div class="iq-card-body">
-                                       
-                                       <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                          <input type="checkbox" class="custom-control-input bg-primary" id="customCheck-1" checked="">
-                                          <label class="custom-control-label" for="customCheck-1">
-                                              
-                                          </label>
-                                       </div>
-                                       <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                          <input type="checkbox" class="custom-control-input bg-success" id="customCheck-2" checked="">
-                                          <label class="custom-control-label" for="customCheck-2">Success</label>
-                                       </div>
-                                       <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                          <input type="checkbox" class="custom-control-input bg-danger" id="customCheck-3" checked="">
-                                          <label class="custom-control-label" for="customCheck-3">Danger</label>
-                                       </div>
-                                       <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                          <input type="checkbox" class="custom-control-input bg-warning" id="customCheck-4" checked="">
-                                          <label class="custom-control-label" for="customCheck-4">Warning</label>
-                                       </div>
-                                       <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                          <input type="checkbox" class="custom-control-input bg-dark" id="customCheck-5" checked="">
-                                          <label class="custom-control-label" for="customCheck-5">Dark</label>
-                                       </div>
-                                       <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                          <input type="checkbox" class="custom-control-input bg-info" id="customCheck-6" checked="">
-                                          <label class="custom-control-label" for="customCheck-6">Info</label>
-                                       </div>
-                                    </div>
+                                    
                                 </div>
                             </div>
                             <div class=" justify-content-center">

@@ -675,6 +675,14 @@ return view('hr.operation.salary.partial_salary_loadtabledata1', compact('basic_
         $ot_to_date=$request->rules['ot_to_date'];
         $unit_id=$request->rules['unit_id'];
         $partial_master_id=$request->rules['id'];
+        $start=date_create($salary_from_date);
+        $end=date_create($salary_to_date);
+        // $salary_date_difference=date_diff($start,$end);
+
+        $salary_date_difference= Carbon::parse($salary_from_date)->diffInDays($salary_to_date)+1;
+
+        
+        // dd($salary_date_difference);
 
          $for_emp_insert = DB::table('hr_partial_salary')
                         ->where('month', date('m', strtotime($salary_from_date )))
@@ -716,8 +724,52 @@ return view('hr.operation.salary.partial_salary_loadtabledata1', compact('basic_
                                 }else{
                                     $ot_rate1=0;
                                 }
+        $last_day=date('t', strtotime($salary_from_date ));
+        $salary_payable=($arrr[0]->ben_current_salary/$last_day) *($tot_present) ;
+        $total_payable=(((($arrr[0]->ben_current_salary/$last_day) *($tot_present) +$tot_ot_amount)) -0);
 
-$last_day=date('t', strtotime($salary_from_date ));
+        // $cash_pay=0;
+        // $bank_pay=0;
+
+        if ($arrr[0]->ben_current_salary==$arrr[0]->ben_cash_amount)
+        {
+            $cash_pay=$total_payable;
+            $bank_pay=0;
+            $pay_type='C';
+        }
+
+        elseif ($arrr[0]->ben_current_salary==$arrr[0]->ben_bank_amount)
+        {
+            $bank_pay=$total_payable;
+            $cash_pay=0;
+            $pay_type='B';
+        }
+        else
+        {
+            // if bank part palary is  less then total payble salary  
+            if ( (($arrr[0]->ben_bank_amount/$last_day)*$salary_date_difference) <=$total_payable )
+            {
+                // $bank_pay=$total_payable;
+                $bank_pay=(($arrr[0]->ben_bank_amount/$last_day)*$salary_date_difference);
+                $cash_pay=$total_payable-$bank_pay;
+                $pay_type='P';
+                // dd('hi1');
+            }else
+            {
+                // if bank part palary is  gater then total payble salary  
+                // $bank_pay=(($arrr[0]->ben_bank_amount/$last_day)*$salary_date_difference);
+                $bank_pay=$total_payable;
+                // $cash_pay=$total_payable-$bank_pay;
+                $cash_pay=$total_payable-$bank_pay;
+                $pay_type='P';
+                 // dd('hi222');
+            }
+
+            
+        }
+        
+
+
 $arr[] = [
     'as_id' => $arrr[0]->as_id,
     'partial_master_id' => $partial_master_id,
@@ -735,23 +787,24 @@ $arr[] = [
     'holiday' => $tot_holiday,
     'absent' => $arrr[0]->absent,
     'leave' => $arrr[0]->leaves,
-    'absent_deduct' => ($arrr[0]->ben_basic/
-    30)*$arrr[0]->absent,
-    'salary_payable' => ($arrr[0]->ben_current_salary/$last_day) *($tot_present) ,
+    'absent_deduct' => ($arrr[0]->ben_basic/30)*$arrr[0]->absent,
+    'salary_payable' => $salary_payable ,
     'ot_rate' => $ot_rate1,
     'ot_hour' => $arrr[0]->ot_hour,
     'ot_amount' => $tot_ot_amount,
-    'stamp' => 10,
+    'stamp' => 0,
     'emp_status' => $arrr[0]->as_status,
-    'total_payable' => (((($arrr[0]->ben_current_salary/$last_day) *($tot_present) +$tot_ot_amount)) -10),
-    'cash_payable' => 0,
-    'bank_payable' => 0,
+    'total_payable' => $total_payable,
+    'cash_payable' => $cash_pay,
+    'bank_payable' => $bank_pay,
+    'bank_part_salary' => $arrr[0]->ben_bank_amount,
+    'cash_part_salary' => $arrr[0]->ben_cash_amount,
     'unit_id' => $arrr[0]->as_unit_id,
     'designation_id' => $arrr[0]->as_designation_id,
     'sub_section_id' => $arrr[0]->as_section_id,
     'location_id' => $arrr[0]->as_location,
-    'pay_status' => 0,
-    'pay_type' => 0,
+    'pay_status' => $pay_type,
+    'pay_type' => $arrr[0]->bank_name,
     'created_by' => auth()->user()->id,
     'roaster_status' => $arrr[0]->shift_roaster_status,
     'updated_by' => auth()->user()->id,

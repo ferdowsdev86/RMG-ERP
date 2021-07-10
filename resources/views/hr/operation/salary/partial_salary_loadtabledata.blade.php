@@ -33,9 +33,9 @@
                                 <tr  class="delete-{{ $process_paramiter->id}}">
                                     <td style="text-align:center;">{{++$sl}}
                                     <br>
-                             {{-- @if ($process_paramiter->approve_status=='N' and $x==date('Y-m')) --}}
+                             @if ($process_paramiter->approve_status=='N' and $x==date('Y-m'))
                                     <i class="fa fa-edit" style="text-align:center;cursor: pointer;color:blue;" data-id="{{ $process_paramiter->id}}" id="updatedata"></i>
-                            {{-- @endif --}}
+                            @endif
 
                                     </td>
                     

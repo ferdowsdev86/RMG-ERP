@@ -284,8 +284,8 @@
             @endif
 
             @if($user->can('Yearly Holiday') || $user->hasRole('Super Admin'))
-            <li class="@if($segment3 == 'yearly-holidays') active @endif">
-               <a href="{{ url('hr/operation/yearly-holidays/create') }}"><i class="las la-calendar-day"></i>Holiday Planner</a>
+            <li class="@if($segment3 == 'holiday-planner') active @endif">
+               <a href="{{ url('hr/operation/holiday-planner') }}"><i class="las la-calendar-day"></i>Holiday Planner</a>
             </li>
             @endif
             @if($user->can('Job Card') || $user->hasRole('Super Admin'))

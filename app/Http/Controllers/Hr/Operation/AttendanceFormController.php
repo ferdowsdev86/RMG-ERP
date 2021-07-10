@@ -8,8 +8,6 @@ use App\Repository\Hr\AttendanceProcessRepository;
 use App\Repository\Hr\EmployeeRepository;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-
-
 use App\Contracts\Hr\EmployeeInterface;
 use App\Exports\Hr\DailyReportExport;
 use App\Models\Employee;
@@ -73,9 +71,7 @@ class AttendanceFormController extends Controller
     public function report(Request $request)
     {
 
-   // dd($request->all());
-
-   try {
+        try {
                 
             $input=$request->all();
             // dd($request->as_id);
@@ -89,7 +85,6 @@ class AttendanceFormController extends Controller
             {
                   $data['unit_name']='MBM+MFW+MBM2';
             } 
-    // dd($data['unit_name']);
             $data['department_by_id']= DB::table('hr_department')
             ->where('hr_department_id', $request->department)
             ->pluck('hr_department_name')
@@ -120,15 +115,11 @@ class AttendanceFormController extends Controller
             ->pluck('hr_subsec_name')
             ->first();
 
-   
-// dd( $data['as_id']);
-
             $data['location_name'] = location_by_id()
             ->where('hr_location_id', $request->location)
             ->pluck('hr_location_name', 'hr_location_id')
             ->first();
-// dd($unit_name,$department_by_id,$area_by_id,$section_by_id,$location_name);
-     
+
             $unit_id=$request->unit;
             if ($request->unit==145)
             {
@@ -163,30 +154,23 @@ class AttendanceFormController extends Controller
                 ->where('as_department_id', $request->department)
                 ->get();
 
-// dd($data1);
+            $total_days_month = date('t', strtotime($request->year_month.'-01'));
 
-       $total_days_month = date('t', strtotime($request->year_month.'-01'));
+            $month_year = $request->year_month;
 
-        $month_year = $request->year_month;
+            
+            $data['results'] = $data1;
 
-        // $getEmployee = $this->employee->getEmployeeByAssociateId();
- 
-        // $data['results'] = $this->employee->getEmployeeByFilter($request, $getEmployee);
-        $data['results'] = $data1;
-         // dd($data1);
+            $data['total_days_month'] =$total_days_month;
+            $data['month_year'] = $month_year;
 
-        $data['total_days_month'] =$total_days_month;
-        $data['month_year'] = $month_year;
+            return view('hr.operation.attendance_form.report', $data)->render();
 
-      
 
- // dd($data);
-
-            } catch (\Exception $e) {
+        } catch (\Exception $e) {
             $bug = $e->getMessage();
             return $bug;
             return 'error';
-             }
-               return view('hr.operation.attendance_form.report', $data)->render();
+        }
     }
 }

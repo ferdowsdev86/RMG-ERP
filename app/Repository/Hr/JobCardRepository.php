@@ -56,6 +56,9 @@ class JobCardRepository
         $otPresentDate = $rosterPlanner['presentOt'];
         ksort($otPresentDate);
 
+        $generalDate = $rosterPlanner['general'];
+        ksort($generalDate);
+
         $offDay = ($holidayDate + $leaveDate);
         // outside work
         $outsideDate = $this->attProcess->getEmployeeOutsideInfo($value);
@@ -91,6 +94,7 @@ class JobCardRepository
         $data['otDate'] = $otDate;
         $data['holidayDate'] = $holidayDate;
         $data['otPresentDate'] = $otPresentDate;
+        $data['generalDate'] = $generalDate;
         $data['offDay'] = $offDay;
         $data['presentDate'] = $presentDate;
         $data['outsideDate'] = $outsideDate;

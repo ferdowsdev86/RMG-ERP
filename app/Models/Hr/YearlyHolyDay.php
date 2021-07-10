@@ -9,6 +9,7 @@ class YearlyHolyDay extends Model
 {
     protected $table= "hr_yearly_holiday_planner";
     public $timestamps= false;
+    protected $primaryKey = 'hr_yhp_id';
     protected $guarded = [];
 
     public static function getCheckUnitDayWiseHoliday($unit, $day, $status = null)

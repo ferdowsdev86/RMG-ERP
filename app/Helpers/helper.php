@@ -1292,5 +1292,20 @@ if(!function_exists('unit_authorization_check')){
     }
 }
 
+if(!function_exists('unit_authorization_by_id')){
+    function unit_authorization_by_id()
+    {
+        return collect(unit_by_id())->filter(function($q, $key){
+            $checkUnit = unit_authorization_check($q['hr_unit_id']);
+            if($checkUnit == 'no'){
+                unset($key);
+            }else{
+                return $q;
+            }
+
+        });
+    }
+}
+
 
 

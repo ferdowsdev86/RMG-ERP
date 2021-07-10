@@ -463,7 +463,7 @@ Route::get('hr/timeattendance/operation/yearly_holidays/modal_delete', 'Hr\TimeA
 Route::get('hr/operation/employee-wise-salary-sheet', 'Hr\Operation\SalaryProcessController@employeeWise');
 // Route::get('hr/operation/unit-wise-salary-sheet', 'Hr\Operation\SalaryProcessController@unitWise');
 Route::get('hr/operation/salary-generate', 'Hr\Operation\SalaryProcessController@generate');
-Route::get('hr/reports/salary-fail-audit-history/{id}', 'Hr\Operation\SalaryProcessController@failHistory');
+Route::get('hr/reports/salary-audit-history/{id}', 'Hr\Operation\SalaryProcessController@auditHistory');
 
 Route::get('hr/operation/unit-wise-pay-slip', 'Hr\Reports\PayslipController@unitWise');
 //Raw Punch Data

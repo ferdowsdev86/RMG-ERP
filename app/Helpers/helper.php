@@ -539,6 +539,7 @@ if(!function_exists('get_employee_by_id'))
                 'dp.hr_department_name_bn',
                 'dg.hr_designation_name',
                 'dg.hr_designation_name_bn',
+                'dg.hr_designation_grade',
                 'a.*',
                 'be.*',
                 'm.*',

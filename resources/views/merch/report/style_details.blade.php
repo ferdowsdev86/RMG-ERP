@@ -58,6 +58,8 @@
 	#dataTables tr th:nth-child(21) input{
 		width: 150px !important;
 	}
+
+    
 </style>
 @endpush
 <div class="main-content">
@@ -72,6 +74,7 @@
           <a href="#">Style</a>
       </li>
       <li class="active">Style Details</li>
+      
 			</ul><!-- /.breadcrumb -->
 
 
@@ -141,7 +144,7 @@
 				<div class="panel-heading"><h6>Style Details</h6></div> 
                 <div class="panel-body">
                   <div class="style_section">
-                    <div class="col-xs-12 table-responsive worker-list">
+                    <div id="printDiv" class="col-xs-12 table-responsive worker-list">
                         <table id="example" class="table table-striped table-bordered table-head" style="display: block;overflow-x: auto;width: 100%;" border="1">
                             <thead>
                                 <tr>
@@ -179,14 +182,15 @@
 
 $(document).ready(function(){ 
     var searchable = [2,3,4,6,7,8];
-    var selectable = [5];
-    var exportColName = ['Sl','Buyer','Style Reference 1', 'Style Description', 'Style Reference 2','Season','Brand','Product Type','Garment Type','Gender','SMV'];
+    var selectable = [];
+    var exportColName = ['Sl','Buyer','Style Reference 1', 'Style Description', 'Style Reference 2','Season','Brand','Product Type','Garment Type','Gender', 'Sample Type','Operation','Special Machine','SMV'];
     var dropdownList = {
 
-        '5' :[@foreach($buyerList as $e) <?php echo "\"$e\"," ?> @endforeach],
-        //'5' :[@foreach($seasonList as $e) <?php echo "\"$e\"," ?> @endforeach]
+        // '5' :[@foreach($buyerList as $e) <?php echo "\"$e\"," ?> @endforeach],
+        // '5' :[@foreach($seasonList as $e) <?php echo "\"$e\"," ?> @endforeach],
+        // '5' :[@foreach($seasonList as $e) <?php echo "'$e'," ?> @endforeach]
     };
-    var exportCol = [0,1,2,3,4,5,6,7,8,9,11];
+    var exportCol = [0,1,2,3,4,5,6,7,8,9,11,12,13];
     var dt = $('#example').DataTable({
           order: [], //reset auto order
           processing: true,
@@ -196,6 +200,7 @@ $(document).ready(function(){
           responsive: true,
           serverSide: true,
           pagingType: "full_numbers", 
+          dom: "lBftrip",
           ajax: {
                url: '{!! url("merch/reports/style_details_data") !!}',
                type: "POST",
@@ -210,8 +215,34 @@ $(document).ready(function(){
                      'X-CSRF-TOKEN': '{{ csrf_token() }}'
                } 
           }, 
-          dom: "lBftrip",
-          buttons: [   
+          
+          
+          columns: [  
+                { data: 'DT_RowIndex', name: 'DT_RowIndex' },
+                {data: 'b_name', name: 'b_name'},
+				{data: 'stl_no', name: 'stl_no'},
+				{data: 'stl_description',  name: 'stl_description'},
+				{data: 'stl_product_name',  name: 'stl_product_name'},
+                
+                
+                
+                {data: 'se_name', name: 'se_name'},
+                
+                {data: 'br_name', name: 'br_name'},
+				{data: 'prd_type_name',  name: 'prd_type_name'},
+				{data: 'gmt_name',  name: 'gmt_name'},
+				{data: 'gender',  name: 'gender'},
+				{data: 'sample',  name: 'sample'},
+				{data: 'operation',  name: 'Operation'},
+				{data: 'spmachine_name',  name: 'spmachine_name'},
+				
+                
+                {data: 'stl_smv', name: 'stl_smv'},
+               
+                
+				{data: 'stl_img_link', name: 'stl_img_link'}
+            ],
+            buttons: [   
               {
                   extend: 'csv', 
                   className: 'btn btn-sm btn-success',
@@ -246,26 +277,51 @@ $(document).ready(function(){
                   "action": allExport,
                   messageTop: ''
               }, 
-              {
-                  extend: 'pdf', 
-                  className: 'btn btn-sm btn-primary', 
-                  title: 'Style Details',
-                  header: true,
-                  footer: false,
-                  exportOptions: {
-                      columns: exportCol,
-                      format: {
-                          header: function ( data, columnIdx ) {
-                              return exportColName[columnIdx];
-                          }
-                      }
-                  },
-                  "action": allExport,
-                  messageTop: ''
-              }, 
+            //   {
+            //       extend: 'pdfHtml5', 
+            //       className: 'btn btn-sm btn-primary', 
+            //       title: 'Style Details',
+            //       header: true,
+            //       footer: false,
+            //       exportOptions: {
+            //           columns: exportCol,
+            //           format: {
+            //               header: function ( data, columnIdx ) {
+            //                   return exportColName[columnIdx];
+            //               }
+            //           }
+                      
+            //       },
+            //       orientation: 'landscape',
+            //   pageSize: "LEGAL",
+            //       "action": allExport,
+            //       messageTop: ''
+            //   }, 
+
+            // { extend: 'print',text: '<i class="fa fa-plus" aria-hidden="true"><span class="{{ App::isLocale('ar')? 'font-ar' : '' }}">@lang('master.print')</span></i>',
+            //             title: '@lang('invoices.products')',
+                        
+            //             messageTop: '{{ Auth::user()->name }}',
+            //             messageTop: '{{ Auth::user()->name }}',
+            //             className: 'btn btn-default',
+            //             autoPrint: true,
+ 
+            //             customize: function (win) {
+            //                 $(win.document.body).find('th').addClass('display').css('text-align', 'center');
+            //                 $(win.document.body).find('table').addClass('display').css('font-size', '16px');
+            //                 $(win.document.body).find('table').addClass('display').css('text-align', 'center');
+            //                 $(win.document.body).find('tr:nth-child(odd) td').each(function (index) {
+            //                     $(this).css('background-color', '#D0D0D0');
+            //                 });
+            //                 $(win.document.body).find('h1').css('text-align', 'center');
+ 
+            //             }},
+
+        
+              
               {
                   extend: 'print', 
-                  className: 'btn btn-sm btn-default',
+                  className: 'btn btn-sm btn-primary',
                   title: '',
                   header: true,
                   footer: false,
@@ -277,35 +333,12 @@ $(document).ready(function(){
                           }
                       }
                   },
+                  orientation: 'landscape',
+              pageSize: "LEGAL",
                   "action": allExport,
                   messageTop: customReportHeader('Style Details', { })
               } 
           ],
-          columns: [  
-                { data: 'DT_RowIndex', name: 'DT_RowIndex' },
-                {data: 'b_name', name: 'b_name'},
-				{data: 'stl_no', name: 'stl_no'},
-				{data: 'stl_description',  name: 'stl_description'},
-				{data: 'stl_product_name',  name: 'stl_product_name'},
-                
-                
-                
-                {data: 'se_name', name: 'se_name'},
-                
-                {data: 'br_name', name: 'br_name'},
-				{data: 'prd_type_name',  name: 'prd_type_name'},
-				{data: 'gmt_name',  name: 'gmt_name'},
-				{data: 'gender',  name: 'gender'},
-				{data: 'sample',  name: 'sample'},
-				{data: 'operation',  name: 'Operation'},
-				{data: 'spmachine_name',  name: 'spmachine_name'},
-				
-                
-                {data: 'stl_smv', name: 'stl_smv'},
-               
-                
-				{data: 'stl_img_link', name: 'stl_img_link'}
-            ],
 
           initComplete: function () {   
                 var api =  this.api();

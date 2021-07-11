@@ -34,9 +34,74 @@ class NewReportController extends Controller
         ->pluck('b.b_name', 'b.b_id');
         $seasonList = Season::pluck('se_name','se_id');
         $productTypeList  = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+        //data by id
+        $getBuyer = buyer_by_id();
+        $getSeason = season_by_id();
+        $getBrand = brand_by_id();
+        $getProductType = product_type_by_id();
+        $getGermentType = garment_type_by_id();
+
+        $styleDetails = DB::table('mr_style AS b')
+    
+            ->select([
+                DB::raw("GROUP_CONCAT( distinct (o.opr_name) order by oc.mr_operation_opr_id asc SEPARATOR ', ') AS operation "),
+                DB::raw("GROUP_CONCAT(distinct (m.spmachine_name) SEPARATOR ', ') AS spmachine_name"),
+                DB::raw("GROUP_CONCAT(distinct (st.sample_name)) AS sample"),
+                
+                
+                'b.stl_id',
+                'b.mr_buyer_b_id',
+                'b.stl_no',
+                'b.stl_description',
+                'b.stl_product_name',
+                'b.mr_season_se_id',
+                'b.mr_brand_br_id',
+                'b.prd_type_id',
+                'b.gmt_id',
+                'b.gender',
+                'b.stl_smv',
+                'b.stl_img_link',
+                'b.stl_year'
+                
+ 
+            ])
+            ->leftJoin('mr_style_operation_n_cost AS oc', 'oc.mr_style_stl_id','=',  'b.stl_id')
+            ->leftJoin('mr_operation AS o', 'o.opr_id', '=',  'oc.mr_operation_opr_id')
+            ->leftJoin('mr_style_sp_machine AS sm', 'sm.stl_id','=',  'b.stl_id')
+            ->leftJoin('mr_special_machine AS m', 'm.spmachine_id', '=',  'sm.spmachine_id')
+            ->leftJoin('mr_stl_sample AS ss', 'ss.stl_id','=',  'b.stl_id')
+            ->leftJoin('mr_sample_type AS st', 'st.sample_id', '=',  'ss.sample_id')
+            
+            ->where(function ($query) use ($request) {
+                if($request->gender != null){
+                    $query->where('b.gender', $request->gender);
+                  }
+                if($request->buyer != ""){
+                  $query->where('b.mr_buyer_b_id', '=', $request->buyer);
+                  }
+                if($request->season != ""){
+                  $query->where('b.mr_season_se_id', '=', $request->season);
+                  }
+                if($request->productType != ""){
+                  $query->where('b.prd_type_id', '=', $request->productType);
+                  }
+              
+          })    
+            ->orderBy('b.stl_id', 'desc')
+            
+            ->groupBy('oc.mr_style_stl_id') 
+            ->get();
+
+           
+            $stlIds = collect($styleDetails)->pluck('stl_id');
+
+            
+           
+
+            //dd($styleDetails);
         
 
-        return view('merch.report.index', compact('buyerList','seasonList','productTypeList'));
+        return view('merch.report.index', compact('buyerList','seasonList','productTypeList','styleDetails','getBuyer','getSeason','getBrand','getProductType','getGermentType'));
   }
 
 	
@@ -74,7 +139,7 @@ class NewReportController extends Controller
 
     // $data = Style::getStyleInfo(["stl_id","gmt_id","gender", "stl_description", "stl_type", "prd_type_id", "stl_img_link", "mr_buyer_b_id", "mr_brand_br_id", "prd_type_id", "stl_no", "stl_product_name", "stl_smv", "mr_season_se_id", 'stl_year', 'bom_status', 'costing_status']);
     
-$style = new Style;
+
 
     $data = DB::table('mr_style AS b')
     
@@ -130,17 +195,6 @@ $style = new Style;
            
             $stlIds = collect($data)->pluck('stl_id');
 
-            
-            $special_machine = DB::table('mr_style AS e')
-            ->select(DB::raw("GROUP_CONCAT(m.spmachine_name SEPARATOR ', ') AS spmachine_name"),'e.stl_id')
-            ->leftJoin('mr_style_sp_machine AS sm', 'sm.stl_id','=',  'e.stl_id')
-            ->leftJoin('mr_special_machine AS m', 'm.spmachine_id', '=',  'sm.spmachine_id')
-            ->get();
-
-
-            
-                  
-    
     
     
     return DataTables::of($data)

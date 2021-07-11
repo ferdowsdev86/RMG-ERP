@@ -175,7 +175,7 @@ Route::group(['prefix' => 'merch/search','namespace' => 'Merch\Search'], functio
 Route::group(['prefix' => 'merch/reports','namespace' => 'Merch\Report'], function(){
 	Route::get('/', 'NewReportController@index');
 	Route::get('style_details', 'NewReportController@styleDetails');
-	Route::post('style_details_data', 'NewReportController@getData');
+	Route::get('style_details_data', 'NewReportController@getData');
 });
 
 /*

@@ -20,4 +20,24 @@ class MaternityLeave extends Model
     	return $this->hasOne('App\Models\Hr\MaternityMedical','hr_maternity_leave_id','id');
     }
     
+
+    public function payment()
+    {
+        return $this->hasOne('App\Models\Hr\MaternityPayment','hr_maternity_leave_id','id');
+    }
+
+
+    public function audit()
+    {
+        return $this->hasOne('App\Models\Audit\MaternityAudit','hr_maternity_leave_id','id');
+    }
+
+
+    public function employee()
+    {
+        return $this->belongsTo('App\Models\Employee','associate_id','associate_id');
+    }
+
+
+    
 }

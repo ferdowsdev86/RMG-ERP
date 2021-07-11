@@ -618,232 +618,249 @@ class EmployeeHelper
     {
     	try{
 
+	        $month = date('m', strtotime($salary_date));
+	        $year = date('Y', strtotime($salary_date));
+	        $total_day = date('d', strtotime($salary_date));
 
-        $month = date('m', strtotime($salary_date));
-        $year = date('Y', strtotime($salary_date));
-        $total_day = date('d', strtotime($salary_date));
+	        $yearMonth = $year.'-'.$month;
+	        $empdoj = $employee->as_doj;
+	        $empdojMonth = date('Y-m', strtotime($employee->as_doj));
+	        $empdojDay = date('d', strtotime($employee->as_doj));
 
-        $yearMonth = $year.'-'.$month;
-        $empdoj = $employee->as_doj;
-        $empdojMonth = date('Y-m', strtotime($employee->as_doj));
-        $empdojDay = date('d', strtotime($employee->as_doj));
-
-        $first_day = Carbon::parse($salary_date)->firstOfMonth()->format('Y-m-d');
-        if($empdojMonth ==  $yearMonth){
-            $first_day = $employee->as_doj;
-            $total_day = $total_day - $empdojDay + 1;
-        }
-
-
-        $table = get_att_table($employee->as_unit_id);
-        $att = DB::table($table)
-                ->select(
-                    DB::raw('COUNT(*) as present'),
-                    DB::raw('SUM(ot_hour) as ot_hour'),
-                    DB::raw('COUNT(CASE WHEN late_status =1 THEN 1 END) AS late')
-                )
-                ->where('as_id',$employee->as_id)
-                ->where('in_date','>=',$first_day)
-                ->where('in_date','<=', $salary_date)
-                ->first();
-
-        $late = $att->late??0;
-        $overtimes = $att->ot_hour??0;
-
-        // check if friday has extra ot
-        if($employee->shift_roaster_status == 1 ){
-            $friday_ot = DB::table('hr_att_special')
-                            ->where('as_id', $employee->as_id)
-                            ->where('in_date','>=', $first_day)
-                            ->where('in_date','<=', $salary_date)
-                            ->get()
-                            ->sum('ot_hour');
-
-            $overtimes = $overtimes + $friday_ot;
-        }
-
-        $diffExplode = explode('.', $overtimes);
-        $minutes = (isset($diffExplode[1]) ? $diffExplode[1] : 0);
-        $minutes = floatval('0.'.$minutes);
-        if($minutes > 0 && $minutes != 1){
-            $min = (int)round($minutes*60);
-            $minOT = min_to_ot();
-            $minutes = $minOT[$min]??0;
-        }
-
-        $overtimes = $diffExplode[0]+$minutes;
-        
-        $present = $att->present??0;
-
-        $getSalary = DB::table('hr_monthly_salary')
-                    ->where([
-                        'as_id' => $employee->associate_id,
-                        'month' => $month,
-                        'year' => $year
-                    ])
-                    ->first();
-
-        $getHoliday = self::getHoliday($employee,$first_day, $salary_date);
-
-        
-        // get leave employee wise
-
-        $leaveCount = DB::table('hr_leave')
-			        ->select(
-			            DB::raw("SUM(DATEDIFF(leave_to, leave_from)+1) AS total")
-			        )
-			        ->where('leave_ass_id', $employee->associate_id)
-			        ->where('leave_from', '>=', $first_day)
-			        ->where('leave_to', '<=', $salary_date)
-			        ->first()->total??0;
-
-        // get absent employee wise
-        $getAbsent = $total_day - ($present + $getHoliday + $leaveCount);
-        if($getAbsent < 0){
-            $getAbsent = 0;
-        }
-
-        // get salary add deduct id form salary add deduct table
-        $getAddDeduct = SalaryAddDeduct::
-        where('associate_id', $employee->associate_id)
-        ->where('month',  $month)
-        ->where('year',  $year)
-        ->first();
-
-        if($getAddDeduct != null){
-            $deductCost = ($getAddDeduct->advp_deduct + $getAddDeduct->cg_deduct + $getAddDeduct->food_deduct + $getAddDeduct->others_deduct);
-            $deductSalaryAdd = $getAddDeduct->salary_add;
-            $productionBonus = $getAddDeduct->bonus_add;
-            $deductId = $getAddDeduct->id;
-        }else{
-            $deductCost = 0;
-            $deductSalaryAdd = 0;
-            $deductId = null;
-            $productionBonus = 0;
-        }
-
-        $dateCount = cal_days_in_month(CAL_GREGORIAN, $month, $year);
-
-        //get add absent deduct calculation
-        $perDayBasic = round(($employee->ben_basic / 30),2);
-        $perDayGross = round(($employee->ben_current_salary /  $dateCount),2);
-        $getAbsentDeduct = $getAbsent * $perDayBasic;
-
-        //stamp = 10 by default all employee;
-        
-
-        if($employee->as_ot == 1){
-            $overtime_rate = number_format((($employee->ben_basic/208)*2), 2, ".", "");
-        } else {
-            $overtime_rate = 0;
-        }
-        $overtime_salary = 0;
-        
-
-        $attBonus = 0;
-        $totalLate = $late;
-        $salary_date = $present + $getHoliday + $leaveCount;
-
-        
-        
-        $salary = [
-            'as_id' => $employee->associate_id,
-            'month' => $month,
-            'year'  => $year,
-            'gross' => $employee->ben_current_salary??0,
-            'basic' => $employee->ben_basic??0,
-            'house' => $employee->ben_house_rent??0,
-            'medical' => $employee->ben_medical??0,
-            'transport' => $employee->ben_transport??0,
-            'food' => $employee->ben_food??0,
-            'late_count' => $late,
-            'present' => $present,
-            'holiday' => $getHoliday,
-            'absent' => $getAbsent,
-            'leave' => $leaveCount,
-            'absent_deduct' => $getAbsentDeduct,
-            'salary_add_deduct_id' => $deductId,
-            'ot_rate' => $overtime_rate,
-            'ot_hour' => $overtimes,
-            'attendance_bonus' => $attBonus,
-            'production_bonus' => $productionBonus,
-            'emp_status' => $status,
-            'stamp' => 0,
-            'pay_status' => 1,
-            'bank_payable' => 0,
-            'tds' => 0,
-            'created_by' => auth()->id()
-            
-        ];
-
-        // leave adjust calculate
-        $salaryAdjust = SalaryAdjustMaster::getCheckEmployeeIdMonthYearWise($employee->associate_id, $month, $year);
-
-        $leaveAdjust = 0.00;
-        $incrementAdjust = 0;
-        $salaryAdd = 0;
-        if($salaryAdjust != null){
-            $adj = DB::table('hr_salary_adjust_details')
-                ->where('salary_adjust_master_id', $salaryAdjust->id)
-                ->get();
-
-            $leaveAdjust = collect($adj)->where('type',1)->sum('amount');
-            $incrementAdjust = collect($adj)->where('type',3)->sum('amount');
-            $salaryAdd = collect($adj)->where('type',2)->sum('amount');
-            
-        }
-
-        $leaveAdjust = ceil((float) $leaveAdjust);
-        $incrementAdjust = ceil((float) $incrementAdjust);
-        
-        // get salary payable calculation
-        $salaryPayable = round((($perDayGross*$total_day) - ($getAbsentDeduct + $deductCost)), 2);
-        $ot = ($overtime_rate*$overtimes);
-
-        $totalPayable = ceil((float)($salaryPayable + $ot + $deductSalaryAdd  + $productionBonus + $leaveAdjust + $salaryAdd + $incrementAdjust));
-
-        if($totalPayable > 1000){
-        	$salary['stamp'] = 10;
-        	$totalPayable = $totalPayable - 10;
-        }
-        
-        $salary['total_payable'] = $totalPayable;
-        $salary['cash_payable'] = $totalPayable;
-        $salary['salary_payable'] = $salaryPayable;
-        $salary['leave_adjust'] = $leaveAdjust;
-
-    	if(($present + $leaveCount) > 0){
-	        $getSalary = HrMonthlySalary::where('as_id', $employee->associate_id)
-                ->where('month', $month)
-                ->where('year', $year)
-                ->first();
-
-	        if($getSalary == null){
-	            DB::table('hr_monthly_salary')->insert($salary);
-	        }else{
-	            DB::table('hr_monthly_salary')
-	            	->where('id', $getSalary->id)
-	            	->update($salary);  
+	        $first_day = Carbon::parse($salary_date)->firstOfMonth()->format('Y-m-d');
+	        if($empdojMonth ==  $yearMonth){
+	            $first_day = $employee->as_doj;
+	            $total_day = $total_day - $empdojDay + 1;
 	        }
 
-	        $salary['adjust'] = $leaveAdjust - $deductCost + $deductSalaryAdd + $productionBonus;
-	        $salary['per_day_basic'] = $perDayBasic;
-	        $salary['per_day_gross'] = $perDayGross;
-	        $salary['salary_date'] = $total_day;
-	        $salary['disburse_date'] = null;
+
+	        $table = get_att_table($employee->as_unit_id);
+	        $att = DB::table($table)
+	                ->select(
+	                    DB::raw('COUNT(*) as present'),
+	                    DB::raw('SUM(ot_hour) as ot_hour'),
+	                    DB::raw('COUNT(CASE WHEN late_status =1 THEN 1 END) AS late')
+	                )
+	                ->where('as_id',$employee->as_id)
+	                ->where('in_date','>=',$first_day)
+	                ->where('in_date','<=', $salary_date)
+	                ->first();
+
+	        $late = $att->late??0;
+	        $overtimes = $att->ot_hour??0;
+
+	        // check if friday has extra ot
+	        if($employee->shift_roaster_status == 1 ){
+	            $friday_ot = DB::table('hr_att_special')
+	                            ->where('as_id', $employee->as_id)
+	                            ->where('in_date','>=', $first_day)
+	                            ->where('in_date','<=', $salary_date)
+	                            ->get()
+	                            ->sum('ot_hour');
+
+	            $overtimes = $overtimes + $friday_ot;
+	        }
+
+	        $diffExplode = explode('.', $overtimes);
+	        $minutes = (isset($diffExplode[1]) ? $diffExplode[1] : 0);
+	        $minutes = floatval('0.'.$minutes);
+	        if($minutes > 0 && $minutes != 1){
+	            $min = (int)round($minutes*60);
+	            $minOT = min_to_ot();
+	            $minutes = $minOT[$min]??0;
+	        }
+
+	        $overtimes = $diffExplode[0]+$minutes;
+	        
+	        $present = $att->present??0;
+
+	        $getSalary = DB::table('hr_monthly_salary')
+	                    ->where([
+	                        'as_id' => $employee->associate_id,
+	                        'month' => $month,
+	                        'year' => $year
+	                    ])
+	                    ->first();
+
+	        $getHoliday = self::getHoliday($employee,$first_day, $salary_date);
+
+	        
+	        // get leave employee wise
+
+	        $leaveCount = DB::table('hr_leave')
+				        ->select(
+				            DB::raw("SUM(DATEDIFF(leave_to, leave_from)+1) AS total")
+				        )
+				        ->where('leave_ass_id', $employee->associate_id)
+				        ->where('leave_from', '>=', $first_day)
+				        ->where('leave_to', '<=', $salary_date)
+				        ->first()->total??0;
+
+	        // get absent employee wise
+	        $getAbsent = $total_day - ($present + $getHoliday + $leaveCount);
+	        if($getAbsent < 0){
+	            $getAbsent = 0;
+	        }
+
+	        // get salary add deduct id form salary add deduct table
+	        $getAddDeduct = SalaryAddDeduct::
+	        where('associate_id', $employee->associate_id)
+	        ->where('month',  $month)
+	        ->where('year',  $year)
+	        ->first();
+
+	        if($getAddDeduct != null){
+	            $deductCost = ($getAddDeduct->advp_deduct + $getAddDeduct->cg_deduct + $getAddDeduct->food_deduct + $getAddDeduct->others_deduct);
+	            $deductSalaryAdd = $getAddDeduct->salary_add;
+	            $productionBonus = $getAddDeduct->bonus_add;
+	            $deductId = $getAddDeduct->id;
+	        }else{
+	            $deductCost = 0;
+	            $deductSalaryAdd = 0;
+	            $deductId = null;
+	            $productionBonus = 0;
+	        }
+
+	        $dateCount = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+
+	        //get add absent deduct calculation
+	        $perDayBasic = round(($employee->ben_basic / 30),2);
+	        $perDayGross = round(($employee->ben_current_salary /  $dateCount),2);
+	        $getAbsentDeduct = $getAbsent * $perDayBasic;
+
+	        $stamp = 10; // by default all employee;
 	        
 
-	        return $salary;
-	    }else{
-	    	$getSalary = HrMonthlySalary::where('as_id', $employee->associate_id)
-                ->where('month', $month)
-                ->where('year', $year)
-                ->delete();
+	        if($employee->as_ot == 1){
+	            $overtime_rate = number_format((($employee->ben_basic/208)*2), 2, ".", "");
+	        } else {
+	            $overtime_rate = 0;
+	        }
+	        $overtime_salary = 0;
+	        
 
-            return '';
-	    }
+	        $attBonus = 0;
+	        $totalLate = $late;
+	        $salary_date = $present + $getHoliday + $leaveCount;
+
+	        
+	        
+	        $salary = [
+	            'as_id' => $employee->associate_id,
+	            'month' => $month,
+	            'year'  => $year,
+	            'gross' => $employee->ben_current_salary??0,
+	            'basic' => $employee->ben_basic??0,
+	            'house' => $employee->ben_house_rent??0,
+	            'medical' => $employee->ben_medical??0,
+	            'transport' => $employee->ben_transport??0,
+	            'food' => $employee->ben_food??0,
+	            'late_count' => $late,
+	            'present' => $present,
+	            'holiday' => $getHoliday,
+	            'absent' => $getAbsent,
+	            'leave' => $leaveCount,
+	            'absent_deduct' => $getAbsentDeduct,
+	            'salary_add_deduct_id' => $deductId,
+	            'ot_rate' => $overtime_rate,
+	            'ot_hour' => $overtimes,
+	            'attendance_bonus' => $attBonus,
+	            'production_bonus' => $productionBonus,
+	            'emp_status' => $status,
+	            'stamp' => $stamp,
+	            'pay_status' => 1,
+	            'bank_payable' => 0,
+	            'tds' => 0,
+	            'ot_status'=> $employee->as_ot,
+	            'designation_id' => $employee->as_designation_id,
+	            'sub_section_id' => $employee->as_subsection_id,
+	            'location_id' => $employee->as_location,
+	            'roaster_status' => $employee->shift_roaster_status,
+	            'unit_id' => $employee->as_unit_id,
+	            'created_by' => auth()->id()
+	            
+	        ];
+
+	        // leave adjust calculate
+	        $salaryAdjust = SalaryAdjustMaster::getCheckEmployeeIdMonthYearWise($employee->associate_id, $month, $year);
+
+	        $leaveAdjust = 0.00;
+	        $incrementAdjust = 0;
+	        $salaryAdd = 0;
+	        if($salaryAdjust != null){
+	            $adj = DB::table('hr_salary_adjust_details')
+	                ->where('salary_adjust_master_id', $salaryAdjust->id)
+	                ->get();
+
+	            $leaveAdjust = collect($adj)->where('type',1)->sum('amount');
+	            $incrementAdjust = collect($adj)->where('type',3)->sum('amount');
+	            $salaryAdd = collect($adj)->where('type',2)->sum('amount');
+	            
+	        }
+
+	        $leaveAdjust = ceil((float) $leaveAdjust);
+	        $incrementAdjust = ceil((float) $incrementAdjust);
+	        
+	        // get salary payable calculation
+	        $salaryPayable = round((($perDayGross*$total_day) - ($getAbsentDeduct + $deductCost)), 2);
+	        $ot = ($overtime_rate*$overtimes);
+
+	        $totalPayable = ceil((float)($salaryPayable + $ot + $deductSalaryAdd  + $productionBonus + $leaveAdjust + $salaryAdd + $incrementAdjust));
+
+	        if($totalPayable > 1000){
+	        	$salary['stamp'] = 10;
+	        	$totalPayable = $totalPayable - 10;
+	        }
+	        
+	        $salary['total_payable'] = $totalPayable;
+	        $salary['cash_payable'] = $totalPayable;
+	        $salary['salary_payable'] = $salaryPayable;
+	        $salary['leave_adjust'] = $leaveAdjust;
+
+
+        
+	    	if(($present + $leaveCount) > 0){
+		        $getSalary = HrMonthlySalary::where('as_id', $employee->associate_id)
+	                ->where('month', $month)
+	                ->where('year', $year)
+	                ->first();
+
+		        if($getSalary){
+		            $st = DB::table('hr_monthly_salary')
+		            	->where('id', $getSalary->id)
+		            	->update($salary);  
+		        }else{
+		        	$st = DB::table('hr_monthly_salary')->insert($salary);
+		            
+		        }
+
+		        $finalSalary = HrMonthlySalary::where('as_id', $employee->associate_id)
+	                ->where('month', $month)
+	                ->where('year', $year)
+	                ->first();
+
+		        return (object) [
+		        	'status' => 1,
+		        	'salary' => $finalSalary
+		        ];
+		         
+		    }else{
+		    	$getSalary = HrMonthlySalary::where('as_id', $employee->associate_id)
+	                ->where('month', $month)
+	                ->where('year', $year)
+	                ->delete();
+
+	            return (object) [
+		        	'status' => 2
+		        ];
+
+		    }
 		}catch(\Exception $e){
-			DB::table('error')->insert(['msg'=>$employee->associate_id.' '.$e->getMessage()]);
+			
+			DB::table('error')->insert(['msg'=> 'Partial salary '.$employee->associate_id.' '.$e->getMessage()]);
+			return (object) [
+	        	'status' => 0
+	        ];
 		}
     }
 

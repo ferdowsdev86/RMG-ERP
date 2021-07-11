@@ -664,10 +664,9 @@ class AttendaceBulkManualController extends Controller
         $year  = $explode[0];
         #------------------------------------------------------
         // ASSOCIATE INFORMATION
-        $fetchUser = Employee::where("associate_id", $associate);
+        $info = Employee::where("associate_id", $associate)->first();
         //check user exists
-        if($fetchUser->exists()) {
-          $info = $fetchUser->first();
+        if($info != null) {
           $getUnit = unit_by_id();
           $getLine = line_by_id();
           $getFloor = floor_by_id();

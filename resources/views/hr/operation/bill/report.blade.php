@@ -395,7 +395,7 @@
             type: "POST",
             data: form.serialize(),
             success: function(response){
-                // console.log(response)
+                console.log(response)
                 if(response === 'error'){
                     $.notify('Something wrong, please close the modal and try again', 'error');
                 }else if(response === 'warning'){

@@ -209,12 +209,13 @@ p span, p span font{
                                                   <input type="month" class="report_date form-control" id="month" name="month_year" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime('-1 month')) }}"autocomplete="off" />
                                                   <label for="month">Month</label>
                                                 </div>
+
                                                 <div class="form-group has-float-label select-search-group">
-                                                    <?php
-                                                      $status = ['1'=>'Active','25' => 'Left & Resign','2'=>'Resign','3'=>'Terminate','4'=>'Suspend','5'=>'Left', '6'=> 'Maternity'];
-                                                    ?>
-                                                    {{ Form::select('employee_status', $status, 1, ['placeholder'=>'Select Employee Status ', 'class'=>'form-control capitalize select-search', 'id'=>'estatus']) }}
-                                                    <label for="estatus">Status</label>
+                                                    <select name="printtype" class="form-control capitalize "            id="printtype" >
+                                                        <option value="T">TEST PRINT</option>
+                                                        <option value="F">FINAL PRINT</option>
+                                                    </select>
+                                                    <label for="printtype">Print Type</label>
                                                 </div>
                                                 
                                                 <div class="form-group has-float-label select-search-group">
@@ -290,165 +291,6 @@ p span, p span font{
 
 
 
-// $(document).on('change','#otgiven222,#otnonot', function(){
-//     call1($(this).val());
-
-// });
-
-// function call1(id = null) {
-//     if(id==0){
-//         $( "#otgiven" ).prop( "disabled", true );
-//         $( "#location" ).prop( "disabled", false );
-//         $( "#area" ).prop( "disabled", false );
-//         $( "#salary" ).prop( "disabled", false );
-
-
-//     }else{
-
-//         $( "#from_date1" ).prop( "disabled", false );
-//         $( "#to_date1" ).prop( "disabled", false );
-//         $( "#otgiven" ).prop( "disabled", false );
-//         $( "#location" ).prop( "disabled", true );
-//         $( "#area" ).prop( "disabled", true );
-//         $( "#salary" ).prop( "disabled", true );
-//     }
-
-// }
-
-// $(document).on('change','#otgiven,#otnonotxxx', function(){
-//     call2($(this).val());
-// });
-
-
-// function call2(id = null) {
-//     if(id =='YES'){
-//         $( "#from_date1" ).prop( "disabled", false );
-//         $( "#to_date1" ).prop( "disabled", false );
-//     }else{
-//         $( "#from_date1" ).prop( "disabled", true );
-//         $( "#to_date1" ).prop( "disabled", true );
-
-//     }
-
-// }
-
-
-// $(document).on('click','.btn_delete', function(){
-//      if(confirm("Are you sure you want to Delete it now..?")){
-//          call_delete($(this).data('id'));
-//     }
-//     else{
-//         return false;
-//     }    
-// });
-
-// function call_delete(id = null) {
-    
-//     $.ajax({
-//         type:'get',
-//         url: '{{url("hr/operation/partial-salary-data-delete/")}}/'+id,           
-//         data:{
-        
-//         },
-//         success:function(data){
-//             if (data=='success') {
-//                 $('.delete-'+id).remove();
-//             }
-//             // console.log('Delete Success..');
-//             // $('#tabledata').html(data);
-// }
-// });
-// }
-
-
-
-
-// $("#btn_save").click(function(){
-//     if(confirm("Are you sure you want to save it now..?")){
-//     }
-//     else{
-//         return false;
-//     }
-// });
-
-
-
-// $(document).on('change','#unit1,#month', function(){
-//   callAjax($(this).val());   
-//   });
-
-// function filter(){
-   
-//     callAjax();   
-// };
-
-
-// function callAjax(id = null) {
-//     $('#tabledata').html(loaderContent);
-//     $.ajax({
-//         type:'get',
-//         url: '{{url("hr/operation/partial-salary-data-load")}}',           
-//         data:{
-//             'unit1':$('#unit1').val(),
-//             'month':$('#month').val()
-//         },
-//         success:function(data){
-//             $('#tabledata').html(data);
-// // $("#header").html( 'Partial Salary Process <br> Report Type : '+$("#Type option:selected").text()+'<br>'+$("#unit option:selected").text()
-// //     + $("#subsection option:selected").text() +'<br>' +$("#otnonot option:selected").text() + '<br> Report Run Date Between : '
-// //     +$('#from_date').val()  + ' And '+$('#to_date').val() );
-// // $("#sectionsubsection").html( $("#section option:selected").text() +'::::' + $("#subsection option:selected").text());
-// }
-// });
-// }
-
-
-// $(document).on('click','.Process', function(){
-//      if(confirm("Are you sure you want to process it now..?")){
-//          find_emp($(this).data('id'));
-//     }
-//     else{
-//         return false;
-//     }    
-// });
-
-// function find_emp(id = null) {
-//     $.ajax({
-//         type:'get',  
-//         url: '{{url("hr/operation/partial-salary-find-emp/")}}/'+id,   
-      
-//         data:{
-//         },
-//         success:function(data){
-//              $('#tabledata1').html(data);
-           
-// }
-// });
-// }
-
-// $(document).on('click','.unitdlt', function(){
-//          unitdtls($(this).data('id'));  
-// });
-
-// function unitdtls(id = null) {
-//     // $('#tabledata').html(loaderContent);
-//     $.ajax({
-//         type:'get',  
-//         url: '{{url("hr/operation/partial-salary-unitdtl/")}}/'+id,   
-      
-//         data:{
-//             'month':$('#month').val(),
-//         },
-//         success:function(data){
-//              $('#tabledata1').html(data);
-           
-// }
-// });
-// }
- 
-
-
-
 
 // for salary print 
 function printsalary(){
@@ -496,6 +338,7 @@ function printsalary1(id = null) {
             'paymentType':$('#paymentType').val(),
             'month':$('#month').val(),
             'estatus':$('#estatus').val(),
+            'printtype':$('#printtype').val(),
            
         },
         success:function(data){
@@ -699,152 +542,31 @@ var loader = '<div class="progress"><div class="progress-bar progress-bar-info p
         ajaxOnChange('{{ url('hr/setup/getSubSectionListBySectionID') }}', 'get', {area_id: area.val(), department_id: department.val(), section_id: $(this).val()}, subSection);
     });
 
-    //individual salary sheet
-    // function individual() {
-    //     var form = $("#employeeWiseSalary");
-    //     var employee = $("#as_id").val();
-    //     var month = $("#emp-month").val();
-        
-    //     if(employee.length > 0 && month !== ''){
-    //         $('.app-loader').show()
-    //         $("#result-process-bar").show();
-    //         $('#setFlug').val(0);
-    //         processbar(0);
-    //         $.ajax({
-    //             type: "get",
-    //             url: '{{ url("hr/operation/employee-wise-salary-sheet")}}',
-    //             headers: {
-    //                 'X-CSRF-TOKEN': '{{ csrf_token() }}',
-    //             },
-    //             data: form.serialize(), // serializes the form's elements.
-    //             success: function(response)
-    //             {
-    //                 if(response !== 'error'){
-    //                     setTimeout(() => {
-    //                         $('#setFlug').val(1); 
-    //                         processbar('success');
-    //                         $("#result-show").html(response);
-    //                         $('.app-loader').hide();
-    //                     }, 1000);
-    //                 }else{
-    //                     $('#setFlug').val(2); 
-    //                     $('.app-loader').hide();
-    //                     processbar('error');
-    //                 }
-    //             },
-    //             error: function (reject) {
-    //                 processbar('error');
-    //                 $('#setFlug').val(2); 
-    //             }
-    //         });
-    //     }else{
-    //         $("#result-process-bar").hide();
-    //         if(employee.length === 0){
-    //             $.notify("Please Select At Least One Employee", 'error');
-    //         }
-    //         if(month === null){
-    //             $.notify("Please Select Month", 'error');
-    //         }
-    //     }
-    // }
 
-    //multiple salary sheet
-    // function multiple() {
-    //     var form = $("#unitWiseSalary");
-    //     var unit = $("#unit").val();
-    //     var location = $('select[name="location"]').val();
-    //     var month = $("#month").val();
-    //     if((unit !== '' || location !== '') && month !== ''){
-    //         $("#result-process-bar").show();
-    //         $("#result-show").html(loader);
-    //         $('#setFlug').val(0);
-    //         processbar(0);
-    //         $.ajax({
-    //             type: "get",
-    //             url: '{{ url("hr/operation/unit-wise-salary-sheet")}}',
-    //             headers: {
-    //                 'X-CSRF-TOKEN': '{{ csrf_token() }}',
-    //             },
-    //             data: form.serialize(), // serializes the form's elements.
-    //             dataType: "json",
-    //             success: function(response)
-    //             {
-    //               // console.log(response);
-    //               if(response.view !== 'error'){
-    //                   $('#setFlug').val(1); 
-    //                   processbar('success');
-    //                   setTimeout(() => {
-    //                       $("#result-show").html(response.view);
-    //                   }, 1000);
-    //               }else{
-    //                   $('#setFlug').val(2); 
-    //                   processbar('error');
-    //               }
-    //             },
-    //             error: function (reject) {
-    //                 processbar('error');
-    //                 $('#setFlug').val(2); 
-    //             }
-    //         });
-    //     }else{
-    //         $("#result-process-bar").hide();
-    //         if((unit === '' || location === '')){
-    //             $.notify("Select Unit Or Location", 'error');
-    //         }
-    //         if(month === ''){
-    //             $.notify("Please Select Month", 'error');
-    //         }
-    //     }
-    // }
 
-    // var incValue = 1;
-    
-    // function processbar(percentage) {
-    //     var setFlug = $('#setFlug').val();
-    //     if(parseInt(setFlug) === 1){
-    //         var percentageVaule = 99;
-    //         $('#progress-bar').html(percentageVaule+'%');
-    //         $('#progress-bar').css({width: percentageVaule+'%'});
-    //         $('#progress-bar').attr('aria-valuenow', percentageVaule+'%');
-    //         setTimeout(() => {
-    //             percentageVaule = 0;
-    //             percentage = 0;
-    //             $('#progress-bar').html(percentageVaule+'%');
-    //             $('#progress-bar').css({width: percentageVaule+'%'});
-    //             $('#progress-bar').attr('aria-valuenow', percentageVaule+'%');
-    //             //$("#result-process-bar").css('display', 'none');
-    //         }, 1000);
-    //     }else if(parseInt(setFlug) === 2){
-    //         console.log('error');
-    //     }else{
-    //         // set percentage in progress bar
-    //         percentage = parseFloat(parseFloat(percentage) + parseFloat(incValue)).toFixed(2);
-    //         $('#progress-bar').html(percentage+'%');
-    //         $('#progress-bar').css({width: percentage+'%'});
-    //         $('#progress-bar').attr('aria-valuenow', percentage+'%');
-    //         if(percentage < 40 ){
-    //             incValue = 1;
-    //             // processbar(percentage);
-    //         }else if(percentage < 60){
-    //             incValue = 0.8;
-    //         }else if(percentage < 75){
-    //             incValue = 0.5;
-    //         }else if(percentage < 85){
-    //             incValue = 0.2;
-    //         }else if(percentage < 98){
-    //             incValue = 0.1;
-    //         }else{
-    //             return false;
-    //         }
-    //         setTimeout(() => {
-    //             processbar(percentage);
-    //         }, 1000);
-    //     }
 
-    // }
+
+$(document).on('change','#month', function(){
+ 
+    var date = '{{date("Y-m")}}';
+
+    if ($('#month').val()===date)
+            {
+             $( "#printtype" ).prop( "disabled", false );
+            }
+    else
+        {
+         $('#printtype').val('F').trigger('change');
+         $( "#printtype" ).prop( "disabled", true );
+        }
+
+});
+
     
 
 
+
+   
 </script>
 @endpush
 @endsection

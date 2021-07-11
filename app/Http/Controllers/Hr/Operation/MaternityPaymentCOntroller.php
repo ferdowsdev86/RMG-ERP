@@ -96,6 +96,7 @@ class MaternityPaymentController extends Controller
 
 		return view('hr.operation.maternity.maternity_report', compact('appoxleave','month','appoxbacklist'));
 	}
+
 	
 	public function listData()
 	{
@@ -132,6 +133,17 @@ class MaternityPaymentController extends Controller
 	            ->make(true);
 
 		return [];
+	}
+
+	public function previewBenefits($id)
+	{
+		$leave = MaternityLeave::with('payment','employee')->findOrFail($id);
+		$employee = get_employee_by_id($leave->associate_id);
+		$payment = $leave->payment;
+		$salary_history  =  json_decode($payment->salary_history??'');
+		$benefits  = json_decode($payment->salary??'');
+
+		return view('hr.operation.maternity.payment_slip', compact('leave','employee','payment','salary_history','benefits'))->render();
 	}
 
 	public function leaveApplication(Request $request)
@@ -232,6 +244,8 @@ class MaternityPaymentController extends Controller
  		return 'success';
 
 	}
+
+
 
 	public function process($id, Request $request)
 	{
@@ -504,11 +518,14 @@ class MaternityPaymentController extends Controller
 		$view = '';
 		DB::beginTransaction();
 		try{
-
 			if($leave->status == 'Processing'){
+				$employee = get_employee_by_id($leave->associate_id);
+				$employeeHistory = $this->maternityRepository->getCurrentEmployeeInformationStructure($employee);
 				$leave->leave_from = $request->leave_from;
 				$leave->leave_to = $request->leave_to;
 				$leave->status = 'Approved';
+				$leave->unit_id = $employee->as_unit_id;
+				$leave->employee_history = json_encode($employeeHistory);
 				
 
 				if($leave->save()){
@@ -560,7 +577,7 @@ class MaternityPaymentController extends Controller
 
 					$leave->status = 'Processing';
 					
-					$employee = get_employee_by_id($leave->associate_id);
+					
 					$salary_date = Carbon::parse($request->leave_from)->subDays(1);
 					$salary = EmployeeHelper::processPartialSalary($employee, $salary_date, 6);
 

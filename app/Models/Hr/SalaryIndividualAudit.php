@@ -2,6 +2,7 @@
 
 namespace App\Models\Hr;
 
+use App\Models\Employee;
 use App\Models\Hr\SalaryIndividualAudit;
 use App\User;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +21,11 @@ class SalaryIndividualAudit extends Model
     {
         return $this->belongsTo(User::class, 'audit_by', 'id');
     }
+
+    public function employee()
+    {
+        return $this->belongsTo(Employee::class, 'as_id', 'as_id');
+    }
     public static function checkSalaryIndividualAuditStatus($data)
     {
     	return SalaryIndividualAudit::where('unit_id', $data['unit_id'])->where('month', $data['month'])->where('year', $data['year'])->where('as_id', $data['as_id'])->first();
@@ -35,8 +41,12 @@ class SalaryIndividualAudit extends Model
         return SalaryIndividualAudit::where('unit_id', $data['unit_id'])->where('month', $data['month'])->where('year', $data['year'])->delete();
     }
 
-    public static function getSalaryIndividualAuditMonthStatusWise($data, $status)
+    public static function getSalaryIndividualAuditMonthStatusWise($data, $status, $with='')
     {
-        return SalaryIndividualAudit::where('unit_id', $data['unit_id'])->where('month', $data['month'])->where('year', $data['year'])->where('status', $status)->get();
+        $query = SalaryIndividualAudit::where('unit_id', $data['unit_id'])->where('month', $data['month'])->where('year', $data['year'])->where('status', $status);
+        if($with != ''){
+            $query->with($with);
+        }
+        return $query->get();
     }
 }

@@ -3,25 +3,26 @@
 namespace App\Repository\Hr;
 
 
+use App\Helpers\EmployeeHelper;
 use App\Jobs\ProcessUnitWiseSalary;
+use App\Models\District;
 use App\Models\Employee;
+use App\Models\Hr\Absent;
 use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\Leave;
-use App\Models\Hr\Absent;
-use App\Models\District;
 use App\Models\Hr\MaternityLeave;
 use App\Models\Hr\MaternityMedical;
 use App\Models\Hr\MaternityMedicalRecord;
 use App\Models\Hr\MaternityNominee;
 use App\Models\Hr\MaternityPayment;
-use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\SalaryAdjustDetails;
-use App\Helpers\EmployeeHelper;
+use App\Models\Hr\SalaryAdjustMaster;
+use App\Repository\BaseRepository;
 use Carbon\Carbon;
 use DB,Response,DataTables,Validator, Cache;
 
 
-class MaternityRepository 
+class MaternityRepository extends BaseRepository
 {
 
 	public function set()
@@ -34,6 +35,8 @@ class MaternityRepository
 			//$salary_history = $this->getLast3MonthSalaryByLeave($leave);
 			$employee = get_employee_by_id($leave->associate_id);
 
+
+
 			$salary = DB::table('hr_monthly_salary')
 				->where('as_id', $leave->associate_id)
 				->where('month', $leaveMonth)
@@ -42,6 +45,16 @@ class MaternityRepository
 
 
 			if($salary){
+				$subSection = subSection_by_id();
+				$sub = $subSection[$salary->sub_section_id];
+				$empHis = (object)[
+					'as_unit_id' => $salary->unit_id,
+					'as_designation_id' => $salary->designation_id,
+					'as_area_id' => $sub['hr_subsec_area_id'],
+					'as_department_id' => $sub['hr_subsec_department_id'],
+					'as_section_id' => $sub['hr_subsec_section_id'],
+					'as_subsection_id' => $salary->sub_section_id
+				];
 
 				$benefits = (object) [
 					'ben_current_salary' => $salary->gross,
@@ -53,17 +66,58 @@ class MaternityRepository
 				];
 			}else{
 				$benefits = $this->getCurrentSalaryStructure($employee);
+				$empHis = $this->getCurrentEmployeeInformationStructure($employee);
 			}
-
-
-
-
+			$leave->employee_history = json_encode($empHis);
+			$leave->unit_id = $empHis->as_unit_id;
+			$leave->save();
 
 			$payment = MaternityPayment::where('hr_maternity_leave_id', $leave->id)->first();
 			//$payment->salary_history = json_encode($salary_history);
 			$payment->salary = json_encode($benefits);
 			$payment->save();
 		}
+	}
+
+	public function get($input)
+	{
+		$unit = $this->getAuthUnit($input['unit']);
+		$location = $this->getAuthLocation($input['location']);
+
+		return MaternityLeave::with([
+				'payment',
+				'audit', 
+				'employee'
+			])
+			->whereHas('employee', function($p) use ($input, $location) {
+				$p->whereIn('as_location', $location)
+		            ->when(!empty($input['line_id']), function ($query) use($input){
+		                $query->where('as_line_id', $input['line_id']);
+		            })
+		            ->when(!empty($input['floor_id']), function ($query) use($input){
+		                $query->where('as_floor_id',$input['floor_id']);
+		            })
+		           ->when($input['otnonot']!=null, function ($query) use($input){
+		                $query->where('as_ot',$input['otnonot']);
+		            });
+			})
+            ->where('leave_from','>=', $input['from_date'])
+            ->where('leave_from','<=', $input['to_date'])
+            ->whereIn('unit_id', $unit)
+            ->when(!empty($input['area']), function ($query) use($input){
+                $query->whereJsonContains('employee_history->as_area_id',$input['area']);
+            })
+            ->when(!empty($input['department']), function ($query) use($input){
+                $query->whereJsonContains('employee_history->as_department_id',$input['department']);
+            })
+            ->when(!empty($input['section']), function ($query) use($input){
+                $query->whereJsonContains('employee_history->as_section_id', $input['section']);
+            })
+            ->when(!empty($input['subSection']), function ($query) use($input){
+                $query->whereJsonContains('employee_history->as_subsection_id', $input['subSection']);
+            })
+            ->orderBy('id', 'DESC')
+            ->get();
 	}
 
 
@@ -132,6 +186,18 @@ class MaternityRepository
 			'medical' => 600,
 			'transport' => 350,
 			'food' => 900
+		];
+	}
+
+	public function getCurrentEmployeeInformationStructure($employee)
+	{
+		return (object) [
+			'as_unit_id' => $employee->as_unit_id,
+			'as_designation_id' => $employee->as_designation_id,
+			'as_area_id' => $employee->as_area_id,
+			'as_department_id' => $employee->as_department_id,
+			'as_section_id' => $employee->as_section_id,
+			'as_subsection_id' => $employee->as_subsection_id,
 		];
 	}
 

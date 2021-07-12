@@ -188,7 +188,7 @@ setInterval(function (){
     } else if (e.which == 38) { // up arrow
       $(this).closest('tr').prev().find('td:eq(' + $(this).closest('td').index() + ')').find('input').focus().select();
     }
-});*/
+}); // change */
 
 //It restrict the non-numbers
 var specialKeys = new Array();

@@ -169,13 +169,18 @@ class BillOperationController extends Controller
             $attData = DB::table($tableName)
             ->select('in_date','as_id', 'in_time', 'out_time', 'remarks')
             ->whereIn('as_id',$employeeKey)
-            ->whereBetween('in_date', [$input['from_date'],$input['to_date']])
+            ->whereBetween('in_date', [$input['from_date'], $input['to_date']])
             ->get()->toArray();
+
+
+            
 
 
             $attendance = collect($attData)->groupBy('as_id',true)->map(function($row) {
                         return collect($row)->keyBy('in_date');
                     });
+
+
 
             // employee designation
             $designation = designation_by_id();
@@ -183,13 +188,15 @@ class BillOperationController extends Controller
             // return $designation;
 
             $unitDataSet = $getBillList->toArray();
-            $unitList = array_column($unitDataSet, 'as_unit_id');
-            $uniqueUnit = array_unique($unitList);
-            $getBillDataSet = array_chunk($unitDataSet, 23, true);
+            $uniqueUnit = collect($unitDataSet)->pluck('as_unit_id')->unique();
+            $getBillDataSet = collect($unitDataSet)->chunk(23);
+            
             $pageHead['totalBill'] = $totalAmount;
             $pageHead['totalEmployees'] = $totalEmployees;
             // dd($getBillDataSet);
-            return view('hr.operation.bill.report', compact('getBillList', 'designation', 'section', 'uniqueUnit', 'input', 'getBillDataSet', 'getBillLists', 'pageHead','attendance'));
+            return view('hr.operation.bill.report', compact('getBillList', 'designation', 'section', 'uniqueUnit', 'input', 'getBillDataSet', 'getBillLists', 'pageHead','attendance'))->render();
+
+            
     	} catch (\Exception $e) {
     		// return 'error';
     		return $e->getMessage();

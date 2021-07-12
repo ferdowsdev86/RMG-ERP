@@ -35,13 +35,16 @@
                             <div class="panel-body">
                                 
                                 <div class="form-group has-required has-float-label">
-                                </label>
                                     <input type="text" name="bonus_type_name" id="bonus_type_name" class="form-control" required="required" placeholder="Enter Bonus for">
                                     <label for="bonus_type_name">Bonus Title </label>
                                 </div>
+                                <div class="form-group has-float-label">
+                                    <input type="text" name="bangla_name" id="bangla_name" class="form-control" placeholder="Enter Bonus bangla name">
+                                    <label for="bangla_name">Bonus Title Bangla </label>
+                                </div>
                                 <div class="form-group has-required has-float-label">
                                     <input type="number" name="eligible_month" id="eligible_month" placeholder="Enter Number of  Month" value="" min="0" max="12" class="form-control" required>
-                                    <label for="eligible_month">Provison Period (No. of Month)</label>
+                                    <label for="eligible_month">Provision Period (No. of Month)</label>
                                     <p class="text-muted">Employee will eligible for bonus after provision period</p>
                                 </div>
                                 <div class="form-group">
@@ -63,6 +66,7 @@
                                 <thead>
                                     <th width="10%">SL.</th>
                                     <th width="20%">Bonus Title</th>
+                                    <th width="20%">Bangla Title</th>
                                     <th>Rules</th>
                                     <th width="20%">Action</th>
                                 </thead>
@@ -74,6 +78,7 @@
                                             <tr>
                                                 <td>{{ ++$i }}</td>
                                                 <td>{{$bt->bonus_type_name}}</td>
+                                                <td>{{$bt->bangla_name}}</td>
                                                 <td>Provision Period: {{$bt->eligible_month}} Month</td>
                                                 
                                                 <td>
@@ -115,14 +120,19 @@
                 
                                     
                                     <div class="row">
-                                        <div class="col">
+                                        <div class="col-12">
                                             <div class="form-group has-required has-float-label">
-                                            </label>
                                                 <input type="text" name="bonus_type_name" id="edit_bonus_type_name" class="form-control" required="required" placeholder="Enter Bonus title">
                                                 <label for="edit_bonus_type_name">Bonus Title </label>
                                             </div>
                                         </div>
-                                        <div class="col">
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" name="bangla_name" id="edit_bangla_name" class="form-control" placeholder="Enter Bonus bangla title">
+                                                <label for="edit_bangla_name">Bangla Title </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
                                             <div class="form-group has-required has-float-label">
                                                 <input type="number" name="eligible_month" id="edit_eligible_month" placeholder="Enter Number of Month" value="" min="0" class="form-control" required>
                                                 <label for="edit_eligible_month">Provision Period (No. of Month) </label>
@@ -132,6 +142,9 @@
                                     <div class="form-group">
                                         <button class="btn btn-primary" type="submit">
                                             <i class=" fa fa-check"></i> Update
+                                        </button>
+                                        <button class="btn btn-danger pull-right" data-dismiss="modal" type="button">
+                                            <i class=" fa fa-close"></i> Close
                                         </button>
                                             
                                     </div>
@@ -162,6 +175,7 @@
                 success: function(data){
                       $("#edit_id").val(data.id);
                       $("#edit_bonus_type_name").val(data.bonus_type_name);
+                      $("#edit_bangla_name").val(data.bangla_name);
                       $("#edit_eligible_month").val(data.eligible_month); 
 
                 }

@@ -60,6 +60,7 @@
         @csrf
         @php
             $pageKey = 0;
+            $j=1;
         @endphp
         @foreach($uniqueUnit as $key=>$unit)
             
@@ -140,7 +141,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php $j=1; $total = 0;?>
+                                    <?php $total = 0;?>
                                     @foreach($lists as $k=>$list)
                                         @if($list->as_unit_id == $unit)
                                             <tr>

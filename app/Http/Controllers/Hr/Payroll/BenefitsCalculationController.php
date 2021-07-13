@@ -6,6 +6,7 @@ use App\Helpers\BnConvert;
 use App\Helpers\EmployeeHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Hr\Reports\JobCardController as JobCard;
+use App\Http\Requests\Hr\EndofJobBenefitRequest;
 use App\Models\Employee;
 use App\Models\Hr\AttendanceBonus;
 use App\Models\Hr\EarnedLeave;
@@ -15,7 +16,7 @@ use App\Models\Hr\HrMonthlySalary;
 use App\Models\Hr\SalaryAddDeduct;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\YearlyHolyDay;
-use App\Repository\Hr\JobCardRepository;
+use App\Repository\Hr\FinalSettlementRepository;
 use Carbon\Carbon;
 use DB, Response, Auth, Exception, DataTables, Validator;
 use Illuminate\Http\Request;
@@ -23,150 +24,24 @@ use Illuminate\Support\Arr;
 
 class BenefitsCalculationController extends Controller
 {
-    public function index(){
-    	return view('hr.payroll.benefits');
-    }
     
-    public function associtaeSearch(Request $request)
+    protected $finalSettlement;
+
+    public function  __construct(FinalSettlementRepository $finalSettlement) 
     {
-
- 
-        $cantacces = [];
-     
-        $userIdNotAccessible = DB::table('roles')
-               ->whereIn('name',$cantacces)
-               ->leftJoin('model_has_roles','roles.id','model_has_roles.role_id')
-               ->pluck('model_has_roles.model_id');
-
-
-        $data = [];
-        if($request->has('keyword'))
-        {
-            $search = $request->keyword;
-            $data = Employee::select("associate_id", DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS associate_name'))
-                ->where(function($q) use($search) {
-                    $q->where("associate_id", "LIKE" , "%{$search}%");
-                    $q->orWhere("as_name", "LIKE" , "%{$search}%");
-                })
-                ->whereIn('as_unit_id', auth()->user()->unit_permissions())
-                ->whereNotIn('as_id', auth()->user()->management_permissions())
-                ->take(20)
-                ->get();
-        }
-
-        return response()->json($data);
+        $this->finalSettlement = $finalSettlement;
     }
+
+    public function index(){
+    	return view('hr.payroll.end-of-job.benefits');
+    }
+
 
     public function getEmployeeDetails(Request $request)
     {
     	try{
             
-            $benefits = DB::table('hr_all_given_benefits')->where('associate_id', $request->emp_id)->first();
-
-
-	    	$details = get_employee_by_id($request->emp_id);
-            $employee = $details;
-	        $date1 = strtotime($details->as_doj);
-            $details->as_pic = emp_profile_picture($details);
-            $details->date_join = $details->as_doj->format('Y-m-d');
-            
-            if($benefits || in_array($employee->as_status,[2,3,4,5,7,8])){
-
-                if(date('t', strtotime($employee->as_status_date)) != 1){
-
-                    $date2 = strtotime(date('Y-m-d', strtotime($employee->as_status_date)));
-
-                    $details->already_given = 'yes';   
-                    $details->benefits = $benefits;  
-                    $month = date('m', strtotime($employee->as_status_date));
-                    $year = date('Y', strtotime($employee->as_status_date));
-                    $salary = HrMonthlySalary::
-                        where('as_id', $employee->associate_id)
-                        ->where('month', $month)
-                        ->where('year', $year)
-                        ->first();
-
-                    $dateCount = cal_days_in_month(CAL_GREGORIAN, $month, $year);
-
-                    if($salary){
-                        $salary = $salary->toArray();
-
-                        $getAddDeduct = SalaryAddDeduct::
-                            where('associate_id', $employee->associate_id)
-                            ->where('month',  $month)
-                            ->where('year',  $year)
-                            ->first();
-
-                            if($getAddDeduct != null){
-                                $deductCost = ($getAddDeduct->advp_deduct + $getAddDeduct->cg_deduct + $getAddDeduct->food_deduct + $getAddDeduct->others_deduct);
-                                $deductSalaryAdd = $getAddDeduct->salary_add;
-                                $productionBonus = $getAddDeduct->bonus_add;
-                                $deductId = $getAddDeduct->id;
-                            }else{
-                                $deductCost = 0;
-                                $deductSalaryAdd = 0;
-                                $deductId = null;
-                                $productionBonus = 0;
-                            }
-
-                        $salary['salary_date'] = $salary['present'] + $salary['leave'] + $salary['absent'] + $salary['holiday'];
-                        
-                        $salary['per_day_basic'] = round(($salary['basic']/30),2);
-                        $salary['per_day_gross'] = round(($salary['gross']/$dateCount),2);
-
-                        
-                        $salary['adjust'] = $salary['leave_adjust'] - $deductCost + $deductSalaryAdd + $salary['production_bonus'];
-
-                      
-                        $details->salary_page = view('hr.common.partial_salary_sheet', compact('salary','employee' ))->render();
-
-                    }
-
-                }
-
-                
-            }
-            else{
-	           $date2 = strtotime(date('Y-m-d'));
-
-               $details->already_given = 'no';  
-            }
-
-	        $diff = abs($date2 - $date1);            
-	        // To get the year divide the resultant date into 
-	        $years = floor($diff / (365*60*60*24));  
-	        // To get the month, subtract it with years and 
-	        $months = floor(($diff - $years * 365*60*60*24) / (30*60*60*24));  
-	        $days = floor(($diff - $years * 365*60*60*24 - $months*30*60*60*24)/ (60*60*24));
-            if($benefits){
-                $details->benefit = view('hr.common.end_of_job_final_pay', compact('employee','benefits','years','months'))->render();
-            }
-	        $details->service_years  = $years; 
-	        $details->service_months = $months;
-	        $details->service_days   = $days;
-
-	        $earned = EarnedLeave::where('associate_id', $request->emp_id)
-                        ->where('leave_year', date('Y'))
-                        ->first();
-            
-            $details->remain = $earned->remaining??0;
-            $details->earned = $earned->total??0;
-	        $details->enjoyed = $earned->lenjoyed??0;
-
-            if(empty($benefits)){
-                $input = [];
-                $input['associate'] = $request->emp_id;
-                $input['month_year'] = date('Y-m');
-                $input = (object) $input;
-                $att = $this->getEmpJobcard($input);
-                $lastdate = $att['lastdate'];
-                $details->effective_date = Carbon::parse($lastdate)->addDay()->toDateString();
-                $jobcard = '<div class="alert alert-danger " role="alert" style="background-color: #fff5f4 !important;"><p class="iq-alert-text">Last working day of this employee  was <b> '.$att['lastdate'] .'</b>. Effective date will be <b>'.$details->effective_date.'</b> <br><span style="font-size:10px;">*Including holiday & leave</span></p></div>';
-                $jobcard .= $att['jobcard'];
-                $details->jobcard = $jobcard;
-            }
-
-	    	return Response::json($details);
+            return $this->finalSettlement->getEndOfJobPropertiessByEmployee($request);
 
     	}catch(\Exception $e){
     		return $e->getMessage();
@@ -185,18 +60,20 @@ class BenefitsCalculationController extends Controller
 
     public function getEmpJobcard($request)
     {
-        $jobcard = new JobCardRepository();
-        $result = $jobcard->jobCardByMonth((array)$request);
+        // check first last month salary locked or not
+        $result = $this->finalSettlement->getJobCardofLastWorking((array)$request);
         $lastLeaveDate = collect($result['leaveDate'])->keys()->last();
         $lastPresentDate = collect($result['presentDate'])->keys()->last();
         $last_date = max($lastPresentDate, $lastLeaveDate);
+
         if($last_date){
             $holidays = collect($result['holidayDate'])->keys();
-
             $last_date = $this->checkExist($last_date, $holidays);
         }else{
-            $last_date = $request->month_year.'-01';
+            $last_date = Carbon::parse($request->month_year.'-01')->subMonth()->endOfMonth()->toDateString();
         }
+
+
         $card = view('hr/reports/job_card/report', $result)->render();
 
         return array(
@@ -208,79 +85,13 @@ class BenefitsCalculationController extends Controller
    
 
 
-    public function saveBenefits(Request $request)
+    public function saveBenefits(EndofJobBenefitRequest $request)
     {
-        try{
-        	$validator= Validator::make($request->all(),[
-                'associate_id'            => 'required',
-                'benefit_on'              => 'required',
-                'status_date'             => 'required|date'
-            ]);
-            if ($validator->fails())
-            {
-                return 'Please fillup all required fields!';
-
-            }else{
-
-                $employee = get_employee_by_id($request->associate_id);
-                $diff = abs(strtotime($request->status_date) - strtotime($employee->as_doj));            
-                // To get the year divide the resultant date into 
-                $years = floor($diff / (365*60*60*24));  
-                // To get the month, subtract it with years and 
-                $months = floor(($diff - $years * 365*60*60*24) / (30*60*60*24));  
-
-                $earned = EarnedLeave::where('associate_id', $request->associate_id)
-                        ->where('leave_year', date('Y'))
-                        ->first();
-            
-
-                $earned_leave = $earned->remaining;
-
-
-                $data = $this->storeBenefit($employee, $years, $months, $earned_leave, $request);
-                $benefits = $data['benefit'];
-                $status = $data['status'];
-
-                $benefit_page = view('hr.common.end_of_job_final_pay', compact('employee','benefits','years','months'))->render();
-                $salary_date = Carbon::parse($request->status_date)->subDay();
-                $month_last = $salary_date->copy()->endOfMonth()->toDateString();
-
-                $lock['month'] = date('m', strtotime($salary_date));
-                $lock['year'] = date('Y', strtotime($salary_date));
-                $lock['unit_id'] = $employee->as_unit_id;
-                $lockActivity = monthly_activity_close($lock);
-
-                if($salary_date->toDateString() != $month_last && $lockActivity == 0){
-
-                    $salary = EmployeeHelper::processPartialSalary($employee, $salary_date->toDateString(), $status);
-                    $salary_page = '';
-                    if($salary != ''){
-
-                        $salary_page = view('hr.common.partial_salary_sheet', compact('salary','employee' ))->render();
-                    }
-                }else{
-
-                    // remove current month salary
-                    DB::table('hr_monthly_salary')
-                        ->where('month', date('m'))
-                        ->where('year', date('Y'))
-                        ->where('as_id', $employee->associate_id)
-                        ->delete();
-
-                    $salary_page = '<div class="text-center alert alert-primary"><p class="iq-alert-text">Salary of this employee already recorded in active salary sheet!</p></div>';
-                }
-
-                
-
-                return ['benefit' => $benefit_page, 'salary' => $salary_page, 'status' => 1];
-            }
-
-
-            
-        }catch(\Exception $e){
-            return $e;
-        }
+        return $this->finalSettlement->processBenefits($request);
     }
+
+
+ 
 
 
     public function storeBenefit($employee, $years, $months, $earned_leave, $request)
@@ -469,6 +280,37 @@ class BenefitsCalculationController extends Controller
                 })
                 ->rawColumns(['benefit_on','action'])
                 ->toJson();
+    }
+
+
+    public function associtaeSearch(Request $request)
+    {
+
+ 
+        $cantacces = [];
+     
+        $userIdNotAccessible = DB::table('roles')
+               ->whereIn('name',$cantacces)
+               ->leftJoin('model_has_roles','roles.id','model_has_roles.role_id')
+               ->pluck('model_has_roles.model_id');
+
+
+        $data = [];
+        if($request->has('keyword'))
+        {
+            $search = $request->keyword;
+            $data = Employee::select("associate_id", DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS associate_name'))
+                ->where(function($q) use($search) {
+                    $q->where("associate_id", "LIKE" , "%{$search}%");
+                    $q->orWhere("as_name", "LIKE" , "%{$search}%");
+                })
+                ->whereIn('as_unit_id', auth()->user()->unit_permissions())
+                ->whereNotIn('as_id', auth()->user()->management_permissions())
+                ->take(20)
+                ->get();
+        }
+
+        return response()->json($data);
     }
 
     

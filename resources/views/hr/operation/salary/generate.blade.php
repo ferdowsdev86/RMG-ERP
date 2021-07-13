@@ -69,8 +69,8 @@
                                         <div class="form-group has-float-label has-required select-search-group">
                                             <select name="unit" class="form-control capitalize select-search" id="unit" required="">
                                                 <option selected="" value="">Choose...</option>
-                                                @foreach($units as $key => $unit)
-                                                <option value="{{ $unit->hr_unit_id }}" @if(isset(request()->unit) && request()->unit == $unit->hr_unit_id) selected @endif>{{ $unit->hr_unit_name }}</option>
+                                                @foreach($units as $key => $value)
+                                                <option value="{{ $key }}" @if(isset(request()->unit) && request()->unit == $key) selected @endif>{{ $value }}</option>
                                                 @endforeach
                                             </select>
                                           <label for="unit">Unit</label>
@@ -174,13 +174,16 @@
         }
     }
 
-    function selectedGroup(id){
-        
+    function selectedGroup(id, status){
         $("#modal-title-right").html('Audit Details');
         $('#right_modal_lg').modal('show');
         $("#content-result").html(loaderModal);
         $.ajax({
-            url: '/hr/reports/salary-fail-audit-history/'+id,
+            url: '/hr/reports/salary-audit-history/'+id,
+            data:{
+                id: id,
+                status:status
+            },
             type: "GET",
             success: function(response){
                 // console.log(response);

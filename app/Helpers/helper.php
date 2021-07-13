@@ -539,6 +539,7 @@ if(!function_exists('get_employee_by_id'))
                 'dp.hr_department_name_bn',
                 'dg.hr_designation_name',
                 'dg.hr_designation_name_bn',
+                'dg.hr_designation_grade',
                 'a.*',
                 'be.*',
                 'm.*',
@@ -1276,6 +1277,34 @@ if(!function_exists('attendance_table')){
             '5'=>'hr_attendance_mbm',
             '8'=>'hr_attendance_cew'
         ];
+    }
+}
+
+if(!function_exists('unit_authorization_check')){
+    function unit_authorization_check($unit)
+    {
+        // get Location
+        $getLocation = collect(location_by_id())->where('hr_location_unit_id', $unit)->pluck('hr_location_id')->all();
+
+        if(count(array_intersect(auth()->user()->location_permissions(), $getLocation)) > 0){
+            return 'yes';
+        }
+        return 'no';
+    }
+}
+
+if(!function_exists('unit_authorization_by_id')){
+    function unit_authorization_by_id()
+    {
+        return collect(unit_by_id())->filter(function($q, $key){
+            $checkUnit = unit_authorization_check($q['hr_unit_id']);
+            if($checkUnit == 'no'){
+                unset($key);
+            }else{
+                return $q;
+            }
+
+        });
     }
 }
 

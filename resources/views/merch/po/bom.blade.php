@@ -46,7 +46,7 @@
                         @include('merch.common.order_po_info')
                     </div>
                 </div>
-                <div class="panel panel-info table-list-section">
+                <div class="panel panel-info table-list-section" id='podetail'>
                         <form class="form-horizontal" role="form" method="post" id="bomForm">
                             <input type="hidden" name="stl_id" value="{{ $order->mr_style_stl_id }}">
                             <input type="hidden" name="order_id" value="{{ $order->order_id }}">
@@ -468,6 +468,20 @@
           $.notify("Some field are required", 'error');
       }
     };
+
+$("#headingOne").click(
+function(){
+if($('#podetail').hasClass('table-list-section')){
+$("#podetail").removeClass("table-list-section").addClass("table-list-section-po-toggle");
+} else if ($('#podetail').hasClass('table-list-section-po-toggle')){
+$("#podetail").removeClass("table-list-section-po-toggle").addClass("table-list-section");
+}
+else{
+console.log('sorry');
+}
+
+});
+ 
 
 </script>
 

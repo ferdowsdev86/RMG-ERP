@@ -33,34 +33,17 @@ class SalarySheetCustomController extends Controller
         if(auth()->user()->hasRole('Buyer Mode')){
             return redirect('hrm/operation/salary-sheet');
         }
-        /*$value = 100;
-        // encrypt process
-        $encrypt = encryptStringValue($value);
-        // decrypt process
-    hr/operation/salary-sheet'    $decrypt = decryptStringValue($encrypt);
-        return $decrypt;*/
-        try {
-            //$data['getEmployees']  = Employee::getSelectIdNameEmployee();
-            $data['unitList']      = Unit::where('hr_unit_status', '1')
-                ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-                ->orderBy('hr_unit_name', 'desc')
-                ->pluck('hr_unit_name', 'hr_unit_id');
-            $data['locationList']  = Location::where('hr_location_status', '1')
-            ->whereIn('hr_location_id', auth()->user()->location_permissions())
-            ->orderBy('hr_location_name', 'desc')
-            ->pluck('hr_location_name', 'hr_location_id');
 
-            $data['areaList']      = Area::where('hr_area_status', '1')->pluck('hr_area_name', 'hr_area_id');
-            $data['floorList']     = Floor::getFloorList();
-            $data['deptList']      = Department::getDeptList();
-            $data['sectionList']   = Section::getSectionList();
-            $data['subSectionList'] = Subsection::getSubSectionList();
-            $data['salaryMin']      = Benefits::getSalaryRangeMin();
-            $data['salaryMax']      = Benefits::getSalaryRangeMax();
+        try {
+            $data['unitList']      = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id');
+            $data['locationList']  = collect(location_by_id())->pluck('hr_location_name', 'hr_location_id');
+            $data['areaList']      = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
+            $data['salaryMin']     = 0;
+            $data['salaryMax']     = Benefits::getSalaryRangeMax();
             $data['getYear']       = HrMonthlySalary::select('year')->distinct('year')->orderBy('year', 'desc')->pluck('year');
             return view('hr.operation.salary.index', $data);
         } catch(\Exception $e) {
-            return $e->getMessage();
+            return back()->with($e->getMessage());
         }
     }
 
@@ -77,7 +60,7 @@ class SalarySheetCustomController extends Controller
             $data['deptList']      = Department::getDeptList();
             $data['sectionList']   = Section::getSectionList();
             $data['subSectionList'] = Subsection::getSubSectionList();
-            $data['salaryMin']      = Benefits::getSalaryRangeMin();
+            $data['salaryMin']      = 0;
             $data['salaryMax']      = Benefits::getSalaryRangeMax();
             //return $data;
             return view('hr.reports.salary_sheet_extra_ot', $data);
@@ -577,7 +560,7 @@ class SalarySheetCustomController extends Controller
         }
     }
 
-    function empDisbursed(Request $request){
+    public function empDisbursed(Request $request){
         $input = $request->all();
         $result = array();
         $result['status'] = 'error';

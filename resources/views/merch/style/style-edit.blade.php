@@ -89,7 +89,7 @@
                 <a href="#">Style</a>
             </li>
             <li class="active">Style Edit</li>
-            <li>{{ $style->stl_type == 'D' ? 'Development' : 'Bulk'}}</li>
+            {{-- <li>{{ $style->stl_type == 'D' ? 'Development' : 'Bulk'}}</li> --}}
             <li class="top-nav-btn">
                 <a class="btn btn-sm btn-primary" href="{{ url('merch/style/style_list') }}"><i class="las la-list"></i></a>
             </li>
@@ -109,7 +109,9 @@
                         <div class="row">
                             <div class="col-sm-6">
 {{--                                <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development" required="required" readonly>--}}
-                                <span style="color: green">* Production Type ({{ $style->stl_type == 'D' ? 'Development' : 'Bulk'}})</span>
+                                <span style="color: green">* Production Type </span>
+                                {{-- <span style="color: green">* Production Type ({{ $style->stl_type == 'Development' ? 'Development' : 'Bulk'}})</span> --}}
+
                                 <div class="row mt-3">
 
                                     <div class="col-sm-6" id="buyerSection">
@@ -167,11 +169,16 @@
 
                                         </div>
 
-                                        <div class="form-group">
-                                            <input type="checkbox" {{$style->stl_type == 'D' ? 'checked' : ''}} data-toggle="toggle" name="stl_order_type" data-on="Development" data-off="Bulk" data-onstyle="primary" data-offstyle="info">
+                                        
+                                        <div class="form-group has-float-label " >
+                                            <input type="text" placeholder="Enter Text" autocomplete="off" class=" form-control" value="{{ $style->techpack_name }}" />
+                                            <label for="stl_product_name" > Techpack</label>
                                         </div>
+                                        
 
-                                        <div class="form-group">
+                                        
+
+                                        <div class="form-group" style="margin-top:15px;">
                                             <button class="btn btn-success" type="submit">
                                                 Update  &nbsp;
                                             </button>
@@ -206,6 +213,16 @@
                                         <div class="form-group has-float-label select-search-group">
                                             {{ Form::select('mr_sample_style[]', $sampleType, $samples, ['id'=>'mr_sample_style', 'class'=> 'form-control ','multiple']) }}
                                             <label for="mr_sample_style"> Sample Type  </label>
+                                        </div>
+
+                                        <div class="form-group file-zone">
+                                        <label> Techpack Upload </label>
+                                        <input type="file" name="techpack" id="techpack" data-validation="mime size" data-validation-allowing="docx, doc, pdf, jpg, png, jpeg" data-validation-max-size="1M"
+                                        data-validation-error-msg-size="You can not upload file larger than 1MB" data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
+                                        <span id="upload_error" class="red" style="display: none; font-size: 14px;">You can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(<1 MB).</span>
+                                        </div> 
+                                        <div class="form-group">
+                                            <input type="checkbox" {{$style->stl_type == 'D' ? 'checked' : ''}} data-toggle="toggle" name="stl_order_type" data-on="Development" data-off="Bulk" data-onstyle="primary" data-offstyle="info">
                                         </div>
                                        {{--  @php dd($sampleType); @endphp --}}
 

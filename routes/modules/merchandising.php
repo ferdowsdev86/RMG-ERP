@@ -163,6 +163,21 @@ Route::group(['prefix' => 'merch/search','namespace' => 'Merch\Search'], functio
 
 });
 
+
+/*
+*--------------------------------------------------------------
+* Reports
+*--------------------------------------------------------------
+*/
+
+
+
+Route::group(['prefix' => 'merch/reports','namespace' => 'Merch\Report'], function(){
+	Route::get('/', 'NewReportController@index');
+	Route::get('style_details', 'NewReportController@styleDetails');
+	Route::get('style_details_data', 'NewReportController@getData');
+});
+
 /*
 *--------------------------------------------------------------
 * Page load
@@ -257,7 +272,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('coloredit/{clr_id}', 'MaterialController@colorEdit');
 	Route::post('colorupdate', 'MaterialController@colorUpdate');
 
-	// article 
+	//article 
 	Route::get('article/{sup_id}', 'ArticleController@articleForm');
 	Route::get('article', 'ArticleController@articleForm');
 	Route::post('article_store', 'ArticleController@articleStore');

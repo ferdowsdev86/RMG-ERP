@@ -191,7 +191,10 @@
                                                 @if($date == $info['firstDayMonth'] && date('Y-m', strtotime($info['as_doj'])) == $info['yearMonth'])
                                                 <span style="height: auto;float:right;" class="label label-danger pull-right">Joining</span>
                                                 @endif
-                                                @if(isset($otPresentDate[$date]))
+                                                @if(isset($generalDate[$date]))
+                                                <span style="height: auto;float:right;" class="label label-warning pull-right">Weekend-General</span>
+                                                @endif
+                                                @if(isset($otPresentDate[$date]) && $info['as_ot'] == 1)
                                                 <span style="height: auto;float:right;" class="label label-warning pull-right">OT</span>
                                                 @endif
                                             </td> 

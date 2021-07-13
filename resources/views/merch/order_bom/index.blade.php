@@ -17,7 +17,7 @@
             width: 100px !important;
         }
         .checkBoxZindex {
-           
+
             z-index: 2 !important;
         }
     </style>
@@ -82,13 +82,14 @@
                                                     {{-- <th width="80">Extra Qty</th> --}}
                                                     <th width="80">Total<br>Consumption</th>
                                                 {{--<th width="80">Order <br> Qty</th>--}}
-                                                <th width="80">Required <br> Qty</th> 
+                                                <th width="80">Garments <br> Qty</th>
+                                                <th width="80">Required <br> Qty</th>
                                                 </tr>
                                             </thead>
                                             @foreach($itemCategory as $itemCat)
                                             <tbody class="xyz-body">
                                                 <tr class="table-active">
-                                                    <td colspan="13"><h4 class="capilize">{{ $itemCat->mcat_name }}</h4></td>
+                                                    <td colspan="14"><h4 class="capilize">{{ $itemCat->mcat_name }}</h4></td>
                                                 </tr>
                                                 @if(count($groupBom) > 0 && isset($groupBom[$itemCat->mcat_id]))
                                                 @foreach($groupBom[$itemCat->mcat_id] as $itemBom)
@@ -247,10 +248,16 @@
                                                             <input type="text" step="any" min="0" name="totalconsumption[]" id="totalconsumption_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly value="{{ round($itemBom->total,4) }}">
                                                         </td>
 
+
                                                         <td>
-                                                            <input type="text" step="any" min="0" name="requiredqty[]" id="requiredqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly value="{{ round($itemBom->required_qty,4)}}">
+                                                            <input type="text" step="any" min="0" name="garments_qty[]" id="garments_qty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $itemBom->garments_qty }}">
                                                         </td>
-                                                          
+
+                                                        <td>
+{{--                                                            <input type="text" step="any" min="0" name="requiredqty[]" id="requiredqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly value="{{ round($itemBom->required_qty,4)}}">--}}
+                                                            <input type="text" step="any" min="0" name="requiredqty[]" id="requiredqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly value="{{ round(($itemBom->garments_qty*$itemBom->total),4)}}">
+                                                        </td>
+
                                                     </tr>
                                                 @endforeach
                                                 @endif
@@ -352,6 +359,11 @@
                                                     <td>
                                                         <input type="text" step="any" min="0" value="0" name="extraqty[]" id="extraqty_{{ $itemCat->mcat_id}}_1" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  readonly>
                                                     </td>
+
+                                                    <td>
+                                                        <input type="text" step="any" min="0" name="garments_qty[]" id="garments_qty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-category="{{ $itemCat->mcat_id }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  >
+                                                    </td>
+
                                                     <td>
                                                         <input type="text" step="any" min="0" value="0" name="total[]" id="total_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly>
                                                     </td>
@@ -425,13 +437,16 @@
       //    }
       // }
       var form = $("#bomForm");
+
       if (isValid){
+
          $.ajax({
             type: "POST",
             url: '{{ url("/merch/order/bom-ajax-store") }}',
             headers: {
                 'X-CSRF-TOKEN': '{{ csrf_token() }}',
             },
+
             data: form.serialize(), // serializes the form's elements.
             success: function(response)
             {
@@ -496,7 +511,7 @@ else{
 }
 
 });
- 
+
 
 </script>
 

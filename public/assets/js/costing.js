@@ -60,8 +60,6 @@ function changeCost(thisvalue, type) {
     var extraCon = index.find(".extra").text();
     var unitprice = index.find(".unitprice").val();
 
-    console.log("unitprice = "+ unitprice);
-
     fob = (isNaN(fob) || fob == '')?'0':fob;
     lc = (isNaN(lc) || lc == '')?'0':lc;
     freight = (isNaN(freight) || freight == '')?'0':freight;
@@ -80,10 +78,6 @@ function changeCost(thisvalue, type) {
     } else {
         totalpercost = parseFloat(parseFloat(unitprice)*parseFloat(comsumptionEx)).toFixed(4);
     }
-
-    // set total price
-
-    console.log("Total Per cost = "+ totalpercost);
 
     index.find(".totalpercost").html(totalpercost);
     if (fob > 0 || lc > 0 || freight > 0 ){

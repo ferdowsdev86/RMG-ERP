@@ -43,9 +43,16 @@ class SummaryReportController extends Controller
         $reportType['recruitment'] = 'Recruitment';
         $reportType['absentreason'] = 'Habitual Absent List';
         $reportType['latewarning'] = 'late warning Letter';
-        
+        $reportType['linechangedaily'] = 'Current Line Wise Manpower';
 
-        return view('hr/reports/summary/index', compact('unitList','areaList','locationList','reportType'));
+         $signatory_name= DB::table('hr_signatory_name')
+        ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+        ->orderBy('as_name','asc')
+        ->pluck('as_name', 'as_id');
+
+        // dd($signatory_name,$unitList);
+
+        return view('hr/reports/summary/index', compact('unitList','areaList','locationList','reportType','signatory_name'));
 	}
 
     public function attendanceReport(Request $request)
@@ -534,4 +541,7 @@ class SummaryReportController extends Controller
         $filename .= '.xlsx';
         return Excel::download(new SummaryExport($input), $filename);
     }
+
+
+
 }

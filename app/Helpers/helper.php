@@ -539,6 +539,7 @@ if(!function_exists('get_employee_by_id'))
                 'dp.hr_department_name_bn',
                 'dg.hr_designation_name',
                 'dg.hr_designation_name_bn',
+                'dg.hr_designation_grade',
                 'a.*',
                 'be.*',
                 'm.*',
@@ -1289,6 +1290,21 @@ if(!function_exists('unit_authorization_check')){
             return 'yes';
         }
         return 'no';
+    }
+}
+
+if(!function_exists('unit_authorization_by_id')){
+    function unit_authorization_by_id()
+    {
+        return collect(unit_by_id())->filter(function($q, $key){
+            $checkUnit = unit_authorization_check($q['hr_unit_id']);
+            if($checkUnit == 'no'){
+                unset($key);
+            }else{
+                return $q;
+            }
+
+        });
     }
 }
 

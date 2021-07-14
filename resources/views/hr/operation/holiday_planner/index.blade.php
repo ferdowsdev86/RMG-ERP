@@ -43,18 +43,16 @@
             </ul><!-- /.breadcrumb -->
  
         </div>
-
-        @include('inc/message')
         <div class="page-content"> 
             <div class="panel">
-            <div class="panel-body text-center p-2">
-                @foreach(array_reverse($months) as $k => $i)
-                    <a href="{{url('hr/operation/holiday-planner?year_month='.$k)}}" class="nav-year @if($k== $month) bg-primary text-white @endif" data-toggle="tooltip" data-placement="top" title="" data-original-title="Holiday list of {{$i}}" >
-                        {{$i}}
-                    </a>
-                @endforeach
+                <div class="panel-body text-center p-2">
+                    @foreach(array_reverse($months) as $k => $i)
+                        <a href="{{url('hr/operation/holiday-planner?year_month='.$k)}}" class="nav-year @if($k== $month) bg-primary text-white @endif" data-toggle="tooltip" data-placement="top" title="" data-original-title="Holiday list of {{$i}}" >
+                            {{$i}}
+                        </a>
+                    @endforeach
+                </div>
             </div>
-        </div>
             <div class="panel panel-info"> 
                 <div class="panel-body">
 

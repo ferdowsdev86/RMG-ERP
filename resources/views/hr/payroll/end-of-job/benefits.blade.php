@@ -159,40 +159,13 @@
     $(document).ready(function(){
 
         var associate = '{{request()->get('associate')}}';
+        var left_date = '{{date("Y-m-d")}}';
+        var effective_date = '{{date("Y-m-d")}}';
         if(associate){
             employe_info(associate);
         }
 
-        $('#benefit_on').on('change', function(){     
-
-            var category = $(this).val();
-            if(category == ''){
-                $('#save_button').attr('disabled', 'disabled');
-                $('#pay_button').prop('disabled', 'disabled');
-            }
-            else{
-                $('#save_button').removeAttr('disabled');
-                $('#pay_button').removeAttr('disabled');
-
-                if(category == 'on_death'){
-                    $('#death_reason_div').show();
-                }else{
-                    $('#death_reason_div').hide();
-                }
-
-                if(category == 'on_resign' || category == 'on_terminate'){
-                    $('#notice_pay_div').show();
-                }else{
-                    $('#notice_pay_div').hide();
-                }
-
-                if(category == 'on_dismiss'){
-                    $('#suspension_days_div').show();
-                }else{
-                    $('#suspension_days_div').hide();
-                }
-            }
-        });
+        
 
 
         $('#associate').on('change', function(){
@@ -216,11 +189,14 @@
                         $('.demo-profile').hide();
                         $('#employee-profile-render').html(data.profile)
                         if(data.has_benefits == 1){
+
                             $('#benefit-voucher').html(data.benefits);
                             $('#salary-voucher').html(data.salary);
                             $('.operation').hide();
 
                         }else{
+                            left_date  = data.attendance.left_date;
+                            effective_date = data.attendance.effective_date;
                             $('#benefit-voucher').html(data.attendance.job_card);
                             $('#status_date').val(data.attendance.effective_date);
                             $('#salary_date').val(data.attendance.last_date);
@@ -231,6 +207,7 @@
                     },
                     error: function(data)
                     {
+                        effective_date = '';
                         $.notify(data,'error');
                         $('#employee-profile-render').html('')
                         $('#benefit-voucher').html('');
@@ -249,6 +226,44 @@
 
         }
 
+        $('#benefit_on').on('change', function(){     
+
+            var category = $(this).val();
+            if(category == ''){
+                $('#save_button').attr('disabled', 'disabled');
+                $('#pay_button').prop('disabled', 'disabled');
+            }
+            else{
+                $('#save_button').removeAttr('disabled');
+                $('#pay_button').removeAttr('disabled');
+
+                if(category == 'on_left'){
+                    $('#status_date').val(left_date);
+                    $.notify('Effective date has been changed for left employee')
+                }else{
+                    $('#status_date').val(effective_date);
+                }
+
+                if(category == 'on_death'){
+                    $('#death_reason_div').show();
+                }else{
+                    $('#death_reason_div').hide();
+                }
+
+                if(category == 'on_resign' || category == 'on_terminate'){
+                    $('#notice_pay_div').show();
+                }else{
+                    $('#notice_pay_div').hide();
+                }
+
+                if(category == 'on_dismiss'){
+                    $('#suspension_days_div').show();
+                }else{
+                    $('#suspension_days_div').hide();
+                }
+            }
+        });
+
         $(document).on('click','#pay_button', function()
         {
             
@@ -266,6 +281,7 @@
                     benefit_on      : $('#benefit_on').val(),
                     associate_id    : $('#associate').val(),
                     status_date     : $('#status_date').val(),
+                    salary_date     : $('#salary_date').val(),
                     death_reason    : $('#death_reason').val(),
                     suspension_days : $('#suspension_days').val(),
                     notice_pay      : notice_pay

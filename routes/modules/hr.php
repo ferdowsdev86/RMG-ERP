@@ -1660,9 +1660,8 @@ Route::post('hr/audit/action/maternity_leave', 'Audit\Hr\MaternityAuditControlle
 
 Route::get('hr/preview/maternity-benefits/{id}', 'Hr\Operation\MaternityPaymentController@previewBenefits');
 
-Route::get('hr/payroll/end-of-job-audit', 'Audit\Hr\MaternityAuditController@index');
-
-Route::get('hr/audit/fetch/end-of-job', 'Audit\Hr\MaternityAuditController@fetch');
-Route::post('hr/audit/action/end-of-job', 'Audit\Hr\MaternityAuditController@action');
+Route::get('hr/payroll/end-of-job-audit', 'Audit\Hr\EndOfJobAuditController@index');
+Route::get('hr/audit/fetch/end-of-job', 'Audit\Hr\EndOfJobAuditController@fetch');
+Route::post('hr/audit/action/end-of-job', 'Audit\Hr\EndOfJobAuditController@action');
 
 Route::get('hr/preview/end-of-job-benefits/{id}', 'Hr\Operation\MaternityPaymentController@previewBenefits');

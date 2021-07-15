@@ -38,7 +38,11 @@
                 </li>
                 <li class="active"> Holiday : {{\Carbon\Carbon::parse($month)->format('F, Y')}}</li>
                 <li class="top-nav-btn">
-                    <a href="{{ url('hr/operation/holiday-planner/create')}}" class="pull-right btn btn-sm  btn-primary"> <i class="fa fa-plus"></i> Holiday Entry</a>
+                    <a href="{{ url('hr/operation/holiday-planner/create')}}" class="btn btn-sm  btn-primary"> <i class="fa fa-plus"></i> Holiday Entry</a>
+                    @php
+                        $url = Request::fullUrl();
+                    @endphp
+                    <a href="{{ $url.'&view=calendar' }}" class=" btn btn-sm  btn-success"> <i class="fa fa-calendar"></i> Calendar view</a>
                 </li>
             </ul><!-- /.breadcrumb -->
  

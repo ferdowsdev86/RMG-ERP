@@ -32,8 +32,32 @@ class HolidayPlannerController extends Controller
             $months[$max->format('Y-m')] = $max->format('M, y');
             $max = $max->subMonth(1);
         }
+        if($request->view && $request->view == 'calendar'){
+            $data = $this->getDateRangeWisePlanner($month, 1);
+            $defaultDate = date('Y-m-d', strtotime($month.'-01'));
+            return view('hr.operation.holiday_planner.calendar', compact('unit','month','months', 'data', 'defaultDate'));
+        }
         // return $months;
         return view('hr.operation.holiday_planner.index', compact('unit','month','months'));
+    }
+
+    public function getDateRangeWisePlanner($yearMonth='', $unit='')
+    {
+        $yearMonth = $yearMonth??date('Y-m');
+        $startDate = date('Y-m-d', strtotime($yearMonth.'-01'));
+        $endDate = date('Y-m-t', strtotime($startDate));
+        if($unit == ''){
+            $unitId = collect(unit_authorization_by_id())->pluck('hr_unit_id');
+        }else{
+            $unitId[] = $unit;
+        }
+        
+        $data = YearlyHolyDay::
+            whereBetween('hr_yhp_dates_of_holidays', [$startDate, $endDate])
+            ->whereIn('hr_yhp_unit', $unitId)
+            ->orderBy('hr_yhp_dates_of_holidays', 'asc')
+            ->get();
+        return $data;
     }
 
     /**
@@ -44,17 +68,8 @@ class HolidayPlannerController extends Controller
     public function list(Request $request)
     {
         $unit = unit_by_id();
-        $startDate = date('Y-m-d', strtotime($request->year_month.'-01'));
-        $endDate = date('Y-m-t', strtotime($startDate));
+        $data = $this->getDateRangeWisePlanner($request->year_month);
 
-        $unitId = collect(unit_authorization_by_id())->pluck('hr_unit_id');
-        
-        $data = YearlyHolyDay::
-            whereBetween('hr_yhp_dates_of_holidays', [$startDate, $endDate])
-            ->whereIn('hr_yhp_unit', $unitId)
-            ->orderBy('hr_yhp_dates_of_holidays', 'asc')
-            ->get();
-        
         return Datatables::of($data)
             ->addIndexColumn()
             ->editColumn('hr_unit_name', function($data) use ($unit){

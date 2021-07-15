@@ -34,7 +34,7 @@ class TestXYZController extends Controller
     }
     public function rfidUpdate()
     {
-        return $this->manualInPunch();
+        return $this->incentiveBonusAql();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -2743,10 +2743,10 @@ class TestXYZController extends Controller
     public function incentiveBonus($value='')
     {
         $getData = [];
-        $getEmployee = DB::table('hr_as_basic_info')
-        ->whereIn('as_unit_id', [1,4,5])
-        ->get()
-        ->keyBy('associate_id');
+        // $getEmployee = DB::table('hr_as_basic_info')
+        // ->whereIn('as_unit_id', [1,4,5])
+        // ->get()
+        // ->keyBy('associate_id');
         $d = [];
         $ud = [];
         foreach($getData as $data){
@@ -2764,6 +2764,113 @@ class TestXYZController extends Controller
             }
         }
         return $d;
+        if(count($d) > 0){
+            $chunk = collect($d)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_incentive_bonus')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        return ($ud);
+        return count($d);
+    }
+    public function incentiveBonusAql($value='')
+    {
+        $getData = array(
+            0 => array('ID' => '1000', 'amount' => '40'),
+            1 => array('ID' => '1001', 'amount' => '40'),
+            2 => array('ID' => '1024', 'amount' => '40'),
+            3 => array('ID' => '1031', 'amount' => '40'),
+            4 => array('ID' => '1044', 'amount' => '40'),
+            5 => array('ID' => '1047', 'amount' => '40'),
+            6 => array('ID' => '1079', 'amount' => '40'),
+            7 => array('ID' => '1089', 'amount' => '40'),
+            8 => array('ID' => '1115', 'amount' => '40'),
+            9 => array('ID' => '1117', 'amount' => '40'),
+            10 => array('ID' => '1121', 'amount' => '40'),
+            11 => array('ID' => '1127', 'amount' => '40'),
+            12 => array('ID' => '1213', 'amount' => '40'),
+            13 => array('ID' => '1220', 'amount' => '40'),
+            14 => array('ID' => '1236', 'amount' => '40'),
+            15 => array('ID' => '1241', 'amount' => '40'),
+            16 => array('ID' => '1257', 'amount' => '40'),
+            17 => array('ID' => '1314', 'amount' => '40'),
+            18 => array('ID' => '1323', 'amount' => '40'),
+            19 => array('ID' => '1329', 'amount' => '40'),
+            20 => array('ID' => '1347', 'amount' => '40'),
+            21 => array('ID' => '1385', 'amount' => '40'),
+            22 => array('ID' => '1387', 'amount' => '40'),
+            23 => array('ID' => '1397', 'amount' => ''),
+            24 => array('ID' => '1429', 'amount' => '40'),
+            25 => array('ID' => '1468', 'amount' => '40'),
+            26 => array('ID' => '1469', 'amount' => ''),
+            27 => array('ID' => '1475', 'amount' => '40'),
+            28 => array('ID' => '1483', 'amount' => '40'),
+            29 => array('ID' => '1491', 'amount' => '40'),
+            30 => array('ID' => '1498', 'amount' => '40'),
+            31 => array('ID' => '1543', 'amount' => '40'),
+            32 => array('ID' => '1579', 'amount' => '40'),
+            33 => array('ID' => '1617', 'amount' => '40'),
+            34 => array('ID' => '1714', 'amount' => '40'),
+            35 => array('ID' => '1719', 'amount' => '40'),
+            36 => array('ID' => '1725', 'amount' => '40'),
+            37 => array('ID' => '1889', 'amount' => '40'),
+            38 => array('ID' => '2157', 'amount' => '40'),
+            39 => array('ID' => '2354', 'amount' => '40'),
+            40 => array('ID' => '2465', 'amount' => '40'),
+            41 => array('ID' => '2540', 'amount' => '40'),
+            42 => array('ID' => '2588', 'amount' => '40'),
+            43 => array('ID' => '2682', 'amount' => '40'),
+            44 => array('ID' => '2732', 'amount' => ''),
+            45 => array('ID' => '2741', 'amount' => '40'),
+            46 => array('ID' => '112833', 'amount' => '40'),
+            47 => array('ID' => '2846', 'amount' => '40'),
+            48 => array('ID' => '2866', 'amount' => '40'),
+            49 => array('ID' => '2956', 'amount' => '25'),
+            50 => array('ID' => '3047', 'amount' => '25'),
+            51 => array('ID' => '3053', 'amount' => '25'),
+            52 => array('ID' => '3183', 'amount' => '25'),
+            53 => array('ID' => '3584', 'amount' => '25'),
+            54 => array('ID' => '3637', 'amount' => ''),
+            55 => array('ID' => '3757', 'amount' => '25'),
+            56 => array('ID' => '3898', 'amount' => '40'),
+            57 => array('ID' => '4047', 'amount' => '40'),
+            58 => array('ID' => '4049', 'amount' => '40'),
+            59 => array('ID' => '4204', 'amount' => '40'),
+            60 => array('ID' => '6258', 'amount' => '40'),
+            61 => array('ID' => '111797', 'amount' => '40'),
+            62 => array('ID' => '112797', 'amount' => '40'),
+            63 => array('ID' => '113097', 'amount' => '40'),
+            64 => array('ID' => '111937', 'amount' => '40'),
+            65 => array('ID' => '112828', 'amount' => '40'),
+            66 => array('ID' => '111930', 'amount' => '40'),
+            67 => array('ID' => '111936', 'amount' => '40'),
+            68 => array('ID' => '112799', 'amount' => '40'),
+        );
+        $d = [];
+        $ud = [];
+        foreach($getData as $data){
+            $query = DB::table('hr_as_basic_info')
+            ->where('as_unit_id', 3);
+            if(strlen($data['ID']) > 4){
+                $query->where('associate_id', 'LIKE', '%'.$data['ID'].'%');
+            }else{
+                $query->where('as_oracle_code', 'LIKE', '%'.$data['ID'].'%');
+            }
+            $employee = $query->first();
+            $date = '2021-06-15';
+            $line = 'A02';
+            if($employee != '' && $employee->as_id != '' && $data['amount'] != ''){
+                $d[] = [
+                    'as_id' => $employee->as_id,
+                    'date' => date('Y-m-d', strtotime($date)),
+                    'amount' => $data['amount'],
+                    'line_id' => $line
+                ];
+            }else{
+                $ud[] = $data;
+            }
+        }
+        return $ud;
         if(count($d) > 0){
             $chunk = collect($d)->chunk(200);
             foreach ($chunk as $key => $n) {        

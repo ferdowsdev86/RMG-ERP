@@ -84,7 +84,7 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
                 <p style="margin:0;padding: 0;text-align: right;">
                     সর্বমোট টাকার পরিমানঃ <span style="color:hotpink" >{{Custom::engToBnConvert(bn_money($total_salary_per_page))}}</span>
                 </p>
-                $list_total_ot = array_column(array_column($lists, 'salary'),'ot_rate');
+                {{-- $list_total_ot = array_column(array_column($lists, 'salary'),'ot_rate'); --}}
                 <p style="margin:0;padding: 0;text-align: right;">
                     মোট কর্মী/কর্মচারীঃ <span style="color:hotpink" >{{Custom::engToBnConvert($total_employee_per_page)}}</span>
                 </p>

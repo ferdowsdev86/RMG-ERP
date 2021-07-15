@@ -43,7 +43,7 @@ class AttendanceFileProcessController extends Controller
             'device' => 'required_if:unit,==,3',
             'device' => 'required_if:unit,==,1'
         ]);
-        $input = $request->all();
+
         if ($validator->fails())
         {
             toastr()->error('Unit/Device etc required');

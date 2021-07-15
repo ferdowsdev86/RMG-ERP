@@ -22,6 +22,9 @@
         background: #eff7f8;
         display: inline-block;
     }
+    .fc-header-toolbar{
+        display: none !important;
+    }
 </style>
 <link rel="stylesheet" href="{{ asset('assets/css/fullcalendar2.min.css') }}">
 @endpush
@@ -59,9 +62,12 @@
             <div class="panel panel-info"> 
                 <div class="panel-body">
                     <div class="row justify-content-sm-center">
+                        @foreach($unitHoliday as $key=> $holiday)
                         <div class="col-sm-6">
-                            <div id="event-calendar"></div>
+                            <h4 class="text-center mt-4">{{ $unit[$key] }} - {{ date('F Y', strtotime($month)) }}</h4>
+                            <div id="event-calendar-{{$key}}"></div>
                         </div>
+                        @endforeach
                     </div>
                 </div>
             </div>
@@ -75,28 +81,41 @@
 $(document).ready(function() {
     var i = 0;
     var subArrayDate = new Array();
-    $('#event-calendar').fullCalendar({
+    @foreach($unitHoliday as $k=> $data)
+    var unitid = '{{ $k }}'
+    $('#event-calendar-'+unitid).fullCalendar({
         defaultDate: '{{ $defaultDate }}', //'2014-11-10',
         header: {
             left: '',
-            center: 'title',
+            center: '',
             right: ''
+        },
+        viewRender: function(view, element) {
+          view.title = 'Your Custom Title';
         },
         defaultView: 'month',
         events: [
             @foreach($data as $d)
                 {
                     title : '{{ $d->hr_yhp_comments }}',
+                    description : '{{ $d->hr_yhp_comments }}',
                     start : '{{ $d->hr_yhp_dates_of_holidays }}',
                     end   : '{{ $d->hr_yhp_dates_of_holidays }}',
                     
                 },
             @endforeach
         ],
+        eventRender: function(info) {
+            $(info.el).tooltip({
+                title: ((info.event || {}).extendedProps || {}).description,
+                container: 'body',
+                delay: { "show": 50, "hide": 50 }
+            });
+        },
         selectable: false,
         
     });
-    
+    @endforeach
 });
 
 </script>

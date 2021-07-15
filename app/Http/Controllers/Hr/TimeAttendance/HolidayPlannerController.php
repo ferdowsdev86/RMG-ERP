@@ -33,9 +33,10 @@ class HolidayPlannerController extends Controller
             $max = $max->subMonth(1);
         }
         if($request->view && $request->view == 'calendar'){
-            $data = $this->getDateRangeWisePlanner($month, 1);
+            $unitHoliday = collect($this->getDateRangeWisePlanner($month))->groupBy('hr_yhp_unit');
             $defaultDate = date('Y-m-d', strtotime($month.'-01'));
-            return view('hr.operation.holiday_planner.calendar', compact('unit','month','months', 'data', 'defaultDate'));
+            $unit = collect(unit_authorization_by_id())->pluck('hr_unit_name', 'hr_unit_id');
+            return view('hr.operation.holiday_planner.calendar', compact('unit','month','months', 'unitHoliday', 'defaultDate'));
         }
         // return $months;
         return view('hr.operation.holiday_planner.index', compact('unit','month','months'));

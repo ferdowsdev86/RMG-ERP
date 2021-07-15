@@ -75,13 +75,14 @@
                                                     <th width="80">Consumption</th>
                                                     <th width="80">Extra (%)</th>
                                                     <th width="80">Extra Qty</th>
+                                                    <th width="80">Garments <br> Qty</th>
                                                     <th width="80">Total</th>
                                                 </tr>
                                             </thead>
                                             @foreach($itemCategory as $itemCat)
                                             <tbody class="xyz-body">
                                                 <tr class="table-active">
-                                                    <td colspan="13"><h4 class="capilize">{{ $itemCat->mcat_name }}</h4></td>
+                                                    <td colspan="14"><h4 class="capilize">{{ $itemCat->mcat_name }}</h4></td>
                                                 </tr>
                                                 @if(count($groupBom) > 0 && isset($groupBom[$itemCat->mcat_id]))
                                                 @foreach($groupBom[$itemCat->mcat_id] as $itemBom)
@@ -237,6 +238,11 @@
                                                         <td>
                                                             <input type="text" step="any" min="0" name="extraqty[]" id="extraqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  readonly value="{{ $itemBom->qty }}">
                                                         </td>
+
+                                                        <td>
+                                                            <input type="text" step="any" min="0" name="garments_qty[]" id="garments_qty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-category="{{ $itemBom->mcat_id }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $itemBom->garments_qty }}">
+                                                        </td>
+
                                                         <td>
                                                             <input type="text" step="any" min="0" name="total[]" id="total_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly value="{{ $itemBom->total }}">
                                                         </td>
@@ -341,6 +347,9 @@
                                                     </td>
                                                     <td>
                                                         <input type="text" step="any" min="0" value="0" name="extraqty[]" id="extraqty_{{ $itemCat->mcat_id}}_1" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  readonly>
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" step="any" min="0" name="garments_qty[]" id="garments_qty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-category="{{ $itemBom->mcat_id }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" >
                                                     </td>
                                                     <td>
                                                         <input type="text" step="any" min="0" value="0" name="total[]" id="total_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly>
@@ -481,7 +490,7 @@ console.log('sorry');
 }
 
 });
- 
+
 
 </script>
 

@@ -6,7 +6,7 @@ $urldata = http_build_query($input)."&export=V"."\n";
 @endphp
 
 
-<a href='{{ url("hr/reports/latewarning?$urldata")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 23px; left: 66px;"><i class="fa fa-file-excel-o"></i></a>
+<a href='{{ url("hr/reports/latewarning?$urldata")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 15px; left: 66px;"><i class="fa fa-file-excel-o"></i></a>
 
   
 

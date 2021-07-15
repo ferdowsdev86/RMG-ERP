@@ -435,8 +435,8 @@ $("#latecountdiv").hide();
                 $("#xxxx").hide();
                 $("#1").hide();
                 $("#0").hide();
-                $("#employeeid").show();
-                $("#latecountdiv").show();
+                // $("#employeeid").show();
+                // $("#latecountdiv").show();
 
            
                  url = '{{ url("hr/reports/linechangedaily") }}';
@@ -650,8 +650,18 @@ $("#latecount").val(4).trigger('change');
        console.log(manager);
 
             if (manager==='null' ) {
-                 $.notify('Select Signatory Manager Name', 'error');
+                $("#managerdiv .select2-container .select2-selection__rendered").css({
+                    'border': '1px solid red',
+                    'border-radius': '5px',
+                    'height': '28px'
+                });
+                $.notify('Select Signatory Manager Name', 'error');
                 }else{
+                $("#managerdiv .select2-container .select2-selection__rendered").css({
+                    'border': '1px solid green',
+                    'border-radius': '5px',
+                    'height': '28px'
+                });
                 viewletter($(this).data('id'));
             }  
      

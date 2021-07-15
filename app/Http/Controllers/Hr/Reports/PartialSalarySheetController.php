@@ -717,7 +717,7 @@ return view('hr.operation.salary.partial_salary_loadtabledata1', compact('basic_
                                 }
         $last_day=date('t', strtotime($salary_from_date ));
         $salary_payable=($arrr[0]->ben_current_salary/$last_day) *($tot_present) ;
-        $total_payable=(((($arrr[0]->ben_current_salary/$last_day) *($tot_present) +$tot_ot_amount)) -0);
+        $total_payable=ceil((((($arrr[0]->ben_current_salary/$last_day) *($tot_present) +$tot_ot_amount)) -0));
 
         // $cash_pay=0;
         // $bank_pay=0;

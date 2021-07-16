@@ -74,9 +74,20 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
                     @endif
                 </h3>
                 <h5 style="margin:4px 10px;text-align:center;font-weight:600;font-size:11px;">
-                    বেতন/মজুরী এবং অতিরিক্ত সময়ের মজুরী
+                    {{-- বেতন/মজুরী এবং অতিরিক্ত সময়ের মজুরী --}}
+                     {{-- অগ্রীম  --}}
+                     বেতন/মজুরী (১৫ দিন)
                     <br/>
                     মাসঃ {{$month_year}}
+                    @if ($input['paymentType']=='cash')
+                    &nbsp; - ক্যাশ পে
+                    @endif
+                    @if ($input['paymentType']=='rocket')
+                    &nbsp; - ব্যাংক পে
+                    @endif
+                    @if ($input['paymentType']=='dbbl')
+                    &nbsp; - ব্যাংক পে
+                    @endif
                 </h5>
             </td>
             <td width="0%"> &nbsp;</td>

@@ -61,6 +61,11 @@
             </div>
             <div class="panel panel-info"> 
                 <div class="panel-body">
+                    <ul class="color-bar">
+                        <li><span class="color-label bg-warning"></span><span class="lib-label"> Weekend </span></li>
+                        <li><span class="color-label bg-primary"></span><span class="lib-label"> OT</span></li>
+                        <li><span class="color-label bg-success"></span><span class="lib-label"> General</span></li>
+                    </ul>
                     <div class="row justify-content-sm-center">
                         @foreach($unitHoliday as $key=> $holiday)
                         <div class="col-sm-6">
@@ -101,16 +106,31 @@ $(document).ready(function() {
                     description : '{{ $d->hr_yhp_comments }}',
                     start : '{{ $d->hr_yhp_dates_of_holidays }}',
                     end   : '{{ $d->hr_yhp_dates_of_holidays }}',
+                    className: '{{ $d->hr_yhp_open_status }}'
                     
                 },
             @endforeach
         ],
-        eventRender: function(info) {
-            $(info.el).tooltip({
-                title: ((info.event || {}).extendedProps || {}).description,
+        eventRender: function(info, element) {
+            $(element).tooltip({
+                title: info.description,
                 container: 'body',
                 delay: { "show": 50, "hide": 50 }
             });
+            // element.popover({
+            //   title: info.title,
+            //   content: info.description,
+            //   trigger: 'hover',
+            //   placement: 'top',
+            //   container: 'body'
+            // });
+            if(info.className == 0) {
+                element.css('background-color', '#fc9e5b');
+            }else if(info.className == 1){
+                element.css('background-color', '#31c02c');
+            }else if(info.className == 2){
+                element.css('background-color', '#089bab');
+            }
         },
         selectable: false,
         

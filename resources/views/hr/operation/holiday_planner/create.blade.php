@@ -161,7 +161,8 @@
                                                             <th width="2%">SL.</th>
                                                             <th width="15%">Holiday Name</th>
                                                             <th width="10%">Date</th>
-                                                            <th width="25%">Reference Comment</th>
+                                                            <th width="8%">Type</th>
+                                                            <th width="17%">Reference Comment</th>
                                                             <th width="10%">Reference date</th>
                                                         </tr>
                                                     </thead>
@@ -238,13 +239,13 @@ function saveHoliday(){
       data: data, // serializes the form's elements.
       success: function(response)
       {
-        // console.log(response)
-        if(response.type === 'success'){
-            setTimeout(function(){
-                window.location.href = response.url;
-            }, 500);
-        }
-        $.notify(response.message, response.type);
+        console.log(response)
+        // if(response.type === 'success'){
+        //     setTimeout(function(){
+        //         window.location.href = response.url;
+        //     }, 500);
+        // }
+        // $.notify(response.message, response.type);
         $(".app-loader").hide();
         
       },
@@ -266,6 +267,7 @@ $(".addmore").on('click',function(){
         html += '<td class="index">'+i+'</td>';
         html += '<td><input type="text" name="name[]" class="form-control" id="name_'+i+'"></td>';
         html += '<td><input type="date" value="" class="form-control" name="another_date[]" id="anotherdate_'+i+'"></td>';
+        html += '<td><select name="another_type[]" id="anothertype_'+i+'"><option value="1">Holiday</option><option value="2">Festival</option></select></td>';
         html += '<td><input type="text" value="" class="form-control" id="refcomment_'+i+'" name="ref_comment[]"></td>';
         html += '<td><input type="date" value="" class="form-control" id="refdate_'+i+'" name="ref_date[]"></td>';
         

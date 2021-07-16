@@ -40,7 +40,7 @@
                 <li class="top-nav-btn">
                     <a href="{{ url('hr/operation/holiday-planner/create')}}" class="btn btn-sm  btn-primary"> <i class="fa fa-plus"></i> Holiday Entry</a>
                     @php
-                        $url = Request::fullUrl();
+                        $url = url("hr/operation/holiday-planner?year_month=$month");
                     @endphp
                     <a href="{{ $url.'&view=calendar' }}" class=" btn btn-sm  btn-success"> <i class="fa fa-calendar"></i> Calendar view</a>
                 </li>

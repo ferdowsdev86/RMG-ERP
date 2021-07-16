@@ -128,6 +128,7 @@ class HolidayPlannerController extends Controller
             $data['message'] = 'Unit not select';
             return $data;
         }
+        return $input;
         DB::beginTransaction();
         try {
             $anotherDate = [];
@@ -381,7 +382,6 @@ class HolidayPlannerController extends Controller
         $endDate = date('t', strtotime($yearMonth.'-01'));
         $weekends= $weekends;
         
-        $data='';
         if(isset($weekends) && count($weekends) > 0){
             $totalDay = count($weekends);
             $dayDates = [];
@@ -391,20 +391,8 @@ class HolidayPlannerController extends Controller
                 $get_name = date('l', strtotime($date));
                 $dayDates[$get_name][] = $date; 
             }
-
-            for ($j=0; $j < $totalDay; $j++) { 
-                $selectDay = $weekends[$j];
-                if(in_array($selectDay, array_keys($dayDates))){
-                    $week = $dayDates[$selectDay];
-                    $data .= '<div class="col-sm-2 pl-0"><div class="card"><div class="card-header text-center min-h-62">'.$selectDay.' of <br>'.date('F Y', strtotime($yearMonth)).'</div><ul class="list-group list-group-flush">';
-                    foreach($week as $value){
-                        $data .= '<li class="list-group-item text-center">'.$value.'<input type="hidden" name="hr_yhp_dates_of_holidays[]" value="'. $value . '" /><input type="hidden" name="hr_yhp_comments[]" value="Weekend"/></li>';
-                    }
-                    $data .='</ul></div></div>';
-                }
-            }
-            
+            return view('hr.operation.holiday_planner.dates', compact('totalDay', 'weekends', 'dayDates', 'yearMonth'))->render();
         }
-        return $data;
+        return '';
     }
 }

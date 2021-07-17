@@ -999,6 +999,7 @@ public function printload(Request $request)
             ,"'.$request->line.'"
             )
             ');
+        // dd
    // dd($printload_date);
         $chank_size=$perpage;
         $printload_date=collect($printload_date)->chunk($chank_size)->toArray();

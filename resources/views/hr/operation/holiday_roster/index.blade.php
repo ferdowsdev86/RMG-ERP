@@ -47,7 +47,6 @@
         </div>
 
         <div class="panel panel-info">
-
             <div class="panel-body ">
                 <div class="row">
                     <div class="col-12">
@@ -104,7 +103,7 @@
                                     <label  for="emp_status" style="color: maroon;">Employee Status </label>
                                 </div>
                             </div>
-                            <div class="col-sm-3">
+                            <div class="col-sm-3 pl-0">
                                 <div class="form-group has-float-label select-search-group">
                                     <select class="form-control" id="dayType" name="searchtype">
                                         <option value="">Select Type</option>
@@ -116,16 +115,22 @@
                                 </div>
                                 <div class="form-group has-float-label">
                                     <input type="date" class="report_date datepicker form-control" id="dates" name="dates" placeholder="Y-m-d" multiple autocomplete="off" />
-                                    <label for="dates">Dates</label>
+                                    <label for="dates">Select Date</label>
                                 </div>
                                 <div class="row">
-                                    <div class="col pr-0">
+                                    <div class="col-sm-6">
                                         <div class="form-group has-float-label">
                                             <input type="date" class="report_date datepicker form-control" id="doj" name="doj" placeholder="Y-m-d" value="" autocomplete="off" />
-                                            <label for="doj">Date of Join</label>
+                                            <label for="doj">Date of Join To</label>
                                         </div>
                                     </div>
-                                    <div class="col">
+                                    <div class="col-sm-6 pl-0">
+                                        <div class="form-group has-float-label">
+                                            <input type="date" class="report_date datepicker form-control" id="doj_from" name="doj_from" placeholder="Y-m-d" value="" autocomplete="off" />
+                                            <label for="doj_from">Date of Join From</label>
+                                        </div>
+                                    </div>
+                                    {{-- <div class="col">
                                         <div class="form-group has-float-label select-search-group"> 
                                             <select id="condition" class="form-control" name="condition">
                                                 <option value="">Select Condition</option>
@@ -135,7 +140,7 @@
                                             </select>
                                             <label for="condition" style="color: maroon;">Condition </label>
                                         </div>
-                                    </div>
+                                    </div> --}}
                                   </div>
                                 <div class="form-group">
                                     <button class="btn btn-outline-success nextBtn btn-lg pull-right filter" type="button" ><i class="fa fa-search"></i> Search</button>
@@ -145,7 +150,6 @@
                     </div>
                 </div>
             </div>
-            <div class="panel-overlay"></div>
         </div>
         <div class="panel panel-info">
             <div class="panel-body">

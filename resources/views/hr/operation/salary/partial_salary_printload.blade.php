@@ -25,6 +25,7 @@ $total_ot_hour=0;
 $total_ot_amount=0;
 $total_payble=0;
 $total_stump=0;
+ $sl=0;
 
 @endphp
 
@@ -128,7 +129,7 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
                             </thead>
                             <tbody>
                                 @php
-                                $sl=0;
+                                // $sl=0;
 
                                 @endphp
                                
@@ -369,7 +370,7 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
 
 
                                 <td>
-                                <p style="margin:0;padding:0">
+                                <p style="padding:0; text-align:center;">
                                     <font style="color:hotpink"> {{ Custom::engToBnConvert(bn_money($printload_date2->total_payable))}}</font>
                                 </p>
                                 </td>

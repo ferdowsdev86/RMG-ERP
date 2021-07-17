@@ -386,10 +386,24 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
 
                          </tbody>
                         </table>
-                                    <div style="page-break-before: always !important;"></div>
+                                    {{-- <div style="page-break-before: always !important;"></div> --}}
                                      {{-- aminul --}}
-                                 @endforeach
 
+                                    <div class="page-break page-break-{{$pageKey}}">
+                                        <style type="text/css">
+                                            .page-break-{{$pageKey}}{
+                                                page-break-after: always; !important;
+                                            }
+                                        </style>    
+                                    </div>
+
+
+                                 @endforeach
+   <style type="text/css">
+        .page-break-{{$pageKey}}{
+            page-break-after: avoid; !important;
+        }
+    </style> 
 
 
         @if($pageKey>0) 

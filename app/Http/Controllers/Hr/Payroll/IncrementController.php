@@ -149,7 +149,11 @@ class IncrementController extends Controller
                                 'associate_id' => $data->associate_id
                             );
 
-                            $button .=" <button type=\"button\" onclick='printLetter(".json_encode($letter).")' class=\"btn btn-sm btn-danger\"><i class=\"fa fa-print\"></i></button"; 
+
+
+                            $button .=" <button type=\"button\" onclick='printLetter(".json_encode($letter).")' class=\"btn btn-sm btn-success\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment Letter Only'>  <i class=\"fa fa-print\"></i></button> 
+                            <button type=\"button\" onclick='printLetterboth_bn(".json_encode($letter).")' class=\"btn btn-sm btn-warning\"><i class=\"fa fa-print\" data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment & Promotion Letter'></i></button>"; 
+
                         }else{
                             $inType = $data->increment_type==2?'Yearly':'Special';
                             $dearStatus = $data->as_gender == 'Male'?'Mr.':'Mrs.';

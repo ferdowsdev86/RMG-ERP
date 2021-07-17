@@ -995,8 +995,11 @@ public function printload(Request $request)
             ,"'.$paymentType.'"
             ,"'.$location.'"
             ,"'.$request->printtype.'"
+            ,"'.$request->floor.'"
+            ,"'.$request->line.'"
             )
             ');
+        // dd
    // dd($printload_date);
         $chank_size=$perpage;
         $printload_date=collect($printload_date)->chunk($chank_size)->toArray();

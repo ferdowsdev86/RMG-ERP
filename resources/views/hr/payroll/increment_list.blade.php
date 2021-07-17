@@ -105,8 +105,8 @@ function printLetter(letter)
     $('#bn_letter_designation').text(letter.designation);
     $('#bn_letter_id').text(letter.associate_id);
     $('#bn_letter_section').text(letter.section);
-    $('#bn_prev_salary').text(letter.salary);
-    $('#bn_incr').text(letter.inc);
+    $('#bn_prev_salary').text(letter.Previous_salary);
+    $('#bn_incr').text(letter.increment_amount);
     $('#bn_present_salary').text(letter.new_salary);
     $('#bn_effective_date').text(letter.effective_date);
     printDiv('increment_letter_bn');

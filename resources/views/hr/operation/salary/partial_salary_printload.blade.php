@@ -26,7 +26,7 @@ $total_ot_amount=0;
 $total_payble=0;
 $total_stump=0;
  $sl=0;
-
+// dd($input);
 @endphp
 
  @foreach($printload_date as $printload_date1)
@@ -46,7 +46,7 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
                     {{$location_name[$input['location']]??'ALL'}}  
                 </p>
                 <p style="margin:0;padding: 0">
-                    @if(!empty($input['sub_sec']))
+                    @if(!empty($input['subSection']))
                     <strong>সাব-সেকশন:</strong>  {{$subsection_by_id}}
                     @elseif(!empty($input['section']))
                     <strong>সেকশন: </strong> {{$section_by_id}}

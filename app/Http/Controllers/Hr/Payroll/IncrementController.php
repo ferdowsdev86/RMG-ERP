@@ -140,9 +140,9 @@ class IncrementController extends Controller
                         if($data->as_emp_type_id == 3){
                             $letter = array(
                                 'name' => $data->hr_bn_associate_name,
-                                /*'salary' => eng_to_bn(bn_money($data->current_salary)),
-                                'inc' => eng_to_bn(bn_money($data->increment_amount)),
-                                'new_salary' => eng_to_bn(bn_money(($data->current_salary + $data->increment_amount))),*/
+                                'Previous_salary' => eng_to_bn(bn_money($data->current_salary)),
+                                'increment_amount' => eng_to_bn(bn_money($data->increment_amount)),
+                                'new_salary' => eng_to_bn(bn_money(($data->current_salary + $data->increment_amount))),
                                 'designation' => $designation[$data->as_designation_id]['hr_designation_name_bn']??'',
                                 'section' => $section[$data->as_section_id]['hr_section_name_bn']??'',
                                 'effective_date' => eng_to_bn($data->effective_date),

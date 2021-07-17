@@ -190,7 +190,7 @@
                     </div>
                     <div class="col-sm-6 pt-3">
                         <div class="row">
-                            <div class="col-sm-12">
+                            <div class="col-sm-6">
                                 <div class="form-group has-float-label has-required select-search-group">
                                     {{ Form::select('associate', [Request::get('associate') => Request::get('associate')], Request::get('associate'), ['placeholder'=>'Select Associate\'s ID', 'id'=>'associate', 'class'=> 'associates no-select col-xs-12','style']) }}
                                     <label  for="associate"> Associate's ID </label>

@@ -3075,4 +3075,24 @@ class TestXYZController extends Controller
         }
         return $d;
     }
+
+    public function inactiveEmpSalaryRemove()
+    {
+        $getEmployee = DB::table('hr_as_basic_info')
+        ->where('as_status', '!=', 1)
+        ->get();
+        $month = '07';
+        $year = '2021';
+        $d = [];
+        foreach($getEmployee as $emp){
+            $d[] = DB::table('hr_monthly_salary')
+            ->where('month', $month)
+            ->where('year', $year)
+            ->where('as_id', $emp->associate_id)
+            ->where('emp_status', 1)
+            ->get();
+        }
+
+        return $d;
+    }
 }

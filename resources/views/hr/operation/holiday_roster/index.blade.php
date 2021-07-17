@@ -49,7 +49,6 @@
         <div class="panel panel-info">
 
             <div class="panel-body ">
-                @include('inc/message')
                 <div class="row">
                     <div class="col-12">
                         <div class="row">
@@ -115,7 +114,7 @@
                                     </select> 
                                     <label  for="dayType" style="color: maroon;">Day Type </label>
                                 </div>
-                                <div class="form-group has-float-label has-required">
+                                <div class="form-group has-float-label">
                                     <input type="date" class="report_date datepicker form-control" id="dates" name="dates" placeholder="Y-m-d" multiple autocomplete="off" />
                                     <label for="dates">Dates</label>
                                 </div>
@@ -146,6 +145,7 @@
                     </div>
                 </div>
             </div>
+            <div class="panel-overlay"></div>
         </div>
         <div class="panel panel-info">
             <div class="panel-body">

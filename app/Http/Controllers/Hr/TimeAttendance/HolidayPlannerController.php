@@ -128,7 +128,7 @@ class HolidayPlannerController extends Controller
             $data['message'] = 'Unit not select';
             return $data;
         }
-        return $input;
+
         DB::beginTransaction();
         try {
             $anotherDate = [];
@@ -173,6 +173,10 @@ class HolidayPlannerController extends Controller
                 // weekend
                 for ($w=0; $w < $totalWeekend; $w++) {
                     $weekendDate = $input['hr_yhp_dates_of_holidays'][$w];
+                    $holidayType = 1;
+                    if(isset($input['holiday_type'][$weekendDate])){
+                        $holidayType = 2;
+                    }
                     $weekendData = [
                         'hr_yhp_unit' => $unitId,
                         'hr_yhp_dates_of_holidays' => $weekendDate,
@@ -180,6 +184,7 @@ class HolidayPlannerController extends Controller
                         'hr_yhp_status' => 1,
                         'hr_yhp_open_status' => 0,
                         'flag' => 0,
+                        'holiday_type' => $holidayType,
                         'created_by' => auth()->user()->id
                     ];
                     YearlyHolyDay::insertOrIgnore($weekendData);
@@ -200,6 +205,7 @@ class HolidayPlannerController extends Controller
                             'reference_comment' => $input['ref_comment'][$o],
                             'reference_date' => $input['ref_date'][$o],
                             'flag' => 1,
+                            'holiday_type' => $input['another_type'][$o],
                             'created_by' => auth()->user()->id
                         ];
                         YearlyHolyDay::insertOrIgnore($otherData);

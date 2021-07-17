@@ -6,6 +6,7 @@
         .list-group-flush > .list-group-item {border-width: thin;}
         .min-h-62{min-height: 62px;}
         .list-group-flush > .list-group-item:last-child {border-bottom-width: thin;}
+        .type{width: 100%; padding: 5px; border-radius: 5px;}
     </style>
 @endpush
 <div class="main-content">
@@ -239,13 +240,13 @@ function saveHoliday(){
       data: data, // serializes the form's elements.
       success: function(response)
       {
-        console.log(response)
-        // if(response.type === 'success'){
-        //     setTimeout(function(){
-        //         window.location.href = response.url;
-        //     }, 500);
-        // }
-        // $.notify(response.message, response.type);
+        // console.log(response)
+        if(response.type === 'success'){
+            setTimeout(function(){
+                window.location.href = response.url;
+            }, 500);
+        }
+        $.notify(response.message, response.type);
         $(".app-loader").hide();
         
       },
@@ -267,7 +268,7 @@ $(".addmore").on('click',function(){
         html += '<td class="index">'+i+'</td>';
         html += '<td><input type="text" name="name[]" class="form-control" id="name_'+i+'"></td>';
         html += '<td><input type="date" value="" class="form-control" name="another_date[]" id="anotherdate_'+i+'"></td>';
-        html += '<td><select name="another_type[]" id="anothertype_'+i+'"><option value="1">Holiday</option><option value="2">Festival</option></select></td>';
+        html += '<td><select name="another_type[]" id="anothertype_'+i+'" class="type"><option value="1">Holiday</option><option value="2">Festival</option></select></td>';
         html += '<td><input type="text" value="" class="form-control" id="refcomment_'+i+'" name="ref_comment[]"></td>';
         html += '<td><input type="date" value="" class="form-control" id="refdate_'+i+'" name="ref_date[]"></td>';
         

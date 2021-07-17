@@ -995,6 +995,8 @@ public function printload(Request $request)
             ,"'.$paymentType.'"
             ,"'.$location.'"
             ,"'.$request->printtype.'"
+            ,"'.$request->floor.'"
+            ,"'.$request->line.'"
             )
             ');
    // dd($printload_date);

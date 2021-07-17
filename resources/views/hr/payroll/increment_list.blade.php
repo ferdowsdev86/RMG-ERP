@@ -97,8 +97,15 @@
 <div id="increment_letter_en" style="display: none;">
     @include('hr.common.increment_letter_en')
 </div>
+
+<div id="ddd" style="display: none;">
+    @include('hr.common.incrementpromotionbnboth')
+</div>
+
+
 @push('js')
 <script type="text/javascript"> 
+  
 function printLetter(letter)
 { 
     $('#bn_letter_name').text(letter.name);
@@ -111,6 +118,23 @@ function printLetter(letter)
     $('#bn_effective_date').text(letter.effective_date);
     printDiv('increment_letter_bn');
 }
+
+
+function printLetterboth_bn(letter)
+{ 
+    $('#bn_letter_name_both').text(letter.name);
+    $('#bn_letter_designation_both').text(letter.designation);
+    $('#bn_letter_id_both').text(letter.associate_id);
+    $('#bn_letter_section_both').text(letter.section);
+    $('#bn_prev_salary_both').text(letter.Previous_salary);
+    $('#bn_incr_both').text(letter.increment_amount);
+    $('#bn_present_salary_both').text(letter.new_salary);
+    $('#bn_effective_date_both').text(letter.effective_date);
+    printDiv('ddd');
+    // console.log('fli');
+
+}
+
 
 function printEnLetter(letter)
 { 

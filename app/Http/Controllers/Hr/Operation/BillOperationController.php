@@ -106,7 +106,7 @@ class BillOperationController extends Controller
             })
             ->when(!empty($input['pay_status']), function ($query) use($input){
                 if($input['pay_status'] == 'cash'){
-                    return $query->where('ben.ben_cash_amount', '>', 0);
+                    return $query->where('ben.ben_bank_amount', '=', 0);
                 }elseif($input['pay_status'] != 'all'){
                     return $query->where('ben.ben_bank_amount', '>', 0)->where('ben.bank_name', $input['pay_status']);
                 }

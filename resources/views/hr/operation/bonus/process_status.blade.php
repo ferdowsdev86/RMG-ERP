@@ -36,7 +36,7 @@
       color: #3c3c3c;
     }
     .audit-stauts-de{
-      position: absolute;
+      position: relative;
       padding: 15px 30px;
       bottom: 0;
     }

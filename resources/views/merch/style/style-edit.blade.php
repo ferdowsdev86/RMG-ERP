@@ -483,7 +483,7 @@
     </div>
     <div class="modal-body" style="padding:0 15px">
         <div class="row" id="washTypeModalBody" style="padding: 20px;">
-            {!!$washData!!}
+            {{-- {!!$washData!!} --}}
         </div>
     </div>
     <div class="modal-footer">

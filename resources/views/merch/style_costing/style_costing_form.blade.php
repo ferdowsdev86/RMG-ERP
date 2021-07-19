@@ -156,7 +156,7 @@ $(document).ready(function(){
 	* BOM TERM 
 	* -----------------------------------------------------
 	*/ 
-	$("body").on("click", ".bom_term", function(){ 
+/*	$("body").on("click", ".bom_term", function(){ 
 		var term = $(this).attr("value");
 		if (term=="FOB")
 		{
@@ -170,7 +170,7 @@ $(document).ready(function(){
 			$(this).parent().parent().parent().parent().find(".lc").prop("readonly", true).val(0);
 			$(this).parent().parent().parent().parent().find(".freight").prop("readonly", true).val(0);
 		} 
-	});
+	});*/
  
 	/*
 	* -----------------------------------------------------

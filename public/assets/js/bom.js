@@ -44,7 +44,7 @@ $(document).on('click','.add-arrows',function(){
         html += '<td><select name="uom[]" id="uom_'+catid+'_'+i+'" class="form-control uomchange" disabled><option value=""> - Select - </option></select><input type="hidden" class="uomname" name="uomname[]" id="uomname_'+catid+'_'+i+'" value=""></td>';
         html += '<td><input type="text" step="any" min="0" value="0" name="consumption[]" id="consumption_'+catid+'_'+i+'" data-category="'+catid+'" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
         html += '<td><input type="text" step="any" min="0" value="5" data-category="'+catid+'" name="extraper[]" id="extraper_'+catid+'_'+i+'" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
-        html += '<td><input type="text" step="any" min="0" value="0" name="extraqty[]" id="extraqty_'+catid+'_'+i+'" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" readonly></td>';
+         html += '<td><input type="text" step="any" min="0" value="0" data-category="'+catid+'" name="garmentqty[]" id="garmentqty_'+catid+'_'+i+'" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
         html += '<td><input type="text" step="any" min="0" value="0" name="total[]" id="total_'+catid+'_'+i+'" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly></td>';
         html += '</tr>';
         $(this).parent().parent().parent().parent().parent().after(html);
@@ -86,6 +86,7 @@ $(document).on('change', '.supplier', function(){
         });
     }
 });
+
 //auto-complete script
 $(document).on('focus keyup','.autocomplete_txt',function(){
     type = $(this).data('type');
@@ -333,11 +334,16 @@ function changesNo(e){
     var extra = $('#extraper_'+coid[1]+'_'+coid[2]).val();
     consumption = (consumption === ''?0:consumption);
     extra = (extra === null?0:extra);
-    var qty   = parseFloat(((parseFloat(consumption)/100)*parseFloat(extra))).toFixed(6);
-    var total = (parseFloat(qty)+parseFloat(consumption)).toFixed(6);
+    var qty   = parseFloat(((parseFloat(consumption)/100)*parseFloat(extra))).toFixed(4);
+    var total = (parseFloat(qty)+parseFloat(consumption)).toFixed(4);
     $('#extraqty_'+coid[1]+'_'+coid[2]).val(qty);
     $('#total_'+coid[1]+'_'+coid[2]).val(total);
 }
+
+
+
+
+
 // article
 $(document).on('change', '.articlechange', function(){
 	var article = $(this).val();
@@ -360,6 +366,7 @@ $(document).on('click', '#itemBtn', function () {
       var itemNa  = $('#item_name').val();
       var clickType  = $('#click-type').val();
     $(".form-group").removeClass("has-error");
+
     for (var i = 0; i < curInputs.length; i++) {
        	if (!curInputs[i].validity.valid) {
           isValid = false;

@@ -82,7 +82,7 @@
                                                     {{-- <th width="80">Extra Qty</th> --}}
                                                     <th width="80">Total<br>Consumption</th>
                                                 {{--<th width="80">Order <br> Qty</th>--}}
-                                                <th width="80">Required <br> Qty</th> 
+                                                    <th width="80">Required <br> Qty</th> 
                                                 </tr>
                                             </thead>
                                             @foreach($itemCategory as $itemCat)

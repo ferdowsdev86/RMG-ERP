@@ -128,7 +128,7 @@
 											<th width="80">UoM</th>
 											<th>Consumption</th>
 											<th>Extra (%)</th>
-											<th>Extra Qty</th>
+											{{-- <th>Extra Qty</th> --}}
 											<th>Total</th>
 										</tr>
 									</thead>

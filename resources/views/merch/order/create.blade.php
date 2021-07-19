@@ -52,7 +52,7 @@
 		                        <div class="row">
 		                            <div class="col-8">
 		                                <div class="form-group has-float-label has-required select-search-group">
-		                                	@if(isset($style) && $style != null)
+		                                	@if($style !='' && $style != null)
 		                                	{{ Form::select('stl_id', [$style->stl_id=>$style->stl_no], $style->stl_id, ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}
 		                                	@else
 		                                    {{ Form::select('stl_id', [Request::get('stl_id') => Request::get('stl_id')], Request::get('stl_id'), ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}
@@ -62,7 +62,7 @@
 		                            </div>
 
 		                            <div class="col-4">
-		                                <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-search"></i> Search</button>
+		                                <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-search"></i> Search </button>
 
 		                            </div>
 		                        </div>

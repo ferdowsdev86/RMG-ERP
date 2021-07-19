@@ -151,6 +151,8 @@ class StyleController extends Controller
       }
       $selectedWahsData .= '</tbody>';
       $selectedWahsData .= '</table>';
+      
+
 
     //dd($selectedWahsData);exit;
       $StyleSizeGroups= DB::table('mr_stl_size_group AS s')

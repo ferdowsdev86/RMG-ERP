@@ -1861,7 +1861,7 @@ class NewStyleController extends Controller
                   ->where("s.stl_id", $stylebom_id)
                   ->first();
               //dd($style);exit;
-              $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
+              // $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
       //sampleTypes
       $style_steps = $this->getStyleSteps($styleId);
       $samples = DB::table("mr_stl_sample AS ss")
@@ -1947,7 +1947,10 @@ class NewStyleController extends Controller
                   ->leftJoin('mr_season','mr_order_entry.mr_season_se_id','=','mr_season.se_id')
                   ->where('mr_style_stl_id', $stylebom_id)
                   ->get();
-      $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
+      // $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
+
+                  $styleImages =[];
+
       return view('merch/style/style_profile_new', compact(
         "style",
         "samples",

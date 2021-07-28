@@ -91,7 +91,7 @@ class BOMController extends Controller
 		    $itemCategory = item_category_by_id();
 		    $getBuyer = buyer_by_id();
 
-		    return view('merch.po.bom', compact('po','colorList', 'uomList','order', 'samples', 'operations', 'machines',  'groupBom', 'getItems', 'getUnit', 'getSupplier', 'getArticle', 'getItem', 'getColor', 'itemCategory', 'getBuyer'));
+            return view('merch.po.bom', compact('po', 'colorList', 'uomList', 'order', 'samples', 'operations', 'machines', 'groupBom', 'getItems', 'getUnit', 'getSupplier', 'getArticle', 'getItem', 'getColor', 'itemCategory', 'getBuyer'));
 
 		} catch (\Exception $e) {
 			$bug = $e->getMessage();
@@ -135,6 +135,7 @@ class BOMController extends Controller
             			'mr_article_id' => $input['articleid'][$i],
             			'uom' => $input['uomname'][$i],
             			'consumption' => $input['consumption'][$i],
+            			'garments_qty' => $input['garments_qty'][$i],
             			'extra_percent' => $input['extraper'][$i],
             			'order_id' => $input['order_id'],
             			'depends_on' => $input['depends_on'][$i],

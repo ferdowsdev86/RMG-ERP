@@ -597,6 +597,7 @@ Route::post('id/generate', 'Hr\IDGenerator@generator');
 
 // Employee Search
 Route::get('hr/associate-search', 'Hr\Recruitment\EmployeeController@associtaeSearch');
+Route::get('hr/single-associate-search', 'Hr\Recruitment\EmployeeController@singleAssociateSearch');
 
 Route::get('hr/associate-tags', 'Hr\Recruitment\EmployeeController@associateTags');
 Route::get('hr/associate/{associate_id?}', 'Hr\Recruitment\EmployeeController@associtaeInfo');
@@ -1119,6 +1120,7 @@ Route::post('hr/reports/filetag/search', 'Hr\Reports\FileTagController@fileTagSe
 // JOB CARD
 Route::get('hr/operation/job_card', 'Hr\Reports\JobCardController@jobCard')->middleware(['permission:Job Card']);
 Route::get('hr/reports/job-card-report', 'Hr\Reports\JobCardController@jobCardByMonth')->middleware(['permission:Job Card']);
+Route::get('hr/reports/job-card-report-data', 'Hr\Reports\JobCardController@jobCardData')->middleware(['permission:Job Card']);
 Route::get('hr/operation/job-card-edit', 'Hr\Reports\JobCardController@jobCardEdit')->middleware(['permission:Attendance Operation']);
 Route::get('hr/operation/partial_job_card', 'Hr\Reports\JobCardController@jobCardPartial');
 

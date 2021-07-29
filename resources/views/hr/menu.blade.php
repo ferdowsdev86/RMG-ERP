@@ -279,7 +279,7 @@
 
             @if($user->can('Holiday Roster') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'holiday-roster') active @endif">
-               <a href="{{ url('hr/operation/holiday-roster') }}"><i class="las la-stream"></i>Holiday Roster</a>
+               <a href="{{ url('hr/operation/holiday-roster/create') }}"><i class="las la-stream"></i>Holiday Roster</a>
             </li>
             @endif
 

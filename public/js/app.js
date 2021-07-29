@@ -64304,18 +64304,6 @@ var render = function() {
                             "h4",
                             { staticClass: "card-title capitalize inline" },
                             [
-                              _vm.viewtype === "show"
-                                ? _c(
-                                    "a",
-                                    { staticClass: "btn view prev_btn" },
-                                    [
-                                      _c("i", {
-                                        staticClass: "las la-chevron-left"
-                                      })
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
                               _c(
                                 "b",
                                 {
@@ -64332,19 +64320,7 @@ var render = function() {
                                     ) + " "
                                   )
                                 ]
-                              ),
-                              _vm._v(" "),
-                              _vm.viewtype === "show"
-                                ? _c(
-                                    "a",
-                                    { staticClass: "btn view next_btn" },
-                                    [
-                                      _c("i", {
-                                        staticClass: "las la-chevron-right"
-                                      })
-                                    ]
-                                  )
-                                : _vm._e()
+                              )
                             ]
                           )
                         ]),

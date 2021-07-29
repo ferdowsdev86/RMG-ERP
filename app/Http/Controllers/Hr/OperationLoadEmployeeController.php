@@ -167,28 +167,25 @@ class OperationLoadEmployeeController extends Controller
                     $join->on('ho.as_id','emp.associate_id')->addBinding($holidayData->getBindings());
                 });
             }
-            if($input['doj'] != null && $input['condition'] != null){
-                if($input['condition'] == 'Equal'){
-                    $dojCon = '=';
-                }elseif($input['condition'] == 'Less Than'){
-                    $dojCon = '<';
+            if($input['doj_to'] != null){
+                if($input['doj_from'] != null){
+                    $queryData->whereBetween('emp.as_doj', [$input['doj_to'], $input['doj_from']]);
                 }else{
-                    $dojCon = '>';
+                    $queryData->where('emp.as_doj', $input['doj_to']);
                 }
-                $queryData->where('emp.as_doj', $dojCon, $input['doj']);
             }
             $getEmployee = $queryData->select('emp.as_id', 'emp.associate_id', 'emp.as_oracle_code', 'emp.as_name', 'emp.as_shift_id', 'emp.as_gender', 'emp.as_pic')->get();
 
             // today shift roster
             $employees = $queryData->select('emp.as_id')->pluck('emp.as_id')->toArray();
             
-            $todayShift = DB::table('hr_shift_roaster')
-            ->select('shift_roaster_user_id','day_'.$day)
-            ->where('shift_roaster_year', $year)
-            ->where('shift_roaster_month', $month)
-            ->whereIn('shift_roaster_user_id', $employees)
-            // ->pluck('day_'.$day)
-            ->get()->keyBy('shift_roaster_user_id')->toArray();
+            // $todayShift = DB::table('hr_shift_roaster')
+            // ->select('shift_roaster_user_id','day_'.$day)
+            // ->where('shift_roaster_year', $year)
+            // ->where('shift_roaster_month', $month)
+            // ->whereIn('shift_roaster_user_id', $employees)
+            // // ->pluck('day_'.$day)
+            // ->get()->keyBy('shift_roaster_user_id')->toArray();
 
             $data['filter'] = "<input type=\"text\" id=\"AssociateSearch\" placeholder=\"Search an Associate\" autocomplete=\"off\" class=\"form-control\"/>";
             $data['result'] = "";
@@ -198,18 +195,17 @@ class OperationLoadEmployeeController extends Controller
             // $data['shiftRosterCount2'] = [];
             $data['total'] = 0;
             $today = 'day_'.$day;
-            // dd($todayShift[55]->$today??'');
             foreach($getEmployee as $employee)
             {
-                $checkShift = $todayShift[$employee->as_id]??'';
-                if(($checkShift != '') && ($todayShift[$employee->as_id]->$today != '')){
-                    $shiftCode = $todayShift[$employee->as_id]->$today.' - Change';
-                }else{
-                    $shiftCode = $employee->as_shift_id.' - Default';
-                }
+                // $checkShift = $todayShift[$employee->as_id]??'';
+                // if(($checkShift != '') && ($todayShift[$employee->as_id]->$today != '')){
+                //     $shiftCode = $todayShift[$employee->as_id]->$today.' - Change';
+                // }else{
+                //     $shiftCode = $employee->as_shift_id.' - Default';
+                // }
                 $image = emp_profile_picture($employee);
                 $data['total'] += 1;
-                $data['result'].= "<tr class='add'><td><input type='checkbox' value='$employee->associate_id' name='assigned[$employee->as_id]'/></td><td><span class=\"lbl\"> <img src='".$image."' class='small-image' style='height:40px;width:auto'> </span></td><td><span class=\"lbl\"> $employee->associate_id</span></td><td><span class=\"lbl\"> $employee->as_oracle_code</span></td><td>$employee->as_name </td><td>$shiftCode </td></tr>";
+                $data['result'].= "<tr class='add'><td><input type='checkbox' value='$employee->associate_id' name='assigned[$employee->as_id]'/></td><td><span class=\"lbl\"> <img src='".$image."' class='small-image' style='height:40px;width:auto'> </span></td><td><span class=\"lbl\"> $employee->associate_id</span></td><td><span class=\"lbl\"> $employee->as_oracle_code</span></td><td>$employee->as_name </td></tr>";
             }
 
             return $data;

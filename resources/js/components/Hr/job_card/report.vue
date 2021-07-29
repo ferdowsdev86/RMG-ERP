@@ -23,14 +23,14 @@
                         </div>
                         <div class="col-6 text-center">
                           <h4 class="card-title capitalize inline">
-                            <a class="btn view prev_btn" v-if="viewtype === 'show'">
+                            <!-- <a class="btn view prev_btn" v-if="viewtype === 'show'">
                               <i class="las la-chevron-left"></i>
-                            </a>
+                            </a> -->
                             
                             <b class="f-16" id="result-head">{{ jobcard.info.yearMonth | moment("MMMM, Y") }} </b>
-                            <a class="btn view next_btn" v-if="viewtype === 'show'" >
+                            <!-- <a class="btn view next_btn" v-if="viewtype === 'show'" >
                               <i class="las la-chevron-right"></i>
-                            </a> 
+                            </a>  -->
                           </h4>
                         </div>
                         <div class="col-3">

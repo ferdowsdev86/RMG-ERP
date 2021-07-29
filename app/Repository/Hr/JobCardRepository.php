@@ -88,7 +88,12 @@ class JobCardRepository
         if($value['yearMonth'] < date('Y-m')){
             $value = $this->employeePreviousInfo($value);
         }
-
+        // month lock check 
+        $lock['unit_id']  = $value['as_unit_id'];
+        $lock['month']  = $value['month'];
+        $lock['year']  = $value['year'];
+        $data['lock'] = monthly_activity_close($lock);
+        $data['as_status_name'] = emp_status_name($value['as_status']);
         $data['info'] = $value;
         $data['leaveDate'] = $leaveDate;
         $data['otDate'] = $otDate;

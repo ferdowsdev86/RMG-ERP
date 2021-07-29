@@ -23,6 +23,9 @@
         .fc-day-grid-container{
             height: auto !important;
         }
+        .fc-center h2{
+            font-size: 17px;
+        }
     </style>
     <link rel="stylesheet" href="{{ asset('assets/css/fullcalendar2.min.css') }}">
 @endpush
@@ -46,205 +49,271 @@
             </ul><!-- /.breadcrumb -->
         </div>
 
-        <div class="panel panel-info">
-            <div class="panel-body ">
-                <div class="row">
+        <div class="iq-accordion career-style mat-style  ">
+            <div class="iq-card iq-accordion-block ">
+               <div class="active-mat clearfix">
+                  <div class="container-fluid">
+                     <div class="row">
+                        <div class="col-sm-12"><a class="accordion-title"><span class="header-title"> Filter </span> </a></div>
+                     </div>
+                  </div>
+               </div>
+               <div class="accordion-details">
+                  <div class="row1">
                     <div class="col-12">
-                        <div class="row">
-                            <div class="col-sm-3"> 
-                                <div class="form-group has-float-label select-search-group">
-                                    {{ Form::select('unit', $unitList, null, ['placeholder'=>'Select Unit','id'=>'unit_shift', 'class'=> 'form-control', 'required'=> 'required']) }} 
-                                    <label  for="unit">Unit </label>
-                                </div>
-                                <div class="form-group has-float-label select-search-group">
-                                    {{ Form::select('location', $locationList, null, ['placeholder'=>'Select location','id'=>'location_shift', 'class'=> 'form-control', 'required'=> 'required']) }} 
-                                    <label  for="location">Location </label>
-                                </div>
-                                <div class="form-group has-float-label select-search-group">
-                                    {{ Form::select('area', $areaList, null, ['placeholder'=>'Select Area','id'=>'area_shift', 'class'=> 'form-control ', 'disabled']) }} 
-                                    <label  for="area">Area </label>
-                                </div>
-                                
-                            </div>
-                            <div class="col-sm-3">
-                                <div class="form-group has-float-label select-search-group">
-                                    <select name="department" id="department_shift" class= "form-control" disabled ><option value="">Select Department</option></select>
-                                    <label  for="department">Department </label>
-                                </div>
-                                <div class="form-group has-float-label select-search-group">
-                                    {{ Form::select('section', [], null, ['placeholder'=>'Select Section','id'=>'section_shift', 'class'=> 'form-control','disabled']) }} 
-                                    <label  for="section">Section </label>
-                                </div>
-                                <div class="form-group has-float-label select-search-group">
-                                    {{ Form::select('subsection', [], null, ['placeholder'=>'Select Sub Section','id'=>'subsection_shift', 'class'=> 'form-control', 'disabled']) }}
-                                    <label  for="subsection">Sub Section </label>
-                                </div>
-                                
-                            </div>
-                            <div class="col-sm-3"> 
-                                <div class="form-group has-float-label select-search-group">
-                                    {{ Form::select('emp_type', $employeeTypes, null, ['placeholder'=>'Select Employee Type', 'class'=> 'form-control']) }} 
-                                    <label  for="emp_type">Employee Type </label>
-                                </div>
-                                <div class="form-group has-float-label select-search-group">
-                                    <select name="otnonot" id="otnonot" class="form-control">
-                                        <option value="">Select OT/Non-OT</option>
-                                        <option value="0">Non-OT</option>
-                                        <option value="1">OT</option>
-                                    </select>
-                                    <label  for="otnonot">OT/Non-OT </label>
-                                </div>
-                                <div class="form-group has-float-label select-search-group">
-                                    <select class="form-control" id="emp_status" name="emp_status">
-                                        <option value="">Select Status</option>
-                                        <option value="0" >Shift</option>
-                                        <option value="1">Roster</option>
-                                    </select> 
-                                    <label  for="emp_status" style="color: maroon;">Employee Status </label>
-                                </div>
-                            </div>
-                            <div class="col-sm-3 pl-0">
-                                <div class="form-group has-float-label select-search-group">
-                                    <select class="form-control" id="dayType" name="searchtype">
-                                        <option value="">Select Type</option>
-                                        <option value="Holiday" >Holiday</option>
-                                        <option value="General" >General</option>
-                                        <option value="OT" >OT</option>
-                                    </select> 
-                                    <label  for="dayType" style="color: maroon;">Day Type </label>
-                                </div>
-                                <div class="form-group has-float-label">
-                                    <input type="date" class="report_date datepicker form-control" id="dates" name="dates" placeholder="Y-m-d" multiple autocomplete="off" />
-                                    <label for="dates">Select Date</label>
-                                </div>
+                        <div class="panel panel-info">
+                            <div class="panel-body pb-0">
                                 <div class="row">
-                                    <div class="col-sm-6">
-                                        <div class="form-group has-float-label">
-                                            <input type="date" class="report_date datepicker form-control" id="doj" name="doj" placeholder="Y-m-d" value="" autocomplete="off" />
-                                            <label for="doj">Date of Join To</label>
+                                    <div class="col-sm-3"> 
+                                        <div class="form-group has-float-label select-search-group">
+                                            {{ Form::select('unit', $unitList, null, ['placeholder'=>'Select Unit','id'=>'unit_shift', 'class'=> 'form-control', 'required'=> 'required']) }} 
+                                            <label  for="unit">Unit </label>
                                         </div>
-                                    </div>
-                                    <div class="col-sm-6 pl-0">
-                                        <div class="form-group has-float-label">
-                                            <input type="date" class="report_date datepicker form-control" id="doj_from" name="doj_from" placeholder="Y-m-d" value="" autocomplete="off" />
-                                            <label for="doj_from">Date of Join From</label>
+                                        <div class="form-group has-float-label select-search-group">
+                                            {{ Form::select('location', $locationList, null, ['placeholder'=>'Select location','id'=>'location_shift', 'class'=> 'form-control', 'required'=> 'required']) }} 
+                                            <label  for="location">Location </label>
                                         </div>
+                                        <div class="form-group has-float-label select-search-group">
+                                            {{ Form::select('area', $areaList, null, ['placeholder'=>'Select Area','id'=>'area_shift', 'class'=> 'form-control ', 'disabled']) }} 
+                                            <label  for="area">Area </label>
+                                        </div>
+                                        
                                     </div>
-                                    {{-- <div class="col">
-                                        <div class="form-group has-float-label select-search-group"> 
-                                            <select id="condition" class="form-control" name="condition">
-                                                <option value="">Select Condition</option>
-                                                <option value="Equal">Equal</option>
-                                                <option value="Less Than">Less Than</option>
-                                                <option value="Greater Than">Greater Than</option>
+                                    <div class="col-sm-3">
+                                        <div class="form-group has-float-label select-search-group">
+                                            <select name="department" id="department_shift" class= "form-control" disabled ><option value="">Select Department</option></select>
+                                            <label  for="department">Department </label>
+                                        </div>
+                                        <div class="form-group has-float-label select-search-group">
+                                            {{ Form::select('section', [], null, ['placeholder'=>'Select Section','id'=>'section_shift', 'class'=> 'form-control','disabled']) }} 
+                                            <label  for="section">Section </label>
+                                        </div>
+                                        <div class="form-group has-float-label select-search-group">
+                                            {{ Form::select('subsection', [], null, ['placeholder'=>'Select Sub Section','id'=>'subsection_shift', 'class'=> 'form-control', 'disabled']) }}
+                                            <label  for="subsection">Sub Section </label>
+                                        </div>
+                                        
+                                    </div>
+                                    <div class="col-sm-3"> 
+                                        <div class="form-group has-float-label select-search-group">
+                                            {{ Form::select('emp_type', $employeeTypes, null, ['placeholder'=>'Select Employee Type', 'class'=> 'form-control']) }} 
+                                            <label  for="emp_type">Employee Type </label>
+                                        </div>
+                                        <div class="form-group has-float-label select-search-group">
+                                            <select name="otnonot" id="otnonot" class="form-control">
+                                                <option value="">Select OT/Non-OT</option>
+                                                <option value="0">Non-OT</option>
+                                                <option value="1">OT</option>
                                             </select>
-                                            <label for="condition" style="color: maroon;">Condition </label>
+                                            <label  for="otnonot">OT/Non-OT </label>
                                         </div>
-                                    </div> --}}
-                                  </div>
-                                <div class="form-group">
-                                    <button class="btn btn-outline-success nextBtn btn-lg pull-right filter" type="button" ><i class="fa fa-search"></i> Search</button>
+                                        <div class="form-group has-float-label select-search-group">
+                                            <select class="form-control" id="emp_status" name="emp_status">
+                                                <option value="">Select Status</option>
+                                                <option value="0" >Shift</option>
+                                                <option value="1">Roster</option>
+                                            </select> 
+                                            <label  for="emp_status" style="color: maroon;">Employee Status </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3 pl-0">
+                                        <div class="form-group has-float-label select-search-group">
+                                            <select class="form-control" id="dayType" name="searchtype">
+                                                <option value="">Select Type</option>
+                                                <option value="Holiday" >Holiday</option>
+                                                <option value="General" >General</option>
+                                                <option value="OT" >OT</option>
+                                            </select> 
+                                            <label  for="dayType" style="color: maroon;">Day Type </label>
+                                        </div>
+                                        <div class="form-group has-float-label">
+                                            <input type="date" class="report_date datepicker form-control" id="dates" name="dates" placeholder="Y-m-d" multiple autocomplete="off" />
+                                            <label for="dates">Select Date</label>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-sm-6">
+                                                <div class="form-group has-float-label">
+                                                    <input type="date" class="report_date datepicker form-control" id="doj" name="doj" placeholder="Y-m-d" value="" autocomplete="off" />
+                                                    <label for="doj">Date of Join To</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 pl-0">
+                                                <div class="form-group has-float-label">
+                                                    <input type="date" class="report_date datepicker form-control" id="doj_from" name="doj_from" placeholder="Y-m-d" value="" autocomplete="off" />
+                                                    <label for="doj_from">Date of Join From</label>
+                                                </div>
+                                            </div>
+                                            {{-- <div class="col">
+                                                <div class="form-group has-float-label select-search-group"> 
+                                                    <select id="condition" class="form-control" name="condition">
+                                                        <option value="">Select Condition</option>
+                                                        <option value="Equal">Equal</option>
+                                                        <option value="Less Than">Less Than</option>
+                                                        <option value="Greater Than">Greater Than</option>
+                                                    </select>
+                                                    <label for="condition" style="color: maroon;">Condition </label>
+                                                </div>
+                                            </div> --}}
+                                          </div>
+                                        <div class="form-group">
+                                            <button class="btn btn-outline-success nextBtn btn-lg pull-right filter" type="button" ><i class="fa fa-search"></i> Search</button>
+                                        </div>
+                                    </div> 
                                 </div>
-                            </div> 
+                            </div>
                         </div>
+                    </div>
+                    <!-- /.col -->
+                </div>
+               </div>
+            </div>
+            
+        </div>
+        
+        <form role="form">
+        <input type="hidden" name="_token" value="{{ csrf_token() }}">
+        <div class="row">
+            <div class="col-sm-5">
+                <div class="iq-accordion career-style mat-style  ">
+                    <div class="iq-card iq-accordion-block ">
+                       <div class="active-mat clearfix">
+                          <div class="container-fluid">
+                             <div class="row">
+                                <div class="col-sm-12"><a class="accordion-title"><span class="header-title"> Multiple Selected </span> </a></div>
+                             </div>
+                          </div>
+                       </div>
+                       <div class="accordion-details">
+                          <div class="row1">
+                            <div class="col-12">
+                                <div class="panel panel-warning">
+                                    <div class="panel-body">
+                                        <div class="row">
+                                            <div class="col-sm-6 text-center" style="background-color: lightcoral; color: #fff;">
+                                                <p style="padding-top: 8px;">Selected Employee: <span id="selectEmp" style="font-weight: bold;"></span></p>
+                                            </div>
+                                            <div class="col-sm-6 text-center" style="background-color: #87B87F; color: #fff;">
+                                                <p style="padding-top: 8px;">Total Employee: <span id="totalEmp" style="font-weight: bold;"></span></p>
+                                            </div>
+                                        </div>
+                                        <div style="height: 400px; overflow: auto;">
+                                            <table id="AssociateTable" class="table header-fixed1 table-compact table-bordered">
+                                                <thead>
+                                                    <tr>
+                                                        <th style='position: sticky; top: -1px;'><input type="checkbox" id="checkAll"/></th>
+                                                        <th class="sticky-th">Image</th>
+                                                        <th class="sticky-th">Associate ID</th>
+                                                        <th class="sticky-th">Oracle ID</th>
+                                                        <th class="sticky-th">Name</th>
+                                                        <th class="sticky-th">Current Shift - ref.</th>
+                                                    </tr>
+                                                    <tr>
+                                                        <th colspan="6" id="user_filter" style='position: sticky; top: -1px;'></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="user_info">
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- /.col -->
+                        </div>
+                       </div>
+                    </div>
+                    <div class="iq-card iq-accordion-block accordion-active">
+                       <div class="active-mat clearfix">
+                          <div class="container-fluid">
+                             <div class="row">
+                                <div class="col-sm-12"><a class="accordion-title"><span class="header-title"> Employee Wise </span> </a></div>
+                             </div>
+                          </div>
+                       </div>
+                       <div class="accordion-details">
+                          <div class="row1">
+                              <div class="col-12">
+                                    <div class="panel">
+                                        <div class="panel-body">
+                                            <div class="row">
+                                                <div class="col-sm-12">
+                                                    <div class="form-group has-float-label has-required select-search-group">
+                                                        {{ Form::select('as_id[]', [],'', ['id'=>'as_id', 'class'=> 'allassociates form-control select-search no-select', 'multiple'=>"multiple",'style', 'data-validation'=>'required']) }}
+                                                        <label for="as_id">Employees</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                              </div>
+                          </div>
+                       </div>
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="panel panel-info">
-            <div class="panel-body">
-                <form role="form" class="row">
-                    <input type="hidden" name="_token" value="{{ csrf_token() }}">
-                    <div class="col-sm-6">
-                        <div class="panel panel-warning">
-                            <div class="panel-body">
-                                <div class="row">
-                                    <div class="col-sm-6 text-center" style="background-color: lightcoral; color: #fff;">
-                                        <p style="padding-top: 8px;">Selected Employee: <span id="selectEmp" style="font-weight: bold;"></span></p>
-                                    </div>
-                                    <div class="col-sm-6 text-center" style="background-color: #87B87F; color: #fff;">
-                                        <p style="padding-top: 8px;">Total Employee: <span id="totalEmp" style="font-weight: bold;"></span></p>
-                                    </div>
+            <div class="col-sm-7 pl-0">
+                <div class="panel panel-info">
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-sm-4 pr-0">
+                                <div class="form-group has-required has-float-label select-search-group">
+                                    <select class="form-control" id="targetType" name="type" required onchange="dayType(this.value)">
+                                        <option value="">Select Type</option>
+                                        <option value="Holiday" >Holiday</option>
+                                        <option value="Substitute-Holiday" >Substitute Holiday</option>
+                                        <option value="General" >General</option>
+                                        <option value="OT" >OT</option>
+                                    </select>
+                                    <label  for="targetType" style="color: maroon;">Day Type </label>
                                 </div>
-                                <div style="height: 400px; overflow: auto;">
-                                    <table id="AssociateTable" class="table header-fixed1 table-compact table-bordered">
-                                        <thead>
-                                            <tr>
-                                                <th style='position: sticky; top: -1px;'><input type="checkbox" id="checkAll"/></th>
-                                                <th class="sticky-th">Image</th>
-                                                <th class="sticky-th">Associate ID</th>
-                                                <th class="sticky-th">Oracle ID</th>
-                                                <th class="sticky-th">Name</th>
-                                                <th class="sticky-th">Current Shift - ref.</th>
-                                            </tr>
-                                            <tr>
-                                                <th colspan="6" id="user_filter" style='position: sticky; top: -1px;'></th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="user_info">
-                                        </tbody>
-                                    </table>
+
+                                <div class="form-group has-float-label">
+                                    {{-- <input type="text" class="form-control" id="comment" name="comment" placeholder="Comment" value="" autocomplete="off" /> --}}
+                                    <textarea name="comment" class="form-control" id="comment" rows="2" placeholder="Comment"></textarea>
+                                    <label for="comment">Comment</label>
+                                </div>
+                                <div class="form-group has-float-label">
+                                    <input type="date" name="reference_date" id="ref_date" placeholder="Reference Date" value="" class="form-control"> 
+                                    <label for="ref_date">Reference Date </label>
+                                </div>
+                                <div class="form-group has-float-label">
+                                    <input type="text" name="reference_comment" id="reference_comment" placeholder="Comment" value="" class="form-control"> 
+                                    <label for="reference_comment">Reference Comment </label>
+                                </div>
+                                
+                                <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                    <input type="checkbox" name="holiday_type" class="custom-control-input bg-primary" id="customCheck" value="1">
+                                    <label class="custom-control-label" for="customCheck"> Festival Holiday</label>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-6 pt-3">
-                        <div class="row">
-                            <div class="col-sm-6">
+                            <div class="col-sm-8">
+                                <div class="widget-body">
+                                    <div class="widget-main padding-16">
+                                        <div id="event-calendar"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            {{-- <div class="col-sm-6">
                                 <div class="form-group has-float-label has-required select-search-group">
                                     {{ Form::select('associate', [Request::get('associate') => Request::get('associate')], Request::get('associate'), ['placeholder'=>'Select Associate\'s ID', 'id'=>'associate', 'class'=> 'associates no-select col-xs-12','style']) }}
                                     <label  for="associate"> Associate's ID </label>
                                 </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="form-group has-required has-float-label select-search-group">
-                                    <select class="form-control" id="targetType" name="type" required>
-                                        <option value="">Select Type</option>
-                                        <option value="Holiday" >Holiday</option>
-                                        <option value="General" >General</option>
-                                        <option value="OT" >OT</option>
-                                    </select> 
-                                    <label  for="targetType" style="color: maroon;">Type </label>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="form-group has-float-label">
-                                    <input type="text" class="form-control" id="comment" name="comment" placeholder="Comment" value="" autocomplete="off" />
-                                    <label for="comment">Comment</label>
-                                </div>
-                            </div>
-                            <div class="col-sm-12">
-                                <div class="widget-box widget-color-blue3">
-                                    <div class="widget-header">
-                                        <h4 class="widget-title smaller">
-                                          Select Dates From Calendar *
-                                        </h4>
-                                        {{-- <div class="widget-toolbar">
-                                            <a href="#" data-action="collapse">
-                                                <i class="ace-icon fa fa-chevron-down"></i>
-                                            </a>
-                                        </div> --}}
-                                    </div>
-                                    <div class="widget-body">
-                                        <div class="widget-main padding-16">
-                                            <div id="event-calendar"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            </div> --}}
+                            
                         </div>
                         <input type="hidden" id="assignDates" name="assignDates" value="">
-                        
+                        <br>
                         <div class="form-group overflow-hidden"> 
-                            <button type="button" id="formSubmit" class="btn btn-primary pull-left" >
+                            <button type="button" id="formSubmit" class="btn btn-primary pull-right" >
                                 <i class="fa fa-save"></i> Save
                             </button> 
                         </div>
-                    </div>
-                    
-                </form>
-            </div>   
+                        
+                    </div>   
+                </div>
+            </div>
         </div>
+        </form>
     </div>
 </div>
 @push('js')
@@ -770,7 +839,15 @@ $(document).ready(function() {
         $("#subcomment").val(null);
     });
 });
-
+function dayType(val){
+    if(val === 'Substitute-Holiday'){
+        $("#comment").html('Substitute');
+        $("#comment").attr('readonly', true);
+    }else{
+        $("#comment").html('');
+        $("#comment").attr('readonly', false);
+    }
+}
 </script>
 @endpush
 @endsection

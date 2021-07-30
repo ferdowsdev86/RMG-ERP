@@ -105,22 +105,23 @@ class BOMController extends Controller
     	$input = $request->all();
     	$data['type'] = 'error';
     	$data['value'] = [];
-    	// return $input;
+    	 // return $input;
+
     	DB::beginTransaction();
     	try {
     		// check order exists
     		$oldItem = array_filter($input['bomitemid'], 'strlen');
 	    	$getItemBom = PoBOM::getPoWiseItem($input['po_id'], ['id']);
 	    	$itemBomCount = count($getItemBom);
-	    	// return $itemBomCount;
 	    	$getBomId = collect($getItemBom->toArray())->pluck('id')->toArray();
 	    	$itemDiff = array_diff($getBomId, $oldItem);
 	    	for ($d=0; $d < count($itemDiff); $d++) {
-	    		PoBOM::whereIn('id', $itemDiff)->delete();
+	    	PoBOM::whereIn('id', $itemDiff)->delete();
 	    	}
 
     		$sl = 1;
             $updateBOM = [];
+            // return $input;
     		for ($i=0; $i<sizeof($input['itemid']); $i++){
     			$itemId = $input['itemid'][$i];
             	if($itemId != null){
@@ -136,13 +137,16 @@ class BOMController extends Controller
             			'uom' => $input['uomname'][$i],
             			'consumption' => $input['consumption'][$i],
             			'extra_percent' => $input['extraper'][$i],
+            			'gmt_qty'=>$input['garmentqty'][$i],
             			'order_id' => $input['order_id'],
             			'depends_on' => $input['depends_on'][$i],
             			'sl' => $sl,
             			'ord_bom_id' => $input['ord_bom_id'][$i],
-            			'po_id' => $input['po_id']
+            			'po_id' => $input['po_id'],
+            			'thread_brand'=>$input['threadbrand'][$i]
+
             		];
-            		if($input['bomitemid'][$i] != null && $itemBomCount > 0){
+            		if($input['bomitemid'][$i] != null && $itemBomCount > 0) {
             			// update
                         $updateBOM[] =
                         [
@@ -150,7 +154,7 @@ class BOMController extends Controller
                             'keyval' => $input['bomitemid'][$i]
                         ];
             			// PoBOM::where('id', $input['bomitemid'][$i])->update($bom);
-            		}else{
+            		} else {
             			// create
             			$bom['created_by'] = auth()->user()->id;
             			$bomId = PoBOM::create($bom)->id;
@@ -161,6 +165,8 @@ class BOMController extends Controller
             	}
 
             }
+
+            // dd($updateBOM);
             // update mr_po_bom_costing_booking
             if(count($updateBOM) > 0){
                 (new QueryExtra)

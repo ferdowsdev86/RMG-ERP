@@ -4,25 +4,12 @@ $(document).on('click','.add-arrows',function(){
     // check exists empty item
     var lastId = i-1;
     var catid = $(this).data('catid');
+    var ordqty = $(this).data('ordqty');
+    var gmtqty = catid == 1?ordqty:0;
+    // console.log(catid);
     var flag = 0;
     var totalRow = $('.items-'+catid).length;
-    // if(totalRow <= 1){
-    //     $(".items_"+catid).each(function(key){
-    //         if($(this).val() === null || $(this).val() === ''){
-    //             flag = 1;
-    //             $(this).focus();
-    //             return false;
-    //         }
-    //     });
-    // }else{
-    //     $(".items_"+catid).each(function(key){
-    //         if(key !== (totalRow - 1) && ($(this).val() === null || $(this).val() === '')){
-    //             flag = 1;
-    //             return false;
-    //         }
-    //     });
-    // }
-
+    
     if(flag === 0){
         html = '<tr id="itemRow_'+catid+'_'+i+'">';
         html += '<td class="right-btn"><a class="btn btn-sm btn-outline-primary arrows-alt" data-toggle="tooltip" data-placement="top" title="" data-original-title="Right Click Action"><i class="las la-arrows-alt"></i></a><div class="context-menu" id="context-menu-file-" style="display:none;position:absolute;z-index:1;"><ul><li><a class="textblack arrows-context add-arrows" data-catid="'+catid+'"><i class="las la-cart-plus"></i> Add Row</a></li><li><a class="textblack arrows-context remove-arrows" data-catid="'+catid+'" ><i class="las la-trash"></i> Remove Row</a></li><li><a class="textblack arrows-context add-new" data-type="item" data-catid="{{ $itemCat->mcat_id }}" id="additem_'+catid+'_'+i+'"><i class="las la-folder-plus"></i> Add New Item</a></li></ul></div></td>';
@@ -38,8 +25,12 @@ $(document).on('click','.add-arrows',function(){
         html += '<td><div class="row m-0"><div class="col-9 p-0"><select name="article[]" id="article_'+catid+'_'+i+'" class="form-control articlechange" disabled><option value=""> - Select - </option></select><input type="hidden" class="articleid" name="articleid[]" id="articleid_'+catid+'_'+i+'" value=""></div><div class="col-3 pl-0 pr-0 pt-2"><a class="btn btn-xs btn-primary text-white" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Article"><i class="fa fa-plus"></i></a></div></div></td>';
         html += '<td><select name="color[]" id="color_'+catid+'_'+i+'" class="form-control" data-toggle="tooltip" data-placement="top" title="" data-original-title="this.value"><option value=""> - Select - </option></select></td>';
         html += '<td><input type="text" name="size_width[]" id="sizewidth_'+catid+'_'+i+'" class="form-control" autocomplete="off" ></td>';
-        // html += '<td><input type="text" name="threadbrand[]" id="threadbrand_'+catid+'_'+i+'" class="form-control" autocomplete="off" ></td>';
-        html += '<td><select name="threadbrand[]" id="threadbrand_'+catid+'_'+i+'" class="form-control " ><option value=""> - Select - </option> <option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epi">Epi</option><option value="PPC">PPC</option> </select></td>';
+        if(catid == 1){
+            html += '<td style="pointer-events:none;"><select readonly  name="threadbrand[]" id="threadbrand_'+catid+'_'+i+'" class="form-control" ><option value=""> - Select - </option> <option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epi">Epi</option><option value="PPC">PPC</option> </select></td>';
+        }else{
+        html += '<td><select name="threadbrand[]" id="threadbrand_'+catid+'_'+i+'" class="form-control" ><option value=""> - Select - </option> <option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epi">Epi</option><option value="PPC">PPC</option> </select></td>';
+        }
+        // @if($itemBom->mcat_id==1) disabled @else name="threadbrand[]" @endif
         if($("#blade_type").val() === 'order' || $("#blade_type").val() === 'po'){
         html += '<td><input type="hidden" class="dependsid" name="depends_on[]" id="dependson_'+catid+'_'+i+'" value="0"><div class="custom-control custom-checkbox custom-control-inline"><input type="checkbox" class="custom-control-input" id="dependenciescolor_'+catid+'_'+i+'"><label class="custom-control-label" for="dependenciescolor_'+catid+'_'+i+'">Color</label></div><div class="custom-control custom-checkbox custom-control-inline"><input type="checkbox" class="custom-control-input" id="dependenciessize_'+catid+'_'+i+'"><label class="custom-control-label" for="dependenciessize_'+catid+'_'+i+'">Size</label></div></td>';
         }
@@ -47,7 +38,9 @@ $(document).on('click','.add-arrows',function(){
         html += '<td><input type="text" step="any" min="0" value="0" name="consumption[]" id="consumption_'+catid+'_'+i+'" data-category="'+catid+'" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
         html += '<td><input type="text" step="any" min="0" value="5" data-category="'+catid+'" name="extraper[]" id="extraper_'+catid+'_'+i+'" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
         html += '<td><input type="text" step="any" min="0" value="0" name="total[]" id="total_'+catid+'_'+i+'" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly></td>';
-        html += '<td><input type="text" step="any" min="0" value="0" data-category="'+catid+'" name="garmentqty[]" id="garmentqty_'+catid+'_'+i+'" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
+        html += '<td><input type="text" step="any" min="0" value="'+gmtqty+'" data-category="'+catid+'" name="garmentqty[]" id="garmentqty_'+catid+'_'+i+'" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
+       // {{($itemBom->mcat_id==1)?(!empty($itemBom->gmt_qty>0)?$itemBom->gmt_qty:$order->order_qty):$itemBom->gmt_qty}}
+        
         html += '<td><input type="text" step="any" min="0" value="0" name="req_qty[]" id="req_qty_'+catid+'_'+i+'" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly></td>';
         html += '</tr>';
         $(this).parent().parent().parent().parent().parent().after(html);

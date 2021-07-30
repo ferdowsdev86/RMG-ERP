@@ -174,9 +174,11 @@
                                                         dd($itemBom);
                                                         
                                                         @endphp --}}
-                                            {{-- @if ($itemBom->mcat_id==1) --}}
 <td  >
-<select  id='x' id="threadbrand_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" @if ($itemBom->mcat_id==1) disabled @else name="threadbrand[]" @endif class="form-control">
+<select 
+id="threadbrand_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
+class="form-control" 
+@if($itemBom->mcat_id==1) disabled @else name="threadbrand[]" @endif>
 <option value="" > - Select -</option>
 <option value="Astra" @if($itemBom->thread_brand == 'Astra')selected @endif>Astra</option>
 <option value="Dual Duty" @if($itemBom->thread_brand == 'Dual Duty')selected @endif>Dual Duty</option>
@@ -184,24 +186,11 @@
 <option value="PPC" @if($itemBom->thread_brand == 'PPC')selected @endif>PPC</option>
 </select>
 @if ($itemBom->mcat_id==1)
-<input type="hidden"  name="threadbrand[]" value="{{$itemBom->thread_brand}}">
+<input type="hidden" name="threadbrand[]">
 @endif
-{{--   {{ Form::select('threadbrand[]', ['Astra'=>'Astra', 'Dual Duty'=>'Dual Duty', 'Epi'=>'Epi'],$itemBom->thread_brand, ['placeholder'=>'Select ', 'id'=>'threadbrand_$itemBom->mcat_id_ $itemBom->mr_cat_item_id $itemBom->sl', 'class'=> 'form-control']) }} --}}
 </td>
-                                           {{--  @else
-                                            <td  >
-                                            <select name="threadbrand[]"
-                                            id="threadbrand_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
-                                            class="form-control"  >
-
-                                            <option value="" > - Select -</option>
-                                            <option value="Astra" @if($itemBom->thread_brand == 'Astra')selected @endif>Astra</option>
-                                            <option value="Dual Duty" @if($itemBom->thread_brand == 'Dual Duty')selected @endif>Dual Duty</option>
-                                            <option value="Epi" @if($itemBom->thread_brand == 'Epi')selected @endif>Epi</option>
-                                            <option value="PPC" @if($itemBom->thread_brand == 'Astra')selected @endif>PPC</option>
-                                            </select>
-                                            </td>
-                                            @endif --}}
+                                             {{-- {{ Form::select('threadbrand[]', ['Astra'=>'Astra', 'Female'=>'Female', 'others'=>'Others'],$itemBom->thread_brand, ['placeholder'=>'Select Gender', 'id'=>'gender', 'class'=> 'form-control' . ($errors->has('worker_gender') ? ' is-invalid' : ''), 'required']) }} --}}
+                                            
                                                 <td>
                                                           @php
                                                             $dependsOn = 0;
@@ -284,9 +273,9 @@
                                                         </td> --}}
 
                                                         <td>
-                                                            <input type="text" step="any" min="0" data-category="{{ $itemBom->mcat_id }}" name="garmentqty[]" id="garmentqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"value="{{$itemBom->gmt_qty}}">
-
-                                                            {{-- value="{{($itemBom->mcat_id==1)? (!empty($order->order_qty)?$order->order_qty:null):$itemBom->gmt_qty}}" --}}
+                                                            <input type="text" step="any" min="0" data-category="{{ $itemBom->mcat_id }}" name="garmentqty[]" id="garmentqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"value="{{($itemBom->mcat_id==1)? 
+                                                                (!empty($itemBom->gmt_qty>0)?$itemBom->gmt_qty:$order->order_qty):$itemBom->gmt_qty}}">
+                                                            {{-- (!empty($order->order_qty)?$itemBom->gmt_qty:$itemBom->gmt_qty) --}}
 
                                                         </td>
 
@@ -308,7 +297,7 @@
                                                         <div class="context-menu" id="context-menu-file-" style="display:none;position:absolute;z-index:1;">
                                                             <ul>
                                                               <li>
-                                                                <a class="textblack arrows-context add-arrows" data-catid="{{ $itemCat->mcat_id }}"><i class="las la-cart-plus"></i> Add Row</a>
+                                                                <a class="textblack arrows-context add-arrows" data-catid="{{ $itemCat->mcat_id }}" data-ordqty="{{ $order->order_qty }}"><i class="las la-cart-plus"></i> Add Row</a>
                                                               </li>
                                                               <li>
                                                                 <a class="textblack arrows-context remove-arrows"  data-catid="{{ $itemCat->mcat_id }}" ><i class="las la-trash"></i> Remove Row</a>
@@ -370,18 +359,21 @@
 
                                                       </select>
                                                     </td>
+                                                    <td>
+                                                      <input type="text" name="size_width[]" id="sizewidth_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off" >
+                                                    </td>
 <td>
-<input type="text" name="size_width[]" id="sizewidth_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off" >
-</td>
-<td>
-<select  name="threadbrand[]"id="threadbrand_{{ $itemBom->mcat_id}}_1"class="form-control"
-    @if ($itemBom->mcat_id==1) disabled @else name="threadbrand[]" @endif>
+<select name="threadbrand[]" id="threadbrand_{{ $itemCat->mcat_id}}_1" class="form-control"
+@if($itemBom->mcat_id==1) disabled @else name="threadbrand[]" @endif>
 <option value="" > - Select -</option>
-<option value="Astra" >Astra</option>
+<option value="Astra">Astra</option>
 <option value="Dual Duty">Dual Duty</option>
-<option value="Epi" >Epi</option>
-<option value="PPC" >PPC</option>
+<option value="Epi">Epi</option>
+<option value="PPC">PPC</option>
 </select>
+@if ($itemBom->mcat_id==1)
+<input type="hidden" name="threadbrand[]">
+@endif
 </td>
                                                     <td>
                                                       <input type="hidden" class="dependsid" name="depends_on[]" id="dependson_{{ $itemCat->mcat_id}}_1" value="0">
@@ -417,7 +409,9 @@
                                                     </td>
 
                                                     <td>
-                                                        <input type="text" step="any" min="0" value="0" data-category="{{ $itemBom->mcat_id }}" name="garmentqty[]" id="garmentqty_{{ $itemCat->mcat_id}}_1" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;">
+                                                        <input type="text" step="any" min="0" data-category="{{ $itemBom->mcat_id }}" name="garmentqty[]" id="garmentqty_{{ $itemCat->mcat_id}}_1" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"
+                                                         value="{{($itemBom->mcat_id==1)?
+                                                            $order->order_qty:0}}">
                                                     </td>
 
                                                     <td>

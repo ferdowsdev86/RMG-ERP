@@ -66,9 +66,12 @@ function changeCost(thisvalue, type) {
     consumption = (isNaN(consumption) || consumption == '')?'0':consumption;
     extraCon = (isNaN(extraCon) || extraCon == '')?'0':extraCon;
     unitprice = (isNaN(unitprice) || unitprice == '')?'0':unitprice;
+
     // var total_unit_price = fob+lc+freight;
+
     var unitprice_for_fob_freight_lc = parseFloat(parseFloat(lc)+parseFloat(freight)+parseFloat(fob));
-    // console.log(unitprice)
+
+     console.log(unitprice_for_fob_freight_lc);
     var comsumptionPer = parseFloat((parseFloat(consumption) * parseFloat(extraCon)) / 100).toFixed(4);
 
     var comsumptionEx = parseFloat(consumption) + parseFloat(comsumptionPer);
@@ -243,6 +246,5 @@ $(document).on('click', '.ok-cal', function(event) {
     changeCost($('#'+selectedid), 'input');
     $("#cal-input").val('');
 });
-
 
 

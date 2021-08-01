@@ -137,6 +137,7 @@ class BOMController extends Controller
 				$uom = uom_by_id();
   				$uom = collect($uom)->pluck('measurement_name','id');
   				$getBom = DB::table('mr_order_bom_costing_booking AS b')
+
 				->select('b.id', 'b.mr_material_category_mcat_id AS mcat_id', 'b.mr_cat_item_id', 'c.order_qty', 'b.item_description', 'b.clr_id', 'b.size', 'b.mr_supplier_sup_id', 'b.mr_article_id', 'b.uom', 'b.consumption', 'b.garments_qty', 'b.extra_percent', DB::raw('(consumption/100)*extra_percent AS qty'), DB::raw('((consumption/100)*extra_percent)+consumption AS total'),
 					DB::raw('(((consumption/100)*extra_percent)+consumption)*c.order_qty as required_qty'),'b.sl', 'b.depends_on', 'b.order_id', 'b.stl_bom_id')
 				->where('b.order_id', $id)
@@ -151,7 +152,7 @@ class BOMController extends Controller
 
 				if(count($getBom) == 0){
 					$getBom = DB::table('mr_stl_bom_n_costing AS b')
-					->select('b.id', 'b.mr_material_category_mcat_id AS mcat_id', 'b.mr_cat_item_id', 'b.item_description', 'b.clr_id', 'b.size', 'b.mr_supplier_sup_id', 'b.mr_article_id', 'b.uom', 'b.consumption', 'b.extra_percent', DB::raw('(consumption/100)*extra_percent AS qty'), DB::raw('((consumption/100)*extra_percent)+consumption AS total'), 'b.sl', 'b.id AS stl_bom_id')
+					->select('b.id', 'b.mr_material_category_mcat_id AS mcat_id', 'b.mr_cat_item_id', 'b.item_description', 'b.clr_id', 'b.size', 'b.mr_supplier_sup_id', 'b.mr_article_id', 'b.uom', 'b.consumption', 'b.extra_percent','b.gmt_qty', DB::raw('(consumption/100)*extra_percent AS qty'), DB::raw('((consumption/100)*extra_percent)+consumption AS total'), 'b.sl', 'b.id AS stl_bom_id')
 					->where('b.mr_style_stl_id', $order->mr_style_stl_id)
 					->orderBy('b.sl', 'asc')
 					->get();
@@ -161,7 +162,7 @@ class BOMController extends Controller
 				$getArticle = array();
 				$getItems = array();
 				$groupBom = collect($getBom->toArray())->groupBy('mcat_id',true);
-				 //dd($groupBom);
+
 
 				if(count($getBom) > 0){
 					// get Supplier

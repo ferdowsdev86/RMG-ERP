@@ -88,6 +88,7 @@
                                                     <th width="80">Extra (%)</th>
                                                     {{-- <th width="80">Extra Qty</th> --}}
                                                     <th width="80">Total<br>Consumption</th>
+
                                                     {{--<th width="80">Order <br> Qty</th>--}}
                                                     <th width="80">Garments <br> Qty</th>
                                                     <th width="80">Required <br> Qty</th>

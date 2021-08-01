@@ -92,7 +92,7 @@ class POController extends Controller
             })->join(DB::raw('(' . $styleSqlData. ') AS stl'), function($join) use ($styleData) {
                 $join->on('stl.stl_id', "o.mr_style_stl_id")->addBinding($styleData->getBindings());
             })->orderBy('o.order_id', 'DESC')->orderBy('po.po_id', 'desc');
-
+            
         $data = $queryData->get();
 
         return DataTables::of($data)
@@ -109,11 +109,11 @@ class POController extends Controller
             ->addColumn('po_country', function ($data) use ($getCountry){
                 return $getCountry[$data->po_delivery_country]->cnt_name??'';
             })
-
+            
             ->editColumn('po_ex_fty', function($data){
                 return custom_date_format($data->po_ex_fty);
             })
-/*            ->addColumn('action', function ($data) {
+            ->addColumn('action', function ($data) {
                 $action_buttons = "<div class=\"btn-group\">
                     <a href='".url('merch/po/').'/'.$data->po_id.'/edit'."' class=\"btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Edit\">
                     <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
@@ -124,38 +124,10 @@ class POController extends Controller
                     <a href='".url("merch/po-costing/$data->po_id")."' class=\"btn btn-xs btn-primary text-white\" data-toggle=\"tooltip\" title=\"PO Costing\">
                     <i class=\"las la-file-invoice-dollar\"></i>
                     </a>
-
+                    
                     </div>";
                 return $action_buttons;
-            })*/
-
-->addColumn('action', function ($data) {
-
-    $action_buttons = "<center><div class=\"btn-group\">
-        <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
-            <i class=\"las la-cog\"></i>
-        </a>
-        <div class=\"dropdown-menu\">
-                    <a href='".url('merch/po/').'/'.$data->po_id.'/edit'."' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Edit\">
-<center>
-                    <i class=\" ace-icon fa fa-pencil bigger-120\"></i>
-                    </center>
-                    </a>
-                    <a href='".url("merch/po-bom/$data->po_id")."' class=\"dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO BOM\">
-                    <center>
-                    <i class=\"las la-clipboard-list\"></i>
-                    </center>
-                    </a>
-                    <a href='".url("merch/po-costing/$data->po_id")."' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Costing\">
-                    <center>
-                    <i class=\"las la-file-invoice-dollar\"></i>
-                    </center>
-                    </a>
-        </div>
-      </div></center>";
-
-    return $action_buttons;
-})
+            })
             ->rawColumns(['order_code', 'order_ref_no', 'hr_unit_name', 'b_name', 'se_name', 'stl_no', 'order_qty', 'order_delivery_date', 'action'])
             ->make(true);
     }
@@ -220,7 +192,7 @@ class POController extends Controller
             });
             PoBOM::insert($poBOMCosting->toArray());
 
-            // Order Special operation
+            // Order Special operation 
             $getOrderSP = OrderOperationNCost::getOrderIdWiseOperation($input['order_id'], 2)->toArray();
             // PO Special operation create
             $poSP = collect($getOrderSP)->map(function($q) use ($input, $poId){
@@ -286,7 +258,7 @@ class POController extends Controller
                 return back();
             }
             $sizeGroup= StyleSizeGroup::getSizeGroupIdStyleWise($order->style->stl_id);
-
+            
             $getSizeGroup = [];
             if($sizeGroup != null){
                 $getSizeGroup= ProductSize::getProductSizeGroupIdWiseInfo($sizeGroup);
@@ -343,7 +315,7 @@ class POController extends Controller
             $getPo = PurchaseOrder::findOrFail($id);
             $getPo->update($input);
             // mr_po_size_qty update, delete & check
-
+            
             foreach ($input['size_group'] as $key => $value) {
                 if($value != "0" && $value != 0){
                     PoSizeQty::updateOrCreate(
@@ -425,7 +397,7 @@ class POController extends Controller
             if($request->file('file')){
                 $parser = new \Smalot\PdfParser\Parser();
                 $pdf    = $parser->parseFile($request->file('file'));
-
+                 
                 $data = [];
                 $pages  = $pdf->getPages();
                 $flag = 0;
@@ -451,7 +423,7 @@ class POController extends Controller
                                     $newArray = [];
                                     $firstReInd = $this->replaceVal(count($dataFilter), 5, 1);
                                     $otherReInd = $firstReInd * 2;
-                                    for ($i=0; $i < count($dataFilter); $i++) {
+                                    for ($i=0; $i < count($dataFilter); $i++) { 
                                         if($i == $firstReInd){
                                             $firstExlop = explode(' ', $dataFilter[$i]);
                                             if(count($firstExlop) > 0){
@@ -486,7 +458,7 @@ class POController extends Controller
                             $datasi = preg_replace('/-+/', '', $fidata);
                             $datarspace = array_map('rtrim', $datasi);
                             $data[] = preg_replace('/\s\s+/', 'x', $datarspace);
-
+                            
                         }
                     }
                 }
@@ -515,7 +487,7 @@ class POController extends Controller
                 $arrayCombine = array_combine($arraySeperate[0], $arraySeperate[1]);
                 $result['value'] = $arrayCombine;
             }
-
+            
             $result['type'] = 'success';
             return $result;
         } catch (\Exception $e) {

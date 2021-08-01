@@ -73,7 +73,19 @@ class StyleController extends Controller
                 ->where('s.stl_id',$id)
                 ->first();
 
-	    $season  = Season::where('b_id','=',$style->b_id)->pluck('se_name','se_id');
+    function multiexplode ($delimiters,$string) {
+
+    $ready = str_replace($delimiters, $delimiters[0], $string);
+    $launch = explode($delimiters[0], $ready);
+    return  $launch;
+       }
+
+   $text =$style->techpack;
+   $exploded = multiexplode(array("/",".","-"),$text);
+   $uploaded_techpack=$exploded[4].'.'.$exploded[6];
+   // dd($uploaded_techpack);
+
+	   $season  = Season::where('b_id','=',$style->b_id)->pluck('se_name','se_id');
 
       // get samples id
 
@@ -151,6 +163,8 @@ class StyleController extends Controller
       }
       $selectedWahsData .= '</tbody>';
       $selectedWahsData .= '</table>';
+      
+
 
     //dd($selectedWahsData);exit;
       $StyleSizeGroups= DB::table('mr_stl_size_group AS s')
@@ -321,7 +335,8 @@ class StyleController extends Controller
       'sizeGroupDatatoShow',
       'style_id',
       'pdSizeList',
-      'samples'
+      'samples',
+      'uploaded_techpack'
     ));
   }
 }

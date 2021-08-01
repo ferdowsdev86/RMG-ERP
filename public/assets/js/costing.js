@@ -45,21 +45,17 @@ $("body").on("change", ".commission, .changesNo, .sp_price", function(){
 });
 
 function changeCost(thisvalue, type) {
-/*    if(type === 'input'){
+    if(type === 'input'){
         var index = thisvalue.parent().parent();
     }else{
         var index = thisvalue.parent().parent().parent();
-    }*/
-
-    var index = thisvalue.parent().parent();
-
+    }
     var fob = index.find(".fob").val();
     var lc = index.find(".lc").val();
     var consumption = index.find(".consumption").text();
     var freight = index.find(".freight").val();
     var extraCon = index.find(".extra").text();
     var unitprice = index.find(".unitprice").val();
-
     fob = (isNaN(fob) || fob == '')?'0':fob;
     lc = (isNaN(lc) || lc == '')?'0':lc;
     freight = (isNaN(freight) || freight == '')?'0':freight;
@@ -75,13 +71,14 @@ function changeCost(thisvalue, type) {
     var comsumptionPer = parseFloat((parseFloat(consumption) * parseFloat(extraCon)) / 100).toFixed(4);
 
     var comsumptionEx = parseFloat(consumption) + parseFloat(comsumptionPer);
-    //var totalpercost = '';
+    var totalpercost = '';
     if (fob > 0 || lc > 0 || freight > 0 ){
         totalpercost = parseFloat(parseFloat(unitprice_for_fob_freight_lc)*parseFloat(parseFloat(comsumptionEx))).toFixed(4);
     } else {
         totalpercost = parseFloat(parseFloat(unitprice)*parseFloat(comsumptionEx)).toFixed(4);
     }
 
+    // set total price
     index.find(".totalpercost").html(totalpercost);
     if (fob > 0 || lc > 0 || freight > 0 ){
         index.find(".unitprice").val(unitprice_for_fob_freight_lc);
@@ -194,7 +191,7 @@ setInterval(function (){
     } else if (e.which == 38) { // up arrow
       $(this).closest('tr').prev().find('td:eq(' + $(this).closest('td').index() + ')').find('input').focus().select();
     }
-}); // change */
+});*/
 
 //It restrict the non-numbers
 var specialKeys = new Array();

@@ -1,5 +1,5 @@
 @extends('hr.layout')
-@section('title', 'Partial Salary')
+@section('title', 'Monthly Salary')
 
 @section('main-content')
 @push('js')
@@ -40,7 +40,7 @@ p span, p span font{
 
 .select2-container--default .select2-selection--multiple {
     border-color: #d7dbda;
-    height: 80px;
+    height: 70px;
 }
 
 
@@ -92,18 +92,9 @@ p span, p span font{
 
                     <div class="panel-body pb-0">
                         <div class="row">
-                     
-
 
                             <div class="col-3">
-
-
-                                    <input type="text" class="form-control capitalize select-search" id="id" name="id"  hidden value="">                       
-                                
-
-
                                 <div class="form-group has-float-label select-search-group">
-                                    
                                     <select name="unit" class="form-control capitalize select-search" id="unit" >
                                        {{--           <select name="unit[]" class="form-control capitalize select-search" id="unit" multiple> --}}
 
@@ -155,7 +146,7 @@ p span, p span font{
           <div class="col-3">
 
 
-           <div class="form-group has-float-label select-search-group" style="height:85px">
+           <div class="form-group has-float-label select-search-group" style="height:80px">
             <select name="location[]" class="form-control capitalize select-search" id="location" multiple >
                 {{-- <option selected="" value="">All Location</option> --}}
                 @foreach($locationList as $key => $value)
@@ -216,20 +207,10 @@ p span, p span font{
 
 
    <div class="form-group">
+     {{--                  <button class="btn btn-primary nextBtn btn-lg pull-right" type="button" onClick="filter()"><i class="fa fa-save"></i> Save</button> --}}
      <button class="btn btn-primary nextBtn btn-lg pull-right" type="submit" id="btn_save" value="Submit"><i class="fa fa-save"></i> Save</button>
+
  </div>
-
-
-
-    <div class="form-group">
-     <input type="button" class="btn btn-success nextBtn btn-lg pull-right"   id="btn_update" value="Update" style="width:82px">
-    </div>
-
-<br><br>
-
-    <div class="form-group">
-     <input type="button" class="btn btn-warning nextBtn btn-lg pull-right"   id="btn_clear" value="Clear " style="width:82px">
-    </div>
 
 
 </div>  
@@ -293,17 +274,9 @@ ddd
                 </div>
             </div>    
             <div class="col-2"> 
-                <div class="form-group has-float-label select-search-group">
-     
-                     <select id="month" name="month" class="form-control capitalize select-search"  >
-
-                        @foreach($monthyear as $key => $value)
-                        
-                        <option value="{{$value}}">{{$value}}</option>
-
-                        @endforeach
-                    </select>
-                      <label for="Month">Month</label>
+                <div class="form-group has-float-label has-required">
+                    <input type="month" class="report_date datepicker form-control" id="month" name="month" placeholder="Y-m" required="required" value="{{(date('Y-m'))  }}" autocomplete="off"    />
+                    <label for="Month">Month</label>
                 </div>
             </div>
 
@@ -372,8 +345,6 @@ ddd
     $( "#from_date1" ).prop( "disabled", true );
     $( "#to_date1" ).prop( "disabled", true );
     $( "#otgiven" ).prop( "disabled", true );
-    $( "#btn_update" ).hide();
-    $('#otgiven').val('NO').trigger('change');
 
 //   $("#month").datepicker({
 //     viewMode: 'years',
@@ -394,16 +365,14 @@ function call1(id = null) {
         $( "#salary" ).prop( "disabled", false );
 
 
-
     }else{
 
-        $( "#from_date1" ).prop( "disabled", true );
-        $( "#to_date1" ).prop( "disabled", true );
+        $( "#from_date1" ).prop( "disabled", false );
+        $( "#to_date1" ).prop( "disabled", false );
         $( "#otgiven" ).prop( "disabled", false );
         $( "#location" ).prop( "disabled", true );
         $( "#area" ).prop( "disabled", true );
         $( "#salary" ).prop( "disabled", true );
-        $('#otgiven').val('NO').trigger('change');
     }
 
 }
@@ -468,7 +437,6 @@ $("#btn_save").click(function(){
 
 $(document).on('change','#unit1,#month', function(){
   callAjax($(this).val());   
-   $( "#tabledata1" ).hide();
   });
 
 function filter(){
@@ -478,7 +446,6 @@ function filter(){
 
 
 function callAjax(id = null) {
-     clear_all();
     $('#tabledata').html(loaderContent);
     $.ajax({
         type:'get',
@@ -501,7 +468,6 @@ function callAjax(id = null) {
 $(document).on('click','.Process', function(){
      if(confirm("Are you sure you want to process it now..?")){
          find_emp($(this).data('id'));
-         $( "#tabledata1" ).show();
     }
     else{
         return false;
@@ -517,7 +483,6 @@ function find_emp(id = null) {
         },
         success:function(data){
              $('#tabledata1').html(data);
-
            
 }
 });
@@ -525,7 +490,6 @@ function find_emp(id = null) {
 
 $(document).on('click','.unitdlt', function(){
          unitdtls($(this).data('id'));  
-          $( "#tabledata1" ).show();
 });
 
 function unitdtls(id = null) {
@@ -538,211 +502,63 @@ function unitdtls(id = null) {
             'month':$('#month').val(),
         },
         success:function(data){
-
              $('#tabledata1').html(data);
            
 }
 });
 }
-
- $(document).on('click','#Approval', function(){
-    if(confirm("Are you sure you want submit for approval..?")){
-    }
-    else{
-        return false;
-    }
-});
-
-
-    $(document).on('click','.Approval', function(){
-    approve_summit($(this).data('id'));  
-    });
-
-    function approve_summit(id = null) {
-    // $('#tabledata').html(loaderContent);
-    $.ajax({
-    type:'get',  
-    url: '{{url("hr/operation/partial-salary-submitforapprove/")}}/'+id,   
-
-    data:{
-    'month':$('#month').val(),
-    },
-    success:function(data){
-    $.notify(data.msg, data.type)
-    if (data.type=='success') {
-     callAjax();   
-    }
-    $('#tabledata1').html(data);
-
-    }
-    });
-    }
+ 
 
 
 
-// $(document).on('click','.locksalary', function(){
-//     if(confirm("Are you sure you want lock salary for audit..?")){
+
+// var incValue = 1;
+
+// function processbar(percentage) {
+//     var setFlug = $('#setFlug').val();
+//     if(parseInt(setFlug) === 1){
+//         var percentageVaule = 99;
+//         $('#progress-bar').html(percentageVaule+'%');
+//         $('#progress-bar').css({width: percentageVaule+'%'});
+//         $('#progress-bar').attr('aria-valuenow', percentageVaule+'%');
+//         setTimeout(() => {
+//             percentageVaule = 0;
+//             percentage = 0;
+//             $('#progress-bar').html(percentageVaule+'%');
+//             $('#progress-bar').css({width: percentageVaule+'%'});
+//             $('#progress-bar').attr('aria-valuenow', percentageVaule+'%');
+//             //$("#result-process-bar").css('display', 'none');
+//         }, 1000);
+//     }else if(parseInt(setFlug) === 2){
+//         console.log('error');
+//     }else{
+//         // set percentage in progress bar
+//         percentage = parseFloat(parseFloat(percentage) + parseFloat(incValue)).toFixed(2);
+//         $('#progress-bar').html(percentage+'%');
+//         $('#progress-bar').css({width: percentage+'%'});
+//         $('#progress-bar').attr('aria-valuenow', percentage+'%');
+//         if(percentage < 40 ){
+//             incValue = 1;
+//             // processbar(percentage);
+//         }else if(percentage < 60){
+//             incValue = 0.8;
+//         }else if(percentage < 75){
+//             incValue = 0.5;
+//         }else if(percentage < 85){
+//             incValue = 0.2;
+//         }else if(percentage < 98){
+//             incValue = 0.1;
+//         }else{
+//             return false;
+//         }
+//         setTimeout(() => {
+//             processbar(percentage);
+//         }, 1000);
 //     }
-//     else{
-//         return false;
-//     }
-// });
+
+// }
 
 
-    $(document).on('click','#locksalary', function(){
-           if(confirm("Are you sure you want lock salary for audit..?")){
-            locksalary($(this).data('id'));  
-            }
-            else{
-                 return false;
-            }
-    
-    });
-
-    function locksalary(id = null) {
-    // $('#tabledata').html(loaderContent);
-    $.ajax({
-    type:'get',  
-    url: '{{url("hr/operation/partial-salary-locksalary/")}}/'+id,   
-    data:{
-    'month':$('#month').val(),
-    },
-    success:function(data){
-    $.notify(data.msg, data.type)
-    if (data.type=='success') {
-     callAjax();   
-    }
-    $('#tabledata1').html(data);
-
-    }
-    });
-    }
-
-
-$(document).on('click','#updatedata', function(){
-    updatedata2($(this).data('id'));  
-    });
-
-    function updatedata2(id = null) {
-    // $('#tabledata').html(loaderContent);
-    $.ajax({
-    type:'get',  
-    url: '{{url("hr/operation/partial-salary-getupdatedata/")}}/'+id,   
-    data:{
-    'month':$('#month').val(),
-    },
-    success:function(data){
-    // $.notify(data.msg, data.type)
-    // if (data.type=='success') {
-    //  callAjax();   
-    // }
-    // $('#tabledata1').html(data);
-    if (data.master.ot_give_status==='N'){
-         var x='NO';
-         var today = new Date();
-         var date = '{{date("Y-m-d")}}';
-         var y=date;
-         var y1=date;
-    }else{
-         var x='YES';
-         var y=data.master.ot_from_date;
-         var y1=data.master.ot_to_date;
-    }
-
-    $('#id').val(data.master.id).trigger('change');
-    $('#unit').val(data.master.unit_id).trigger('change');
-    $('#otnonot').val(data.master.as_status).trigger('change');
-    $('#from_date').val(data.master.salary_from_date);
-    $('#to_date').val(data.master.salary_to_date);
-    $('#location').val(data.location).trigger('change');
-    $('#area').val(data.area).trigger('change');
-    $('#otgiven').val(x).trigger('change');
-    $('#from_date1').val(y);
-    $('#to_date1').val(y1);
-    $('#salary').val(data.master.salary_below);
-    // $('#location').val('').trigger('change');
-    $( "#btn_update" ).show();
-    $( "#btn_save" ).hide();
-    
-
-    }
-    });
-    }
-
-
-
-    $(document).on('click','#btn_clear', function(){
-        clear_all();
-        });
-
- function clear_all(id = null) {
-    $('#id').val('');
-    $('#unit').val(1).trigger('change');
-    $('#otnonot').val(0).trigger('change');
-    $('#from_date').val('{{date("Y-m-d")}}');
-    $('#to_date').val('{{date("Y-m-d")}}');
-    $('#location').val('').trigger('change');
-    $('#area').val('').trigger('change');
-    $('#otgiven').val('NO').trigger('change');
-    $('#from_date1').val('{{date("Y-m-d")}}');
-    $('#to_date1').val('{{date("Y-m-d")}}');
-    $('#salary').val(600000);
-    // $('#location').val('').trigger('change');
-    $( "#btn_update" ).hide();
-    $( "#btn_save" ).show(); 
-}
-    
-
-    
-
-    $(document).on('click','#btn_update', function(){
-         if(confirm("Are you sure  want to update it now")){
-            btn_update();  
-            }
-            else{
-                 return false;
-            }
-    
-    });
-
-    function btn_update(id = null) {
-    // $('#tabledata').html(loaderContent);
-    $.ajax({
-    type:'get',  
-    url: '{{url("hr/operation/partial-salary-updatedata")}}',   
-    data:{
-    // 'month':$('#month').val(),
-    'id':$('#id').val(),
-    'unit':$('#unit').val(),
-    'otnonot':$('#otnonot').val(),
-    'from_date':$('#from_date').val(),
-    'to_date':$('#to_date').val(),
-    'location':$('#location').val(),
-    'area':$('#area').val(),
-    'otgiven':$('#otgiven').val(),
-    'from_date1':$('#from_date1').val(),
-    'to_date1':$('#to_date1').val(),
-    'salary':$('#salary').val(),
-    },
-    success:function(data){
-        console.log(data);
-    $.notify(data.msg, data.type)
-    if (data.type=='success') {
-    clear_all();
-    callAjax();   
-    }
-    // else{
-    //     if(data.messages && data.messages.length > 0){
-    //         $.each(data.messages, function(index, val) {
-    //             $.notify(val, data.type)
-    //         });
-    //     }
-    // }
-    // $('#tabledata1').html(data);
-
-    }
-    });
-    }
 
 </script>
 @endpush

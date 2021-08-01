@@ -30,8 +30,8 @@ class hrLateCountCustomize extends Model
     	return hrLateCountCustomize::
     	where('hr_unit_id', $data['hr_unit_id'])
         ->where('hr_shift_name', $data['hr_shift_name'])
-    	->where('date_from', '<=', $data['date_from'])
-    	->where('date_to', '>=', $data['date_to'])
+    	->orWhere('date_from', '<=', $data['date_from'])
+    	->orWhere('date_to', '>=', $data['date_to'])
     	->first();
 
     }

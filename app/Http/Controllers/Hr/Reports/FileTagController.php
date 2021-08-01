@@ -60,7 +60,7 @@ class FileTagController extends Controller
         $data['printbutton'] = "";
         if (strlen($data['filetag'])>1)
         {
-            $data['printbutton'] .= "<button onclick=\"printDiv('idCardPrint')\" type=\"button\" class=\"btn btn-success btn-xs\"><i class=\"fa fa-print\" title=\"Print\"></i></button>";
+            $data['printbutton'] .= "<button onclick=\"printContent('idCardPrint')\" type=\"button\" class=\"btn btn-success btn-xs\"><i class=\"fa fa-print\" title=\"Print\"></i></button>";
         }
 
         return response()->json($data);

@@ -47,21 +47,6 @@
                          @endif
                     </div>
                     <div class="col-sm-9">
-                        
-                        @if($leave->medical)
-                            @if(count($leave->medical->record) > 0)
-                            <p class="mb-3">
-                                <a href="{{url('hr/operation/maternity-leave/doctors-clearence/'.$leave->id)}}" class=" w-100">
-                                    @if($leave->doctors_clearence)
-                                        View
-                                    @else
-                                        Proceed to  
-                                    @endif
-                                    <b>Doctors Clearence</b>
-                                </a>
-                            </p>
-                            @endif
-                         @endif
                         <div id="accordion" class="accordion-style panel-group">
                             
                             <a class="accordion-toggle mb-3 d-block @if($leave->medical) collapsed @endif" data-toggle="collapse" data-parent="#accordion" href="#basic-service">

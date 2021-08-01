@@ -320,7 +320,7 @@ class AdvanceInfoController extends Controller
         $education = view('hr.recruitment.education_history', compact('education_data'))->render();
 
 
-        // DD($advance);
+        
 
 
         return view('hr/recruitment/advance_info_edit',compact('advance', 'districtList','resultList','levelList','degreeList', 'bangla', 'upazillaList', 'nomineeList', 'education','employee'));
@@ -471,12 +471,10 @@ class AdvanceInfoController extends Controller
                 $emp_adv_info_auth_sig = $check->emp_adv_info_auth_sig;
             }
 
-
-// DD($request->ALL());
             DB::table('hr_as_adv_info')->where('hr_as_adv_info.emp_adv_info_as_id', '=', $request->emp_adv_info_as_id)
             ->update([
-                'emp_adv_info_stat'          =>  $request->emp_adv_info_stat,
-                'emp_adv_info_birth_cer'     => $emp_adv_info_birth_cer,
+                'emp_adv_info_stat'         =>  $request->emp_adv_info_stat,
+                'emp_adv_info_birth_cer'     => $emp_adv_info_birth_cer ,
                 'emp_adv_info_city_corp_cer' => $emp_adv_info_city_corp_cer ,
                 'emp_adv_info_police_veri'   => $emp_adv_info_police_veri ,
                 'emp_adv_info_nid'           => $request->emp_adv_info_nid ,
@@ -504,8 +502,6 @@ class AdvanceInfoController extends Controller
                 'emp_adv_info_cv'            => $emp_adv_info_cv,
                 'emp_adv_info_emg_con_name'  => $request->emp_adv_info_emg_con_name,
                 'emp_adv_info_emg_con_num'   => $request->emp_adv_info_emg_con_num,
-                'emp_adv_info_emg_con_name1'  => $request->emp_adv_info_emg_con_name1,
-                'emp_adv_info_emg_con_num1'   => $request->emp_adv_info_emg_con_num1,
                 'emp_adv_info_bank_name'     => $request->emp_adv_info_bank_name,
                 'emp_adv_info_bank_num'      => $request->emp_adv_info_bank_num,
                 'emp_adv_info_tin'           => $request->emp_adv_info_tin,
@@ -513,7 +509,7 @@ class AdvanceInfoController extends Controller
                 'emp_adv_info_signature'     => $emp_adv_info_signature,
                 'emp_adv_info_auth_sig'      => $emp_adv_info_auth_sig
             ]);
-            // return $request->all();
+
             //Nominee
             if (sizeof($request->emp_adv_info_nom_name) > 0){
                 Nominee::where('nom_as_id',$request->emp_adv_info_as_id)->delete(); // delete existing nominee then insert new
@@ -522,7 +518,7 @@ class AdvanceInfoController extends Controller
                          Nominee::insert([
                             'nom_as_id' => $request->emp_adv_info_as_id,
                             'nom_name' => $request->emp_adv_info_nom_name[$i],
-                            // 'nom_relation' => $request->emp_adv_info_nom_relation[$i],
+                            'nom_relation' => $request->emp_adv_info_nom_relation[$i],
                             'nom_ben' => $request->emp_adv_info_nom_per[$i]
                         ]);
                         $nid = DB::getPdo()->lastInsertId();
@@ -530,13 +526,11 @@ class AdvanceInfoController extends Controller
                    }
                 }
             }
-
             $this->logFileWrite("Advance Info Updated Successfully", $request->emp_adv_info_as_id);
             DB::commit();
             return back()->with('success','Advance Information Updated Successfully');
         } catch (\Exception $e) {
             DB::rollback();
-            return $e->getMessage();
             $bug = $e->getMessage();
             return back()->with('error', $bug);
         }

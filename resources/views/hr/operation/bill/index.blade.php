@@ -215,7 +215,7 @@
                                                     <select name="otnonot" class="form-control capitalize select-search" id="otnonot" >
                                                         <option  value="">Choose...</option>
                                                         <option value="0">Non-OT</option>
-                                                        <option value="1">OT</option>
+                                                        <option value="1" selected="">OT</option>
                                                     </select>
                                                     <label for="otnonot">OT/Non-OT</label>
                                                 </div>
@@ -270,27 +270,18 @@
                                                     </div>
                                                 </div>
                                                 <div class="row" id="range-form">
-                                                  <div class="col-sm-6 pr-0">
+                                                  <div class="col pr-0">
                                                       <div class="form-group has-float-label has-required">
                                                           <input type="date" class="report_date datepicker form-control" id="from_date" name="from_date" placeholder="Y-m-d" required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />
                                                           <label for="from_date">From Date</label>
                                                       </div>
                                                   </div>
-                                                  <div class="col-sm-6">
+                                                  <div class="col">
                                                       <div class="form-group has-float-label has-required">
                                                           <input type="date" class="report_date datepicker form-control" id="to_date" name="to_date" placeholder="Y-m-d" required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />
                                                           <label for="to_date">To Date</label>
                                                       </div>
                                                   </div>
-                                                </div>
-                                                <div class="form-group has-float-label select-search-group">
-                                                    <select name="designation" class="form-control capitalize select-search" id="designation">
-                                                        <option value="">Choose...</option>
-                                                        @foreach(designation_by_id() as $key => $value)
-                                                        <option value="{{ $key }}">{{ $value['hr_designation_name'] }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                    <label for="designation">Designation</label>
                                                 </div>
                                                 <div class="form-group">
                                                   <button onclick="multiple()" class="btn btn-primary nextBtn btn-lg pull-right" type="button" id="unitFromBtn"><i class="fa fa-search"></i> Generate</button>

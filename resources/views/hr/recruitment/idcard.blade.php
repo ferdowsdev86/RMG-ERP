@@ -146,8 +146,7 @@
 			</div>
 		</div>
 	</div>
-</div> 
-@push('js')         
+</div>          
 <script type="text/javascript">
 $(document).ready(function(){
 	//date validation------------------------------------------
@@ -321,6 +320,19 @@ $(document).ready(function(){
 	});
 });
 
+
+function printContent(el)
+{
+	var layout = $('#print-layout').val();
+	var data = document.getElementById(el).innerHTML;
+	var mywindow = window.open('', 'ID CARD', 'height=400,width=800');
+	mywindow.document.write('<html><head><title></title>');
+	mywindow.document.write('<style>@page {size: '+layout+'; color: color;} </style>');
+	mywindow.document.write('</head><body >');
+	mywindow.document.write(data);
+	mywindow.focus();
+	mywindow.print();
+	mywindow.close();  
+}
 </script>
-@endpush
 @endsection

@@ -75,7 +75,7 @@ class BonusRepository implements BonusInterface
     }
 
     public function getBonusBySheet($input){
-        $input['emp_status'] = $input['emp_status']??[1,6];
+        $input['emp_status'] = $input['emp_status']??1;
         if(isset($input['group_unit'])){
             $groupUnit[] = $input['group_unit'];
             $unit = unit_by_id();
@@ -91,10 +91,9 @@ class BonusRepository implements BonusInterface
         }
 
         $data = DB::table('hr_bonus_sheet')
-        ->whereIn('emp_status', $input['emp_status'])
+        ->where('emp_status', $input['emp_status'])
         ->whereIn('unit_id', $groupUnit)
         ->whereIn('location_id', $groupLocation)
-        ->whereNotIn('associate_id', config('base.ignore_salary'))
         ->when(isset($input['sheet_id']) && !empty($input['sheet_id']), function ($query) use ($input){
             return $query->where('bonus_rule_id', $input['sheet_id']);
         })
@@ -122,20 +121,7 @@ class BonusRepository implements BonusInterface
         })
         ->get();
 
-        $benefit = $this->getBenefitData(['bank_no']);
-        return collect($data)->map(function($q) use ($benefit){
-            $q->bank_no = $benefit[$q->associate_id]->bank_no??'';
-            return $q;
-        });
-    }
-    protected function getBenefitData($selected=''){
-        $query = DB::table('hr_benefits')
-        ->select('ben_as_id');
-        if($selected != null){
-            $query->addSelect($selected);
-        }
-        return $query->get()->keyBy('ben_as_id');
-
+        return $data;
     }
 
     protected function makeSummaryBonus($data){

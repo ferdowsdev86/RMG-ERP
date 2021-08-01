@@ -53,7 +53,7 @@ class SalaryReportController extends Controller
     {
         $getSalary = $this->salary->getSalaryByMonth($request);
         if(count($getSalary) > 0){
-            $getEmployee = collect($this->employee->getEmployeeByAssociateId(['associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact']))->keyBy('associate_id');
+            $getEmployee = collect($this->employee->getEmployeeByAssociateId(['associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id']))->keyBy('associate_id');
             $dataRow = $this->salary->getSalaryByFilter($request, $getSalary, $getEmployee);
             $getSalary = $this->employee->getEmployeeByFilter($request, $dataRow);
         }
@@ -79,7 +79,7 @@ class SalaryReportController extends Controller
                 return '<a class="job_card" data-name="'.$data->as_name.'" data-associate="'.$data->as_id.'" data-month-year="'.$month.'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">'.$data->as_id.'</a> <br> '.$data->as_oracle_code;
             })
             ->addColumn('as_name', function($data){
-                return $data->as_name.'<br> - '.$data->as_contact;
+                return $data->as_name.'<br>';
             })
             ->addColumn('hr_designation_name', function($data) use ($designation){
                 return $designation[$data->as_designation_id]['hr_designation_name']??'';

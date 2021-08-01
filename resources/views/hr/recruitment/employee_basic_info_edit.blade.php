@@ -85,18 +85,12 @@
                             {{ Form::open(['url'=>'hr/recruitment/employee/update_employee', 'files' => true, 'class'=>'form-horizontal']) }}
                                 @csrf
                                 <input type="hidden" name="as_id" value="{{ $employee->as_id }}">
-                                <div class="form-group text-center" style="margin-bottom: -60px;" id="uploadPhoto">
+                                <div class="form-group text-center" style="margin-bottom: -60px;">
                                     <label class="slide_upload" for="file_image" title="Click to change picture" style="top: -60px;"> 
-                                    <img id="image_load_id" src='{{ url(emp_profile_picture($employee)) }}'>
+                                    <img id="image_load_id" src='{{ url(emp_profile_picture($employee)) }}' >
                                     </label>
                                     <input type="file" id="file_image" name="as_pic" onchange="readURL(this,this.id)" style="display:none">
-                                </div>
-                                <div id="my_camera"></div>
-                                <br>
-                                <div class="form-group text-center">
-                                    <input type="hidden" name="take_photo" id="capture-photo">
-                                    <a onClick="configure()" class="btn btn-sm btn-success" id="takephoto"> <i class="las la-camera"></i> Take Photo</a>
-                                    <a onClick="take_snapshot()" class="btn btn-sm btn-primary" style="display:none" id="snapshot"> <i class="las la-camera-retro"></i> Take Snapshot</a>
+                                    
                                 </div>
                                 <input type="hidden" name="old_pic" value="{{ $employee->as_pic }}">
                                 <p class="help-text text-center mb-3">Picture <strong>(jpg, jpeg, png)</strong>  Maximum Size: 200KB</p>
@@ -331,7 +325,6 @@
     </div>
 </div>
  @push('js')
- <script src="{{ asset('assets/js/webcam.js') }}"></script>
 <script type="text/javascript">
 $(document).ready(function()
 {    
@@ -536,7 +529,6 @@ $(document).ready(function()
 
                     reader.onload = function (e) {
                         $(target_image).attr('src', e.target.result);
-                        $("#capture-photo").val('');
                     }
                     reader.readAsDataURL(input.files[0]);
                 }
@@ -574,49 +566,6 @@ $(document).ready(function()
                 $(this).val('');
             }
         });
-
-
-        // 
-        function configure(){
-            $("#uploadPhoto").hide();
-            $("#my_camera").show();
-            $("#snapshot").show();
-            $("#takephoto").hide();
-            Webcam.set({
-                width: 320,
-                height: 240,
-                image_format: 'jpeg',
-                jpeg_quality: 90
-            });
-            Webcam.attach( '#my_camera' );
-        }
-        // A button for taking snaps
-        
-
-        // preload shutter audio clip
-        // var shutter = new Audio();
-        // shutter.autoplay = false;
-        // shutter.src = navigator.userAgent.match(/Firefox/) ? 'shutter.ogg' : 'shutter.mp3';
-
-        function take_snapshot() {
-            // play sound effect
-            //shutter.play();
-            $("#uploadPhoto").show();
-            $("#my_camera").hide();
-            $("#snapshot").hide();
-            $("#takephoto").show();
-            // take snapshot and get image data
-            Webcam.snap( function(data_uri) {
-                // display results in page
-                // document.getElementById('results').innerHTML = '<img id="imageprev" src="'+data_uri+'"/>';
-                $("#image_load_id").attr('src', data_uri);
-                $("#capture-photo").val(data_uri);
-                $("#file_image").val('');
-            } );
-
-            Webcam.reset();
-        }
-
     </script>
 @endpush
 @endsection

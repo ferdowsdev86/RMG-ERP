@@ -413,7 +413,10 @@ class SalaryProcessController extends Controller
     public function generate(Request $request)
     {
         try {
-            $units = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id');
+            $units = Cache::rememberForever('units', function() {
+                return DB::table('hr_unit')->orderBy('hr_unit_name', 'desc')->get();
+            });
+
             if($request->unit != null && $request->month_year != null){
                 $input = $request->all();
                 $input['unit_id'] = $input['unit'];
@@ -551,17 +554,12 @@ class SalaryProcessController extends Controller
         
     }
 
-    public function auditHistory(Request $request, $id)
+    public function failHistory($id)
     {
-        $input = $request->all();
         $getHistory = SalaryAuditHistory::findOrFail($id);
-        $getIndividualAudit = [];
         if($getHistory != null){
-            if($input['status'] == 1){
-                $getIndividualAudit = SalaryIndividualAudit::getSalaryIndividualAuditMonthStatusWise($getHistory, $input['status'], ['user']);
-            } 
             $getEmployee = Employee::where('as_unit_id', $getHistory->unit_id)->get()->keyBy('as_id');
-            return view('hr.operation.salary.audit_history', compact('getHistory', 'getEmployee', 'getIndividualAudit', 'input'));
+            return view('hr.operation.salary.audit_history', compact('getHistory', 'getEmployee'));
         }else{
             return "Something Wrong!, Please try again";
         }

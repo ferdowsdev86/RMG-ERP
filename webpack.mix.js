@@ -20,7 +20,7 @@ mix.styles([
     'public/assets/css/bootstrap-float-label.min.css',
     'public/assets/css/toastr.min.css',
     'public/plugins/DataTables/datatables.css',
-    // 'public/assets/css/select2.min.css',
+    //'public/assets/css/custom.css',
     //'public/assets/css/responsive.css',
 ], 'public/assets/css/all.css');
 

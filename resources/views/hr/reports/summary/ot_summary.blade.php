@@ -3,7 +3,7 @@
 			@php
 				$urldata = http_build_query($input) . "\n";
 			@endphp
-			<a href='{{ url("hr/reports/summary/excel?$urldata")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 20px; left: 66px;"><i class="fa fa-file-excel-o"></i></a>
+			<a href='{{ url("hr/reports/summary/excel?$urldata")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 15px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
 		<div class="report_section" id="report_section">
 			@php
 				$formatHead = explode('_',$format);
@@ -110,6 +110,7 @@
 			<div class="content_list_section" >
 				@if($input['report_format'] == 0)
 					@foreach($getEmployee as $group => $employees)
+					@php dd($employees) @endphp
 					<table class="table table-bordered table-hover table-head table-responsive" border="1">
 						<thead>
 							@if(count($employees) > 0)

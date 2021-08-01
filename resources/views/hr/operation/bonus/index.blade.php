@@ -65,7 +65,7 @@
                                                 </div>
                                                 <div class="col-sm-12">
                                                     <div class="form-group  has-float-label" id="target-per-of-basic" style="margin-top: 3px;">
-                                                        <input type="text" name="bonus_percent" id="bonus_percent" placeholder="% of Basic"  class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" max="999" value="100">
+                                                        <input type="text" name="bonus_percent" id="bonus_percent" placeholder="% of Basic"  class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" max="999">
                                                         <label for="bonus_percent"> % of Basic </label>
                                                     </div>
                                                     <div class="form-group has-float-label" id="target-fix-amount" style="display: none;margin-top: 3px;">
@@ -250,7 +250,7 @@
         e.preventDefault();
         swal({
             title: "Bonus Process",
-            text: "Bonus is "+$('#bonus_percent').val()+" % of basic and Bonus Cut of date "+$("#cut_date").val()+".  Do you want to continue?",
+            text: "Bonus is "+$('#bonus_percent').val()+" % of basic. Do you want to continue?",
             icon: "warning",
             buttons: ['Cancel','Continue'],
             dangerMode: true,
@@ -403,6 +403,9 @@
 
     });
 
+
+
+    
 </script>
 @endpush
 @endsection

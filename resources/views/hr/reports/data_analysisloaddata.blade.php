@@ -81,8 +81,7 @@
             $total_absent_per_all+=$absent_per1;
             $total_left_all+=$hr_basic_info_details->lefty1;
             $total_left_all_per+=$left_per;
-
-           
+   
   @endphp  
 
          <tr>
@@ -100,19 +99,13 @@
                       <td>{{ $hr_basic_info_details->present1}}</td> 
                       <td>{{ $hr_basic_info_details->leaves1}}</td> 
                       <td>{{ $hr_basic_info_details->absent1}}</td> 
-                      <td>{{ $absent_per1}}%</td> 
+                      <td>{{ $absent_per1}}</td> 
                       <td>{{ $hr_basic_info_details->lefty1}}</td> 
                       <td>{{ $left_per}}%</td>         
 
                            
         </tr>
           @endforeach
-
-          @php
-           $DD=round($total_absent_per_op/$sl,2);
-           $DD1=round($total_absent_per_all/$sl,2);
-            $DD2=round($total_left_all_per/$sl,2);
-          @endphp
                <tr>
                   <td colspan="4" style="text-align:right;"> <b>Total : </b>
                   </td>
@@ -120,8 +113,7 @@
                   </td>
                   <td style="text-align:center;"> <b>{{$total_absent_op}}</b>
                   </td>
-                  {{-- <td style="text-align:center;"> <b>{{$total_absent_per_op}}%</b> --}}
-                  <td style="text-align:center;"> <b>{{$DD}}%</b>
+                  <td style="text-align:center;"> <b>{{$total_absent_per_op}}</b>
                   </td>
                   <td style="text-align:center;"> <b>{{$total_new_rec_op}}</b>
                   </td>
@@ -138,13 +130,13 @@
                   </td>
                      <td  style="text-align:center;"> <b>{{$total_absent_all}} </b>
                   </td>
-                     <td  style="text-align:center;"> <b>{{$DD1}}% </b>
+                     <td  style="text-align:center;"> <b>{{$total_absent_per_all}} </b>
                   </td>
                   </td>
                      <td  style="text-align:center;"> <b>{{$total_left_all}} </b>
                   </td>
                   </td>
-                     <td  style="text-align:center;"> <b>{{$DD2}}% </b>
+                     <td  style="text-align:center;"> <b>{{$total_left_all_per}} </b>
                   </td>
               </tr> 
 

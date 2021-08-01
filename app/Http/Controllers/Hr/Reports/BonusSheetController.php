@@ -51,7 +51,7 @@ class BonusSheetController extends Controller
             if(count($getBonus) > 0){
                 $getEmployee = collect($this->employee->getEmployeeByAssociateId(['associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_designation_id', 'as_doj', 'as_oracle_code']))->keyBy('associate_id');
                 $dataRow = $this->bonus->getBonusMergeByEmployee($getBonus, $getEmployee);
-                $getBonus = $this->employee->getEmployeeByFilter($request, $dataRow);
+                $getBonus = $this->employee->getEmployeeByFilterBonus($request, $dataRow);
             }
             $result = $this->bonus->getBonusReport($request, $getBonus);
             if(isset($request->export)){

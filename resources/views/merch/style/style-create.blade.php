@@ -97,7 +97,7 @@
                     {{ Form::open(["url" => "merch/style/style_store", "class"=>"form-horizontal", "files"=>true]) }}
                         <div class="row">
                             <div class="col-sm-6">
-                                <input type="hidden" name="stl_order_type" id="inlineRadio1" value="D" required="required" readonly>
+                                <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development" required="required" readonly>
                                 <span style="color: green">* Production Type</span>
                                 <div class="row mt-3">
 
@@ -197,12 +197,16 @@
                                         </div>
 
                                                                                 
+
                                    <div class="form-group file-zone ">
+
                                         <label> Techpack Upload </label>
                                         <input type="file" name="techpack" id="techpack" data-validation="mime size" data-validation-allowing="docx, doc, pdf, jpg, png, jpeg" data-validation-max-size="1M"
                                         data-validation-error-msg-size="You can not upload file larger than 1MB" data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
                                         <span id="upload_error" class="red" style="display: none; font-size: 14px;">You can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(<1 MB).</span>
+
                                     </div> 
+
                                     </div>
                                     <div class="col-sm-12">
 

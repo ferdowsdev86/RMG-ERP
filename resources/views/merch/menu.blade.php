@@ -203,6 +203,22 @@
             <a href="#" class="iq-waves-effect" style="color: #c9c9c9;"><i
                     class="las la-file-invoice"></i><span>Reports</span></a>
         </li>
+        
+        {{-- @if(auth()->user()->canany([]) || $user->hasRole('Super Admin'))
+
+            <li class="@if($segment2 == 'reports') active @endif">
+                <a href="#merch-reports" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
+                        class="las la-file-invoice"></i><span>Reports</span><i class="las la-angle-right iq-arrow-right"></i></a>
+                <ul id="merch-reports" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                    @if($user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'reports' && $segment3=='style_details') active @endif">
+                            <a href="{{ url('merch/reports/style_details') }}"><i class="las la-folder-plus"></i> Style Details</a>
+                        </li>
+                    @endif
+                </ul>
+            </li>
+        @endif --}}
+        
         @if(auth()->user()->canany([]) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'setup') active @endif">

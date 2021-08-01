@@ -54,20 +54,16 @@
                                     ?>
                                 <tr>
                                     <td>{{ ++$i }}</td>
-                                    <td>{{ $shift->hr_unit_short_name }}</td>
+                                    <td>{{ $shift->unit->hr_unit_short_name }}</td>
                                     <td>{{ $shift->hr_shift_name }}</td>
-                                    <!-- <td>
-                                        
-                                        {{ $letters }} &nbsp
-                                        <button type="button" class="btn btn-xs btn-info no-margin no-padding shift_times_btn" style="border-radius: 3px; font-size: 9px;" value="{{ $letters }}" data-toggle="modal" data-target="#myModal">Shift-Times</button>
-                                    </td> -->
-                                    <td>{{ $shift->hr_shift_start_time }} - {{ $shift->hr_shift_end_time }}</td>
-                                    <td class="text-center">{{ $shift->hr_shift_break_time }}</td>
+                                    <td>{{ $shift->current_shift_time->hr_shift_start_time }} - {{ $shift->current_shift_time->hr_shift_out_time }}</td>
+                                    <td class="text-center">{{ $shift->current_shift_time->hr_shift_break_time }}</td>
                                     <td class="text-center">
                                         <div class="btn-group">
                                             {{-- <button type="button" class="btn btn-xs btn-success shift_times_btn" value="{{ $letters }}" data-toggle="modal" data-target="#myModal"><i class="fa fa-eye"></i></button> --}}
-                                            {{-- <a type="button" href="{{ url('hr/setup/shift_update/'.$shift->hr_shift_id) }}" class='btn btn-xs btn-primary' data-toggle="tooltip" title="Edit"> <i class="ace-icon fa fa-pencil bigger-120"></i></a> --}}
+                                            {{--  --}}
                                             {{-- <a href="{{ url('hr/setup/shift/'.$shift->hr_shift_id) }}" type="button" class='btn btn-xs btn-danger' data-toggle="tooltip" title="Delete" onclick="return confirm('Are you sure?')"><i class="ace-icon fa fa-trash bigger-120"></i></a> --}}
+                                            <a type="button" href="{{ url('hr/operation/shift/'.$shift->hr_shift_id) }}" class='btn btn-xs btn-primary' data-toggle="tooltip" title="Edit"> <i class="ace-icon fa fa-pencil bigger-120"></i></a> &nbsp;
                                             <button type="button" class="btn btn-xs btn-success shift_history_btn" data-id="{{ $shift->hr_shift_id }}" ><i class="fa fa-history"></i></button>
                                         </div>
                                     </td>

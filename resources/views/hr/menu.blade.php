@@ -247,7 +247,7 @@
       @endif
 
 
-      @if(auth()->user()->canany(['Define Shift Roster','Job Card','Attendance Operation','Employee Shift Assign','Shift Assign','Holiday Roster','Yearly Holiday','Payslip','Salary Sheet','Retirement','Earn Leave Payment','Maternity Payment','Station Card','Salary Generate - HR','Salary Audit - Audit','Salary Verify - Accounts','Salary Confirmation - Management']) || $user->hasRole('Super Admin'))
+      @if(auth()->user()->canany(['Define Shift Roster','Job Card','Attendance Operation','Employee Shift Assign','Shift Assign','Holiday Roster','Yearly Holiday','Payslip','Salary Sheet','Retirement','Earn Leave Payment','Maternity Payment','Station Card','Salary Generate - HR','Salary Audit - Audit','Salary Verify - Accounts','Salary Confirmation - Management', 'Incentive Bonus Operation']) || $user->hasRole('Super Admin'))
       <li class="@if($segment2 == 'operation') active @endif">
          <a href="#operation" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Operation</span><i class="las la-angle-right iq-arrow-right"></i></a>
          <ul id="operation" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -284,8 +284,8 @@
             @endif
 
             @if($user->can('Yearly Holiday') || $user->hasRole('Super Admin'))
-            <li class="@if($segment3 == 'yearly-holidays') active @endif">
-               <a href="{{ url('hr/operation/yearly-holidays/create') }}"><i class="las la-calendar-day"></i>Holiday Planner</a>
+            <li class="@if($segment3 == 'holiday-planner') active @endif">
+               <a href="{{ url('hr/operation/holiday-planner') }}"><i class="las la-calendar-day"></i>Holiday Planner</a>
             </li>
             @endif
             @if($user->can('Job Card') || $user->hasRole('Super Admin'))
@@ -346,6 +346,12 @@
             @if($user->can('Partial Salary') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'partial-salary-print') active @endif">
                <a href="{{ url('hr/operation/partial-salary-print') }}"><i class="las la-file-invoice-dollar"></i>Partial Salary Print</a>
+            </li>
+            @endif
+
+            @if($user->can('Partial Salary') || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'partial-salary-approve') active @endif">
+               <a href="{{ url('hr/operation/partial-salary-approve') }}"><i class="las la-file-invoice-dollar"></i>Partial Salary Approval</a>
             </li>
             @endif
 

@@ -90,7 +90,7 @@ class AttendanceRawFileController extends Controller
     			}
     			// last date in time get
     			if($this->checkDateWiseAttendanceExist($tableName, $diffDate[$diff]) > 0){
-	    			$attData[] = $this->getAttendanceDataDateWise($tableName, $diffDate[$diff], 'in_time');
+	    			$attData[] = $this->getAttendanceDataDateWise($tableName, $diffDate[$diff], 'in_time', $input['unit']);
 	    		}
     		}
 

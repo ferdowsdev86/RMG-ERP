@@ -39,8 +39,6 @@ $(document).on('click','.add-arrows',function(){
         html += '<td><input type="text" step="any" min="0" value="5" data-category="'+catid+'" name="extraper[]" id="extraper_'+catid+'_'+i+'" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
         html += '<td><input type="text" step="any" min="0" value="0" name="total[]" id="total_'+catid+'_'+i+'" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly></td>';
         html += '<td><input type="text" step="any" min="0" value="'+gmtqty+'" data-category="'+catid+'" name="garmentqty[]" id="garmentqty_'+catid+'_'+i+'" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
-       // {{($itemBom->mcat_id==1)?(!empty($itemBom->gmt_qty>0)?$itemBom->gmt_qty:$order->order_qty):$itemBom->gmt_qty}}
-        
         html += '<td><input type="text" step="any" min="0" value="0" name="req_qty[]" id="req_qty_'+catid+'_'+i+'" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly></td>';
         html += '</tr>';
         $(this).parent().parent().parent().parent().parent().after(html);

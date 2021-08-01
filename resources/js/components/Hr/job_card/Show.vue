@@ -9,20 +9,22 @@
                     <th width="10%">Date</th>
                     <th width="20%">Attendance Status</th>
                     <th width="10%">Floor</th>
-                    <th width="10%">Line</th>
-                    <th width="10%">In Time</th>
+                    <th width="8%">Line</th>
+                    <th width="10%">Shift</th>
+                    <th width="12%">In Time</th>
                     <th width="10%">Out Time</th>
                     <th width="10%">OT Hour</th>
                 </tr>
             </thead>
             <tbody>
                 <tr v-if="jobcard.info.totalDay === 0">
-                    <td colspan="7" class="text-center">No Record Found!</td>
+                    <td colspan="8" class="text-center">No Record Found!</td>
                 </tr>
                 <template v-else v-for="(i) in range(jobcard.info.firstDayMonth, jobcard.info.lastDayMonth)">
                   <tr v-if="jobcard.specialAttDate[i]">
                     <td>{{ i }}</td>
                     <td class="bg-dark text-white">Present</td>
+                    <td></td>
                     <td></td>
                     <td></td>
                     <td>
@@ -46,6 +48,7 @@
                 <tr>
                     <th style="text-align:right">Total present</th>
                     <th>{{ jobcard.info.totalPresent }}</th>
+                    <th></th>
                     <th></th>
                     <th></th>
                     <th></th>

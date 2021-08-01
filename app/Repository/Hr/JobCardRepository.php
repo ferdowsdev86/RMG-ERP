@@ -9,6 +9,7 @@ use App\Models\Hr\HrMonthlySalary;
 use App\Models\Hr\Leave;
 use App\Models\Hr\Unit;
 use App\Repository\Hr\AttendanceProcessRepository;
+use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Support\Collection;
@@ -16,11 +17,13 @@ use Illuminate\Support\Collection;
 class JobCardRepository
 {
     protected $attProcess;
+    protected $shiftRepository;
     
     public function __construct()
     {
         ini_set('zlib.output_compression', 1);
         $this->attProcess = new AttendanceProcessRepository;
+        $this->shiftRepository = new ShiftRepository;
     }
 
     public function jobCardByMonth($value='')
@@ -109,6 +112,7 @@ class JobCardRepository
         $data['designation'] = designation_by_id();
         $data['line'] = line_by_id();
         $data['floor'] = floor_by_id();
+        $data['getShift'] = $this->shiftRepository->getMonthlyShiftPropertiesByEmployee($value['associate_id'], date('Y-m', strtotime($value['yearMonth'])));
         return $data;
     }
     public function employeePreviousInfo($value='')

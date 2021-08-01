@@ -61,4 +61,7 @@
   </div>
 </div>
 
+@push('js')
+  <script src="{{ asset('assets/js/bootstrap-datetimepicker.min.js') }}"></script>
+@endpush
 @endsection

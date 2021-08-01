@@ -1123,7 +1123,9 @@ Route::get('hr/reports/job-card-report', 'Hr\Reports\JobCardController@jobCardBy
 Route::get('hr/reports/job-card-report-data', 'Hr\Reports\JobCardController@jobCardData')->middleware(['permission:Job Card']);
 Route::get('hr/operation/job-card-edit', 'Hr\Reports\JobCardController@jobCardEdit')->middleware(['permission:Attendance Operation']);
 Route::get('hr/operation/partial_job_card', 'Hr\Reports\JobCardController@jobCardPartial');
-
+// operation
+Route::post('hr/operation/job-card-single-update', 'Hr\Operation\JobCardController@singleUpdate')->middleware(['permission:Attendance Operation']);
+Route::post('hr/operation/individual-salary-process', 'Hr\Operation\JobCardController@individualSalaryProcess');
 
 //EMPLOYEE
 Route::get('hr/reports/employee_report', 'Hr\Reports\EmployeeReportController@report');

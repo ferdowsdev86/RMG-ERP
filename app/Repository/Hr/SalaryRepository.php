@@ -405,6 +405,7 @@ class SalaryRepository implements SalaryInterface
                 'tds' => $value['tds'],
                 'roaster_status' => $value['shift_roaster_status']
             ]);
+            return $value;
         } catch (\Exception $e) {
             return $e->getMessage();
         }
@@ -412,6 +413,7 @@ class SalaryRepository implements SalaryInterface
 
     public function employeeMonthlySalaryProcess($asId, $month, $year, $totalDay)
     {
+        $data['type'] = 'error';
         $getEmployee = Employee::where('as_id', $asId)->first(['as_id', 'as_doj', 'as_unit_id', 'associate_id', 'as_status_date', 'as_ot', 'shift_roaster_status', 'as_emp_type_id', 'as_designation_id', 'as_subsection_id', 'as_location', 'as_status', 'as_gender']);
         
         $row['month'] = $month;
@@ -444,17 +446,18 @@ class SalaryRepository implements SalaryInterface
                 // all benefit calculate for pay
                 $benefit = $this->makeEmployeeBenefitValue($row);
                 // salary store
-                $this->slaryStore($benefit);
-            }
-            return 'success';
+                $salaryInfo = $this->slaryStore($benefit);
 
+                $data['value'] = $salaryInfo;
+            }
+
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully updated';
+            return $data;
         } catch (\Exception $e) {
             DB::table('error')->insert(['msg' => $asId.' '.$e->getMessage()]);
-            /*$bug = $e->errorInfo[1];
-            // $bug1 = $e->errorInfo[2];
-            if($bug == 1062){
-                // duplicate
-            }*/
+            $data['message'] = $e->getMessage();
+            return $data;
         }
     }
 }

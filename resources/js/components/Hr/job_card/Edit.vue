@@ -9,21 +9,23 @@
                     <th width="10%">Date</th>
                     <th width="20%">Attendance Status</th>
                     <th width="10%">Floor</th>
-                    <th width="10%">Line</th>
-                    <th width="10%">In Time</th>
-                    <th width="10%">Out Time</th>
-                    <th width="10%">OT Hour</th>
+                    <th width="8%">Line</th>
+                    <th width="10%">Shift</th>
+                    <th width="12%">In Time</th>
+                    <th width="12%">Out Time</th>
+                    <th width="8%">OT Hour</th>
                     <th width="10%">Action</th>
                 </tr>
             </thead>
             <tbody>
                 <tr v-if="jobcard.info.totalDay === 0">
-                    <td colspan="7" class="text-center">No Record Found!</td>
+                    <td colspan="9" class="text-center">No Record Found!</td>
                 </tr>
                 <template v-else v-for="(i) in range(jobcard.info.firstDayMonth, jobcard.info.lastDayMonth)">
                   <tr v-if="jobcard.specialAttDate[i]">
                     <td>{{ i }}</td>
                     <td class="bg-dark text-white">Present</td>
+                    <td></td>
                     <td></td>
                     <td></td>
                     <td>
@@ -55,13 +57,14 @@
                     <th></th>
                     <th></th>
                     <th></th>
+                    <th></th>
                     <th style="text-align:right">Total Over Time</th>
                     <th>
                       <b v-if="jobcard.info.as_ot === '1'">{{ $helpers.numberToTimeClockFormat(jobcard.info.otHour) }}</b>
                       <b v-else>-</b>
                     </th>
                     <td v-if="jobcard.lock === 0 && jobcard.info.as_status === '1'">
-                        <button class="btn btn-outline-primary pull-right" type="button">
+                        <button class="btn btn-outline-primary pull-right" @click="formSave()" type="button">
                           <i class="ace-icon fa fa-check bigger-110"></i> Save
                         </button>
                     </td>
@@ -102,11 +105,44 @@
               }
               return dates;
             },
+            formSave(){
+                let totalRow = ($(".single_date").length) - 1;
+                if($(".single_date").length > 0){
+                    $('.app-loader').show();
+                }
+                $(".single_date").each((i, element) => {
+                    setTimeout(() => {
+                        $(element).click()
+                        if(i === totalRow){
+                            this.salaryProcess()
+                        }
+                    }, i * 300);
+                });
+            },
+            salaryProcess(){
+                setTimeout(() => {
+                    let self = this;
+                    axios.post('/hr/operation/individual-salary-process', {
+                        info: self.jobcard.info
+                    })
+                    .then(response => {
+                        $('.app-loader').hide();
+                        if(response.data.type === 'success'){
+                            self.jobcard.info.otHour = response.data.value.otCount;
+                            self.jobcard.info.totalAbsent = response.data.value.absentCount;
+                            self.jobcard.info.totalPresent = response.data.value.presentCount;
+                        }
+                        $.notify(response.data.message, response.data.type);
+                    })
+                    .catch(error => {
+                        console.log(error)
+                    })
+                },400);
+            }
         },
         mounted(){
             this.loader = true;
             setTimeout(() => this.loader = false, 200);
-
         }
     }
 </script>

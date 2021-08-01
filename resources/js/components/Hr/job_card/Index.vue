@@ -41,6 +41,7 @@
                             </div>
                             <div class="col-6">
                                 <button type="button" class="btn btn-outline-success btn-md" @click="generate()"><i class="fa fa-search"></i> Generate</button>
+                                
                             </div>
                         </div>
                     </form>
@@ -54,6 +55,7 @@
     </div>
 </template>
 <script>
+    
     import Report from './Report';
     import VueRouter from 'vue-router';
     const router = new VueRouter({
@@ -157,6 +159,7 @@
                     $('#month').notify('Month is required', 'error');
                 }
             },
+            
             setViewType(viewtype){
                 this.viewtype = viewtype;
             }
@@ -203,4 +206,5 @@
         flex-direction: column;
         
     }
+    
 </style>

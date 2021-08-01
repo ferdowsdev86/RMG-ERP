@@ -196,7 +196,7 @@
             @if($history->status == 1)
             <li class="d-flex mb-4 align-items-center">
              <div class="user-img img-fluid">
-                 <a href="#" class="iq-bg-success" @if($history->stage == 2) onClick="selectedGroup({{$history->id}})" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Audit History" @endif>
+                 <a href="#" class="iq-bg-success" @if($history->stage == 2) onClick="selectedGroup({{$history->id}}, 1)" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Audit History" @endif>
                     <i class="las f-18 la-check-circle"></i>
                  </a>
               </div>
@@ -225,7 +225,7 @@
             @else
             <li class="d-flex mb-4 align-items-center">
              <div class="user-img img-fluid">
-                 <a href="#" class="iq-bg-danger" @if($history->stage == 2) onClick="selectedGroup({{$history->id}})" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Audit History" @endif>
+                 <a href="#" class="iq-bg-danger" @if($history->stage == 2) onClick="selectedGroup({{$history->id}},2)" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Audit History" @endif>
                     <i class="las f-18 la-times-circle"></i>
                  </a>
               </div>

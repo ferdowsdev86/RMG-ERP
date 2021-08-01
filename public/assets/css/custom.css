@@ -927,6 +927,7 @@ a.permission-item.card-link {
 }
 .navbar-list li>a{
     min-height: 0;
+    line-height: 0;
 }
 .iq-search-bar .search-input {
     border-radius: 15px;
@@ -1108,6 +1109,10 @@ span.lib-label {
     background: #fff;
     border-radius: 5px;
     list-style-type: none;
+}
+.emp-pagination a {
+    border-right: 1px solid;
+    padding: 0 10px;
 }
 .red{
     font-size: 10px !important;

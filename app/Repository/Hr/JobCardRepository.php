@@ -56,6 +56,9 @@ class JobCardRepository
         $otPresentDate = $rosterPlanner['presentOt'];
         ksort($otPresentDate);
 
+        $generalDate = $rosterPlanner['general'];
+        ksort($generalDate);
+
         $offDay = ($holidayDate + $leaveDate);
         // outside work
         $outsideDate = $this->attProcess->getEmployeeOutsideInfo($value);
@@ -71,7 +74,7 @@ class JobCardRepository
         }
         // special attendance for check if Friday has extra OT
         $specialAttDate = [];
-        if($value['as_ot']==1 && $value['shift_roaster_status'] == 1 ){
+        if($value['as_ot']==1){
             $specialInfo = $this->attProcess->getEmployeeSpecialInfo($value);
             $specialAttDate = collect($specialInfo)->keyBy('in_date');
             $fridayOt = collect($specialInfo)->sum('ot_hour');
@@ -91,6 +94,7 @@ class JobCardRepository
         $data['otDate'] = $otDate;
         $data['holidayDate'] = $holidayDate;
         $data['otPresentDate'] = $otPresentDate;
+        $data['generalDate'] = $generalDate;
         $data['offDay'] = $offDay;
         $data['presentDate'] = $presentDate;
         $data['outsideDate'] = $outsideDate;

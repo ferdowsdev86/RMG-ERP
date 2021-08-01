@@ -553,22 +553,15 @@
          }
 
        });
-      $('#attendanceReport').on('submit', function(e)
-       {
-         e.preventDefault();
-         var location= $("#location").val();
-         var unit= $("#unit").val();
-         
-          if(location == "" && unit == "")
-          {
-            $.notify("Please Select Following Field", 'error');
-          }
-          else{
-            
-            $(".d-table1").removeClass('hide');
-            dTable.draw();
-          }
-       });
+        $('#attendanceReport').on('submit', function(e)
+        {
+             e.preventDefault();
+             var location= $("#location").val();
+             var unit= $("#unit").val();
+             $(".d-table1").removeClass('hide');
+             dTable.draw();
+          
+        });
        
        
     });

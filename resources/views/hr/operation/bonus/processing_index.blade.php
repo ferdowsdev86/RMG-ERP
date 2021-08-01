@@ -298,7 +298,7 @@
                     group_unit: value.unit_id
                 },
                 success: function(res) {
-                    // console.log(res);
+                    console.log(res);
                     response[value.combine_year] = res;
                     $('#ot_emp-'+value.combine_year+'-'+value.unit_id).html(res.ot);
                     $('#nonot_emp-'+value.combine_year+'-'+value.unit_id).html(res.nonot);

@@ -96,6 +96,11 @@
       
       <!-- Custom JavaScript -->
       <script src="{{ asset('assets/js/custom.js') }}"></script>
+      <script>
+          $(document).ready(function() {
+              $("#email").focus();  
+            });
+      </script>
    </body>
 
 </html>

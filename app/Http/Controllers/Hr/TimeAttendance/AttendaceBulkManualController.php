@@ -15,17 +15,24 @@ use App\Models\Hr\Leave;
 use App\Models\Hr\Shift;
 use App\Models\Hr\Unit;
 use App\Repository\Hr\BillAnnounceRepository;
+use App\Repository\Hr\OvertimeRepository;
+use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use PDF, Validator, Auth, ACL, DB, DataTables;
 
 class AttendaceBulkManualController extends Controller
 {
     protected $billProcess;
-    public function __construct()
+    protected $shiftRepository;
+    protected $overtimeRepository;
+    public function __construct(BillAnnounceRepository $billProcess, ShiftRepository $shiftRepository, OvertimeRepository $overtimeRepository)
     {
         ini_set('zlib.output_compression', 1);
-        $this->billProcess = new BillAnnounceRepository;
+        $this->billProcess = $billProcess;
+        $this->shiftRepository = $shiftRepository;
+        $this->overtimeRepository = $overtimeRepository;
     }
     public function bulkManual(Request $request)
     {
@@ -163,6 +170,7 @@ class AttendaceBulkManualController extends Controller
         $tableName= get_att_table($unit);
         // dd($request->all());
         DB::beginTransaction();
+        $getShift = $this->shiftRepository->getMonthlyShiftPropertiesByEmployee($info->associate_id, date('Y-m', strtotime($request->month)));
         try {
             //new attendance entry
             if(isset($request->new_date)){
@@ -254,15 +262,21 @@ class AttendaceBulkManualController extends Controller
                                     }
                                 }
                             }
-
+                            $insert['in_date'] = $date;
                             //check OT hour if out time exist
                             if($intime != null && $outtime != null && $info->as_ot != 0 && $insert['remarks'] != 'DSI'){
-                                $overtimes = EmployeeHelper::daliyOTCalculation($insert['in_time'], $insert['out_time'], $shift_start, $shift_end, $break, $nightFlag, $info->associate_id, $info->shift_roaster_status, $unit);
+                                $punch = (object)$insert;
+                                $shift = null;
+                                if(isset($getShift[$date])){
+                                    $shift = $getShift[$date];
+                                }
+                                $overtimes = $this->overtimeRepository->calculateOvertime($punch, $info, $shift);
+                                // $overtimes = EmployeeHelper::daliyOTCalculation($insert['in_time'], $insert['out_time'], $shift_start, $shift_end, $break, $nightFlag, $info->associate_id, $info->shift_roaster_status, $unit);
                                 $insert['ot_hour'] = $overtimes;
                             }else{
                                 $insert['ot_hour'] = 0;
                             }
-                            $insert['in_date'] = $date;
+                            
                             
                             DB::table($tableName)->insert($insert);
 
@@ -453,10 +467,20 @@ class AttendaceBulkManualController extends Controller
                                     $update['out_time'] = date('Y-m-d H:i:s', strtotime($dateDSI.' '.$outtime));
                                 }
                             }
-
+                            $update['as_id'] = $request->ass_id;
+                            $update['in_date'] = date('Y-m-d', strtotime($date));
                             if($intime != null && $outtime != null && $info->as_ot == 1){
-                                $overtimes = EmployeeHelper::daliyOTCalculation($update['in_time'],$update['out_time'], $shift_start, $shift_end, $break, $nightFlag, $info->associate_id, $info->shift_roaster_status, $unit);
-                                // dd($overtimes);
+                                $punch = (object)$update;
+                                $shift = null;
+                                if(isset($getShift[$date])){
+                                    $shift = $getShift[$date];
+                                }
+                                $overtimes = $this->overtimeRepository->calculateOvertime($punch, $info, $shift);
+
+                                // $overtimes = EmployeeHelper::daliyOTCalculation($update['in_time'],$update['out_time'], $shift_start, $shift_end, $break, $nightFlag, $info->associate_id, $info->shift_roaster_status, $unit);
+                                // if($date == '2021-06-11'){
+                                //     dd($overtimes);
+                                // }
                                 /*$h = floor($overtimes/60) ? ((floor($overtimes/60)<10)?("0".floor($overtimes/60)):floor($overtimes/60)) : '00';
                                 $m = $overtimes%60 ? (($overtimes%60<10)? ("0".$overtimes%60):($overtimes%60)) : '00';
                                 $update['ot_hour'] = ($h.'.'.($m =='30'?'50':'00'));*/
@@ -466,8 +490,7 @@ class AttendaceBulkManualController extends Controller
                             }
 
                             $event['ot_new'] = $update['ot_hour'];
-                            $update['as_id'] = $request->ass_id;
-                            $update['in_date'] = date('Y-m-d', strtotime($date));
+                            
                             if($request->old_status[$key] == 'A' && $Att == null) {
                                 // insert present and remove absent
                                 DB::table($tableName)->insert($update);
@@ -498,6 +521,7 @@ class AttendaceBulkManualController extends Controller
                             }
 
                             $d = $this->billProcess->processBillAnncement($update);
+                            
                         }
                         
                     }
@@ -640,10 +664,9 @@ class AttendaceBulkManualController extends Controller
         $year  = $explode[0];
         #------------------------------------------------------
         // ASSOCIATE INFORMATION
-        $fetchUser = Employee::where("associate_id", $associate);
+        $info = Employee::where("associate_id", $associate)->first();
         //check user exists
-        if($fetchUser->exists()) {
-          $info = $fetchUser->first();
+        if($info != null) {
           $getUnit = unit_by_id();
           $getLine = line_by_id();
           $getFloor = floor_by_id();
@@ -703,14 +726,19 @@ class AttendaceBulkManualController extends Controller
           // holiday roster
           $getHolidayRoster = DB::table('holiday_roaster')
           ->where('as_id',$associate)
-          ->where('date', 'LIKE', $request->month_year.'%')
+          ->where('date','>=', $startDay)
+          ->where('date','<=', $endDay)
+          // ->whereBetween('date', [$startDay, $endDay])
+          // ->where('date', 'LIKE', $request->month_year.'%')
           ->get()
           ->keyBy('date')->toArray();
 
           // get attendance
           $getAttendance = DB::table($tableName)
-                        ->where('a.as_id', $info->as_id)
-                        ->where('a.in_date', 'LIKE', $request->month_year.'%')
+                        ->where('as_id', $info->as_id)
+                        // ->where('in_date', 'LIKE', $request->month_year.'%')
+                        ->where('in_date','>=', $startDay)
+                        ->where('in_date','<=', $endDay)
                         ->get()
                         ->keyBy('in_date')->toArray();
 
@@ -723,56 +751,103 @@ class AttendaceBulkManualController extends Controller
 
              // check firday outtime
             $friday_att = [];
-            if($info->shift_roaster_status == 1 ){
 
-                $friday_att = DB::table('hr_att_special')
-                                ->where('as_id', $info->as_id)
-                                ->where('in_date','>=', $startDay)
-                                ->where('in_date','<=', $endDay)
-                                ->get()
-                                ->keyBy('in_date');
+            $friday_att = DB::table('hr_att_special')
+                            ->where('as_id', $info->as_id)
+                            ->where('in_date','>=', $startDay)
+                            ->where('in_date','<=', $endDay)
+                            ->get()
+                            ->keyBy('in_date');
+            
+            $leaveDate = DB::table('hr_leave')
+            ->where('leave_status', 1)
+            ->where('leave_ass_id', $associate)
+            ->where('leave_to','>=', $startDay)
+            ->where('leave_from','<=', $endDay)
+            ->get();
+            $dates = [];
+            foreach ($leaveDate as $key => $leave) {
+                $period = CarbonPeriod::create($leave->leave_from, $leave->leave_to);
+                foreach ($period as $date) {
+                    if($date->format('Y-m-d') <= $endDay){
+                        $comment = ($leave->leave_comment!='')?('- '.$leave->leave_comment):'';
+                        $dates[$date->format('Y-m-d')] = $leave->leave_type.' Leave '.$comment;
+                    }
+                }
             }
-       
+            
+            $getLeave = $dates;
+
+            $outsideInfo = DB::table('hr_outside')
+                ->where('as_id', $associate)
+                ->where('start_date', '>=', $startDay)
+                ->where('end_date', '<=', $endDay)
+                ->where('status', 1)
+                ->get();
+                $outdates = [];
+                foreach ($outsideInfo as $key => $outside) {
+                    $period = CarbonPeriod::create($outside->start_date, $outside->end_date);
+                    foreach ($period as $date) {
+                        $outdates[$date->format('Y-m-d')] = $outside->requested_location;
+                    }
+                }
+                
+            $getOutSide = $outdates;
+
+            // shift 
+            $getShift = $this->shiftRepository->getMonthlyShiftPropertiesByEmployee($associate, date('Y-m', strtotime($date)));
           for($i=$iEx; $i<=$totalDays; $i++) {
             $date       = ($year."-".$month."-".$i);
             $thisDay   = date('Y-m-d', strtotime($date));
 
             //shift in time
-            $shift_day= "day_".(int)$i;
-            //get shift code from shift roaster
+            // $shift_day= "day_".(int)$i;
 
-            $shift_code = DB::table('hr_shift_roaster')
-                              ->where('shift_roaster_associate_id',$associate)
-                              ->where('shift_roaster_year', $year)
-                              ->where('shift_roaster_month', $month)
-                              ->pluck($shift_day)
-                              ->first();
-            if($shift_code){
-              $shift = Shift::getCheckUniqueUnitIdShiftName($info->as_unit_id, $shift_code);
-              $attendance[$i]['shift_id'] = $shift->hr_shift_name??'';
-              $attendance[$i]['shift_code'] = $shift->hr_shift_code;
-              $attendance[$i]['shift_start'] = $shift->hr_shift_start_time;
-              $attendance[$i]['shift_end'] = $shift->hr_shift_end_time;
-              $attendance[$i]['shift_break'] = $shift->hr_shift_break_time;
-              $attendance[$i]['shift_night'] = $shift->hr_shift_night_flag;
-              $attendance[$i]['bill_eligible'] = $shift->bill_eligible;
-            } else {
-              $attendance[$i]['shift_id'] = $info->shift['hr_shift_name'];
-              $attendance[$i]['shift_code'] = $info->shift['hr_shift_code'];
-              $attendance[$i]['shift_start'] = $info->shift['hr_shift_start_time'];
-              $attendance[$i]['shift_end'] = $info->shift['hr_shift_end_time'];
-              $attendance[$i]['shift_break'] = $info->shift['hr_shift_break_time'];
-              $attendance[$i]['shift_night'] = $info->shift['hr_shift_night_flag'];
-              $attendance[$i]['bill_eligible'] = $info->shift['bill_eligible'];
+            // $shift_code = DB::table('hr_shift_roaster')
+            //                   ->where('shift_roaster_associate_id',$associate)
+            //                   ->where('shift_roaster_year', $year)
+            //                   ->where('shift_roaster_month', $month)
+            //                   ->pluck($shift_day)
+            //                   ->first();
+            // if($shift_code){
+            //   $shift = Shift::getCheckUniqueUnitIdShiftName($info->as_unit_id, $shift_code);
+            //   $attendance[$i]['shift_id'] = $shift->hr_shift_name??'';
+            //   $attendance[$i]['shift_code'] = $shift->hr_shift_code;
+            //   $attendance[$i]['shift_start'] = $shift->hr_shift_start_time;
+            //   $attendance[$i]['shift_end'] = $shift->hr_shift_end_time;
+            //   $attendance[$i]['shift_break'] = $shift->hr_shift_break_time;
+            //   $attendance[$i]['shift_night'] = $shift->hr_shift_night_flag;
+            //   $attendance[$i]['bill_eligible'] = $shift->bill_eligible;
+            // } else {
+            //   $attendance[$i]['shift_id'] = $info->shift['hr_shift_name'];
+            //   $attendance[$i]['shift_code'] = $info->shift['hr_shift_code'];
+            //   $attendance[$i]['shift_start'] = $info->shift['hr_shift_start_time'];
+            //   $attendance[$i]['shift_end'] = $info->shift['hr_shift_end_time'];
+            //   $attendance[$i]['shift_break'] = $info->shift['hr_shift_break_time'];
+            //   $attendance[$i]['shift_night'] = $info->shift['hr_shift_night_flag'];
+            //   $attendance[$i]['bill_eligible'] = $info->shift['bill_eligible'];
+            // }
+
+            if(isset($getShift[$thisDay])){
+                $shift = $getShift[$thisDay]->time;
+                $attendance[$i]['shift_id'] = $shift->hr_shift_name??'';
+                $attendance[$i]['shift_code'] = $shift->hr_shift_code;
+                $attendance[$i]['shift_start'] = $shift->hr_shift_start_time;
+                $attendance[$i]['shift_end'] = $shift->hr_shift_end_time;
+                $attendance[$i]['shift_break'] = $shift->hr_shift_break_time;
+                $attendance[$i]['shift_night'] = $shift->hr_shift_night_flag;
+                $attendance[$i]['bill_eligible'] = '';
             }
-            $lineFloorInfo = DB::table('hr_station')
-                        ->where('associate_id',$associate)
-                        ->whereDate('start_date','<=',$thisDay)
-                        ->where(function ($q) use($thisDay) {
-                          $q->whereDate('end_date', '>=', $thisDay);
-                          $q->orWhereNull('end_date');
-                        })
-                        ->first();
+            
+            $lineFloorInfo =null;
+            // $lineFloorInfo = DB::table('hr_station')
+            //             ->where('associate_id',$associate)
+            //             ->whereDate('start_date','<=',$thisDay)
+            //             ->where(function ($q) use($thisDay) {
+            //               $q->whereDate('end_date', '>=', $thisDay);
+            //               $q->orWhereNull('end_date');
+            //             })
+            //             ->first();
 
             //Default Values
             $attendance[$i]['in_time']      = null;
@@ -792,16 +867,20 @@ class AttendaceBulkManualController extends Controller
             $attendance[$i]['holiday']   = null;
 
             //check leave first
-            $leaveCheck = Leave::where('leave_ass_id', $associate)
-                            ->where(function ($q) use($thisDay) {
-                              $q->where('leave_from', '<=', $thisDay);
-                              $q->where('leave_to', '>=', $thisDay);
-                            })
-                            ->where('leave_status',1)
-                            ->first();
-            if($leaveCheck){
-              $attendance[$i]['present_status']=$leaveCheck->leave_type." Leave";
-            } else {
+            // $leaveCheck = Leave::where('leave_ass_id', $associate)
+            //                 ->where(function ($q) use($thisDay) {
+            //                   $q->where('leave_from', '<=', $thisDay);
+            //                   $q->where('leave_to', '>=', $thisDay);
+            //                 })
+            //                 ->where('leave_status',1)
+            //                 ->first();
+            // if($leaveCheck){
+            //   $attendance[$i]['present_status']=$leaveCheck->leave_type." Leave";
+            // }
+            if(isset($getLeave[$thisDay])) {
+                $attendance[$i]['present_status']=$getLeave[$thisDay]." Leave";
+            }
+            else {
                 // check attendance
           
                 $attendCheck = $getAttendance[$thisDay]??'';
@@ -861,32 +940,36 @@ class AttendaceBulkManualController extends Controller
                   $total_attends++;
                 }
             }
-
-            $outsideCheck= DB::table('hr_outside')
-                          ->where('start_date','<=',$thisDay)
-                          ->where('end_date','>=',$thisDay)
-                          ->where('status',1)
-                          ->where('as_id',$associate)
-                          ->first();
-            if($outsideCheck){
-                  $loc = $outsideCheck->requested_location;
-                  if($outsideCheck->requested_location == 'WFHOME'){
-                    $attendance[$i]['outside'] = 'Work from Home';
-                    $loc = 'Home';
-                  }else if ($outsideCheck->requested_location == 'Outside'){
-                    $attendance[$i]['outside'] = 'Outside';
-                    $loc = $outsideCheck->requested_place;
-                  }else{
-                     $attendance[$i]['outside'] = $outsideCheck->requested_location;
-                  }
-                  if($outsideCheck->type==1){
-                    $attendance[$i]['outside_msg'] = 'Full Day at '.$loc;
-                  }else if($outsideCheck->type==2){
-                    $attendance[$i]['outside_msg'] = 'First Half at '.$loc;
-                  }else if($outsideCheck->type==3){
-                    $attendance[$i]['outside_msg'] = 'Second Half at '.$loc;
-                  }
-                }
+            $outsideCheck= null;
+            // $outsideCheck= DB::table('hr_outside')
+            //               ->where('start_date','<=',$thisDay)
+            //               ->where('end_date','>=',$thisDay)
+            //               ->where('status',1)
+            //               ->where('as_id',$associate)
+            //               ->first();
+            // if($outsideCheck){
+            //   $loc = $outsideCheck->requested_location;
+            //   if($outsideCheck->requested_location == 'WFHOME'){
+            //     $attendance[$i]['outside'] = 'Work from Home';
+            //     $loc = 'Home';
+            //   }else if ($outsideCheck->requested_location == 'Outside'){
+            //     $attendance[$i]['outside'] = 'Outside';
+            //     $loc = $outsideCheck->requested_place;
+            //   }else{
+            //      $attendance[$i]['outside'] = $outsideCheck->requested_location;
+            //   }
+            //   if($outsideCheck->type==1){
+            //     $attendance[$i]['outside_msg'] = 'Full Day at '.$loc;
+            //   }else if($outsideCheck->type==2){
+            //     $attendance[$i]['outside_msg'] = 'First Half at '.$loc;
+            //   }else if($outsideCheck->type==3){
+            //     $attendance[$i]['outside_msg'] = 'Second Half at '.$loc;
+            //   }
+            // }
+            if(isset($getOutSide[$thisDay])){
+                $attendance[$i]['outside'] = $getOutSide[$thisDay];
+                $attendance[$i]['outside_msg'] = '';
+            }
             if($attendance[$i]['present_status'] == 'A'){
               $absent++;
             }

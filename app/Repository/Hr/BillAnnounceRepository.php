@@ -2,21 +2,24 @@
 
 namespace App\Repository\Hr;
 
-use App\Contracts\Hr\BillAnnounceInterface;
 use App\Models\Employee;
 use App\Models\Hr\Benefits;
 use App\Models\Hr\BillSettings;
 use App\Models\Hr\BillSpecialSettings;
 use App\Models\Hr\Bills;
 use App\Models\Hr\Shift;
+use App\Repository\Hr\ShiftRepository;
 use DB;
 use Illuminate\Support\Collection;
 
-class BillAnnounceRepository implements BillAnnounceInterface
+class BillAnnounceRepository
 {
-    public function __construct()
+    protected $shiftRepository;
+
+    public function __construct(ShiftRepository $shiftRepository)
     {
         ini_set('zlib.output_compression', 1);
+        $this->shiftRepository = $shiftRepository;
     }
     
     public function billAnnounceStoreProcess($value='')
@@ -105,9 +108,10 @@ class BillAnnounceRepository implements BillAnnounceInterface
     {
 
         try {
-            $shift = Shift::where('hr_shift_unit_id', $value['as_unit_id'])->where('hr_shift_code', $value['hr_shift_code'])->first();
-            $value['hr_shift_id'] = $shift->hr_shift_id;
-            $billTypeId = $this->getBillTypes($value);
+            $shiftBill = $this->shiftRepository->getShiftPropertiesByTodaysSingleCode($value['hr_shift_code'], $value['in_date']);
+            
+            $shift = $shiftBill->time;
+            $billTypeId = $shiftBill->bills;
 
             // remove extra bill
             $this->removeUndeclearBill($billTypeId, $value);
@@ -245,6 +249,7 @@ class BillAnnounceRepository implements BillAnnounceInterface
                 ->where('bill_type', $bill->bill_type_id)
                 ->delete();
             } 
+
         }
         return 'success';
     }

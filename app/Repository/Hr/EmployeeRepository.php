@@ -78,7 +78,7 @@ class EmployeeRepository
     /*
      * Exclude Employees Based on Parameter
      * Accepted 'as_unit_id', 'as_location','as_area_id','as_section_id', 'as_subsection_id', 'as_floor_id', 'as_line_id'
-     * @param $exclude = ['as_department_id' => 67, 'as_location' => [12,13]]
+     * @params $exclude = ['as_department_id' => 67, 'as_location' => [12,13]]
      */
     public function getEmployeeBy($input, $date = null, $select = '*')
     {
@@ -135,7 +135,7 @@ class EmployeeRepository
                 });
                 $q->orWhere(function($qa) use ($date){
                     $qa->whereIn('as_status',[2,3,4,5,6,7,8]);
-                    $qa->where('as_status_date' , '>=', $date);
+                    $qa->where('as_status_date' , '>', $date);
                 });
 
             })
@@ -225,8 +225,8 @@ class EmployeeRepository
     /* Employee filter */
     public function getEmployeeByFilter($input, $dataRow)
     {
-        $input['unit'] = collect($input['unit'])->filter();
-        $input['location'] = collect($input['location'])->filter();
+        $input['unit'] = collect($input['unit'])->filter()->toArray();
+        $input['location'] = collect($input['location'])->filter()->toArray();
         
         $collection = collect($dataRow)->whereNotIn('as_id', config('base.ignore_salary'))->sortByDesc('gross');
         if(isset($input['employee']) && $input['employee'] != null && $input['report_format'] == 0){
@@ -294,6 +294,70 @@ class EmployeeRepository
         return $collection;
     }
 
+    public function getEmployeeByFilterBonus($input, $dataRow)
+    {
+        $input['unit'] = collect($input['unit'])->filter()->toArray();
+        $input['location'] = collect($input['location'])->filter()->toArray();
+        
+        $collection = collect($dataRow)->whereNotIn('as_id', config('base.ignore_salary'))->sortByDesc('gross');
+        if(isset($input['employee']) && $input['employee'] != null && $input['report_format'] == 0){
+            $collection = collect($collection)->where('as_id', 'LIKE', '%'.$input['employee'] .'%');
+        }
+
+        if(isset($input['min_sal']) && $input['min_sal'] != null){
+            $collection = collect($collection)->whereBetween('gross', [$input['min_sal'], $input['max_sal']]);
+        }
+
+        if(isset($input['unit']) && count($input['unit']) > 0){
+            $collection = collect($collection)->whereIn('as_unit_id', $input['unit']);
+        }
+
+        if(isset($input['location']) && count($input['location']) > 0){
+            $collection = collect($collection)->whereIn('as_location', $input['location']);
+        }
+
+        if(isset($input['area']) && $input['area'] != null){
+            $collection = collect($collection)->where('as_area_id', $input['area']);
+        }
+
+        if(isset($input['department']) && $input['department'] != null){
+            $collection = collect($collection)->where('as_department_id', $input['department']);
+        }
+
+        if(isset($input['section']) && $input['section'] != null){
+            $collection = collect($collection)->where('as_section_id', $input['section']);
+        }
+
+        if(isset($input['subSection']) && $input['subSection'] != null){
+            $collection = collect($collection)->where('as_subsection_id', $input['subSection']);
+        }
+        if(isset($input['designation']) && $input['designation'] != null){
+            $collection = collect($collection)->where('as_designation_id', $input['designation']);
+        }
+
+        if(isset($input['otnonot']) && $input['otnonot'] != null){
+            $collection = collect($collection)->where('ot_status', $input['otnonot']);
+        }
+
+        if(isset($input['floor_id']) && $input['floor_id'] != null){
+            $collection = collect($collection)->where('as_floor_id', $input['floor_id']);
+        }
+
+        if(isset($input['line_id']) && $input['line_id'] != null){
+            $collection = collect($collection)->where('as_line_id', $input['line_id']);
+        }
+
+        if(isset($input['selected'])){
+            if($input['selected'] == 'null'){
+                $collection = collect($collection)->whereNull($input['report_group']);
+            }else{
+                $collection = collect($collection)->where($input['report_group'], $input['selected']);
+            }
+        }
+
+        return $collection;
+    }
+
     public function QueryBuild($input, $date = null)
     {
         $date = $date??date('Y-m-d');
@@ -305,7 +369,7 @@ class EmployeeRepository
                 return $query->whereIn('as_unit_id', $input['unit']);
             })
             ->when(!empty($input['location']), function ($query) use($input){
-               return $query->where('as_location', $input['location']);
+               return $query->whereIn('as_location', $input['location']);
             })
             ->when(!empty($input['area']), function ($query) use($input){
                return $query->where('as_area_id',$input['area']);

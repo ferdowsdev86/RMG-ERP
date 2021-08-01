@@ -9,7 +9,7 @@
 			}
 		@endphp
 		
-		<a href='{{ url("hr/reports/bonus-report?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print bonus-excel" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download"><i class="fa fa-file-excel-o"></i></a>
+		<a href='{{ url("hr/reports/bonus-report?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 21px; left: 72px;"><i class="fa fa-file-excel-o"></i></a>
 		
 		<div class="content_list_section"  id="report_section">
 			<style type="text/css">
@@ -24,7 +24,7 @@
     			.amount{text-align: right;width: 100px;display: inline-block;float: right;padding-right: 10px;}
 			</style>
 			<div class="page-header report_section">
-				<h3 style="font-weight: bold; text-align: center;">{{ $unit[$bonusSheet->unit_id]['hr_unit_name']??'' }}</h3>
+				<h3 style="font-weight: bold; text-align: center;">@if(count($groupUnit) == 1) {{ $unit[$groupUnit[0]]['hr_unit_name']??'' }} @endif</h3>
 				<h3 style=" text-align: center;">{{ $bonusType[$bonusSheet->bonus_type_id]['bonus_type_name']??''}}-{{ $bonusSheet->bonus_year }} @if($input['report_format'] == 0) Details @else Summary @endif Report </h3>
 
 	            <table border="0" width="100%" class="p-3">
@@ -120,8 +120,7 @@
             		</tr>
 
             	</table>
-            	
-            	@if(!isset($input['selected']) && Request::get('stage') != null && $bonusSheet->approved_by == null && auth()->user()->can('Bonus Approval'))
+            	@if(!isset($input['selected']) && $bonusSheet->approved_by == null && auth()->user()->can('Bonus Approval'))
     			<div class="col-12">
             		<div class="salary-section text-right ">
                         <button type="button" data-toggle="modal" data-target="#exampleModalCenteredScrollable" class="btn btn-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bonus Approval Process" ><i class="fa fa-save"></i> Approve Bonus</button>

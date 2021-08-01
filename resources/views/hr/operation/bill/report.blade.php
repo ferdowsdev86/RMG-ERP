@@ -60,7 +60,6 @@
         @csrf
         @php
             $pageKey = 0;
-            $j=1;
         @endphp
         @foreach($uniqueUnit as $key=>$unit)
             
@@ -141,7 +140,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php $total = 0;?>
+                                    <?php $j=1; $total = 0;?>
                                     @foreach($lists as $k=>$list)
                                         @if($list->as_unit_id == $unit)
                                             <tr>
@@ -396,7 +395,7 @@
             type: "POST",
             data: form.serialize(),
             success: function(response){
-                console.log(response)
+                // console.log(response)
                 if(response === 'error'){
                     $.notify('Something wrong, please close the modal and try again', 'error');
                 }else if(response === 'warning'){

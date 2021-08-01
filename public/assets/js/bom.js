@@ -2,13 +2,16 @@ var base_url = $("#base_url").val();
 var i = $('table tr').length;
 $(document).on('click', '.add-arrows', function () {
     // check exists empty item
+
     var lastId = i - 1;
     // console.log(lastId);
+
     var catid = $(this).data('catid');
     var ordqty = $(this).data('ordqty');
     var gmtqty = catid == 1 ? ordqty : 0;
     // console.log(catid);
     var flag = 0;
+
     var totalRow = $('.items-' + catid).length;
 
     if (flag === 0) {
@@ -139,6 +142,7 @@ $(document).on('click', '.add-arrows', function () {
         } else {
             $('#item_' + catid + '_' + i).focus();
         }
+
     }
 
 });
@@ -210,7 +214,6 @@ $(document).on('change', '.supplier', function () {
         });
     }
 });
-
 
 //auto-complete script
 $(document).on('focus keyup', '.autocomplete_txt', function () {

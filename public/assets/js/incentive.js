@@ -83,7 +83,7 @@ $(document).on('focus keyup','.autocomplete_txt',function(){
 					 	if(type =='associateid') autoTypeShow = item.associate;
 					 	
 						return {
-							label: autoTypeShow+' - '+item.as_oracle_code+' - '+item.name,
+							label: autoTypeShow+' - '+item.name,
 							value: autoTypeShow,
 							data : item
 						}

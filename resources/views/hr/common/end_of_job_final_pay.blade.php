@@ -18,7 +18,6 @@
             table{
                 font-size: 12px;
             }
-            p span{font-size: 12px !important;}
             .table-bordered {
                 border-collapse: collapse;
             }
@@ -32,7 +31,6 @@
                 border-bottom: 1px solid #000;
                 flex-grow: 1;
                 text-align: center;
-                padding: 0 10px;
             }
             span.d-uline {
                 border-bottom: 1px solid #000;
@@ -43,21 +41,6 @@
             .center{text-align: center;}
             .right{text-align: right;}
         </style>
-        <p class="d-flex justify-content-between">
-            <span>প্রতিষ্ঠানের চাকুরী হইতে পদত্যাগ এর পরিপ্রেক্ষিতে জনাব/জনাবা</span>
-            <span>তারিখঃ {{eng_to_bn(date('d-m-Y', strtotime($benefits->status_date)))}} ইং</span>
-        </p>
-        <p class="d-flex justify-content-between">
-            <span style="width: 45%;display: flex;">নামঃ <span class="uline">{{$employee->hr_bn_associate_name??''}}</span></span>
-            <span style="width: 25%;display: flex;">আইডি নংঃ <span class="uline">{{$employee->associate_id}}</span></span> 
-            <span style="width: 30%;display: flex;">পূর্বের আইডিঃ<span class="uline">{{$employee->as_oracle_code??''}}</span></span>
-        </p>
-        <p class="d-flex justify-content-between">
-            <span style="width: 40%;display: flex;">পদবীঃ <span class="uline">{{$employee->hr_designation_name_bn??''}}</span></span>
-            <span style="width: 30%;display: flex;">সেকশনঃ <span class="uline">{{$employee->hr_section_name_bn??''}}</span></span>
-            <span style="width: 30%;display: flex;">বিভাগঃ <span class="uline">{{$employee->hr_department_name_bn??''}}</span></span>
-        </p>
-        <p>এর চূড়ান্ত নিস্পত্তিকরন নিম্নলিখিতভাবে সম্পন্ন করা হইলঃ</p>
         <table border="0" style="width: 100%;">
             @php
                 $perbasic = eng_to_bn(bn_money(round($employee->ben_basic/30,2)));
@@ -78,20 +61,21 @@
 
             @endphp
             <tr>
-                <td colspan="3"></td>
-                <td style="text-align: right;"></td>
+                <td colspan="3">প্রতিষ্ঠানের চাকুরী হইতে পদত্যাগ এর পরিপ্রেক্ষিতে জনাব/জনাবা</td>
+                <td style="text-align: right;">তারিখঃ {{eng_to_bn(date('d-m-Y', strtotime($benefits->status_date)))}} ইং</td>
             </tr>
             <tr>
-                <td colspan="4">
-                    
-                    
-                    
-                    
-                      
-                </td>
-
+                <td colspan="2"  style="width: 28%;"><div class="d-flex">নামঃ <span class="uline">{{$employee->hr_bn_associate_name??''}}</span></div></td>
+                <td style="width: 27%;"><div class="d-flex">আইডি নংঃ <span class="uline">{{$employee->associate_id}}</span> </div></td>
+                <td style="width: 45%;"><div class="d-flex">পূর্বের আইডিঃ<span class="uline">{{$employee->as_oracle_code??''}}</span></div></td>
             </tr>
-            <tr><td colspan="4"></td></tr>
+            <tr>
+                <td colspan="2" style="width: 45%;"><div class="d-flex">পদবীঃ <span class="uline">{{$employee->hr_designation_name_bn??''}}</span></div></td>
+                <td><div class="d-flex">সেকশনঃ <span class="uline">{{$employee->hr_section_name_bn??''}}</span></div></td>
+                <td><div class="d-flex">বিভাগঃ <span class="uline">{{str_replace($en, $bn, $employee->hr_department_name_bn)}}</span> </div></td>
+                
+            </tr>
+            <tr><td colspan="4">এর চূড়ান্ত নিস্পত্তিকরন নিম্নলিখিতভাবে সম্পন্ন করা হইলঃ</td></tr>
             <tr>
                 <td>১। চাকুরীতে যোগদানের তারিখ</td>
                 <td colspan="3">{{str_replace($en, $bn, $employee->as_doj->format('d-m-Y'))}} ইং</td>
@@ -102,7 +86,7 @@
             </tr>
             <tr>
                 <td>৩। চাকুরীকালীন সময়ে মোট কার্যকাল</td>
-                <td colspan="3">@if($jobDuration->years > 0) {{eng_to_bn($jobDuration->years)}} বছর @endif @if($jobDuration->months > 0) {{eng_to_bn($jobDuration->months)}} মাস @endif</td>
+                <td colspan="3">@if($years > 0) {{eng_to_bn($years)}} বছর @endif @if($months > 0) {{eng_to_bn($months)}} মাস @endif</td>
             </tr>
             <tr>
                 <td>৪। বর্তমান মজুরী</td>

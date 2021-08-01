@@ -280,17 +280,6 @@
                                                 <label  for="emp_adv_info_emg_con_num"> Emergency Contact Number </label>
                                             </div>
 
-
-                                            <div class="form-group has-float-label">
-                                                <input name="emp_adv_info_emg_con_name1" type="text" id="emergency_contact_name1" placeholder="Emergency Contact Name1"  value="{{$advance->emp_adv_info_emg_con_name1}}" class="form-control"  />
-                                                <label  for="emp_adv_info_emg_con_name1"> Emergency Contact Name1 </label>
-                                            </div>
-
-                                            <div class="form-group has-float-label">
-                                                <input name="emp_adv_info_emg_con_num1" type="text" id="emergency_contact_number1" placeholder="Emergency Contact Number" class="form-control" value="{{$advance->emp_adv_info_emg_con_num1}}"     />
-                                                <label  for="emp_adv_info_emg_con_num1"> Emergency Contact Number1 </label>
-                                            </div>
-
                                            
                                             
                                         </div>

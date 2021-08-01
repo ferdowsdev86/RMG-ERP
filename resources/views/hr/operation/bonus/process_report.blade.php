@@ -30,9 +30,7 @@
       padding: 15px 15px;
       padding-bottom: 8px;
     }
-    .bonus-excel{
-        position: absolute; top: 16px; left: 72px;
-    }
+    
   </style>
 @endpush
 <div class="main-content">

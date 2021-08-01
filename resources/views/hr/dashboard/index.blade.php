@@ -30,7 +30,7 @@
                   <h6>Today's Attendance</h6>
             </div>
             <div class="iq-card-body text-center">
-                @if($today_att_chart['present'] > 0 )
+               @if($today_att_chart['present'] > 0 )
                    <div id="today-att" style="width: 100%; height: 400px;"></div>
                 @else
                     <p class=" text-danger p-5">Today's Attendance has not been uploaded! Please make sure this step's should done before attendance file upload.</p>

@@ -7,7 +7,7 @@
             </button>
         </div>
         <div class="d-flex justify-content-between">
-                @if($salary->disburse_date && $salary->disburse_date != '0000-00-00')
+                @if($salary['disburse_date'] && $salary['disburse_date'] != '0000-00-00')
                 @else
                 <div class="has-float-label">
                     <input style="height: 30px;line-height: 30px;" type="date" class="form-control" name="print-date" id="print-date">
@@ -51,8 +51,8 @@
                     <th colspan="2" style="width:70%;text-align: left;" > আংশিক মজুরীর বিবরণী - </th>
                     <th style="width:30%; text-align: right;font-weight: bold;">
                         তারিখঃ 
-                        @if($salary->disburse_date && $salary->disburse_date != '0000-00-00')
-                            {{str_replace($en, $bn, date('d-m-Y', strtotime($salary->disburse_date)))}}
+                        @if($salary['disburse_date'] && $salary['disburse_date'] != '0000-00-00')
+                            {{str_replace($en, $bn, date('d-m-Y', strtotime($salary['disburse_date'])))}}
                         @else
                             <span id="new-date"> {{str_replace($en, $bn, date('d-m-Y'))}} </span>
                         @endif
@@ -86,7 +86,7 @@
                 </tr>
                 <tr>
                     <td>মোট মজুরী</td>
-                    <td>{{eng_to_bn(bn_money($salary->gross))}}</td>
+                    <td>{{str_replace($en, $bn, $employee->ben_current_salary)}}</td>
                     <td></td>
                 </tr>
                 
@@ -105,31 +105,30 @@
                     <td>মোট বেতন</td>
                 </tr>
                 <tr>
-                    <td>{{eng_to_bn(bn_money($salary->basic))}}</td>
-                    <td>{{eng_to_bn(bn_money($salary->house))}}</td>
-                    <td>{{eng_to_bn(bn_money($salary->medical))}}</td>
-                    <td>{{eng_to_bn(bn_money($salary->food))}}</td>
-                    <td>{{eng_to_bn(bn_money($salary->transport))}}</td>
-                    <td>{{eng_to_bn(bn_money($salary->gross))}}</td>
+                    <td>{{str_replace($en, $bn, $employee->ben_basic)}}</td>
+                    <td>{{str_replace($en, $bn, $employee->ben_house_rent)}}</td>
+                    <td>{{str_replace($en, $bn, $employee->ben_medical)}}</td>
+                    <td>{{str_replace($en, $bn, $employee->ben_food)}}</td>
+                    <td>{{str_replace($en, $bn, $employee->ben_transport)}}</td>
+                    <td>{{str_replace($en, $bn, $employee->ben_current_salary)}}</td>
                 </tr>
             </table>
             <br>
             {{-- calculations start--}}
-            @php
-                $dateCount = cal_days_in_month(CAL_GREGORIAN, $salary->month, $salary->year);
-                $perDayGross = number_format($salary->gross/$dateCount,2,".","");
-                $perDayBasic = number_format($salary->basic/30,2,".","");
-                $salaryDays = $salary->present + $salary->absent + $salary->holiday + $salary->leave;
-                $salary_pay = number_format(($salaryDays*$perDayGross),2,".","");
-            
-                $ot = number_format(($salary->ot_hour*$salary->ot_rate),2,".","");
-              
+            @php 
+                $salary_pay = number_format(($salary['salary_date']*$salary['per_day_gross']),2,".","");
+                if($salary['ot_hour'] > 0){
+
+                    $ot = number_format(($salary['ot_hour']*$salary['ot_rate']),2,".","");
+                }else{
+                    $ot = 0;
+                }
 
 
 
-                $total  = $salary->total_payable + $salary->stamp;
-                $adjust = $total - ($salary->salary_payable + $ot); 
-                $adjust = $adjust > 3?$adjust:0;
+                $total  = $salary['total_payable'] + $salary['stamp'];
+                $adjust = $total - ($salary['salary_payable'] + $ot); 
+                $adjust = $adjust > 2?$adjust:0;
 
 
 
@@ -144,24 +143,24 @@
                     <td style="text-align: right;">মোট</td>
                 </tr>
                 <tr>
-                    <td>{{num_to_bn_month($salary->month)}}, {{eng_to_bn($salary->year)}} এর বেতন</td>
-                    <td>{{eng_to_bn($salaryDays??0)}}</td>
-                    <td>{{eng_to_bn(bn_money($perDayGross??0))}}</td>
+                    <td>{{num_to_bn_month($salary['month'])}}, {{eng_to_bn($salary['year'])}} এর বেতন</td>
+                    <td>{{eng_to_bn($salary['salary_date']??0)}}</td>
+                    <td>{{eng_to_bn($salary['per_day_gross']??0)}}</td>
                     <td style="text-align: right;">{{eng_to_bn(bn_money($salary_pay))}}</td>
                 </tr>
                 <tr>
                     <td>অনুপস্থিতির কর্তন</td>
-                    <td>{{eng_to_bn($salary->absent??0)}}</td>
+                    <td>{{eng_to_bn($salary['absent']??0)}}</td>
                     <td>
-                    @if($salary->absent > 0)
-                        {{eng_to_bn(bn_money($perDayBasic??0))}}
+                    @if($salary['absent'] > 0)
+                        {{eng_to_bn($salary['per_day_basic']??0)}}
                     @else
                         ০ 
                     @endif
 
                     </td>
                     <td style="text-align: right;">
-                        {{eng_to_bn(bn_money(number_format(($salary->absent_deduct),2,".","")))}}
+                        {{eng_to_bn(bn_money(number_format(($salary['absent_deduct']),2,".","")))}}
                     </td>
                 </tr>
                 <tr>
@@ -178,9 +177,9 @@
                 </tr>
 
                 <tr>
-                    <td>{{num_to_bn_month($salary->month)}}, {{eng_to_bn($salary->year)}} এর অতিরিক্ত</td>
-                    <td>{{eng_to_bn(numberToTimeClockFormat($salary->ot_hour))}}</td>
-                    <td>{{eng_to_bn(number_format($salary->ot_rate??0,2,".",""))}}</td>
+                    <td>{{num_to_bn_month($salary['month'])}}, {{eng_to_bn($salary['year'])}} এর অতিরিক্ত</td>
+                    <td>{{eng_to_bn(numberToTimeClockFormat($salary['ot_hour']))}}</td>
+                    <td>{{eng_to_bn($salary['ot_rate']??0)}}</td>
                     <td style="text-align: right;">{{eng_to_bn(bn_money($ot))}}</td>
                 </tr>
 
@@ -196,12 +195,12 @@
                     <td> </td>
                     <td>চূড়ান্ত প্রাপ্য</td>
                     <td></td>
-                    <td style="text-align: right;">{{eng_to_bn(bn_money(number_format(($total),2,".","")))}}</td>
+                    <td style="text-align: right;">{{eng_to_bn(bn_money(number_format(($salary['total_payable']+$salary['stamp']),2,".","")))}}</td>
                 </tr>
                 <tr>
                     @php
                         $bnConvert = new BnConvert();
-                        $toword = $bnConvert->bnMoney(number_format(($total),2,".",""));
+                        $toword = $bnConvert->bnMoney(number_format(($salary['total_payable']+$salary['stamp']),2,".",""));
 
                     @endphp
                     <td colspan="4" ><br><strong> কথায়ঃ {{$toword}} মাত্র </strong></td>

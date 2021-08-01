@@ -41,8 +41,6 @@ class SummaryReportController extends Controller
         
 
         $reportType['recruitment'] = 'Recruitment';
-        $reportType['absentreason'] = 'Habitual Absent List';
-        $reportType['latewarning'] = 'late warning Letter';
         
 
         return view('hr/reports/summary/index', compact('unitList','areaList','locationList','reportType'));

@@ -906,7 +906,7 @@ class BuyerModeController extends Controller
 
             if(isset($synced[$w])){
                 $atn = $synced[$w];
-                if($atn->att_status != $ins[$w]['att_status']  || $atn->ot_hour != $ins[$w]['ot_hour'] || $ins[$w]['hr_shift_code'] != $atn->hr_shift_code || $ins[$w]['remarks'] != $atn->remarks || $ins[$w]['out_time'] != $atn->out_time || $ins[$w]['in_time'] != $atn->in_time || $ins[$w]['late_status'] != $atn->late_status){
+                if($atn->att_status != $ins[$w]['att_status']  || $atn->ot_hour != $ins[$w]['ot_hour'] || $ins[$w]['hr_shift_code'] != $atn->hr_shift_code || $ins[$w]['remarks'] != $atn->remarks || $ins[$w]['out_time'] != $atn->out_time){
 
                     $updates[$w] = [
                         'data' => $ins[$w],
@@ -943,7 +943,7 @@ class BuyerModeController extends Controller
 
         if(isset($request->process)){
             if(count($inserts) > 0){
-                $chunked = array_chunk($inserts, 20);
+                $chunked = array_chunk($inserts, 30);
                 foreach ($chunked as $key => $insert) {
                     $queue = (new ProcessBuyerSalary($buyer, date('m', strtotime($date)), date('Y', strtotime($date)), $insert))
                                 ->onQueue('buyersalary')
@@ -952,7 +952,7 @@ class BuyerModeController extends Controller
                 }
             }
             if(count($updates) > 0){
-                $chunked = array_chunk($updates, 20);
+                $chunked = array_chunk($updates, 30);
                 foreach ($chunked as $key => $insert) {
 
                     $queue = (new ProcessBuyerSalary($buyer, date('m', strtotime($date)), date('Y', strtotime($date)), array_keys($insert)))

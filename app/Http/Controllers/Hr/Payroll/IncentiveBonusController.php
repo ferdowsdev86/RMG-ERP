@@ -181,7 +181,7 @@ class IncentiveBonusController extends Controller
         $input = $request->all();
         try {
             $queryData = DB::table('hr_as_basic_info AS b')
-                ->select('b.as_id', 'b.associate_id','b.as_name','b.as_designation_id','b.as_department_id', 'b.as_line_id', 'b.as_floor_id', 'b.as_oracle_code')
+                ->select('b.as_id', 'b.associate_id','b.as_name','b.as_designation_id','b.as_department_id', 'b.as_line_id', 'b.as_floor_id')
                 ->where('b.as_status', '!=', 0)
                 ->when(!empty($input['keyvalue']), function ($query) use($input){
                     return $query->where('b.associate_id','LIKE','%'.$input['keyvalue'].'%')->orWhere('b.as_oracle_code','LIKE','%'.$input['keyvalue'].'%')->orWhere('b.as_name','LIKE','%'.$input['keyvalue'].'%');
@@ -207,7 +207,6 @@ class IncentiveBonusController extends Controller
                 }
                 $p->as_id = $q->as_id;
                 $p->associate = $q->associate_id;
-                $p->as_oracle_code = $q->as_oracle_code;
                 $p->name = $q->as_name;
                 $p->designation = $designation[$q->as_designation_id]['hr_designation_name']??'';
                 $p->department = $department[$q->as_department_id]['hr_department_name']??'';

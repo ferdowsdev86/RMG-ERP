@@ -34,7 +34,7 @@
                 @foreach($locList as $key => $page)
                     <div class="page-header" style="text-align:left;border-bottom:2px solid #666">
                         <h2 style="margin:4px 10px;line-height: 1.4; font-weight: bold;  text-align: center;">{{$unit[$u]['hr_unit_name_bn']??''}}</h2>
-                        <h2 style="margin:4px 10px; font-weight: bold;line-height: 1.4;  text-align: center; color: #FF00FF">উৎসব বোনাস প্রদানের শীট - {{$rules->bangla_name}},  {{eng_to_bn(date('Y', strtotime($rules->cutoff_date )))}} </h2>
+                        <h2 style="margin:4px 10px; font-weight: bold;line-height: 1.4;  text-align: center; color: #FF00FF">উৎসব বোনাস প্রদানের শীট - ঈদ-উল-ফিতর{{-- {{$rules->bonus_type_name}} --}},  {{eng_to_bn(date('Y', strtotime($rules->cutoff_date )))}} </h2>
                         <p style="text-align: center;">
                             যোগদানের সর্বশেষ তারিখঃ {{eng_to_bn(date('d-m-Y', strtotime($eligible_date )))}} 
                             &nbsp; &nbsp; &nbsp; {{-- বোনাসের তারিখঃ {{eng_to_bn(date('d-m-Y', strtotime($rules->cutoff_date )))}} --}}

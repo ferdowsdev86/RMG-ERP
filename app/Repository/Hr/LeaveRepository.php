@@ -389,7 +389,7 @@ class LeaveRepository
     public function getEarnedLeaveBalance($asId)
     {
         $asId = is_array($asId)?$asId:[$asId];
-        
+
         return EarnedLeave::whereIn('associate_id', $asId)
                 ->where('leave_year', date('Y'))
                 ->get();

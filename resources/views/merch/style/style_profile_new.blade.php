@@ -484,27 +484,18 @@
                                                     @endif
                                                 </div>
                                             </div>
-                                            <div class="row">
+                                            <!--<div class="row">
                                                 <div class="col-md-12">
                                                     <table style="margin-top:10px;">
-                                                    
                                                         <tr>
-                                                            
-                                                            @if($style->techpack)
                                                             <th width="50%">Techpack</th>
-                                                            <td width="50%">{{(!empty($style->techpack_name)?$style->techpack_name:'No Name') }}</td>
-                                                            <td width="50%"><a href="{{ asset($style->techpack) }}" target="blank" class="btn btn-lg btn-primary"><i class="las la-eye"></i></a></td>
-                                                            @else
-                                                            <th width="10%">Techpack</th>
-                                                            <td width="50%" style="color:red;">No Techpack Uploaded</td>
-                                                            @endif
-                                                            
-                                                            
+                                                            <td width="50%">Neme</td>
+                                                            <td width="50%"><button class="btn btn-primary hidden-print">View</button></td>
                                                         </tr>
                                                         
                                                     </table>
                                                 </div> 
-                                            </div>
+                                            </div>-->
                             
                                         </div>
                                                 <div class="col-md-9" style="padding-right:30px;">
@@ -518,7 +509,7 @@
                                                                     cellspacing="0" border="0">
                                                                     <tr>
                                                                         <th>Production Type</th>
-                                                                        <td>{{-- (!empty($style->stl_type)?($style->stl_type=='Development'?'Development':'Bulk'):null) --}}</td>
+                                                                        <td>{{ (!empty($style->stl_type)?($style->stl_type == 'd' ? 'Development' : 'Bulk'):null) }}</td>
                                                                         <th>Style Reference 1</th>
                                                                         <td>{{ (!empty($style->stl_no)?$style->stl_no:null) }}</td>
                                                                         <th>Operation</th>
@@ -596,7 +587,7 @@
                                                                                 cellspacing="0" border="0">
                                                                                 <tr>
                                                                                     <th>Production Type</th>
-                                                                                    <td>{{-- (!empty($style->stl_type)?($style->stl_type=='Development'?'Development':'Bulk'):null) --}}</td>
+                                                                                    <td>{{ (!empty($style->stl_type)?($style->stl_type == 'd' ? 'Development' : 'Bulk'):null) }}</td>
                                                                                     <th>Style Reference 1</th>
                                                                                     <td>{{ (!empty($style->stl_no)?$style->stl_no:null) }}</td>
                                                                                     <th>Operation</th>
@@ -631,7 +622,7 @@
                                                                         <tr>
                                                                             <th>Main Category</th>
                                                                             <th>Item</th>
-                                                                            <!--th>Item Code</th-->
+                                                                            <th>Item Code</th>
                                                                             <th>Description</th>
                                                                             <th width="80">Color</th>
                                                                             <th>Size/Width</th>
@@ -660,14 +651,14 @@
                                                                         <tr>
                                                                             <td>{{ $styleCatMcat->mcat_name}}</td>
                                                                             <td>{{ $styleCatMcat->item_name}}</td>
-                                                                            <!--td>{{ $styleCatMcat->item_code}}</td-->
+                                                                            <td>{{ $styleCatMcat->item_code}}</td>
                                                                             <td>{{ $styleCatMcat->item_description}}</td>
                                                                             <td width="80">{{ $styleCatMcat->clr_name}}</td>
                                                                             <td>{{ $styleCatMcat->size}}</td>
                                                                             <td width="80">{{ $styleCatMcat->sup_name}}</td>
                                                                             <td width="80">{{ $styleCatMcat->art_name}}</td>
-                                                                            <td>{{ $styleCatMcat->composition}}</td>
-                                                                            <td>{{ $styleCatMcat->construction}}</td>
+                                                                            <td>{{ $styleCatMcat->comp_name}}</td>
+                                                                            <td>{{ $styleCatMcat->construction_name}}</td>
                                                                             <td width="80">{{ $styleCatMcat->uom}}</td>
                                                                             <td>{{ $styleCatMcat->consumption}}</td>
                                                                             <td>{{ $styleCatMcat->extra_percent}}</td>
@@ -717,7 +708,7 @@
                                                                         <tr>
                                                                             <th>Main Category</th>
                                                                             <th>Item</th>
-                                                                            <!--th>Item Code</th-->
+                                                                            <th>Item Code</th>
                                                                             <th>Description</th>
                                                                             <th>Color</th>
                                                                             <th>Size / Width</th>
@@ -751,13 +742,13 @@
                                                                             ?>
                                                                             <td> {{ $styleCatMcat->mcat_name}}</td>
                                                                             <td>{{ $styleCatMcat->item_name}}</td>
-                                                                            <!-- <td>{{ $styleCatMcat->item_code}}</td> -->
+                                                                            <td>{{ $styleCatMcat->item_code}}</td>
                                                                             <td>{{ $styleCatMcat->item_description}}</td>
                                                                             <td width="80">{{ $styleCatMcat->clr_name}}</td>
                                                                             <td>{{ $styleCatMcat->size}}</td>
                                                                             <td width="80">{{ $styleCatMcat->art_name}}</td>
-                                                                            <td>{{ $styleCatMcat->composition}}</td>
-                                                                            <td>{{ $styleCatMcat->construction}}</td>
+                                                                            <td>{{ $styleCatMcat->comp_name}}</td>
+                                                                            <td>{{ $styleCatMcat->construction_name}}</td>
                                                                             <td width="80">{{ $styleCatMcat->sup_name}}</td>
                                                                             <td>{{ $styleCatMcat->consumption}}</td>
                                                                             <td>{{ $styleCatMcat->extra_percent}}</td>
@@ -790,38 +781,39 @@
                                                                             $netSwings = $netSwings + $thisTotal;
                                                                             ?>
                                                                             <td>{{ $styleCatMcat->mcat_name}}</td>
-                                                                            <td>
+                                                                            <th>
                                                                             {{ $styleCatMcat->item_name}}</td>
-                                                                            <!-- <td>{{ $styleCatMcat->item_code}}</td> -->
-                                                                            <td>
+                                                                            <th>
+                                                                            {{ $styleCatMcat->item_code}}</td>
+                                                                            <th>
                                                                             {{ $styleCatMcat->item_description}}</td>
-                                                                            <td width="80">
+                                                                            <th width="80">
                                                                             {{ $styleCatMcat->clr_name}}</td>
-                                                                            <td>
+                                                                            <th>
                                                                             {{ $styleCatMcat->size}}</td>
-                                                                            <td width="80">
+                                                                            <th width="80">
                                                                             {{ $styleCatMcat->art_name}}</td>
-                                                                            <td>
-                                                                            {{ $styleCatMcat->composition}}</td>
-                                                                            <td>
-                                                                            {{ $styleCatMcat->construction}}</td>
-                                                                            <td width="80">
+                                                                            <th>
+                                                                            {{ $styleCatMcat->comp_name}}</td>
+                                                                            <th>
+                                                                            {{ $styleCatMcat->construction_name}}</td>
+                                                                            <th width="80">
                                                                             {{ $styleCatMcat->sup_name}}</td>
-                                                                            <td>
+                                                                            <th>
                                                                             {{ $styleCatMcat->consumption}}</td>
-                                                                            <td>
+                                                                            <th>
                                                                             {{ $styleCatMcat->extra_percent}}</td>
-                                                                            <td width="80">
+                                                                            <th width="80">
                                                                             {{ $styleCatMcat->uom}}</td>
-                                                                            <td>
+                                                                            <th>
                                                                             {{ $styleCatMcat->bom_term}}</td>
-                                                                            <td>
+                                                                            <th>
                                                                             {{ $styleCatMcat->precost_fob}}</td>
-                                                                            <td>
+                                                                            <th>
                                                                             {{ $styleCatMcat->precost_lc}}</td>
-                                                                            <td>
+                                                                            <th>
                                                                             {{ $styleCatMcat->precost_freight}}</td>
-                                                                            <td>
+                                                                            <th>
                                                                             {{ $thisUnit }} </td>
                                                                             <th>{{ $thisTotal }}</th>
                                                                         </tr>
@@ -847,13 +839,13 @@
                                                                             ?>
                                                                             <td>{{ $styleCatMcat->mcat_name}}</td>
                                                                             <td>{{ $styleCatMcat->item_name}}</td>
-                                                                            <!-- <td>{{ $styleCatMcat->item_code}}</td> -->
+                                                                            <td>{{ $styleCatMcat->item_code}}</td>
                                                                             <td>{{ $styleCatMcat->item_description}}</td>
                                                                             <td width="80">{{ $styleCatMcat->clr_name}}</td>
                                                                             <td>{{ $styleCatMcat->size}}</td>
                                                                             <td width="80">{{ $styleCatMcat->art_name}}</td>
-                                                                            <td>{{ $styleCatMcat->composition}}</td>
-                                                                            <td>{{ $styleCatMcat->construction}}</td>
+                                                                            <td>{{ $styleCatMcat->comp_name}}</td>
+                                                                            <td>{{ $styleCatMcat->construction_name}}</td>
                                                                             <td width="80">{{ $styleCatMcat->sup_name}}</td>
                                                                             <td>{{ $styleCatMcat->consumption}}</td>
                                                                             <td>{{ $styleCatMcat->extra_percent}}</td>

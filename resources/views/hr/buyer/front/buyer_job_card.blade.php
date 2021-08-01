@@ -138,27 +138,17 @@
                             @endif
                         </td>
                         <td @if($val->att_status == 'a') style="background: #ea9d99;color:#000;" @endif>
-                            @if($val->att_status == 'h')
-                                {{$val->remarks}}
-                            @else
-                                <span >
-                                    @if($val->att_status == 'p') Present
-                                    @elseif($val->att_status == 'a') Absent
-                                    @elseif($val->att_status == 'l') Leave
-                                    @else <span style="text-transform: uppercase;">{{$val->att_status}}</span>
-                                    @endif
-                                </span> 
-                                @if($val->remarks) 
-                                    @if($val->att_status == 'p' && $val->remarks == 'Weekend')
-                                        - Weekend - General
-                                    @else
-                                        - {{$val->remarks}} 
-                                    @endif
+                                @if($val->att_status == 'h')
+                                    {{$val->remarks}}
+                                @else
+                                    <span style="text-transform: uppercase;">
+                                        {{$val->att_status}}
+                                    </span> 
+                                    @if($val->remarks) - {{$val->remarks}} @endif
                                 @endif
-                            @endif
-                            @if($val->late_status == 1)
-                                <span style="height: auto;float:right;" class="label label-warning pull-right">Late</span>
-                            @endif
+                        @if($val->late_status == 1)
+                            <span style="height: auto;float:right;" class="label label-warning pull-right">Late</span>
+                        @endif
                         </td>
                         @php
 

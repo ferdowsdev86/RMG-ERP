@@ -346,7 +346,6 @@
 {{--  @include('common.calculator')--}}
 {{--</div>--}}
 @push('js')
-<!--<script src="{{ asset('assets/js/styleBOM.js')}}"></script>-->
 <script src="{{ asset('assets/js/jquery-ui.js')}}"></script>
 
 <script>
@@ -445,7 +444,7 @@ else{
 }
 
 });
-
+ 
 </script>
 @endpush
 @endsection

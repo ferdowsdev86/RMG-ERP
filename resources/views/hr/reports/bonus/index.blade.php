@@ -47,9 +47,7 @@
             .select2-container--default .select2-selection--single .select2-selection__rendered {
                 line-height: 30px !important;
             }
-            .bonus-excel{
-                position: absolute; top: 21px; left: 72px;
-            }
+
         </style>
     @endpush
     <div class="main-content">
@@ -189,25 +187,16 @@
             </div>
         </div>
     </div>
-@section('right-nav-top')
-    <div class="form-group mb-2">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="form-group has-float-label has-required select-search-group">
-                    {{ Form::select('sheet_id', $bonusSheet, Request::get('sheet_id')??null, ['placeholder'=>'Select Report Type ', 'class'=>'form-control capitalize select-search', 'id'=>'reportType', 'required']) }}
-                    <label for="reportType">Bonus Type</label>
-                </div>
-                <hr class="mt-2">
-            </div>
-        </div>
-    </div>
-@endsection
 @section('right-nav')
     <hr class="mt-2">
     <div class="form-group mb-2">
         <div class="row">
             <div class="col-md-12">
-                
+                <div class="form-group has-float-label has-required select-search-group">
+                    {{ Form::select('sheet_id', $bonusSheet, Request::get('sheet_id')??null, ['placeholder'=>'Select Report Type ', 'class'=>'form-control capitalize select-search', 'id'=>'reportType', 'required']) }}
+                    <label for="reportType">Report Type</label>
+                </div>
+                <hr class="mt-2">
                 <div class="form-group has-float-label has-required select-search-group">
                     <?php
                     $bonusStatus = [
@@ -218,8 +207,8 @@
                         'special' => 'Special'
                     ];
                     ?>
-                    {{ Form::select('emp_type', $bonusStatus, 'all', ['placeholder'=>'Select Bonus Category ', 'class'=>'form-control capitalize select-search', 'id'=>'estatus', 'required']) }}
-                    <label for="estatus">Bonus Category</label>
+                    {{ Form::select('emp_type', $bonusStatus, 'all', ['placeholder'=>'Select Bonus type ', 'class'=>'form-control capitalize select-search', 'id'=>'estatus', 'required']) }}
+                    <label for="estatus">Bonus type</label>
                 </div>
             </div>
         </div>

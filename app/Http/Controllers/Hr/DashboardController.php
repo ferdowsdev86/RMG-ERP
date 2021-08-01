@@ -43,7 +43,6 @@ class DashboardController extends Controller
         $getHolidayRecord = [];
         $getLeaveRecord = [];
         return view('hr.dashboard.index', compact('ot_chart','salary_chart','att_chart','today_att_chart', 'getHolidayRecord', 'getLeaveRecord'));
-        // return view('hr.dashboard.index_dash', compact('ot_chart','salary_chart','today_att_chart', 'getHolidayRecord', 'getLeaveRecord'));
     }
 
     public function att_data($per_id)

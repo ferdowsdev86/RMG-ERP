@@ -72,25 +72,12 @@
 					<a href="#">Employee</a>
 				</li>
 				<li class="active">Employee List</li>
-				
-				<li class="top-nav-btn" style="text-align: Right">
-					 <a id="" href="{{ url('/hr/recruitment/employee/employee_data_Bangla')}}" class="btn-sm btn btn-primary" >
-        View Bangla
-        </a>
+				<li class="top-nav-btn">
+					{{-- <button class="btn btn-sm btn-primary" id="employee_summary" data-type="employee">
+						<i class="fa fa-grid"></i>
+					</button> --}}
 				</li>
-{{-- <div class="container" style="text-align: Right">
-			 <a id="" href="{{ url('/hr/recruitment/employee/employee_data_Bangla')}}" class="btn-sm btn btn-primary" >
-        View Bangla
-        </a>
-</div> --}}
-
-
-
 			</ul><!-- /.breadcrumb -->
-
-
-
-
 		</div>
 
         @include('inc/message')
@@ -152,30 +139,13 @@
 	                        </div>
 	                    </div>
 	                    <div class="row ">
-	          
-	                        {{-- <div class="col-10 pull-right">
-	                               <a id="" href="{{ url('/hr/recruitment/employee/employee_data_Bangla')}}" class="btn-sm btn btn-primary">
-	                            <i></i>
-	                            View Bangla
-	                            </a>
-	                        </div> --}}
-	             
-
-	                  {{--       <div class="col-2 pull-right">
-	                     
-
-	                                <button type="button" id="" class="btn btn-primary  empFilter">
+	                        <div class="col-2 pull-right">
+	                            <button type="button" id="" class="btn btn-primary  empFilter">
 	                            <i class="fa fa-search"></i>
 	                            Search
 	                            </button>
 	                        </div>
- --}}
-
 	                    </div>
-
-	                
-
-
 		            </form>
 		        </div>
 		    </div>
@@ -216,7 +186,6 @@
 								<th>Permanent District</th>
 								<th>Permanent Upazila</th>
 								<th>Spouse Name</th>
-								<th>Religion</th>
 								<th>Salary</th>
 							</tr>
 						</thead>
@@ -273,8 +242,8 @@ $(document).ready(function()
 		
 
 		
-		var exportColName = ['Sl.','','Associate ID','Name','Designation','Oracle ID','RFID','Date of Join','Unit','Location',  'Floor','Line','Department','Section','Subsection','Employee Type','Gender','Date Of Birth','OT Status','Grade','Shift', 'Education', 'Present Address', 'Permanent Address', 'Permanent District', 'Permanent Upazila', 'Spouse','Religion', 'Salary'];
-      	var exportCol = [2,3,4,5,10,11,12,13,14,15, 16, 17, 18,19,20,21,22,23,24, 25,26,27,28];
+		var exportColName = ['Sl.','','Associate ID','Name','Designation','Oracle ID','RFID','Date of Join','Unit','Location',  'Floor','Line','Department','Section','Subsection','Employee Type','Gender','Date Of Birth','OT Status','Grade','Shift', 'Education', 'Present Address', 'Permanent Address', 'Permanent District', 'Permanent Upazila', 'Spouse', 'Salary'];
+      	var exportCol = [2,3,4,5,10,11,12,13,14,15, 16, 17, 18,19,20,21,22,23,24, 25,26,27];
 
 	    var dt = $('#dataTables').DataTable({
 
@@ -336,7 +305,6 @@ $(document).ready(function()
 		        {data:'permanent_dist', name: 'permanent_dist'},
 		        {data:'permanent_upazila', name: 'permanent_upazila'},
 		        {data:'emp_adv_info_spouse', name: 'emp_adv_info_spouse'},
-		        {data:'emp_adv_info_religion', name: 'emp_adv_info_religion'},
 		        {data:'salary', name: 'salary'}
 
 		    ],
@@ -365,7 +333,7 @@ $(document).ready(function()
                   header: true,
                   footer: false,
                   exportOptions: {
-                      columns: [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19, 20, 21,22,23,24,25,26,27,28],
+                      columns: [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19, 20, 21,22,23,24,25,26,27],
                       format: {
                           header: function ( data, columnIdx ) {
                               return exportColName[columnIdx];

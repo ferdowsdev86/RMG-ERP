@@ -2,12 +2,12 @@
 	<div class="panel-body">
 		@php
 			$groupUnit = ($input['group_unit']??($input['unit']??''));
-		@endphp
+					@endphp
 		<div class="content_list_section"  id="report_section">
 			
 			<div class="page-header report_section">
 				
-				<h3 style="font-weight: bold; text-align: center;"> {{ $unit[$bonusSheet->unit_id]['hr_unit_name']??'' }} </h3> 
+				<h3 style="font-weight: bold; text-align: center;"> {{ $unit[$groupUnit]['hr_unit_name']??'' }} </h3> 
 				<h3 style=" text-align: center;">{{ $bonusType[$bonusSheet->bonus_type_id]['bonus_type_name']??''}}-{{ $bonusSheet->bonus_year }} @if($input['report_format'] == 0) Details @else Summary @endif Report </h3>
 				<h5>Total Employee: {{$summary->active + $summary->maternity}}</h5>
 				<h5>Total  Bonus : {{$summary->active_amount + $summary->maternity_amount}}</h5>
@@ -17,37 +17,8 @@
 			
 			@if($input['report_format'] == 0)
 				<table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
-				@if( $format == 'as_unit_id')
-					@php $i = 0; @endphp
-					<thead>
-						<tr>
-		                    <th>Sl</th>
-		                    <th>Associate ID</th>
-		                    <th>Oracle ID</th>
-		                    <th>Name</th>
-		                    <th>Unit</th>
-		                    <th>Location</th>
-		                    <th>Designation</th>
-		                    <th>Department</th>
-		                    <th>DOJ</th>
-		                    <th>OT Status</th>
-		                    <th>Gross</th>
-		                    <th>Basic</th>
-		                    <th>Month</th>
-		                    <th>Bonus Amount</th>
-		                    <th>Stamp</th>
-		                    <th>Cash Amount</th>
-			                <th>Bank Amount</th>
-			                <th>Net Payable</th>
-			                <th style=" font-weight: bold; font-size:13px;">Account No.</th>
-                            <th>Last Bonus</th>
-                            <th>Last Bonus Effect</th>
-		                </tr>
-					</thead>
-				@endif
 				@foreach($uniqueGroup as $group => $employees)
-					@if( $format != 'as_unit_id')
-					@php $i = 0; @endphp
+		
 					<thead>
 						@if(count($employees) > 0)
 		                
@@ -109,9 +80,8 @@
                             <th>Last Bonus Effect</th>
 		                </tr>
 		            </thead>
-		            @endif
 		            <tbody>
-		            
+		            @php $i = 0; @endphp
 		            @if(count($employees) > 0)
 			            @foreach($employees as $employee)
 			            	
@@ -141,9 +111,7 @@
 				            	<td>{{$employee->bank_payable }}</td>
 				            	<td @if($employee->override == 1) style="background: yellow;" @endif>{{$employee->net_payable }}</td>
 				            	<td>
-                                    @if($employee->bank_payable > 0)
-                                    {{ $employee->bank_no }}
-                                    @endif
+                                    
                                 </td>
                                 <td> @if($employee->override== 1) {{$employee->net_payable }} 
                                 @endif</td>

@@ -276,8 +276,6 @@
                                   </a>
                                   <b class="f-16 uppercase" id="result-head"> </b>
                                   <a class="btn view next_btn" data-toggle="tooltip" data-placement="top" title="" data-original-title="Next Date Report" >
-
-
                                     <i class="las la-chevron-right"></i>
                                   </a>
                                 </h4>
@@ -337,8 +335,6 @@
                           }
                       </style>
                       <div class="result-data" id="result-data">
-
-                        xxxxxxx
                         
                       </div>
                     </div>
@@ -461,7 +457,7 @@ $(document).ready(function(){
       }
       var form = $("#activityReport");
       var flag = 0;
-      if(type !== 'executive_attendance' && type !== 'employee' && type !=='management_attendance'){
+      if(type !== 'executive_attendance' && type !== 'employee'){
         if(unit === '' ){
             flag = 1;
             $.notify('Please Select Unit', 'error');
@@ -480,11 +476,7 @@ $(document).ready(function(){
         }, 2000);
         if(type == 'attendance'){
           url = '{{ url("hr/reports/daily-present-absent-activity-report") }}';
-        }
-        else if (type == 'management_attendance') {
-          url = '{{ url("hr/reports/daily-attendance-management") }}';
-        }
-        else{
+        }else{
           url = '{{ url("hr/reports/daily-attendance-activity-report") }}';
         }
         var head = typeText+' - '+date;

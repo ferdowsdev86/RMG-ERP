@@ -44,7 +44,6 @@ class BonusController extends Controller
     public function index()
     {
     	$bonusType = BonusType::pluck('bonus_type_name', 'id');
-
     	return view('hr.operation.bonus.index', compact('bonusType'));
     }
 
@@ -125,7 +124,6 @@ class BonusController extends Controller
             
             ->whereIn('e.as_unit_id', auth()->user()->unit_permissions())
             ->whereIn('e.as_location', auth()->user()->location_permissions())
-            ->whereNotIn('e.associate_id', config('base.ignore_salary'))
             ->when(!empty($input['unit']), function ($query) use($input){
                 if($input['unit'] == 145){
                     return $query->whereIn('e.as_unit_id',[1, 4, 5]);
@@ -352,13 +350,21 @@ class BonusController extends Controller
 
     protected function previousYearData($typeId, $cutOfDate)
     {
-        
-        $previousData = DB::table('hr_bonus_sheet')
+        $previousData = array();
+        $previousYear = date('Y', strtotime('-1 year', strtotime($cutOfDate)) );
+        // 
+        $sheetId = DB::table('hr_bonus_rule')
+        ->where('bonus_type_id', $typeId)
+        ->where('bonus_year', $previousYear)
+        ->pluck('id')
+        ->first();
+
+        if($sheetId != null){
+            $previousData = DB::table('hr_bonus_sheet')
+            ->where('bonus_rule_id', $sheetId)
             ->whereIn('unit_id', auth()->user()->unit_permissions())
-            ->groupBy('associate_id')
-            ->orderBy('id', 'desc')
             ->pluck('bonus_amount', 'associate_id');
-            
+        }
         return $previousData;
         
     }
@@ -492,12 +498,7 @@ class BonusController extends Controller
         $getBonus = DB::table('hr_bonus_sheet')->where('bonus_rule_id', $rule_id)->get()->keyBy('associate_id');
     	$insert = [];
         $update = [];
-        $delete = [];
-        if(count($getBonus) > 0){
-            $exEmployee = array_keys($getBonus->toArray());
-            $newEmployee = array_column($data->toArray(), 'associate_id');
-            $delete = array_diff($exEmployee, $newEmployee);
-        }
+
     	foreach ($data as $k => $v) {
     		$value = [
     			'unit_id' => $v->as_unit_id,
@@ -536,8 +537,7 @@ class BonusController extends Controller
     	}
         return [
             'insert' => $insert,
-            'update' => $update,
-            'delete' => $delete
+            'update' => $update
         ];
     	// return $insert;
     }
@@ -561,6 +561,7 @@ class BonusController extends Controller
 		    	$data = $this->getBonusEligible($input);
 
 		    	$processdData = $this->formatData($data, $rule->id);
+
 		    	// insert
 		    	$insertChunk = collect($processdData['insert'])
 		    				->chunk(200);
@@ -579,9 +580,6 @@ class BonusController extends Controller
                         ->bulkup($n);
                     }
                 }
-
-                // delete
-                DB::table('hr_bonus_sheet')->where('bonus_rule_id', $rule->id)->whereIn('associate_id', $processdData['delete'])->delete();
 
                 DB::commit();
 		    	return response([
@@ -609,9 +607,8 @@ class BonusController extends Controller
     public function approvalProcess(Request $request)
     {
     	try {
-            $unitId = unit_authorization_by_id()->pluck('hr_unit_id');
             $year = $request->year??date('Y');
-    		$unitBonus = BonusRule::getBonusListByYear($year, $unitId);
+    		$unitBonus = BonusRule::getBonusListByYear($year);
             $unitGroup = collect($unitBonus)->groupBy(['combine_year']);
             $approvUser = collect($unitBonus)->pluck('approved_by')->toArray();
             $getUser = [];
@@ -619,8 +616,7 @@ class BonusController extends Controller
                 $getUser = User::select('id', 'name')->whereIn('id', $approvUser)->get()->keyBy('id');
             }
     		$bonusType = bonus_type_by_id();
-    		
-            $unit = unit_by_id();
+    		$unit = unit_by_id();
 
     		return view('hr/operation/bonus/processing_index', compact('unitBonus', 'bonusType', 'unit', 'getUser', 'unitGroup'));
     	} catch (\Exception $e) {
@@ -646,7 +642,6 @@ class BonusController extends Controller
         }
         $getBonus = DB::table('hr_bonus_sheet')
         ->where('bonus_rule_id', $input['id'])
-        ->whereNotIn('associate_id', config('base.ignore_salary'))
         ->whereIn('unit_id', $groupUnit)
         ->whereIn('location_id', $groupLocation)
         ->get();

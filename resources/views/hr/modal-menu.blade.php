@@ -7,7 +7,7 @@
                     <div class="row">
                         <div class="col-md-4 ml-auto mr-auto">
                             <div class="input-wrap">
-                                <input type="text" id="quick-search" class="form-control" placeholder="Search..." autofocus="autofocus" />
+                                <input type="text" id="quick-search" class="form-control" placeholder="Search..." />
                                 <i class="fa fa-search"></i>
                             </div>
                         </div>
@@ -18,38 +18,64 @@
                 <div class="container">
                     <div class="apps-wrap">
                         <div class="app-item">
-                            <a href="{{ url('/hr') }}"><i class="fa fa-home"></i><span>{{ __('Dashboard')}}</span></a>
+                            <a href="#"><i class="fa fa-bar-chart-2"></i><span>{{ __('Dashboard')}}</span></a>
                         </div>
-                        
-                        <div class="app-item">
-                            <a href="{{ url('/hr/employee/list') }}"><i class="fa fa-users"></i><span>{{ __('Employees')}}</span></a>
-                        </div>
-                        <div class="app-item">
-                            <a href="{{ url('/hr/reports/attendance_summary_report') }}"><i class="fa fa-file"></i><span>{{ __('Summer Report')}}</span></a>
-                        </div>
-                        <div class="app-item">
-                            <a href="{{ url('hr/reports/daily-attendance-activity') }}"><i class="fa fa-file"></i><span>{{ __('Daily Report')}}</span></a>
+                        <div class="app-item dropdown">
+                            <a href="#" class="dropdown-toggle" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa fa-command"></i><span>{{ __('Ui')}}</span></a>
+                            <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                                <a class="dropdown-item" href="#">{{ __('Action')}}</a>
+                                <a class="dropdown-item" href="#">{{ __('Another action')}}</a>
+                                <a class="dropdown-item" href="#">{{ __('Something else here')}}</a>
+                            </div>
                         </div>
                         <div class="app-item">
-                            <a href="{{ url('hr/operation/job_card') }}"><i class="fa fa-id-card"></i><span>{{ __('Job Card')}}</span></a>
+                            <a href="#"><i class="fa fa-mail"></i><span>{{ __('Message')}}</span></a>
                         </div>
                         <div class="app-item">
-                            <a href="{{ url('hr/reports/salary') }}"><i class="fa fa-file"></i><span>{{ __('Salary Report')}}</span></a>
+                            <a href="#"><i class="fa fa-users"></i><span>{{ __('Accounts')}}</span></a>
                         </div>
                         <div class="app-item">
-                            <a href="{{ url('hr/reports/monthly-attendance-activity') }}"><i class="fa fa-file"></i><span>{{ __('Monthly Attendance')}}</span></a>
+                            <a href="#"><i class="fa fa-shopping-cart"></i><span>{{ __('Sales')}}</span></a>
                         </div>
                         <div class="app-item">
-                            <a href="{{ url('hr/reports/attendance-consecutive') }}"><i class="fa fa-id-badge"></i><span>{{ __('Consecutive')}}</span></a>
+                            <a href="#"><i class="fa fa-briefcase"></i><span>{{ __('Purchase')}}</span></a>
                         </div>
                         <div class="app-item">
-                            <a href="{{ url('hr/reports/bill-announcement') }}"><i class="fa fa-file"></i><span>{{ __('Bill Announce')}}</span></a>
+                            <a href="#"><i class="fa fa-server"></i><span>{{ __('Menus')}}</span></a>
                         </div>
                         <div class="app-item">
-                            <a href="{{ url('hr/reports/bonus') }}"><i class="fa fa-file"></i><span>{{ __('Bonus Report')}}</span></a>
+                            <a href="#"><i class="fa fa-clipboard"></i><span>{{ __('Pages')}}</span></a>
                         </div>
-                        
-                        
+                        <div class="app-item">
+                            <a href="#"><i class="fa fa-message-square"></i><span>{{ __('Chats')}}</span></a>
+                        </div>
+                        <div class="app-item">
+                            <a href="#"><i class="fa fa-map-pin"></i><span>{{ __('Contacts')}}</span></a>
+                        </div>
+                        <div class="app-item">
+                            <a href="#"><i class="fa fa-box"></i><span>{{ __('Blocks')}}</span></a>
+                        </div>
+                        <div class="app-item">
+                            <a href="#"><i class="fa fa-calendar"></i><span>{{ __('Events')}}</span></a>
+                        </div>
+                        <div class="app-item">
+                            <a href="#"><i class="fa fa-bell"></i><span>{{ __('Notifications')}}</span></a>
+                        </div>
+                        <div class="app-item">
+                            <a href="#"><i class="fa fa-pie-chart"></i><span>{{ __('Reports')}}</span></a>
+                        </div>
+                        <div class="app-item">
+                            <a href="#"><i class="fa fa-layers"></i><span>{{ __('Tasks')}}</span></a>
+                        </div>
+                        <div class="app-item">
+                            <a href="#"><i class="fa fa-edit"></i><span>{{ __('Blogs')}}</span></a>
+                        </div>
+                        <div class="app-item">
+                            <a href="#"><i class="fa fa-settings"></i><span>{{ __('Settings')}}</span></a>
+                        </div>
+                        <div class="app-item">
+                            <a href="#"><i class="fa fa-more-horizontal"></i><span>{{ __('More')}}</span></a>
+                        </div>
                     </div>
                 </div>
             </div>

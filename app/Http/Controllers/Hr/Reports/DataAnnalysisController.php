@@ -12,16 +12,7 @@ use DB, DataTables;
 use Illuminate\Http\Request;
 
 class DataAnnalysisController extends Controller
-
 {
-
-	   public function __construct()
-    {
-        ini_set('zlib.output_compression', 1);
-    }
-
-
-
 				public function index(Request $request)
 				{
 			      // dd('dsfdsf');
@@ -109,6 +100,13 @@ class DataAnnalysisController extends Controller
 				    	$unitList=collect(unit_by_id())->pluck('hr_unit_name','hr_unit_id');
 
 
+				                    // $hr_basic_info_as_id = DB::select('select habi.as_id 
+				                    // from hr_as_basic_info habi 
+				                    // where habi.as_unit_id in (1) 
+				                    // and habi.as_ot=1
+				                    // ');
+				                    // and as_section_id=IFNULL("'.$section.'",as_section_id)
+
 				    	$hr_basic_info_as_id = DB::table('hr_as_basic_info')
 				    	->where('as_unit_id',$unit)
 				    	->when($section != null, function($q) use ($section){
@@ -145,18 +143,20 @@ class DataAnnalysisController extends Controller
 }
 
 
-			public function sub_section_call1 (Request $request)
-			{
-				$section=$request->section;
+						public function sub_section_call1 (Request $request)
+						{
+							 // dd('document_dispatch_date');
+						  $section=$request->section;
+						    // dd($section);
 
-				// dd($section);
-				$sub_section = collect(DB::select('select hs.hr_subsec_name as text ,hr_subsec_id as id 
-					from hr_subsection hs 
-					where hr_subsec_section_id="'.$section.'"
-					order by hs.hr_subsec_name'));
+							$sub_section = collect(DB::select('select hs.hr_subsec_name as text ,hr_subsec_id as id 
+								from hr_subsection hs 
+								where hr_subsec_section_id="'.$section.'"
+								order by hs.hr_subsec_name'));
+//dd($sub_section);
 
-
-				return $sub_section;
-			}
+					 
+					     return $sub_section;
+						}
 
 }

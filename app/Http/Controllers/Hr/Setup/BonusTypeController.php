@@ -32,7 +32,6 @@ class BonusTypeController extends Controller
         $bonus = new BonusType();
         $bonus->bonus_type_name = $this->quoteReplaceHtmlEntry($request->bonus_type_name);
         $bonus->eligible_month = $request->eligible_month;
-        $bonus->bangla_name = $request->bangla_name;
         if($bonus->save()){
           log_file_write('Bonus Type "'.$bonus->bonus_type_name.'" added', $bonus->id );
           Cache::pull('bonus_type_by_id');

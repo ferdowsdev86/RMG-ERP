@@ -207,7 +207,7 @@
                             <div class="col-3">
                               <h4 class="card-title capitalize inline">
                                   <button class="btn btn-sm btn-primary hidden-print" onclick="printDiv('print-area')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
-                                  <button type="button" target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                  <button class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                   <i class="fa fa-file-excel-o"></i>
                                 </button>
                                 </h4>
@@ -348,7 +348,7 @@
           var to_date = $('input[name="to_date"]').val();
           var format = $('input[name="report_format"]').val();
           var type = $('select[name="report_type"]').val();
-          console.log(type);
+          // console.log(type);
           if(type === 'before_absent_after_present'){
             $("#head-arrow").hide();
           }else{
@@ -369,15 +369,7 @@
             }, 2000);
             if(type == 'attendance'){
               url = '{{ url("hr/reports/daily-present-absent-activity-report") }}';
-            }else if(type == 'absentreason')
-            {
-                 url = '{{ url("hr/reports/habitual-absent") }}';
-            }else if(type == 'latewarning')
-            {
-                 url = '{{ url("hr/reports/latewarning") }}';
-            }
-
-            else{
+            }else{
               url = '{{ url('hr/reports/summary/report') }}';
             }
             //var head = type+' - '+date;
@@ -422,16 +414,9 @@
           }
         }
         $('#excel').click(function(){
-         // var type = $('select[name="report_type"]').val();
-         //  if(type == 'absentreason')
-         // {
-         //    absentreasonexcel();
-         // }else{
-
           var url='data:application/vnd.ms-excel,' + encodeURIComponent($('#report_section').html())
           location.href=url;
           return false;
-      // }
         });
         // change from data action
         $('#from_date').on('change', function() {
@@ -565,43 +550,6 @@
 
     });
     
-
-
-        
-//     $(document).on('click','.unitdlt', function(){
-//          unitdtls($(this).data('id'));  
-// });
-
-// function absentreasonexcel(id = null) {
-//  window.location = 
-//     $.ajax({
-//         type:'get',  
-//         url: '{{url("hr/reports/habitual-absent-excel")}}',   
-//         data:{
-//          // 'month':$('#month').val(),
-//          'unit' : $('select[name="unit"]').val(),
-//          'location' : $('select[name="location"]').val(),
-//          'area' : $('select[name="area"]').val(),
-//          'department' : $('select[name="department"]').val(),
-//          'section' : $('select[name="section"]').val(),
-//          'subSection' : $('select[name="subSection"]').val(),
-//          'floor_id' : $('select[name="floor_id"]').val(),
-//          'line_id' : $('select[name="line_id"]').val(),
-//          'otnonot' : $('select[name="otnonot"]').val(),
-//          'from_date' : $('input[name="from_date"]').val(),
-//          'to_date' : $('input[name="to_date"]').val(),
-//          'format' : $('input[name="report_format"]').val(),
-//         },
-//         success:function(data){
-//             // console.log('ssss');
-//              $('#result-data').html(data);
-           
-// }
-// });
-// }
- 
-
-
     
 </script>
 @endpush

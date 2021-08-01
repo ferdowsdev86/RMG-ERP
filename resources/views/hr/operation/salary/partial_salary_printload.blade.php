@@ -1,20 +1,4 @@
- 
- <div>
  <button class="btn btn-sm btn-primary hidden-print" onclick="printDiv('salary-print')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
- </div>
-&nbsp;&nbsp;
-
-  <div>
-         @php
-        $urldata = http_build_query($input) . "\n";
-        @endphp
-
-        <a href='{{ url("hr/operation/partial-salary-partsalaryexcel?$urldata")}}' target="_blank" class="btn btn-sm btn-info" id="excelsss" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" ><i class="fa fa-file-excel-o"></i> </a>
- </div>
-
- 
-
-
 <div id="salary-print">
 
  @php
@@ -36,10 +20,6 @@ $total_employee_per_page=collect($printload_date1)->count('salary_payable');
 $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
  // dd($total_salary_per_page);
 // dd($input);
-
-// dd($input['printtype']);
-
-
 @endphp
 <div calss="container">
  <table class="table" style="width:100%;border-bottom:1px solid #ccc;margin-bottom:0;font-size:12px;color:lightseagreen;text-align:left" cellpadding="5">
@@ -85,13 +65,7 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
                                 </td>
                                 <td>
                                     <h3 style="margin:4px 10px;text-align:center;font-weight:600;font-size:14px;">
-                                     @if ($input['printtype']=='T')
-                                       #####
-                                     @endif
                                      {{$unit_name}}
-                                     @if ($input['printtype']=='T')
-                                       Test Print #######
-                                     @endif
                                      
                                     </h3>
                                     <h5 style="margin:4px 10px;text-align:center;font-weight:600;font-size:11px;">
@@ -425,7 +399,7 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
 
 
 
-        @if($pageKey>0) 
+        {{-- @if(isset($pageHead->totalStamp)) $pageKey --}}
         <div id="unit-info">
             <table class="table" style="width:100%;border-bottom:1px solid #ccc;margin-bottom:0;font-size:12px;color:lightseagreen;text-align:left" cellpadding="5">
                 <tr>
@@ -459,11 +433,9 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
                 </tr>
             </table>
         </div>
-    @endif
-   @if($pageKey==0) 
-   <br>
-   <br>No Record Found..
-   @endif
+    {{-- @endif --}}
+
+
 
                         
 </div>

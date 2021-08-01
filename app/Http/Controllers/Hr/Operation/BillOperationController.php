@@ -45,7 +45,6 @@ class BillOperationController extends Controller
     	$input['subSection'] = $input['subSection']??'';
         $input['area'] = $input['area']??'';
         $input['location'] = $input['location']??'';
-        $input['designation'] = $input['designation']??'';
         
     	try {
             if($input['date_type'] == 'month'){
@@ -89,9 +88,6 @@ class BillOperationController extends Controller
             ->when(!empty($input['department']), function ($query) use($input){
                return $query->where('emp.as_department_id',$input['department']);
             })
-            ->when(!empty($input['designation']), function ($query) use($input){
-               return $query->where('emp.as_designation_id',$input['designation']);
-            })
             ->when(!empty($input['line']), function ($query) use($input){
                return $query->where('emp.as_line_id', $input['line']);
             })
@@ -106,7 +102,7 @@ class BillOperationController extends Controller
             })
             ->when(!empty($input['pay_status']), function ($query) use($input){
                 if($input['pay_status'] == 'cash'){
-                    return $query->where('ben.ben_bank_amount', '=', 0);
+                    return $query->where('ben.ben_cash_amount', '>', 0);
                 }elseif($input['pay_status'] != 'all'){
                     return $query->where('ben.ben_bank_amount', '>', 0)->where('ben.bank_name', $input['pay_status']);
                 }
@@ -169,18 +165,13 @@ class BillOperationController extends Controller
             $attData = DB::table($tableName)
             ->select('in_date','as_id', 'in_time', 'out_time', 'remarks')
             ->whereIn('as_id',$employeeKey)
-            ->whereBetween('in_date', [$input['from_date'], $input['to_date']])
+            ->whereBetween('in_date', [$input['from_date'],$input['to_date']])
             ->get()->toArray();
-
-
-            
 
 
             $attendance = collect($attData)->groupBy('as_id',true)->map(function($row) {
                         return collect($row)->keyBy('in_date');
                     });
-
-
 
             // employee designation
             $designation = designation_by_id();
@@ -188,15 +179,13 @@ class BillOperationController extends Controller
             // return $designation;
 
             $unitDataSet = $getBillList->toArray();
-            $uniqueUnit = collect($unitDataSet)->pluck('as_unit_id')->unique();
-            $getBillDataSet = collect($unitDataSet)->chunk(23);
-            
+            $unitList = array_column($unitDataSet, 'as_unit_id');
+            $uniqueUnit = array_unique($unitList);
+            $getBillDataSet = array_chunk($unitDataSet, 23, true);
             $pageHead['totalBill'] = $totalAmount;
             $pageHead['totalEmployees'] = $totalEmployees;
             // dd($getBillDataSet);
-            return view('hr.operation.bill.report', compact('getBillList', 'designation', 'section', 'uniqueUnit', 'input', 'getBillDataSet', 'getBillLists', 'pageHead','attendance'))->render();
-
-            
+            return view('hr.operation.bill.report', compact('getBillList', 'designation', 'section', 'uniqueUnit', 'input', 'getBillDataSet', 'getBillLists', 'pageHead','attendance'));
     	} catch (\Exception $e) {
     		// return 'error';
     		return $e->getMessage();

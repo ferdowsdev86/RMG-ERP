@@ -7,20 +7,12 @@ $(document).on('change', '.pay_type', function(){
 	$("label[for*='"+relative+"']").html(typeLabel);
 	if(type === '4'){
         $("#"+relative).prop("type", "text").addClass('outtime');
-        timePicker('outtime');
+        timePicker('outtime')
 	}else{
-        $("#"+relative).removeClass('outtime').bind();
-        $("#"+relative).parent().find('.bootstrap-datetimepicker-widget').remove();
-        setTimeout(function(){
-            $("#"+relative).attr("type", "number");
-            $("#"+relative).val('0');
-        }, 50);
+        $("#"+relative).prop("type", "number").removeClass('outtime');
+        $("#"+relative).val('0')
 	}
 });
-$('.outtime').bind('blur', function(){
-    timePicker('outtime');
-})
-
 function timePicker(calssName){
 	$('.'+calssName).datetimepicker({
 	  format:'HH:mm:ss',

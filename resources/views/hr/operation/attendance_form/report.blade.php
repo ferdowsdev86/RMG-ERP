@@ -33,19 +33,12 @@
 				}
 			</style>
 
-            @foreach($results->chunk(5) as $resultData)
+            @foreach($results->chunk(14) as $resultData)
 			<div class="content_list_section">
                 <div class="row">
                     <div class="col-md-12">
                         <div class="text-center" style="font-family: 'Courier New'">
-                             <br>
                             <h3>ATTENDANCE SHEET FOR  {{ \Carbon\Carbon::parse($month_year)->format('M-Y')}}</h3>
-                            <br>
-                        <p style="text-align: left;"><b>Unit : {{$unit_name}} 
-                           &nbsp 
-                           Department : {{$department_by_id}} 
-                        </b>
-                        </p>
                         </div>
                         <div class="table-responsive">
                         <table class="table" valign="top" style="border-collapse: collapse; border: 1px solid black; font-family: Tahoma, sans-serif; font-size: 10pt;">
@@ -54,10 +47,7 @@
                                 <th style="border: 1px solid black; font-family: Tahoma, sans-serif; font-size: 10pt;"></th>
                                 <th style="font-size: 6pt; border: 1px solid black; font-family: Tahoma, sans-serif;" rowspan="2">Name of Employees <br> ID No & Designation <br> Date of Join</th>
                                 @for($day = 1; $day <= $total_days_month; $day++)
-                                    <td style="border: 1px solid black; font-family: Tahoma, sans-serif; font-size: 10pt;">
-
-                                    {{ date('D', strtotime($month_year.'-'.$day)) }} 
-                                </td>
+                                    <td style="border: 1px solid black; font-family: Tahoma, sans-serif; font-size: 10pt;">{{ date('D', strtotime($month_year.'-'.$day)) }}</td>
                                 @endfor
                                 <th style="border: 1px solid black; font-family: Tahoma, sans-serif; font-size: 10pt;" colspan="2"></th>
                             </tr>
@@ -76,25 +66,12 @@
                             @foreach($resultData as $result)
                                 <tr>
                                     <td style="border: 1px solid black; font-family: Tahoma, sans-serif; font-size: 10pt;">{{$i}}</td>
-                                    <td  style="border: 1px solid black; font-family: Tahoma, sans-serif; font-size: 10pt;"> 
-                                        <br><br>
-                                        {{$result->as_name}}
-                                        <br><br><span>ID:(<b>{{$result->associate_id}}</b>)</span>
-                                        <br><br>DOJ: {{$result->as_doj}}
-                                        <br><br>
+                                    <td  style="border: 1px solid black; font-family: Tahoma, sans-serif; font-size: 10pt;"> {{$result->as_name}}
+                                        <br><span>ID:(<b>{{$result->associate_id}}</b>)</span>
+                                        <br>DOJ: {{$result->as_doj}}
                                     </td>
                                     @for($day = 1; $day <= $total_days_month+2; $day++)
-
-                                        <td style="border: 1px solid black; font-family: Tahoma, sans-serif; font-size: 10pt;" >
-                                    @php 
-                                    $x=date('D', strtotime($month_year.'-'.$day));
-                                    // dd($x);
-                                    @endphp
-                                    @if ($x=='Fri')
-                                    X<br>X<br>X<br>X<br>X<br>X
-                                    @endif
-                                            
-                                        </td>
+                                        <td style="border: 1px solid black; font-family: Tahoma, sans-serif; font-size: 10pt;" ></td>
                                     @endfor
                                 </tr>
                                 <?php $i++?>
@@ -107,16 +84,13 @@
                     </div>
                 </div>
             </div>
-        @endforeach
+                <br><br>@endforeach
 		</div>
 	</div>
 </div>
 
-
+{{--  --}}
 
 <script type="text/javascript">
 
 </script>
-
-
- 

@@ -418,20 +418,22 @@ class MonthlyActivityReportController extends Controller
         
     }
 
-    public function attendance(Request $request)
+    public function attendance()
     {
-        $yearMonth = $request->year_month??date('Y-m');
-        if(date('d') < 10){
-            $yearMonth = date('Y-m', strtotime('-1 month'));
-        }
-        $unitList  = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id');
+        $unitList  = Unit::where('hr_unit_status', '1')
+        ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+        ->orderBy('hr_unit_name', 'desc')
+        ->pluck('hr_unit_name', 'hr_unit_id');
 
-        $locationList  = collect(location_by_id())->pluck('hr_location_name', 'hr_location_id');
+        $locationList  = Location::where('hr_location_status', '1')
+        ->whereIn('hr_location_id', auth()->user()->location_permissions())
+        ->orderBy('hr_location_name', 'desc')
+        ->pluck('hr_location_name', 'hr_location_id');
 
-        $areaList  = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
-        $salaryMin = 0;
+        $areaList  = DB::table('hr_area')->where('hr_area_status', '1')->pluck('hr_area_name', 'hr_area_id');
+        $salaryMin = Benefits::getSalaryRangeMin();
         $salaryMax = Benefits::getSalaryRangeMax();
-        return view('hr/reports/monthly_activity/attendance.filter', compact('unitList','areaList', 'salaryMin', 'salaryMax', 'locationList', 'yearMonth'));
+        return view('hr/reports/monthly_activity/attendance.index', compact('unitList','areaList', 'salaryMin', 'salaryMax', 'locationList'));
     }
 
     public function attendanceData(Request $request)

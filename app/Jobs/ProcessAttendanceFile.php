@@ -47,7 +47,7 @@ class ProcessAttendanceFile implements ShouldQueue
      *
      * @return void
      */
-    public function handle(BillAnnounceRepository $billProcess)
+    public function handle()
     {
         $getEmpAtt = DB::table($this->tableName)->where('id', $this->tId)->first();
         if($getEmpAtt != null){
@@ -111,6 +111,7 @@ class ProcessAttendanceFile implements ShouldQueue
                 ->delete();
 
                 // bill calculation
+                $billProcess = new BillAnnounceRepository;
                 $billProcess->processBillAnncement((array) $getEmpAtt);
             }
         }

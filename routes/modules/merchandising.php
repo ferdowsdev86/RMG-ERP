@@ -163,21 +163,6 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 
 });
 
-
-/*
-*--------------------------------------------------------------
-* Reports
-*--------------------------------------------------------------
-*/
-
-
-
-Route::group(['prefix' => 'merch/reports','namespace' => 'Merch\Report'], function(){
-	Route::get('/', 'NewReportController@index');
-	Route::get('style_details', 'NewReportController@styleDetails');
-	Route::get('style_details_data', 'NewReportController@getData');
-});
-
 /*
 *--------------------------------------------------------------
 * Page load

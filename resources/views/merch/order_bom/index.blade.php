@@ -82,6 +82,7 @@
                                                     <th width="130">Article No/<br>Item Code</th>
                                                     <th width="80">Color/<br>Shade</th>
                                                     <th width="80">Size/ Width</th>
+                                                    <th width="80">Thread/ Brand</th>
                                                     <th class="checkBoxZindex" width="80">Depen-<br>dency</th>
                                                     <th width="80">UOM</th>
                                                     <th width="80">Consumption</th>
@@ -258,6 +259,9 @@
                                                                            id="sizewidth_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
                                                                            class="form-control" autocomplete="off"
                                                                            value="{{ $itemBom->size }}">
+                                                                </td>
+                                                                <td>
+                                                                    <input type="text">
                                                                 </td>
                                                                 <td>
                                                                     @php

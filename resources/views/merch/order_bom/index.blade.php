@@ -79,7 +79,7 @@
                                                     <th width="150">Item Name</th>
                                                     <th width="100">Item <br>Description</th>
                                                     <th width="130">Supplier</th>
-                                                    <th width="130">Article No/<br>Item Code</th>
+                                                    <th width="130">Article No/<br>Item Code <br> <small>(Thread-tex/count)</small></th>
                                                     <th width="80">Color/<br>Shade</th>
                                                     <th width="80">Size/ Width</th>
                                                     <th width="80">Thread/ Brand</th>
@@ -98,7 +98,7 @@
                                                 @foreach($itemCategory as $itemCat)
                                                     <tbody class="xyz-body">
                                                     <tr class="table-active">
-                                                        <td colspan="14"><h4
+                                                        <td colspan="15"><h4
                                                                 class="capilize">{{ $itemCat->mcat_name }}</h4></td>
                                                     </tr>
                                                     @if(count($groupBom) > 0 && isset($groupBom[$itemCat->mcat_id]))
@@ -262,7 +262,21 @@
                                                                            value="{{ $itemBom->size }}">
                                                                 </td>
                                                                 <td>
-                                                                    <input type="text">
+                                                                    <select
+                                                                        id="thread_brand_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
+                                                                        class="form-control changesNo action-input" name="thread_brand[]"
+                                                                        {{$itemBom->mcat_id==1 ? 'disabled':''}}
+                                                                    >
+                                                                        <option value="" > - Select -</option>
+                                                                        <option value="Astra" @if($itemBom->thread_brand == 'Astra')selected @endif>Astra</option>
+                                                                        <option value="Dual Duty" @if($itemBom->thread_brand == 'Dual Duty')selected @endif>Dual Duty</option>
+                                                                        <option value="Epi" @if($itemBom->thread_brand == 'Epi')selected @endif>Epi</option>
+                                                                        <option value="PPC" @if($itemBom->thread_brand == 'PPC')selected @endif>PPC</option>
+                                                                    </select>
+
+                                                                    @if($itemBom->mcat_id==1 )
+                                                                        <input type="hidden" name="thread_brand[]">
+                                                                        @endif
                                                                 </td>
                                                                 <td>
                                                                     @php
@@ -529,6 +543,21 @@
                                                                    id="sizewidth_{{ $itemCat->mcat_id}}_1"
                                                                    class="form-control" autocomplete="off">
                                                         </td>
+
+                                                        <td>
+                                                            <select name="thread_brand[]"  id="thread_brand_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}_1" class="form-control changesNo action-input"
+                                                                {{$itemBom->mcat_id==1 ? 'disabled':''}}
+                                                            >
+                                                                <option value="" > - Select -</option>
+                                                                <option value="Astra">Astra</option>
+                                                                <option value="Dual Duty">Dual Duty</option>
+                                                                <option value="Epi">Epi</option>
+                                                                <option value="PPC">PPC</option>
+                                                            </select>
+                                                            @if($itemBom->mcat_id==1 )
+                                                                <input type="hidden" name="thread_brand[]">
+                                                            @endif
+                                                        </td>
                                                         <td>
                                                             <input type="hidden" class="dependsid" name="depends_on[]"
                                                                    id="dependson_{{ $itemCat->mcat_id}}_1" value="0">
@@ -686,8 +715,6 @@
             var getColor = {!! json_encode($getColor) !!};
             var uomList = {!! json_encode($uomList) !!}
         </script>
-
-        <script src="{{ asset('assets/js/orderBOM.js')}}"></script>
 
         <script src="{{ asset('assets/js/bom.js')}}"></script>
         <script>

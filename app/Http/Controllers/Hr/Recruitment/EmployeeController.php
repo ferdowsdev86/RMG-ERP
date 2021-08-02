@@ -1632,7 +1632,6 @@ class EmployeeController extends Controller
     # Search Associate ID returns NAME & ID
     public function associtaeSearch(Request $request)
     {
-
         $data = [];
         if($request->has('keyword'))
         {
@@ -1648,6 +1647,27 @@ class EmployeeController extends Controller
                 ->whereNotIn('as_id', auth()->user()->management_permissions())
                 ->take(20)
                 ->get();
+        }
+
+        return response()->json($data);
+    }
+
+    public function singleAssociateSearch(Request $request)
+    {
+        $data = [];
+        if($request->has('keyword'))
+        {
+            $search = $request->keyword;
+            $data = Employee::select("associate_id","as_pic","as_oracle_code",DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS associate_name'))
+                ->where(function($q) use($search) {
+                    $q->where("associate_id", "LIKE" , "%{$search}%");
+                    $q->orWhere("as_name", "LIKE" , "%{$search}%");
+                    $q->orWhere("as_oracle_code", "LIKE" , "%{$search}%");
+                })
+                ->whereIn('as_unit_id', auth()->user()->unit_permissions())
+                ->whereIn('as_location', auth()->user()->location_permissions())
+                ->whereNotIn('as_id', auth()->user()->management_permissions())
+                ->first();
         }
 
         return response()->json($data);

@@ -597,6 +597,7 @@ Route::post('id/generate', 'Hr\IDGenerator@generator');
 
 // Employee Search
 Route::get('hr/associate-search', 'Hr\Recruitment\EmployeeController@associtaeSearch');
+Route::get('hr/single-associate-search', 'Hr\Recruitment\EmployeeController@singleAssociateSearch');
 
 Route::get('hr/associate-tags', 'Hr\Recruitment\EmployeeController@associateTags');
 Route::get('hr/associate/{associate_id?}', 'Hr\Recruitment\EmployeeController@associtaeInfo');
@@ -1119,6 +1120,7 @@ Route::post('hr/reports/filetag/search', 'Hr\Reports\FileTagController@fileTagSe
 // JOB CARD
 Route::get('hr/operation/job_card', 'Hr\Reports\JobCardController@jobCard')->middleware(['permission:Job Card']);
 Route::get('hr/reports/job-card-report', 'Hr\Reports\JobCardController@jobCardByMonth')->middleware(['permission:Job Card']);
+Route::get('hr/reports/job-card-report-data', 'Hr\Reports\JobCardController@jobCardData')->middleware(['permission:Job Card']);
 Route::get('hr/operation/job-card-edit', 'Hr\Reports\JobCardController@jobCardEdit')->middleware(['permission:Attendance Operation']);
 Route::get('hr/operation/partial_job_card', 'Hr\Reports\JobCardController@jobCardPartial');
 
@@ -1206,6 +1208,10 @@ Route::get('hr/reports/daily-present-absent-activity-report', 'Hr\Reports\DailyA
 Route::get('hr/reports/habitual-absent', 'Hr\Reports\DailyActivityReportController@habitualabsent');
 
 Route::get('hr/reports/latewarning', 'Hr\Reports\DailyActivityReportController@latewarning');
+Route::get('hr/reports/viewletter/{id}', 'Hr\Reports\DailyActivityReportController@viewletter');
+
+Route::get('hr/reports/linechangedaily', 'Hr\Reports\DailyActivityReportController@linechangedaily');
+
 
 Route::get('hr/reports/habitual-absent-excel', 'Hr\Reports\DailyActivityReportController@habitualabsentexcel');
 
@@ -1474,7 +1480,7 @@ Route::get('hr/operation/partial-salary-sheet', 'Hr\Reports\PartialSalarySheetCo
 Route::post('hr/operation/partial-salary-create', 'Hr\Reports\PartialSalarySheetController@create');
 
 Route::get('hr/operation/partial-salary-getupdatedata/{id}', 'Hr\Reports\PartialSalarySheetController@getupdatedata');
-Route::get('hr/operation/partial-salary-updatedata', 'Hr\Reports\PartialSalarySheetController@updatedata');
+Route::post('hr/operation/partial-salary-updatedata', 'Hr\Reports\PartialSalarySheetController@updatedata');
 
 
 Route::get('hr/operation/partial-salary-data-load', 'Hr\Reports\PartialSalarySheetController@partdataload');

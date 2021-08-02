@@ -242,7 +242,7 @@
                                             </div>
                                             <div class="col-3">
                                                 <div class="form-group has-float-label select-search-group">
-                                                  {{ Form::select('bonus_type', $bonus_type, null, ['placeholder'=>'Select Bonus Type', 'class'=>'form-control capitalize select-search', 'id'=>'bonusFor']) }}
+                                                  {{ Form::select('bonus_type', $bonus_type, Request::get('bonus_type'), ['placeholder'=>'Select Bonus Type', 'class'=>'form-control capitalize select-search', 'id'=>'bonusFor']) }}
                                                     <label for="bonusFor">Bonus Type</label>
                                                 </div>
                                                 
@@ -324,7 +324,9 @@
     var loader = '<div class="progress"><div class="progress-bar progress-bar-info progress-bar-striped active" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width:0%">0%</div></div>';
     $(document).ready(function(){
         //salary range validation------------------
-
+        @if(Request::get('bonus_type') != null)
+            multiple()
+        @endif
         $('#min_sal').on('change',function(){
             $('#max_sal').val('');
 

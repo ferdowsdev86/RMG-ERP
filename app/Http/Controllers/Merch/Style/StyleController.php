@@ -79,11 +79,20 @@ class StyleController extends Controller
     $launch = explode($delimiters[0], $ready);
     return  $launch;
        }
-
+ 
    $text =$style->techpack;
-   $exploded = multiexplode(array("/",".","-"),$text);
-   $uploaded_techpack=$exploded[4].'.'.$exploded[6];
-   // dd($uploaded_techpack);
+   $exploded = multiexplode(array("/",".","¿"),$text);
+    // dd (count($exploded));
+    if(count($exploded)==1)
+    {
+      $uploaded_techpack=null;
+    }
+    else
+    {
+   $uploaded_techpack=$exploded[4].'.'.end($exploded);
+   }
+       // dd($uploaded_techpack);
+
 
 	   $season  = Season::where('b_id','=',$style->b_id)->pluck('se_name','se_id');
 

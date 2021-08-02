@@ -38,34 +38,34 @@ use DB;
 class StyleController extends Controller
 {
     public function showForm()
-  	{
-	    $data['buyer']        = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
-	    $data['productType']  = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
-	    $data['machine']      = collect(special_machine_by_id())->pluck('spmachine_name', 'spmachine_id');
-	    $data['garmentsType'] = collect(garment_type_by_id())->pluck('gmt_name','gmt_id');
-	    $data['country']      = collect(country_by_id())->pluck('cnt_name','cnt_name');
-	    $data['brand']        = collect(brand_by_id())->pluck('br_name', 'br_id');
-	    $data['sampleType']   = collect(sample_type_by_id())->pluck('sample_name','sample_id');
+    {
+      $data['buyer']        = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
+      $data['productType']  = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+      $data['machine']      = collect(special_machine_by_id())->pluck('spmachine_name', 'spmachine_id');
+      $data['garmentsType'] = collect(garment_type_by_id())->pluck('gmt_name','gmt_id');
+      $data['country']      = collect(country_by_id())->pluck('cnt_name','cnt_name');
+      $data['brand']        = collect(brand_by_id())->pluck('br_name', 'br_id');
+      $data['sampleType']   = collect(sample_type_by_id())->pluck('sample_name','sample_id');
 
-	    return view('merch/style/style-create', $data);
-  	}
+      return view('merch/style/style-create', $data);
+    }
 
-  	public function editForm($id)
-  	{
-	    $buyerList        = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();;
-	    $productType  = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
-	    
-	    $garmentsType = collect(garment_type_by_id())->pluck('gmt_name','gmt_id');
-	    $sampleType   = collect(sample_type_by_id())->pluck('sample_name','sample_id');
-	    $brand    		  = collect(brand_by_id())->pluck('br_name', 'br_id');
-	    $country          = collect(country_by_id())->pluck('cnt_name','cnt_name');
-	    $product          = ProductSize::get();
-	    $sizegroup        = ProductSize::pluck('mr_product_pallete_name', 'mr_product_size_group_id');
-	    $buyer            = Buyer::pluck('b_name', 'b_id');
-	    $sizegroupList    = ProductSizeGroup::pluck('size_grp_name','id');
-	    $wash             = WashType::pluck('wash_name','id');
+    public function editForm($id)
+    {
+      $buyerList        = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();;
+      $productType  = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+      
+      $garmentsType = collect(garment_type_by_id())->pluck('gmt_name','gmt_id');
+      $sampleType   = collect(sample_type_by_id())->pluck('sample_name','sample_id');
+      $brand          = collect(brand_by_id())->pluck('br_name', 'br_id');
+      $country          = collect(country_by_id())->pluck('cnt_name','cnt_name');
+      $product          = ProductSize::get();
+      $sizegroup        = ProductSize::pluck('mr_product_pallete_name', 'mr_product_size_group_id');
+      $buyer            = Buyer::pluck('b_name', 'b_id');
+      $sizegroupList    = ProductSizeGroup::pluck('size_grp_name','id');
+      $wash             = WashType::pluck('wash_name','id');
 
-	    $style = DB::table('mr_style AS s')
+      $style = DB::table('mr_style AS s')
                 ->select("s.*","b.b_name","b.b_id","p.*")
                 ->leftJoin('mr_buyer AS b', 'b.b_id', '=', 's.mr_buyer_b_id')
                 ->leftJoin('mr_product_type AS p', 'p.prd_type_id', '=', 's.prd_type_id')
@@ -79,13 +79,22 @@ class StyleController extends Controller
     $launch = explode($delimiters[0], $ready);
     return  $launch;
        }
-
+ 
    $text =$style->techpack;
-   $exploded = multiexplode(array("/",".","-"),$text);
-   $uploaded_techpack=$exploded[4].'.'.$exploded[6];
-   // dd($uploaded_techpack);
+   $exploded = multiexplode(array("/",".","¿"),$text);
+    // dd (count($exploded));
+    if(count($exploded)==1)
+    {
+      $uploaded_techpack=null;
+    }
+    else
+    {
+   $uploaded_techpack=$exploded[4].'.'.end($exploded);
+   }
+       // dd($uploaded_techpack);
 
-	   $season  = Season::where('b_id','=',$style->b_id)->pluck('se_name','se_id');
+
+     $season  = Season::where('b_id','=',$style->b_id)->pluck('se_name','se_id');
 
       // get samples id
 
@@ -93,57 +102,57 @@ class StyleController extends Controller
                         ->where("ss.stl_id", $id)
                         ->pluck('sample_id')->toArray();
 
-      	// get selected operation 
+        // get selected operation 
         $operationList = Db::table('mr_style_operation_n_cost AS s')
-	      ->where('mr_style_stl_id', $id)
-	      ->select([
-	        's.style_op_id',
-	        'o.opr_id',
-	        'o.opr_name',
-	        'o.opr_type',
-	        'o.image'
-	      ])
-	      ->leftJoin('mr_operation AS o', 'o.opr_id', 's.mr_operation_opr_id')
-	      ->get();
-	    $selectedOpData = view('merch.common.get_default_selected_operation', compact('operationList'))->render();
+        ->where('mr_style_stl_id', $id)
+        ->select([
+          's.style_op_id',
+          'o.opr_id',
+          'o.opr_name',
+          'o.opr_type',
+          'o.image'
+        ])
+        ->leftJoin('mr_operation AS o', 'o.opr_id', 's.mr_operation_opr_id')
+        ->get();
+      $selectedOpData = view('merch.common.get_default_selected_operation', compact('operationList'))->render();
 
-	    $selectedOp = collect($operationList)->pluck('opr_id')->toArray();
+      $selectedOp = collect($operationList)->pluck('opr_id')->toArray();
 
-	    //Operation List Show in Modal
-	     $operationList = Operation::get();
+      //Operation List Show in Modal
+       $operationList = Operation::get();
     
-      	$operationData = view('merch.common.get_operation', compact('operationList','selectedOp'))->render();
+        $operationData = view('merch.common.get_operation', compact('operationList','selectedOp'))->render();
 
-      	$machineList      = special_machine_by_id();
-      	$spSelectedMachine = DB::table('mr_style_sp_machine')
-      							->where('stl_id', $id)
-      							->pluck('spmachine_id')
-      							->toArray();
+        $machineList      = special_machine_by_id();
+        $spSelectedMachine = DB::table('mr_style_sp_machine')
+                    ->where('stl_id', $id)
+                    ->pluck('spmachine_id')
+                    ->toArray();
 
-      	$spSelectedMachineData = view('merch.common.get_special_machine', compact('machineList','spSelectedMachine'))->render();
+        $spSelectedMachineData = view('merch.common.get_special_machine', compact('machineList','spSelectedMachine'))->render();
 
 
 
-      	//wash modal
-      	$washCategoryList = WashCategory::get();
-      	$selectedWash   = StlWashType::where('mr_style_stl_id', $id)->pluck('mr_wash_type_id')->toArray();
+        //wash modal
+        $washCategoryList = WashCategory::get();
+        $selectedWash   = StlWashType::where('mr_style_stl_id', $id)->pluck('mr_wash_type_id')->toArray();
 
-      	$washData = view('merch.common.get_wash_type', compact('washCategoryList','selectedWash'))->render();
+        $washData = view('merch.common.get_wash_type', compact('washCategoryList','selectedWash'))->render();
 
         // dd($washData);
 
-	      //Selected Wash Type Show
-	      $selectedWahsData = '';
-	      $selectedWashes = DB::table('mr_stl_wash_type AS s')
-	                        ->leftJoin('mr_wash_type AS w', 'w.id', 's.mr_wash_type_id')
-	                        ->where('s.mr_style_stl_id', $id)
-	                        ->select([
-	                          's.id',
-	                          's.mr_wash_type_id',
-	                          'w.wash_name',
-	                          'w.id as wash_id'
-	                        ])
-	                        ->get();
+        //Selected Wash Type Show
+        $selectedWahsData = '';
+        $selectedWashes = DB::table('mr_stl_wash_type AS s')
+                          ->leftJoin('mr_wash_type AS w', 'w.id', 's.mr_wash_type_id')
+                          ->where('s.mr_style_stl_id', $id)
+                          ->select([
+                            's.id',
+                            's.mr_wash_type_id',
+                            'w.wash_name',
+                            'w.id as wash_id'
+                          ])
+                          ->get();
       $tr_end1           = 0;
       $selectedWahsData .= '<table class="table">';
       $selectedWahsData .= '<tbody>';

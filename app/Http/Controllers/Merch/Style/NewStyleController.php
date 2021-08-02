@@ -2467,6 +2467,7 @@ class NewStyleController extends Controller
       $data->techpack         = $techpackimage;
 
       //dd($data);
+      
 
       if ($data->save()) {
         $stl_id = $data->id;

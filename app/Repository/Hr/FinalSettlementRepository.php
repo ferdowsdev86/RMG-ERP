@@ -16,6 +16,14 @@ class FinalSettlementRepository extends BaseRepository
 
 	protected $employee;
 
+    public $benefitType = [
+        '2' => 'Resign',
+        '3' => 'Termination',
+        '4' => 'Dismiss',
+        '5' => 'Left',
+        '7' => 'Death',
+        '8' => 'Retirement'
+    ];
 
 	protected $assistantManagerToAbove = ['L6','L7','L8','L9','L10','L11','L12','L13','L14','L15',
 	'L16','L17','L18','L19'];
@@ -24,6 +32,46 @@ class FinalSettlementRepository extends BaseRepository
     public function __construct(JobCardRepository $jobCardRepository)
     {
         $this->jobCardRepository = $jobCardRepository;
+    }
+
+    public function get($input)
+    {
+        $unit = $this->getAuthUnit($input['unit']);
+        $location = $this->getAuthLocation($input['location']);
+
+        return HrAllGivenBenefits::with([
+                'audit', 
+                'employee'
+            ])
+            ->whereHas('employee', function($p) use ($input, $location, $unit) {
+                $p->whereIn('as_location', $location)
+                    ->whereIn('as_unit_id', $unit)
+                    ->when(!empty($input['line_id']), function ($query) use($input){
+                        $query->where('as_line_id', $input['line_id']);
+                    })
+                    ->when(!empty($input['floor_id']), function ($query) use($input){
+                        $query->where('as_floor_id',$input['floor_id']);
+                    })
+                   ->when($input['otnonot']!=null, function ($query) use($input){
+                        $query->where('as_ot',$input['otnonot']);
+                    })
+                    ->when(!empty($input['area']), function ($query) use($input){
+                        $query->where('as_area_id',$input['area']);
+                    })
+                    ->when(!empty($input['department']), function ($query) use($input){
+                        $query->where('as_department_id',$input['department']);
+                    })
+                    ->when(!empty($input['section']), function ($query) use($input){
+                        $query->where('as_section_id', $input['section']);
+                    })
+                    ->when(!empty($input['subSection']), function ($query) use($input){
+                        $query->where('as_subsection_id', $input['subSection']);
+                    });
+            })
+            ->where('status_date','>=', $input['from_date'])
+            ->where('status_date','<=', $input['to_date'])
+            ->orderBy('id', 'DESC')
+            ->get();
     }
 
 
@@ -86,6 +134,8 @@ class FinalSettlementRepository extends BaseRepository
 	        $params['unit_id'] = $employee->as_unit_id;
 	        $lockActivity = monthly_activity_close($params);
 
+            $response->benefit = view('hr.common.end_of_job_final_pay', compact('employee','benefits','jobDuration'))->render();
+
 	        if($salaryDate != $lastMonthLastDate && $lockActivity == 0){
 
 	    		// neew to check this also
@@ -97,19 +147,19 @@ class FinalSettlementRepository extends BaseRepository
 	    			return 'Something went wrong! Please try Again!';
 	    		}
 
-	    		DB::commit();
-	    		$response->benefit = view('hr.common.end_of_job_final_pay', compact('employee','benefits','jobDuration'))->render();
-	    		$response->salary = '';
-
 	    		if($partialSalary->status == 1){
 	    			$salary = $partialSalary->salary;
 	    			$response->salary = view('hr.common.partial_salary_sheet', compact('salary','employee'))->render();
 	    		}else if($partialSalary->status == 2){
-	    			$response->salary = '<div class="text-center alert alert-primary"><p class="iq-alert-text">Salary of this employee already recorded in active salary sheet!</p></div>';
+	    			$response->salary = '<div class="text-center alert alert-primary"><p class="iq-alert-text">Sorry! This employee has no salary in this month!</p></div>';
 	    		}
 
-	    		return (array) $response;
-	    	}
+	    	}else{
+                $response->salary = '<div class="text-center alert alert-primary"><p class="iq-alert-text">Salary of this employee already recorded in active salary sheet!</p></div>';
+            }
+            DB::commit();
+
+    		return (array) $response;
 	    }catch(\Exception $e){
     		DB::rollback();
 	    	return $e;

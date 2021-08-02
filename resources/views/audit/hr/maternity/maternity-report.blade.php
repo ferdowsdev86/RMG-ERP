@@ -94,12 +94,12 @@
                             <td>{{ $unit[$leave->unit_id]['hr_unit_short_name']??'' }}</td>
                             <td>{{ $designation[$employee_history->as_designation_id]['hr_designation_name']??'' }}</td>
                             <td>{{ $department[$employee_history->as_department_id]['hr_department_name']??'' }}</td>
-                            <td>{{ $leave->leave_from->format('Y-m-d')?? '' }}</td>
-                            <td>{{ $leave->edd?? '' }}</td>
+                            <td style="white-space:nowrap;">{{ $leave->leave_from->format('Y-m-d')?? '' }}</td>
+                            <td style="white-space:nowrap;">{{ $leave->edd?? '' }}</td>
                             <td class="text-right">{{ bn_money($leave->payment->total_payment??0) }}</td>
                             
                             <td style="white-space: nowrap;">
-                            	<button class="btn btn-primary btn-xs" id="benefits"  data-id="{{$leave->id}}" data-toggle="tooltip" data-placement="top" title="" data-original-title="View Maternity Benefits"><i class="las la-gifts"></i></button> &nbsp;<button class="btn btn-warning btn-xs" id="partial-salary"  data-id="{{$leave->id}}" data-toggle="tooltip" data-placement="top" title="" data-original-title="View Maternity Partial Salary"><i class="las la-file-invoice-dollar"></i></button>
+                            	<button class="btn btn-primary btn-xs" id="benefits"  data-id="{{$leave->id}}" data-toggle="tooltip" data-placement="top" title="" data-original-title="View Maternity Benefits"><i class="las la-gifts"></i></button> &nbsp;<button class="btn btn-warning btn-xs" id="partial-salary"  data-emp="{{$leave->associate_id}}"  data-salary-date="{{$leave->leave_from->format('Y-m-d')}}" data-toggle="tooltip" data-placement="top" title="" data-original-title="View Maternity Partial Salary"><i class="las la-file-invoice-dollar"></i></button>
                             </td>
                             <td class="text-center action-{{$leave->id}}" >
                                 @if($leave->audit)
@@ -115,12 +115,12 @@
                         </tr>
                         @endforeach
                         <tr>
-                            <td colspan="5"></td>
-                            <td>Total Employee</td>
+                            <td colspan="3"></td>
+                            <td colspan="2">Total Employee</td>
                             <td>{{count($employees)}}</td>
-                            <td>Total Payment</td>
-                            <td>{{bn_money($payment)}}</td>
-                            <td></td>
+                            <td colspan="2">Total Payment</td>
+                            <td style="text-align:right;">{{bn_money($payment)}}</td>
+                            <td colspan="2"></td>
                         </tr>
                     @else
                         <tr>

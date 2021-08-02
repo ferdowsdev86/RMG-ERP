@@ -1656,6 +1656,9 @@ Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll'], function()
 	Route::post('incentive-bonus-preview', 'IncentiveBonusController@preview');
 });
 
+// mmr setup
+Route::get('hr/setup/mmr', 'Hr\Reports\MMRController@setup');
+
 
 // audit routes
 
@@ -1664,11 +1667,11 @@ Route::get('hr/payroll/maternity-audit', 'Audit\Hr\MaternityAuditController@inde
 Route::get('hr/audit/fetch/maternity_leave', 'Audit\Hr\MaternityAuditController@fetch');
 Route::post('hr/audit/action/maternity_leave', 'Audit\Hr\MaternityAuditController@action');
 
+
+Route::get('hr/payroll/end-of-job-audit', 'Audit\Hr\EndOfJobAuditController@index');
+Route::get('hr/audit/fetch/end-of-job', 'Audit\Hr\EndOfJobAuditController@fetch');
+Route::post('hr/audit/action/end-of-job', 'Audit\Hr\EndOfJobAuditController@action');
+
 Route::get('hr/preview/maternity-benefits/{id}', 'Hr\Operation\MaternityPaymentController@previewBenefits');
-
-Route::get('hr/payroll/end-of-job-audit', 'Audit\Hr\MaternityAuditController@index');
-
-Route::get('hr/audit/fetch/end-of-job', 'Audit\Hr\MaternityAuditController@fetch');
-Route::post('hr/audit/action/end-of-job', 'Audit\Hr\MaternityAuditController@action');
-
-Route::get('hr/preview/end-of-job-benefits/{id}', 'Hr\Operation\MaternityPaymentController@previewBenefits');
+Route::get('hr/preview/end-of-job-benefits/{id}', 'Hr\Payroll\BenefitsCalculationController@previewBenefits');
+Route::get('hr/preview/partial-salary', 'Hr\Reports\SalaryReportController@previewSalary');

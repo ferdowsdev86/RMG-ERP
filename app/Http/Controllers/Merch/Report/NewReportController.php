@@ -26,7 +26,7 @@ use DB, ACL, Validator,DataTables;
 class NewReportController extends Controller
 {
 
-  public function index(Request $request){
+  public function styleDetailsFinal(Request $request){
    
         $b_permissions =  auth()->user()->buyer_permissions();
         $buyerList        = DB::table('mr_buyer as b')
@@ -101,7 +101,7 @@ class NewReportController extends Controller
             //dd($styleDetails);
         
 
-        return view('merch.report.index', compact('buyerList','seasonList','productTypeList','styleDetails','getBuyer','getSeason','getBrand','getProductType','getGermentType'));
+        return view('merch.report.style_details_final', compact('buyerList','seasonList','productTypeList','styleDetails','getBuyer','getSeason','getBrand','getProductType','getGermentType'));
   }
 
 	
@@ -230,6 +230,29 @@ class NewReportController extends Controller
         
         ->rawColumns(['stl_img_link','se_name','b_name','stl_no','spmachine_name'])
         ->make(true);
+  }
+
+
+  public function orderDetails(){
+
+        $getBuyer = buyer_by_id();
+        $getUnit = unit_by_id();
+        $getSeason = season_by_id();
+        $getBrand = brand_by_id();
+        // return $getUnit;
+
+        $orederDetails = OrderEntry::getOrderListWithStyleResIdWise();
+        $orderIds = collect($orederDetails)->pluck('order_id');
+        $orderFOB = DB::table('mr_order_bom_other_costing')
+        ->whereIn('mr_order_entry_order_id', $orderIds)
+        ->pluck('agent_fob', 'mr_order_entry_order_id');
+//dd($orederDetails);
+        
+    return view('merch.report.order_details',compact(
+      "getBuyer",
+      "getUnit",
+      'getSeason','orederDetails','orderFOB'
+    ));
   }
 
  /*  ############################ */

@@ -2,7 +2,7 @@
     <i class="fa fa-print"></i> 
 </button>
 <div class="col-xs-12 no-padding-left" id="payment_slip_data" style="font-size: 12px;">
-    <div class="tinyMceLetter" name="job_application" id="job_application" style="font-size: 12px;">
+    <div class="tinyMceLetter" name="job_application" id="job_application" style="font-size: 12px;text-align: left;">
         <?php
         date_default_timezone_set('Asia/Dhaka');
         $en = array('0','1','2','3','4','5','6','7','8','9');
@@ -17,6 +17,7 @@
         <style type="text/css">
             table{
                 font-size: 12px;
+                text-align: left;
             }
             p span{font-size: 12px !important;}
             .table-bordered {

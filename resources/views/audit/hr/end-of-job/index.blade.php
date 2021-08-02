@@ -195,7 +195,7 @@
                        </div>
                     	<div class="form-group">
                     		<label class="font-weight-bold" for="audit-comment">Comment</label>
-                            <textarea id="audit-comment" class="form-control" placeholder="Search..." ></textarea> 
+                            <textarea id="audit-comment" class="form-control" placeholder="Write comments..." ></textarea> 
                     	</div>
                         </div>
                     </div>
@@ -220,6 +220,23 @@
 			var id = $(this).data('id');
 			$.ajax({
 		        url: '{{ url('hr/preview/end-of-job-benefits') }}/'+id,
+		        type: "GET",
+		        success: function(response){
+		            if(response !== 'error'){
+		                $("#eob-content-result").html(response);
+		            }else{
+		                $("#eob-content-result").html('Nothing found!');
+		            }
+		        }
+    		});
+		});
+
+		$(document).on('click','#partial-salary', function(){
+			$('#right_modal_maternity').modal('show')
+			$("#eob-content-result").html(loaderContent)
+			var id = $(this).data('emp'), salary_date = $(this).data('salary-date');
+			$.ajax({
+		        url: '{{ url('hr/preview/partial-salary') }}?associate_id='+id+'&salary_date='+salary_date,
 		        type: "GET",
 		        success: function(response){
 		            if(response !== 'error'){

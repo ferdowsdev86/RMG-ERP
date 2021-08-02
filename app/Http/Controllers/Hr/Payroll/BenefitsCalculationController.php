@@ -91,6 +91,17 @@ class BenefitsCalculationController extends Controller
         return $this->finalSettlement->processBenefits($request);
     }
 
+    public function previewBenefits($id)
+    {
+        $benefits = HrAllGivenBenefits::find($id);
+
+        $employee = get_employee_by_id($benefits->associate_id);
+
+        $jobDuration = $this->finalSettlement->getJobDuration($employee->as_doj, $benefits->status_date);
+
+        return view('hr.common.end_of_job_final_pay', compact('employee','benefits','jobDuration'))->render();
+    }
+
 
  
 

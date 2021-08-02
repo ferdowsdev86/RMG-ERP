@@ -93,7 +93,7 @@
                     <td class="text-right">{{ bn_money($eob->total_amount??0) }}</td>
                     
                     <td style="white-space: nowrap;">
-                        <button class="btn btn-primary btn-xs" id="benefits"  data-id="{{$eob->id}}" data-toggle="tooltip" data-placement="top" title="" data-original-title="View End of Job Benefits"><i class="las la-gifts"></i></button> &nbsp;<button class="btn btn-warning btn-xs" id="partial-salary"  data-id="{{$eob->id}}" data-toggle="tooltip" data-placement="top" title="" data-original-title="View Partial Salary"><i class="las la-file-invoice-dollar"></i></button>
+                        <button class="btn btn-primary btn-xs" id="benefits"  data-id="{{$eob->id}}" data-toggle="tooltip" data-placement="top" title="" data-original-title="View End of Job Benefits"><i class="las la-gifts"></i></button> &nbsp;<button class="btn btn-warning btn-xs" id="partial-salary" data-emp="{{$eob->associate_id}}"  data-salary-date="{{$eob->salary_date}}" data-toggle="tooltip" data-placement="top" title="" data-original-title="View Partial Salary"><i class="las la-file-invoice-dollar"></i></button>
                     </td>
                     <td class="text-center action-{{$eob->id}}" >
                         @if($eob->audit)
@@ -112,7 +112,7 @@
                     <td colspan="5"></td>
                     <td>Total Employee</td>
                     <td>{{count($employees)}}</td>
-                    <td>Total Payment</td>
+                    <td colspan="2">Total Payment</td>
                     <td>{{bn_money($summary->total_amount)}}</td>
                     <td></td>
                 </tr>

@@ -411,15 +411,15 @@ class NewStyleController extends Controller
   if($request->hasFile('techpack')){
   
     // techpack name with original name
-    // $file = $request->file('techpack');
-    // $filOriginalName = $file->getClientOriginalName();
-    // $fileName = explode(".",$filOriginalName);
-    // array_pop($fileName);
+    $file = $request->file('techpack');
+    $filOriginalName = $file->getClientOriginalName();
+    $fileName = explode(".",$filOriginalName);
+    array_pop($fileName);
     
-    // $fileFullName = implode($fileName) . '-' . uniqid() . '.' . $file->getClientOriginalExtension();
-    // $dir  = '/assets/files/techpack/'; 
-    // $file->move( public_path($dir) , $fileFullName );
-    // $techpackimage = $dir.$fileFullName;
+    $fileFullName = implode($fileName) . '-' . uniqid() . '.' . $file->getClientOriginalExtension();
+    $dir  = '/assets/files/techpack/'; 
+    $file->move( public_path($dir) , $fileFullName );
+    $techpackimage = $dir.$fileFullName;
 
     // techpack name with unique id
       $file = $request->file('techpack');

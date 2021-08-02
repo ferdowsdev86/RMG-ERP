@@ -117,7 +117,7 @@ class BOMController extends Controller
 			$uom = uom_by_id();
 			$uom = collect($uom)->pluck('measurement_name','id');
 			$getStyleBom = DB::table('mr_stl_bom_n_costing AS b')
-			->select('b.id', 'b.mr_material_category_mcat_id AS mcat_id', 'b.mr_cat_item_id', 'b.item_description', 'b.clr_id', 'b.size', 'b.mr_supplier_sup_id', 'b.mr_article_id', 'b.uom', 'b.consumption', 'b.extra_percent', DB::raw('(consumption/100)*extra_percent AS qty'), DB::raw('((consumption/100)*extra_percent)+consumption AS total'), 'b.sl')
+			->select('b.id', 'b.mr_material_category_mcat_id AS mcat_id', 'b.mr_cat_item_id', 'b.item_description', 'b.clr_id', 'b.size', 'b.mr_supplier_sup_id', 'b.mr_article_id', 'b.uom', 'b.consumption', 'b.extra_percent', DB::raw('(consumption/100)*extra_percent AS qty'), DB::raw('((consumption/100)*extra_percent)+consumption AS total'), 'b.sl','b.thread_brand')
 			->where('b.mr_style_stl_id', $id)
 			->orderBy('b.sl', 'asc')
 			->get();
@@ -227,6 +227,7 @@ class BOMController extends Controller
             			'size' => $input['size_width'][$i],
             			'mr_supplier_sup_id' => $input['supplierid'][$i],
             			'mr_article_id' => $input['articleid'][$i],
+						'thread_brand'=>$input['threadbrand'][$i],
             			'uom' => $input['uomname'][$i],
             			'consumption' => $input['consumption'][$i],
             			'extra_percent' => $input['extraper'][$i],

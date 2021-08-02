@@ -85,7 +85,7 @@
                                             @foreach($itemCategory as $itemCat)
                                             <tbody class="xyz-body">
                                                 <tr class="table-active">
-                                                    <td colspan="12"><h4 class="capilize">{{ $itemCat->mcat_name }}</h4></td>
+                                                    <td colspan="13"><h4 class="capilize">{{ $itemCat->mcat_name }}</h4></td>
                                                 </tr>
                                                 @if(count($groupStyleBom) > 0 && isset($groupStyleBom[$itemCat->mcat_id]))
                                                 @foreach($groupStyleBom[$itemCat->mcat_id] as $itemBom)
@@ -171,33 +171,22 @@
                                                         <td>
                                                           <input type="text" name="size_width[]" id="sizewidth_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" value="{{ $itemBom->size }}" >
                                                         </td>
-                                                        
-                                                        
-{{--                                                        <td>--}}
-{{--                                                            <select name="uom[]" id="uom_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control uomchange" >--}}
-{{--                                                              <option value=""> - Select - </option>--}}
-{{--                                                              @if(isset($getItems[$itemBom->mr_cat_item_id]))--}}
-{{--                                                              @foreach($getItems[$itemBom->mr_cat_item_id]->uom as $key => $itemuom)--}}
-{{--                                                              <option value="{{ $itemuom }}" @if($itemuom == $itemBom->uom) selected @endif>{{ $itemuom }}</option>--}}
-{{--                                                              @endforeach--}}
-{{--                                                              @endif--}}
-{{--                                                            </select>--}}
-{{--                                                            <input type="hidden" class="uomname" name="uomname[]" id="uomname_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" value="{{ $itemBom->uom }}">--}}
-{{--                                                        </td>--}}
 
                                                         <td>
-                                                            <select name="uom[]"
-                                                                    id="uom_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
-                                                                    class="form-control uomchange">
-                                                                <option value=""> - Select -</option>
-                                                                @foreach($uomList as $uom)
-                                                                    <option value="{{$uom->text}}" {{$uom->text == $itemBom->uom ? 'selected': ''}}>{{$uom->text}}</option>
-                                                                @endforeach
-                                                            </select>
-                                                            <input type="hidden" class="uomname" name="uomname[]"
-                                                                   id="uomname_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
-                                                                   value="{{ $itemBom->uom }}">
-                                                        </td>
+                                                          <select
+                                                          id="threadbrand_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
+                                                          class="form-control"
+                                                          @if($itemBom->mcat_id==1) disabled @else name="threadbrand[]" @endif>
+                                                          <option value="" > - Select -</option>
+                                                          <option value="Astra" @if($itemBom->thread_brand == 'Astra')selected @endif>Astra</option>
+                                                          <option value="Dual Duty" @if($itemBom->thread_brand == 'Dual Duty')selected @endif>Dual Duty</option>
+                                                          <option value="Epic" @if($itemBom->thread_brand == 'Epic')selected @endif>Epic</option>
+                                                          <option value="PPC" @if($itemBom->thread_brand == 'PPC')selected @endif>PPC</option>
+                                                          </select>
+                                                          @if ($itemBom->mcat_id==1)
+                                                          <input type="hidden" name="threadbrand[]">
+                                                          @endif
+                                                          </td>
                                                         <td>
                                                           <select name="uom[]"
                                                                   id="uom_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
@@ -302,12 +291,18 @@
                                                     
                                                     
                                                     <td>
-
-                                                        <select name="uom[]" id="uom_{{ $itemCat->mcat_id}}_1" class="form-control uomchange" disabled>
-                                                          <option value=""> - Select - </option>
-                                                        </select>
-                                                        <input type="hidden" class="uomname" name="uomname[]" id="uomname_{{ $itemCat->mcat_id}}_1" value="">
-                                                    </td>
+                                                      <select name="threadbrand[]" id="threadbrand_{{ $itemCat->mcat_id}}_1" class="form-control"
+                                                      @if($itemCat->mcat_id==1) disabled @else name="threadbrand[]" @endif>
+                                                      <option value="" > - Select -</option>
+                                                      <option value="Astra">Astra</option>
+                                                      <option value="Dual Duty">Dual Duty</option>
+                                                      <option value="Epic">Epic</option>
+                                                      <option value="PPC">PPC</option>
+                                                      </select>
+                                                      @if ($itemCat->mcat_id==1)
+                                                      <input type="hidden" name="threadbrand[]">
+                                                      @endif
+                                                      </td>
                                                     <td>
 
                                                       <select name="uom[]" id="uom_{{ $itemCat->mcat_id}}_1" class="form-control uomchange" disabled>
@@ -385,6 +380,8 @@
 </script>
 <script src="{{ asset('assets/js/bom.js')}}"></script>
 <script>
+
+
     function saveBOM(savetype) {
         if(savetype =='manual' ) $(".app-loader").show();
         if(savetype =='manual' ) $('#bom_status').val(1);

@@ -46,6 +46,7 @@
                         @include('merch.common.order_po_info')
                     </div>
                 </div>
+
                 <div class="panel panel-info table-list-section" id='podetail'>
                         <form class="form-horizontal" role="form" method="post" id="bomForm">
                             <input type="hidden" name="stl_id" value="{{ $order->mr_style_stl_id }}">
@@ -61,28 +62,29 @@
                                             <thead>
                                                 <tr class="text-center active">
                                                     <th width="2%">
-
+                                                        
                                                     </th>
                                                     <th width="150">Item Name</th>
-                                                    <th width="100">Description</th>
-                                                    <th width="80">Color</th>
-                                                    <th width="80">Size/ Width</th>
-                                                    <th width="80">Depen-<br>dency</th>
+                                                    <th width="100">Item Description</th>
                                                     <th width="130">Supplier</th>
-                                                    <th width="130">Article</th>
-
-                                                    <th width="80">UOM</th>
+                                                    <th width="130">Article No/<br>Item Code <br><small>(Thread-tex/count)</small> </th>
+                                                    <th width="80">Color/<br>Shade</th>
+                                                    <th width="100">Size/ <br>Width </th>
+                                                    <th width="80">Thread <br>Brand</th>
+                                                    <th width="80">Depen-<br>dency</th>
+                                                    <th width="30">UOM</th>
                                                     <th width="80">Consumption</th>
                                                     <th width="80">Extra (%)</th>
-                                                    <th width="80">Extra Qty</th>
-                                                    <th width="80">Garments <br> Qty</th>
-                                                    <th width="80">Total</th>
+                                                    {{-- <th width="80">Extra Qty</th> --}}
+                                                    <th width="80">Per Unit Consumption</th>
+                                                    <th width="80">Garments Quantity</th> 
+                                                    <th width="80">Required Quantity</th> 
                                                 </tr>
                                             </thead>
                                             @foreach($itemCategory as $itemCat)
                                             <tbody class="xyz-body">
                                                 <tr class="table-active">
-                                                    <td colspan="14"><h4 class="capilize">{{ $itemCat->mcat_name }}</h4></td>
+                                                    <td colspan="15"><h4 class="capilize">{{ $itemCat->mcat_name }}</h4></td>
                                                 </tr>
                                                 @if(count($groupBom) > 0 && isset($groupBom[$itemCat->mcat_id]))
                                                 @foreach($groupBom[$itemCat->mcat_id] as $itemBom)
@@ -113,52 +115,6 @@
                                                         </td>
                                                         <td>
                                                           <input type="text" data-type="description" name="description[]" id="description_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" value="{{ $itemBom->item_description }}">
-                                                        </td>
-                                                        <td>
-                                                          <select name="color[]" id="color_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" data-toggle="tooltip" data-placement="top" title="" data-original-title="this.value">
-                                                              <option value=""> - Select - </option>
-                                                              @foreach($getColor as $color)
-                                                              <option value="{{ $color->id }}" @if($itemBom->clr_id == $color->id) selected @endif>{{ $color->text }}</option>
-                                                              @endforeach
-                                                          </select>
-                                                        </td>
-                                                        <td>
-                                                          <input type="text" name="size_width[]" id="sizewidth_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" value="{{ $itemBom->size }}" >
-                                                        </td>
-                                                        <td>
-                                                          @php
-                                                            $dependsOn = 0;
-                                                            $dependsColor = 0;
-                                                            $dependsSize = 0;
-                                                            if(isset($itemBom->depends_on)){
-                                                              $dependsOn = $itemBom->depends_on;
-                                                              if($itemBom->depends_on == 1 || $itemBom->depends_on == 3){
-                                                                $dependsColor = 1;
-                                                              }
-
-                                                              if($itemBom->depends_on == 2 || $itemBom->depends_on == 3){
-                                                                $dependsSize = 1;
-                                                              }
-                                                            }else{
-                                                              $dependsOn = $getItems[$itemBom->mr_cat_item_id]->dependent_on??0;
-                                                              if($dependsOn == 1 || $dependsOn == 3){
-                                                                $dependsColor = 1;
-                                                              }
-
-                                                              if($dependsOn == 2 || $dependsOn == 3){
-                                                                $dependsSize = 1;
-                                                              }
-                                                            }
-                                                          @endphp
-                                                          <input type="hidden" class="dependsid" name="depends_on[]" id="dependson_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" value="{{ $dependsOn }}">
-                                                          <div class="custom-control custom-checkbox custom-control-inline">
-                                                            <input type="checkbox" class="custom-control-input depends_on" id="dependenciescolor_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" @if($dependsColor == 1) checked @endif>
-                                                            <label class="custom-control-label" for="dependenciescolor_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}">Color</label>
-                                                          </div>
-                                                          <div class="custom-control custom-checkbox custom-control-inline">
-                                                            <input type="checkbox" class="custom-control-input depends_on" id="dependenciessize_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" @if($dependsSize == 1) checked @endif>
-                                                            <label class="custom-control-label" for="dependenciessize_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}">Size</label>
-                                                          </div>
                                                         </td>
                                                         <td>
                                                             <input type="hidden" name="supplierid[]" id="supplierid_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" value="{{ $itemBom->mr_supplier_sup_id }}">
@@ -202,8 +158,75 @@
                                                                     </a>
                                                                 </div>
                                                             </div>
-
                                                         </td>
+                                                        <td>
+                                                          <select name="color[]" id="color_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" data-toggle="tooltip" data-placement="top" title="" data-original-title="this.value">
+                                          <option value=""> - Select - </option>
+                                          @foreach($getColor as $color)
+                                          <option value="{{ $color->id }}" @if($itemBom->clr_id == $color->id) selected @endif>{{ $color->text }}</option>
+                                                              @endforeach
+                                                          </select>
+                                                        </td>
+                                                        <td>
+                                                          <input type="text" name="size_width[]" id="sizewidth_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" value="{{ $itemBom->size }}" >
+                                                        </td>
+                                                      {{--   @php
+                                                        dd($itemBom);
+                                                        
+                                                        @endphp --}}
+<td  >
+<select 
+id="threadbrand_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
+class="form-control" 
+@if($itemBom->mcat_id==1) disabled @else name="threadbrand[]" @endif>
+<option value="" > - Select -</option>
+<option value="Astra" @if($itemBom->thread_brand == 'Astra')selected @endif>Astra</option>
+<option value="Dual Duty" @if($itemBom->thread_brand == 'Dual Duty')selected @endif>Dual Duty</option>
+<option value="Epi" @if($itemBom->thread_brand == 'Epi')selected @endif>Epi</option>
+<option value="PPC" @if($itemBom->thread_brand == 'PPC')selected @endif>PPC</option>
+</select>
+@if ($itemBom->mcat_id==1)
+<input type="hidden" name="threadbrand[]">
+@endif
+</td>
+                                             {{-- {{ Form::select('threadbrand[]', ['Astra'=>'Astra', 'Female'=>'Female', 'others'=>'Others'],$itemBom->thread_brand, ['placeholder'=>'Select Gender', 'id'=>'gender', 'class'=> 'form-control' . ($errors->has('worker_gender') ? ' is-invalid' : ''), 'required']) }} --}}
+                                            
+                                                <td>
+                                                          @php
+                                                            $dependsOn = 0;
+                                                            $dependsColor = 0;
+                                                            $dependsSize = 0;
+                                                            if(isset($itemBom->depends_on)){
+                                                              $dependsOn = $itemBom->depends_on;
+                                                              if($itemBom->depends_on == 1 || $itemBom->depends_on == 3){
+                                                                $dependsColor = 1;
+                                                              }
+
+                                                              if($itemBom->depends_on == 2 || $itemBom->depends_on == 3){
+                                                                $dependsSize = 1;
+                                                              }
+                                                            }else{
+                                                              $dependsOn = $getItems[$itemBom->mr_cat_item_id]->dependent_on??0;
+                                                              if($dependsOn == 1 || $dependsOn == 3){
+                                                                $dependsColor = 1;
+                                                              }
+
+                                                              if($dependsOn == 2 || $dependsOn == 3){
+                                                                $dependsSize = 1;
+                                                              }
+                                                            }
+                                                          @endphp
+                                                          <input type="hidden" class="dependsid" name="depends_on[]" id="dependson_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" value="{{ $dependsOn }}">
+                                                          <div class="custom-control custom-checkbox custom-control-inline">
+                                                            <input type="checkbox" class="custom-control-input depends_on" id="dependenciescolor_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" @if($dependsColor == 1) checked @endif>
+                                                            <label class="custom-control-label" for="dependenciescolor_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}">Color</label>
+                                                          </div>
+                                                          <div class="custom-control custom-checkbox custom-control-inline">
+                                                            <input type="checkbox" class="custom-control-input depends_on" id="dependenciessize_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" @if($dependsSize == 1) checked @endif>
+                                                            <label class="custom-control-label" for="dependenciessize_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}">Size</label>
+                                                          </div>
+                                                        </td>
+                                                        
 {{--                                                        <td>--}}
 {{--                                                            <select name="uom[]" id="uom_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control uomchange" >--}}
 {{--                                                              <option value=""> - Select - </option>--}}
@@ -222,7 +245,7 @@
                                                                     class="form-control uomchange">
                                                                 <option value=""> - Select -</option>
                                                                 @foreach($uomList as $uom)
-                                                                    <option value="{{$uom->text}}" {{$uom->text == $itemBom->uom ? 'selected': ''}}>{{$uom->text}}</option>
+                                                                <option value="{{$uom->text}}" {{$uom->text == $itemBom->uom ? 'selected': ''}}>{{$uom->text}}</option>
                                                                 @endforeach
                                                             </select>
                                                             <input type="hidden" class="uomname" name="uomname[]"
@@ -233,30 +256,48 @@
                                                             <input type="text" step="any" min="0" name="consumption[]" id="consumption_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-category="{{ $itemBom->mcat_id }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $itemBom->consumption }}">
                                                         </td>
                                                         <td>
-                                                            <input type="text" step="any" min="0" data-category="{{ $itemBom->mcat_id }}" name="extraper[]" id="extraper_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $itemBom->extra_percent }}">
+                                                            <input type="text" step="any" min="0" data-category="{{ $itemBom->mcat_id }}" name="extraper[]" id="extraper_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{$itemBom->extra_percent}}">
                                                         </td>
-                                                        <td>
+                                                        {{-- <td>
                                                             <input type="text" step="any" min="0" name="extraqty[]" id="extraqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  readonly value="{{ $itemBom->qty }}">
+                                                        </td> --}}
+                                                     {{--@php
+                                                        dd($itemBom);
+                                                        @endphp --}}
+
+                                                        <td>
+                                                            <input type="text" step="any" min="0" name="total[]" id="total_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly value="{{ number_format($itemBom->total,4, '.', '') }}">
+                                                        </td>
+                                                        {{-- <td>
+                                                            <input type="text" step="any" min="0" name="garmentqty[]" id="garmentqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" value="{{($itemBom->mcat_id==1)? (!empty($order->order_qty)?$order->order_qty:null):$itemBom->gmt_qty}}">
+                                                        </td> --}}
+
+                                                        <td>
+                                                            <input type="text" step="any" min="0" data-category="{{ $itemBom->mcat_id }}" name="garmentqty[]" id="garmentqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"value="{{($itemBom->mcat_id==1)? 
+                                                                (!empty($itemBom->gmt_qty>0)?$itemBom->gmt_qty:$order->order_qty):$itemBom->gmt_qty}}">
+                                                            {{-- (!empty($order->order_qty)?$itemBom->gmt_qty:$itemBom->gmt_qty) --}}
+
                                                         </td>
 
                                                         <td>
-                                                            <input type="text" step="any" min="0" name="garments_qty[]" id="garments_qty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-category="{{ $itemBom->mcat_id }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $itemBom->garments_qty }}">
+                                                            <input type="text" step="any" min="0" name="req_qty[]" id="req_qty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly value="{{$itemBom->requiredqty}}">
                                                         </td>
-
-                                                        <td>
-                                                            <input type="text" step="any" min="0" name="total[]" id="total_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly value="{{ $itemBom->total }}">
-                                                        </td>
+                                                     {{--   @php
+                                                       dd($itemBom);
+                                                       @endphp --}}
 
                                                     </tr>
                                                 @endforeach
                                                 @endif
+
+         {{-- Start Additional Row                          --}}
                                                 <tr id="itemRow_{{ $itemCat->mcat_id}}_1">
                                                     <td class="right-btn">
                                                         <a class="btn btn-sm btn-outline-primary arrows-alt" data-toggle="tooltip" data-placement="top" title="" data-original-title='Right Click Action'><i class="las la-arrows-alt"></i></a>
                                                         <div class="context-menu" id="context-menu-file-" style="display:none;position:absolute;z-index:1;">
                                                             <ul>
                                                               <li>
-                                                                <a class="textblack arrows-context add-arrows" data-catid="{{ $itemCat->mcat_id }}"><i class="las la-cart-plus"></i> Add Row</a>
+                                                                <a class="textblack arrows-context add-arrows" data-catid="{{ $itemCat->mcat_id }}" data-ordqty="{{ $order->order_qty }}"><i class="las la-cart-plus"></i> Add Row</a>
                                                               </li>
                                                               <li>
                                                                 <a class="textblack arrows-context remove-arrows"  data-catid="{{ $itemCat->mcat_id }}" ><i class="las la-trash"></i> Remove Row</a>
@@ -277,26 +318,6 @@
                                                     </td>
                                                     <td>
                                                       <input type="text" data-type="description" name="description[]" id="description_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off">
-                                                    </td>
-                                                    <td>
-                                                      <select name="color[]" id="color_{{ $itemCat->mcat_id}}_1" class="form-control" data-toggle="tooltip" data-placement="top" title="" data-original-title="this.value">
-                                                          <option value=""> - Select - </option>
-
-                                                      </select>
-                                                    </td>
-                                                    <td>
-                                                      <input type="text" name="size_width[]" id="sizewidth_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off" >
-                                                    </td>
-                                                    <td>
-                                                      <input type="hidden" class="dependsid" name="depends_on[]" id="dependson_{{ $itemCat->mcat_id}}_1" value="0">
-                                                      <div class="custom-control custom-checkbox custom-control-inline">
-                                                        <input type="checkbox" class="custom-control-input" id="dependenciescolor_{{ $itemCat->mcat_id}}_1">
-                                                        <label class="custom-control-label" for="dependenciescolor_{{ $itemCat->mcat_id}}_1">Color</label>
-                                                      </div>
-                                                      <div class="custom-control custom-checkbox custom-control-inline">
-                                                        <input type="checkbox" class="custom-control-input" id="dependenciessize_{{ $itemCat->mcat_id}}_1">
-                                                        <label class="custom-control-label" for="dependenciessize_{{ $itemCat->mcat_id}}_1">Size</label>
-                                                      </div>
                                                     </td>
                                                     <td>
                                                         <input type="hidden" name="supplierid[]" id="supplierid_{{ $itemCat->mcat_id}}_1">
@@ -333,6 +354,39 @@
 
                                                     </td>
                                                     <td>
+                                                      <select name="color[]" id="color_{{ $itemCat->mcat_id}}_1" class="form-control" data-toggle="tooltip" data-placement="top" title="" data-original-title="this.value">
+                                                          <option value=""> - Select - </option>
+
+                                                      </select>
+                                                    </td>
+                                                    <td>
+                                                      <input type="text" name="size_width[]" id="sizewidth_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off" >
+                                                    </td>
+<td>
+<select name="threadbrand[]" id="threadbrand_{{ $itemCat->mcat_id}}_1" class="form-control"
+@if($itemBom->mcat_id==1) disabled @else name="threadbrand[]" @endif>
+<option value="" > - Select -</option>
+<option value="Astra">Astra</option>
+<option value="Dual Duty">Dual Duty</option>
+<option value="Epi">Epi</option>
+<option value="PPC">PPC</option>
+</select>
+@if ($itemBom->mcat_id==1)
+<input type="hidden" name="threadbrand[]">
+@endif
+</td>
+                                                    <td>
+                                                      <input type="hidden" class="dependsid" name="depends_on[]" id="dependson_{{ $itemCat->mcat_id}}_1" value="0">
+                                                      <div class="custom-control custom-checkbox custom-control-inline">
+                                                        <input type="checkbox" class="custom-control-input" id="dependenciescolor_{{ $itemCat->mcat_id}}_1">
+                                                        <label class="custom-control-label" for="dependenciescolor_{{ $itemCat->mcat_id}}_1">Color</label>
+                                                      </div>
+                                                      <div class="custom-control custom-checkbox custom-control-inline">
+                                                        <input type="checkbox" class="custom-control-input" id="dependenciessize_{{ $itemCat->mcat_id}}_1">
+                                                        <label class="custom-control-label" for="dependenciessize_{{ $itemCat->mcat_id}}_1">Size</label>
+                                                      </div>
+                                                    </td>
+                                                    <td>
 
                                                         <select name="uom[]" id="uom_{{ $itemCat->mcat_id}}_1" class="form-control uomchange" disabled>
                                                           <option value=""> - Select - </option>
@@ -345,14 +399,23 @@
                                                     <td>
                                                         <input type="text" step="any" min="0" value="5" data-category="{{ $itemCat->mcat_id }}" name="extraper[]" id="extraper_{{ $itemCat->mcat_id}}_1" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" >
                                                     </td>
-                                                    <td>
+                                                    {{-- <td>
                                                         <input type="text" step="any" min="0" value="0" name="extraqty[]" id="extraqty_{{ $itemCat->mcat_id}}_1" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  readonly>
-                                                    </td>
-                                                    <td>
-                                                        <input type="text" step="any" min="0" name="garments_qty[]" id="garments_qty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-category="{{ $itemBom->mcat_id }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" >
-                                                    </td>
+                                                    </td> --}}
+
+                                                 
                                                     <td>
                                                         <input type="text" step="any" min="0" value="0" name="total[]" id="total_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly>
+                                                    </td>
+
+                                                    <td>
+                                                        <input type="text" step="any" min="0" data-category="{{ $itemBom->mcat_id }}" name="garmentqty[]" id="garmentqty_{{ $itemCat->mcat_id}}_1" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"
+                                                         value="{{($itemBom->mcat_id==1)?
+                                                            $order->order_qty:0}}">
+                                                    </td>
+
+                                                    <td>
+                                                        <input type="text" step="any" min="0" value="0" name="req_qty[]" id="req_qty_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly>
                                                     </td>
 
                                                 </tr>
@@ -490,7 +553,7 @@ console.log('sorry');
 }
 
 });
-
+ 
 
 </script>
 

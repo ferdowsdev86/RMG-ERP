@@ -134,14 +134,14 @@ class NewStyleController extends Controller
     $sizegroupList = ProductSizeGroup::where('b_id', $request->b_id)->where('size_grp_product_type', $request->prd_type_id)->pluck('size_grp_name','id');
        //dd($sizegroupList);exit;
     $data='<div class="col-xs-12"><div class="checkbox">';
-    foreach ($sizegroupList as $key => $value) {
+    foreach($sizegroupList as $key => $value){
       $sizeList = ProductSize::where('mr_product_size_group_id',$key)->pluck('mr_product_pallete_name','id');
       $data.= "<label class='col-sm-2' style='padding:0px;'>
       <input name='sizeGroups[]' type='checkbox' class='ace' value='".$key."'>
       <span class='lbl'> ".$value."</span>";
-      if(count($sizeList) > 0) {
+      if(count($sizeList) > 0){
         $data .= '<ul>';
-        foreach($sizeList as $k=>$size) {
+        foreach($sizeList as $k=>$size){
           $data .= "<li>$size</li>";
         }
         $data .= '</ul>';
@@ -409,26 +409,27 @@ class NewStyleController extends Controller
   $techpackName= null;
 
   if($request->hasFile('techpack')){
-  
-    // techpack name with original name
-    $file = $request->file('techpack');
-    $filOriginalName = $file->getClientOriginalName();
-    $fileName = explode(".",$filOriginalName);
-    array_pop($fileName);
-    
-    $fileFullName = implode($fileName) . '-' . uniqid() . '.' . $file->getClientOriginalExtension();
-    $dir  = '/assets/files/techpack/'; 
-    $file->move( public_path($dir) , $fileFullName );
-    $techpackimage = $dir.$fileFullName;
 
-    // techpack name with unique id
-      $file = $request->file('techpack');
-      $filename = uniqid() . '.' . $file->getClientOriginalExtension();
-      $dir  = '/assets/files/techpack/'; 
-      $file->move( public_path($dir) , $filename );
-      $techpackimage = $dir.$filename;
-      $techpackName = $file->getClientOriginalName();
-      
+
+
+
+      // $file = $request->file('techpack');
+      // $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+      // $dir  = '/assets/files/techpack/'; 
+      // $file->move( public_path($dir) , $filename );
+      // $techpackimage = $dir.$filename;
+
+        $file = $request->file('techpack');
+        $filOriginalName = $file->getClientOriginalName();
+        $fileName = explode(".",$filOriginalName);
+        array_pop($fileName);
+        $fileFullName = implode($fileName) . '-' . uniqid() . '.' . $file->getClientOriginalExtension();
+        $dir  = '/assets/files/techpack/'; 
+        $file->move( public_path($dir) , $fileFullName );
+        $techpackimage = $dir.$fileFullName;
+
+
+
       }
 
 
@@ -1102,13 +1103,24 @@ class NewStyleController extends Controller
 
       if($request->hasFile('techpack')){
 
-      $file = $request->file('techpack');
-      $filename = uniqid() . '.' . $file->getClientOriginalExtension();
-      $dir  = '/assets/files/techpack/'; 
-      $file->move( public_path($dir) , $filename );
-      $techpackimage = $dir.$filename;
-      $techpackName = $file->getClientOriginalName();
-      }
+
+      // $file = $request->file('techpack');
+      // $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+      // $dir  = '/assets/files/techpack/'; 
+      // $file->move( public_path($dir) , $filename );
+      // $techpackimage = $dir.$filename;
+
+        $file = $request->file('techpack');
+        $filOriginalName = $file->getClientOriginalName();
+        $fileName = explode(".",$filOriginalName);
+        array_pop($fileName);
+
+        $fileFullName = implode($fileName) . '-' . uniqid() . '.' . $file->getClientOriginalExtension();
+        $dir  = '/assets/files/techpack/'; 
+        $file->move( public_path($dir) , $fileFullName );
+        $techpackimage = $dir.$fileFullName;
+        }
+
 
 
       // Style Data Update
@@ -1887,8 +1899,8 @@ class NewStyleController extends Controller
                   ->first();
               //dd($style);exit;
 
-              //$techPackName = $style->techpack;
               $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
+
       //sampleTypes
       $style_steps = $this->getStyleSteps($styleId);
       $samples = DB::table("mr_stl_sample AS ss")
@@ -1974,7 +1986,10 @@ class NewStyleController extends Controller
                   ->leftJoin('mr_season','mr_order_entry.mr_season_se_id','=','mr_season.se_id')
                   ->where('mr_style_stl_id', $stylebom_id)
                   ->get();
-      $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
+      // $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
+
+                  $styleImages =[];
+
       return view('merch/style/style_profile_new', compact(
         "style",
         "samples",

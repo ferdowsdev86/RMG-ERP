@@ -51,6 +51,9 @@
 				<div class="page-header">
 		            <h2 style="margin:4px 10px; font-weight: bold; text-align: center;">Audit History </h2>
 		            <h4  style="text-align: center;">Month : {{ date('M Y', strtotime($getHistory->year.'-'.$getHistory->month)) }} </h4>
+		            @if($input['status'] == 1)
+		            <h4  style="text-align: center;">Total Audited Employee's : {{ count($getIndividualAudit) }} </h4>
+		            @endif
 		            
 		        </div>
 			</div>
@@ -60,41 +63,73 @@
 				<table class="table table-bordered table-hover table-head" style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
 					<thead>
 						
-		                <tr>
-		                    <th>Sl</th>
-		                    <th>Associate ID</th>
-		                    <th>Name</th>
-		                    <th>Designation</th>
-		                    <th>Department</th>
-		                    <th>Comment</th>
-		                </tr>
-		            </thead>
-		            <tbody>
-		            @php $i = 0; @endphp
-		            @if($getHistory != null && $getHistory->special_comment != null && json_decode($getHistory->special_comment) > 0)
-			            @foreach(json_decode($getHistory->special_comment) as $history)
-			            	@php
-			            		$employee = $getEmployee[$history->as_id];
-			            		$month = $getHistory->year.'-'.$getHistory->month;
-			            	@endphp
-			            	<tr>
-			            		<td>{{ ++$i }}</td>
-				            	<td>
-				            		<a class="" href='{{ url("hr/operation/job_card?associate=$employee->associate_id&month_year=$month") }}' target="_blank">{{ $employee->associate_id??'' }}</a>
-				            	</td>
-				            	<td>{{ $employee->as_name??'' }}</td>
-				            	<td>{{ $designation[$employee->as_designation_id]['hr_designation_name']??'' }}</td>
-				            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
-				            	<td>{{ $history->comment }}</td>
-			            	</tr>
-			            	
-			            @endforeach
-		            @else
-			           <tr>
-			           	<td colspan="6" class="text-center"> No Record Found! </td>
-			           </tr> 
-		            @endif
-		            </tbody>
+              <tr>
+                  <th>SL</th>
+                  <th>Associate ID</th>
+                  <th>Name</th>
+                  <th>Designation</th>
+                  <th>Department</th>
+                  @if($input['status'] == 1)
+                  <th>Audited by</th>
+                  @else
+                  <th>Comment</th>
+                  @endif
+              </tr>
+          </thead>
+          <tbody>
+          @php $i = 0; @endphp
+          @if($input['status'] == 1)
+          	@if($getHistory != null && count($getIndividualAudit) > 0)
+          		@foreach($getIndividualAudit as $indEmp)
+	          		@php
+	            		$employee = $getEmployee[$indEmp->as_id]??'';
+	            		$month = $getHistory->year.'-'.$getHistory->month;
+	            	@endphp
+	            	@if($employee != '')
+	            	<tr>
+	            		<td>{{ ++$i }}</td>
+		            	<td>
+		            		<a class="" href='{{ url("hr/operation/job_card?associate=$employee->associate_id&month_year=$month") }}' target="_blank">{{ $employee->associate_id??'' }}</a>
+		            	</td>
+		            	<td>{{ $employee->as_name??'' }}</td>
+		            	<td>{{ $designation[$employee->as_designation_id]['hr_designation_name']??'' }}</td>
+		            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
+		            	<td>{{ $indEmp->user->name??'' }}</td>
+	            	</tr>
+	            	@endif
+          		@endforeach
+          	@else
+          	<tr>
+	           	<td colspan="6" class="text-center"> No Record Found! </td>
+	           </tr>
+          	@endif
+          @else
+	          @if($getHistory != null && $getHistory->special_comment != null && json_decode($getHistory->special_comment) > 0)
+	            @foreach(json_decode($getHistory->special_comment) as $history)
+	            	@php
+	            		$employee = $getEmployee[$history->as_id]??'';
+	            		$month = $getHistory->year.'-'.$getHistory->month;
+	            	@endphp
+	            	@if($employee != '')
+	            	<tr>
+	            		<td>{{ ++$i }}</td>
+		            	<td>
+		            		<a class="" href='{{ url("hr/operation/job_card?associate=$employee->associate_id&month_year=$month") }}' target="_blank">{{ $employee->associate_id??'' }}</a>
+		            	</td>
+		            	<td>{{ $employee->as_name??'' }}</td>
+		            	<td>{{ $designation[$employee->as_designation_id]['hr_designation_name']??'' }}</td>
+		            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
+		            	<td>{{ $history->comment }}</td>
+	            	</tr>
+	            	@endif
+	            @endforeach
+	          @else
+	           <tr>
+	           	<td colspan="6" class="text-center"> No Record Found! </td>
+	           </tr> 
+	          @endif
+	        @endif
+          </tbody>
 		            
 				</table>
 					

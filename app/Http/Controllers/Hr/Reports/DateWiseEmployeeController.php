@@ -16,6 +16,14 @@ class DateWiseEmployeeController extends Controller
 {
 
 
+
+   public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+    }
+
+
+
     public function index(Request $request)
     {
         $unitList=collect(unit_by_id())->pluck('hr_unit_name','hr_unit_id');

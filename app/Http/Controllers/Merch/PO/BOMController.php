@@ -91,7 +91,7 @@ class BOMController extends Controller
 		    $itemCategory = item_category_by_id();
 		    $getBuyer = buyer_by_id();
 
-		    return view('merch.po.bom', compact('po','colorList', 'uomList','order', 'samples', 'operations', 'machines',  'groupBom', 'getItems', 'getUnit', 'getSupplier', 'getArticle', 'getItem', 'getColor', 'itemCategory', 'getBuyer'));
+            return view('merch.po.bom', compact('po', 'colorList', 'uomList', 'order', 'samples', 'operations', 'machines', 'groupBom', 'getItems', 'getUnit', 'getSupplier', 'getArticle', 'getItem', 'getColor', 'itemCategory', 'getBuyer'));
 
 		} catch (\Exception $e) {
 			$bug = $e->getMessage();

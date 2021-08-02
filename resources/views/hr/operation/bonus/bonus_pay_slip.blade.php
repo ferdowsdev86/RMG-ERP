@@ -45,7 +45,7 @@
                     @foreach($page as $key => $emp)
                     <div class="pay-slip-single" style="position: relative;margin: 10px 0">
                             <h2 style="margin:4px 10px;line-height: 1.4; font-weight: bold;  text-align: center;">{{$unit[$u]['hr_unit_name_bn']??''}}</h2>
-                            <h5 style="margin:4px 10px;line-height: 1.4;  text-align: center;">বোনাস পে স্লিপ - ঈদ-উল-ফিতর{{-- {{$rules->bonus_type_name}} --}},  {{eng_to_bn(date('Y', strtotime($rules->cutoff_date )))}} </h5>
+                            <h5 style="margin:4px 10px;line-height: 1.4;  text-align: center;">বোনাস পে স্লিপ - {{$rules->bangla_name}},  {{eng_to_bn(date('Y', strtotime($rules->cutoff_date )))}} </h5>
                             <center>আইডিঃ <b>{{$emp->associate_id}}</b> @if($emp->as_oracle_code) (পূর্বের আইডিঃ {{$emp->as_oracle_code}} ) @endif</center>
 
                             <span class="sl-payslip">{{eng_to_bn(++$sl)}}</span>

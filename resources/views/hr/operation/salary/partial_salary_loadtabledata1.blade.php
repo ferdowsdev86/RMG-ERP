@@ -83,6 +83,7 @@
                         processbar('success');
                          // $('.delete-'+id).remove();
                           $("#result-process-bar").hide();
+                          callAjax(); 
                     }
                 },
                 error: function (reject) {                       }

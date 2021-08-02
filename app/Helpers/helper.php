@@ -539,6 +539,7 @@ if(!function_exists('get_employee_by_id'))
                 'dp.hr_department_name_bn',
                 'dg.hr_designation_name',
                 'dg.hr_designation_name_bn',
+                'dg.hr_designation_grade',
                 'a.*',
                 'be.*',
                 'm.*',
@@ -1249,6 +1250,22 @@ if(!function_exists('bill_type_by_id')){
     }
 }
 
+
+if(!function_exists('cached_shift_code')){
+    function cached_shift_code()
+    {
+        //return ['1'=>'Tiffin','2'=>'Dinner', '3'=>'Lunch', '4'=>'Iftar'];
+        return  Cache::remember('cached_shift_code', Carbon::now()->addHour(12), function () {
+            $code = DB::table('hr_shift')->pluck('hr_shift_name','hr_shift_code');
+            $history = DB::table('hr_shift_history as h')
+                ->leftJoin('hr_shift as s','s.hr_shift_id','h.hr_shift_id')
+                ->pluck('s.hr_shift_name','h.hr_shift_code');
+
+            return $code->merge($history);
+        });
+    }
+}
+
 if(!function_exists('attendance_table')){
     function attendance_table()
     {
@@ -1260,6 +1277,34 @@ if(!function_exists('attendance_table')){
             '5'=>'hr_attendance_mbm',
             '8'=>'hr_attendance_cew'
         ];
+    }
+}
+
+if(!function_exists('unit_authorization_check')){
+    function unit_authorization_check($unit)
+    {
+        // get Location
+        $getLocation = collect(location_by_id())->where('hr_location_unit_id', $unit)->pluck('hr_location_id')->all();
+
+        if(count(array_intersect(auth()->user()->location_permissions(), $getLocation)) > 0){
+            return 'yes';
+        }
+        return 'no';
+    }
+}
+
+if(!function_exists('unit_authorization_by_id')){
+    function unit_authorization_by_id()
+    {
+        return collect(unit_by_id())->filter(function($q, $key){
+            $checkUnit = unit_authorization_check($q['hr_unit_id']);
+            if($checkUnit == 'no'){
+                unset($key);
+            }else{
+                return $q;
+            }
+
+        });
     }
 }
 

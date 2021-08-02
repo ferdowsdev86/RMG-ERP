@@ -414,6 +414,8 @@ class NewStyleController extends Controller
   if($request->hasFile('techpack')){
 
 
+
+
       // $file = $request->file('techpack');
       // $filename = uniqid() . '.' . $file->getClientOriginalExtension();
       // $dir  = '/assets/files/techpack/'; 

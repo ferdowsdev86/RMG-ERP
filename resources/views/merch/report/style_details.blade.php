@@ -203,7 +203,7 @@ $(document).ready(function(){
           dom: "lBftrip",
           ajax: {
                url: '{!! url("merch/reports/style_details_data") !!}',
-               type: "POST",
+               type: "get",
 			   data: function (d) {
 	                d.gender  = $('#gender').val(),
 					d.buyer  = $('#buyer').val(),

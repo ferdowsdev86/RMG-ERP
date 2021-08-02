@@ -1650,6 +1650,9 @@ Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll'], function()
 	Route::post('incentive-bonus-preview', 'IncentiveBonusController@preview');
 });
 
+// mmr setup
+Route::get('hr/setup/mmr', 'Hr\Reports\MMRController@setup');
+
 
 // audit routes
 

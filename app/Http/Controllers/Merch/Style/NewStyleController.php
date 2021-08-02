@@ -35,6 +35,8 @@ use App\Models\Merch\StyleCostApproval;
 use DB, Validator, Auth, DataTables, Response,Image;
 use App\Models\Employee;
 
+
+///FERDOWS
 class NewStyleController extends Controller
 {
   # show form
@@ -451,7 +453,6 @@ class NewStyleController extends Controller
       $data->created_by       = auth()->id();
       $data->gender           = $request->gender;
       $data->techpack         = $techpackimage;
-      $data->techpack_name    = $techpackName;
 
       //$data->mr_sample_style   = $request->mr_sample_style;
 
@@ -1140,8 +1141,7 @@ class NewStyleController extends Controller
         'mr_brand_br_id'   =>$request->mr_brand_br_id,
         'updated_by'   => (!empty(Auth::id())?(Auth::id()):null),
         'updated_at'   => null,
-        'techpack'     => $techpackimage,
-        'techpack_name'     => $techpackName
+        'techpack'     => $techpackimage
       ]);
 
 
@@ -1889,7 +1889,6 @@ class NewStyleController extends Controller
                   "s.updated_at",
                   "s.stl_status",
                   "s.techpack"
-
                   )
                   ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
                   ->whereIn('b.b_id', auth()->user()->buyer_permissions())
@@ -2472,6 +2471,7 @@ class NewStyleController extends Controller
       $data->techpack         = $techpackimage;
 
       //dd($data);
+      
 
       if ($data->save()) {
         $stl_id = $data->id;

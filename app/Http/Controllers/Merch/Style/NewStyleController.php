@@ -422,6 +422,7 @@ class NewStyleController extends Controller
         $fileName = explode(".",$filOriginalName);
         array_pop($fileName);
         $fileFullName = implode($fileName) . '¿' . uniqid() . '.' . $file->getClientOriginalExtension();
+
         $dir  = '/assets/files/techpack/'; 
         $file->move( public_path($dir) , $fileFullName );
         $techpackimage = $dir.$fileFullName;
@@ -2464,6 +2465,7 @@ class NewStyleController extends Controller
       $data->gender           = $request->gender;
       $data->unit_id          = $styleToCopy->unit_id;
       $data->techpack         = $techpackimage;
+
       //dd($data);
 
       if ($data->save()) {
@@ -2733,9 +2735,10 @@ class NewStyleController extends Controller
     
     $machineList      = special_machine_by_id();
     $spSelectedMachine = DB::table('mr_style_sp_machine')
-      							->where('stl_id', $id)
-      							->pluck('spmachine_id')
-      							->toArray();
+                    ->where('stl_id', $id)
+                    ->pluck('spmachine_id')
+                    ->toArray();
+
     //$spSelectedMachineData = view('merch.common.get_special_machine', compact('machineList','spSelectedMachine'))->render();
 
 

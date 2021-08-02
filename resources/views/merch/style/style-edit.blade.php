@@ -77,6 +77,7 @@
 
 </style>
 @endpush
+
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">

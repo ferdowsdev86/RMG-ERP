@@ -71,6 +71,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	Route::get("/bom-list-data", "BOMController@getListData");
 	Route::get('bom/{id}', 'BOMController@show');
 	Route::post('bom-ajax-store', 'BOMController@ajaxStore');
+	Route::get('bom-single-view/{id}', 'BOMController@bomSingleView');
 
 	// Costing
 	Route::get('/costing-list', 'CostingController@index');

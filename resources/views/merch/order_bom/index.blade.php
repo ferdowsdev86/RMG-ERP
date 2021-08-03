@@ -61,7 +61,7 @@
                             <form class="form-horizontal" role="form" method="post" id="bomForm">
                                 <input type="hidden" name="stl_id" value="{{ $order->mr_style_stl_id }}">
                                 <input type="hidden" name="order_id" value="{{ $order->order_id }}">
-                                <input type="hidden" name="order_qty"
+                                <input type="hidden" name="order_qty" class="order_qty"
                                        value="{{ (!empty($order->order_qty)?$order->order_qty:0) }}">
                                 <input type="hidden" id="change-flag" value="0">
                                 {{ csrf_field() }}
@@ -115,7 +115,7 @@
                                                                         <ul>
                                                                             <li>
                                                                                 <a class="textblack arrows-context add-arrows"
-                                                                                   data-catid="{{ $itemBom->mcat_id }}"><i
+                                                                                   data-catid="{{ $itemBom->mcat_id }}" data-ordqty="{{ $order->order_qty }}"><i
                                                                                         class="las la-cart-plus"></i>
                                                                                     Add Row</a>
                                                                             </li>
@@ -396,14 +396,14 @@
 
                                                                 <td>
                                                                     <input type="text" step="any" min="0"
-                                                                           {{$itemBom->mcat_id == 1 ? 'readonly': ''}}  name="garments_qty[]"
+                                                                           name="garments_qty[]"
                                                                            id="garments_qty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
                                                                            class="form-control changesNo action-input garments_qty"
                                                                            autocomplete="off"
                                                                            onkeypress="return IsNumeric(event);"
                                                                            ondrop="return false;"
                                                                            onpaste="return false;"
-                                                                           value="{{ $itemBom->mcat_id == 1 ? 0 : $itemBom->garments_qty }}">
+                                                                           value="{{$itemBom->garments_qty }}">
                                                                 </td>
 
 
@@ -411,12 +411,15 @@
                                                                     <input type="text" step="any" min="0"
                                                                            name="requiredqty[]"
                                                                            id="requiredqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
-                                                                           class="form-control {{ $itemBom->mcat_id == 1 ? 'requiredqty': 'garments_requiredqty'}}"
+                                                                           class="form-control garments_requiredqty"
                                                                            autocomplete="off"
                                                                            onkeypress="return IsNumeric(event);"
                                                                            ondrop="return false;"
                                                                            onpaste="return false;" readonly
-                                                                           value="{{ $itemBom->mcat_id == 1 ? round($itemBom->required_qty,4) : round(($itemBom->garments_qty*round($itemBom->total,4)),4)}}">
+{{--                                                                           value="{{ $itemBom->mcat_id == 1 ? round($itemBom->required_qty,4) : round(($itemBom->garments_qty*round($itemBom->total,4)),4)}}"--}}
+                                                                           value="{{  round(($itemBom->garments_qty*round($itemBom->total,4)),4)}}"
+
+                                                                    >
                                                                 </td>
 
                                                             </tr>
@@ -433,7 +436,7 @@
                                                                 <ul>
                                                                     <li>
                                                                         <a class="textblack arrows-context add-arrows"
-                                                                           data-catid="{{ $itemCat->mcat_id }}"><i
+                                                                           data-catid="{{ $itemCat->mcat_id }}" data-ordqty="{{ $order->order_qty }}"><i
                                                                                 class="las la-cart-plus"></i> Add
                                                                             Row</a>
                                                                     </li>
@@ -630,6 +633,7 @@
                                                                    id="totalconsumption_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}_1"
                                                                    class="form-control totalconsumption"
                                                                    autocomplete="off"
+                                                                   value="0"
                                                                    onkeypress="return IsNumeric(event);"
                                                                    ondrop="return false;" onpaste="return false;"
                                                                    readonly>
@@ -638,10 +642,11 @@
 
                                                         <td>
                                                             <input type="text" step="any" min="0"
-                                                                   {{$itemBom->mcat_id == 1 ? 'readonly': ''}}  name="garments_qty[]"
+                                                                   name="garments_qty[]"
                                                                    id="garments_qty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}_1"
                                                                    class="form-control changesNo action-input garments_qty"
                                                                    autocomplete="off"
+                                                                   value="{{$itemBom->mcat_id == 1 ? (!empty($order->order_qty)?$order->order_qty:null) : '0'}}"
                                                                    onkeypress="return IsNumeric(event);"
                                                                    ondrop="return false;" onpaste="return false;">
                                                         </td>
@@ -650,7 +655,7 @@
                                                         <td>
                                                             <input type="text" step="any" min="0" name="requiredqty[]"
                                                                    id="requiredqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}_1"
-                                                                   class="form-control {{ $itemBom->mcat_id == 1 ? 'requiredqty': 'garments_requiredqty'}}"
+                                                                   class="form-control garments_requiredqty"
                                                                    autocomplete="off"
                                                                    onkeypress="return IsNumeric(event);"
                                                                    ondrop="return false;" onpaste="return false;"

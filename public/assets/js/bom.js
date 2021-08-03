@@ -7,7 +7,7 @@ $(document).on('click', '.add-arrows', function () {
     var catid = $(this).data('catid');
     var ordqty = $(this).data('ordqty');
     var gmtqty = catid == 1 ? ordqty : 0;
-    // console.log(catid);
+
     var flag = 0;
     var totalRow = $('.items-' + catid).length;
 
@@ -90,7 +90,7 @@ $(document).on('click', '.add-arrows', function () {
             i++;
         } else if ($("#blade_type").val() === 'order') {
             html = '<tr id="itemRow_' + catid + '_' + i + '">';
-            html += '<td class="right-btn"><a class="btn btn-sm btn-outline-primary arrows-alt" data-toggle="tooltip" data-placement="top" title="" data-original-title="Right Click Action"><i class="las la-arrows-alt"></i></a><div class="context-menu" id="context-menu-file-" style="display:none;position:absolute;z-index:1;"><ul><li><a class="textblack arrows-context add-arrows" data-catid="' + catid + '"><i class="las la-cart-plus"></i> Add Row</a></li><li><a class="textblack arrows-context remove-arrows" data-catid="' + catid + '" ><i class="las la-trash"></i> Remove Row</a></li><li><a class="textblack arrows-context add-new" data-type="item" data-catid="{{ $itemCat->mcat_id }}" id="additem_' + catid + '_' + i + '"><i class="las la-folder-plus"></i> Add New Item</a></li></ul></div></td>';
+            html += '<td class="right-btn"><a class="btn btn-sm btn-outline-primary arrows-alt" data-toggle="tooltip" data-placement="top" title="" data-original-title="Right Click Action"><i class="las la-arrows-alt"></i></a><div class="context-menu" id="context-menu-file-" style="display:none;position:absolute;z-index:1;"><ul><li><a class="textblack arrows-context add-arrows" data-catid="' + catid + '" data-ordqty="' + ordqty + '"><i class="las la-cart-plus"></i> Add Row</a></li><li><a class="textblack arrows-context remove-arrows" data-catid="' + catid + '" ><i class="las la-trash"></i> Remove Row</a></li><li><a class="textblack arrows-context add-new" data-type="item" data-catid="{{ $itemCat->mcat_id }}" id="additem_' + catid + '_' + i + '"><i class="las la-folder-plus"></i> Add New Item</a></li></ul></div></td>';
             html += '<td><input type="hidden" id="bomitemid_' + catid + '_' + i + '" name="bomitemid[]" value=""><input type="hidden" id="itemcatid_' + catid + '_' + i + '" value="' + catid + '" name="itemcatid[]"><input type="hidden" id="itemid_' + catid + '_' + i + '" class="itemid" value="" name="itemid[]">';
             if ($("#blade_type").val() === 'po') {
                 html += '<input type="hidden" name="ord_bom_id[]" id="stlbomid_' + catid + '_' + i + '" value="">';
@@ -119,12 +119,8 @@ $(document).on('click', '.add-arrows', function () {
 
             if ($("#blade_type").val() === 'order' || $("#blade_type").val() === 'po') {
                 html += '<td><input type="text" step="any" min="0" value="0" name="totalconsumption[]" id="totalconsumption_' + catid + '_' + i + '" class="form-control changesNo totalconsumption" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" readonly></td>';
-                html += '<td><input type="text" step="any" min="0" value="0" name="garments_qty[]" id="garments_qty_' + catid + '_' + i + '" data-category="' + catid + '" class="form-control changesNo action-input garments_qty" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
-                if (catid == 1) {
-                    html += '<td><input type="text" step="any" min="0" value="0" name="requiredqty[]" id="requiredqty_' + catid + '_' + i + '" autocomplete="off" class=" form-control requiredqty" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly></td>';
-                } else {
-                    html += '<td><input type="text" step="any" min="0" value="0" name="requiredqty[]" id="requiredqty_' + catid + '_' + i + '" autocomplete="off" class=" form-control garments_requiredqty" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly></td>';
-                }
+                html += '<td><input type="text" step="any" min="0" value="'+ gmtqty +'" name="garments_qty[]" id="garments_qty_' + catid + '_' + i + '" data-category="' + catid + '" class="form-control changesNo action-input garments_qty" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
+                html += '<td><input type="text" step="any" min="0" value="0" name="requiredqty[]" id="requiredqty_' + catid + '_' + i + '" autocomplete="off" class=" form-control garments_requiredqty" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly></td>';
             }
 
             if ($("#blade_type").val() === 'style') {
@@ -145,7 +141,7 @@ $(document).on('click', '.add-arrows', function () {
 
 if ($("#blade_type").val() === 'order' || $("#blade_type").val() === 'po') {
 
-    $(document).on('change', '.changesNo', function () {
+    $(document).on('keyup', '.changesNo', function () {
         var index = $(this).parent().parent();
         var consumption = index.find('.consumption').val();
         var extraper = parseFloat(index.find(".extraper").val());

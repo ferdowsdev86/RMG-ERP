@@ -121,9 +121,16 @@ class OperationLoadEmployeeController extends Controller
         $input = $request->all();
         // return $input;
         try {
-            $year  = date('Y');
-            $month = date('n');
-            $day   = date('j');
+            if($request->dates != ''){
+                $year  = date('Y', strtotime($request->dates));
+                $month = date('n', strtotime($request->dates));
+                $day   = date('j', strtotime($request->dates));
+            }else{
+                $year  = date('Y');
+                $month = date('n');
+                $day   = date('j');
+            }
+            
 
             // holiday roster sql binding
             $holidayData = DB::table('holiday_roaster');
@@ -178,15 +185,15 @@ class OperationLoadEmployeeController extends Controller
 
             // today shift roster
             $employees = $queryData->select('emp.as_id')->pluck('emp.as_id')->toArray();
-            
-            // $todayShift = DB::table('hr_shift_roaster')
-            // ->select('shift_roaster_user_id','day_'.$day)
-            // ->where('shift_roaster_year', $year)
-            // ->where('shift_roaster_month', $month)
-            // ->whereIn('shift_roaster_user_id', $employees)
-            // // ->pluck('day_'.$day)
-            // ->get()->keyBy('shift_roaster_user_id')->toArray();
 
+            $todayShift = DB::table('hr_shift_roaster')
+            ->select('shift_roaster_user_id','day_'.$day)
+            ->where('shift_roaster_year', $year)
+            ->where('shift_roaster_month', $month)
+            ->whereIn('shift_roaster_user_id', $employees)
+            // ->pluck('day_'.$day)
+            ->get()->keyBy('shift_roaster_user_id')->toArray();
+            
             $data['filter'] = "<input type=\"text\" id=\"AssociateSearch\" placeholder=\"Search an Associate\" autocomplete=\"off\" class=\"form-control\"/>";
             $data['result'] = "";
 
@@ -197,15 +204,15 @@ class OperationLoadEmployeeController extends Controller
             $today = 'day_'.$day;
             foreach($getEmployee as $employee)
             {
-                // $checkShift = $todayShift[$employee->as_id]??'';
-                // if(($checkShift != '') && ($todayShift[$employee->as_id]->$today != '')){
-                //     $shiftCode = $todayShift[$employee->as_id]->$today.' - Change';
-                // }else{
-                //     $shiftCode = $employee->as_shift_id.' - Default';
-                // }
+                $checkShift = $todayShift[$employee->as_id]??'';
+                if(($checkShift != '') && ($todayShift[$employee->as_id]->$today != '')){
+                    $shiftCode = $todayShift[$employee->as_id]->$today.' - Change';
+                }else{
+                    $shiftCode = $employee->as_shift_id.' - Default';
+                }
                 $image = emp_profile_picture($employee);
                 $data['total'] += 1;
-                $data['result'].= "<tr class='add'><td><input type='checkbox' value='$employee->associate_id' name='assigned[$employee->as_id]'/></td><td><span class=\"lbl\"> <img src='".$image."' class='small-image' style='height:40px;width:auto'> </span></td><td><span class=\"lbl\"> $employee->associate_id</span></td><td><span class=\"lbl\"> $employee->as_oracle_code</span></td><td>$employee->as_name </td></tr>";
+                $data['result'].= "<tr class='add'><td><input type='checkbox' value='$employee->associate_id' name='assigned[$employee->as_id]'/></td><td><span class=\"lbl\"> <img src='".$image."' class='small-image' style='height:40px;width:auto'> </span></td><td><span class=\"lbl\"> $employee->associate_id <br>$employee->as_oracle_code</span></td><td>$employee->as_name </td><td><span class=\"lbl\"> $shiftCode</span></td></tr>";
             }
 
             return $data;

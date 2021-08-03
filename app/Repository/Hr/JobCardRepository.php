@@ -113,6 +113,7 @@ class JobCardRepository
         $data['line'] = line_by_id();
         $data['floor'] = floor_by_id();
         $data['getShift'] = $this->shiftRepository->getMonthlyShiftPropertiesByEmployee($value['associate_id'], date('Y-m', strtotime($value['yearMonth'])));
+        
         return $data;
     }
     public function employeePreviousInfo($value='')

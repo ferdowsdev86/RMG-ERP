@@ -207,4 +207,32 @@ class JobCardController extends Controller
             return $data;
         }
     }
+
+    public function unitWiseShift(Request $request)
+    {
+        try {
+            return DB::select("SELECT
+                    s1.hr_shift_id,
+                    s1.hr_shift_name,
+                    s1.hr_shift_code,
+                    s1.hr_shift_start_time,
+                    s1.hr_shift_end_time,
+                    s1.hr_shift_break_time
+                    FROM hr_shift s1
+                    LEFT JOIN hr_shift s2
+                    ON (s1.hr_shift_unit_id = s2.hr_shift_unit_id AND s1.hr_shift_name = s2.hr_shift_name AND s1.hr_shift_id < s2.hr_shift_id)
+                    LEFT JOIN hr_unit AS u
+                    ON u.hr_unit_id = s1.hr_shift_unit_id
+                    WHERE s2.hr_shift_id IS NULL AND s1.hr_shift_unit_id= $request->as_unit_id");
+        } catch (\Exception $e) {
+            return $e->getMessage();
+            return 'error';
+        }
+    }
+
+    public function otStore(Request $request)
+    {
+        $input = $request->all();
+        return $input;
+    }
 }

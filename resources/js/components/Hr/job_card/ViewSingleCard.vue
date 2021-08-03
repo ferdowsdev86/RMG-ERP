@@ -6,7 +6,10 @@
         <td :class="[{ 'text-white': bgColor != 'bg-default'}, bgColor]">
             
             <span v-if="card.info.as_status !== '1' && card.info.as_status !== 6 && date === card.info.lastDayMonth && (card.info.as_status_date | moment('YYYY-MM')) == card.yearMonth" class="label label-danger">{{ card.as_status_name }}</span>
-            <span v-else>{{ attStatus }}</span>
+            <span v-else>
+                <a v-if="attStatus === 'Absent'" @click="absentClickEvent(date)">{{ attStatus }}</a>
+                <p v-else>{{ attStatus }}</p>
+            </span>
             
             <span v-if="late_status === 1" style="height: auto;float:right;" class="label label-warning pull-right">Late</span>
 
@@ -26,16 +29,17 @@
             {{ line }}
         </td>
         <td>
-            <span v-if="shift !== ''" style="height: auto;" class="">{{ shift }}</span>
+            <a v-if="mode === 'edit'" @click="shiftClickEvent(date)">{{ shift }}</a>
+            <span v-else>{{ shift }}</span>
         </td>
         <td>
-            <input v-if="mode === 'edit'" class="intime manual form-control" :id="'intime-'+date" type="text" v-model="intime" placeholder="HH:mm:ss" autocomplete="off" :disabled="attDisable" v-on:change="onchangeTime()" >
+            <input v-if="mode === 'edit'" class="intime manual form-control" :id="'intime-'+date" type="text" v-model="intime" placeholder="HH:mm:ss" autocomplete="off" :disabled="attDisable" v-on:change="onchangeTime(intime, 'intime')" >
             <p v-else>
                 {{ intime }}
             </p>
         </td>
         <td>
-            <input v-if="mode === 'edit'" class="outtime manual form-control" :id="'outtime-'+date" type="text" v-model="outtime"  placeholder="HH:mm:ss"  autocomplete="off" :disabled="attDisable" v-on:change="onchangeTime()">
+            <input v-if="mode === 'edit'" class="outtime manual form-control" :id="'outtime-'+date" type="text" v-model="outtime"  placeholder="HH:mm:ss"  autocomplete="off" :disabled="attDisable" v-on:change="onchangeTime(outtime, 'outtime')">
             <p v-else>
                 {{ outtime }}
             </p>
@@ -51,6 +55,10 @@
               <i class="ace-icon fa fa-save bigger-110"></i>
             </button>
 
+            <button v-if="!card.specialAttDate[date] && shift_name === 'Friday Night'" class="btn btn-outline-warning pull-right btn-sm" type="button" @click="extraOTClickEvent(date)">
+              <i class="ace-icon fa fa-plus bigger-110"></i>
+            </button>
+
             <button v-if="attDisable === false" class="btn btn-outline-success pull-right btn-sm" type="button" @click="attendanceUndo(date)">
               <i class="ace-icon fa fa-undo bigger-110"></i>
             </button>
@@ -59,7 +67,8 @@
 </template>
 
 <script>
-    import moment from 'moment'
+    import moment from 'moment';
+    // import shift from './Shift';
     export default {
         name: "Job-Card-View-Single",
         data() {
@@ -79,10 +88,15 @@
             loader:true,
             attDisable:false,
             saveMode:false, 
-            shift:''
+            shift:'',
+            shift_code:'',
+            shift_name:''
           }
         },
         props:['card', 'date', 'mode'],
+        // components:{
+        //   shift
+        // },
         methods:{
             timeCardPreview(){
                 let data = this.card;
@@ -137,6 +151,8 @@
                 }
                 if(Object.keys(data.getShift).includes(self.date)){
                     self.shift = moment(self.date+' '+data.getShift[self.date].time.hr_shift_start_time).format('HH:mm')+' - '+moment(self.date+' '+data.getShift[self.date].time.hr_shift_out_time).format('HH:mm');
+                    self.shift_code = data.getShift[self.date].time.hr_shift_code;
+                    self.shift_name = data.getShift[self.date].time.hr_shift_name;
                 }
                 if(data.floor[data.floorId]){
                     self.floor = data.floor[data.floorId].hr_floor_name;
@@ -145,12 +161,15 @@
                     self.line = data.line[data.lineId].hr_line_name;
                 }
             },
-            onchangeTime(){
+            onchangeTime(time, type){
                 this.saveMode = true;
-            },
-            timeFormating(e){
-                if(this.saveMode === true){
-                    
+
+                let formatTime = moment(time.toString(),"LT").format('HH:mm:ss');
+                if(formatTime === 'Invalid date'){
+                    $.notify('Invalid Date Format', 'error')
+                    this[type] = '';
+                }else{
+                    this[type] = formatTime;
                 }
             },
             singleRow(date){
@@ -225,14 +244,42 @@
                 .catch(error => {
                     console.log(error)
                 })
+            },
+            shiftClickEvent(date){
+                let shiftData = {
+                    shift_roaster_associate_id: this.card.info.associate_id,
+                    shift_code: this.shift_code,
+                    date: date
+                };
+                this.$emit('modalShift', shiftData);
+                this.$emit('selectedShift', this.shift_code);
+                $("#shiftModal").modal('show')
+            },
+            extraOTClickEvent(date){
+                let otData = {
+                    as_id: this.card.info.as_id,
+                    as_unit_id: this.card.info.as_unit_id,
+                    in_date: date
+                };
+                this.$emit('modalExtraOT', otData);
+                $("#extraOTModal").modal('show')
+            },
+            absentClickEvent(date){
+                let absentData = {
+                    date: date,
+                    associate_id: this.card.info.associate_id
+                };
+                this.$emit('modalAbsent', absentData);
+                $("#absentModal").modal('show')
             }
         },
         mounted(){
             this.timeCardPreview();
-            $('.intime,.outtime,.friday').datetimepicker({
-              format:'HH:mm:ss',
-              allowInputToggle: false
-            });
+
+            // $('.intime,.outtime,.friday').datetimepicker({
+            //   format:'HH:mm:ss',
+            //   allowInputToggle: false
+            // });
         }
     }
 </script>

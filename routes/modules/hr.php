@@ -1124,8 +1124,11 @@ Route::get('hr/reports/job-card-report-data', 'Hr\Reports\JobCardController@jobC
 Route::get('hr/operation/job-card-edit', 'Hr\Reports\JobCardController@jobCardEdit')->middleware(['permission:Attendance Operation']);
 Route::get('hr/operation/partial_job_card', 'Hr\Reports\JobCardController@jobCardPartial');
 // operation
+Route::get('hr/operation/job-card-unit-shift', 'Hr\Operation\JobCardController@unitWiseShift')->middleware(['permission:Attendance Operation']);
 Route::post('hr/operation/job-card-single-update', 'Hr\Operation\JobCardController@singleUpdate')->middleware(['permission:Attendance Operation']);
 Route::post('hr/operation/individual-salary-process', 'Hr\Operation\JobCardController@individualSalaryProcess');
+
+Route::post('hr/operation/special-ot-save', 'Hr\Operation\JobCardController@otStore');
 
 //EMPLOYEE
 Route::get('hr/reports/employee_report', 'Hr\Reports\EmployeeReportController@report');

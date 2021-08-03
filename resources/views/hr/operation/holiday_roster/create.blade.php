@@ -193,10 +193,10 @@
                                                         <tr>
                                                             <th style='position: sticky; top: -1px; background:#fff;z-index: 1;'><input type="checkbox" id="checkAll"/></th>
                                                             <th class="sticky-th">Image</th>
-                                                            <th class="sticky-th">Associate ID</th>
-                                                            <th class="sticky-th">Oracle ID</th>
+                                                            <th class="sticky-th">ID</th>
+                                                            {{-- <th class="sticky-th">Oracle ID</th> --}}
                                                             <th class="sticky-th">Name</th>
-                                                            {{-- <th class="sticky-th">Current Shift - ref.</th> --}}
+                                                            <th class="sticky-th">Current Shift - ref.</th>
                                                         </tr>
                                                         <tr>
                                                             <th colspan="5" id="user_filter" style='position: sticky; top: -1px;'></th>
@@ -289,7 +289,7 @@
                         </div>
                         <input type="hidden" id="assignDates" name="assignDates" value="">
                         <br>
-                        <div class="form-group overflow-hidden"> 
+                        <div class="form-group overflow-hidden mb-0"> 
                             <button type="button" id="formSubmit" class="btn btn-primary pull-right" >
                                 <i class="fa fa-save"></i> Save
                             </button> 

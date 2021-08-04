@@ -77,6 +77,7 @@
 
 </style>
 @endpush
+
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
@@ -108,11 +109,9 @@
                        <input type="hidden" name="style_id" value="{{ $style->stl_id }}">
                         <div class="row">
                             <div class="col-sm-6">
-
                                     {{--                                <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development" required="required" readonly>--}}
                                     {{-- communt out 24.06.21  --}}
                                     {{--  <span style="color: green">* Production Type ({{ $style->stl_type == 'D' ? 'Development' : 'Bulk'}})</span> --}}
-
                                 <div class="row mt-3">
 
                                     <div class="col-sm-6" id="buyerSection">
@@ -170,12 +169,10 @@
 
                                         </div>
 
-                                        
-                                        <div class="form-group has-float-label " >
-                                            <input type="text" placeholder="Enter Text" autocomplete="off" class=" form-control" value="{{ $style->techpack_name }}" />
-                                            <label for="stl_product_name" > Techpack</label>
-                                        </div>
-                                        
+                                        {{-- <div class="form-group">
+                                            <input type="checkbox" {{$style->stl_type == 'D' ? 'checked' : ''}} data-toggle="toggle" name="stl_order_type" data-on="Development" data-off="Bulk" data-onstyle="primary" data-offstyle="info">
+                                        </div> --}}
+
 
 
                                     </div>
@@ -209,7 +206,6 @@
                                             <label for="mr_sample_style"> Sample Type  </label>
                                         </div>
 
-
                                         
 
                                         {{-- <div class="col-sm-8">   --}}
@@ -232,13 +228,13 @@
                                                 Update  &nbsp;
                                         </button>
                                     </div>
+                                    
                                     <div class="col-9">
                                         <div class="form-group file-zone notification-info ">
-
                                         <label> Techpack Upload </label>
                                         <div class="row">
                                         <div class="col-6">
-                                        <td width="50%"><a href="{{ asset($style->techpack) }}" target="blank" class="btn btn-lg btn-primary"><i class="las la-eye"></i></a>
+                                       <tdwidth="50%"><a href="{{ asset($style->techpack) }}" target="blank" class="btn btn-lg btn-primary"><i class="las la-eye"></i></a>
                                         </td>
                                         <td width="50%">{{(!empty($uploaded_techpack)?$uploaded_techpack:'No Name') }}</td>
                                         </div>
@@ -246,11 +242,9 @@
                                         <input type="file" name="techpack" id="techpack" data-validation="mime size" data-validation-allowing="docx, doc, pdf, jpg, png, jpeg" data-validation-max-size="1M"
                                         data-validation-error-msg-size="You can not upload file larger than 1MB" data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
                                         <span id="upload_error" class="red" style="display: none; font-size: 14px;">You can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(<1 MB).</span>
-
                                         </div>
                                         </div>
                                         </div> 
-
                                     </div>
                                 </div>
                             </div>

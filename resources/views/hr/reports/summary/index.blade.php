@@ -176,7 +176,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="col">
-                                                    <div class="form-group has-float-label has-required">
+                                                    <div class="form-group has-float-label has-required" id="todate_div">
                                                         <input type="date" class="report_date datepicker form-control" id="to_date" name="to_date" placeholder="Y-m-d" required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />
                                                         <label for="to_date">Date To</label>
                                                     </div>
@@ -266,6 +266,21 @@
                                                             </select>
                                                             <label for="manager">Manager Name</label>
                                                         </div>
+
+                                                                 {{--  <div class="col-7 pr-0"> --}}
+                                  <div class="format">
+                                    <div class="form-group has-float-label select-search-group mb-0" id="report_header">
+                                        <?php
+                                            $type = ['as_unit_id'=>'Unit','as_designation_id'=>'Designation','as_line_id'=>'Line','as_floor_id'=>'Floor','as_department_id'=>'Department','as_section_id'=>'Section','as_subsection_id'=>'Sub Section'];
+                                        ?>
+                                        {{ Form::select('report_group_select', $type, 'as_subsection_id', ['class'=>'form-control capitalize', 'id'=>'reportGroupHead']) }}
+                                        <label for="reportGroupHead">Report Format</label>
+                                    </div>
+                                  </div>
+                                {{-- </div> --}}
+
+
+
                                                     <div class="text-right">
                                                         <a class="btn view grid_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Summary Report View" id="1">
                                                             <i class="las la-th-large"></i>
@@ -284,7 +299,9 @@
                         </div>
                         <div class="iq-card-body no-padding" id="print-area">
                             <style type="text/css">
-                            .table{width: 100%;}a{text-decoration: none;}.table-bordered {border-collapse: collapse;}.table-bordered th,.table-bordered td {border: 1px solid #777 !important;padding:3px;}.no-border td, .no-border th{border:0 !important;vertical-align: top;}.f-16 th,.f-16 td, .f-16 td b{font-size: 16px !important;}
+                            
+/*
+                            .table{width: 100%;}a{text-decoration: none;}.table-bordered {border-collapse: collapse;}.table-bordered th,.table-bordered td {border: 1px solid #777 !important;padding:3px;}.no-border td, .no-border th{border:0 !important;vertical-align: top;}.f-16 th,.f-16 td, .f-16 td b{font-size: 16px !important;}*/
                         </style>
                         <div class="result-data" id="result-data">
 
@@ -329,8 +346,48 @@
     var loaderModal = '<div class="panel"><div class="panel-body"><p style="text-align:center;margin:10px;" class="loader-p"><i class="ace-icon fa fa-spinner fa-spin orange bigger-30" style="font-size:60px;"></i></p></div></div>';
 
 
-// $("#latecount").val(4).trigger('change');
-$("#latecountdiv").hide();
+$(document).on('change','#reportType', function(){
+    console.log('dfdsf');
+        var type = $('select[name="report_type"]').val();
+
+if (type=='hourly_ot' ){
+        $("#location").attr('disabled', true);
+        $("#area").attr('disabled', true);
+        $("#department").attr('disabled', true);
+        $("#otnonot").attr('disabled', true);
+        $("#floor_id").attr('disabled', true);
+        $("#line_id").attr('disabled', true);
+        $("#todate_div").hide();
+        $("#latecountdiv").hide();
+        $("#report_header").hide();
+
+    }else if (type=='hourly_ot_lnf'){
+        $("#location").attr('disabled', true);
+        $("#area").attr('disabled', true);
+        $("#department").attr('disabled', true);
+        $("#otnonot").attr('disabled', true);
+        $("#floor_id").attr('disabled', true);
+        $("#line_id").attr('disabled', true);
+        $("#todate_div").show();
+        $("#latecountdiv").hide();
+        $("#report_header").hide();
+    }else{
+        $("#location").attr('disabled', false);
+        $("#area").attr('disabled', false);
+        // $("#department").attr('disabled', true);
+        $("#otnonot").attr('disabled', false);
+           $("#floor_id").attr('disabled', false);
+        $("#line_id").attr('disabled', false);
+        $("#todate_div").show();
+        $("#report_header").show();
+        // $("#latecountdiv").hide();
+
+    }
+});
+
+ $("#latecountdiv").hide();
+
+
     $(document).ready(function(){   
         var loader = '<div class="panel"><div class="panel-body"><p style="text-align:center;margin:100px;"><i class="ace-icon fa fa-spinner fa-spin orange bigger-30" style="font-size:60px;"></i></p></div></div>';
         $('#activityReport').on('submit', function(e) {
@@ -419,6 +476,13 @@ $("#latecountdiv").hide();
               url = '{{ url("hr/reports/daily-present-absent-activity-report") }}';
             }else if(type == 'absentreason')
             {
+                $("#xxxx").hide();
+                $("#1").hide();
+                $("#0").hide();
+                $("#employeeid").hide();
+                $("#latecountdiv").hide();
+                $("#managerdiv").hide();
+                $("#report_header").hide();
             url = '{{ url("hr/reports/habitual-absent") }}';
             }else if(type == 'latewarning')
             {
@@ -428,6 +492,7 @@ $("#latecountdiv").hide();
                 $("#employeeid").show();
                 $("#latecountdiv").show();
                 $("#managerdiv").show();
+                $("#report_header").hide();
            
                  url = '{{ url("hr/reports/latewarning") }}';
             }else if(type == 'linechangedaily')
@@ -435,11 +500,36 @@ $("#latecountdiv").hide();
                 $("#xxxx").hide();
                 $("#1").hide();
                 $("#0").hide();
+                $("#report_header").hide();
                 // $("#employeeid").show();
                 // $("#latecountdiv").show();
 
            
                  url = '{{ url("hr/reports/linechangedaily") }}';
+            }else if(type == 'hourly_ot')
+            {
+                $("#xxxx").hide();
+                $("#1").hide();
+                $("#0").hide();
+                // $("#employeeid").show();
+                // $("#latecountdiv").show();
+                $("#report_header").hide();
+
+           
+                 url = '{{ url("hr/reports/hourly_ot") }}';
+            }
+
+            else if (type == 'hourly_ot_lnf')
+            {
+                $("#xxxx").hide();
+                $("#1").hide();
+                $("#0").hide();
+                // $("#employeeid").show();
+                // $("#latecountdiv").show();
+                $("#report_header").hide();
+
+           
+                 url = '{{ url("hr/reports/hourly_ot_lnf") }}';
             }
 
             else{

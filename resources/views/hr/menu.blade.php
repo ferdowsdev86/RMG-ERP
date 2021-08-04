@@ -484,6 +484,11 @@
 @if($user->can('Data Annalysis') || $user->hasRole('Super Admin'))
 <li class="@if($segment3 == 'data-annalysis') active @endif"><a href="{{ url('hr/reports/data-annalysis') }}"><i class="las la-calendar-alt"></i>Data Annalysis</a></li>
 @endif
+
+@if($user->can('Management In Out') || $user->hasRole('Super Admin'))
+<li class="@if($segment3 == 'management-in-out') active @endif"><a href="{{ url('hr/reports/management-in-out') }}"><i class="las la-calendar-alt"></i>Management In Out</a></li>
+@endif
+
           <!-- aminul route create menu -->
           
 

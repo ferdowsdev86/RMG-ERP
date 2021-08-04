@@ -1210,6 +1210,11 @@ Route::get('hr/reports/habitual-absent', 'Hr\Reports\DailyActivityReportControll
 Route::get('hr/reports/latewarning', 'Hr\Reports\DailyActivityReportController@latewarning');
 Route::get('hr/reports/viewletter/{id}', 'Hr\Reports\DailyActivityReportController@viewletter');
 
+Route::get('hr/reports/hourly_ot', 'Hr\Reports\DailyActivityReportController@hourly_ot');
+
+Route::get('hr/reports/hourly_ot_lnf', 'Hr\Reports\DailyActivityReportController@hourly_ot_lnf');
+
+
 Route::get('hr/reports/linechangedaily', 'Hr\Reports\DailyActivityReportController@linechangedaily');
 
 
@@ -1476,6 +1481,12 @@ Route::post('hr/ess/medical_incident_data', 'Hr\Ess\MedicalIncidentController@me
 	Route::get('hr/reports/data-annalysisloaddata', 'Hr\Reports\DataAnnalysisController@showfilterdata');
 	Route::get('hr/reports/sub_section_callll', 'Hr\Reports\DataAnnalysisController@sub_section_call1');
 
+		Route::get('hr/reports/management-in-out', 'Hr\Reports\DailyActivityReportController@managementinoutindex');
+
+		Route::get('hr/reports/management-in-out-getdata', 'Hr\Reports\DailyActivityReportController@managementinoutgetdata');
+
+			Route::get('hr/reports/getSectionListByDepartmentID','Hr\Reports\DailyActivityReportController@getSectionListByDepartmentID');
+
 Route::get('hr/operation/partial-salary-sheet', 'Hr\Reports\PartialSalarySheetController@index');
 Route::post('hr/operation/partial-salary-create', 'Hr\Reports\PartialSalarySheetController@create');
 
@@ -1612,6 +1623,7 @@ Route::group(['prefix' => 'hr/operation/holiday-duty','namespace' => 'Hr\Operati
 Route::get('hr/reports/analytics', 'Hr\AnalyticsController@index');
 Route::get('hr/recruitment/files', 'Hr\Employee\FileController@index');
 Route::post('hr/employee/get-file', 'Hr\Employee\FileController@getFile');
+Route::get('hr/employee/get-history/{id}', 'Hr\Employee\FileController@gethistory');
 
 
 

@@ -45,7 +45,7 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
                 <p style="margin:0;padding: 0"><strong>লোকেশনঃ </strong>
                     {{$location_name[$input['location']]??'ALL'}}  
                 </p>
-                
+
                 <p style="margin:0;padding: 0">
                     @if(!empty($input['subSection']))
                     <strong>সাব-সেকশন:</strong>  {{$subsection_by_id}}
@@ -55,6 +55,10 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
                     <strong>ডিপার্টমেন্ট: </strong> {{$department_by_id}}
                     @elseif(!empty($input['area']))
                     <strong>এরিয়া: </strong>  {{$area_by_id}}
+                   {{--  @elseif(!empty($input['floor']))
+                    <strong>এরিয়া: </strong>  {{$area_by_id}}
+                    @elseif(!empty($input['line']))
+                    <strong>এরিয়া: </strong>  {{$area_by_id}} --}}
                     @endif
                 </p>
                 <p style="margin:0;padding: 0"><strong>&nbsp;পৃষ্ঠা নংঃ </strong>

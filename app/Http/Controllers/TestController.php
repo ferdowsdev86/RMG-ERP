@@ -2732,10 +2732,10 @@ class TestController extends Controller
             
             return $errors;
     
-}
+    }
 
-public function setIncrementMonth()
-{
+    public function setIncrementMonth()
+    {
         $data = DB::table('hr_as_basic_info')
             ->select('associate_id','as_doj','as_emp_type_id')
             ->get();

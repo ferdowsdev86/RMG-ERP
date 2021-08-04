@@ -169,7 +169,7 @@
                                             </p>
                                             @if(auth()->user()->can('Bonus Sheet'))
                                                 @php
-                                                    $url = url("hr/payroll/bonus-disburse");
+                                                    $url = url("hr/payroll/bonus-disburse?bonus_type=$bonus->id");
                                                     $btn = 'Disburse';
                                                     $aClass = 'btn btn-dark mt-2';
                                                     $icon = '<i class="fa fa-check"></i>';

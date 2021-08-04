@@ -6,6 +6,7 @@
         .list-group-flush > .list-group-item {border-width: thin;}
         .min-h-62{min-height: 62px;}
         .list-group-flush > .list-group-item:last-child {border-bottom-width: thin;}
+        .type{width: 100%; padding: 5px; border-radius: 5px;}
     </style>
 @endpush
 <div class="main-content">
@@ -161,7 +162,8 @@
                                                             <th width="2%">SL.</th>
                                                             <th width="15%">Holiday Name</th>
                                                             <th width="10%">Date</th>
-                                                            <th width="25%">Reference Comment</th>
+                                                            <th width="8%">Type</th>
+                                                            <th width="17%">Reference Comment</th>
                                                             <th width="10%">Reference date</th>
                                                         </tr>
                                                     </thead>
@@ -266,6 +268,7 @@ $(".addmore").on('click',function(){
         html += '<td class="index">'+i+'</td>';
         html += '<td><input type="text" name="name[]" class="form-control" id="name_'+i+'"></td>';
         html += '<td><input type="date" value="" class="form-control" name="another_date[]" id="anotherdate_'+i+'"></td>';
+        html += '<td><select name="another_type[]" id="anothertype_'+i+'" class="type"><option value="1">Holiday</option><option value="2">Festival</option></select></td>';
         html += '<td><input type="text" value="" class="form-control" id="refcomment_'+i+'" name="ref_comment[]"></td>';
         html += '<td><input type="date" value="" class="form-control" id="refdate_'+i+'" name="ref_date[]"></td>';
         

@@ -157,7 +157,7 @@
                                                 </td>
                                                 <td>
                                                     <p style="margin:0;padding:0;">
-                                                        {{ $designation[$list->as_designation_id]['hr_designation_name_bn']}}
+                                                        {{ $designation[$list->as_designation_id]['hr_designation_name_bn']??'' }}
                                                         @if($list->as_ot == 0)
                                                         - {{ $section[$list->as_section_id]['hr_section_name_bn']??''}}
                                                         @endif 

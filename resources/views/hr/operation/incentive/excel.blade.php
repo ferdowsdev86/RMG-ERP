@@ -31,6 +31,7 @@
                             <th>Name</th>
                             <th>DOJ</th>
                             <th>Designation</th>
+                            <th>Oracle Id</th>
                             <th>ID</th>
                             <th>Account No.</th>
                             <th>Total Days</th>
@@ -43,6 +44,7 @@
                             <td>{{ $value->as_name }}</td>
                             <td>{{ $value->as_doj }}</td>
                             <td>{{ $designation[$value->as_designation_id]['hr_designation_name'] }}</td>
+                            <td>{{ $value->as_oracle_code??'' }}</td>
                             <td>{{ $value->associate_id }}</td>
                             <td>{{ ($value->ben_bank_amount > 0)?$value->bank_no:'' }}</td>
                             <td>{{ $value->totalDay }}</td>

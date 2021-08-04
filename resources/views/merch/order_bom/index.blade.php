@@ -403,7 +403,7 @@
                                                                            onkeypress="return IsNumeric(event);"
                                                                            ondrop="return false;"
                                                                            onpaste="return false;"
-                                                                           value="{{$itemBom->garments_qty }}">
+                                                                           value="{{empty($itemBom->garments_qty) && $itemBom->mcat_id == 1 ? (!empty($order->order_qty)?$order->order_qty:null) : $itemBom->garments_qty}}">
                                                                 </td>
 
 
@@ -417,7 +417,7 @@
                                                                            ondrop="return false;"
                                                                            onpaste="return false;" readonly
 {{--                                                                           value="{{ $itemBom->mcat_id == 1 ? round($itemBom->required_qty,4) : round(($itemBom->garments_qty*round($itemBom->total,4)),4)}}"--}}
-                                                                           value="{{  round(($itemBom->garments_qty*round($itemBom->total,4)),4)}}"
+                                                                           value="{{ $itemBom->mcat_id == 1 ? round($itemBom->required_qty,4) : round(($itemBom->garments_qty*round($itemBom->total,4)),4)}}"
 
                                                                     >
                                                                 </td>

@@ -118,7 +118,7 @@ class SalaryReportController extends Controller
     {
         try {
             $getSalary = $this->processSalary($request);
-            $getSalary = collect($getSalary)->sortBy('as_oracle_sl')->sortBy('temp_id');
+            $getSalary = collect($getSalary)->sortBy('serial');
 
             $getEmpIds = collect($getSalary)->pluck('as_id');
             $per_page = $request->perpage??6;

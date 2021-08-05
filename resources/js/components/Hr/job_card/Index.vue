@@ -200,9 +200,9 @@
         transition: .2s background ease;
         animation: .4s _slideUp_1c07o_1;
         animation-timing-function: cubic-bezier(.3,.5,0,1);
-        background: 0 0;
+        /*background: 0 0;*/
         display: flex;
-        box-shadow: 0 2.8px 2.2px rgb(0 0 0 / 2%), 0 6.7px 5.3px rgb(0 0 0 / 2%), 0 12.5px 10px rgb(0 0 0 / 2%), 0 22.3px 17.9px rgb(0 0 0 / 2%), 0 41.8px 33.4px rgb(0 0 0 / 2%), 0 100px 80px rgb(0 0 0 / 7%);
+        /*box-shadow: 0 2.8px 2.2px rgb(0 0 0 / 2%), 0 6.7px 5.3px rgb(0 0 0 / 2%), 0 12.5px 10px rgb(0 0 0 / 2%), 0 22.3px 17.9px rgb(0 0 0 / 2%), 0 41.8px 33.4px rgb(0 0 0 / 2%), 0 100px 80px rgb(0 0 0 / 7%);*/
         flex-direction: column;
         
     }

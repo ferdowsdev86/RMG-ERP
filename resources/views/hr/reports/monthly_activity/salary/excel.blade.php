@@ -18,7 +18,7 @@
                 @if($input['report_format'] == 0 || ($input['report_format'] == 1 && $format != null))
                 <div class="page-header">
                     <h2 style="margin:4px 10px; font-weight: bold; text-align: center;">Salary @if($input['report_format'] == 0) Details @else Summary @endif Report </h2>
-                    <h4  style="text-align: center;">Month : {{ date('M Y', strtotime($input['year_month'])) }} </h4>
+                    <h4  style="text-align: center;">Month : {{ date('M Y', strtotime($input['month'])) }} </h4>
                 </div>
                 
                 @endif
@@ -82,6 +82,7 @@
                                 <th style=" font-weight: bold; font-size:13px;">OT Amount</th>
                                 
                                 <th style=" font-weight: bold; font-size:13px;">Attendance Bonus</th>
+                                <th style=" font-weight: bold; font-size:13px;">Salary advance</th>
                                 <th style=" font-weight: bold; font-size:13px;">Payable Salary</th>
                                 @if($input['pay_status'] == 'all' || ($input['pay_status'] != 'cash' && $input['pay_status'] != null))
                                 <th style=" font-weight: bold; font-size:13px;">Bank Amount</th>
@@ -99,7 +100,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                        @php $i = 0; $otHourSum=0; $salarySum=0; $month = $input['year_month']; @endphp
+                        @php $i = 0; $otHourSum=0; $salarySum=0; $month = $input['month']; @endphp
                         @if(count($employees) > 0)
                             @foreach($employees as $employee)
                                 @php
@@ -132,6 +133,7 @@
                                     <td><b>{{ $otAmount }}</b></td>
                                     
                                     <td>{{ $employee->attendance_bonus }}</td>
+                                    <td>{{ $employee->partial_amount??0 }}</td>
                                     <td>
                                         @php $totalPay = $employee->total_payable + $employee->stamp; @endphp
                                         {{ ($totalPay) }}
@@ -198,6 +200,7 @@
                                     <td><b>{{ $otAmount }}</b></td>
                                     
                                     <td>{{ $employee->attendance_bonus }}</td>
+                                    <td>{{ $employee->partial_amount??0 }}</td>
                                     <td>
                                         @php $totalPay = $employee->total_payable + $employee->stamp; @endphp
                                         {{ ($totalPay) }}
@@ -246,11 +249,11 @@
                         @else
                             <tr>
                                 @if($input['pay_status'] == 'cash')
-                                <td colspan="16" class="text-center">No Employee Found!</td>
+                                <td colspan="17" class="text-center">No Employee Found!</td>
                                 @elseif($input['pay_status'] != 'cash' && $input['pay_status'] != 'all')
-                                <td colspan="16" class="text-center">No Employee Found!</td>
+                                <td colspan="17" class="text-center">No Employee Found!</td>
                                 @else
-                                <td colspan="16" class="text-center">No Employee Found!</td>
+                                <td colspan="17" class="text-center">No Employee Found!</td>
                                 @endif
                             </tr>
                         @endif

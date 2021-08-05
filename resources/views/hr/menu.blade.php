@@ -339,7 +339,7 @@
             {{-- aminul create  --}}
             @if($user->can('Partial Salary') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'partial-salary-sheet') active @endif">
-               <a href="{{ url('hr/operation/partial-salary-sheet') }}"><i class="las la-file-invoice-dollar"></i>Partial Salary Initialised</a>
+               <a href="{{ url('hr/operation/partial-salary-sheet') }}"><i class="las la-file-invoice-dollar"></i>Partial Salary Initialized</a>
             </li>
             @endif
 
@@ -482,7 +482,7 @@
             @endif
 
 @if($user->can('Data Annalysis') || $user->hasRole('Super Admin'))
-<li class="@if($segment3 == 'data-annalysis') active @endif"><a href="{{ url('hr/reports/data-annalysis') }}"><i class="las la-calendar-alt"></i>Data Annalysis</a></li>
+<li class="@if($segment3 == 'data-annalysis') active @endif"><a href="{{ url('hr/reports/data-annalysis') }}"><i class="las la-calendar-alt"></i>Data Analysis</a></li>
 @endif
           <!-- aminul route create menu -->
           

@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\Hr\AttendanceBonusConfig;
 use App\Models\Hr\Benefits;
 use App\Models\Hr\HrMonthlySalary;
+use App\Models\Hr\PartialSalary;
 use App\Models\Hr\SalaryAddDeduct;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Repository\Hr\AttendanceProcessRepository;
@@ -46,6 +47,7 @@ class SalaryRepository implements SalaryInterface
                 $sum->bankPayable   = $q->sum('bank_payable');
                 $sum->stamp         = $q->sum('stamp');
                 $sum->tds           = $q->sum('tds');
+                $sum->advanceAmount = $q->sum('partial_amount');
                 $sum->salaryPayable = $q->sum('salary_payable');
                 $sum->totalPayable  = $q->sum('total_payable');
                 $sum->foodAmount    = $q->sum('food_deduct');
@@ -91,6 +93,7 @@ class SalaryRepository implements SalaryInterface
             $q->as_subsection_id = $q->sub_section_id;
             $q->as_designation_id = $q->designation_id;
             $q->food_deduct = $getFoodDeduct[$q->as_id]??0;
+            $q->serial = $q->as_oracle_sl.$q->temp_id;
             unset($q->unit_id, $q->location_id, $q->sub_section_id, $q->designation_id);
             return $q;
         });
@@ -161,6 +164,7 @@ class SalaryRepository implements SalaryInterface
         $sum->totalStamp       = $data->sum('stamp');
         $sum->totalTax         = $data->sum('tds');
         $sum->totalAttBonus    = $data->sum('attendance_bonus');
+        $sum->totalAdvanceAmount = $data->sum('partial_amount');
         $sum->totalEmployees   = $data->count();
         $sum->totalFood        = $data->sum('food_deduct');
         $sum->totalOTHourAmount   = $data->sum(function ($s) {
@@ -307,14 +311,17 @@ class SalaryRepository implements SalaryInterface
         $salaryPayable = $totalGrossPay - ($getAbsentDeduct + $getHalfDeduct + $value['deductCost'] + $value['stamp']);
 
         $otAmount = ((float)($overtime_rate) * ($value['otCount']));
+        // check and include partial salary
+        $partialAmount = PartialSalary::getEmployeeWisePartialAmount($value);
         
-        $totalPayable = ceil((float)($salaryPayable + $otAmount + $value['deductSalaryAdd'] + $value['attBonus'] + $value['productionBonus'] + $value['leaveAdjust'] + $value['salaryAdd'] + $value['incrementAdjust']));
+        $totalPayable = ceil((float)($salaryPayable + $otAmount + $value['deductSalaryAdd'] + $value['attBonus'] + $value['productionBonus'] + $value['leaveAdjust'] + $value['salaryAdd'] + $value['incrementAdjust']) - $partialAmount);
         return [
             'salaryPayable' => $salaryPayable,
             'overtime_rate' => $overtime_rate,
             'totalPayable'  => $totalPayable,
             'absentDeduct'  => $getAbsentDeduct,
-            'halfDeduct'    => $getHalfDeduct
+            'halfDeduct'    => $getHalfDeduct,
+            'partialAmount' => $partialAmount
         ];
     }
 
@@ -337,6 +344,12 @@ class SalaryRepository implements SalaryInterface
             $cashPayable = 0;
             $bankPayable = $value['totalPayable'];
         }else{
+            if(isset($value['partialAmount']) && $value['partialAmount'] > 0){
+                $bankParcent = round(($value['ben_bank_amount']/$value['ben_current_salary'])*100, 2);
+                $payBank = ceil(($value['totalPayable']/100)*$bankParcent);
+                $value['ben_bank_amount'] = $payBank;
+            }
+
             if($value['ben_bank_amount'] <= $value['totalPayable']){
                 $cashPayable = $value['totalPayable'] - $value['ben_bank_amount'];
                 $bankPayable = $value['ben_bank_amount'];
@@ -399,6 +412,7 @@ class SalaryRepository implements SalaryInterface
                 'stamp' => $value['stamp'],
                 'pay_status' => $value['payStatus'],
                 'emp_status' => $value['as_status'],
+                'partial_amount' => $value['partialAmount'],
                 'total_payable' => $value['totalPayable'],
                 'cash_payable' => $value['cashPayable'],
                 'bank_payable' => $value['bankPayable'],

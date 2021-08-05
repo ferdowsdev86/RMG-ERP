@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessAttendanceIntime;
 use App\Jobs\ProcessAttendanceOuttime;
 use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
@@ -17,6 +18,7 @@ use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\YearlyHolyDay;
 use App\Repository\Hr\AttendanceProcessRepository;
 use App\Repository\Hr\SalaryRepository;
+use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use DB;
@@ -27,14 +29,16 @@ class TestXYZController extends Controller
 {
     protected $attProcess;
     protected $salary;
-    function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary)
+    protected $shiftRepository;
+    function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository)
     {
         $this->attProcess = $attProcess;
         $this->salary = $salary;
+        $this->shiftRepository = $shiftRepository;
     }
     public function rfidUpdate()
     {
-        return $this->shiftAssigned();
+        return $this->lateCheck();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -233,7 +237,7 @@ class TestXYZController extends Controller
         $section = section_by_id();
         $department = department_by_id();
         $d = [];
-        // $getData = DB::table('hr_attendance_mbm AS m')
+        // $getData = DB::table('hr_attendance_ceil AS m')
         //     ->select('ba.associate_id', 'ba.as_oracle_code', 'ba.as_department_id', 'ba.as_section_id', 'ba.as_name','m.*', 'b.hr_shift_end_time', 'b.hr_shift_break_time')
         //     ->whereIn('m.in_date', ['2021-03-12', '2021-03-19'])
         //     // ->whereIn('m.as_id', $getBasic)
@@ -263,16 +267,20 @@ class TestXYZController extends Controller
         // }
         // return (new FastExcel(collect($d)))->download('Ot missing(12 19).xlsx');
         // dd($getData);
+        $tb = 'hr_attendance_cew AS m';
+        $tb1 = 'hr_attendance_cew';
+        $uniti = [8];
+        $aunit = 8;
         $getBasic = DB::table('hr_as_basic_info')
         ->where('as_ot', 1)
-        ->whereIn('as_unit_id', [8])
+        ->whereIn('as_unit_id', $uniti)
         ->where('as_status', 1)
         ->pluck('as_id');
         $getat = [];
         for($i=1; $i<=31; $i++) {
-            $getData = DB::table('hr_attendance_cew AS m')
+            $getData = DB::table($tb)
             ->select('ba.associate_id', 'ba.as_oracle_code', 'ba.as_department_id', 'ba.as_section_id', 'ba.as_name','m.*', 'b.hr_shift_end_time', 'b.hr_shift_break_time')
-            ->where('m.in_date', '2021-03-'.$i)
+            ->where('m.in_date', '2021-07-'.$i)
             ->whereIn('m.as_id', $getBasic)
             ->leftJoin('hr_shift AS b', function($q){
                 $q->on('b.hr_shift_code', 'm.hr_shift_code');
@@ -298,6 +306,12 @@ class TestXYZController extends Controller
         }
 
         foreach ($getat as $att) {
+            if($att->in_time && $att->out_time){
+                $queue = (new ProcessAttendanceOuttime($tb, $att->id, $aunit))
+                        ->delay(Carbon::now()->addSeconds(2));
+                        dispatch($queue);
+            }
+            
             $d[] = array(
                 'Oracle Id' => $att->as_oracle_code,
                 'Associate Id' => $att->associate_id,
@@ -310,6 +324,69 @@ class TestXYZController extends Controller
             );
         }
         return (new FastExcel(collect($d)))->download('Ot missing.xlsx');
+        
+    }
+
+    public function lateCheck()
+    {
+        $section = section_by_id();
+        $department = department_by_id();
+        $d = [];
+        $tb = 'hr_attendance_mbm';
+        $tableName = $tb.' AS m';
+        $asUnit = [1,4,5];
+        $aunit = 1;
+        $yearMonth = '2021-07-';
+        $getat = [];
+        for($i=1; $i<=1; $i++) {
+            $getData = DB::table($tableName)
+            ->select('ba.associate_id', 'ba.as_oracle_code', 'ba.as_department_id', 'ba.as_section_id', 'ba.as_name','m.*', 'b.hr_shift_start_time')
+            ->leftJoin('hr_shift AS b', function($q){
+                $q->on('b.hr_shift_code', 'm.hr_shift_code');
+            })
+            ->leftJoin('hr_as_basic_info AS ba', function($q){
+                $q->on('ba.as_id', 'm.as_id');
+            })
+            ->where('m.in_date', $yearMonth.$i)
+            ->where('m.late_status', 0)
+            ->get();
+
+            
+            foreach ($getData as $data) {
+                $flag = 0;
+                $shiftIntime = date('Y-m-d H:i:s', strtotime('+2 minute', strtotime($data->in_date.' '.$data->hr_shift_start_time)));
+                $intime = date('Y-m-d H:i:s', strtotime($data->in_time));
+                if(strtotime($intime) > strtotime($shiftIntime)){
+                    $flag = 1;
+                    $getat[$data->as_id.' '.$data->in_date] = $data;
+                }else if($data->remarks == 'DSI'){
+                    $flag = 1;
+                    $getat[$data->as_id.' '.$data->in_date] = $data;
+                }
+
+                if($flag == 1){
+                    $queue = (new ProcessAttendanceIntime($tb, $data->id, $aunit))
+                            ->delay(Carbon::now()->addSeconds(2));
+                            dispatch($queue);
+                }
+
+            }
+        }
+
+        foreach ($getat as $att) {
+            $d[] = array(
+                'Oracle Id' => $att->as_oracle_code,
+                'Associate Id' => $att->associate_id,
+                'Name' => $att->as_name,
+                'Department' => $department[$att->as_department_id]['hr_department_name']??'',
+                'Section' => $section[$att->as_section_id]['hr_section_name']??'',
+                'Date' =>  date('m/d/Y', strtotime($att->in_date)),
+                'In Time' => date('H:i:s', strtotime($att->in_time)),
+                'Out Time' => date('H:i:s', strtotime($att->out_time)),
+                'late' => $att->late_status
+            );
+        }
+        return (new FastExcel(collect($d)))->download('late missing.xlsx');
         
     }
     public function earlyarPunchCheck()
@@ -2015,10 +2092,10 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId =6936;//15794;//9071; //3762;
+        $asId =8253;//15794;//9071; //3762;
         $year = 2021;
-        $month = '06';
-        $totalDay = 30;
+        $month = '07';
+        $totalDay = 31;
         return $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
     }
 
@@ -2303,77 +2380,7 @@ class TestXYZController extends Controller
     }
     public function incentiveBonusAql($value='')
     {
-        $getData = array(
-            0 => array('ID' => '1000', 'amount' => '40'),
-            1 => array('ID' => '1001', 'amount' => '40'),
-            2 => array('ID' => '1024', 'amount' => '40'),
-            3 => array('ID' => '1031', 'amount' => '40'),
-            4 => array('ID' => '1044', 'amount' => '40'),
-            5 => array('ID' => '1047', 'amount' => '40'),
-            6 => array('ID' => '1079', 'amount' => '40'),
-            7 => array('ID' => '1089', 'amount' => '40'),
-            8 => array('ID' => '1115', 'amount' => '40'),
-            9 => array('ID' => '1117', 'amount' => '40'),
-            10 => array('ID' => '1121', 'amount' => '40'),
-            11 => array('ID' => '1127', 'amount' => '40'),
-            12 => array('ID' => '1213', 'amount' => '40'),
-            13 => array('ID' => '1220', 'amount' => '40'),
-            14 => array('ID' => '1236', 'amount' => '40'),
-            15 => array('ID' => '1241', 'amount' => '40'),
-            16 => array('ID' => '1257', 'amount' => '40'),
-            17 => array('ID' => '1314', 'amount' => '40'),
-            18 => array('ID' => '1323', 'amount' => '40'),
-            19 => array('ID' => '1329', 'amount' => '40'),
-            20 => array('ID' => '1347', 'amount' => '40'),
-            21 => array('ID' => '1385', 'amount' => '40'),
-            22 => array('ID' => '1387', 'amount' => '40'),
-            23 => array('ID' => '1397', 'amount' => ''),
-            24 => array('ID' => '1429', 'amount' => '40'),
-            25 => array('ID' => '1468', 'amount' => '40'),
-            26 => array('ID' => '1469', 'amount' => ''),
-            27 => array('ID' => '1475', 'amount' => '40'),
-            28 => array('ID' => '1483', 'amount' => '40'),
-            29 => array('ID' => '1491', 'amount' => '40'),
-            30 => array('ID' => '1498', 'amount' => '40'),
-            31 => array('ID' => '1543', 'amount' => '40'),
-            32 => array('ID' => '1579', 'amount' => '40'),
-            33 => array('ID' => '1617', 'amount' => '40'),
-            34 => array('ID' => '1714', 'amount' => '40'),
-            35 => array('ID' => '1719', 'amount' => '40'),
-            36 => array('ID' => '1725', 'amount' => '40'),
-            37 => array('ID' => '1889', 'amount' => '40'),
-            38 => array('ID' => '2157', 'amount' => '40'),
-            39 => array('ID' => '2354', 'amount' => '40'),
-            40 => array('ID' => '2465', 'amount' => '40'),
-            41 => array('ID' => '2540', 'amount' => '40'),
-            42 => array('ID' => '2588', 'amount' => '40'),
-            43 => array('ID' => '2682', 'amount' => '40'),
-            44 => array('ID' => '2732', 'amount' => ''),
-            45 => array('ID' => '2741', 'amount' => '40'),
-            46 => array('ID' => '112833', 'amount' => '40'),
-            47 => array('ID' => '2846', 'amount' => '40'),
-            48 => array('ID' => '2866', 'amount' => '40'),
-            49 => array('ID' => '2956', 'amount' => '25'),
-            50 => array('ID' => '3047', 'amount' => '25'),
-            51 => array('ID' => '3053', 'amount' => '25'),
-            52 => array('ID' => '3183', 'amount' => '25'),
-            53 => array('ID' => '3584', 'amount' => '25'),
-            54 => array('ID' => '3637', 'amount' => ''),
-            55 => array('ID' => '3757', 'amount' => '25'),
-            56 => array('ID' => '3898', 'amount' => '40'),
-            57 => array('ID' => '4047', 'amount' => '40'),
-            58 => array('ID' => '4049', 'amount' => '40'),
-            59 => array('ID' => '4204', 'amount' => '40'),
-            60 => array('ID' => '6258', 'amount' => '40'),
-            61 => array('ID' => '111797', 'amount' => '40'),
-            62 => array('ID' => '112797', 'amount' => '40'),
-            63 => array('ID' => '113097', 'amount' => '40'),
-            64 => array('ID' => '111937', 'amount' => '40'),
-            65 => array('ID' => '112828', 'amount' => '40'),
-            66 => array('ID' => '111930', 'amount' => '40'),
-            67 => array('ID' => '111936', 'amount' => '40'),
-            68 => array('ID' => '112799', 'amount' => '40'),
-        );
+        $getData = array();
         $d = [];
         $ud = [];
         foreach($getData as $data){
@@ -2622,5 +2629,306 @@ class TestXYZController extends Controller
         }
 
         return $d;
+    }
+
+    public function attendanceDateTime($value='')
+    {
+        $getData = [];
+        $re = [];
+        foreach($getData as $data){
+            $l = explode(',', $data);
+            // 3,4
+            $date = date('Y-m-d H:i:s', strtotime('-9 hour', strtotime($l[3].' '.$l[4])));
+            $nDate = date('Y/m/d', strtotime($date));
+            $nTime = date('H:i:s', strtotime($date));
+            $re[] = ',,'.$l[2].','.$nDate.','.$nTime;
+
+        }
+        return $re;
+    }
+
+    public function defaultPunch()
+    {
+        $getData = [];
+        $re = [];
+        foreach($getData as $data){
+            $as_info = Employee::where('as_rfid_code', $data)->first();
+            $today = date('Y-m-d', strtotime('2021-08-01'));
+            $getShift = $this->shiftRepository->getEmployeeShiftByDate($as_info->associate_id, $today);
+
+            $shift = $getShift->time;
+            $shift_start_time   = $shift->hr_shift_start_time;
+            $intime = date('Y-m-d H:i:s', strtotime('-5 minute', strtotime($today.' '.$shift_start_time)));
+            $nDate = date('Y/m/d', strtotime($intime));
+            $nTime = date('H:i:s', strtotime($intime));
+            $re[] = ',,'.$data.','.$nDate.','.$nTime;
+            // $tableName = get_att_table($as_info->as_unit_id);
+            // DB::table($tableName)->insertOrIgnore([
+            //     'as_id' => $as_info->as_id,
+            //     'in_date' => $today,
+            //     'remarks' => 'BM',
+            //     'in_time' => $intime,
+            //     'late_status' => 0,
+            //     'hr_shift_code' => $shift->hr_shift_code,
+            //     'in_unit' => $as_info->as_unit_id
+            // ]);
+            // DB::table('hr_absent')->where('associate_id', $as_info->associate_id)->where('date', $today)->delete();
+        }
+        return $re;
+    }
+
+    public function holidayEntry()
+    {
+        $getEmployee = DB::table('hr_as_basic_info')
+        ->whereIn('as_unit_id', [1,4,5])
+        ->where('as_department_id', '!=', 67)
+        ->where('as_subsection_id', '!=', 108)
+        ->where('as_status', 1)
+        ->get();
+        foreach($getEmployee as $emp){
+            if($emp->shift_roaster_status == 0){
+                DB::table('holiday_roaster')
+                ->where('as_id', $emp->associate_id)
+                ->whereIn('date', ['2021-07-24', '2021-07-25', '2021-07-26', '2021-07-27'])
+                ->delete();
+            }else{
+                DB::table('holiday_roaster')
+                ->updateOrInsert([
+                    'as_id' => $emp->associate_id,
+                    'date'  => '2021-07-24'
+                ],
+                [
+                    'year' => '2021',
+                    'month' => '07',
+                    'remarks' => 'Holiday',
+                    'comment' => 'Eid UL Adha Replace Holiday(04-06-2021)',
+                    'status' => 1
+                ]);
+
+                DB::table('holiday_roaster')
+                ->updateOrInsert([
+                    'as_id' => $emp->associate_id,
+                    'date'  => '2021-07-25'
+                ],
+                [
+                    'year' => '2021',
+                    'month' => '07',
+                    'remarks' => 'Holiday',
+                    'comment' => 'Eid UL Adha Replace Holiday(18-06-2021)',
+                    'status' => 1
+                ]);
+
+                DB::table('holiday_roaster')
+                ->updateOrInsert([
+                    'as_id' => $emp->associate_id,
+                    'date'  => '2021-07-26'
+                ],
+                [
+                    'year' => '2021',
+                    'month' => '07',
+                    'remarks' => 'Holiday',
+                    'comment' => 'Eid UL Adha Replace Holiday(02-07-2021)',
+                    'status' => 1
+                ]);
+
+                DB::table('holiday_roaster')
+                ->updateOrInsert([
+                    'as_id' => $emp->associate_id,
+                    'date'  => '2021-07-27'
+                ],
+                [
+                    'year' => '2021',
+                    'month' => '07',
+                    'remarks' => 'Holiday',
+                    'comment' => 'Eid UL Adha Replace Holiday(16-07-2021)',
+                    'status' => 1
+                ]);
+            }
+        }
+        return 'success';
+    }
+
+    public function holidayRosterEntry()
+    {
+        $getEmployee = DB::table('hr_as_basic_info')
+        ->whereIn('as_unit_id', [1,4,5])
+        // ->where('as_department_id', '!=', 67)
+        // ->where('as_subsection_id', '!=', 108)
+        ->where('as_status', 1)
+        ->get()
+        ->keyBy('associate_id');
+
+        $getData = array(
+            '21E000586A' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '21D111316N' => array(0 => '6/4/2021', 1 => '6/22/2021', 2 => '7/6/2021', 3 => '', 4 => ''),
+            '21D111317N' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '21E112098N' => array(0 => '', 1 => '6/10/2021', 2 => '6/24/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '21F113495N' => array(0 => '', 1 => '', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '21F113670N' => array(0 => '', 1 => '', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '21A700417P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '21C700631P' => array(0 => '', 1 => '6/6/2021', 2 => '6/23/2021', 3 => '7/7/2021', 4 => '7/16/2021'),
+            '21C700639P' => array(0 => '6/7/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => ''),
+            '21C700640P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '21C700641P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
+            '21C700649P' => array(0 => '6/7/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => ''),
+            '21C700650P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => ''),
+            '21C700651P' => array(0 => '6/4/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => ''),
+            '21C700658P' => array(0 => '6/8/2021', 1 => '6/22/2021', 2 => '7/6/2021', 3 => '', 4 => ''),
+            '21C700659P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '21C700660P' => array(0 => '6/10/2021', 1 => '6/24/2021', 2 => '7/8/2021', 3 => '', 4 => ''),
+            '21C700661P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
+            '21C700691P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
+            '21D700692P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '21D700694P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
+            '21D700700P' => array(0 => '6/4/2021', 1 => '6/22/2021', 2 => '7/6/2021', 3 => '', 4 => ''),
+            '21D700701P' => array(0 => '6/8/2021', 1 => '6/22/2021', 2 => '7/6/2021', 3 => '', 4 => ''),
+            '21D700702P' => array(0 => '6/4/2021', 1 => '6/23/2021', 2 => '7/14/2021', 3 => '', 4 => ''),
+            '21E700703P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
+            '21E700705P' => array(0 => '6/7/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => '7/19/2021'),
+            '21E700709P' => array(0 => '6/9/2021', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
+            '21E700710P' => array(0 => '6/10/2021', 1 => '6/24/2021', 2 => '7/8/2021', 3 => '', 4 => ''),
+            '21F700711P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '21F700712P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '21F700713P' => array(0 => '6/4/2021', 1 => '6/24/2021', 2 => '7/8/2021', 3 => '', 4 => ''),
+            '21F700714P' => array(0 => '6/4/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
+            '21F700715P' => array(0 => '6/4/2021', 1 => '6/24/2021', 2 => '7/8/2021', 3 => '', 4 => ''),
+            '21F700717P' => array(0 => '6/4/2021', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
+            '21F700719P' => array(0 => '6/4/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => ''),
+            '21F700721P' => array(0 => '6/14/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => ''),
+            '21F700724P' => array(0 => '6/4/2021', 1 => '6/24/2021', 2 => '7/8/2021', 3 => '', 4 => ''),
+            '21F700725P' => array(0 => '6/4/2021', 1 => '6/19/2021', 2 => '7/3/2021', 3 => '', 4 => ''),
+            '21F700726P' => array(0 => '6/4/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
+            '21F700727P' => array(0 => '6/4/2021', 1 => '6/24/2021', 2 => '7/8/2021', 3 => '', 4 => ''),
+            '21F700728P' => array(0 => '', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
+            '21F700729P' => array(0 => '', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
+            '21F700731P' => array(0 => '', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
+            '21F700732P' => array(0 => '', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => '7/19/2021'),
+            '21F700733P' => array(0 => '', 1 => '', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '21F700734P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '21F700735P' => array(0 => '', 1 => '', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '21F700736P' => array(0 => '', 1 => '6/26/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
+            '21G700737P' => array(0 => '', 1 => '', 2 => '', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '21G700738P' => array(0 => '', 1 => '', 2 => '', 3 => '', 4 => '7/16/2021'),
+            '21G700739P' => array(0 => '', 1 => '', 2 => '', 3 => '', 4 => ''),
+            '89L700007P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '13J700004P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '96A100002N' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '98H700019P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '20K700398P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
+            '20K700401P' => array(0 => '6/8/2021', 1 => '6/22/2021', 2 => '7/6/2021', 3 => '', 4 => ''),
+            '20K700403P' => array(0 => '6/7/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => '7/19/2021'),
+            '12G700031P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '05A700033P' => array(0 => '6/8/2021', 1 => '6/22/2021', 2 => '7/6/2021', 3 => '', 4 => ''),
+            '17G700011P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '96E700032P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
+            '11J700030P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '11J700005P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '99E100003N' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '96G100004N' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '19G700055P' => array(0 => '6/7/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => '7/19/2021'),
+            '18L700065P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
+            '15F700039P' => array(0 => '6/10/2021', 1 => '6/24/2021', 2 => '7/8/2021', 3 => '', 4 => ''),
+            '17M700034P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '06H700027P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '20K700395P' => array(0 => '6/7/2021', 1 => '6/21/2021', 2 => '7/12/2021', 3 => '', 4 => '7/19/2021'),
+            '08F700020P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
+            '11L700058P' => array(0 => '6/9/2021', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
+            '13J700026P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '19L700379P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '19G700085P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
+            '89L700029P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
+            '20K700404P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '20L700405P' => array(0 => '6/7/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => ''),
+            '05B700024P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '19G700073P' => array(0 => '6/9/2021', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
+            '09F700052P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/6/2021', 4 => '7/16/2021'),
+            '19G700086P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
+            '20L700409P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/6/2021', 4 => '7/16/2021'),
+            '19K700362P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '17M700063P' => array(0 => '6/9/2021', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
+            '20L700408P' => array(0 => '6/9/2021', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
+            '13L700028P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '12L700018P' => array(0 => '6/4/2021', 1 => '6/18/2021', 2 => '7/2/2021', 3 => '', 4 => ''),
+            '19K700357P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
+            '14E700023P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
+            '19K700355P' => array(0 => '6/9/2021', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
+            '19K700358P' => array(0 => '6/9/2021', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
+            '17E700001P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '02M700022P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '19K700364P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
+            '10A700002P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '17E700044P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
+            '20M700412P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '15M700038P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
+            '04G700021P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => ''),
+            '10F700043P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '14J700092P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '19L700370P' => array(0 => '6/8/2021', 1 => '6/22/2021', 2 => '7/6/2021', 3 => '', 4 => ''),
+            '18C700093P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
+            '19L700369P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
+            '19L700373P' => array(0 => '6/7/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => ''),
+            '14L700059P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
+            '18J700060P' => array(0 => '6/8/2021', 1 => '6/22/2021', 2 => '7/6/2021', 3 => '', 4 => ''),
+            '12D700017P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '12E700042P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '17J700045P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '19D700080P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '16E700069P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
+            '15J700072P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
+            '17K700089P' => array(0 => '6/10/2021', 1 => '6/24/2021', 2 => '7/8/2021', 3 => '', 4 => ''),
+            '16E700066P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
+            '18G700078P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '15K700040P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '12L700036P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '12M700035P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '99G000002A' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '13G700013P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '13B700012P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '15K700053P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '15L700037P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '17H700050P' => array(0 => '6/3/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
+            '18B700025P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '18C700051P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+            '16M700008P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
+        );
+        
+        foreach($getData as $key=> $value){
+            if(isset($getEmployee[$key])){
+                $date = '2021-07-27';
+                $val = $value[4];
+                if($val != ''){
+                    $remarks = date('d-m-Y', strtotime($val));
+                    $msg = 'Eid UL Adha Replace Holiday('.$remarks.')';
+                    DB::table('holiday_roaster')
+                    ->updateOrInsert([
+                        'as_id' => $getEmployee[$key]->associate_id,
+                        'date'  => $date
+                    ],
+                    [
+                        'year' => '2021',
+                        'month' => '07',
+                        'remarks' => 'Holiday',
+                        'comment' => $msg,
+                        'status' => 1
+                    ]);
+                }else{
+                    DB::table('holiday_roaster')
+                    ->updateOrInsert([
+                        'as_id' => $getEmployee[$key]->associate_id,
+                        'date'  => $date
+                    ],
+                    [
+                        'year' => '2021',
+                        'month' => '07',
+                        'remarks' => 'Holiday',
+                        'comment' => null,
+                        'status' => 1
+                    ]);
+                }
+                
+            }
+            
+        }
+        return 'success';
     }
 }

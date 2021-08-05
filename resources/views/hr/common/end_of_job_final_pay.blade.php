@@ -2,7 +2,7 @@
     <i class="fa fa-print"></i> 
 </button>
 <div class="col-xs-12 no-padding-left" id="payment_slip_data" style="font-size: 12px;">
-    <div class="tinyMceLetter" name="job_application" id="job_application" style="font-size: 12px;">
+    <div class="tinyMceLetter" name="job_application" id="job_application" style="font-size: 12px;text-align: left;">
         <?php
         date_default_timezone_set('Asia/Dhaka');
         $en = array('0','1','2','3','4','5','6','7','8','9');
@@ -17,6 +17,7 @@
         <style type="text/css">
             table{
                 font-size: 12px;
+                text-align: left;
             }
             p span{font-size: 12px !important;}
             .table-bordered {
@@ -62,18 +63,18 @@
             @php
                 $perbasic = eng_to_bn(bn_money(round($employee->ben_basic/30,2)));
                 $pergross = eng_to_bn(bn_money(round($employee->ben_current_salary/30,2)));
-                $total_1 = round(($benefits->earn_leave_amount + $benefits->service_benefits + $benefits->death_benefits),2);
+                $total_1 = number_format(($benefits->earn_leave_amount + $benefits->service_benefits + $benefits->death_benefits),2,".","");
                 $total_s1 = eng_to_bn(bn_money($total_1));
                 $total_s2 = $total_1;
                 $total_s = 0;
                 if($benefits->benefit_on == 2 && $benefits->notice_pay_month > 0){
-                    $total_s2 = $total_1 - $benefits->notice_pay;
+                    $total_s2 = number_format($total_1 - $benefits->notice_pay,2,".","");
                     $total_s = $benefits->notice_pay;
                 }
 
                 if($benefits->benefit_on == 3 && $benefits->notice_pay_month > 0){
                     $total_s = $benefits->notice_pay;
-                    $total_s2 = $total_1 + $benefits->notice_pay;
+                    $total_s2 = number_format($total_1 + $benefits->notice_pay,2,".","");
                 }
 
             @endphp
@@ -124,13 +125,13 @@
                 <td>মঞ্জুরীকৃত বাৎসরিক/প্রাপ্ত ছুটি</td>
                 <td class="center">{{eng_to_bn($benefits->earned_leave)}}</td>
                 <td class="center">{{$pergross}}</td>
-                <td class="right">{{eng_to_bn(bn_money($benefits->earn_leave_amount))}}</td>
+                <td class="right">{{eng_to_bn(bn_money(number_format($benefits->earn_leave_amount,2,".","")))}}</td>
             </tr>
             <tr>
                 <td>প্রাপ্ত/মঞ্জুরীকৃত সার্ভিস বেনিফিট</td>
                 <td class="center">{{eng_to_bn($benefits->service_days)}}</td>
                 <td class="center">{{$perbasic}}</td>
-                <td class="right">{{eng_to_bn(bn_money($benefits->service_benefits))}}</td>
+                <td class="right">{{eng_to_bn(bn_money(number_format($benefits->service_benefits,2,".","")))}}</td>
             </tr>
             <tr>
                 <td colspan="4"></td>
@@ -140,7 +141,7 @@
                 <td>মৃত্যুজনিত বেনিফিট</td>
                 <td class="center">{{eng_to_bn($benefits->death_days)}}</td>
                 <td class="center">{{$perbasic}}</td>
-                <td class="right">{{eng_to_bn(bn_money($benefits->death_benefits))}}</td>
+                <td class="right">{{eng_to_bn(bn_money(number_format($benefits->death_benefits,2,".","")))}}</td>
             </tr>
             @endif
             <tr>
@@ -163,7 +164,7 @@
                 <td>নোটিশ পে</td>
                 <td class="center"> {{eng_to_bn($benefits->notice_pay_month)}} </td>
                 <td class="center"> {{eng_to_bn(bn_money($employee->ben_basic))}} </td>
-                <td class="right">{{eng_to_bn(bn_money($benefits->notice_pay))}}</td>
+                <td class="right">{{eng_to_bn(bn_money(number_format($benefits->notice_pay,2,".","")))}}</td>
             </tr>
             @endif 
             <tr>
@@ -181,8 +182,8 @@
                 <td colspan="4"></td>
             </tr>
             <tr>
-                <td colspan="2">৭। চূড়ান্ত প্র্যাপ্য/পরিশোধিত মোট টাকা</td>
-                <td colspan="2"><b>{{eng_to_bn(bn_money($total_s2))}}  টাকা </b></td>
+                <td colspan="3">৭। চূড়ান্ত প্র্যাপ্য/পরিশোধিত মোট টাকা</td>
+                <td ><b>{{eng_to_bn(bn_money(number_format($benefits->total_amount,2,".","")))}}  টাকা </b></td>
             </tr>
             <tr>
                 <td colspan="4"><br></td>
@@ -192,7 +193,7 @@
 
                     @php
                         $bnConvert = new BnConvert();
-                        $toword = $bnConvert->bnMoney($total_s2);
+                        $toword = $bnConvert->bnMoney($benefits->total_amount);
 
                     @endphp
                     <strong>কথায়ঃ {{$toword}} মাত্র </strong>

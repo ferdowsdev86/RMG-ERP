@@ -40,7 +40,7 @@
                         </tr>
                     </table>
                     <h2><strong>বিষয়ঃ  মজুরী বৃদ্ধি প্রসঙ্গে।</strong></h2>
-                    <p > <strong>জনাব/জনাবা,</strong></p>
+                    <p > <strong id="dearStatus2"></strong></p>
                     <p style="text-align: justify;line-height: 30px;">আনন্দের সাথে জানানো যাইতেছে যে, আপনার বিগত দিনের কার্যাবলী সন্তোষজনক বিবেচিত হওয়ায় কর্তৃপক্ষ আপনাকে আপনার পূর্বের মজুরী <strong id="bn_prev_salary"></strong> হইতে <strong id="bn_incr"></strong> টাকা বৃদ্ধি করেছেন। আপনার বর্তমান মাসিক মজুরি হইবে সর্বমোট <strong id="bn_present_salary"></strong>   যাহা <strong id="bn_effective_date"></strong>  ইং তারিখ হইতে কার্যকর হইবে।</p>
                     <br> <br>
                     <p>আপনার বেতনভাতা ও অন্যান্য সুযোগ-সুবিধাদি বর্তমান নিয়ম অনুযায়ী বলবৎ থাকিবে।</p>

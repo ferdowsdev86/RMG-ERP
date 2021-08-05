@@ -324,41 +324,54 @@
         var employee = $("#as_id").val();
         var files = $("#files1").val();
         
-        if(employee.length > 0 && files !== ''){
-            $("#result-show").show().html(loader);
-            $.ajax({
-                type: "post",
-                url: '{{ url("hr/employee/get-file")}}',
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                },
-                data: form.serialize(), // serializes the form's elements.
-                success: function(response)
-                {
-                    if(response.view !== 'error'){
-                        setTimeout(() => {
-                            $("#result-show").html(response.view);
-                        }, 1000);
-                    }
-                },
-                error: function (reject) {
-                }
-            });
-        }else{
-            console.log(files);
-            if(employee.length === 0){
-                $.notify("Please Select At Least One Employee", 'error');
-            }
-            if(files === ''){
-                $.notify("Please Select a file type", 'error');
-            }
-        }
+        if(employee.length > 0 && files=='inc_promo_his'){
+           
+            indi_history(employee);  
+
+        }else
+        {
+
+                        if(employee.length > 0 && files !== ''){
+                            $("#result-show").show().html(loader);
+                            $.ajax({
+                                type: "post",
+                                url: '{{ url("hr/employee/get-file")}}',
+                                headers: {
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                },
+                                data: form.serialize(), // serializes the form's elements.
+                                success: function(response)
+                                {
+                                    if(response.view !== 'error'){
+                                        setTimeout(() => {
+                                            $("#result-show").html(response.view);
+                                        }, 1000);
+                                    }
+                                },
+                                error: function (reject) {
+                                }
+                            });
+                        }else{
+                            console.log(files);
+                            if(employee.length === 0){
+                                $.notify("Please Select At Least One Employee", 'error');
+                            }
+                            if(files === ''){
+                                $.notify("Please Select a file type", 'error');
+                            }
+                        }
+        }            
+    
     }
+            
 
     //multiple salary sheet
     function multiple() {
         var form = $("#unitWiseSalary");
         var files = $("#files").val();
+        if (files == 'inc_promo_his'){
+        $.notify("Increment Promotion Hostory only for single employee", 'error'); 
+        }else{
         if(files !== ''){
             $("#result-show").show().html(loader);
             $.ajax({
@@ -384,8 +397,33 @@
         }else{
             $.notify("Please Select a file type", 'error');
         }
+        }
     }
     
+
+
+    function indi_history(id = null) {
+        // console.log(id.length);
+        // dd(id);
+if (id.length==2){
+    $.notify("Please select only single employee", 'error');
+
+}else{
+     $("#result-show").show().html(loader);
+    $.ajax({
+    type:'get',  
+    url: '{{url("hr/employee/get-history/")}}/'+id,   
+    data:{
+    'month':$('#month').val(),
+    },
+    success:function(data){
+    $("#result-show").html(data);
+    }
+    });
+    }
+    }
+
+
     
 </script>
 @endpush

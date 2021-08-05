@@ -88,7 +88,7 @@
 	    </div>
 	    <div class="panel">
 	    	<div class="panel-heading">
-	    		<form id="formReport" role="form" method="get" action="{{ url("hr/audit/fetch/maternity_leave") }}" >
+	    		<form id="formReport" role="form" method="get" action="{{ url("hr/audit/fetch/end-of-job") }}" >
                     @csrf
 		    		<div class="row pl-0">
 		    			<div class="col-sm-6">
@@ -161,7 +161,7 @@
 	      </div>
 	      <div class="modal-body" style="padding-top: 0;background: #f1f1f1;">
 	      	<div class="d-flex justify-content-center">
-		        <div style="width: 850px;" class="maternity-content-result  bg-white p-3" id="maternity-content-result"></div>
+		        <div style="width: 850px;" class="eob-content-result  bg-white p-3" id="eob-content-result"></div>
 	      	</div>
 	      </div>
 	      
@@ -169,7 +169,7 @@
 	  </div>
 	</div>
 	<!-- audit action -->
-	<div class="modal fade apps-modal" id="maternityAudit" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+	<div class="modal fade apps-modal" id="eobAudit" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
     
 
     	<div class="modal-dialog modal-dialog-centered" role="document">
@@ -180,10 +180,11 @@
             	<hr>
                 <div class="row">
                     <div class="col-md-12 ml-auto mr-auto">
-                	    <p class="font-weight-bold mb-2"> Status </p>
+                    	<div class="info"></div>
+                	    <p class="font-weight-bold mb-2"> Accept </p>
                     	<div class="custom-control custom-switch custom-switch-icon custom-switch-color custom-control-inline mb-2">
 
-                    	  <input type="hidden" id="audit-leave-id" value="">
+                    	  <input type="hidden" id="audit-eob-id" value="">
                           <div class="custom-switch-inner">
                              <input type="checkbox" class="custom-control-input bg-primary" id="audit-checked" checked="">
                              <label class="custom-control-label" for="audit-checked">
@@ -194,7 +195,7 @@
                        </div>
                     	<div class="form-group">
                     		<label class="font-weight-bold" for="audit-comment">Comment</label>
-                            <textarea id="audit-comment" class="form-control" placeholder="Search..." ></textarea> 
+                            <textarea id="audit-comment" class="form-control" placeholder="Write comments..." ></textarea> 
                     	</div>
                         </div>
                     </div>
@@ -215,53 +216,77 @@
 
 		$(document).on('click','#benefits', function(){
 			$('#right_modal_maternity').modal('show')
-			$("#maternity-content-result").html(loaderContent)
+			$("#eob-content-result").html(loaderContent)
 			var id = $(this).data('id');
 			$.ajax({
-		        url: '{{ url('hr/preview/maternity-benefits') }}/'+id,
+		        url: '{{ url('hr/preview/end-of-job-benefits') }}/'+id,
 		        type: "GET",
 		        success: function(response){
 		            if(response !== 'error'){
-		                $("#maternity-content-result").html(response);
+		                $("#eob-content-result").html(response);
 		            }else{
-		                $("#maternity-content-result").html('Nothing found!');
+		                $("#eob-content-result").html('Nothing found!');
 		            }
 		        }
     		});
 		});
+
+		$(document).on('click','#partial-salary', function(){
+			$('#right_modal_maternity').modal('show')
+			$("#eob-content-result").html(loaderContent)
+			var id = $(this).data('emp'), salary_date = $(this).data('salary-date');
+			$.ajax({
+		        url: '{{ url('hr/preview/partial-salary') }}?associate_id='+id+'&salary_date='+salary_date,
+		        type: "GET",
+		        success: function(response){
+		            if(response !== 'error'){
+		                $("#eob-content-result").html(response);
+		            }else{
+		                $("#eob-content-result").html('Nothing found!');
+		            }
+		        }
+    		});
+		});
+
 		$(document).on('click','#auditAction', function(){
-			$('#maternityAudit').modal('show')
-			$('#audit-leave-id').val($(this).data('id'));
+			$('#eobAudit').modal('show')
+			$('#audit-eob-id').val($(this).data('id'));
+		});
+
+		$(document).on('click','#crossReason', function(){
+			$('#eobAudit').modal('show')
+			$('#audit-eob-id').val($(this).data('id'));
+			$('#audit-comment').val($(this).data('comment'))
+			$('#audit-checked').val($(this).data('comment'))
 		});
 
 
 
 		$(document).on('click', '#audit-submit', function($q){
-			let leave_id = $('#audit-leave-id').val(),
+			let eob_id = $('#audit-eob-id').val(),
 			    status = ($('#audit-checked').is(":checked")?1:2),
 			    comment = $('#audit-comment').val()
 
 			$(this).attr('disabled',true)
-			console.log(leave_id,status,comment);
 			$.ajax({
-		        url: '{{ url('hr/audit/action/maternity_leave') }}',
+		        url: '{{ url('hr/audit/action/end-of-job') }}',
 		        type: "POST",
 		        data:{
 		        	'_token' : "{{ csrf_token() }}",
-		        	'id': leave_id,
+		        	'id': eob_id,
 		        	'status': status,
 		        	'comment': comment
 		        },
 		        success: function(response){
 
 		            if(response.status == 1){
-		            	$('.action-'+response.hr_maternity_leave_id).html('<i class="las la-check-circle text-success" style="font-size: 16px"></i>')
+		            	$('.action-'+response.hr_end_of_job_id).html('<i class="las la-check-circle text-success" style="font-size: 16px;cursor:pointer;" data-toggle="tooltip" data-placement="top" title="" data-original-title="Audited by ...... at '+response.audit_date+'"></i>')
 		            }else{
-		            	$('.action-'+response.hr_maternity_leave_id).html('<i class="las la-times-circle text-danger" style="font-size: 16px" id="crossReason" data-message="'+response.comment+'" data-date="'+response.date+'"></i>')
+		            	$('.action-'+response.hr_end_of_job_id).html('<i class="las la-times-circle text-danger" style="font-size: 16px" id="crossReason" data-id="'+response.hr_end_of_job_id+'" data-message="'+response.comment+'" data-date="'+response.date+'"></i>')
 		            }
 		            $('#audit-submit').attr('disabled',false)
-		            $('#maternityAudit').modal('hide')
-		            $('#audit-leave-id').val('')
+		            $('#eobAudit').modal('hide')
+		            $('#audit-eob-id').val('')
 			    	$('#audit-checked').prop("checked",true)
 			    	$('#audit-comment').val('')
 		        }

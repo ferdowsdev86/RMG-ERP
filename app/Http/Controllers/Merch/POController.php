@@ -181,7 +181,7 @@ class POController extends Controller
         $input = $request->all();
         $data['type'] = 'error';
         $data['value'] = [];
-        // return $input;
+//         return $input;
         DB::beginTransaction();
         try {
             // PO create
@@ -213,6 +213,7 @@ class POController extends Controller
             $poBOMCosting = collect($getOrderBOMCosting)->map(function($q) use ($poId) {
                 $data = collect($q)->toArray();
                 $data['ord_bom_id'] = $data['id'];
+                $data['gmt_qty'] = $data['garments_qty'];
                 $data['po_id'] = $poId;
                 $data['created_by'] = auth()->user()->id;
                 unset($data['id'], $data['stl_bom_id']);

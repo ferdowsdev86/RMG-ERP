@@ -56,12 +56,12 @@ class PoBOM extends Model
 
 	public static function getPoIdWisePoBOM($poId)
     {
-        return DB::table('mr_po_bom_costing_booking')
-
-			->select('id', 'mr_material_category_mcat_id AS mcat_id', 'mr_cat_item_id', 'item_description', 'clr_id', 'size', 'mr_supplier_sup_id', 'mr_article_id', 'uom', 'consumption', 'bom_term', 'precost_fob', 'precost_lc', 'precost_freight', 'precost_unit_price', 'extra_percent','gmt_qty', DB::raw('(consumption/100)*extra_percent AS qty'), DB::raw('((consumption/100)*extra_percent)+consumption AS total'),DB::raw('ceil((((consumption/100)*extra_percent)+consumption)*gmt_qty) AS requiredqty'), 'sl', 'depends_on', 'order_id', 'ord_bom_id', 'po_id','thread_brand')
-
-			->where('po_id', $poId)
-			->orderBy('sl', 'asc')
+        return DB::table('mr_po_bom_costing_booking as p')
+            ->join('mr_order_bom_costing_booking as o', 'o.id', '=', 'p.ord_bom_id')
+            ->join('mr_stl_bom_n_costing as s', 'o.stl_bom_id', '=', 's.id')
+			->select('p.id', 'p.mr_material_category_mcat_id AS mcat_id', 'p.mr_cat_item_id', 'p.item_description', 'p.clr_id', 'p.size', 'p.mr_supplier_sup_id', 'p.mr_article_id', 'p.uom', 'p.consumption', 'p.bom_term', 'p.precost_fob', 'p.precost_lc', 'p.precost_freight', 'p.precost_unit_price', 'p.extra_percent','p.gmt_qty', DB::raw('(p.consumption/100)*p.extra_percent AS qty'), DB::raw('((p.consumption/100)*p.extra_percent)+p.consumption AS total'),DB::raw('ceil((((p.consumption/100)*p.extra_percent)+p.consumption)*p.gmt_qty) AS requiredqty'), 'p.sl', 'p.depends_on', 'p.order_id', 'p.ord_bom_id', 'p.po_id','p.thread_brand', DB::raw('(((s.consumption / 100) * s.extra_percent) + s.consumption) + s.precost_unit_price as style_cost'), 's.precost_unit_price as style_unit_price', 'o.stl_bom_id', DB::raw('(((o.consumption / 100) * o.extra_percent) + o.consumption) + o.precost_unit_price as order_cost'))
+			->where('p.po_id', $poId)
+			->orderBy('p.sl', 'asc')
 			->get();
     }
 

@@ -31,7 +31,7 @@
         </button>
       </div>
       <div class="modal-body" style="padding-top: 0;">
-        <div class="offset-1 col-10 h-min-400">
+        <div class="col-12 h-min-400">
           <div class="modal-content-result" id="content-result"></div>
         </div>
       </div>

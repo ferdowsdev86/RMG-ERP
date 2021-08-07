@@ -1290,6 +1290,7 @@ class TestController extends Controller
                 'OT Rate' => $e->ot_rate,
                 'OT Amount' => round($e->ot_rate*$e->ot_hour,2),
                 'Att Bonus' => $e->attendance_bonus,
+                'Advance Salary' => $e->partial_amount,
                 'Leave Adjust' => $e->leave_adjust,
                 'Absent Deduct' => $e->absent_deduct,
                 'Stamp' => $e->stamp,

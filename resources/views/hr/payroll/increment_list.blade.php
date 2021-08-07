@@ -106,34 +106,37 @@
 @push('js')
 <script type="text/javascript"> 
   
-function printLetter(letter)
+function printLetter(letter2)
 { 
-    $('#bn_letter_name').text(letter.name);
-    $('#bn_letter_designation').text(letter.designation);
-    $('#bn_letter_id').text(letter.associate_id);
-    $('#bn_letter_section').text(letter.section);
-    $('#bn_prev_salary').text(letter.Previous_salary);
-    $('#bn_incr').text(letter.increment_amount);
-    $('#bn_present_salary').text(letter.new_salary);
-    $('#bn_effective_date').text(letter.effective_date);
-    printDiv('increment_letter_bn');
+    if (letter2.type==='single'){
+            $('#bn_letter_name').text(letter2.name);
+            $('#bn_letter_designation').text(letter2.designation);
+            $('#bn_letter_id').text(letter2.associate_id);
+            $('#bn_letter_section').text(letter2.section);
+            $('#bn_prev_salary').text(letter2.Previous_salary);
+            $('#bn_incr').text(letter2.increment_amount);
+            $('#bn_present_salary').text(letter2.new_salary);
+            $('#bn_effective_date').text(letter2.effective_date);
+            $('#dearStatus2').text(letter2.dearStatus2);
+            printDiv('increment_letter_bn');
+        }else{
+            $('#bn_letter_name_both').text(letter2.name);
+            $('#bn_letter_designation_both').text(letter2.designation);
+            $('#bn_letter_id_both').text(letter2.associate_id);
+            $('#bn_letter_section_both').text(letter2.section);
+            $('#bn_prev_salary_both').text(letter2.Previous_salary);
+            $('#bn_incr_both').text(letter2.increment_amount);
+            $('#bn_present_salary_both').text(letter2.new_salary);
+            $('#bn_effective_date_both').text(letter2.effective_date);
+            $('#bn_effective_date_both1').text(letter2.effective_date);
+            $('#pre_desg_name_both').text(letter2.pre_desg_name);
+            $('#cur_desg_name_both').text(letter2.cur_desg_name);
+            $('#dearStatus1').text(letter2.dearStatus2);
+           printDiv('ddd');
+        }
 }
 
 
-function printLetterboth_bn(letter)
-{ 
-    $('#bn_letter_name_both').text(letter.name);
-    $('#bn_letter_designation_both').text(letter.designation);
-    $('#bn_letter_id_both').text(letter.associate_id);
-    $('#bn_letter_section_both').text(letter.section);
-    $('#bn_prev_salary_both').text(letter.Previous_salary);
-    $('#bn_incr_both').text(letter.increment_amount);
-    $('#bn_present_salary_both').text(letter.new_salary);
-    $('#bn_effective_date_both').text(letter.effective_date);
-    printDiv('ddd');
-    // console.log('fli');
-
-}
 
 
 function printEnLetter(letter)

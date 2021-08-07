@@ -579,7 +579,7 @@ class MonthlyActivityReportController extends Controller
             $yearMonth = explode('-', $input['month']);
             $month = $yearMonth[1];
             $year = $yearMonth[0];
-
+            $input['year_month'] = $input['month'];
             $input['area']       = isset($request['area'])?$request['area']:'';
             $input['otnonot']    = isset($request['otnonot'])?$request['otnonot']:'';
             $input['department'] = isset($request['department'])?$request['department']:'';

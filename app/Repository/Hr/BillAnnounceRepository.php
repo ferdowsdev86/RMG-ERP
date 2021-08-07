@@ -104,11 +104,13 @@ class BillAnnounceRepository
         return $this->makeBillProcess($value);
     }
 
-    protected function makeBillProcess($value='')
+    public function makeBillProcess($value='', $shiftBill='')
     {
 
         try {
-            $shiftBill = $this->shiftRepository->getShiftPropertiesByTodaysSingleCode($value['hr_shift_code'], $value['in_date']);
+            if($shiftBill == ''){
+                $shiftBill = $this->shiftRepository->getShiftPropertiesByTodaysSingleCode($value['hr_shift_code'], $value['in_date']);
+            }
             
             $shift = $shiftBill->time;
             $billTypeId = $shiftBill->bills;

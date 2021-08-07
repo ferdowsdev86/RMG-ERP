@@ -6,7 +6,10 @@
         <td :class="[{ 'text-white': bgColor != 'bg-default'}, bgColor]">
             
             <span v-if="card.info.as_status !== '1' && card.info.as_status !== 6 && date === card.info.lastDayMonth && (card.info.as_status_date | moment('YYYY-MM')) == card.yearMonth" class="label label-danger">{{ card.as_status_name }}</span>
-            <span v-else>{{ attStatus }}</span>
+            <span v-else>
+                <a v-if="attStatus === 'Absent'" @click="absentClickEvent(date)">{{ attStatus }}</a>
+                <p v-else>{{ attStatus }}</p>
+            </span>
             
             <span v-if="late_status === 1" style="height: auto;float:right;" class="label label-warning pull-right">Late</span>
 
@@ -16,7 +19,7 @@
             
             <span v-if="Object.keys(card.generalDate).includes(date)" style="height: auto;float:right;" class="label label-warning pull-right">Weekend-General</span>
             
-            <span v-if="Object.keys(card.otPresentDate).includes(date) && card.info.as_ot === '1'" style="height: auto;float:right;" class="label label-warning pull-right">OT</span>
+            <span v-if="ot_day !== 0 && card.info.as_ot === '1'" style="height: auto;float:right;" class="label label-warning pull-right">OT</span>
 
         </td>
         <td>
@@ -26,13 +29,17 @@
             {{ line }}
         </td>
         <td>
-            <input v-if="mode === 'edit'" class="intime manual form-control" :id="'intime-'+date" type="text" v-model="intime" placeholder="HH:mm:ss" autocomplete="off" :disabled="attDisable" v-on:change="onchangeTime($event)">
+            <a v-if="mode === 'edit'" @click="shiftClickEvent(date)">{{ shift }}</a>
+            <span v-else>{{ shift }}</span>
+        </td>
+        <td>
+            <input v-if="mode === 'edit'" class="intime manual form-control" :id="'intime-'+date" type="text" v-model="intime" placeholder="HH:mm:ss" autocomplete="off" :disabled="attDisable" v-on:change="onchangeTime(intime, 'intime')" >
             <p v-else>
                 {{ intime }}
             </p>
         </td>
         <td>
-            <input v-if="mode === 'edit'" class="outtime manual form-control" :id="'outtime-'+date" type="text" v-model="outtime"  placeholder="HH:mm:ss"  autocomplete="off" :disabled="attDisable" v-on:change="onchangeTime($event)">
+            <input v-if="mode === 'edit'" class="outtime manual form-control" :id="'outtime-'+date" type="text" v-model="outtime"  placeholder="HH:mm:ss"  autocomplete="off" :disabled="attDisable" v-on:change="onchangeTime(outtime, 'outtime')">
             <p v-else>
                 {{ outtime }}
             </p>
@@ -41,10 +48,18 @@
             {{ ot }}
         </td>
         <td v-if="mode === 'edit'">
-            <button v-if="saveMode === true" class="btn btn-outline-primary btn-sm single_date" type="button" @click="singleSave(date)">
+            <button v-if="saveMode === true" class="btn btn-outline-primary btn-sm single_row" type="button" @click="singleRow(date)">
               <i class="ace-icon fa fa-check bigger-110"></i>
             </button>
-            <button v-if="attDisable === false" class="btn btn-outline-success pull-right btn-sm" type="button">
+            <button v-if="attDisable === false" class="btn btn-outline-success btn-sm single_date" type="button" style="visibility: hidden;width: 1px; padding: 0; margin: 0;" @click="singleSave(date)">
+              <i class="ace-icon fa fa-save bigger-110"></i>
+            </button>
+
+            <button v-if="!card.specialAttDate[date] && shift_name === 'Friday Night'" class="btn btn-outline-warning pull-right btn-sm" type="button" @click="extraOTClickEvent(date)">
+              <i class="ace-icon fa fa-plus bigger-110"></i>
+            </button>
+
+            <button v-if="attDisable === false" class="btn btn-outline-success pull-right btn-sm" type="button" @click="attendanceUndo(date)">
               <i class="ace-icon fa fa-undo bigger-110"></i>
             </button>
         </td>
@@ -52,7 +67,8 @@
 </template>
 
 <script>
-    import moment from 'moment'
+    import moment from 'moment';
+    // import shift from './Shift';
     export default {
         name: "Job-Card-View-Single",
         data() {
@@ -65,19 +81,30 @@
             outtime:'-',
             ot:'-',
             late_status:0,
+            ot_day:0,
             remarks:'',
             floor:'',
             line:'',
             loader:true,
             attDisable:false,
-            saveMode:false
+            saveMode:false, 
+            shift:'',
+            shift_code:'',
+            shift_name:''
           }
         },
         props:['card', 'date', 'mode'],
+        // components:{
+        //   shift
+        // },
         methods:{
             timeCardPreview(){
                 let data = this.card;
                 let self = this;
+                if(self.mode === 'edit'){
+                    self.intime = '';
+                    self.outtime = '';
+                }
                 data.lineId = data.info.as_line_id??'';
                 data.floorId = data.info.as_floor_id??'';
                 if(Object.keys(data.leaveDate).includes(self.date)){
@@ -102,7 +129,7 @@
                     if(data.presentDate[self.date].out_time != null && data.presentDate[self.date].out_time != ''){
                         self.outtime = moment(data.presentDate[self.date].out_time).format('HH:mm:ss');
                     }
-                    self.ot = 0;
+                    
                     if(data.info.as_ot === '1'){
                         self.ot = this.$helpers.numberToTimeClockFormat(data.presentDate[self.date].ot_hour);
                     }
@@ -119,7 +146,14 @@
                         data.floorId = data.line[data.lineId].hr_line_floor_id??'';
                     }
                 }
-
+                if(Object.keys(data.otPresentDate).includes(self.date)){
+                    self.ot_day = 1;
+                }
+                if(Object.keys(data.getShift).includes(self.date)){
+                    self.shift = moment(self.date+' '+data.getShift[self.date].time.hr_shift_start_time).format('HH:mm')+' - '+moment(self.date+' '+data.getShift[self.date].time.hr_shift_out_time).format('HH:mm');
+                    self.shift_code = data.getShift[self.date].time.hr_shift_code;
+                    self.shift_name = data.getShift[self.date].time.hr_shift_name;
+                }
                 if(data.floor[data.floorId]){
                     self.floor = data.floor[data.floorId].hr_floor_name;
                 }
@@ -127,16 +161,125 @@
                     self.line = data.line[data.lineId].hr_line_name;
                 }
             },
-            onchangeTime(e){
+            onchangeTime(time, type){
                 this.saveMode = true;
+
+                let formatTime = moment(time.toString(),"LT").format('HH:mm:ss');
+                if(formatTime === 'Invalid date'){
+                    $.notify('Invalid Date Format', 'error')
+                    this[type] = '';
+                }else{
+                    this[type] = formatTime;
+                }
             },
-            singleSave(date){
-                console.log(date)
+            singleRow(date){
+                this.singleSave(date, 'individual');
+            },
+            singleSave(date, type=''){
+                // console.log(date);
+                let self = this;
+                axios.post('/hr/operation/job-card-single-update', {
+                    date:date,
+                    intime:$("#intime-"+date).val(),
+                    outtime:$("#outtime-"+date).val(),
+                    shift_bill:self.card.getShift[date],
+                    activity: self.card,
+                    manual: self.saveMode,
+                    type: type
+                })
+                .then(response => {
+                    if(response.data.type === 'success'){
+                        this.saveMode = false;
+                        if(response.data.status !== 0){
+                            if(self.card.info.as_ot === '1'){
+                                self.ot = self.$helpers.numberToTimeClockFormat(response.data.ot);
+                            }
+                            self.attStatus='Present';
+                            self.bgColor='bg-default';
+                            self.late_status = response.data.late;
+                            self.intime = response.data.intime;
+                            self.outtime = response.data.outtime;
+                            if(response.data.status === 2){
+                                self.ot_day = 1;
+                            }
+                        }else{
+                            self.attStatus='Absent';
+                            self.bgColor='bg-danger';
+                            self.late_status = 0;
+                        }
+                    }
+                    if(type !== '' || response.data.type !== 'success'){
+                        $.notify(response.data.message, response.data.type);
+                    }
+                    if(type !== '' && response.data.value){
+                        self.card.info.otHour = response.data.value.otCount;
+                        self.card.info.totalAbsent = response.data.value.absentCount;
+                        self.card.info.totalPresent = response.data.value.presentCount;
+                    }
+                })
+                .catch(error => {
+                    console.log(error)
+                    self.errors = true;
+                })
+            },
+            attendanceUndo(date){
+                let self = this;
+                $('.app-loader').show();
+                axios.post('/hr/operation/attendance-undo', {
+                    date:date,
+                    as_id: self.card.info.as_id
+                })
+                .then(response => {
+                    // console.log(response.data)
+                    
+                    if(response.data === 'success'){
+                        // this.singleSave(date, 'individual');
+                        $('.re_generate').click();
+                        $.notify("Successfully Undo", 'success');
+                    }else{
+                        $.notify("Something wrong, please try again", 'error');
+                    }
+                    $('.app-loader').hide();
+                })
+                .catch(error => {
+                    console.log(error)
+                })
+            },
+            shiftClickEvent(date){
+                let shiftData = {
+                    shift_roaster_associate_id: this.card.info.associate_id,
+                    shift_code: this.shift_code,
+                    date: date
+                };
+                this.$emit('modalShift', shiftData);
+                this.$emit('selectedShift', this.shift_code);
+                $("#shiftModal").modal('show')
+            },
+            extraOTClickEvent(date){
+                let otData = {
+                    as_id: this.card.info.as_id,
+                    as_unit_id: this.card.info.as_unit_id,
+                    in_date: date
+                };
+                this.$emit('modalExtraOT', otData);
+                $("#extraOTModal").modal('show')
+            },
+            absentClickEvent(date){
+                let absentData = {
+                    date: date,
+                    associate_id: this.card.info.associate_id
+                };
+                this.$emit('modalAbsent', absentData);
+                $("#absentModal").modal('show')
             }
-            
         },
         mounted(){
-          this.timeCardPreview();
+            this.timeCardPreview();
+
+            // $('.intime,.outtime,.friday').datetimepicker({
+            //   format:'HH:mm:ss',
+            //   allowInputToggle: false
+            // });
         }
     }
 </script>

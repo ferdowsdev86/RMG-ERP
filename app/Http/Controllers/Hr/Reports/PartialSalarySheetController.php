@@ -980,6 +980,17 @@ public function printload(Request $request)
             $location_name = location_by_id()
           ->pluck('hr_location_name', 'hr_location_id');
 
+            //    $floor_name = DB::table('hr_floor_name')
+            // ->where('hr_floor_id', $request->floor)
+            // ->pluck('hr_floor_name')
+            // ->first();
+
+            //      $line_name = DB::table('hr_line')
+            // ->where('hr_line_id', $request->line)
+            // ->pluck('hr_line_name')
+            // ->first();
+
+
 
         $printload_date =  DB::select('call hr_partial_salary_print_prc
             ("'.$unit.'"

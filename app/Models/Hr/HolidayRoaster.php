@@ -12,6 +12,18 @@ class HolidayRoaster extends Model
 
     public $timestamps = false;
 
+    protected static function boot() {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $model->created_by = auth()->user()->id;
+            $model->updated_by = NULL;
+        });
+
+        static::updating(function ($model) {
+            $model->updated_by = auth()->user()->id;
+        });
+    }
     public static function getHolidayYearMonthAsIdDateWise($year, $month, $asId, $date)
     {
       // dd($date);exit;

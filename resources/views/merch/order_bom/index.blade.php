@@ -2,6 +2,7 @@
 @section('title', 'Order BOM')
 
 
+
 @section('main-content')
     @push('css')
         <link href="{{ asset('assets/css/jquery-ui.min.css') }}" rel="stylesheet">

@@ -87,10 +87,14 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 */
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('orders', 'OrderController');
+	Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
 	Route::post('/orders-list-data','OrderController@list');
 
 	// Route::post('/order-create-n-reservation', 'OrderController@dirOrder');
 });
+// Route::get('merch/orders/mnthResCheck','Merch\OrderController@mnthResData');
+
+// Route::get('orders/mnthResCheck/{id}', 'OrderController@mnthResCheck');
 
     Route::group(['prefix' => 'merch/order','namespace' => 'Merch\Orders'], function(){
 

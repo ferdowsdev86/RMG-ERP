@@ -52,11 +52,17 @@
 		                        <div class="row">
 		                            <div class="col-8">
 		                                <div class="form-group has-float-label has-required select-search-group">
-		                                	@if($style !='' && $style != null)
+		                                	{{-- @if($style !='' && $style != null)
 		                                	{{ Form::select('stl_id', [$style->stl_id=>$style->stl_no], $style->stl_id, ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}
 		                                	@else
 		                                    {{ Form::select('stl_id', [Request::get('stl_id') => Request::get('stl_id')], Request::get('stl_id'), ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}
-		                                    @endif
+		                                    @endif --}}
+
+		                                  @if(isset($style) && $style != null)
+		                                	{{ Form::select('stl_id', [$style->stl_id=>$style->stl_no], $style->stl_id, ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}
+		                                	@else
+		                                    {{ Form::select('stl_id', [Request::get('stl_id') => Request::get('stl_id')], Request::get('stl_id'), ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}
+		                                  @endif
 		                                    <label  for="stl_id"> Style No </label>
 		                                </div>
 		                            </div>
@@ -71,17 +77,29 @@
 		            </form>
 		          </div>
 		      	</div>
+           {{-- {!! $$reservation->id !!} --}}
+           
+
 		      	@if(isset($style) && $style != null)
-		      	@php
-		      		$yearMonth = date('Y-m', strtotime('+1 months'));
+
+		      @php
+		      		// $yearMonth = date('Y-m', strtotime('+1 months'));
+		      		$yearMonth = date('Y-m');
 		      		$resYearMonth = $yearMonth;
 		      		$attr = '';
 					if($reservation != null){
 						$attr = 'readonly';
 						$resYearMonth = $reservation->res_year.'-'.$reservation->res_month;
+						$resYearMonth = $reservation->res_year;
 						$resYearMonth = date('Y-m', strtotime($resYearMonth));
-					}
-		      	@endphp
+					  }
+           @endphp
+
+         {{--   @php
+           dd($reservation);
+           @endphp --}}
+
+
 		      	<div class="row">
 		      		<div class="offset-1 col-10">
 						<form class="form-horizontal" id="orderForm" role="form" method="post" >
@@ -92,7 +110,7 @@
 						    <input type="hidden" name="unit_id" value="{{ $style->unit_id}}">
 						    <input type="hidden" name="mr_buyer_b_id" value="{{ $style->mr_buyer_b_id}}">
 						    <input type="hidden" name="prd_type_id" value="{{ $style->prd_type_id}}">
-						    <input type="hidden" name="res_id" value="{{ $reservation->id??0}}">
+						    <input type="hidden" id="res_id" name="res_id" value="{{ $reservation->id??0}}">
 						    <input type="hidden" name="mr_brand_br_id" value="{{ $style->mr_brand_br_id??0}}">
 						    <input type="hidden" name="stl_order_type" value="B">
 						    <div class="row">
@@ -130,48 +148,50 @@
 								    </div>
 						    	</div>
 						    	<div class="col-sm-4">
-						    		<div class="form-group has-required has-float-label select-search-group">
+						    		<div class="form-group  has-float-label select-search-group">
 								      <input type="text" class="form-control" id="style-reference-2" placeholder="Style Reference 2" value="{!! $style->stl_product_name??'' !!}" readonly autocomplete="off" />
 								      <label for="style-reference-2" > Style Reference 2 </label>
 								    </div>
+						    </div>
+						  </div>
+						    <div class="row">
+						    	<div class="col-sm-4">
+						    		<div class="form-group has-required has-float-label">
+
+						    			<input type="month" class="form-control" id="xxx" name="res_year_month" placeholder=" Month-Year" required="required" value="{{ $resYearMonth }}"autocomplete="off" min="{{ date('Y-m') }}" data-style-id="{{$style->stl_id}}" />
+						    			<label for="res-year-month" > Reservation Year-Month </label>
+						    		</div>
+
+						    	</div>
+						    	<div class="col-sm-4">
+						    		<div class="form-group has-required has-float-label">
+						    			<input type="number" id="res-quantity" name="res_quantity" placeholder="Enter Quantity" class="form-control sah_cal" autocomplete="off" value="{{ $reservation->resbalance??0 }}" onClick="this.select()" required min="0"  />
+						    			{{-- {{ $attr }} --}}
+						    			<label for="res-quantity" > Reservation Quantity </label>
+						    		</div>
+						    	</div>
+						    	<div class="col-sm-4">
+						    		<div class="row">
+						    			<div class="col">
+						    				<div class="form-group has-required has-float-label">
+						    					<input type="number" id="res-smv" name="res_sewing_smv" placeholder="Enter Sewing SMV " class="form-control sah_cal" autocomplete="off" value="{{ $reservation->res_sewing_smv??0 }}" step="any" onClick="this.select()" required min="0" {{ $attr }} />
+						    					<label for="res-smv" > Sewing SMV </label>
+						    				</div>
+						    			</div>
+						    			<div class="col">
+						    				<div class="form-group has-required has-float-label">
+						    					<input type="number" id="sah" name="res_sah" placeholder="Enter SAH" class="form-control" autocomplete="off" step="any" required readonly value="{{ $reservation->res_sah??0 }}" min="0" {{ $attr }} />
+						    					<label for="sah" > SAH </label>
+						    				</div>
+						    			</div>
+						    		</div>
 						    	</div>
 
 						    </div>
-						    <div class="row">
-						    	<div class="col-sm-4">
-									<div class="form-group has-required has-float-label">
-								        <input type="month" class="form-control" id="res-year-month" name="res_year_month" placeholder=" Month-Year" required="required" value="{{ $resYearMonth }}"autocomplete="off" {{ $attr }} />
-								        <label for="res-year-month" > Reservation Year-Month </label>
-								    </div>
-								</div>
-								<div class="col-sm-4">
-									<div class="form-group has-required has-float-label">
-								        <input type="number" id="res-quantity" name="res_quantity" placeholder="Enter Quantity" class="form-control sah_cal" autocomplete="off" value="{{ $reservation->balance??0 }}" onClick="this.select()" required min="0" {{ $attr }} />
-								        <label for="res-quantity" > Reservation Quantity </label>
-								    </div>
-								</div>
-								<div class="col-sm-4">
-									<div class="row">
-										<div class="col">
-											<div class="form-group has-required has-float-label">
-										        <input type="number" id="res-smv" name="res_sewing_smv" placeholder="Enter Sewing SMV " class="form-control sah_cal" autocomplete="off" value="{{ $reservation->res_sewing_smv??0 }}" step="any" onClick="this.select()" required min="0" {{ $attr }} />
-										        <label for="res-smv" > Sewing SMV </label>
-										    </div>
-										</div>
-										<div class="col">
-											<div class="form-group has-required has-float-label">
-										        <input type="number" id="sah" name="res_sah" placeholder="Enter SAH" class="form-control" autocomplete="off" step="any" required readonly value="{{ $reservation->res_sah??0 }}" min="0" {{ $attr }} />
-										        <label for="sah" > SAH </label>
-										    </div>
-										</div>
-									</div>
-								</div>
-
-						    </div>
 
 						    <div class="row">
 						    	<div class="col-sm-4">
-						    		<div class="form-group has-required has-float-label select-search-group">
+						    		<div class="form-group  has-float-label select-search-group">
 								      <input type="text" name="order_ref_no" class="form-control" id="reference-no" placeholder="Order Reference No" value="" required autocomplete="off" />
 								      <label for="reference-no" > Order Reference No </label>
 								    </div>
@@ -184,7 +204,7 @@
 						    	</div>
 						    	<div class="col-sm-4">
 						    		<div class="form-group has-required has-float-label">
-								        <input type="month" class="form-control" id="month" name="order_year_month" placeholder=" Month-Year"required="required" value="{{ $yearMonth }}"autocomplete="off" @if($reservation != null) max="{{ $resYearMonth }}" @endif />
+								        <input type="month" class="form-control" id="month" name="order_year_month" placeholder=" Month-Year"required="required" value="{{ $yearMonth }}"autocomplete="off" @if($reservation != null) min="{{ $resYearMonth }}" @endif />
 								        <label for="month" >Order Year-Month </label>
 								    </div>
 						    	</div>
@@ -250,6 +270,7 @@
 	  	$("#res-quantity").notify('Order quantity not longer reservation quantity', 'error');
 	  	return false;
 	  }
+
 	  $("#app-loader").show();
 	  if (isValid){
 	     $.ajax({
@@ -289,6 +310,7 @@
 	      $.notify("Some field are required", 'error');
 	  }
 	});
+
 	$(document).on('keyup', '.sah_cal', function(){
 	  var res_sewing_smv = parseInt($("#res-smv").val());
 	  var res_quantity= parseInt($("#res-quantity").val());
@@ -299,11 +321,53 @@
 	  $("#sah").val(sah);
 	  $("#order-qty").val(res_quantity).attr('max', res_quantity);
 	});
-	$(document).on('change', '#res-year-month', function(){
-		$("#month").val($(this).val()).attr({
-		    max: $(this).val()
-		});
+
+	$(document).on('change','#xxx',function(){
+      var x=$(this).val();
+      $("#month").val(x);
+
 	});
+
+
+
+	$(document).on('change', '#xxx', function(){
+		var mnthyr = $(this).val();
+		var stl_id = $("#xxx").data('style-id');
+		$.ajax({
+     	url:'{{url("merch/monthReservatiionCheck")}}',
+     	type: 'GET',
+     	data:{
+     		  mnthyr,
+     		 stl_id
+     	},
+     	dataType:'json',
+     })
+
+     .done(function(response) {
+     	  // dd(response);
+     	  // console.log(response);
+     	      if(response.resbalance==0 || response.resbalance>0 ){
+     	      $("#res-quantity").val(response.resbalance).attr('readonly',false);
+            $("#res-smv").val(response.res_sewing_smv).attr('readonly',true);
+            $("#sah").val(response.res_sah).attr('readonly',true);
+            $("#res_id").val(response.id);
+            }else if(response.resbalance== null){
+     	      $("#res-quantity").val(0).attr('readonly',false);
+            $("#res-smv").val(0).attr('readonly',false);
+            $("#sah").val(0).attr('readonly',false);
+            }
+            else{
+            $("#res-quantity").val(response.resbalance).attr('readonly',true);
+            $("#res-smv").val(response.res_sewing_smv).attr('readonly',true);
+            $("#sah").val(response.res_sah).attr('readonly',true);
+            }
+      })
+
+      .fail(function(response) {
+          console.log(response);
+       });
+	});
+	
 </script>
 @endpush
 @endsection

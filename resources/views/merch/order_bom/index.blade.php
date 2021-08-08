@@ -103,6 +103,9 @@
                                                                 class="capilize">{{ $itemCat->mcat_name }}</h4></td>
                                                     </tr>
                                                     @if(count($groupBom) > 0 && isset($groupBom[$itemCat->mcat_id]))
+                                                    @php
+                                                    // dd($groupBom[$itemCat->mcat_id]);
+                                                    @endphp
                                                         @foreach($groupBom[$itemCat->mcat_id] as $itemBom)
                                                             <tr id="itemRow_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}">
                                                                 <td class="right-btn">
@@ -417,9 +420,8 @@
                                                                            onkeypress="return IsNumeric(event);"
                                                                            ondrop="return false;"
                                                                            onpaste="return false;" readonly
-                                                                           value="{{ $itemBom->mcat_id == 1 ? round($itemBom->required_qty,4) : round(($itemBom->garments_qty*round($itemBom->total,4)),4)}}">
+                                                                           value="{{ $itemBom->mcat_id == 1 ? round($itemBom->required_qty??0,4) :round((((float)$itemBom->garments_qty)*round($itemBom->total,4)),4)}}">
                                                                 </td>
-
                                                             </tr>
                                                         @endforeach
                                                     @endif

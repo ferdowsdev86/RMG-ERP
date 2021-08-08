@@ -1,7 +1,7 @@
 @extends('merch.layout')
 @section('title', 'Order BOM')
 
-// Ferdows edit
+// Ferdows edit 
 
 @section('main-content')
     @push('css')

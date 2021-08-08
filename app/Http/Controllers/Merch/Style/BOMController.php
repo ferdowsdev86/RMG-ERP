@@ -282,7 +282,7 @@ class BOMController extends Controller
     }
 
 	public function bomSingleView($styleId=null){
-		$stylebom_id=$styleId;
+	$stylebom_id=$styleId;
     $style = DB::table("mr_style AS s")
                 ->select(
                   "s.stl_id",
@@ -315,8 +315,7 @@ class BOMController extends Controller
 
               $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
 
-      //sampleTypes
-      $style_steps = $this->getStyleSteps($styleId);
+      
       $samples = DB::table("mr_stl_sample AS ss")
                     ->select(DB::raw("GROUP_CONCAT(st.sample_name SEPARATOR ', ') AS name"))
                     ->leftJoin("mr_sample_type AS st", "st.sample_id", "ss.sample_id")
@@ -350,56 +349,15 @@ class BOMController extends Controller
                           ->leftJoin('mr_material_color','mr_stl_bom_n_costing.clr_id','=','mr_material_color.clr_id')
                           ->where('mr_stl_bom_n_costing.mr_style_stl_id',$stylebom_id)
                           ->get();
-      $styleCatMcatFabs = DB::table("mr_stl_bom_n_costing")
-                            ->leftJoin('mr_material_category','mr_stl_bom_n_costing.mr_material_category_mcat_id','=','mr_material_category.mcat_id')
-                            ->leftJoin('mr_cat_item','mr_stl_bom_n_costing.mr_cat_item_id','=','mr_cat_item.id')
-                            ->leftJoin('mr_supplier','mr_stl_bom_n_costing.mr_supplier_sup_id','=','mr_supplier.sup_id')
-                            ->leftJoin('mr_article','mr_stl_bom_n_costing.mr_article_id','=','mr_article.id')
-                            ->leftJoin('mr_composition','mr_stl_bom_n_costing.mr_composition_id','=','mr_composition.id')
-                            ->leftJoin('mr_construction','mr_stl_bom_n_costing.mr_construction_id','=','mr_construction.id')
-                            ->leftJoin('mr_material_color','mr_stl_bom_n_costing.clr_id','=','mr_material_color.clr_id')
-                            ->where('mr_stl_bom_n_costing.mr_style_stl_id',$stylebom_id)
-                            ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id',1)
-                            ->get();
+      
 
-      $styleCatMcatSwings = DB::table("mr_stl_bom_n_costing")
-                              ->leftJoin('mr_material_category','mr_stl_bom_n_costing.mr_material_category_mcat_id','=','mr_material_category.mcat_id')
-                              ->leftJoin('mr_cat_item','mr_stl_bom_n_costing.mr_cat_item_id','=','mr_cat_item.id')
-                              ->leftJoin('mr_supplier','mr_stl_bom_n_costing.mr_supplier_sup_id','=','mr_supplier.sup_id')
-                              ->leftJoin('mr_article','mr_stl_bom_n_costing.mr_article_id','=','mr_article.id')
-                              ->leftJoin('mr_composition','mr_stl_bom_n_costing.mr_composition_id','=','mr_composition.id')
-                              ->leftJoin('mr_construction','mr_stl_bom_n_costing.mr_construction_id','=','mr_construction.id')
-                              ->leftJoin('mr_material_color','mr_stl_bom_n_costing.clr_id','=','mr_material_color.clr_id')
-                              ->where('mr_stl_bom_n_costing.mr_style_stl_id',$stylebom_id)
-                              ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id',2)
-                              ->get();
+    
 
-      $styleCatMcatFinishing = DB::table("mr_stl_bom_n_costing")
-                                ->leftJoin('mr_material_category','mr_stl_bom_n_costing.mr_material_category_mcat_id','=','mr_material_category.mcat_id')
-                                ->leftJoin('mr_cat_item','mr_stl_bom_n_costing.mr_cat_item_id','=','mr_cat_item.id')
-                                ->leftJoin('mr_supplier','mr_stl_bom_n_costing.mr_supplier_sup_id','=','mr_supplier.sup_id')
-                                ->leftJoin('mr_article','mr_stl_bom_n_costing.mr_article_id','=','mr_article.id')
-                                ->leftJoin('mr_composition','mr_stl_bom_n_costing.mr_composition_id','=','mr_composition.id')
-                                ->leftJoin('mr_construction','mr_stl_bom_n_costing.mr_construction_id','=','mr_construction.id')
-                                ->leftJoin('mr_material_color','mr_stl_bom_n_costing.clr_id','=','mr_material_color.clr_id')
-                                ->where('mr_stl_bom_n_costing.mr_style_stl_id',$stylebom_id)
-                                ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id',3)
-                                ->get();
+      
       //dd($styleCatMcats);exit;
-      $special_operations = DB::table("mr_style_operation_n_cost AS oc")
-                              ->leftJoin("mr_operation AS o", "oc.mr_operation_opr_id","=","o.opr_id")
-                              ->where("oc.mr_style_stl_id", $stylebom_id)
-                              ->where("oc.opr_type", 2)
-                              ->get();
-
-      $other_cost = BomOtherCosting::where('mr_style_stl_id', $stylebom_id)->first();
-      // dd($other_cost);exit;
-      $orders = DB::table('mr_order_entry')
-                  ->leftJoin('mr_buyer','mr_order_entry.mr_buyer_b_id','=','mr_buyer.b_id')
-                  ->leftJoin('mr_brand','mr_order_entry.mr_brand_br_id','=','mr_brand.br_id')
-                  ->leftJoin('mr_season','mr_order_entry.mr_season_se_id','=','mr_season.se_id')
-                  ->where('mr_style_stl_id', $stylebom_id)
-                  ->get();
+      
+      
+      
       // $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
 
                   $styleImages =[];
@@ -411,34 +369,10 @@ class BOMController extends Controller
         "operations",
         "machines",
         "styleImages",
-        "stylebom_id",
-        "styleCatMcats",
-        "styleCatMcatFabs",
-        "styleCatMcatSwings",
-        "styleCatMcatFinishing",
-        "other_cost",
-        "special_operations",
-        "orders",
-        'style_steps'
+        
+        "styleCatMcats"
       ));
 	}
 
-	public function getStyleSteps($id){
-		$data = [];
-		$data['bom'] = DB::table("mr_stl_bom_n_costing")
-						->where('mr_style_stl_id', $id)
-						->first();
 	
-		$data['costing'] = DB::table("mr_stl_bom_other_costing")
-						  ->where('mr_style_stl_id', $id)
-						  ->first();
-	
-		$data['approval'] = DB::table('mr_stl_costing_approval')
-							->leftJoin('users','mr_stl_costing_approval.submit_to','users.associate_id')
-							->where('mr_style_stl_id', $id)
-							->first();
-	
-		return view("merch/style/style_steps", compact('data','id'))->render();
-	
-	  }
 }

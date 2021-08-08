@@ -659,10 +659,18 @@ class NewStyleController extends Controller
                     <i class="ace-icon fa fa-cart-plus"></i>
                 </a>';
               }
+
+              //Bom
+              $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Bom">
+              <i class="las la-eye"></i>
+          </a>';
             $return .= "</div>";
+
 
             return $return;
         })
+
+        
         ->rawColumns(['stl_img_link','se_name','b_name','stl_no','action'])
         ->make(true);
   }

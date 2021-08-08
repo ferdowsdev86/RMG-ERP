@@ -67,6 +67,29 @@ class ReservationController extends Controller
                 return $data->res_quantity - (isset($ordered[$data->id])?($ordered[$data->id]->qty??0):0);
 
             })
+            // ->addColumn('action', function($data) use ($ordered){
+            //     $yearMonth = $data->res_year.'-'.$data->res_month;
+            //     $resLastMonth = date('Y-m', strtotime('-1 month', strtotime($yearMonth)));
+            //     $flag = 0;
+            //     if(strtotime(date('Y-m')) > strtotime($resLastMonth)){
+            //         $flag = 1;
+            //     }
+            //     $action_buttons= '<div>
+            //         <a class="btn btn-sm btn-primary add-new text-white" data-id="'.$data->id.'" data-type="Edit reservation" data-toggle="tooltip" title="Edit Reservation">
+            //             <i class="ace-icon fa fa-pencil"></i>
+            //         </a>';
+            //         if($data->res_quantity > (isset($ordered[$data->id])?($ordered[$data->id]->qty??0):0) && $flag == 0) {
+            //             $action_buttons.= '<a class="btn btn-sm add-new btn-success text-white" data-toggle="tooltip" title="Order Entry" data-type="Order Entry" data-resid="'.$data->id.'">
+            //                 <i class="ace-icon fa fa-cart-plus "></i>
+            //             </a>';
+            //         }
+            //         $action_buttons.= '<a class="btn btn-sm add-new btn-secondary text-white" data-toggle="tooltip" title="Order List" data-type="Order List" data-resid="'.$data->id.'">
+            //                 <i class="ace-icon fa fa-list"></i>
+            //             </a>';
+            //     $action_buttons.= "</div>";
+            //     return $action_buttons;
+            // })
+
             ->addColumn('action', function($data) use ($ordered){
                 $yearMonth = $data->res_year.'-'.$data->res_month;
                 $resLastMonth = date('Y-m', strtotime('-1 month', strtotime($yearMonth)));
@@ -74,21 +97,30 @@ class ReservationController extends Controller
                 if(strtotime(date('Y-m')) > strtotime($resLastMonth)){
                     $flag = 1;
                 }
-                $action_buttons= '<div>
-                    <a class="btn btn-sm btn-primary add-new text-white" data-id="'.$data->id.'" data-type="Edit reservation" data-toggle="tooltip" title="Edit Reservation">
-                        <i class="ace-icon fa fa-pencil"></i>
-                    </a>';
+                $action_buttons = "<center><div class=\"btn-group\">
+                <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
+                    <i class=\"las la-cog\"></i>
+                </a>";
+                $action_buttons.= "<div class=\"dropdown-menu\">
+                    <a class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-id=\"'.$data->id.'\" data-type=\"Edit reservation\" data-toggle=\"tooltip\" title=\"Edit Reservation\">
+                    <center><i class=\"ace-icon fa fa-pencil\"></i></center>
+                    </a>";
+
+                    
                     if($data->res_quantity > (isset($ordered[$data->id])?($ordered[$data->id]->qty??0):0) && $flag == 0) {
-                        $action_buttons.= '<a class="btn btn-sm add-new btn-success text-white" data-toggle="tooltip" title="Order Entry" data-type="Order Entry" data-resid="'.$data->id.'">
-                            <i class="ace-icon fa fa-cart-plus "></i>
-                        </a>';
+                        $action_buttons.= "<a class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Order Entry\" data-type=\"Order Entry\" data-resid=\"'.$data->id.'\">
+                        <center><i class=\"ace-icon fa fa-cart-plus\"></i></center>
+                        </a>";
                     }
-                    $action_buttons.= '<a class="btn btn-sm add-new btn-secondary text-white" data-toggle="tooltip" title="Order List" data-type="Order List" data-resid="'.$data->id.'">
-                            <i class="ace-icon fa fa-list"></i>
-                        </a>';
-                $action_buttons.= "</div>";
+                    $action_buttons.= "<a class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Order List\" data-type=\"Order List\" data-resid=\"'.$data->id.'\">
+                    <center><i class=\"ace-icon fa fa-list\"></i></center>
+                        </a>";
+                $action_buttons.= "</div></div></center>";
                 return $action_buttons;
             })
+
+
+           
             ->rawColumns(['hr_unit_name', 'b_name', 'month_year', 'prd_type_name', 'res_sah', 'projection', 'confirmed', 'balance','action'])
             ->make(true);
 

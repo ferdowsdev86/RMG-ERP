@@ -354,9 +354,10 @@
             
             .slide-image{
                 max-width: 100%;
-                height: 200px;
+                height: 126px;
                 width: 200px;
                 object-fit: cover;
+                border-radius:0 !important;
             }
 
             .infoHeader{
@@ -421,23 +422,36 @@
                                 style="border-radius: 5px;"><span class="glyphicon glyphicon-print"
                                                                   aria-hidden="true"></span> Print
                         </button>
+                        <button class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                  <i class="fa fa-file-excel-o"></i>
+                                </button>
                     </li>
                 </ul><!-- /.breadcrumb -->
                 
             </div><!-- /* breadcrumbs */ -->
 
+            
+  
+
             <div class="page-content" id="printMe">
+
+
+
+                
+
+                
                 <div class="panel">
                     <div class="panel-body">
-                        <div class="row">
+                        
+                        <div id="printExcell" class="row">
                             <div class="col-md-12">
                                 <div class="row">
                                     <div class="col-md-12">
                                     <div class="panel panel-info">
                                         <div class="panel-heading">
-                                                        <h4 class="panel-title infoHeader">
+                                                        <h4 class="text-center">
                                                             
-                                                                Style Information
+                                                                Style Bom Information
                                                             
                                                         </h4>
                                                     </div>
@@ -445,51 +459,13 @@
                                         
                                     </div>
                                 </div>
+<br>
 
-                                <div class="row">
-                                        <div class="col-md-3" style="padding-left:30px;">
-                                            <div class="row">
-                                                <div class="col-md-12">
-                                                            @if(count($styleImages) > 0)
-                                                            <div id="carouselExampleControls" class="carousel slide" data-ride="carousel" data-interval="2500">
-
-                                                                <div class="carousel-inner" role="listbox">
-                                                                    @foreach( $styleImages as $styleImage )
-                                                                        <div class=" carousel-item {{ $loop->first ? 'active' : '' }}">   
-                                                                            <div class="d-flex justify-content-center w-100 h-100 img-thumbnail">
-                                                                                    <img class="img-fluid align-middle slide-image" src="{{ asset(!empty($styleImage->image)?$styleImage->image:'assets/images/avatars/profile-pic.jpg') }}" alt="No Image">
-                                                                                </div>    
-                                                                        </div>
-                                                                    @endforeach
-                                                                </div>
-                                                                <a class="carousel-control-prev" href="#carouselExampleControls" role="button" data-slide="prev">
-                                                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                                                
-                                                                </a>
-                                                                <a class="carousel-control-next" href="#carouselExampleControls" role="button" data-slide="next">
-                                                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                                                                
-                                                                </a>
-                                                            </div>
-                                                                @else
-                                                                <div id="carouselExampleControls" class="carousel slide" data-ride="carousel">
-                                                                    <div class="carousel-inner" role="listbox">
-                                                                        <div class="carousel-item active">
-                                                                            <div class="d-flex justify-content-center w-100 h-100">
-                                                                                <img width="60%" class="d-block img-fluid" src="{{ asset(!empty($style->stl_img_link)?$style->stl_img_link:'assets/images/avatars/profile-pic.jpg') }}" alt="No Image">
-                                                                            </div>  
-                                                                        </div>
-                                                                    </div>
-                                                            </div>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                            
-                            
-                                        </div>
-                                                <div class="col-md-9" style="padding-right:30px;">
-                                                    <div class="row">
-                                                        <div class="col-md-12">
+                    <div class="row">
+                                        
+                                                <div class="col-md-10" >
+                                                   <!-- <div class="row">
+                                                        <div class="col-md-12"> -->
                                                             <div class="widget-body" style="border-radius:0;">
                                                                 
                                                                 <table
@@ -523,12 +499,52 @@
                                                                 </table>
                                                                                             
                                                             </div>
-                                                        </div>
-                                                    </div>
+                                                    <!--    </div>
+                                                    </div> -->
                                                     
                                                     
                                                 </div> <!-- end col-md-9 -->
-                                </div>
+                                                <div class="col-md-2 col-sm-12"  >
+                                           <!-- <div class="row">
+                                                <div class="col-md-12"> -->
+                                                            @if(count($styleImages) > 0)
+                                                            <div id="carouselExampleControls" class="carousel slide" data-ride="carousel" data-interval="2500">
+
+                                                                <div class="carousel-inner" role="listbox">
+                                                                    @foreach( $styleImages as $styleImage )
+                                                                        <div class=" carousel-item {{ $loop->first ? 'active' : '' }}">   
+                                                                            <div class="d-flex justify-content-center w-100 h-100 img-thumbnail">
+                                                                                    <img class="img-fluid align-middle slide-image  widget-body" src="{{ asset(!empty($styleImage->image)?$styleImage->image:'assets/images/avatars/profile-pic.jpg') }}" alt="No Image">
+                                                                                </div>    
+                                                                        </div>
+                                                                    @endforeach
+                                                                </div>
+                                                                <a class="carousel-control-prev" href="#carouselExampleControls" role="button" data-slide="prev">
+                                                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                                                
+                                                                </a>
+                                                                <a class="carousel-control-next" href="#carouselExampleControls" role="button" data-slide="next">
+                                                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                                                
+                                                                </a>
+                                                            </div>
+                                                                @else
+                                                                <div id="carouselExampleControls" class="carousel slide" data-ride="carousel">
+                                                                    <div class="carousel-inner" role="listbox">
+                                                                        <div class="carousel-item active">
+                                                                            <div class="d-flex justify-content-center w-100 h-100">
+                                                                                <img  class="d-block img-fluid slide-image  widget-body" src="{{ asset(!empty($style->stl_img_link)?$style->stl_img_link:'assets/images/avatars/profile-pic.jpg') }}" alt="No Image">
+                                                                            </div>  
+                                                                        </div>
+                                                                    </div>
+                                                            </div>
+                                                    @endif
+                                               <!-- </div>
+                                            </div> -->
+                                            
+                            
+                                        </div>
+                                
 
 
                                 
@@ -540,32 +556,22 @@
                                 
                             
                         </div> <!-- end row -->
+                        </div>
                         <div class="row">
                             <div class="col-md-12">
-                                <div id="accordion" class="accordion-style1 panel-group accordion-style2">
+                                
                                                 <!-- Basic Information -->
                                                 <div class="panel panel-default printArea bomClass">
-                                                    <div class="panel-heading">
-                                                        <h4 class="panel-title">
-                                                            <a class="accordion-toggle" data-toggle="collapse"
-                                                               data-parent="#accordion" href="#basicInfo"
-                                                               aria-expanded="false">
-                                                                <i class="bigger-110 las la-plus-circle"
-                                                                   data-icon-hide="las la-minus-circle"
-                                                                   data-icon-show="las la-plus-circle"></i>
-                                                                BOM Information
-                                                            </a>
-                                                        </h4>
-                                                    </div>
-                                                    <div class="panel-collapse multi-collapse in collapse show"
-                                                         id="basicInfo" aria-expanded="true" style="">
-                                                        <div class="panel-body table-responsive">
-                                                            <div class="profile-user-info">
+                                                    
+                                                    <div class="panel-collapse "
+                                                         id="basicInfo"  style="">
+                                                        <div class=" table-responsive">
+                                                           
                                                                 
                                                                 <br>
-                                                                <br>
-                                                                <div class="widget-body" id="">
-                                                                    <table id="bomItemTable"
+                                                                
+                                                                <div class="widget-body" id="" style="border-radius:0;">
+                                                                    <table 
                                                                            class="custom-font-table table table-bordered">
                                                                         <thead>
                                                                         <tr>
@@ -573,16 +579,16 @@
                                                                             <th>Item</th>
                                                                           
                                                                             <th>Description</th>
-                                                                            <th width="80">Color</th>
+                                                                            <th >Color</th>
                                                                             <th>Size/Width</th>
-                                                                            <th width="80">Supplier</th>
-                                                                            <th width="80">Article</th>
-                                                                            <th width="100">Thread Brand</th>
+                                                                            <th >Supplier</th>
+                                                                            <th >Article</th>
+                                                                            <th >Thread Brand</th>
                                                                            
-                                                                            <th width="80">UoM</th>
+                                                                            <th >UoM</th>
                                                                             <th>Consumption</th>
-                                                                            <th width="80">Extra (%)</th>
-                                                                            <th width="80">Extra Qty</th>
+                                                                            <th>Extra (%)</th>
+                                                                            <th>Extra Qty</th>
                                                                             <th>Total</th>
                                                                         </tr>
                                                                         </thead>
@@ -606,25 +612,23 @@
                                                                             <td>{{ $styleCatMcat->size}}</td>
                                                                             <td width="80">{{ $styleCatMcat->sup_name}}</td>
                                                                             <td width="80">{{ $styleCatMcat->art_name}}</td>
-                                                                            <td>{{ $styleCatMcat->composition}}</td>
+                                                                            <td>{{ $styleCatMcat->thread_brand}}</td>
                                                                             
                                                                             <td width="80">{{ $styleCatMcat->uom}}</td>
                                                                             <td>{{ $styleCatMcat->consumption}}</td>
                                                                             <td>{{ $styleCatMcat->extra_percent}}</td>
                                                                             <td><?= ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 ?></td>
-                                                                           <!-- /* <td><?= $styleCatMcat->extra_percent / 100 ?></td> */ -->
-                                                                           <!-- /* <td><?= $styleCatMcat->extra_percent != 0 ? $styleCatMcat->precost_unit_price + $styleCatMcat->extra_percent / 100 : 0  ?></td> */ -->
-                                                                           <!-- /* <td><?= $styleCatMcat->extra_percent != 0 ? $styleCatMcat->precost_unit_price + (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100) + $styleCatMcat->consumption: 0  ?></td> */ -->
+                                                                           
                                                                             <td><?= $styleCatMcat->extra_percent != 0 ? (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100) + $styleCatMcat->consumption: 0  ?></td> 
                                                                         </tr>
                                                                         <?php } ?>
                                                                         <?php } ?>
                                                                         </tbody>
                                                                     </table>
-                                                                    <br>
-                                                                    <br>
+                                                                 
+                                                                    
                                                                 </div><!-- /.col -->
-                                                            </div>
+                                                            
                                                         </div>
                                                     </div>
                                                 </div>
@@ -632,7 +636,7 @@
                                                 <!-- Advance Information -->
                                                 
                                                 
-                                            </div>
+                                            
                             </div> <!-- END col md 12 -->
                             
                         
@@ -646,334 +650,27 @@
     @push('js')
         <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
         <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
+
+        <script type="text/javascript">
+
+$(document).ready(function(){  
+    
+    
+    
+    $('#excel').click(function(){
+      var url='data:application/vnd.ms-excel,' + encodeURIComponent($('#printExcell').html())
+      location.href=url;
+      return false;
+    });
+
+});
+
+
+
+    
+</script>
           
-        <script type="text/javascript">
-            $(document).ready(function () {
-                /*
-                * NEW BOM ITEM
-                * -----------------------
-                */
-                function getItem(item_id, category_id) {
-                    $.ajax({
-                        url: "{{ url('merch/style_bom/get_item_data') }}",
-                        data: {item_id, category_id},
-                        success: function (data) {
-                            $("#bomItemTable tbody").append(data);
-                        },
-                        error: function (xhr) {
-                            console.log(xhr)
-                        }
-                    });
-                }
 
-                var modal = $("#newBomModal");
-                $("body").on("click", "#newBomModalDone", function (e) {
-
-                    // ------table actions----------
-                    var table_item = [];
-                    $("body #bomItemTable > tbody > tr").each(function (i, v) {
-                        table_item.push($(this).attr("id"));
-                    });
-
-                    //-------- modal actions ------------------
-                    modal.find('.modal-body input[type=checkbox]').each(function (i, v) {
-                        var item = $(this).val();
-                        var category = $(this).prev().val();
-                        //--------------------------------------
-                        if ($(this).prop("checked") == true) {
-                            if (table_item.length == 0) {
-                                getItem(item, category);
-                            } else if (table_item.includes(item) == false) {
-                                getItem(item, category);
-                            }
-                        } else {
-                            $("body #bomItemTable > tbody").find('tr[id="' + item + '"]').remove();
-                        }
-                    });
-                    modal.modal('hide');
-                });
-
-                // get item
-
-                /*
-                * --------CALCULATE TOTAL---------
-                */
-                $("body").on("keyup", ".calc", function () {
-                    var consumption = $(this).parent().parent().find(".consumption").val();
-                    var extra = $(this).parent().parent().find(".extra").val();
-                    var qty = parseFloat(((parseFloat(consumption) / 100) * parseFloat(extra))).toFixed(2);
-                    var total = (parseFloat(qty) + parseFloat(consumption)).toFixed(2);
-                    $(this).parent().parent().find(".qty").val(qty);
-                    $(this).parent().parent().find(".total").val(total);
-                });
-
-
-                /*
-                * GET ARTICLE, COMPOSITION AND CONSTRUCTION
-                * -------------------------------------------
-                */
-                $("body").on("change", ".supplier", function () {
-                    var that = $(this);
-                    // load article
-                    $.ajax({
-                        url: "{{ url('merch/style_bom/get_article_by_supplier') }}",
-                        data: {
-                            "supplier_id": that.val(),
-                            "name": "mr_article_id[]",
-                            "selected": "",
-                            "option": {
-                                "class": "form-control input-sm no-select",
-                                "placeholder": "Select"
-                            }
-                        },
-                        success: function (data) {
-                            that.parent().next().html(data);
-                        },
-                        error: function (xhr) {
-                            console.log(xhr)
-                        }
-                    });
-
-                    // load composition
-                    $.ajax({
-                        url: "{{ url('merch/style_bom/get_composition_by_supplier') }}",
-                        data: {
-                            "supplier_id": that.val(),
-                            "name": "mr_composition_id[]",
-                            "selected": "",
-                            "option": {
-                                "class": "form-control input-sm no-select",
-                                "placeholder": "Select"
-                            }
-                        },
-                        success: function (data) {
-                            that.parent().next().next().html(data);
-                        },
-                        error: function (xhr) {
-                            console.log(xhr)
-                        }
-                    });
-
-                    // load construction
-                    $.ajax({
-                        url: "{{ url('merch/style_bom/get_construction_by_supplier') }}",
-                        data: {
-                            "supplier_id": that.val(),
-                            "name": "mr_construction_id[]",
-                            "selected": "",
-                            "option": {
-                                "class": "form-control input-sm no-select",
-                                "placeholder": "Select",
-                                "data-validation": "required"
-                            }
-                        },
-                        success: function (data) {
-                            that.parent().next().next().next().html(data);
-                        },
-                        error: function (xhr) {
-                            console.log(xhr)
-                        }
-                    });
-                });
-
-
-                /*
-                * NEW ARTICLE
-                * -------------------------------------------
-                */
-                $('.newArticleModal').on('show.bs.modal', function (e) {
-                    var modal = $(this);
-                    var button = $(e.relatedTarget);
-                    var supplier_id = button.parent().parent().parent().parent().find(".supplier option:selected").val();
-                    var supplier_name = button.parent().parent().parent().parent().find(".supplier option:selected").text();
-                    modal.find("#supplier_id").val(supplier_id);
-                    modal.find("#supplier_name").val(supplier_name);
-
-                    // new article
-                    $("#newArticle").on("submit", function (e) {
-                        e.preventDefault();
-                        var that = $(this);
-                        $.ajax({
-                            url: "{{ url('merch/style_bom/new_article') }}",
-                            dataType: "json",
-                            data: {
-                                "supplier_id": that.find("#supplier_id").val(),
-                                "article_name": that.find("#article_name").val(),
-                                "name": "mr_article_id[]",
-                                "selected": "",
-                                "option": {
-                                    "class": "form-control input-sm no-select article",
-                                    "placeholder": "Select"
-                                }
-                            },
-                            success: function (data) {
-                                if (data.status) {
-                                    button.parent().parent().parent().html(data.result);
-                                    modal.find("#supplier_id").val("");
-                                    modal.find("#supplier_name").val("");
-                                    modal.find("#article_name").val("");
-                                    modal.find(".message").html("");
-                                    $('.newArticleModal').modal('hide');
-                                    that.unbind('submit');
-                                } else {
-                                    modal.find(".message").html("<div class='alert alert-danger'>" + data.message + "</div>");
-                                }
-                            },
-                            error: function (xhr) {
-                                console.log(xhr)
-                            }
-                        });
-                    });
-                });
-
-                /*
-                * NEW COMPOSITION
-                * -------------------------------------------
-                */
-                $('.newCompositionModal').on('show.bs.modal', function (e) {
-                    var modal = $(this);
-                    var button = $(e.relatedTarget);
-                    var supplier_id = button.parent().parent().parent().parent().find(".supplier option:selected").val();
-                    var supplier_name = button.parent().parent().parent().parent().find(".supplier option:selected").text();
-                    modal.find("#supplier_id").val(supplier_id);
-                    modal.find("#supplier_name").val(supplier_name);
-
-                    // new article
-                    $("#newComposition").on("submit", function (e) {
-                        e.preventDefault();
-                        var that = $(this);
-                        $.ajax({
-                            url: "{{ url('merch/style_bom/new_composition') }}",
-                            dataType: "json",
-                            data: {
-                                "supplier_id": that.find("#supplier_id").val(),
-                                "composition_name": that.find("#composition_name").val(),
-                                "name": "mr_composition_id[]",
-                                "selected": "",
-                                "option": {
-                                    "class": "form-control input-sm no-select article",
-                                    "placeholder": "Select"
-                                }
-                            },
-                            success: function (data) {
-                                if (data.status) {
-                                    button.parent().parent().parent().html(data.result);
-                                    modal.find("#supplier_id").val("");
-                                    modal.find("#supplier_name").val("");
-                                    modal.find("#composition_name").val("");
-                                    modal.find(".message").html("");
-                                    $('.newCompositionModal').modal('hide');
-                                    that.unbind('submit');
-                                } else {
-                                    modal.find(".message").html("<div class='alert alert-danger'>" + data.message + "</div>");
-                                }
-                            },
-                            error: function (xhr) {
-                                console.log(xhr)
-                            }
-                        });
-                    });
-                });
-
-
-                /*
-                * NEW CONSTRUCTION
-                * -------------------------------------------
-                */
-                $('.newConstructionModal').on('show.bs.modal', function (e) {
-                    var modal = $(this);
-                    var button = $(e.relatedTarget);
-                    var supplier_id = button.parent().parent().parent().parent().find(".supplier option:selected").val();
-                    var supplier_name = button.parent().parent().parent().parent().find(".supplier option:selected").text();
-                    modal.find("#supplier_id").val(supplier_id);
-                    modal.find("#supplier_name").val(supplier_name);
-
-                    // new article
-                    $("#newConstruction").on("submit", function (e) {
-                        e.preventDefault();
-                        var that = $(this);
-                        $.ajax({
-                            url: "{{ url('merch/style_bom/new_construction') }}",
-                            dataType: "json",
-                            data: {
-                                "supplier_id": that.find("#supplier_id").val(),
-                                "construction_name": that.find("#construction_name").val(),
-                                "name": "mr_construction_id[]",
-                                "selected": "",
-                                "option": {
-                                    "class": "form-control input-sm no-select article",
-                                    "placeholder": "Select"
-                                }
-                            },
-                            success: function (data) {
-                                if (data.status) {
-                                    button.parent().parent().parent().html(data.result);
-                                    modal.find("#supplier_id").val("");
-                                    modal.find("#supplier_name").val("");
-                                    modal.find("#construction_name").val("");
-                                    modal.find(".message").html("");
-                                    $('.newConstructionModal').modal('hide');
-                                    that.unbind('submit');
-                                } else {
-                                    modal.find(".message").html("<div class='alert alert-danger'>" + data.message + "</div>");
-                                }
-                            },
-                            error: function (xhr) {
-                                console.log(xhr)
-                            }
-                        });
-                    });
-                });
-
-                /*
-                * COLOR LIST WITH BACKGROUND COLOR
-                * -------------------------------------------
-                */
-                $("body").on("click", "select.color", function () {
-                    $("body select.color option").each(function (i, v) {
-                        $(this).css('background-color', $(this).text());
-                    });
-                    $(this).css('background-color', $(this).find('option:selected').text());
-                });
-
-            });
-            // function myFunction() {
-            // 	$('#accordion .collapse').addClass("in");
-            // 	//document.body.style.visibility = 'hidden';
-            // 	//var WinPrint = window.open('', '', 'width=900,height=650');
-            // 	$('#costing ').removeClass("table-responsive");
-            // 		window.print();
-            //     location.reload();
-
-            //  }
-
-
-        </script>
-        
-        <script type="text/javascript">
-
-            
-
-
-        function printMultipleDiv()
-{
-    var divsToPrint = document.getElementsByClassName('printArea');
-    var printContents = "";
-    for (n = 0; n < divsToPrint.length; n++) 
-    {
-       printContents += divsToPrint[n].innerHTML+"<br>";
-    }
-    var originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
-    window.print();
-    document.body.innerHTML = originalContents;
-
-
-}
-
-
-
-        </script>
 
     @endpush
 @endsection

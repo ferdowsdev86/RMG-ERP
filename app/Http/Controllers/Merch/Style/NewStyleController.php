@@ -37,6 +37,7 @@ use App\Models\Employee;
 
 
 ///FERDOWS
+
 class NewStyleController extends Controller
 {
   # show form

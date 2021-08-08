@@ -132,12 +132,13 @@ class POController extends Controller
 ->addColumn('action', function ($data) {
 
     $action_buttons = "<center><div class=\"btn-group\">
+        
         <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
             <i class=\"las la-cog\"></i>
         </a>
-        <div class=\"dropdown-menu\">
+                    <div class=\"dropdown-menu\">
                     <a href='".url('merch/po/').'/'.$data->po_id.'/edit'."' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Edit\">
-<center>
+                    <center>
                     <i class=\" ace-icon fa fa-pencil bigger-120\"></i>
                     </center>
                     </a>
@@ -152,7 +153,8 @@ class POController extends Controller
                     </center>
                     </a>
         </div>
-      </div></center>";
+      </div>
+      </center>";
 
     return $action_buttons;
 })

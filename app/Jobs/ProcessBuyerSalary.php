@@ -258,8 +258,10 @@ class ProcessBuyerSalary implements ShouldQueue
                         }
 
                         $ot = ((float)($overtime_rate) * ($ot_hour));
+
+                        $partialAmount = $monthlySalary->partial_amount??0;
                         
-                        $totalPayable = ceil((float)($salaryPayable + $ot + $salary_add + $bonus_add + $attBonus + $productionBonus + $monthlySalary->leave_adjust));
+                        $totalPayable = ceil((float)($salaryPayable + $ot + $salary_add + $bonus_add + $attBonus + $productionBonus + $monthlySalary->leave_adjust - $partialAmount));
 
                         $tds = $monthlySalary->tds??0;
                         if($monthlySalary->pay_status == 1){
@@ -320,6 +322,7 @@ class ProcessBuyerSalary implements ShouldQueue
                             'production_bonus' => $productionBonus,
                             'stamp' => $monthlySalary->stamp,
                             'salary_payable' => $salaryPayable,
+                            'partial_amount' => $partialAmount,
                             'total_payable' => $totalPayable,
                             'cash_payable' => $cashPayable,
                             'bank_payable' => $bankPayable,

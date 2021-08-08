@@ -49,8 +49,20 @@ class Reservation extends Model
         return Reservation::where('b_id', $value['mr_buyer_b_id'])
         ->where('hr_unit_id', $value['unit_id'])
         ->where('prd_type_id', $value['prd_type_id'])
-        ->where('res_year', '>=', date('Y'))
-        ->where('res_month', '>', date('m'))
+        ->where('res_year', '=', date('Y'))
+        // ->where('res_month', '=', date('m', strtotime('+1 months')))
+        ->where('res_month', '=', date('m'))
+        ->orderBy('id', 'asc')
+        ->first();
+        // date('m')
+    }
+
+     public static function getReservationForOrderEntyr($value)
+    {
+        return Reservation::where('b_id', $value['mr_buyer_b_id'])
+        ->where('hr_unit_id', $value['unit_id'])
+        ->where('prd_type_id', $value['prd_type_id'])
+        ->where(DB::raw("concat(res_year,'-',res_month)"), $value['mnthyr'])
         ->orderBy('id', 'desc')
         ->first();
     }

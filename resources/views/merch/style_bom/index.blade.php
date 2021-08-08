@@ -131,12 +131,7 @@
                                                                   </select>
 
                                                               </div>
-                                                              <div class="col-3 pl-0 pr-0 pt-2">
-                                                                  <a class="btn btn-xs btn-primary text-white addSupplier add-new" data-type="supplier" id="addsupplier_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-catid="{{ $itemBom->mcat_id }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Supplier">
-                                                                      <i class="fa fa-plus"></i>
-                                                                  </a>
-
-                                                              </div>
+                                                              
                                                           </div>
                                                       </td>
                                                       <td>
@@ -255,12 +250,7 @@
                                                               </select>
 
                                                           </div>
-                                                          <div class="col-3 pl-0 pr-0 pt-2">
-                                                              <a class="btn btn-xs btn-primary text-white addSupplier add-new" data-type="supplier" id="addsupplier_{{ $itemCat->mcat_id}}_1" data-catid="{{ $itemCat->mcat_id }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Supplier">
-                                                                  <i class="fa fa-plus"></i>
-                                                              </a>
-
-                                                          </div>
+                                                          
                                                       </div>
                                                   </td>
                                                   <td>

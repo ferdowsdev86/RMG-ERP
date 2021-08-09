@@ -30,6 +30,9 @@
               </li>
               <li class="active">Style BOM</li>
               <li class="top-nav-btn">
+                <a class="btn btn-sm btn-info hidden-print" href="/merch/style/bom-single-view/{{ $id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                  <i class="fa fa-file-excel-o"></i>
+                </a>
                 <a href='{{ url("merch/style/costing/$style->stl_id")}}' class="btn btn-outline-success btn-sm pull-right"> @if($style->costing_status == 1) <i class="fa fa-edit"></i> Edit Costing @else <i class="fa fa-plus"></i> Add Costing @endif</a>
                 <a href="{{ url('merch/style/style_list')}}" class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> Style List</a> &nbsp;
                 </li>

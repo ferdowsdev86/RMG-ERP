@@ -22,7 +22,6 @@ class SalarySheetExport implements FromView, WithHeadingRow
     public function view(): View
     {
     	$fields = $this->data;
-        //dd($fields);
     	
         if($this->page_type == 'bank'){
             return view('hr.payroll.bank_part.excel',$fields);

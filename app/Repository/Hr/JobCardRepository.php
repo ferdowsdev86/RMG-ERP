@@ -91,6 +91,8 @@ class JobCardRepository
         if($value['yearMonth'] < date('Y-m')){
             $value = $this->employeePreviousInfo($value);
         }
+        // absent info
+        $absentDate = $this->attProcess->getEmployeeAbsentInfoWithComment($value);
         // month lock check 
         $lock['unit_id']  = $value['as_unit_id'];
         $lock['month']  = $value['month'];
@@ -107,6 +109,7 @@ class JobCardRepository
         $data['presentDate'] = $presentDate;
         $data['outsideDate'] = $outsideDate;
         $data['specialAttDate'] = $specialAttDate;
+        $data['absentDate'] = $absentDate;
         $data['unit'] = unit_by_id();
         $data['section'] = section_by_id();
         $data['designation'] = designation_by_id();

@@ -17,39 +17,18 @@
                     <th width="10%">Action</th>
                 </tr>
             </thead>
-            <tbody>
-                <tr v-if="jobcard.info.totalDay === 0">
-                    <td colspan="9" class="text-center">No Record Found!</td>
-                </tr>
-                <template v-else v-for="(i) in range(jobcard.info.firstDayMonth, jobcard.info.lastDayMonth)">
-                  <tr v-if="jobcard.specialAttDate[i]">
-                    <td>{{ i }}</td>
-                    <td class="bg-dark text-white">Present</td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td>
-                      <p v-if="jobcard.specialAttDate[i].in_time != '' && jobcard.specialAttDate[i].in_time != null">
-                        <input type="text" class="friday form-control" name="intime" :value="jobcard.specialAttDate[i].in_time | moment('HH:mm:ss') ">
-                      </p>
-                      <p v-else>-</p>
-                    </td>
-                    <td>
-                      <p v-if="jobcard.specialAttDate[i].out_time != ''">
-                        <input type="text" class="friday form-control" name="outtime" :value="jobcard.specialAttDate[i].out_time | moment('HH:mm:ss') ">
-                      </p>
-                      <p v-else>-</p>
-                    </td>
-                    <td>
-                        {{ $helpers.numberToTimeClockFormat(jobcard.specialAttDate[i].ot_hour) }}
-                    </td>
-                    <td>
-                        
-                    </td>
-                  </tr>
-                  <viewSingleCard :card="jobcard" :date="i" :mode="'edit'" @modalShift="setModalShift" @modalExtraOT="setModalExtraOT" @modalAbsent="setModalAbsent"></viewSingleCard>
-                </template>
-            </tbody>
+            
+            <template v-if="jobcard.info.totalDay === 0">
+                <tbody>
+                    <tr >
+                        <td colspan="9" class="text-center">No Record Found!</td>
+                    </tr>
+                    
+                </tbody>
+            </template>
+            <template v-else v-for="(i) in range(jobcard.info.firstDayMonth, jobcard.info.lastDayMonth)">
+              <viewSingleCard :card="jobcard" :date="i" :mode="'edit'" @modalShift="setModalShift" @modalExtraOT="setModalExtraOT" @modalAbsent="setModalAbsent"></viewSingleCard>
+            </template>
             <tfoot style="border-top:2px double #999">
                 <tr>
                     <th style="text-align:right">Total present</th>
@@ -157,6 +136,7 @@
 <script>
     import moment from 'moment'
     import viewSingleCard from './ViewSingleCard';
+    import viewSingleSpecialCard from './ViewSingleSpecialCard';
     
     export default {
         name: "job-card-edit",
@@ -180,11 +160,9 @@
         },
         props:['params', 'jobcard'],
         components:{
-          viewSingleCard
+          viewSingleCard, viewSingleSpecialCard
         },
-        created(){
-            //this.selectedShift=this.modalShift.shift_code
-        },
+        
         methods:{
             range : function (startDate, endDate) {
               var now = startDate, dates = [];
@@ -267,29 +245,74 @@
                 this.modalAbsent = modalAbsent;
             },
             changeSaveShift(){
+                let self = this;
+                if((self.modalShift.shift_code !== '')){
+                    axios.post('/hr/operation/job-card-shift-change', self.modalShift)
+                    .then(response => {
+                        console.log(response.data);
 
+                        if(response.data.type === 'success'){
+                            // window.reload=response.data.url
+                            location.reload();
+                        }else{
+                            $.notify(response.data.message, response.data.type);
+                        }
+                        
+                    })
+                    .catch(error => {
+                        console.log(error)
+                        self.errors = true;
+                    })
+                }else{
+                    $.notify('Something wrong, please try again', 'error');
+                }
             },
             saveExtraOT(){
                 let self = this;
-                axios.post('/hr/operation/special-ot-save', self.modalExtraOT)
-                .then(response => {
-                    console.log(response.data);
-                    if(response.data.type === 'success'){
+                if((self.modalExtraOT.in_time && self.modalExtraOT.in_time !== '') ||  (self.modalExtraOT.out_time && self.modalExtraOT.out_time !== '')){
+                    axios.post('/hr/operation/special-ot-save', self.modalExtraOT)
+                    .then(response => {
+                        console.log(response.data);
+
+                        if(response.data.type === 'success'){
+                            // window.reload=response.data.url
+                            location.reload();
+                        }else{
+                            $.notify(response.data.message, response.data.type);
+                        }
                         
-                    }
-                    // if(type !== '' || response.data.type !== 'success'){
-                    //     $.notify(response.data.message, response.data.type);
-                    // }
-                    
-                })
-                .catch(error => {
-                    console.log(error)
-                    self.errors = true;
-                })
+                    })
+                    .catch(error => {
+                        console.log(error)
+                        self.errors = true;
+                    })
+                }else{
+                    $.notify('In time & out time empty', 'error');
+                }
+                
             },
             saveAbsentReason(){
+                let self = this;
+                if((self.modalAbsent.date !== '')){
+                    axios.post('/hr/operation/job-card-absent-reason', self.modalAbsent)
+                    .then(response => {
+                        console.log(response.data);
 
+                        if(response.data.type === 'success'){
+                            location.reload();
+                        }
+                        $.notify(response.data.message, response.data.type);
+                        
+                    })
+                    .catch(error => {
+                        console.log(error)
+                        self.errors = true;
+                    })
+                }else{
+                    $.notify('Something wrong, please try again', 'error');
+                }
             }
+            
         },
         mounted(){
             this.loader = true;

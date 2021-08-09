@@ -253,6 +253,40 @@
             		@endif
         		</div>
         	</div>
+
+            <div class="panel">
+                <div class="panel-body">
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th>PO</th>
+                            <th>Color</th>
+                            <th>Country</th>
+                            <th>Port</th>
+                            <th>Quantity</th>
+                            <th>Exfactory Date</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        @foreach($polist as $po)
+                            <tr>
+                                <td>{{$po->PO}}</td>
+                                <td>{{$po->Color}}</td>
+                                <td>{{$po->Country}}</td>
+                                <td>{{$po->Port}}</td>
+                                <td>{{$po->Quantity}}</td>
+                                <td>{{$po->Exfactory_Date}}</td>
+                                <td>Edit/Delete</td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+
         </div>
     	@include('merch.common.right-modal')
     	@endif

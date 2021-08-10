@@ -59,14 +59,7 @@ class BomCosting extends Model
     public static function getStyleWiseItemUnitPrice($stlId)
     {
         return DB::table('mr_stl_bom_n_costing')
-
-       //     ->select('id', 'mr_cat_item_id', DB::raw('((precost_unit_price + precost_fob + precost_lc + precost_freight)  * ((consumption*extra_percent)/100 + consumption)) AS unitprice'), 'precost_unit_price')
-
-            ->select('id', 'mr_cat_item_id',
-             // DB::raw('((precost_fob + precost_lc + precost_freight)  * ((consumption*extra_percent)/100 + consumption)) AS unitprice'),
-             DB::raw('(precost_unit_price  * ((consumption*extra_percent)/100 + consumption)) AS unitprice'),
-              'precost_unit_price','thread_brand')
-
+            ->select('id', 'mr_cat_item_id', DB::raw('((precost_unit_price + precost_fob + precost_lc + precost_freight)  * ((consumption*extra_percent)/100 + consumption)) AS unitprice'), 'precost_unit_price','thread_brand')
             ->where('mr_style_stl_id', $stlId)
             ->orderBy('sl', 'asc')
             ->get();

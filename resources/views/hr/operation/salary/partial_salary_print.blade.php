@@ -92,9 +92,9 @@ p span, p span font{
 		                    	<div class="row">
 		                    		<div class=col-3>
 		                    			<div class="form-group has-float-label select-search-group">
-		                    				<select name="unit" class="form-control capitalize select-search" id="unit" >
+		                    				<select name="unit" class="form-control capitalize select-search" id="unit"  >
 
-		                    					{{-- <option selected="" value="">Choose...</option> --}}
+		                    					<option selected="" value="">Choose...</option>
 		                    					@if(array_intersect(auth()->user()->unit_permissions(), [1,4,5]))
 		                    					<option value="145">MBM + MFW + SRT</option>
 		                    					<option value="14">MBM + MFW </option>
@@ -206,7 +206,7 @@ p span, p span font{
 
                                             <div class="col-3">
                                                 <div class="form-group has-float-label has-required">
-                                                  <input type="month" class="report_date form-control" id="month" name="month_year" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime('-1 month')) }}"autocomplete="off" />
+                                                  <input type="month" class="report_date form-control" id="month" name="month_year" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime('0 month')) }}"autocomplete="off" />
                                                   <label for="month">Month</label>
                                                 </div>
 
@@ -218,13 +218,14 @@ p span, p span font{
                                                     <label for="printtype">Print Type</label>
                                                 </div>
                                                 
-                                                <div class="form-group has-float-label select-search-group">
-                                                    <?php
-                                                      $status = ['0'=>'No','1'=>'Yes'];
-                                                    ?>
-                                                    {{ Form::select('disbursed', $status, null, ['placeholder'=>'Select Salary Status ', 'class'=>'form-control capitalize select-search', 'id'=>'disbursed']) }}
-                                                    <label for="disbursed">Disbursed</label>
+                                                <div class="form-group has-float-label select-search-group" >
+                                                    <select name="sheettype" class="form-control capitalize "  id="sheettype" >
+                                                    <option value="S">Salary Sheet</option>
+                                                    <option value="P">PaySlip</option>
+                                                    </select>
+                                                    <label for="sheettype">Sheet Type</label>
                                                 </div>
+
                                                 <div class="form-group">
                                                   <button class="btn btn-primary nextBtn btn-lg pull-right" onClick="printsalary()" type="submit" id="unitFromBtn" value="Submit">   <i class="fa fa-save"></i> Generate</button>
 
@@ -306,6 +307,8 @@ function printsalary1(id = null) {
     var max_sal = $("#max_sal").val();
     var perpage = $("#perpage").val();
     var month = $("#month").val();
+    var sheettype = $("#sheettype").val();
+    console.log(sheettype);
       if(month==='' || month==='null'){
                 $.notify("Select month", 'error');
         }else if (perpage==='' || perpage==='null'){
@@ -316,6 +319,13 @@ function printsalary1(id = null) {
         }
         else if (max_sal==='' || max_sal==='null'){
                 $.notify("Please type max sal", 'error');
+            }
+        else if (sheettype==='' || sheettype==='null'){
+        $.notify("Please select sheet Type", 'error');
+    }
+        else if (unit==='' || unit==='null'){
+        $.notify("Please select unit", 'error');
+        
         }
         else{
             $('#print').html(loaderContent);
@@ -339,6 +349,7 @@ function printsalary1(id = null) {
             'month':$('#month').val(),
             'estatus':$('#estatus').val(),
             'printtype':$('#printtype').val(),
+            'sheettype':$('#sheettype').val(),
            
         },
         success:function(data){

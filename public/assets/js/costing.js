@@ -71,7 +71,7 @@ function changeCost(thisvalue, type) {
 
     var unitprice_for_fob_freight_lc = parseFloat(parseFloat(lc)+parseFloat(freight)+parseFloat(fob));
 
-     // console.log(unitprice_for_fob_freight_lc);
+     console.log(unitprice_for_fob_freight_lc);
     var comsumptionPer = parseFloat((parseFloat(consumption) * parseFloat(extraCon)) / 100).toFixed(4);
 
     var comsumptionEx = parseFloat(consumption) + parseFloat(comsumptionPer);
@@ -108,19 +108,13 @@ function changeCost(thisvalue, type) {
 
     // order & po costing qty, value cal
     if($("#blade_type").val() === 'order' || $("#blade_type").val() === 'po'){
-        // var orderQty = $("#order-qty").val();
-        var orderItemQty =$("#item-order-qty").val();
-        // console.log(orderItemQty);
-        // var precost_req_qty = parseFloat((parseFloat(consumption) + parseFloat(comsumptionPer)) * parseFloat(orderItemQty)).toFixed(4);
-        // var precost_req_qty = orderItemQty;
+        var orderQty = $("#order-qty").val();
+        var precost_req_qty = parseFloat((parseFloat(consumption) + parseFloat(comsumptionPer)) * parseFloat(orderQty)).toFixed(4);
         // var precost_req_qty = (parseFloat(consumption)) .toFixed(4);
-        var precost_req_qty =index.find(".item-req-qty").html();
-        var order_unitprice =index.find(".order_item_cost").html();
-        var total_value = parseFloat(parseFloat(order_unitprice)*parseFloat(precost_req_qty)).toFixed(4);
+        var total_value = parseFloat(parseFloat(unitprice)*parseFloat(precost_req_qty)).toFixed(4);
+        index.find(".totalperqty").html(precost_req_qty);
         index.find(".totalpervalue").html(total_value);
     }
-
-
 
 
 

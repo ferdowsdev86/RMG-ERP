@@ -58,18 +58,21 @@ $(document).on('click', '.add-arrows', function () {
             }
             html += '<input type="text" data-category="' + catid + '" data-type="item" name="item[]" id="item_' + catid + '_' + i + '" class="form-control autocomplete_txt items_' + catid + '" autocomplete="off" onClick="this.select()"></td>';
             html += '<td><input type="text" data-type="description" name="description[]" id="description_' + catid + '_' + i + '" class="form-control" autocomplete="off"></td>';
-
             html += '<td><input type="hidden" name="supplierid[]" id="supplierid_' + catid + '_' + i + '"><div class="row m-0"><div class="col-9 p-0"><select name="supplier[]" id="supplier_' + catid + '_' + i + '" data-category="' + catid + '" class="form-control supplier" disabled><option value=""> - Select - </option></select></div></div></td>';
             
             html += '<td><div class="row m-0"><div class="col-9 p-0"><select name="article[]" id="article_' + catid + '_' + i + '" class="form-control articlechange" disabled><option value=""> - Select - </option></select><input type="hidden" class="articleid" name="articleid[]" id="articleid_' + catid + '_' + i + '" value=""></div><div class="col-3 pl-0 pr-0 pt-2"><a class="btn btn-xs btn-primary text-white add-new"  data-type="article" id="addarticle_' + catid + '_' + i + '" data-catid="' + catid + '" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Article"><i class="fa fa-plus"></i></a></div></div></td>';
-
             html += '<td><select name="color[]" id="color_' + catid + '_' + i + '" class="form-control" data-toggle="tooltip" data-placement="top" title="" data-original-title="this.value"><option value=""> - Select - </option></select></td>';
             html += '<td><input type="text" name="size_width[]" id="sizewidth_' + catid + '_' + i + '" class="form-control" autocomplete="off" ></td>';
             if ($("#blade_type").val() === 'order' || $("#blade_type").val() === 'po') {
                 html += '<td><input type="hidden" class="dependsid" name="depends_on[]" id="dependson_' + catid + '_' + i + '" value="0"><div class="custom-control custom-checkbox custom-control-inline"><input type="checkbox" class="custom-control-input" id="dependenciescolor_' + catid + '_' + i + '"><label class="custom-control-label" for="dependenciescolor_' + catid + '_' + i + '">Color</label></div><div class="custom-control custom-checkbox custom-control-inline"><input type="checkbox" class="custom-control-input" id="dependenciessize_' + catid + '_' + i + '"><label class="custom-control-label" for="dependenciessize_' + catid + '_' + i + '">Size</label></div></td>';
             }
-            html += '<td><input type="hidden" name="supplierid[]" id="supplierid_' + catid + '_' + i + '"><div class="row m-0"><div class="col-9 p-0"><select name="supplier[]" id="supplier_' + catid + '_' + i + '" data-category="' + catid + '" class="form-control supplier" disabled><option value=""> - Select - </option></select></div><div class="col-3 pl-0 pr-0 pt-2"><a class="btn btn-xs btn-primary text-white addSupplier" id="addsupplier_' + catid + '_' + i + '" data-category="' + catid + '" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Supplier"><i class="fa fa-plus"></i></a></div></div></td>';
-            html += '<td><div class="row m-0"><div class="col-9 p-0"><select name="article[]" id="article_' + catid + '_' + i + '" class="form-control articlechange" disabled><option value=""> - Select - </option></select><input type="hidden" class="articleid" name="articleid[]" id="articleid_' + catid + '_' + i + '" value=""></div><div class="col-3 pl-0 pr-0 pt-2"><a class="btn btn-xs btn-primary text-white" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Article"><i class="fa fa-plus"></i></a></div></div></td>';
+            
+            
+            if(catid == 1){
+                html += '<td style="pointer-events:none;"><select readonly  name="threadbrand[]" id="threadbrand_'+catid+'_'+i+'" class="form-control" ><option value=""> - Select - </option> <option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epic">Epic</option><option value="PPC">PPC</option> </select></td>';
+            }else{
+            html += '<td><select name="threadbrand[]" id="threadbrand_'+catid+'_'+i+'" class="form-control" ><option value=""> - Select - </option> <option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epic">Epic</option><option value="PPC">PPC</option> </select></td>';
+            }
             html += '<td><select name="uom[]" id="uom_' + catid + '_' + i + '" class="form-control uomchange" disabled><option value=""> - Select - </option></select><input type="hidden" class="uomname" name="uomname[]" id="uomname_' + catid + '_' + i + '" value=""></td>';
             html += '<td><input type="text" step="any" min="0" value="0" name="consumption[]" id="consumption_' + catid + '_' + i + '" data-category="' + catid + '" class="form-control changesNo action-input consumption" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
             html += '<td><input type="text" step="any" min="0" value="5" data-category="' + catid + '" name="extraper[]" id="extraper_' + catid + '_' + i + '" class="form-control changesNo action-input extraper" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
@@ -162,15 +165,14 @@ if ($("#blade_type").val() === 'order' || $("#blade_type").val() === 'po') {
         var totalconsumption = parseFloat(consumption) + parseFloat(extraqty);
 
         garments_qty = (isNaN(garments_qty) || garments_qty == '') ? '0' : garments_qty;
-
         totalconsumption = (isNaN(totalconsumption) || totalconsumption == '') ? '0' : totalconsumption;
 
-        var garments_requiredqty =parseFloat(Number(parseFloat(garments_qty)) * Number(parseFloat(totalconsumption))).toFixed(2);
-        // var requiredqty = parseFloat(totalconsumption * orderQty).toFixed(2);
+        var garments_requiredqty = parseFloat(Number(parseFloat(garments_qty)) * Number(parseFloat(totalconsumption))).toFixed(2);
+        var requiredqty = parseFloat(totalconsumption * orderQty).toFixed(2);
 
 
         index.find(".garments_requiredqty").val(garments_requiredqty);
-        // index.find(".requiredqty").val(requiredqty);
+        index.find(".requiredqty").val(requiredqty);
         if ($("#blade_type").val() === 'po') {
             index.find(".extraqty").val(extraqty);
         } else {

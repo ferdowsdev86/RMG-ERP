@@ -9,6 +9,7 @@ use App\Models\Merch\OperationCost;
 use App\Models\Merch\SampleStyle;
 use App\Models\Merch\Season;
 use App\Models\Merch\Style;
+use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\StyleSpecialMachine;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Exports\Merch\StyleBomExport;
@@ -119,7 +120,7 @@ class BOMController extends Controller
 			$uom = uom_by_id();
 			$uom = collect($uom)->pluck('measurement_name','id');
 			$getStyleBom = DB::table('mr_stl_bom_n_costing AS b')
-			->select('b.id', 'b.mr_material_category_mcat_id AS mcat_id', 'b.mr_cat_item_id', 'b.item_description', 'b.clr_id', 'b.size', 'b.mr_supplier_sup_id', 'b.mr_article_id', 'b.uom', 'b.consumption', 'b.extra_percent', DB::raw('(consumption/100)*extra_percent AS qty'), DB::raw('((consumption/100)*extra_percent)+consumption AS total'), 'b.sl')
+			->select('b.id', 'b.mr_material_category_mcat_id AS mcat_id', 'b.mr_cat_item_id', 'b.item_description', 'b.clr_id', 'b.size', 'b.mr_supplier_sup_id', 'b.mr_article_id', 'b.uom', 'b.consumption', 'b.extra_percent', DB::raw('(consumption/100)*extra_percent AS qty'), DB::raw('((consumption/100)*extra_percent)+consumption AS total'), 'b.sl','b.thread_brand')
 			->where('b.mr_style_stl_id', $id)
 			->orderBy('b.sl', 'asc')
 			->get();
@@ -229,6 +230,7 @@ class BOMController extends Controller
             			'size' => $input['size_width'][$i],
             			'mr_supplier_sup_id' => $input['supplierid'][$i],
             			'mr_article_id' => $input['articleid'][$i],
+						'thread_brand'=>$input['threadbrand'][$i],
             			'uom' => $input['uomname'][$i],
             			'consumption' => $input['consumption'][$i],
             			'extra_percent' => $input['extraper'][$i],
@@ -317,7 +319,7 @@ class BOMController extends Controller
 
 					$data['styleImages'] = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
 
-
+					
 					$data['samples'] = DB::table("mr_stl_sample AS ss")
 							->select(DB::raw("GROUP_CONCAT(st.sample_name SEPARATOR ', ') AS name"))
 							->leftJoin("mr_sample_type AS st", "st.sample_id", "ss.sample_id")
@@ -325,7 +327,7 @@ class BOMController extends Controller
 							->first();
 
 			//operations
-
+			
 			$data['operations'] = DB::table("mr_style_operation_n_cost AS oc")
 							->select("o.opr_name")
 							->select(DB::raw("GROUP_CONCAT(o.opr_name SEPARATOR ', ') AS name"))
@@ -334,7 +336,7 @@ class BOMController extends Controller
 							->first();
 
 			//machines
-
+			
 			$data['machines'] = DB::table("mr_style_sp_machine AS sm")
 							->select(DB::raw("GROUP_CONCAT(m.spmachine_name SEPARATOR ', ') AS name"))
 							->leftJoin("mr_special_machine AS m", "m.spmachine_id", "sm.spmachine_id")
@@ -343,7 +345,7 @@ class BOMController extends Controller
 
 
 			//style bom information
-
+			
 			$data['styleCatMcats'] = DB::table("mr_stl_bom_n_costing")
 								->leftJoin('mr_material_category','mr_stl_bom_n_costing.mr_material_category_mcat_id','=','mr_material_category.mcat_id')
 								->leftJoin('mr_cat_item','mr_stl_bom_n_costing.mr_cat_item_id','=','mr_cat_item.id')
@@ -356,16 +358,16 @@ class BOMController extends Controller
 								->get()
 								->groupBy('mcat_name');
 
+								
+			
 
+			
 
-
-
-
-
+			
 			//dd($styleCatMcats);exit;
-
-
-
+			
+			
+			
 			// $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
 
 						$styleImages =[];
@@ -385,3 +387,9 @@ class BOMController extends Controller
 		}
 	}
 
+	
+
+
+
+	
+}

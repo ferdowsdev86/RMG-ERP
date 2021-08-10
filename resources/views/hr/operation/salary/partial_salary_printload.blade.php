@@ -25,7 +25,8 @@ $total_ot_hour=0;
 $total_ot_amount=0;
 $total_payble=0;
 $total_stump=0;
-
+ $sl=0;
+// dd($input);
 @endphp
 
  @foreach($printload_date as $printload_date1)
@@ -34,113 +35,81 @@ $pageKey += 1;
 $total_salary_per_page =collect($printload_date1)->sum('salary_payable');
 $total_employee_per_page=collect($printload_date1)->count('salary_payable');
 $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
- // dd($total_salary_per_page);
-// dd($input);
-
-// dd($input['printtype']);
 
 
 @endphp
 <div calss="container">
- <table class="table" style="width:100%;border-bottom:1px solid #ccc;margin-bottom:0;font-size:12px;color:lightseagreen;text-align:left" cellpadding="5">
-                            <tr>
-                                {{-- $total_salary_per_page ={{$printload_date1->salary_payable}} --}}
+    <table class="table" style="width:100%;border-bottom:1px solid #ccc;margin-bottom:0;font-size:12px;color:lightseagreen;text-align:left" cellpadding="5">
+        <tr>
+            <td style="width:14%">
+                <p style="margin:0;padding: 0"><strong>লোকেশনঃ </strong>
+                    {{$location_name[$input['location']]??'ALL'}}  
+                </p>
+                
+                <p style="margin:0;padding: 0">
+                    @if(!empty($input['subSection']))
+                    <strong>সাব-সেকশন:</strong>  {{$subsection_by_id}}
+                    @elseif(!empty($input['section']))
+                    <strong>সেকশন: </strong> {{$section_by_id}}
+                    @elseif(!empty($input['department']))
+                    <strong>ডিপার্টমেন্ট: </strong> {{$department_by_id}}
+                    @elseif(!empty($input['area']))
+                    <strong>এরিয়া: </strong>  {{$area_by_id}}
+                    @endif
+                </p>
+                <p style="margin:0;padding: 0"><strong>&nbsp;পৃষ্ঠা নংঃ </strong>
+                    {{ Custom::engToBnConvert($pageKey) }}
+                </p>
+            </td>
+            <td style="width:15%;font-size:10px">
+                <p style="margin:0;padding: 0"><strong>&nbsp;</strong>
+                </p>
+            </td>
+            <td>
+                <h3 style="margin:4px 10px;text-align:center;font-weight:600;font-size:14px;">
+                    @if ($input['printtype']=='T')
+                    #####
+                    @endif
+                    {{$unit_name}}
+                    @if ($input['printtype']=='T')
+                    Test Print #######
+                    @endif
+                </h3>
+                <h5 style="margin:4px 10px;text-align:center;font-weight:600;font-size:11px;">
+                    {{-- বেতন/মজুরী এবং অতিরিক্ত সময়ের মজুরী --}}
+                     {{-- অগ্রীম  --}}
+                     বেতন/মজুরী (১৫ দিন)
+                    <br/>
+                    মাসঃ {{$month_year}}
+                    @if ($input['paymentType']=='cash')
+                    &nbsp; - ক্যাশ পে
+                    @endif
+                    @if ($input['paymentType']=='rocket')
+                    &nbsp; - ব্যাংক পে
+                    @endif
+                    @if ($input['paymentType']=='dbbl')
+                    &nbsp; - ব্যাংক পে
+                    @endif
+                </h5>
+            </td>
+            <td width="0%"> &nbsp;</td>
+            <td style="width:30%" style="text-align: right;">
+                <p style="margin:0;padding: 0;text-align: right;">
+                    সর্বমোট টাকার পরিমানঃ <span style="color:hotpink" >{{Custom::engToBnConvert(bn_money($total_salary_per_page))}}</span>
+                </p>
+                {{-- $list_total_ot = array_column(array_column($lists, 'salary'),'ot_rate'); --}}
+                <p style="margin:0;padding: 0;text-align: right;">
+                    মোট কর্মী/কর্মচারীঃ <span style="color:hotpink" >{{Custom::engToBnConvert($total_employee_per_page)}}</span>
+                </p>
+                <p style="margin:0;padding: 0;text-align: right;">
+                    অতিরিক্ত কাজের মজুরীঃ <span style="color:hotpink" id="">{{Custom::engToBnConvert(bn_money($total_ot_amount_per_page))}}</span>
+                </p>
+            </td>
+        </tr>
+    </table>
 
-                                <td style="width:14%">
-                                   
-                                 
-                                  
-                                   <p style="margin:0;padding: 0"><strong>লোকেশনঃ </strong>
-                                        {{$location_name[$input['location']]??'ALL'}}
-                                     
-                                        
-                                       
-                                        
-                                       
-                                    </p>
-                                     <p style="margin:0;padding: 0">
-                                        @if(!empty($input['sub_sec']))
-                                            <strong>সাব-সেকশন:</strong>  {{$subsection_by_id}}
-                                        @elseif(!empty($input['section']))
-                                            <strong>সেকশন: </strong> {{$section_by_id}}
-                                        @elseif(!empty($input['department']))
-                                            <strong>ডিপার্টমেন্ট: </strong> {{$department_by_id}}
-                                        @elseif(!empty($input['area']))
-                                            <strong>এরিয়া: </strong>  {{$area_by_id}}
-                                        @endif
-                                    </p>
-                            
-                                    <p style="margin:0;padding: 0"><strong>&nbsp;পৃষ্ঠা নংঃ </strong>
-                                        {{ Custom::engToBnConvert($pageKey) }}
-                                         {{-- {{$total_salary_per_page}} --}}
-                                    </p>
-                                   
-                                </td>
-                                <td style="width:15%;font-size:10px">
-                                    {{-- @if(isset($pageHead->pay_date) && $pageHead->pay_date != null) --}}
-                                    <p style="margin:0;padding: 0"><strong>&nbsp;</strong>
-                                       {{--  {{ Custom::engToBnConvert($pageHead->pay_date) }} ইং --}}
-                                    </p>
-                                    {{-- @endif --}}
-                                </td>
-                                <td>
-                                    <h3 style="margin:4px 10px;text-align:center;font-weight:600;font-size:14px;">
-                                     @if ($input['printtype']=='T')
-                                       #####
-                                     @endif
-                                     {{$unit_name}}
-                                     @if ($input['printtype']=='T')
-                                       Test Print #######
-                                     @endif
-                                     
-                                    </h3>
-                                    <h5 style="margin:4px 10px;text-align:center;font-weight:600;font-size:11px;">
-                                        বেতন/মজুরী এবং অতিরিক্ত সময়ের মজুরী
-
-                                    
-                                        <br/>
-                                       মাসঃ {{$month_year}}
-                                        {{--  @if(isset($input['pay_status']) && $input['pay_status'] != null)
-                                            @if($input['pay_status'] == 'cash')
-                                            - ক্যাশ পে
-                                            @else
-                                            - ব্যাংক পে
-                                            @endif
-                                        @endif --}}
-                                    </h5>
-                                </td>
-                                <td width="0%"> &nbsp;</td>
-                                <td style="width:30%" style="text-align: right;">
-                                   {{--  @if($pageHead->floor_name != null)
-                                    <p style="margin:0;padding: 0;">
-                                        <strong>ফ্লোর নংঃ
-                                            {{ Custom::engToBnConvert($pageHead->floor_name) }}
-                                        </strong>
-                                    </p>
-                                    @endif --}}
-
-                              
-                                    {{-- @if(isset($input['perpage']) && $input['perpage'] > 1) --}}
-                                    <p style="margin:0;padding: 0;text-align: right;">
-                                        সর্বমোট টাকার পরিমানঃ <span style="color:hotpink" >{{Custom::engToBnConvert(bn_money($total_salary_per_page))}}</span>
-                                    </p>
-                                    {{-- @php --}}
-                                        $list_total_ot = array_column(array_column($lists, 'salary'),'ot_rate');
-                                    {{-- @endphp --}}
-                                    <p style="margin:0;padding: 0;text-align: right;">
-                                        মোট কর্মী/কর্মচারীঃ <span style="color:hotpink" >{{Custom::engToBnConvert($total_employee_per_page)}}</span>
-                                    </p>
-                                    <p style="margin:0;padding: 0;text-align: right;">
-                                        অতিরিক্ত কাজের মজুরীঃ <span style="color:hotpink" id="">{{Custom::engToBnConvert(bn_money($total_ot_amount_per_page))}}</span>
-                                    </p>
-                                    {{-- @endif --}}
-                                </td>
-                            </tr>
-                        </table>
 
 </div>
-
-
 <table class="table table-head" style="width:100%;border:1px solid #ccc;font-size:9px;color:lightseagreen" cellpadding="2" cellspacing="0" border="1" align="center">
                             <thead >
                    
@@ -161,7 +130,7 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
                             </thead>
                             <tbody>
                                 @php
-                                $sl=0;
+                                // $sl=0;
 
                                 @endphp
                                
@@ -402,7 +371,7 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
 
 
                                 <td>
-                                <p style="margin:0;padding:0">
+                                <p style="padding:0; text-align:center;">
                                     <font style="color:hotpink"> {{ Custom::engToBnConvert(bn_money($printload_date2->total_payable))}}</font>
                                 </p>
                                 </td>
@@ -419,10 +388,24 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
 
                          </tbody>
                         </table>
-                                    <div style="page-break-before: always !important;"></div>
+                                    {{-- <div style="page-break-before: always !important;"></div> --}}
                                      {{-- aminul --}}
-                                 @endforeach
 
+                                    <div class="page-break page-break-{{$pageKey}}">
+                                        <style type="text/css">
+                                            .page-break-{{$pageKey}}{
+                                                page-break-after: always; !important;
+                                            }
+                                        </style>    
+                                    </div>
+
+
+                                 @endforeach
+   <style type="text/css">
+        .page-break-{{$pageKey}}{
+            page-break-after: avoid; !important;
+        }
+    </style> 
 
 
         @if($pageKey>0) 

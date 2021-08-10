@@ -102,7 +102,7 @@
                                                             @endphp
                                                             @if(isset($styleCosting[$itemBom->stl_bom_id]) && ($styleCosting[$itemBom->stl_bom_id]->mr_cat_item_id == $itemBom->mr_cat_item_id))
                                                                 @php
-                                                                    $itemStyleUnitPrice = $styleCosting[$itemBom->stl_bom_id]->unitprice;
+                                                                    $itemStyleUnitPrice = $styleCosting[$itemBom->stl_bom_id]->unitprice??0;
                                                                     if($bomCosting == 0){
                                                                       $itemPrice = $styleCosting[$itemBom->stl_bom_id]->precost_unit_price??0;
                                                                     }
@@ -188,6 +188,8 @@
                                                                     </select>
 
                                                                 </td>
+
+
                                                                 <td>
                                                                     <input type="text" step="any" min="0"
                                                                            name="precost_fob[]"
@@ -202,6 +204,7 @@
                                                                            value="{{ $itemBom->precost_fob??'0' }}"
                                                                            readonly>
                                                                 </td>
+
                                                                 <td>
                                                                     <input type="text" step="any" min="0"
                                                                            name="precost_lc[]"
@@ -216,6 +219,7 @@
                                                                            value="{{ $itemBom->precost_lc??'0' }}"
                                                                            readonly>
                                                                 </td>
+
                                                                 <td>
                                                                     <input type="text" step="any" min="0"
                                                                            name="precost_freight[]"
@@ -229,8 +233,10 @@
 
                                                                            value="{{ $itemBom->precost_freight??'0' }}"
                                                                            readonly>
+
                                                                 </td>
-                                                                <td>
+                                                                {{-- Unit Price --}}
+                                                                 <td>
                                                                     <input type="text" step="any" min="0"
                                                                            name="precost_unit_price[]"
                                                                            id="unitprice-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
@@ -243,9 +249,10 @@
 
                                                                            value="{{ $itemPrice??'0' }}">
                                                                 </td>
+                                                             {{-- Total Price --}}
                                                                 <td>
                                                                     <p id="percosting-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
-                                                                       class="text-right fwb totalpercost">0</p>
+                                                                       class="text-right fwb totalpercost order_item_cost">0</p>
                                                                     <input type="hidden" step="any" min="0"
                                                                            name="pertotal[]"
                                                                            id="pertotal-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
@@ -253,26 +260,34 @@
                                                                            class="form-control pertotalcosting catTotalCost-{{ $itemBom->mcat_id}}"
                                                                            autocomplete="off" value="0">
                                                                 </td>
+                                                            {{-- Style Cost --}}
                                                                 <td class="table-warning">
                                                                     <p class="text-right fwb">
-                                                                        {{ number_format((float)$itemStyleUnitPrice, 6, '.', '') }}
+                                                                        {{ number_format((float)$itemStyleUnitPrice, 4, '.', '') }}
                                                                     </p>
                                                                 </td>
+                                                            {{-- Req. Qty --}}
                                                                 <td>
                                                                     <p id="perqty-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
-                                                                       class="text-right fwb totalperqty">0</p>
+                                                                       class="text-right fwb item-req-qty "
+                                                                       >{{$itemBom->required_qty}}</p>
+                                                                          {{-- totalperqty --}}
 
                                                                     <input type="hidden" step="any" min="0"
                                                                            name="precost_req_qty[]"
                                                                            id="totalperqty-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
                                                                            data-catid="{{ $itemBom->mcat_id}}"
                                                                            class="form-control fwb totalperqty"
-                                                                           value="12">
+                                                                           >
+                                                                           {{-- value="12"> --}}
+                                                                           {{-- <p>{{$itemBom->required_qty}}</p> --}}
+                                                                    {{-- <input type="hidden" id="item-order-qty" value="{{ $itemBom->required_qty??0 }}"> --}}
                                                                 </td>
+                                                                {{-- Total Value --}}
                                                                 <td>
                                                                     <p id="pervalue-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
                                                                        class="text-right fwb totalpervalue">0</p>
-                                                                </td>
+                                                                </td> 
                                                             </tr>
                                                         @endforeach
                                                         <tr class="table-default">
@@ -351,6 +366,7 @@
                                                         <td colspan="2"></td>
                                                     </tr>
                                                 @endforeach
+
                                                 <tr class="table-default">
                                                     <td colspan="5"><p class="capilize">Testing Cost</p></td>
                                                     <td> 1</td>

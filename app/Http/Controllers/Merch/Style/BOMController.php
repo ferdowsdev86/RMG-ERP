@@ -304,8 +304,7 @@ class BOMController extends Controller
 						"s.updated_by",
 						"s.updated_at",
 						"s.stl_status",
-						"s.techpack",
-						"s.techpack_name"
+						"s.techpack"
 						)
 						->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
 						->whereIn('b.b_id', auth()->user()->buyer_permissions())

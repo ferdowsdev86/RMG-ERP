@@ -20,6 +20,7 @@ use App\Models\Hr\SalaryAdjustDetails;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\SalaryStructure;
 use App\Models\Hr\Unit;
+use App\Packages\NumberLakh\NumberLakh;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
@@ -177,11 +178,12 @@ class IncrementController extends Controller
                                     $pro_head = '& Promotion';
                                 }
                             }
+                            $nLakh = new NumberLakh;
                             $letter = array(
                                 'name' => $data->as_name,
                                 'designation' => $pre_desg_name,
                                 'salary' => bn_money($data->current_salary),
-                                'increment_amount' => bn_money($data->increment_amount).'/-'.' (Taka '.Custom::convertNumberToWord($data->increment_amount).' Only)',
+                                'increment_amount' => bn_money($data->increment_amount).'/-'.' (Taka '.$nLakh->numToWord($data->increment_amount).' Only)',
                                 'new_salary' => bn_money(($data->current_salary + $data->increment_amount)),
                                 'department' => $department[$data->as_department_id]['hr_department_name']??'',
                                 'effective_date' => date('d-F-Y', strtotime($data->effective_date)),
@@ -195,7 +197,7 @@ class IncrementController extends Controller
                                 'food_allowance' => bn_money($data->ben_food),
                                 'medical_allowance' => bn_money($data->ben_medical),
                                 'conveyance_allowance' => bn_money($data->ben_transport),
-                                'salary_inword' => 'Taka '.Custom::convertNumberToWord($data->ben_current_salary).' Only',
+                                'salary_inword' => 'Taka '.$nLakh->numToWord($data->ben_current_salary).' Only',
                                 'grand_total' => bn_money($data->ben_current_salary),
                                 'inType' => $inType,
                                 'pro_designation' => $promotionContent,

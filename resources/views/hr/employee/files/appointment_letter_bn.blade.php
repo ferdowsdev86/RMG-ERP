@@ -55,7 +55,6 @@
       <div id="jc-{{$emp->associate_id}}" class="bn-form-output page-break" {{-- style="page-break-after: always;" --}} >
 
 
-
          @php
                $des['bn'] = '';
                $des['en'] = '';
@@ -78,19 +77,14 @@
             @endphp
 
             <center><b style="font-size: 18px; line-height: 16px;">{{ $un['name'] }} </b></center>
-            <center><u> {{$un['address']}} </u> </center>
+            <center style="padding-top: 20px;"><u> {{$un['address']}} </u> </center>
             <br>
             <br>
             <br>
             <br>
             <p>তারিখঃ&nbsp; {{ $date }} ইং</p>
             <p>
-               @if($emp->as_gender == 'Female')
-                  জনাবাঃ
-               @else
-                  জনাবঃ
-               @endif
-
+               @if($emp->as_gender == 'Female') জনাবাঃ @else জনাবঃ @endif
                {{ (!empty($emp->hr_bn_associate_name)?$emp->hr_bn_associate_name:null) }}</p>
 
             <p>পিতার নামঃ   {{ (!empty($emp->hr_bn_father_name)?$emp->hr_bn_father_name:null) }}</p>
@@ -126,10 +120,15 @@
             <p><span style="text-decoration: underline;"><strong>বিষয়ঃ- নিয়োগপত্র</strong></span></p>
             <p style="text-align: justify;">কর্তৃপক্ষ অত্যন্ত আনন্দের সহিত জানাচ্ছে যে, আপনাকে নিম্নলিখিত শর্তসাপেক্ষে অত্র কারখানার <b>{{ $des['bn'] }}</b> পদে প্রতি মাসে সর্বসাকুল্যে মোট {{ (!empty($emp->ben_current_salary)?str_replace($en, $bn, $emp->ben_current_salary):null) }} টাকা বেতনে
                @if($emp->as_emp_type_id == 3)
-               গ্রেডঃ <span style="display: inline-block;min-width: 10px; text-align: center;"> {{$des['grade']}} </span>
+               গ্রেডঃ <span style="display: inline-block;min-width: 10px; text-align: center;"> {{eng_to_bn($des['grade'])}} </span>
                @endif
             নিয়োগ দেওয়ার সিদ্ধান্ত গ্রহণ করিয়াছেন, আপনার পরিচয় পত্র নং(আই.ডি. নং)-<b>{{$emp->associate_id}}</b>  যাহা <b>{{ (!empty($emp->as_doj)?str_replace($en, $bn, $emp->as_doj):null) }}</b> তারিখ হইতে কার্যকরী।</p>
-            <p>১। আপনি চাকুরীতে প্রথম ০৩ (তিন) মাস প্রবেশনারী অবস্থায় থাকিবেন এবং উক্ত সময়ের মধ্যে আপনার কর্মদক্ষতা সন্তোষজনক না হইলে আপনার প্রবেশনকাল আরও তিন মাস বর্ধিত করা যেতে পারে। @if($des['grade'] <= 6) প্রবেশনকাল অতিবাহিত হওয়ার পর আপনি সরাসরি স্থায়ী শ্রমিক হিসাবে গণ্য হবেন। @endif</p><br>
+            <p>১। আপনি চাকুরীতে প্রথম ০৩ (তিন) মাস প্রবেশনারী অবস্থায় থাকিবেন এবং উক্ত সময়ের মধ্যে আপনার কর্মদক্ষতা সন্তোষজনক না হইলে আপনার প্রবেশনকাল আরও তিন মাস বর্ধিত করা যেতে পারে
+            <!-- custom for cew -->
+            @if($emp->as_unit_id == 8) (শুধুমাত্র দক্ষ শ্রমিকের জন্য প্রযোজ্য) @endif ।
+            <!-- custom for cew -->
+            প্রবেশনকাল অতিবাহিত হওয়ার পর আপনি সরাসরি স্থায়ী শ্রমিক হিসাবে গণ্য হবেন। </p><br>
+
             <p>২। <b> বেতনঃ</b></p>
             <table width="600">
                 <tr>
@@ -166,10 +165,17 @@
             </table>
 
             <p style="text-align: center;margin-top: 0 !important;"> বেতন প্রদানঃ প্রতি মাসের বেতন পরবর্তী মাসের সাত কর্ম দিবসের মধ্যে বেতন এবং ওভার টাইম এক সঙ্গে প্রদান করা হয়। </p><br>
+            <!-- custom for cew -->
+            @if($emp->as_unit_id == 8) 
+                <p>৩। কর্ম ঘন্টাঃ ফ্যাক্টরি (দিনের শিফট) সকাল ৮.০০ ঘটিকা থেকে এবং বিকাল ৫.০০ ঘটিকা পর্যন্ত এবং (রাতের শিফট) রাত্রি ৮.০০ ঘটিকা থেকে ভোর ৫.০০ ঘটিকা সাধারণ কর্মদিবসের সমাপ্তি এবং এর মধ্যবর্তী সময়ে ০১(এক) ঘণ্টা আহারের জন্য বিরতি। (শিফটিং ডিউটি প্রযোজ্য)</p><br>
+            <!-- custom for cew -->
+            @else
+                <p>৩। কর্ম ঘন্টাঃ ফ্যাক্টরি সকাল ৮.০০ থেকে শুরু এবং বিকাল ৫.০০ টায় সাধারণ কর্মদিবসের সমাপ্তি এবং এর মধ্যবর্তী সময়ে ০১(এক) ঘণ্টা বিরতি।</p><br>
+            @endif
 
-            <p>৩। কর্ম ঘন্টাঃ ফ্যাক্টরি সকাল ৮.০০ থেকে শুরু এবং বিকাল ৫.০০ টায় সাধারণ কর্মদিবসের সমাপ্তি এবং এর মধ্যবর্তী সময়ে ০১(এক) ঘণ্টা বিরতি।</p><br>
             <p style="margin-top: 0">৪। অতিরিক্ত কর্মঘন্টা (ওভার টাইম): ইহা মূল বেতনের দ্বিগুন হারে প্রদেয়। ( মূল বেতন/২০৮x২xমোট অতিরিক্ত ঘন্টা)।</p><br>
             <p>৫।<b> ছুটিঃ</b></p>
+            
             <p>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;১। শুক্রবার সাপ্তাহিক ছুটি।</p>
             <p>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;২। অন্যান্য ছুটি, (যাহা পূর্ণ বেতনে ভোগ করিতে পারিবেন।&nbsp;</p>
             <p>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;ক) নৈমিত্তিক ছুটিঃ বছরে ১০(দশ) দিন।</p>
@@ -182,11 +188,13 @@
             <p>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;ক) মূল মজুরীর ৫% হারে বাৎসরিক ভিত্তিতে মজুরী বৃদ্ধি পাইবে।</p>
             <p>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;খ) যাহারা নিরবিচ্ছিন্নভাবে ১(এক) বৎসর চাকরি পূর্ণ করিয়াছেন তাহাদেরকে বৎসরে দুইটি উৎসব ভাতা প্রদান করা হইবে(প্রতিটি উৎসব ভাতা মূল বেতনের সমান)।</p>
             <p>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;গ) মাসের প্রতিটি কর্মদিনের সঠিক সময়ে ফ্যাক্টরিতে উপস্থিত হলে
-            {{-- custom correction for unit wise attendance bonus --}}
-            @if($emp->as_unit_id == 2)
-             প্রথম মাস ৪০০/= টাকা এবং একইভাবে পরবর্তী মাসে উপস্থিত থাকলে ৫০০/=
-            @else  ৫০০/= @endif
-         টাকা হাজিরা বোনাস প্রদান করা হয়। (ইহা আইনানুনাগ কোন পাওনা নয়। ইহা বেতনের বাহিরের একটি অংশ)</p>
+            <!-- custom correction for unit wise attendance bonus -->
+            @if($emp->as_unit_id == 2 || $emp->as_unit_id == 3)
+             প্রথম মাস ৪০০/= টাকা এবং একইভাবে পরবর্তী মাসে উপস্থিত থাকলে ৫০০/= টাকা
+            @elseif($emp->as_unit_id == 8)
+            অপারেটর এবং কোয়ালিটি ইন্সপেক্টর ৫০০/= টাকা এবং একইভাবে সহকারীগন ৫০০/= টাকা
+            @else  ৫০০/= টাকা @endif
+          হাজিরা বোনাস প্রদান করা হয়। (ইহা আইনানুনাগ কোন পাওনা নয়। ইহা বেতনের বাহিরের একটি অংশ)</p>
             <p>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;ঘ) বিনা খরচে ডাক্তার এবং নার্সের মাধ্যমে চিকিৎসা সুবিধা প্রদান করা হয়। </p>
             <p>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;ঙ) শ্রমিক/কর্মচারীর জন্য গ্রুপ ইন্স্যুরেন্স এর ব্যবস্থা আছে। </p><br>
             <div class="pagebreak"> </div>

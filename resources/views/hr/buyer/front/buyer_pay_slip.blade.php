@@ -174,7 +174,8 @@
                                         @endif
                                     </td>
                                     <td style="width: 32%;padding-left: 15px; ">
-                                        <p>অগ্রিম গ্রহণ/ভোগ্যপণ্য ক্রয়/অন্যান্য কর্তন</p>
+                                        <p>ভোগ্যপণ্য ক্রয়/অন্যান্য কর্তন</p>
+                                        <p>অগ্রিম গ্রহণ</p>
                                         <p>প্রদেয় মজুরি&nbsp;&nbsp;&nbsp;</p>
                                         <p>অতিরিক্ত কাজের মজুরি &nbsp;&nbsp;&nbsp;</p>
                                         <p>হাজিরা বোনাস&nbsp;&nbsp;&nbsp;</p>
@@ -190,6 +191,15 @@
 
 
                                         <p>&nbsp;&nbsp;&nbsp; {{Custom::engToBnConvert($list->adv_deduct + $list->food_deduct + $list->cg_deduct + $list->others_deduct)}} =/টঃ</p>
+                                        <p>
+                                            @php
+                                                $advanceDeductAmount = 0;
+                                                if(isset($list->partial_amount) && $list->partial_amount > 0){
+                                                    $advanceDeductAmount += $list->partial_amount??0;
+                                                }
+                                            @endphp
+                                            &nbsp;&nbsp;&nbsp; {{eng_to_bn($advanceDeductAmount)}} =/টঃ
+                                        </p>
                                         <p>&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->salary_payable) }} =/টঃ</p>
                                         <p>&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($ot) }} =/টঃ</p>
                                         <p>&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->attendance_bonus) }} =/টঃ</p>

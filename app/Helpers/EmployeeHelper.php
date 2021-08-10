@@ -15,6 +15,7 @@ use App\Models\Hr\Bills;
 use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\HrMonthlySalary;
 use App\Models\Hr\Leave;
+use App\Models\Hr\PartialSalary;
 use App\Models\Hr\SalaryAddDeduct;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\Shift;
@@ -725,7 +726,7 @@ class EmployeeHelper
 
 	        //get add absent deduct calculation
 	        $perDayBasic = round(($employee->ben_basic / 30),2);
-	        $perDayGross = round(($employee->ben_current_salary /  $dateCount),2);
+	        $perDayGross = round(($employee->ben_current_salary /  $dateCount),2); 
 	        $getAbsentDeduct = $getAbsent * $perDayBasic;
 
 	        $stamp = 10; // by default all employee;
@@ -805,13 +806,21 @@ class EmployeeHelper
 	        $salaryPayable = round((($perDayGross*$total_day) - ($getAbsentDeduct + $deductCost)), 2);
 	        $ot = ($overtime_rate*$overtimes);
 
-	        $totalPayable = ceil((float)($salaryPayable + $ot + $deductSalaryAdd  + $productionBonus + $leaveAdjust + $salaryAdd + $incrementAdjust));
+	        $params = [
+	        	'as_id' => $employee->as_id,
+	        	'month' => $month,
+	        	'year' => $year
+	        ];
+	        $partialAmount = PartialSalary::getEmployeeWisePartialAmount($params);
+
+	        $totalPayable = ceil((float)($salaryPayable + $ot + $deductSalaryAdd  + $productionBonus + $leaveAdjust + $salaryAdd + $incrementAdjust - $partialAmount));
 
 	        if($totalPayable > 1000){
 	        	$salary['stamp'] = 10;
 	        	$totalPayable = $totalPayable - 10;
 	        }
 	        
+	        $salary['partial_amount'] = $partialAmount;
 	        $salary['total_payable'] = $totalPayable;
 	        $salary['cash_payable'] = $totalPayable;
 	        $salary['salary_payable'] = $salaryPayable;

@@ -417,7 +417,7 @@
                                                                            ondrop="return false;"
                                                                            onpaste="return false;" readonly
 {{--                                                                           value="{{ $itemBom->mcat_id == 1 ? round($itemBom->required_qty,4) : round(($itemBom->garments_qty*round($itemBom->total,4)),4)}}"--}}
-                                                                           value="{{ $itemBom->mcat_id == 1 ? round($itemBom->required_qty,4) : round(($itemBom->garments_qty*round($itemBom->total,4)),4)}}"
+                                                                           value="{{round(($itemBom->garments_qty*round($itemBom->total,4)),4)}}"
 
                                                                     >
                                                                 </td>

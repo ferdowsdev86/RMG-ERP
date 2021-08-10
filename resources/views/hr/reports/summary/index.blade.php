@@ -4,43 +4,49 @@
 @section('main-content')
 @push('css')
 <style type="text/css">
-    .single-employee-search {
-      margin-top: 82px !important;
-    }
-    .view:hover, .view:hover{
-      color: #ccc !important;
-      
-    }
-    .grid_view{
+.single-employee-search {
+    margin-top: 82px !important;
+}
+.view:hover, .view:hover{
+    color: #ccc !important;
 
-    }
-    .view i{
-      font-size: 25px;
-      border: 1px solid #000;
-      border-radius: 3px;
-      padding: 0px 3px;
-    }
-    .view.active i{
-      background: linear-gradient(to right,#0db5c8 0,#089bab 100%);
-      color: #fff;
-      border-color: #089bab;
-    }
-    .iq-card .iq-card-header {
-      margin-bottom: 10px;
-      padding: 15px 15px;
-      padding-bottom: 8px;
-    }
-    #right_modal_lg_drawer .table-responsive{
-        display: initial !important;
-    }
-    #right_modal_lg_drawer .table-title{
-        display: none;
-    }
-    .generate-drawer{
-        color:#089bab !important;
-        font-weight: bold;
-    }
+}
+.grid_view{
 
+}
+.view i{
+    font-size: 25px;
+    border: 1px solid #000;
+    border-radius: 3px;
+    padding: 0px 3px;
+}
+.view.active i{
+    background: linear-gradient(to right,#0db5c8 0,#089bab 100%);
+    color: #fff;
+    border-color: #089bab;
+}
+.iq-card .iq-card-header {
+    margin-bottom: 10px;
+    padding: 15px 15px;
+    padding-bottom: 8px;
+}
+#right_modal_lg_drawer .table-responsive{
+    display: initial !important;
+}
+#right_modal_lg_drawer .table-title{
+    display: none;
+}
+/*.generate-drawer{
+    color:#089bab !important;
+    font-weight: bold;
+}*/
+
+/*#monthdata th, .table-bordered td {
+    border-color: black !important;
+}
+#monthdata th {
+    border-bottom: 2px solid black !important;
+}*/
 </style>
 @endpush
 <div class="main-content">
@@ -64,15 +70,16 @@
                     <form class="" role="form" id="activityReport" method="get" action=""> 
                         <div class="panel">
                             <div class="panel-body pb-0">
-                              @php
+                                @php
                                 $mbmFlag = 0;
                                 $mbmAll = [1,4,5];
                                 $permission = auth()->user()->unit_permissions();
                                 $checkUnit = array_intersect($mbmAll,$permission);
                                 if(count($checkUnit) > 2){
-                                  $mbmFlag = 1;
+                                    $mbmFlag = 1;
+                                        // dd($signatory_name);
                                 }
-                              @endphp
+                                @endphp
                                 <div class="row">
                                     <div class="col-3">
                                         <div class="form-group has-float-label has-required select-search-group">
@@ -85,7 +92,7 @@
                                                 <option value="{{ $key }}">{{ $value }}</option>
                                                 @endforeach
                                             </select>
-                                          <label for="unit">Unit</label>
+                                            <label for="unit">Unit</label>
                                         </div>
                                         <div class="form-group has-float-label select-search-group">
                                             <select name="location" class="form-control capitalize select-search" id="location">
@@ -94,7 +101,7 @@
                                                 <option value="{{ $key }}">{{ $value }}</option>
                                                 @endforeach
                                             </select>
-                                          <label for="location">Location</label>
+                                            <label for="location">Location</label>
                                         </div>
                                         <div class="form-group has-float-label select-search-group">
                                             <select name="area" class="form-control capitalize select-search" id="area">
@@ -105,10 +112,10 @@
                                             </select>
                                             <label for="area">Area</label>
                                         </div>
-                                        
+
                                     </div>
                                     <div class="col-3">
-                                        
+
                                         <div class="form-group has-float-label select-search-group">
                                             <select name="department" class="form-control capitalize select-search" id="department" disabled>
                                                 <option selected="" value="">Choose...</option>
@@ -127,10 +134,10 @@
                                             </select>
                                             <label for="subSection">Sub Section</label>
                                         </div>
-                                        
+
                                     </div> 
                                     <div class="col-2">
-                                      <div class="form-group has-float-label select-search-group">
+                                        <div class="form-group has-float-label select-search-group">
                                             <select name="floor_id" class="form-control capitalize select-search" id="floor_id" disabled >
                                                 <option selected="" value="">Choose...</option>
                                             </select>
@@ -154,112 +161,141 @@
                                         <input type="hidden" id="reportGroup" name="report_group" value="as_subsection_id">
                                     </div>
                                     <div class="col-4">
-                                      
+
                                         <div class="form-group has-float-label has-required select-search-group">
-                                            
+
                                             {{ Form::select('report_type', $reportType, null, ['placeholder'=>'Select Report Type ', 'class'=>'form-control capitalize select-search', 'id'=>'reportType']) }}
                                             <label for="reportType">Report Type</label>
                                         </div>
-                                        
-                                        
                                         <div id="double-date" >
-                                          <div class="row">
-                                            <div class="col pr-0">
-                                                <div class="form-group has-float-label has-required">
-                                                    <input type="date" class="report_date datepicker form-control" id="from_date" name="from_date" placeholder="Y-m-d" required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />
-                                                    <label for="from_date">Date From</label>
+                                            <div class="row">
+                                                <div class="col pr-0">
+                                                    <div class="form-group has-float-label has-required">
+                                                        <input type="date" class="report_date datepicker form-control" id="from_date" name="from_date" placeholder="Y-m-d" required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />
+                                                        <label for="from_date">Date From</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col">
+                                                    <div class="form-group has-float-label has-required">
+                                                        <input type="date" class="report_date datepicker form-control" id="to_date" name="to_date" placeholder="Y-m-d" required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />
+                                                        <label for="to_date">Date To</label>
+                                                    </div>
                                                 </div>
                                             </div>
-                                            <div class="col">
-                                                <div class="form-group has-float-label has-required">
-                                                    <input type="date" class="report_date datepicker form-control" id="to_date" name="to_date" placeholder="Y-m-d" required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />
-                                                    <label for="to_date">Date To</label>
-                                                </div>
-                                            </div>
-                                          </div>
                                         </div>
-                                        <div class="form-group">
-                                          <button class="btn btn-primary nextBtn btn-lg pull-right" type="submit" ><i class="fa fa-save"></i> Generate</button>
+                                        <div id="double-date" >
+                                            <div class="row">
+                                                <div class="col pr-0">
+                                                    <div class="form-group has-float-label select-search-group mb-0" id="latecountdiv">
+                                                        <select name="latecount" class="form-control capitalize select-search" id="latecount">
+                                                            @for ($i=1; $i<=30; $i++)
+                                                            <option value="{{$i}}">{{$i}}</option>
+                                                            @endfor
+                                                        </select>
+                                                        <label for="reportGroupHead">Late Gater</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col">
+                                                    <div class="form-group">
+                                                        <button class="btn btn-primary nextBtn btn-lg pull-right" type="submit" ><i class="fa fa-save"></i> Generate</button>
+                                                    </div>
+
+                                                    
+
+
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>   
                                 </div>
-                                {{-- <div class="row">
-                                    <div class="offset-8 col-4">
-                                        
-                                    </div>
-                                </div> --}}
+
                             </div>
                         </div>
                         <div class="single-employee-search" id="single-employee-search" style="display: none;">
-                          <div class="form-group">
-                            <input type="text" name="employee" class="form-control" placeholder="Search Employee Associate ID..." id="searchEmployee" autocomplete="off">
-                          </div>
+                            <div class="form-group">
+                                <input type="text" name="employee" class="form-control" placeholder="Search Employee Associate ID..." id="searchEmployee" autocomplete="off">
+                            </div>
                         </div>
                     </form>
                 </div>
             </div>
+
+            {{-- @php
+                               
+                                dd($signatory_name);
+                            
+                                @endphp --}}
             <div class="row">
                 <div class="col">
-                  <div class="iq-card" id="result-section" style="display: none">
-                    <div class="iq-card-header d-flex mb-0">
-                       <div class="iq-header-title w-100">
-                          <div class="row">
-                            <div class="col-3">
-                              <h4 class="card-title capitalize inline">
-                                  <button class="btn btn-sm btn-primary hidden-print" onclick="printDiv('print-area')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
-                                  <button type="button" target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
-                                  <i class="fa fa-file-excel-o"></i>
-                                </button>
-                                </h4>
-                            </div>
-                            <div class="col-6 text-center">
-                              
-                            </div>
-                            <div class="col-3">
-                              <div class="row">
-                                <div class="col-7 pr-0">
-                                  <div class="format">
-                                    <div class="form-group has-float-label select-search-group mb-0">
-                                        <?php
-                                            $type = ['as_unit_id'=>'Unit','as_designation_id'=>'Designation','as_line_id'=>'Line','as_floor_id'=>'Floor','as_department_id'=>'Department','as_section_id'=>'Section','as_subsection_id'=>'Sub Section'];
-                                        ?>
-                                        {{ Form::select('report_group_select', $type, 'as_subsection_id', ['class'=>'form-control capitalize', 'id'=>'reportGroupHead']) }}
-                                        <label for="reportGroupHead">Report Format</label>
+                    <div class="iq-card" id="result-section" style="display: none">
+                        <div class="iq-card-header d-flex mb-0">
+                            <div class="iq-header-title w-100">
+                                <div class="row">
+                                    <div class="col-3">
+                                        <h4 class="card-title capitalize inline">
+                                            <button class="btn btn-sm btn-primary hidden-print" onclick="printDiv('print-area')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
+                                            <button type="button" target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                                <i class="fa fa-file-excel-o"></i>
+                                            </button>
+                                        </h4>
                                     </div>
-                                  </div>
+                                    <div class="col-6 text-center">
+                                    </div>
+                                    <div class="col-3" >
+                                        <form id="top-form">
+                                            <div class="row">
+                                                <div class="col-4 pr-0">
+                                                    <div class="format">
+
+                                                    </div>
+                                                </div>
+
+                                                {{--  @php
+                                                 dd('sss');
+                                                  @endphp --}}
+                                                <div class="col-8 pl-0">
+                                                             
+                                                        <div class="form-group has-float-label select-search-group" id="managerdiv">
+                                                            <select name="manager" class="form-control capitalize select-search" id="manager">
+                                                                <option selected="" value="null">Choose...</option>
+
+                                                                @foreach($signatory_name as $key => $value)
+
+                                                                <option value="{{$key}}">{{$value}}</option>
+                                                                @endforeach
+                                                            </select>
+                                                            <label for="manager">Manager Name</label>
+                                                        </div>
+                                                    <div class="text-right">
+                                                        <a class="btn view grid_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Summary Report View" id="1">
+                                                            <i class="las la-th-large"></i>
+                                                        </a>
+                                                        <a class="btn view list_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Details Report View" id="0">
+                                                            <i class="las la-list-ul"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+
+                                    </div>
                                 </div>
-                                <div class="col-5 pl-0">
-                                  <div class="text-right">
-                                    <a class="btn view grid_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Summary Report View" id="1">
-                                      <i class="las la-th-large"></i>
-                                    </a>
-                                    <a class="btn view list_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Details Report View" id="0">
-                                      <i class="las la-list-ul"></i>
-                                    </a>
-                                    
-                                  </div>
-                                </div>
-                              </div>
-                              
-                              
                             </div>
-                          </div>
-                       </div>
+                        </div>
+                        <div class="iq-card-body no-padding" id="print-area">
+                            <style type="text/css">
+                            .table{width: 100%;}a{text-decoration: none;}.table-bordered {border-collapse: collapse;}.table-bordered th,.table-bordered td {border: 1px solid #777 !important;padding:3px;}.no-border td, .no-border th{border:0 !important;vertical-align: top;}.f-16 th,.f-16 td, .f-16 td b{font-size: 16px !important;}
+                        </style>
+                        <div class="result-data" id="result-data">
+
+                        </div>
                     </div>
-                    <div class="iq-card-body no-padding" id="print-area">
-                      <style type="text/css">
-                          .table{width: 100%;}a{text-decoration: none;}.table-bordered {border-collapse: collapse;}.table-bordered th,.table-bordered td {border: 1px solid #777 !important;padding:3px;}.no-border td, .no-border th{border:0 !important;vertical-align: top;}.f-16 th,.f-16 td, .f-16 td b{font-size: 16px !important;}
-                      </style>
-                      <div class="result-data" id="result-data">
-                        
-                      </div>
-                    </div>
-                 </div>
-                  
                 </div>
+
             </div>
-        </div><!-- /.page-content -->
-    </div>
+        </div>
+    </div><!-- /.page-content -->
+</div>
 </div>
 @include('common.right-modal')
 @include('hr.reports.daily_activity.attendance.employee_activity_modal')
@@ -279,10 +315,10 @@
             <div class="modal-body">
                 <button class="btn btn-sm btn-primary modal-print" onclick="printDiv('content-result-drawer')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
                 <div class="modal-content-result-drawer" id="content-result-drawer">
-          
+
                 </div>
             </div>
-      
+
         </div>
     </div>
 </div>
@@ -292,6 +328,9 @@
 <script type="text/javascript">
     var loaderModal = '<div class="panel"><div class="panel-body"><p style="text-align:center;margin:10px;" class="loader-p"><i class="ace-icon fa fa-spinner fa-spin orange bigger-30" style="font-size:60px;"></i></p></div></div>';
 
+
+// $("#latecount").val(4).trigger('change');
+$("#latecountdiv").hide();
     $(document).ready(function(){   
         var loader = '<div class="panel"><div class="panel-body"><p style="text-align:center;margin:100px;"><i class="ace-icon fa fa-spinner fa-spin orange bigger-30" style="font-size:60px;"></i></p></div></div>';
         $('#activityReport').on('submit', function(e) {
@@ -332,6 +371,7 @@
         $("#reportGroupHead").on("change", function(){
           var group = $(this).val();
           $("#reportGroup").val(group);
+
           activityProcess();
           console.log('rh');
         });
@@ -340,6 +380,13 @@
           $("#result-section").show();
           $("#result-data").html(loader);
           $("#single-employee-search").hide();
+          $("#xxxx").show();
+          $("#1").show();
+          $("#0").show();
+          $("#employeeid").hide();
+          $("#latecountdiv").hide();
+          $("#managerdiv").hide();
+
           
           var unit = $('select[name="unit"]').val();
           var location = $('select[name="location"]').val();
@@ -348,6 +395,7 @@
           var to_date = $('input[name="to_date"]').val();
           var format = $('input[name="report_format"]').val();
           var type = $('select[name="report_type"]').val();
+
           console.log(type);
           if(type === 'before_absent_after_present'){
             $("#head-arrow").hide();
@@ -371,22 +419,42 @@
               url = '{{ url("hr/reports/daily-present-absent-activity-report") }}';
             }else if(type == 'absentreason')
             {
-                 url = '{{ url("hr/reports/habitual-absent") }}';
+            url = '{{ url("hr/reports/habitual-absent") }}';
             }else if(type == 'latewarning')
             {
+                $("#xxxx").hide();
+                $("#1").hide();
+                $("#0").hide();
+                $("#employeeid").show();
+                $("#latecountdiv").show();
+                $("#managerdiv").show();
+           
                  url = '{{ url("hr/reports/latewarning") }}';
+            }else if(type == 'linechangedaily')
+            {
+                $("#xxxx").hide();
+                $("#1").hide();
+                $("#0").hide();
+                // $("#employeeid").show();
+                // $("#latecountdiv").show();
+
+           
+                 url = '{{ url("hr/reports/linechangedaily") }}';
             }
 
             else{
               url = '{{ url('hr/reports/summary/report') }}';
             }
-            //var head = type+' - '+date;
-            //$("#result-head").html(head);
+     
+            var contentForm = form.serialize();
+            var topForm = $("#top-form").serialize();
+            var formData = contentForm +'&'+ topForm;
             
             $.ajax({
                 type: "GET",
                 url: url,
-                data: form.serialize(), // serializes the form's elements.
+                data: formData, // serializes the form's elements.
+        
                 success: function(response)
                 {
                     console.log('recieved');
@@ -422,16 +490,12 @@
           }
         }
         $('#excel').click(function(){
-         // var type = $('select[name="report_type"]').val();
-         //  if(type == 'absentreason')
-         // {
-         //    absentreasonexcel();
-         // }else{
+        
 
           var url='data:application/vnd.ms-excel,' + encodeURIComponent($('#report_section').html())
           location.href=url;
           return false;
-      // }
+ 
         });
         // change from data action
         $('#from_date').on('change', function() {
@@ -568,41 +632,62 @@
 
 
         
-//     $(document).on('click','.unitdlt', function(){
-//          unitdtls($(this).data('id'));  
-// });
-
-// function absentreasonexcel(id = null) {
-//  window.location = 
-//     $.ajax({
-//         type:'get',  
-//         url: '{{url("hr/reports/habitual-absent-excel")}}',   
-//         data:{
-//          // 'month':$('#month').val(),
-//          'unit' : $('select[name="unit"]').val(),
-//          'location' : $('select[name="location"]').val(),
-//          'area' : $('select[name="area"]').val(),
-//          'department' : $('select[name="department"]').val(),
-//          'section' : $('select[name="section"]').val(),
-//          'subSection' : $('select[name="subSection"]').val(),
-//          'floor_id' : $('select[name="floor_id"]').val(),
-//          'line_id' : $('select[name="line_id"]').val(),
-//          'otnonot' : $('select[name="otnonot"]').val(),
-//          'from_date' : $('input[name="from_date"]').val(),
-//          'to_date' : $('input[name="to_date"]').val(),
-//          'format' : $('input[name="report_format"]').val(),
-//         },
-//         success:function(data){
-//             // console.log('ssss');
-//              $('#result-data').html(data);
-           
-// }
-// });
-// }
- 
-
-
+$(document).on('change','#reportType', function(){
     
+var type = $('select[name="report_type"]').val(); 
+if (type==='latewarning'){
+$("#latecount").val(4).trigger('change');
+          $("#latecountdiv").show();
+          $("#latecount").show();
+      }
+});
+
+
+
+    $(document).on('click','#viewletter', function(){
+       var  manager=$('#manager').val();
+
+       console.log(manager);
+
+            if (manager==='null' ) {
+                $("#managerdiv .select2-container .select2-selection__rendered").css({
+                    'border': '1px solid red',
+                    'border-radius': '5px',
+                    'height': '28px'
+                });
+                $.notify('Select Signatory Manager Name', 'error');
+                }else{
+                $("#managerdiv .select2-container .select2-selection__rendered").css({
+                    'border': '1px solid green',
+                    'border-radius': '5px',
+                    'height': '28px'
+                });
+                viewletter($(this).data('id'));
+            }  
+     
+    });
+
+    function viewletter(id = null) {
+         console.log('ok2');
+    $('#content-result-drawer').html(loaderContent);
+    $("#right_modal_lg_drawer").modal();
+    $.ajax({
+    type:'get',  
+    url: '{{url("hr/reports/viewletter/")}}/'+id,   
+    data:{
+    'to_date':$('#to_date').val(),
+    'from_date':$('#from_date').val(),
+    'manager':$('#manager').val(),
+
+    },
+    success:function(data){
+        console.log('ok2');
+        $('#content-result-drawer').html(data);
+    }
+    });
+    }
+
+
 </script>
 @endpush
 @endsection

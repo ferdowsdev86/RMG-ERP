@@ -19,6 +19,19 @@
 	.preview-small {
 	    width: 20% !important;
 	}
+
+   .dropdown-menu{
+       min-width: 60px !important;
+   }
+
+   .dropdown-toggle::after {
+       display: none;
+       content: "none";
+   }
+
+   .dropdown-menu.show {
+       margin-left: -25px;
+   }
 </style>
 @endpush
 <div class="main-content">
@@ -228,9 +241,10 @@
 		        </form>
 
         	</div>
+            @if($order->mr_buyer_b_id == 41)
         	<div class="panel">
         		<div class="panel-body">
-        			@if($order->mr_buyer_b_id == 41)
+
 	            	<form class="" id="pdfProcess" method="post" enctype="multipart/form-data">
 	            		{{ csrf_field() }}
 	            		<div class="process w-100">
@@ -250,9 +264,75 @@
 	            		</div>
 	            	</form>
 	            	<br>
-            		@endif
+
         		</div>
         	</div>
+            @endif
+
+            <div class="panel">
+                <div class="panel-body">
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th>PO</th>
+                            <th>Color</th>
+                            <th>Country</th>
+                            <th>Port</th>
+                            <th>Quantity</th>
+                            <th>Exfactory Date</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        @foreach($polist as $po)
+                            <tr>
+                                <td>{{$po->PO}}</td>
+                                <td>{{$po->Color}}</td>
+                                <td>{{$po->Country}}</td>
+                                <td>{{$po->Port}}</td>
+                                <td>{{$po->Quantity}}</td>
+                                <td>{{$po->Exfactory_Date}}</td>
+                                <td>
+                                    <center>
+                                        <div class="btn-group">
+                                            <a type="button" class="dropdown-toggle" data-toggle="dropdown"
+                                               aria-haspopup="true" aria-expanded="false" title="Action">
+                                                <i class="las la-cog"></i>
+                                            </a>
+                                            <div class="dropdown-menu">
+                                                <a href="{{url('merch/po/').'/'.$po->id.'/edit'}}"
+                                                   class=" dropdown-item btn btn-xs btn-secondary" data-toggle="tooltip"
+                                                   title="PO Edit">
+                                                    <center>
+                                                        <i class=" ace-icon fa fa-pencil bigger-120"></i>
+                                                    </center>
+                                                </a>
+                                                <center>
+                                                   <span class="las la-trash btn btn-danger btn-xs" onclick="event.preventDefault();
+                                                        if(confirm('Are you really want to delete?')){
+                                                        document.getElementById('form-delete-{{$po->id}}')
+                                                        .submit()
+                                                        }"></span>
+                                                </center>
+
+                                                <form style="display:none" id="{{'form-delete-'.$po->id}}" method="post"
+                                                      action="{{route('po.destroy',$po->id)}}">
+                                                    @csrf
+                                                    @method('delete')
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </center>
+                                </td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+
         </div>
     	@include('merch.common.right-modal')
     	@endif
@@ -261,6 +341,12 @@
 </div>
 @push('js')
 <script src="{{ asset('assets/js/po.js')}}"></script>
+
+@if(session()->has('message'))
+    <script type="text/javascript">
+        toastr.info({{session()->get('message')}});
+    </script>
+    @endif
 <script type="text/javascript">
 	@if(isset($order) && $order != null)
 	var sizeQty = @json($sizeValue);
@@ -363,8 +449,10 @@
 				    $("#total-po-order").val(response.poqty);
 
 				    $("#po_qty_total").html(response.poqty);
+
 	          	}
 	          	$(".app-loader").hide();
+                location.reload();
 	        },
 	        error: function (reject) {
 	          $(".app-loader").hide();

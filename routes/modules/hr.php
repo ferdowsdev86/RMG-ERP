@@ -1206,10 +1206,6 @@ Route::get('hr/reports/daily-present-absent-activity-report', 'Hr\Reports\DailyA
 Route::get('hr/reports/habitual-absent', 'Hr\Reports\DailyActivityReportController@habitualabsent');
 
 Route::get('hr/reports/latewarning', 'Hr\Reports\DailyActivityReportController@latewarning');
-Route::get('hr/reports/viewletter/{id}', 'Hr\Reports\DailyActivityReportController@viewletter');
-
-Route::get('hr/reports/linechangedaily', 'Hr\Reports\DailyActivityReportController@linechangedaily');
-
 
 Route::get('hr/reports/habitual-absent-excel', 'Hr\Reports\DailyActivityReportController@habitualabsentexcel');
 
@@ -1478,7 +1474,7 @@ Route::get('hr/operation/partial-salary-sheet', 'Hr\Reports\PartialSalarySheetCo
 Route::post('hr/operation/partial-salary-create', 'Hr\Reports\PartialSalarySheetController@create');
 
 Route::get('hr/operation/partial-salary-getupdatedata/{id}', 'Hr\Reports\PartialSalarySheetController@getupdatedata');
-Route::post('hr/operation/partial-salary-updatedata', 'Hr\Reports\PartialSalarySheetController@updatedata');
+Route::get('hr/operation/partial-salary-updatedata', 'Hr\Reports\PartialSalarySheetController@updatedata');
 
 
 Route::get('hr/operation/partial-salary-data-load', 'Hr\Reports\PartialSalarySheetController@partdataload');

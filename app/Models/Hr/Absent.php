@@ -9,18 +9,6 @@ class Absent extends Model
     protected $table= "hr_absent";
     protected $fillable= ['associate_id', 'date', 'hr_unit', 'absent_type', 'comment'];
 
-    protected $appends = ['xx','month'];
-
-    public function getXxAttribute()
-    {
-        return 'hi';
-    }
-
-    public function getMonthAttribute()
-    {
-        return \Carbob\Carbon::parse($this->date)->format('M -Y');
-    }
-
     public static function checkDateRangeEmployeeAbsent($start, $end, $asId)
     {
     	return Absent::

@@ -22,8 +22,9 @@ class AttendaceManualController extends Controller
     # show form
     public function showForm()
     {
-        $unitList  = unit_authorization_by_id()->pluck('hr_unit_name', 'hr_unit_id');
-        $unitList->put(1001,  "Head Office");
+        $unitList  = Unit::where('hr_unit_status', '1')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->pluck('hr_unit_name', 'hr_unit_id');
+        $unitList->put(1001,  "Common Unit");
+
         return view('hr.timeattendance.attendance_manual', compact('unitList'));
     }
 

@@ -101,8 +101,8 @@ span.toggle-handle.btn.btn-light {
                               <label for="mr_style" >Style</label>
                               </div>
                  </div>                
-                 <div class="col-sm-3" >
-                                    <button type="submit" class="btn btn-primary btn-sm "><i class="fa fa-search"></i> Style Search</button>
+                 <div class="col-sm-3">
+                                    <button type="display" class="btn btn-primary btn-sm "><i class="fa fa-search"></i> Style Search</button>
                                     
                  </div>
           </div>                      
@@ -137,13 +137,13 @@ span.toggle-handle.btn.btn-light {
                       <label for="mr_brand_br_id" >Brand</label>
                     </div>
 
-                    <div class="form-group has-float-label select-search-group">
+                    <div class="form-group has-float-label select-search-group has-required">
 
                       {{ Form::select('prd_type_id', $productType, null, ['placeholder'=>'Select Product Type', 'class'=> 'col-xs-12  form-control', 'id'=>'prd_type_id', 'required' => 'required']) }}
                       <label for="prd_type_id" > Product Type  </label>
                     </div>
 
-                    <div class="form-group has-float-label select-search-group">
+                    <div class="form-group has-float-label select-search-group has-required ">
                       {{ Form::select('gmt_id', $garmentsType, null, ['placeholder'=>'Please Select Garments Type', 'id'=>'gmt_id', 'class'=> 'form-control', 'required' => 'required']) }}
                       <label for="gmt_id" > Garments Type  </label>
                       @hasanyrole("Super Admin|merchandiser")
@@ -154,8 +154,8 @@ span.toggle-handle.btn.btn-light {
                     </div>
 
 
-                    <div class="form-group has-float-label select-search-group">
-                      <select  name="product_category" id="product_category" class="form-control">  
+                    <div class="form-group has-float-label select-search-group has-required">
+                      <select  name="product_category" id="product_category" class="form-control"  >  
                           <option  selected="" disabled="" value=""> Select Product Category </option>
                           <option value="1">Good</option>
                           <option value="2">Batter</option>
@@ -164,20 +164,25 @@ span.toggle-handle.btn.btn-light {
                       <label for="product_category" > Product Category  </label>
                     </div>
 
-                   <div class="form-group has-float-label">
+                   <div class="form-group has-float-label has-required">
                       <input type="text" id="color" name="color" placeholder="Enter Value" class=" form-control" autocomplete="off" required="number" required-allowing="float"/>
                       <label for="color" > Color </label>
                     </div>
-                     <div class="form-group has-float-label">
+                    <div class="form-group has-float-label has-required">
                       <input type="text" id="size" name="size" placeholder="Enter Value" class=" form-control" autocomplete="off" required="number" required-allowing="float"/>
                       <label for="size" > Size/Width </label>
+                    </div>
+
+                    <div class="form-group has-float-label has-required">
+                      <input type="text" id="smv" name="smv" placeholder="Enter Value" class=" form-control" autocomplete="off" required="number" required-allowing="float"/>
+                      <label for="svm" > Smv </label>
                     </div>
 
                     
 
                   </div>
 
-                  <div class="col-sm-4" id="buyerSection">
+                  <div class="col-sm-4 has-required" id="buyerSection">
 
                      <div class="form-group has-float-label select-search-group has-required">
                       {{ Form::select('se_id', $season, null, ['placeholder'=>'Please Select season', 'id'=>'se_id', 'class'=> 'form-control col-xs-12 ', 'required' => 'required']) }}
@@ -196,7 +201,7 @@ span.toggle-handle.btn.btn-light {
                       <label for="artical_id"> Artical </label>
                     </div>
 
-                    <div class="form-group has-float-label select-search-group">
+                    <div class="form-group has-float-label select-search-group has-required">
                       {{ Form::select('mr_sample_style[]', $sampleType, null, ['id'=>'mr_sample_style', 'class'=> 'form-control ','multiple']) }}
                       <label for="mr_sample_style"> Sample Type  </label>
                     </div>
@@ -226,6 +231,8 @@ span.toggle-handle.btn.btn-light {
                       <label for="stl_code" > Style Code </label>
                     </div>
 
+
+
                     <div class="form-group has-float-label">
                       <input type="text" id="stl_des" name="stl_des" placeholder="Enter Value" class=" form-control" autocomplete="off" required="number" required-allowing="float"/>
                       <label for="stl_des" > Style Description </label>
@@ -233,7 +240,7 @@ span.toggle-handle.btn.btn-light {
 
                     
 
-                    <div class="form-group has-float-label">
+                    <div class="form-group has-float-label has-required">
                       <input type="text" id="qty_id" name="qty_id" placeholder="Enter Value" class=" form-control" autocomplete="off" required="number" required-allowing="float"/>
                       <label for="qty_id" > Quantity </label>
                     </div>
@@ -367,6 +374,7 @@ span.toggle-handle.btn.btn-light {
 
     //Composition search 
     $("body").on('change', ".styles", function(){
+        // console.log($(this).val())
         $.ajax({
             url: '{{ url("merch/sample/sample_requisition_consumption") }}',
             type: 'get',
@@ -374,11 +382,13 @@ span.toggle-handle.btn.btn-light {
             data: {mr_style: $(this).val()},
             success: function(data)
             {
-              $("#buyer").val(data.b_id).change();
+              console.log(data);
+              $("#buyer").val(data.mr_buyer_b_id).change();
               $("#mr_brand_br_id").val(data.mr_brand_br_id).change();
               $("#prd_type_id").val(data.prd_type_id).change();
               $("#gmt_id").val(data.gmt_id).change();
-              $("#se_id").val(data.season).change();
+              $("#se_id").val(data.mr_season_se_id).change();
+              $("#smv").val(data.stl_smv).change();
               $("input[name=color]").val(data.color);
               $("input[name=size]").val(data.size);
               $("#supplier_id").val(data.supplier).change();

@@ -1,5 +1,5 @@
 @extends('merch.layout')
-@section('title', 'Sample Requisition')
+@section('title', 'Sample Edit')
 @section('main-content')
 @push('css')
 
@@ -186,20 +186,23 @@ span.toggle-handle.btn.btn-light {
                       <input type="text" id="size" name="size" value="{{$req_data->size}}" placeholder="Enter Value" class=" form-control" autocomplete="off" required="number" required-allowing="float"/>
                       <label for="size" > Size/Width </label>
                     </div>
+                    <div class="form-group has-float-label">
+                      <input type="text" id="size" name="size" value="{{$req_data->stl_smv}}" placeholder="Enter Value" class=" form-control" autocomplete="off" required="number" required-allowing="float"/>
+                      <label for="size" > Smv </label>
+                    </div>
 
                     <div class="form-group has-float-label">
                       <input type="text" id="qty_id" name="qty_id" value="{{$req_data->quantity}}" placeholder="Enter Value" class=" form-control" autocomplete="off" required="number" required-allowing="float"/>
                       <label for="qty_id" > Quantity </label>
                     </div>
-                    
+                  </div>
+
+                  <div class="col-sm-4" id="buyerSection">
                     <div class="form-group has-float-label has-required">
                       <input type="date" class="report_date datepicker form-control" id="report_from" name="send_date" placeholder="Y-m-d" required="required" value="{{ date($req_data->send_date) }}" autocomplete="off" />
                       <label for="send_date">Send date</label>
                     </div>
-
-                  </div>
-
-                  <div class="col-sm-4" id="buyerSection">
+                    
                     <div class="form-group has-float-label select-search-group has-required">
 
                       {{ Form::select('Supplier_id',$supplier, $req_data->supplier, ['placeholder'=>'Select Supplier', 'id'=>'supplier_id', 'class'=> 'form-control col-xs-12 ', 'required' => 'required']) }}

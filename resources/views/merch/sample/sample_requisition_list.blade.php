@@ -1,5 +1,5 @@
-@extends('hr.layout')
-@section('title', 'Incomplete Employee List')
+@extends('merch.layout')
+@section('title', 'Sample List')
 @section('main-content')
 @push('css')
 <style type="text/css">

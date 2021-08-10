@@ -15,7 +15,9 @@
         <li class="{{ $segment2 == ''?'active':'' }}">
             <a href="{{ url('/merchandising') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Merchandising Dashboard</span></a>
         </li>
-        <!-- Recruitment Sub menu start -->
+
+        <!-- Merchandising Sub menu start -->
+
         @if(auth()->user()->canany([]) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'style') active @endif">
@@ -38,6 +40,31 @@
                             <a href="{{ url('merch/style/style_list') }}"><i class="las la-list-ol"></i> Style Bom Create</a>
                         </li>
                     @endif --}}
+                </ul>
+            </li>
+        @endif
+
+     {{-- Sample start --}}
+        @if(auth()->user()->canany([]) || $user->hasRole('Super Admin'))
+
+            <li class="@if($segment2 == 'sample') active @endif">
+                <a href="#sample" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
+                        class="las fa-shopping-cart"></i><span>Sample</span><i
+                        class="las la-angle-right iq-arrow-right"></i></a>
+                <ul id="sample" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                    @if($user->can('Sample Requisition') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'sample' && $segment3=='create') active @endif">
+                            <a href="{{ url('merch/sample/sample_requisition') }}"><i class="las la-book-medical"></i> Sample Requisition</a>
+                            
+                        </li>
+                    @endif
+                     @if($user->can('Sample List') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'sample' && $segment3==' ') active @endif">
+                            <a href="{{ url('merch/sample/sample_requisition_list') }}"><i class="las la-list-ol"></i> Sample List</a>
+                            {{-- <i class="fas fa-shopping-cart"></i> --}}
+                        </li>
+                    @endif
+                  
                 </ul>
             </li>
         @endif

@@ -22,6 +22,8 @@ use App\Models\Merch\SampleRequisition;
 use App\Models\Merch\WashType;
 use App\Models\Merch\WashCategory;
 use App\Models\Merch\StlWashType;
+use App\Exports\Merch\SampleExport;
+use Maatwebsite\Excel\Facades\Excel;
 use DataTables;
 
 
@@ -71,7 +73,7 @@ class sampleRequisitionController extends Controller
 
     public function savetData(Request $request){
          
-        // dd($request->all());
+         // dd($request->all());
         try {
             // $insert = DB::table('mr_sample_requisition')->insertGetId([
               $insert = DB::table('mr_sample_requisition')->insert([
@@ -91,7 +93,8 @@ class sampleRequisitionController extends Controller
             'artical'=>$request->artical_id,
             'quantity'=>$request->qty_id,
             'send_date'=>$request->send_date,
-            'sample_man_name'=>$request->sample_man
+            'sample_man_name'=>$request->sample_man,
+            'stl_smv'=>$request->smv
              ]);
 
 
@@ -109,7 +112,7 @@ class sampleRequisitionController extends Controller
         }
 */
 
-             
+            if(isset($request->size_val)) {
             foreach($request->size_val as $key => $value){
             if(!empty($value[0])){
             DB::table('sample_req_size')->insert([
@@ -117,6 +120,7 @@ class sampleRequisitionController extends Controller
             'size_id' => $key,
             'sql_req_id' => $insert
             ]);
+            }
             }
             }
 
@@ -270,7 +274,7 @@ class sampleRequisitionController extends Controller
             $data['selectedWahsData'] .= '</tbody>';
             $data['selectedWahsData'] .= '</table>';
 
-
+            // dd($data);
             return view('merch/sample/sample_requisition_edit',$data);
 
         }    
@@ -330,14 +334,15 @@ class sampleRequisitionController extends Controller
         }
 
         public function splreqview(Request $request,$id){
-            
-        $id=$id;
-        $unit='CUTTING EDGE INDUSTRIES LTD';
-        $splview=DB::table('v_style_requisition')->where('req_id',$id)->first();
-         // dd($splview);
-        $spl_man=DB::table('hr_as_basic_info as sample_man')->select('as_name')->where('associate_id',$splview->sample_man)->first();
-        $stl=DB::table('mr_style as style')->select('stl_img_link')->where('stl_no',$splview->style)->first();
-         $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$id)->get();
+
+           // dd($request);
+            $data=[];
+        $data['id']=$id;
+        $data['unit']='CUTTING EDGE INDUSTRIES LTD';
+        $data['splview']=DB::table('v_style_requisition')->where('req_id',$id)->first();
+        $data['spl_man']=DB::table('hr_as_basic_info as sample_man')->select('as_name')->where('associate_id',$data['splview']->sample_man)->first();
+        $data['stl']=DB::table('mr_style as style')->select('stl_img_link')->where('stl_no',$data['splview']->style)->first();
+         $data['styleImages'] = DB::table('mr_style_image')->where('mr_stl_id',$id)->get();
         // $unit='CUTTING EDGE INDUSTIRED LTD';
         // $buyer     = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
         // $productType  = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
@@ -362,13 +367,25 @@ class sampleRequisitionController extends Controller
         //                                                                                 '443',
         //                                                                                 '465'))
         //                               ->pluck('as_name','associate_id');
-            Return view('merch/sample/sample_requisition_view',compact('id','unit','splview','spl_man','styleImages','stl'));
+
+       
+          
+         if(isset($request->export)){
+                            $filename = 'Sample-Requisition';
+                            $filename .= '.xlsx';
+                            return Excel::download(new SampleExport($data), $filename);
+                        }
+
+            // Return view('merch/sample/sample_requisition_view',compact('id','unit','splview','spl_man','styleImages','stl'));
+            Return view('merch/sample/sample_requisition_view',$data);
         }
 
         public function consumption(Request $request){
           // return($request->all());
-            $data=DB::table('v_stl_sample_requisition')->where('stl_id',$request->mr_style)->first();
-              // dd($data);
+    // $data=DB::table('v_stl_sample_requisition')->where('stl_id',$request->mr_style)->first();
+        $data=DB::table('mr_style')
+             ->select('unit_id' ,'mr_buyer_b_id','stl_id','stl_no','mr_brand_br_id','stl_product_name','prd_type_id','gmt_id','stl_smv','gender','mr_season_se_id','stl_year','stl_img_link','techpack')
+             ->where('stl_id',$request->mr_style)->first();
             if($data != ''){
                 $data->sample_id = DB::table('mr_stl_sample')->where('stl_id',$request->mr_style)->pluck('sample_id');
 
@@ -423,7 +440,7 @@ class sampleRequisitionController extends Controller
 
             $data->viewRender = view('merch/sample/sample_requisition_wash',compact('data'))->render();
             $data->viewRendersize = view('merch/sample/sample_requisition_size',compact('data'))->render();
-            
+
             return response()->json($data);
 
         }

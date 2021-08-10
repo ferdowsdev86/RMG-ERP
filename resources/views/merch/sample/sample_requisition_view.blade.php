@@ -1,5 +1,5 @@
 @extends('merch.layout')
-@section('title', 'Sample Requisition')
+@section('title', 'Sample Requisition view')
 @section('main-content')
     @push('css')
         <style type="text/css">
@@ -423,6 +423,11 @@
                     style="border-radius: 5px;"><span class="glyphicon glyphicon-print"
                                                       aria-hidden="true"></span> Print
             </button>
+           <a class="btn btn-sm btn-info hidden-print" 
+           href="/merch/sample/sample_requisition_view/{{ $id }}?export=excel" 
+             data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                  <i class="fa fa-file-excel-o"></i>
+            </a>
         </li>
     </ul><!-- /.breadcrumb -->
     

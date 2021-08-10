@@ -198,24 +198,52 @@
 		                	</div>
 		            	</div>
 
-		                <div class='row'>
-                            <div class='col-sm-12 table-wrapper-scroll-y table-custom-scrollbar' id="po-list-section">
-                                <table class="table table-bordered table-hover table-fixed table-responsive" id="itemList">
-                                	<thead>
-                                		@foreach($getSizeGroup as $size)
-                                		<th width="10" style="padding: 10px 20px;">{{ $size->mr_product_pallete_name }}</th>
-                                		@endforeach
-                                	</thead>
-                                	<tbody>
-                                		@foreach($getSizeGroup as $size)
-                                		<td style="padding: 3px;">
-                                			<input type="text" step="any" min="0" name="size_group[{{ $size->id }}]" id="size-{{ $size->mr_product_pallete_name }}" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0">
-                                		</td>
-                                		@endforeach
-                                	</tbody>
-                                </table>
+                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
+                            Click To Show Respective Size
+                        </button>
+
+                        <!-- Modal -->
+                        <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="exampleModalLabel"> Size</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class='row'>
+                                            <div class='col-sm-12 table-wrapper-scroll-y table-custom-scrollbar' id="po-list-section">
+                                                <table class="table table-bordered table-hover table-fixed table-responsive" id="itemList">
+{{--                                                    <thead>--}}
+{{--                                                    @foreach($getSizeGroup as $size)--}}
+{{--                                                        <th width="10" style="padding: 10px 20px;">{{ $size->mr_product_pallete_name }}</th>--}}
+{{--                                                    @endforeach--}}
+{{--                                                    </thead>--}}
+                                                    <tbody>
+                                                    @foreach($getSizeGroup as $size)
+                                                        <tr>
+                                                            <th width="10" style="padding: 10px 20px;">{{ $size->mr_product_pallete_name }}</th>
+                                                            <td style="padding: 3px;">
+                                                                <input type="text" step="any" min="0" name="size_group[{{ $size->id }}]" id="size-{{ $size->mr_product_pallete_name }}" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0">
+                                                            </td>
+                                                        </tr>
+
+                                                    @endforeach
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" data-dismiss="modal" class="btn btn-primary">Save changes</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+
+
                         <div class="row">
                         	<div class="col-sm-12">
                         		<div class="row">

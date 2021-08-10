@@ -21,7 +21,7 @@
         <div class="panel-body">
           <div class="row">
               <div class="col-sm-12">
-                  <table class="table custom-font-table detailTable" width="50%" cellpadding="0" cellspacing="0" border="0">
+                  {{--<table class="table custom-font-table detailTable" width="50%" cellpadding="0" cellspacing="0" border="0">
                       <tr>
                         <td width="80" class="border-0">Internal Order No :</td>
                         <th id="order_code" class="border-0">{{ (!empty($order->order_code)?$order->order_code:null) }}</th>
@@ -42,14 +42,40 @@
                         <td width="120">Style No :</td>
                         <th>{!! $order->style->stl_no??'' !!}</th>
                       </tr>
-                      
+
+                  </table>--}}
+
+                  <table class="table custom-font-table table-striped" width="50%" cellpadding="0" cellspacing="0" border="0">
+                      <thead>
+                      <tr>
+                          <th>Order No</th>
+                          <th>Unit</th>
+                          <th>Buyer</th>
+                          <th>Style</th>
+                          <th>Season</th>
+                          <th>Order Qty</th>
+                          <th>Delivery Date</th>
+                      </tr>
+                      </thead>
+
+                      <tbody>
+                      <tr>
+                          <td>{{ (!empty($order->order_code)?$order->order_code:null) }}</td>
+                          <td>{{ $getUnit[$order->unit_id]['hr_unit_name']??'' }}</td>
+                          <td>{!! $getBuyer[$order->mr_buyer_b_id]->b_name??'' !!}</td>
+                          <td>{!! $order->style->stl_no??'' !!}</td>
+                          <td>{!! $getSeason[$order->style->mr_season_se_id]->se_name !!} - {{ $order->style->stl_year??'' }}</td>
+                          <td>{{ (!empty($order->order_qty)?$order->order_qty:null) }}</td>
+                          <td>{{ custom_date_format($order->order_delivery_date) }}</td>
+                      </tr>
+                      </tbody>
                   </table>
               </div>
-              
+
           </div>
         </div>
       </div>
     </div>
-      
+
   </div>
 </div>

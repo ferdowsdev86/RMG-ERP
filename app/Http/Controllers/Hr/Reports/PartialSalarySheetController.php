@@ -328,22 +328,28 @@ public function updatedata(Request $request)
       // dd($request->all());
 ############# conition check start ################
 
-                           $validator = Validator::make($request->all(), [
-                            'unit' => 'required',
-                            'otnonot' => 'required',
-                            'from_date' => 'required',
-                            'to_date' => 'required',
-                            'otgiven' => 'required',
-                            'salary' => 'required|numeric|min:10000'  
-                        ]);
+                            // $validator = Validator::make($request->all(), [
+                            //     'unit_id' => 'required|unique:hr_partial_salary_master',
+                            //     'as_status' => 'required',
+                            //     'salary_from_date' => 'required',
+                            //     'salary_to_date' => 'required',
+                            //     'ot_give_status' => 'required',
+                            //     'ot_from_date' => 'required',
+                            //     'ot_to_date' => 'required',
+                            //     'salary_below' => 'required',
+                            //     'hr_location_id' => 'required',
+                            //     'hr_area_id' => 'required'
+                               
+                            // ]);
 
-
-                           if($validator->fails()){
-                            return [
-                                'type' => 'error',
-                                'msg' => $validator->errors()->first()
-                            ];
-                        };
+                            // if($validator->fails()){
+                            //     $data['type'] = 'error';
+                            //     $data['message'] = [];
+                            //     foreach ($validator->errors()->all() as $message){
+                            //         $data['messages'][] = $message;
+                            //     }
+                            //     return $data;
+                            // };
 
                         $month_cheque = DB::table('hr_partial_salary_master')
                         ->where('unit_id',$unit)
@@ -355,93 +361,96 @@ public function updatedata(Request $request)
 
                         if ( $month_cheque>0){
                             return [
-                                'type' => 'error',
-                                'msg' => 'Already exist data this condition..'
-                            ];
+                                    'type' => 'error',
+                                    'msg' => 'Already exist data this condition..'
+                             ];
                         };
 
                         if ( $location=='' or $area==''){
                             return [
-                                'type' => 'error',
-                                'msg' => 'Please type location and area'
-                            ];
+                                    'type' => 'error',
+                                    'msg' => 'Please type location and area'
+                             ];
                         };
 
 
 
-                                    if ( $from_date_month<$sysmonth or $to_date_month<$sysmonth){
-                                        return [
-                                            'type' => 'error',
-                                            'msg' => 'Process can not complite . Salary month is less then current month.'
-                                        ];
-                                    };
+                        if ( $from_date_month<$sysmonth or $to_date_month<$sysmonth){
+                            return [
+                                    'type' => 'error',
+                                    'msg' => 'Process can not complite . Salary month is less then current month.'
+                             ];
+                        };
 
-                                    if ( $from_date_month>$sysmonth or $to_date_month>$sysmonth){
-                                      return [
-                                        'type' => 'error',
-                                        'msg' => 'Process can not complite . Salary month is gater then current month.'
-                                    ];
-                                };
+                        if ( $from_date_month>$sysmonth or $to_date_month>$sysmonth){
+                      return [
+                            'type' => 'error',
+                            'msg' => 'Process can not complite . Salary month is gater then current month.'
+                        ];
+                        };
 
-                                if ($from_date>$to_date){
-                                    return [
-                                        'type' => 'error',
-                                        'msg' => 'From date is gater then to date. Please correct'
-                                    ];
-                                };
+                        if ($from_date>$to_date){
+                            return [
+                                'type' => 'error',
+                                'msg' => 'From date is gater then to date. Please correct'
+                            ];
+                        };
 
-                                if ($diff->days<=8 ){
-                                    return [
-                                        'type' => 'error',
-                                        'msg' => '10 days below salary are not allow. Please correct'
-                                    ];
-                                };
+                        if ($diff->days<=8 ){
+                            return [
+                                'type' => 'error',
+                                'msg' => '10 days below salary are not allow. Please correct'
+                            ];
+                        };
 
-                                if ($otnonot=='1' ){
-                                 $salary=50000;
-                             };
+                        if ($otnonot=='1' ){
+                           $salary=50000;
+                        };
 
-                             if ($otnonot=='0' ){
-                                $otgiven='NO';
-                                $from_date1='0000-00-00';
-                                $to_date1='0000-00-00';
-                            };
+                       if ($otnonot=='0' ){
+                            $otgiven='NO';
+                            $from_date1='0000-00-00';
+                            $to_date1='0000-00-00';
+                        };
 
-                            if ($otgiven=='NO' ){
-                                $from_date1='0000-00-00';
-                                $to_date1='0000-00-00';
-                            };
+                        if ($otgiven=='NO' ){
+                            $from_date1='0000-00-00';
+                            $to_date1='0000-00-00';
+                        };
 
-                            if ($otgiven=='YES' ){
+                    if ($otgiven=='YES' ){
 
-                                if ($from_date1>$to_date1){
-                                    return [
-                                        'type' => 'error',
-                                        'msg' => 'OT From date is gater then OT to-date. Please correct'
-                                    ];
-                                };
+                        if ($from_date1>$to_date1){
+                            return [
+                                'type' => 'error',
+                                'msg' => 'OT From date is gater then OT to-date. Please correct'
+                            ];
+                        };
 
-                                if ($diff1->days<=8 ){
-                                    return [
-                                        'type' => 'error',
-                                        'msg' => '10 days below OT are not allow. Please correct'
-                                    ];
-                                };
 
-                                if ( $from_date1_month<$sysmonth or $to_date1_month<$sysmonth){
-                                    return [
-                                        'type' => 'error',
-                                        'msg' => 'Process can not complite . Salary month is less then current month.'
-                                    ];
-                                };
+                        if ($diff1->days<=8 ){
+                             return [
+                                'type' => 'error',
+                                'msg' => '10 days below OT are not allow. Please correct'
+                            ];
+                        };
 
-                                if ( $from_date1_month>$sysmonth or $to_date1_month>$sysmonth){
-                                    return [
-                                        'type' => 'error',
-                                        'msg' => 'Process can not complite . Salary month is gater then current month.'
-                                    ];
-                                };
-                            }
+                        if ( $from_date1_month<$sysmonth or $to_date1_month<$sysmonth){
+                            return [
+                                    'type' => 'error',
+                                    'msg' => 'Process can not complite . Salary month is less then current month.'
+                             ];
+                        };
+
+                        if ( $from_date1_month>$sysmonth or $to_date1_month>$sysmonth){
+                      return [
+                            'type' => 'error',
+                            'msg' => 'Process can not complite . Salary month is gater then current month.'
+                        ];
+                        };
+
+                   
+                    }
        
 ############# conition check end ##############
 
@@ -717,7 +726,7 @@ return view('hr.operation.salary.partial_salary_loadtabledata1', compact('basic_
                                 }
         $last_day=date('t', strtotime($salary_from_date ));
         $salary_payable=($arrr[0]->ben_current_salary/$last_day) *($tot_present) ;
-        $total_payable=ceil((((($arrr[0]->ben_current_salary/$last_day) *($tot_present) +$tot_ot_amount)) -0));
+        $total_payable=(((($arrr[0]->ben_current_salary/$last_day) *($tot_present) +$tot_ot_amount)) -0);
 
         // $cash_pay=0;
         // $bank_pay=0;
@@ -778,7 +787,7 @@ $arr[] = [
     'holiday' => $tot_holiday,
     'absent' => $arrr[0]->absent,
     'leave' => $arrr[0]->leaves,
-    'absent_deduct' => 0 ,//($arrr[0]->ben_basic/30)*$arrr[0]->absent,
+    'absent_deduct' => ($arrr[0]->ben_basic/30)*$arrr[0]->absent,
     'salary_payable' => $salary_payable ,
     'ot_rate' => $ot_rate1,
     'ot_hour' => $arrr[0]->ot_hour,
@@ -995,24 +1004,13 @@ public function printload(Request $request)
             ,"'.$paymentType.'"
             ,"'.$location.'"
             ,"'.$request->printtype.'"
-            ,"'.$request->floor.'"
-            ,"'.$request->line.'"
             )
             ');
-        // dd
    // dd($printload_date);
         $chank_size=$perpage;
         $printload_date=collect($printload_date)->chunk($chank_size)->toArray();
-
-        
-
-        if ($request->sheettype=='S') {
    
         return view('hr.operation.salary.partial_salary_printload',compact('printload_date','unit_name','month_year','input','location_name','department_by_id','area_by_id','section_by_id','subsection_by_id','input'))->render();
-        }else{
-        return view('hr.operation.salary.partial_salary_payslipprintload',compact('printload_date','unit_name','month_year','input','location_name','department_by_id','area_by_id','section_by_id','subsection_by_id','input'))->render();
-
-        }
 
 
     } catch(\Exception $e) {

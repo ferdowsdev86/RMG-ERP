@@ -2,7 +2,7 @@
 @section('title', 'Order BOM')
 
 
-// Ferdows edit 
+// Ferdows edit
 
 
 @section('main-content')
@@ -26,7 +26,6 @@
 
                 z-index: 2 !important;
             }
-            
         </style>
     @endpush
     <div class="main-content">
@@ -424,7 +423,8 @@
                                                                            ondrop="return false;"
                                                                            onpaste="return false;" readonly
 
-                                                                           value="{{ $itemBom->mcat_id == 1 ? round($itemBom->required_qty??0,4) :round((((float)$itemBom->garments_qty)*round($itemBom->total,4)),4)}}">
+{{--                                                                           value="{{ $itemBom->mcat_id == 1 ? round($itemBom->required_qty,4) : round(($itemBom->garments_qty*round($itemBom->total,4)),4)}}"--}}
+                                                                           value="{{round(($itemBom->garments_qty*round($itemBom->total,4)),4)}}"
 
                                                                 </td>
                                                             </tr>

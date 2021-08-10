@@ -136,6 +136,7 @@ class BOMController extends Controller
             			'mr_article_id' => $input['articleid'][$i],
             			'uom' => $input['uomname'][$i],
             			'consumption' => $input['consumption'][$i],
+            			//'garments_qty' => $input['garments_qty'][$i],
             			'extra_percent' => $input['extraper'][$i],
             			'gmt_qty'=>$input['garmentqty'][$i],
             			'order_id' => $input['order_id'],

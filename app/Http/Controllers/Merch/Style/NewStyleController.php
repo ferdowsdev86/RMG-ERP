@@ -35,9 +35,6 @@ use App\Models\Merch\StyleCostApproval;
 use DB, Validator, Auth, DataTables, Response,Image;
 use App\Models\Employee;
 
-
-///FERDOWS
-
 class NewStyleController extends Controller
 {
   # show form
@@ -414,11 +411,9 @@ class NewStyleController extends Controller
   if($request->hasFile('techpack')){
 
 
-
-
       // $file = $request->file('techpack');
       // $filename = uniqid() . '.' . $file->getClientOriginalExtension();
-      // $dir  = '/assets/files/techpack/'; 
+      // $dir  = '/assets/files/techpack/';
       // $file->move( public_path($dir) , $filename );
       // $techpackimage = $dir.$filename;
 
@@ -426,9 +421,8 @@ class NewStyleController extends Controller
         $filOriginalName = $file->getClientOriginalName();
         $fileName = explode(".",$filOriginalName);
         array_pop($fileName);
-        $fileFullName = implode($fileName) . '¿' . uniqid() . '.' . $file->getClientOriginalExtension();
-
-        $dir  = '/assets/files/techpack/'; 
+        $fileFullName = implode($fileName) . '-' . uniqid() . '.' . $file->getClientOriginalExtension();
+        $dir  = '/assets/files/techpack/';
         $file->move( public_path($dir) , $fileFullName );
         $techpackimage = $dir.$fileFullName;
 
@@ -454,6 +448,7 @@ class NewStyleController extends Controller
       $data->created_by       = auth()->id();
       $data->gender           = $request->gender;
       $data->techpack         = $techpackimage;
+      $data->techpack_name    = $techpackName;
 
       //$data->mr_sample_style   = $request->mr_sample_style;
 
@@ -671,7 +666,7 @@ class NewStyleController extends Controller
             return $return;
         })
 
-        
+
         ->rawColumns(['stl_img_link','se_name','b_name','stl_no','action'])
         ->make(true);
   }
@@ -1117,7 +1112,7 @@ class NewStyleController extends Controller
 
       // $file = $request->file('techpack');
       // $filename = uniqid() . '.' . $file->getClientOriginalExtension();
-      // $dir  = '/assets/files/techpack/'; 
+      // $dir  = '/assets/files/techpack/';
       // $file->move( public_path($dir) , $filename );
       // $techpackimage = $dir.$filename;
 
@@ -1126,8 +1121,8 @@ class NewStyleController extends Controller
         $fileName = explode(".",$filOriginalName);
         array_pop($fileName);
 
-        $fileFullName = implode($fileName) . '¿' . uniqid() . '.' . $file->getClientOriginalExtension();
-        $dir  = '/assets/files/techpack/'; 
+        $fileFullName = implode($fileName) . '-' . uniqid() . '.' . $file->getClientOriginalExtension();
+        $dir  = '/assets/files/techpack/';
         $file->move( public_path($dir) , $fileFullName );
         $techpackimage = $dir.$fileFullName;
         }
@@ -1150,7 +1145,8 @@ class NewStyleController extends Controller
         'mr_brand_br_id'   =>$request->mr_brand_br_id,
         'updated_by'   => (!empty(Auth::id())?(Auth::id()):null),
         'updated_at'   => null,
-        'techpack'     => $techpackimage
+        'techpack'     => $techpackimage,
+        'techpack_name'     => $techpackName
       ]);
 
 
@@ -1897,7 +1893,8 @@ class NewStyleController extends Controller
                   "s.updated_by",
                   "s.updated_at",
                   "s.stl_status",
-                  "s.techpack"
+                  "s.techpack",
+                  "s.techpack_name"
                   )
                   ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
                   ->whereIn('b.b_id', auth()->user()->buyer_permissions())
@@ -2438,23 +2435,13 @@ class NewStyleController extends Controller
 
   if($request->hasFile('techpack')){
     // techpack name with unique id
-      // $file = $request->file('techpack');
-      // $filename = uniqid() . '.' . $file->getClientOriginalExtension();
-      // $dir  = '/assets/files/techpack/'; 
-      // $file->move( public_path($dir) , $filename );
-      // $techpackimage = $dir.$filename;
-      // $techpackName = $file->getClientOriginalName();
-        $file = $request->file('techpack');
-        $filOriginalName = $file->getClientOriginalName();
-        $fileName = explode(".",$filOriginalName);
-        array_pop($fileName);
+      $file = $request->file('techpack');
+      $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+      $dir  = '/assets/files/techpack/';
+      $file->move( public_path($dir) , $filename );
+      $techpackimage = $dir.$filename;
+      $techpackName = $file->getClientOriginalName();
 
-        $fileFullName = implode($fileName) . '¿' . uniqid() . '.' . $file->getClientOriginalExtension();
-        $dir  = '/assets/files/techpack/'; 
-        $file->move( public_path($dir) , $fileFullName );
-        $techpackimage = $dir.$fileFullName;
-
-      
       }
 
       $data = new Style;
@@ -2478,9 +2465,8 @@ class NewStyleController extends Controller
       $data->gender           = $request->gender;
       $data->unit_id          = $styleToCopy->unit_id;
       $data->techpack         = $techpackimage;
-
+      $data->techpack_name    = $techpackName;
       //dd($data);
-      
 
       if ($data->save()) {
         $stl_id = $data->id;
@@ -2746,13 +2732,12 @@ class NewStyleController extends Controller
     $buyer            = Buyer::pluck('b_name', 'b_id');
     $brand            = Brand::pluck('br_name', 'br_id');
     $wash             = WashType::pluck('wash_name','id');
-    
+
     $machineList      = special_machine_by_id();
     $spSelectedMachine = DB::table('mr_style_sp_machine')
-                    ->where('stl_id', $id)
-                    ->pluck('spmachine_id')
-                    ->toArray();
-
+      							->where('stl_id', $id)
+      							->pluck('spmachine_id')
+      							->toArray();
     //$spSelectedMachineData = view('merch.common.get_special_machine', compact('machineList','spSelectedMachine'))->render();
 
 
@@ -2798,7 +2783,7 @@ class NewStyleController extends Controller
       $operationData.="</div></div>";
 
 
-      // get selected operation 
+      // get selected operation
       $operationList = Db::table('mr_style_operation_n_cost AS s')
       ->where('mr_style_stl_id', $id)
       ->select([

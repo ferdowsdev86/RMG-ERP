@@ -417,14 +417,13 @@
                     </li>
                     <li class="active">Single View</li>
                     <li class="top-nav-btn">
-                        <button class="btn btn-xs btn-primary pull-right hidden-print"
+                        <button class="btn btn-sm btn-primary pull-right hidden-print"
                                 onclick="printDivStyleProfile()"
-                                style="border-radius: 5px;"><span class="glyphicon glyphicon-print"
-                                                                  aria-hidden="true"></span> Print
+                                style="margin-left: 5px; height: 25px;"><i class="las la-print"></i>
                         </button>
-                        <button class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                        <a class="btn btn-sm btn-info hidden-print" href="/merch/style/bom-single-view/{{ $stylebom_id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                   <i class="fa fa-file-excel-o"></i>
-                                </button>
+                                </a>
                     </li>
                 </ul><!-- /.breadcrumb -->
                 
@@ -601,27 +600,30 @@
                                                                             </td>
                                                                         </tr>
                                                                         <?php }else{ ?>
-                                                                        <?php
-                                                                        foreach ($styleCatMcats as $styleCatMcat) {?>
-                                                                        <tr>
-                                                                            <td>{{ $styleCatMcat->mcat_name}}</td>
-                                                                            <td>{{ $styleCatMcat->item_name}}</td>
-                                                                           
-                                                                            <td>{{ $styleCatMcat->item_description}}</td>
-                                                                            <td width="80">{{ $styleCatMcat->clr_name}}</td>
-                                                                            <td>{{ $styleCatMcat->size}}</td>
-                                                                            <td width="80">{{ $styleCatMcat->sup_name}}</td>
-                                                                            <td width="80">{{ $styleCatMcat->art_name}}</td>
-                                                                            <td>{{ $styleCatMcat->thread_brand}}</td>
+                                                                        
+                                                                        @foreach ($styleCatMcats as $catwise)
+                                                                            @foreach ($catwise as $styleCatMcat)
+
+                                                                            <tr>
+                                                                                <td>{{ $styleCatMcat->mcat_name}}</td>
+                                                                                <td>{{ $styleCatMcat->item_name}}</td>
                                                                             
-                                                                            <td width="80">{{ $styleCatMcat->uom}}</td>
-                                                                            <td>{{ $styleCatMcat->consumption}}</td>
-                                                                            <td>{{ $styleCatMcat->extra_percent}}</td>
-                                                                            <td><?= ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 ?></td>
-                                                                           
-                                                                            <td><?= $styleCatMcat->extra_percent != 0 ? (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100) + $styleCatMcat->consumption: 0  ?></td> 
-                                                                        </tr>
-                                                                        <?php } ?>
+                                                                                <td>{{ $styleCatMcat->item_description}}</td>
+                                                                                <td width="80">{{ $styleCatMcat->clr_name}}</td>
+                                                                                <td>{{ $styleCatMcat->size}}</td>
+                                                                                <td width="80">{{ $styleCatMcat->sup_name}}</td>
+                                                                                <td width="80">{{ $styleCatMcat->art_name}}</td>
+                                                                                <td>{{ $styleCatMcat->thread_brand}}</td>
+                                                                                
+                                                                                <td width="80">{{ $styleCatMcat->uom}}</td>
+                                                                                <td>{{ $styleCatMcat->consumption}}</td>
+                                                                                <td>{{ $styleCatMcat->extra_percent}}</td>
+                                                                                <td><?= ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 ?></td>
+                                                                            
+                                                                                <td><?= $styleCatMcat->extra_percent != 0 ? (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100) + $styleCatMcat->consumption: 0  ?></td> 
+                                                                            </tr>
+                                                                            @endforeach
+                                                                        @endforeach
                                                                         <?php } ?>
                                                                         </tbody>
                                                                     </table>

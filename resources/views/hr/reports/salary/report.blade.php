@@ -21,9 +21,9 @@
 				.text-center{text-align:center;}
 			</style>
 			<style>
-							@media print {
+						@media print {
 				                      
-				          @page {
+				        @page {
 				              size: landscape;
 				          }
 				          

@@ -358,6 +358,18 @@ class BOMController extends Controller
 								->get()
 								->groupBy('mcat_name');
 
+								
+			
+
+			
+
+			
+			//dd($styleCatMcats);exit;
+			
+			
+			
+			// $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
+
 						$styleImages =[];
 
 						if(isset($request->export)){

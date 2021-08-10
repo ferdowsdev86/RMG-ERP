@@ -37,3 +37,22 @@ CREATE TABLE hr_end_of_job_audit (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4;
 ```
+
+### MMR Settings
+Add mmr_settings table -Rakib 2021-07-14
+```sql
+CREATE TABLE erpm.hr_mmr_settings (
+	id bigint(20) auto_increment NOT NULL,
+	operator_subsections LONGTEXT DEFAULT NULL NULL,
+	rules LONGTEXT DEFAULT NULL NULL,
+	unit_id varchar(30) DEFAULT NULL NULL,
+	title varchar(100) NULL,
+	created_by bigint(20) DEFAULT NULL NULL,
+	created_at timestamp DEFAULT current_timestamp() NULL,
+	updated_at timestamp DEFAULT current_timestamp() on update current_timestamp() NULL,
+	CONSTRAINT hr_mmr_settings_pk PRIMARY KEY (id)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_general_ci;
+```

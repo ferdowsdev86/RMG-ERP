@@ -15,6 +15,10 @@
         .select2 {
             width: 100px !important;
         }
+        .checkBoxZindex {
+
+                z-index: 2 !important;
+            }
     </style>
 @endpush
 <div class="main-content">
@@ -71,24 +75,20 @@
                                                     <th width="80">Color/<br>Shade</th>
                                                     <th width="100">Size/ <br>Width </th>
                                                     <th width="80">Thread <br>Brand</th>
-                                                    <th width="80">Depen-<br>dency</th>
+                                                    <th class="checkBoxZindex" width="80">Depen-<br>dency</th>
                                                     <th width="30">UOM</th>
                                                     <th width="80">Consumption</th>
                                                     <th width="80">Extra (%)</th>
-
                                                     {{-- <th width="80">Extra Qty</th> --}}
                                                     <th width="80">Per Unit Consumption</th>
                                                     <th width="80">Garments Quantity</th> 
                                                     <th width="80">Required Quantity</th> 
-
                                                 </tr>
                                             </thead>
                                             @foreach($itemCategory as $itemCat)
                                             <tbody class="xyz-body">
                                                 <tr class="table-active">
-
                                                     <td colspan="15"><h4 class="capilize">{{ $itemCat->mcat_name }}</h4></td>
-
                                                 </tr>
                                                 @if(count($groupBom) > 0 && isset($groupBom[$itemCat->mcat_id]))
                                                 @foreach($groupBom[$itemCat->mcat_id] as $itemBom)
@@ -272,11 +272,9 @@ class="form-control"
                                                         <td>
                                                             <input type="text" step="any" min="0" name="total[]" id="total_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly value="{{ number_format($itemBom->total,4, '.', '') }}">
                                                         </td>
-
                                                         {{-- <td>
                                                             <input type="text" step="any" min="0" name="garmentqty[]" id="garmentqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" value="{{($itemBom->mcat_id==1)? (!empty($order->order_qty)?$order->order_qty:null):$itemBom->gmt_qty}}">
                                                         </td> --}}
-
 
                                                         <td>
                                                             <input type="text" step="any" min="0" data-category="{{ $itemBom->mcat_id }}" name="garmentqty[]" id="garmentqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"value="{{($itemBom->mcat_id==1)? 
@@ -410,9 +408,6 @@ class="form-control"
                                                     </td> --}}
 
                                                  
-                                                    <td>
-                                                        <input type="text" step="any" min="0" name="garments_qty[]" id="garments_qty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-category="{{ $itemBom->mcat_id }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" >
-                                                    </td>
                                                     <td>
                                                         <input type="text" step="any" min="0" value="0" name="total[]" id="total_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly>
                                                     </td>
@@ -562,7 +557,7 @@ console.log('sorry');
 }
 
 });
-
+ 
 
 </script>
 

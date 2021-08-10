@@ -194,7 +194,7 @@
     
                                             </div>
                                             <div class="form-group has-float-label " >
-                                                <input type="text" placeholder="Enter Text" autocomplete="off" class=" form-control" value="Techpack Name" />
+                                                <input type="text" placeholder="Enter Text" autocomplete="off" class=" form-control" value="{{ $style->techpack_name }}" />
                                                 <label for="stl_product_name" > Techpack</label>
                                             </div>
     

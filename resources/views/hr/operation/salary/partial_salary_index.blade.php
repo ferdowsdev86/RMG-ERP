@@ -708,11 +708,10 @@ $(document).on('click','#updatedata', function(){
     function btn_update(id = null) {
     // $('#tabledata').html(loaderContent);
     $.ajax({
-    type:'post',  
+    type:'get',  
     url: '{{url("hr/operation/partial-salary-updatedata")}}',   
     data:{
     // 'month':$('#month').val(),
-    '_token': '{{csrf_token()}}',
     'id':$('#id').val(),
     'unit':$('#unit').val(),
     'otnonot':$('#otnonot').val(),

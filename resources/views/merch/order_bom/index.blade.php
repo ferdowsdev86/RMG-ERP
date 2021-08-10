@@ -23,7 +23,6 @@
 
                 z-index: 2 !important;
             }
-            
         </style>
     @endpush
     <div class="main-content">

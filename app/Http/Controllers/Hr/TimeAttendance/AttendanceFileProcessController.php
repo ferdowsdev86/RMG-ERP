@@ -53,21 +53,11 @@ class AttendanceFileProcessController extends Controller
         }
 
         try {
-            $file = $request->file('file')->getClientOriginalName();
-            $extension = pathinfo($file, PATHINFO_EXTENSION);
-
             $input = $request->all();
             $data['unit'] = $input['unit'];
             $data['device'] = $input['device'];
-            $dataResult = [];
-            if($extension == 'xlsx' || $extension == 'XLSX' || $extension == 'XLS' || $extension == 'xls'){
-                $dataResult = FastExcel::import(request()->file('file'), function ($line) {
-                    return implode(',', $line);
-                })->toArray();
-            }else{
-                $fileData = file_get_contents($request->file('file'));
-                $dataResult = explode(PHP_EOL, $fileData);
-            }
+            $fileData = file_get_contents($request->file('file'));
+            $dataResult = explode(PHP_EOL, $fileData);
             $dataResult = mb_convert_encoding($dataResult, 'UTF-8', 'UTF-8');
             $checkData = json_encode($dataResult);
             if(empty($checkData)){

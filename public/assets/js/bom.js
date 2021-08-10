@@ -164,14 +164,15 @@ if ($("#blade_type").val() === 'order' || $("#blade_type").val() === 'po') {
         var totalconsumption = parseFloat(consumption) + parseFloat(extraqty);
 
         garments_qty = (isNaN(garments_qty) || garments_qty == '') ? '0' : garments_qty;
+
         totalconsumption = (isNaN(totalconsumption) || totalconsumption == '') ? '0' : totalconsumption;
 
-        var garments_requiredqty = parseFloat(Number(parseFloat(garments_qty)) * Number(parseFloat(totalconsumption))).toFixed(2);
-        var requiredqty = parseFloat(totalconsumption * orderQty).toFixed(2);
+        var garments_requiredqty =parseFloat(Number(parseFloat(garments_qty)) * Number(parseFloat(totalconsumption))).toFixed(2);
+        // var requiredqty = parseFloat(totalconsumption * orderQty).toFixed(2);
 
 
         index.find(".garments_requiredqty").val(garments_requiredqty);
-        index.find(".requiredqty").val(requiredqty);
+        // index.find(".requiredqty").val(requiredqty);
         if ($("#blade_type").val() === 'po') {
             index.find(".extraqty").val(extraqty);
         } else {

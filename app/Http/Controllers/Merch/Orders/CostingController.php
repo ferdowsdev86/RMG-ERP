@@ -162,8 +162,8 @@ class CostingController extends Controller
     		$queryData = OrderEntry::with(['style'])
 	        	->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
 
-			$order = $queryData->where("order_id", $id)->first();
 
+			$order = $queryData->where("order_id", $id)->first();
 			if($order == null){
 				toastr()->error("Order Not Found!");
 				return back();
@@ -178,6 +178,7 @@ class CostingController extends Controller
 			$styleSpOperation = OperationCost::getStyleIdWiseOperationInfo($order->mr_style_stl_id, 2);
 			$styleSpOperation = collect($styleSpOperation->toArray())->keyBy('style_op_id')->toArray();
 			$styleOtherCosting = BomOtherCosting::getStyleIdWiseStyleOtherCosting($order->mr_style_stl_id);
+			// dd($styleCosting);
 
 			$checkCosting = array_filter($getBOMCollect);
 			if(count($checkCosting) == 0){
@@ -189,9 +190,9 @@ class CostingController extends Controller
 				$otherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($id);
 			}
 
-			// dd($styleSpOperation);
+			
 			$groupBom = collect($getBom->toArray())->groupBy('mcat_id',true);
-
+              // dd($groupBom);
 			$samples = SampleStyle::getStyleIdWiseSampleName($order->mr_style_stl_id);
 		    $operations = OperationCost::getStyleIdWiseOperationCostName($order->mr_style_stl_id);
 		    $machines = StyleSpecialMachine::getStyleIdWiseSpMachineName($order->mr_style_stl_id);
@@ -206,7 +207,7 @@ class CostingController extends Controller
 		    $uom = uom_by_id();
 			$uom = collect($uom)->pluck('measurement_name','id');
 
-		    return view('merch.order_costing.index', compact('order', 'samples', 'operations', 'machines', 'getColor', 'itemCategory', 'uom', 'groupBom', 'getArticle', 'getSupplier', 'getItem', 'specialOperation', 'otherCosting', 'getBuyer', 'getUnit', 'styleCosting', 'bomCosting', 'styleSpOperation', 'styleOtherCosting'));
+		    return view('merch.order_costing.index', compact('order', 'samples', 'operations', 'machines', 'getColor', 'itemCategory', 'uom', 'groupBom', 'getArticle', 'getSupplier', 'getItem', 'specialOperation', 'otherCosting', 'getBuyer', 'getUnit', 'styleCosting', 'bomCosting', 'styleSpOperation', 'styleOtherCosting','getBom'));
 
 		} catch (\Exception $e) {
 			$bug = $e->getMessage();

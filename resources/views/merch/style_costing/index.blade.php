@@ -27,6 +27,9 @@
               </li>
               <li class="active">Style Costing</li>
               <li class="top-nav-btn">
+                <a class="btn btn-sm btn-info hidden-print" href="/merch/style/bom-single-view/{{ $id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                  <i class="fa fa-file-excel-o"></i>
+                </a>
                 @if($style->bom_status == 1 && $style->costing_status == 1)
                 <a href='{{ url("merch/orders/create?stl_id=$style->stl_id")}}' class="btn btn-outline-success btn-sm pull-right"> <i class="ace-icon fa fa-cart-plus"></i> Process To Order</a>  &nbsp;
                 @endif

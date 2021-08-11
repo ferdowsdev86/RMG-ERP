@@ -569,7 +569,7 @@
                                                                 
                                                                 <br>
                                                                 
-                                                                <div class="widget-body" id="" style="border-radius:0;">
+                                                                <div class="widget-body" id="" style="border-radius:0; width: 100%;">
                                                                     <table 
                                                                            class="custom-font-table table table-bordered">
                                                                         <thead>
@@ -577,11 +577,13 @@
                                                                             <th>Main Category</th>
                                                                             <th>Item</th>
                                                                           
-                                                                            <th>Description</th>
-                                                                            <th >Color</th>
-                                                                            <th>Size/Width</th>
+                                                                            <th>Item Description</th>
                                                                             <th >Supplier</th>
-                                                                            <th >Article</th>
+                                                                            <th width="100">Article No / Item Code</th>
+                                                                            <th >Color/Shade</th>
+                                                                            <th>Size/Width</th>
+                                                                            
+                                                                            
                                                                             <th >Thread Brand</th>
                                                                            
                                                                             <th >UoM</th>
@@ -609,10 +611,12 @@
                                                                                 <td>{{ $styleCatMcat->item_name}}</td>
                                                                             
                                                                                 <td>{{ $styleCatMcat->item_description}}</td>
-                                                                                <td width="80">{{ $styleCatMcat->clr_name}}</td>
-                                                                                <td>{{ $styleCatMcat->size}}</td>
                                                                                 <td width="80">{{ $styleCatMcat->sup_name}}</td>
                                                                                 <td width="80">{{ $styleCatMcat->art_name}}</td>
+                                                                                <td width="80">{{ $styleCatMcat->clr_name}}</td>
+                                                                                <td>{{ $styleCatMcat->size}}</td>
+                                                                                
+                                                                                
                                                                                 <td>{{ $styleCatMcat->thread_brand}}</td>
                                                                                 
                                                                                 <td width="80">{{ $styleCatMcat->uom}}</td>

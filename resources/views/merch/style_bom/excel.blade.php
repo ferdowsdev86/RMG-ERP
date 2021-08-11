@@ -71,11 +71,13 @@
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Main Category</th>
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Item</th>
                                             
-                                            <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Description</th>
+                                            <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Item Description</th>
+                                            <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Supplier</th>
+                                            <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Article No / Item Code</th>
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Color</th>
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Size/Width</th>
-                                            <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Supplier</th>
-                                            <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Article</th>
+                                            
+                                            
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Thread Brand</th>
                                             
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">UoM</th>
@@ -101,9 +103,10 @@
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->item_name}}</td>
                                             
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->item_description}}</td>
+                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->sup_name}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->clr_name}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->size}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->sup_name}}</td>
+                                                
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->art_name}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->thread_brand}}</td>
                                                 

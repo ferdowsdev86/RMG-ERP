@@ -27,7 +27,7 @@
               </li>
               <li class="active">Style Costing</li>
               <li class="top-nav-btn">
-                <a class="btn btn-sm btn-info hidden-print" href="/merch/style/bom-single-view/{{ $id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                <a class="btn btn-sm btn-info hidden-print" href="/merch/style/bom-single-view/{{ $id }}?costingExport=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                   <i class="fa fa-file-excel-o"></i>
                 </a>
                 @if($style->bom_status == 1 && $style->costing_status == 1)

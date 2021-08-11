@@ -36,6 +36,7 @@ class JobCardRepository
         $row['year'] = date('Y', strtotime($value['month_year']));
         $row['totalDay'] = Carbon::parse($row['yearMonth'])->daysInMonth;
         $row['tableName'] = get_att_table($employee['as_unit_id']);
+        $row['modelName'] = get_att_model($employee['as_unit_id']);
         $row = array_merge($row, $employee->toArray());
 
         $basicInfo = $this->attProcess->getEmployeeMonthStartNEndInfo($row);

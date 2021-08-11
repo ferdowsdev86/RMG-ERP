@@ -76,8 +76,11 @@
                 {{ ot }}
             </td>
             <td v-if="mode === 'edit'">
-                <button v-if="saveMode === true" class="btn btn-outline-primary btn-sm single_row" type="button" @click="singleRow(date)">
+                <button v-if="saveMode === true && saveLoader === false" class="btn btn-outline-primary btn-sm single_row" type="button" @click="singleRow(date)" :id="'modify-'+date">
                   <i class="ace-icon fa fa-check bigger-110"></i>
+                </button>
+                <button v-if="saveLoader === true" class="btn btn-outline-primary btn-sm single_row" type="button" >
+                  <i class="ace-icon fa fa-spin fa-spinner bigger-110"></i>
                 </button>
                 <button v-if="attDisable === false" class="btn btn-outline-success btn-sm single_date" type="button" style="visibility: hidden;width: 1px; padding: 0; margin: 0;" @click="singleSave(date)">
                   <i class="ace-icon fa fa-save bigger-110"></i>
@@ -110,6 +113,7 @@
             openStatus:1,
             intime:'-',
             outtime:'-',
+            attId:'',
             ot:'-',
             late_status:0,
             ot_day:0,
@@ -120,7 +124,8 @@
             loader:true,
             attDisable:false,
             saveMode:false, 
-            shift:{}
+            shift:{},
+            saveLoader:false
           }
         },
         props:['card', 'date', 'mode'],
@@ -150,10 +155,13 @@
                     self.attStatus = "Present";
                     self.bgColor = 'bg-default';
                     self.attDisable = false;
+                    self.attId = '';
                     if(data.presentDate[self.date].in_time != null && data.presentDate[self.date].in_time != '' && data.presentDate[self.date].remarks != 'DSI'){
                         self.intime = moment(data.presentDate[self.date].in_time).format('HH:mm:ss');
+                        self.attId = data.presentDate[self.date].id;
                     }
                     if(data.presentDate[self.date].out_time != null && data.presentDate[self.date].out_time != ''){
+                        self.attId = data.presentDate[self.date].id;
                         self.outtime = moment(data.presentDate[self.date].out_time).format('HH:mm:ss');
                     }
                     
@@ -235,12 +243,14 @@
                 
             },
             singleRow(date){
+                this.saveLoader = true;
                 this.singleSave(date, 'individual');
             },
             singleSave(date, type=''){
                 // console.log(date);
                 let self = this;
                 axios.post('/hr/operation/job-card-single-update', {
+                    id:self.attId,
                     date:date,
                     intime:$("#intime-"+date).val(),
                     outtime:$("#outtime-"+date).val(),
@@ -250,6 +260,8 @@
                     type: type
                 })
                 .then(response => {
+                    // console.log(response.data)
+                    this.saveLoader = false;
                     if(response.data.type === 'success'){
                         this.saveMode = false;
                         if(response.data.status !== 0){
@@ -268,7 +280,10 @@
                             self.attStatus='Absent';
                             self.bgColor='bg-danger';
                             self.late_status = 0;
+                            self.ot = '-';
+                            
                         }
+                        self.attId = response.data.id;
                     }
                     if(type !== '' || response.data.type !== 'success'){
                         $.notify(response.data.message, response.data.type);
@@ -278,10 +293,12 @@
                         self.card.info.totalAbsent = response.data.value.absentCount;
                         self.card.info.totalPresent = response.data.value.presentCount;
                     }
+                    
                 })
                 .catch(error => {
                     console.log(error)
                     self.errors = true;
+                    this.saveLoader = false;
                 })
             },
             spSingleRow(attData){

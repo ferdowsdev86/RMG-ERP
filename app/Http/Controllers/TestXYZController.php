@@ -24,6 +24,7 @@ use Carbon\CarbonImmutable;
 use DB;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
+use Spatie\Activitylog\Models\Activity;
 
 class TestXYZController extends Controller
 {
@@ -38,6 +39,7 @@ class TestXYZController extends Controller
     }
     public function rfidUpdate()
     {
+        return Activity::all()->last();
         return $this->lateCheck();
         return "";
         $data = array();

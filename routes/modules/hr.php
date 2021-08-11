@@ -1240,6 +1240,7 @@ Route::get('hr/reports/monthly-maternity-report', 'Hr\Reports\MonthlyReportContr
 Route::get('hr/daily-activity-audit', 'Hr\Reports\DailyActivityReportController@attendanceAudit');
 
 // monthly salary audit
+Route::get('hr/reports/monthly-salary-audit-report', 'Hr\Reports\SalaryReportController@salaryAudit');
 Route::get('hr/monthly-salary-audit', 'Hr\Reports\MonthlyActivityReportController@salaryAudit');
 Route::post('hr/operation/salary-audit', 'Hr\Operation\SalaryProcessController@salaryAuditStatus');
 Route::post('hr/operation/salary-individual-audit', 'Hr\Operation\SalaryProcessController@individualAudit');

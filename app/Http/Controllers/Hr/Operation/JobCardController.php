@@ -31,6 +31,7 @@ class JobCardController extends Controller
     public function singleUpdate(Request $request)
     {
         $data['type'] = 'error';
+
         DB::beginTransaction();
         try {
             $value = [];
@@ -51,7 +52,7 @@ class JobCardController extends Controller
             // set in, out time
             $intime = $input['intime'];
             $outtime = $input['outtime'];
-
+            $attModel = $info['modelName'];
             $checkDay = 'open';
             $status = 1; //present
             // check OT day
@@ -87,12 +88,17 @@ class JobCardController extends Controller
                 'in_date' => $date
             ];
             $value['late_status'] = 1;
+            if($input['id'] != null){
+                $attendance = $attModel::findOrFail($input['id']);
+            }
             if($intime == null && $outtime == null){                
                 if($checkDay == 'open'){
                     Absent::insertOrIgnore($absentData);
                 }
                 // remove attendance
-                DB::table($info['tableName'])->where($empData)->delete();
+                if($input['id'] != null){
+                    $attendance->delete();
+                }
                 // remove bill
                 $this->billProcess->removeBillAnncement($empData);
                 $status = 0; //absent
@@ -141,12 +147,15 @@ class JobCardController extends Controller
                 
                 // attendance process
                 $att = DB::table($info['tableName'])->where($empData)->first();
-                if($att != null){
+                if($input['id'] != null){
                     $value['updated_by'] = auth()->user()->associate_id;
-                    DB::table($info['tableName'])->where($empData)->update($value);
+                    // DB::table($info['tableName'])->where($empData)->update($value);
+                    $attendance->update($value);
                 }else{
                     $value['created_by'] = auth()->user()->associate_id;
-                    DB::table($info['tableName'])->insert($value);
+                    // DB::table($info['tableName'])->insert($value);
+                    $input['id'] = $attModel::create($value)->id;
+
                 }
                 // bill process
                 $employeeValue = array_merge($info, $value);
@@ -166,6 +175,7 @@ class JobCardController extends Controller
             $data['status'] = $status;
             $data['intime'] = $intime;
             $data['outtime'] = $outtime;
+            $data['id'] = $status == 0?'':$input['id'];
             return Response()->json($data);
         } catch (\Exception $e) {
             DB::rollback();
@@ -180,14 +190,15 @@ class JobCardController extends Controller
         
         if($getLateCount != null){
             if(date('Y-m-d', strtotime($date))>= $getLateCount->date_from && date('Y-m-d', strtotime($date)) <= $getLateCount->date_to){
-                $lateTime = $getLateCount->value*60;
+                $lateTime = $getLateCount->value;
             }else{
-                $lateTime = $getLateCount->default_value*60;
+                $lateTime = $getLateCount->default_value;
             }
         }else{
-            $lateTime = 120;
+            $lateTime = 2;
         }
-        $shiftinTime = (strtotime(date("H:i:s", strtotime($shift_start)))+$lateTime);
+        $addMin = '+'.$lateTime.' minute';
+        $shiftinTime = strtotime(date('H:i:s', strtotime($addMin, strtotime($shift_start))));
         if(strtotime(date('H:i:s', strtotime($intime))) > $shiftinTime){
             $late = 1;
         }else{

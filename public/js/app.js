@@ -3289,6 +3289,9 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Job-Card-View-Single",
@@ -3302,6 +3305,7 @@ __webpack_require__.r(__webpack_exports__);
       openStatus: 1,
       intime: '-',
       outtime: '-',
+      attId: '',
       ot: '-',
       late_status: 0,
       ot_day: 0,
@@ -3312,7 +3316,8 @@ __webpack_require__.r(__webpack_exports__);
       loader: true,
       attDisable: false,
       saveMode: false,
-      shift: {}
+      shift: {},
+      saveLoader: false
     };
   },
   props: ['card', 'date', 'mode'],
@@ -3347,12 +3352,15 @@ __webpack_require__.r(__webpack_exports__);
         self.attStatus = "Present";
         self.bgColor = 'bg-default';
         self.attDisable = false;
+        self.attId = '';
 
         if (data.presentDate[self.date].in_time != null && data.presentDate[self.date].in_time != '' && data.presentDate[self.date].remarks != 'DSI') {
           self.intime = moment__WEBPACK_IMPORTED_MODULE_0___default()(data.presentDate[self.date].in_time).format('HH:mm:ss');
+          self.attId = data.presentDate[self.date].id;
         }
 
         if (data.presentDate[self.date].out_time != null && data.presentDate[self.date].out_time != '') {
+          self.attId = data.presentDate[self.date].id;
           self.outtime = moment__WEBPACK_IMPORTED_MODULE_0___default()(data.presentDate[self.date].out_time).format('HH:mm:ss');
         }
 
@@ -3444,6 +3452,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     singleRow: function singleRow(date) {
+      this.saveLoader = true;
       this.singleSave(date, 'individual');
     },
     singleSave: function singleSave(date) {
@@ -3453,6 +3462,7 @@ __webpack_require__.r(__webpack_exports__);
       // console.log(date);
       var self = this;
       axios.post('/hr/operation/job-card-single-update', {
+        id: self.attId,
         date: date,
         intime: $("#intime-" + date).val(),
         outtime: $("#outtime-" + date).val(),
@@ -3461,6 +3471,9 @@ __webpack_require__.r(__webpack_exports__);
         manual: self.saveMode,
         type: type
       }).then(function (response) {
+        // console.log(response.data)
+        _this.saveLoader = false;
+
         if (response.data.type === 'success') {
           _this.saveMode = false;
 
@@ -3482,7 +3495,10 @@ __webpack_require__.r(__webpack_exports__);
             self.attStatus = 'Absent';
             self.bgColor = 'bg-danger';
             self.late_status = 0;
+            self.ot = '-';
           }
+
+          self.attId = response.data.id;
         }
 
         if (type !== '' || response.data.type !== 'success') {
@@ -3497,6 +3513,7 @@ __webpack_require__.r(__webpack_exports__);
       })["catch"](function (error) {
         console.log(error);
         self.errors = true;
+        _this.saveLoader = false;
       });
     },
     spSingleRow: function spSingleRow(attData) {
@@ -66580,12 +66597,12 @@ var render = function() {
       _vm._v(" "),
       _vm.mode === "edit"
         ? _c("td", [
-            _vm.saveMode === true
+            _vm.saveMode === true && _vm.saveLoader === false
               ? _c(
                   "button",
                   {
                     staticClass: "btn btn-outline-primary btn-sm single_row",
-                    attrs: { type: "button" },
+                    attrs: { type: "button", id: "modify-" + _vm.date },
                     on: {
                       click: function($event) {
                         return _vm.singleRow(_vm.date)
@@ -66593,6 +66610,21 @@ var render = function() {
                     }
                   },
                   [_c("i", { staticClass: "ace-icon fa fa-check bigger-110" })]
+                )
+              : _vm._e(),
+            _vm._v(" "),
+            _vm.saveLoader === true
+              ? _c(
+                  "button",
+                  {
+                    staticClass: "btn btn-outline-primary btn-sm single_row",
+                    attrs: { type: "button" }
+                  },
+                  [
+                    _c("i", {
+                      staticClass: "ace-icon fa fa-spin fa-spinner bigger-110"
+                    })
+                  ]
                 )
               : _vm._e(),
             _vm._v(" "),

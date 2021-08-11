@@ -619,59 +619,114 @@ class NewStyleController extends Controller
         ->editColumn('agent_fob', function ($data) use ($styleFOB) {
             return $styleFOB[$data->stl_id]??0;
         })
+        // ->editColumn('action', function ($data) use ($styleOrder) {
+        //     $return = '<div class="btn-group" >';
+        //     if(isset($styleOrder[$data->stl_id])){
+        //       $return .= "<a class=\"btn btn-sm btn-primary text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'>
+        //             <i class=\"ace-icon fa fa-copy bigger-120\"></i>
+        //       </a>";
+        //       //View
+        //       $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Style">
+        //       <i class="las la-eye"></i>
+        //   </a>';
+        //     }else{
+        //       $return .= "<a href=".url('merch/style/edit/'.$data->stl_id)." class=\"btn btn-sm btn-primary\" data-toggle=\"tooltip\" title=\"Edit Style\">
+        //             <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
+        //       </a>";
+        //     }
+        //     if(!isset($styleOrder[$data->stl_id])){
+        //       // BOM
+        //       $bomStatus = ($data->bom_status == 1)?'Edit Style BOM':'Create Style BOM';
+        //       $bomClass = ($data->bom_status == 1)?'btn-primary':'btn-warning';
+        //       $return .= '<a href="'.url('merch/style/bom/'.$data->stl_id).'" class="btn btn-sm text-white '.$bomClass.'" data-toggle="tooltip" title="'.$bomStatus.'">
+        //           <i class="las la-clipboard-list"></i>
+        //       </a>';
+
+        //       //View
+        //         $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Style">
+        //           <i class="las la-eye"></i>
+        //       </a>';
+
+        //       // Costing
+        //       $costingStatus = ($data->bom_status == 1)?'Edit Style Costing':'Create Style Costing';
+        //       $costingClass = ($data->costing_status == 1)?'btn-primary':'btn-warning';
+        //       $return .= '<a href="'.url('merch/style/costing/'.$data->stl_id).'" class="btn btn-sm text-white '.$costingClass.'" data-toggle="tooltip" title="'.$costingStatus.'">
+        //           <i class="las la-file-invoice-dollar"></i>
+        //       </a>';
+        //     }
+        //       // process to order
+        //       if($data->bom_status == 1 && $data->costing_status == 1){
+        //         $return .= '<a href="'.url('merch/orders/create?stl_id='.$data->stl_id).'" class="btn btn-sm btn-success" data-toggle="tooltip" title="Process To Order">
+        //             <i class="ace-icon fa fa-cart-plus"></i>
+        //         </a>';
+        //       }
+
+        //       //Bom
+        //       $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Bom">
+        //       <i class="las la-eye"></i>
+        //   </a>';
+        //     $return .= "</div>";
+
+
+        //     return $return;
+        // })
+
         ->editColumn('action', function ($data) use ($styleOrder) {
-            $return = '<div class="btn-group" >';
-            if(isset($styleOrder[$data->stl_id])){
-              $return .= "<a class=\"btn btn-sm btn-primary text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'>
-                    <i class=\"ace-icon fa fa-copy bigger-120\"></i>
-              </a>";
-              //View
-              $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Style">
-              <i class="las la-eye"></i>
-          </a>';
-            }else{
-              $return .= "<a href=".url('merch/style/edit/'.$data->stl_id)." class=\"btn btn-sm btn-primary\" data-toggle=\"tooltip\" title=\"Edit Style\">
-                    <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-              </a>";
+          $return = "<center><div class=\"btn-group \">
+          <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
+              <i class=\"las la-cog action-icon-group\"></i>
+          </a>";
+          $return .= "<div class=\"dropdown-menu\">";
+          if(isset($styleOrder[$data->stl_id])){
+            $return .= "<a class=\"dropdown-item btn btn-sm  text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'>
+                  <i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i>
+            </a>";
+            //View
+            $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style">
+            <i class="las la-eye icon-action"></i>
+        </a>';
+          }else{
+            $return .= "<a href=".url('merch/style/edit/'.$data->stl_id)." class=\"dropdown-item btn btn-sm btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\">
+                  <i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i>
+            </a>";
+          }
+          if(!isset($styleOrder[$data->stl_id])){
+            // BOM
+            $bomStatus = ($data->bom_status == 1)?'Edit Style BOM':'Create Style BOM';
+            $bomClass = ($data->bom_status == 1)?'icon-color-edit':'icon-color-bom';
+            $return .= '<a href="'.url('merch/style/bom/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="'.$bomStatus.'">
+                <i class="las la-clipboard-list '.$bomClass.'"></i>
+            </a>';
+
+            //View
+              $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style">
+                <i class="las la-eye icon-action"></i>
+            </a>';
+
+            // Costing
+            $costingStatus = ($data->costing_status == 1)?'Edit Style Costing':'Create Style Costing';
+            $costingClass = ($data->costing_status == 1)?'icon-color-edit':'icon-color-bom';
+            $return .= '<a href="'.url('merch/style/costing/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="'.$costingStatus.'">
+                <i class="las la-file-invoice-dollar '.$costingClass.'"></i>
+            </a>';
+          }
+            // process to order
+            if($data->bom_status == 1 && $data->costing_status == 1){
+              $return .= '<a href="'.url('merch/orders/create?stl_id='.$data->stl_id).'" class="dropdown-item btn btn-sm" data-toggle="tooltip" title="Process To Order">
+                  <i class="ace-icon fa fa-cart-plus icon-color-orderTOpo"></i>
+              </a>';
             }
-            if(!isset($styleOrder[$data->stl_id])){
-              // BOM
-              $bomStatus = ($data->bom_status == 1)?'Edit Style BOM':'Create Style BOM';
-              $bomClass = ($data->bom_status == 1)?'btn-primary':'btn-warning';
-              $return .= '<a href="'.url('merch/style/bom/'.$data->stl_id).'" class="btn btn-sm text-white '.$bomClass.'" data-toggle="tooltip" title="'.$bomStatus.'">
-                  <i class="las la-clipboard-list"></i>
-              </a>';
 
-              //View
-                $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Style">
-                  <i class="las la-eye"></i>
-              </a>';
-
-              // Costing
-              $costingStatus = ($data->bom_status == 1)?'Edit Style Costing':'Create Style Costing';
-              $costingClass = ($data->costing_status == 1)?'btn-primary':'btn-warning';
-              $return .= '<a href="'.url('merch/style/costing/'.$data->stl_id).'" class="btn btn-sm text-white '.$costingClass.'" data-toggle="tooltip" title="'.$costingStatus.'">
-                  <i class="las la-file-invoice-dollar"></i>
-              </a>';
-            }
-              // process to order
-              if($data->bom_status == 1 && $data->costing_status == 1){
-                $return .= '<a href="'.url('merch/orders/create?stl_id='.$data->stl_id).'" class="btn btn-sm btn-success" data-toggle="tooltip" title="Process To Order">
-                    <i class="ace-icon fa fa-cart-plus"></i>
-                </a>';
-              }
-
-              //Bom
-              $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Bom">
-              <i class="las la-eye"></i>
-          </a>';
-            $return .= "</div>";
+            //Bom
+            $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white" data-toggle="tooltip" title="View Bom">
+            <i class="las la-eye icon-action"></i>
+        </a>';
+          $return .= "</div></div></center>";
 
 
-            return $return;
-        })
+          return $return;
+      })
 
-        
         ->rawColumns(['stl_img_link','se_name','b_name','stl_no','action'])
         ->make(true);
   }

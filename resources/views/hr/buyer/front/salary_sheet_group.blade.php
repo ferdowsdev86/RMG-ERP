@@ -25,6 +25,7 @@
         $attendanceBonus = 0;
         // dd($locationDataSet);
     @endphp
+    <?php $j=1;?>
     @foreach($uniqueLocation as $locKey=>$location)
         @php
             $pageKey = 0;
@@ -157,7 +158,7 @@
                             </thead>
                             <tbody>
                                 {{-- @foreach($locationDataSet as $pageKey=>$lists) --}}
-                                <?php $j=1;?>
+                                
                                 @foreach($lists as $k=>$list)
                                     @if($list->as_unit_id == $location && $list != null)
                                         <tr>
@@ -392,12 +393,35 @@
                                                 </p>
                                                 <p style="margin:0;padding:0">
 
-                                                    <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">বেতন/মজুরী অগ্রিম/সমন্বয়</span>
+                                                    <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">বেতন/সমন্বয়</span>
                                                     <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
                                                     </span>
                                                     <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
                                                         <font style="color:hotpink">
                                                                 {{ Custom::engToBnConvert(number_format($list->salary_add,2)??'0.0') }}
+                                                        </font>
+                                                    </span>
+
+                                                </p>
+                                                <p style="margin:0;padding:0">
+
+                                                    <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
+                                                        মজুরী অগ্রিম 
+                                                        
+                                                    </span>
+                                                    <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
+                                                    </span>
+                                                    <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
+                                                        <font style="color:hotpink">
+
+                                                            @php 
+                                                                $salaryAdjustDeduct = 0;
+                                                                if(isset($list->partial_amount) && $list->partial_amount > 0){
+                                                                    $salaryAdjustDeduct += $list->partial_amount??0;
+                                                                }
+                                                            @endphp
+                                                            {{ eng_to_bn(number_format($salaryAdjustDeduct,2)??'0.0') }}
+                                                            
                                                         </font>
                                                     </span>
 
@@ -513,14 +537,18 @@
                         </p>
                     </td>
                     @php
-                        $fraction = $pageHead->totalSalary - ($totalPayable + $pageHead->totalOTAmount +$attendanceBonus);
+
+                        $fraction = ($pageHead->totalSalary + $pageHead->totalAdvanceAmount) - ($totalPayable + $pageHead->totalOTAmount +$attendanceBonus);
                         $fraction = $fraction<0?0:$fraction;
                         $fraction = number_format((float)$fraction, 2, '.', '');
                     @endphp
-                    @if($fraction > 0)
-                    <td style="width:10%; text-align:right;">
-                        <p style="margin:0;padding: 0"><strong>ভগ্নাংশ সমন্বয়: </strong>
-                            {{ Custom::engToBnConvert(bn_money($fraction)) }}
+                    @if($fraction > 0 || $pageHead->totalAdvanceAmount > 0)
+                    <td style="width:19%;">
+                        <p style="margin:0;padding: 0"><strong> অগ্রিম সমন্বয়: </strong>
+                            {{ eng_to_bn(bn_money($pageHead->totalAdvanceAmount)) }}
+                        </p>
+                        <p style="margin:0;padding: 0"><strong>অন্যান্য সমন্বয়: </strong>
+                            {{ eng_to_bn(bn_money($fraction)) }}
                         </p>
                     </td>
                     @endif

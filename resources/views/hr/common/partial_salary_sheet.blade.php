@@ -129,7 +129,7 @@
 
                 $total  = $salary->total_payable + $salary->stamp;
                 $adjust = $total - ($salary->salary_payable + $ot); 
-                $adjust = $adjust > 3?$adjust:0;
+                $adjust = $adjust > 15?$adjust:0;
 
 
 

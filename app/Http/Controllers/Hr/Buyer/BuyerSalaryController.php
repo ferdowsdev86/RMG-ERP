@@ -198,7 +198,7 @@ class BuyerSalaryController extends Controller
 
                 
             $queryData->select('s.*','emp.associate_id', 'emp.as_doj', 's.unit_id AS as_unit_id','s.location_id AS as_location', 's.designation_id AS as_designation_id', 's.ot_status AS as_ot', 'emp.as_section_id', 's.location_id', 'bemp.hr_bn_associate_name', 'emp.as_oracle_code',DB::raw('s.ot_hour * s.ot_rate as ot_amount'), 'subsec.hr_subsec_area_id AS as_area_id', 'subsec.hr_subsec_department_id AS as_department_id', 'subsec.hr_subsec_section_id AS as_section_id');
-            $getSalaryList = $queryData->orderBy('emp.as_oracle_sl', 'asc')->orderBy('emp.temp_id','asc')->get();
+            $getSalaryList = $queryData->orderBy('emp.temp_id','asc')->orderBy('emp.as_oracle_sl', 'asc')->get();
             
             $totalSalary = round($getSalaryList->sum("total_payable"));
             $totalCashSalary = round($getSalaryList->sum("cash_payable"));
@@ -207,6 +207,7 @@ class BuyerSalaryController extends Controller
             $totalTax = round($getSalaryList->sum("tds"));
             $totalOtHour = ($getSalaryList->sum("ot_hour"));
             $totalOTAmount = round($getSalaryList->sum("ot_amount"));
+            $totalAdvanceAmount = round($getSalaryList->sum("partial_amount"));
             $totalEmployees = count($getSalaryList);
             // return $totalEmployees;
             $employeeAssociates = collect($getSalaryList)->pluck('associate_id')->toArray();
@@ -246,6 +247,7 @@ class BuyerSalaryController extends Controller
             $pageHead['totalSalary'] = $totalSalary;
             $pageHead['totalOtHour'] = $totalOtHour;
             $pageHead['totalOTAmount'] = $totalOTAmount;
+            $pageHead['totalAdvanceAmount'] = $totalAdvanceAmount;
             $pageHead['totalStamp'] = $totalStamp;
             $pageHead['totalEmployees'] = $totalEmployees;
             $pageHead = (object)$pageHead;
@@ -874,7 +876,7 @@ class BuyerSalaryController extends Controller
 
                 
             $queryData->select('s.*','emp.associate_id', 'emp.as_doj', 's.unit_id AS as_unit_id','s.location_id AS as_location', 's.designation_id AS as_designation_id', 's.ot_status AS as_ot', 'emp.as_section_id', 's.location_id', 'bemp.hr_bn_associate_name', 'emp.as_oracle_code',DB::raw('s.ot_hour * s.ot_rate as ot_amount'), 'subsec.hr_subsec_area_id AS as_area_id', 'subsec.hr_subsec_department_id AS as_department_id', 'subsec.hr_subsec_section_id AS as_section_id');
-            $getSalaryList = $queryData->orderBy('emp.as_oracle_sl', 'asc')->get();
+            $getSalaryList = $queryData->orderBy('emp.temp_id','asc')->orderBy('emp.as_oracle_sl', 'asc')->get();
             // dd($getSalaryList);
             $totalSalary = round($getSalaryList->sum("total_payable"));
             $totalCashSalary = round($getSalaryList->sum("cash_payable"));
@@ -883,6 +885,7 @@ class BuyerSalaryController extends Controller
             $totalTax = round($getSalaryList->sum("tds"));
             $totalOtHour = ($getSalaryList->sum("ot_hour"));
             $totalOTAmount = round($getSalaryList->sum("ot_amount"));
+            $totalAdvanceAmount = round($getSalaryList->sum("partial_amount"));
             $totalEmployees = count($getSalaryList);
             // return $totalEmployees;
             $employeeAssociates = collect($getSalaryList)->pluck('associate_id')->toArray();
@@ -922,6 +925,7 @@ class BuyerSalaryController extends Controller
             $pageHead['totalSalary'] = $totalSalary;
             $pageHead['totalOtHour'] = $totalOtHour;
             $pageHead['totalOTAmount'] = $totalOTAmount;
+            $pageHead['totalAdvanceAmount'] = $totalAdvanceAmount;
             $pageHead['totalStamp'] = $totalStamp;
             $pageHead['totalEmployees'] = $totalEmployees;
             $pageHead = (object)$pageHead;

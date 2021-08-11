@@ -727,7 +727,7 @@
                                                                             <th>Supplier</th>
                                                                             <th>Consumption</th>
                                                                             <th>Extra (%)</th>
-                                                                            <th>Unit</th>
+                                                                            <th>UoM</th>
                                                                             <th>Terms</th>
                                                                             <th>FOB</th>
                                                                             <th>L/C</th>

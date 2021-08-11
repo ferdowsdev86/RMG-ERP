@@ -34,9 +34,17 @@
               </li>
               <li class="active">Order PO BOM</li>
               <li class="top-nav-btn">
+{{--                  <button class="btn btn-sm btn-primary pull-right hidden-print"--}}
+{{--                          onclick="printDivStyleProfile()"--}}
+{{--                          style="margin-left: 5px; height: 25px;"><i class="las la-print"></i>--}}
+{{--                  </button>--}}
+                  <a class="btn btn-sm btn-info hidden-print" href="/merch/po-export/{{ $po->po_id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                      <i class="fa fa-file-excel-o"></i>
+                  </a>
                 <a href='{{ url("merch/po-costing/$po->po_id")}}' class="btn btn-outline-success btn-sm pull-right"> <i class="fa fa-plus"></i> Add Costing</a>
                 <a href="{{ url('merch/po')}}" target="_blank" class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> PO List</a> &nbsp;
                 </li>
+
             </ul><!-- /.breadcrumb -->
         </div>
 
@@ -66,7 +74,7 @@
                                             <thead>
                                                 <tr class="text-center active">
                                                     <th width="2%">
-                                                        
+
                                                     </th>
                                                     <th width="150">Item Name</th>
                                                     <th width="100">Item Description</th>
@@ -81,8 +89,8 @@
                                                     <th width="80">Extra (%)</th>
                                                     {{-- <th width="80">Extra Qty</th> --}}
                                                     <th width="80">Per Unit Consumption</th>
-                                                    <th width="80">Garments Quantity</th> 
-                                                    <th width="80">Required Quantity</th> 
+                                                    <th width="80">Garments Quantity</th>
+                                                    <th width="80">Required Quantity</th>
                                                 </tr>
                                             </thead>
                                             @foreach($itemCategory as $itemCat)
@@ -176,12 +184,12 @@
                                                         </td>
                                                       {{--   @php
                                                         dd($itemBom);
-                                                        
+
                                                         @endphp --}}
 <td  >
-<select 
+<select
 id="threadbrand_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
-class="form-control" 
+class="form-control"
 @if($itemBom->mcat_id==1) disabled @else name="threadbrand[]" @endif>
 <option value="" > - Select -</option>
 <option value="Astra" @if($itemBom->thread_brand == 'Astra')selected @endif>Astra</option>
@@ -194,7 +202,7 @@ class="form-control"
 @endif
 </td>
                                              {{-- {{ Form::select('threadbrand[]', ['Astra'=>'Astra', 'Female'=>'Female', 'others'=>'Others'],$itemBom->thread_brand, ['placeholder'=>'Select Gender', 'id'=>'gender', 'class'=> 'form-control' . ($errors->has('worker_gender') ? ' is-invalid' : ''), 'required']) }} --}}
-                                            
+
                                                 <td>
                                                           @php
                                                             $dependsOn = 0;
@@ -230,7 +238,7 @@ class="form-control"
                                                             <label class="custom-control-label" for="dependenciessize_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}">Size</label>
                                                           </div>
                                                         </td>
-                                                        
+
 {{--                                                        <td>--}}
 {{--                                                            <select name="uom[]" id="uom_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control uomchange" >--}}
 {{--                                                              <option value=""> - Select - </option>--}}
@@ -277,7 +285,7 @@ class="form-control"
                                                         </td> --}}
 
                                                         <td>
-                                                            <input type="text" step="any" min="0" data-category="{{ $itemBom->mcat_id }}" name="garmentqty[]" id="garmentqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"value="{{($itemBom->mcat_id==1)? 
+                                                            <input type="text" step="any" min="0" data-category="{{ $itemBom->mcat_id }}" name="garmentqty[]" id="garmentqty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"value="{{($itemBom->mcat_id==1)?
                                                                 (!empty($itemBom->gmt_qty>0)?$itemBom->gmt_qty:$order->order_qty):$itemBom->gmt_qty}}">
                                                             {{-- (!empty($order->order_qty)?$itemBom->gmt_qty:$itemBom->gmt_qty) --}}
 
@@ -407,7 +415,7 @@ class="form-control"
                                                         <input type="text" step="any" min="0" value="0" name="extraqty[]" id="extraqty_{{ $itemCat->mcat_id}}_1" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  readonly>
                                                     </td> --}}
 
-                                                 
+
                                                     <td>
                                                         <input type="text" step="any" min="0" value="0" name="total[]" id="total_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly>
                                                     </td>
@@ -557,7 +565,7 @@ console.log('sorry');
 }
 
 });
- 
+
 
 </script>
 

@@ -49,6 +49,21 @@
         display: none;
         content: "none";
     }
+
+    .fa-pencil {
+        color: #089bab;
+    }
+    .la-clipboard-list {
+        color: #fda363;
+    }
+    .la-file-invoice-dollar {
+        color: #0ed3fe;
+    }
+
+    .la-cog{
+        font-weight:900 ;
+        font-size: 20px !important;
+    }
 </style>
 @endpush
 @php

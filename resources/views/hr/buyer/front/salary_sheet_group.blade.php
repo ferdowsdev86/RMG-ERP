@@ -536,14 +536,18 @@
                         </p>
                     </td>
                     @php
-                        $fraction = $pageHead->totalSalary - ($totalPayable + $pageHead->totalOTAmount +$attendanceBonus);
+
+                        $fraction = ($pageHead->totalSalary + $pageHead->totalAdvanceAmount) - ($totalPayable + $pageHead->totalOTAmount +$attendanceBonus);
                         $fraction = $fraction<0?0:$fraction;
                         $fraction = number_format((float)$fraction, 2, '.', '');
                     @endphp
-                    @if($fraction > 0)
-                    <td style="width:10%; text-align:right;">
-                        <p style="margin:0;padding: 0"><strong>ভগ্নাংশ সমন্বয়: </strong>
-                            {{ Custom::engToBnConvert(bn_money($fraction)) }}
+                    @if($fraction > 0 || $sum->totalAdvanceAmount > 0)
+                    <td style="width:19%;">
+                        <p style="margin:0;padding: 0"><strong> অগ্রিম সমন্বয়: </strong>
+                            {{ eng_to_bn(bn_money($pageHead->totalAdvanceAmount)) }}
+                        </p>
+                        <p style="margin:0;padding: 0"><strong>অন্যান্য সমন্বয়: </strong>
+                            {{ eng_to_bn(bn_money($fraction)) }}
                         </p>
                     </td>
                     @endif

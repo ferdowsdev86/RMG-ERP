@@ -99,7 +99,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
     Route::group(['prefix' => 'merch/order','namespace' => 'Merch\Orders'], function(){
 
 	Route::get("/delete/{id}", "OrderController@orderDelete");
-	
+
 	// BOM
 	Route::get('/bom-list', 'BOMController@index');
 	Route::post("/bom-list-data", "BOMController@getListData");
@@ -137,6 +137,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
     Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('po', 'POController');
 	Route::get('po-list', 'POController@list');
+	Route::get('po-export/{id}', 'POController@bomSingleView');
 	Route::get('po-order', 'POController@orderWise');
 	Route::post('po-process-text', 'POController@process');
 	Route::get('po-size-breakdown', 'POController@sizeBreakdown');
@@ -196,7 +197,7 @@ Route::get('merch/page-content-load', 'Merch\PageContentController@index');
 *--------------------------------------------------------------
 */
 Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(){
-	
+
 	//Sample type
 	Route::get('sampletype', 'SampleController@sampleType');
 	Route::post('sampletypestore', 'SampleController@sampletypeStore');
@@ -278,7 +279,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('coloredit/{clr_id}', 'MaterialController@colorEdit');
 	Route::post('colorupdate', 'MaterialController@colorUpdate');
 
-	//article 
+	//article
 	Route::get('article/{sup_id}', 'ArticleController@articleForm');
 	Route::get('article', 'ArticleController@articleForm');
 	Route::post('article_store', 'ArticleController@articleStore');
@@ -658,11 +659,11 @@ Route::get('merch/pi_to_file','Merch\PiToFile\PiToFileController@showForm');
 Route::get('merch/pi_to_file/pi_bom_info','Merch\PiToFile\PiToFileController@piBomInfo');
 Route::post('merch/pi_to_file/update','Merch\PiToFile\PiToFileController@updatePiToFile');
 
-// Sample requisition 
+// Sample requisition
 
 
 Route::group(['prefix' => 'merch/sample','namespace' => 'Merch\Sample'], function(){
-	
+
 Route::get('/sample_requisition','sampleRequisitionController@insertForm');
 Route::post('/sample_req_store','sampleRequisitionController@savetData');
 Route::post('/washgroup', 'sampleRequisitionController@washGroup');

@@ -319,7 +319,7 @@ class BOMController extends Controller
 
 					$data['styleImages'] = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
 
-					
+
 					$data['samples'] = DB::table("mr_stl_sample AS ss")
 							->select(DB::raw("GROUP_CONCAT(st.sample_name SEPARATOR ', ') AS name"))
 							->leftJoin("mr_sample_type AS st", "st.sample_id", "ss.sample_id")
@@ -327,7 +327,7 @@ class BOMController extends Controller
 							->first();
 
 			//operations
-			
+
 			$data['operations'] = DB::table("mr_style_operation_n_cost AS oc")
 							->select("o.opr_name")
 							->select(DB::raw("GROUP_CONCAT(o.opr_name SEPARATOR ', ') AS name"))
@@ -336,7 +336,7 @@ class BOMController extends Controller
 							->first();
 
 			//machines
-			
+
 			$data['machines'] = DB::table("mr_style_sp_machine AS sm")
 							->select(DB::raw("GROUP_CONCAT(m.spmachine_name SEPARATOR ', ') AS name"))
 							->leftJoin("mr_special_machine AS m", "m.spmachine_id", "sm.spmachine_id")
@@ -345,7 +345,7 @@ class BOMController extends Controller
 
 
 			//style bom information
-			
+
 			$data['styleCatMcats'] = DB::table("mr_stl_bom_n_costing")
 								->leftJoin('mr_material_category','mr_stl_bom_n_costing.mr_material_category_mcat_id','=','mr_material_category.mcat_id')
 								->leftJoin('mr_cat_item','mr_stl_bom_n_costing.mr_cat_item_id','=','mr_cat_item.id')
@@ -358,16 +358,16 @@ class BOMController extends Controller
 								->get()
 								->groupBy('mcat_name');
 
-								
-			
 
-			
 
-			
+
+
+
+
 			//dd($styleCatMcats);exit;
-			
-			
-			
+
+
+
 			// $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
 
 						$styleImages =[];
@@ -387,9 +387,9 @@ class BOMController extends Controller
 		}
 	}
 
-	
 
 
 
-	
+
+
 }

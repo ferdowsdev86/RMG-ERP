@@ -535,8 +535,10 @@ class EmployeeHelper
         ->where('as_id', $employee->associate_id)
         ->where('date','>=', $first_day)
         ->where('date','<=', $last_day)
-        ->where('remarks', 'OT')
-        ->get();
+        ->get()
+        ->groupBy('remarks');
+
+       
 
         $rosterOtData = $rosterOTCount->pluck('date')->toArray();
 

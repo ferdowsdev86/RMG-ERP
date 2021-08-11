@@ -303,6 +303,8 @@ class DailyActivityReportController extends Controller
                     'shift'=>'Assigned Shift', 
                     'before_absent_after_present'=>'Present After Being Absent', 
                     'in_out_missing'=>'In/Out Missing',
+                    'in_missing'=>'In Missing',
+                    'out_missing'=>'Out Missing',
                     'leave'=>'Leave'
                 ];
             }
@@ -420,7 +422,7 @@ class DailyActivityReportController extends Controller
 
             $tableName = get_att_table($request['unit']).' AS a';
 
-            if($input['report_type'] == 'ot' || $input['report_type'] == 'present' || $input['report_type'] == 'working_hour' || $input['report_type'] == 'late' || $input['report_type'] == 'in_out_missing'){
+            if($input['report_type'] == 'ot' || $input['report_type'] == 'present' || $input['report_type'] == 'working_hour' || $input['report_type'] == 'late' || $input['report_type'] == 'in_out_missing' || $input['report_type'] == 'in_missing' || $input['report_type'] == 'out_missing'){
                 
                 $attData = DB::table($tableName)
                 ->where('a.in_date', $request['date']);
@@ -434,6 +436,17 @@ class DailyActivityReportController extends Controller
                             $q->orWhereNull('a.out_time');
                         }
                         $q->orWhere('a.remarks','DSI');
+                    });
+                }
+                if($input['report_type'] == 'in_missing'){
+                    $attData->where( function($q) use ($request){
+                        $q->whereNull('a.in_time');
+                        $q->orWhere('a.remarks','DSI');
+                    });
+                }
+                if($input['report_type'] == 'out_missing'){
+                    $attData->where( function($q) use ($request){
+                        $q->whereNull('a.out_time');
                     });
                 }
             }elseif($input['report_type'] == 'absent'){
@@ -519,7 +532,7 @@ class DailyActivityReportController extends Controller
                 }
             });
             
-            if($input['report_type'] == 'ot' || $input['report_type'] == 'present' || $input['report_type'] == 'working_hour' || $input['report_type'] == 'late' || $input['report_type'] == 'before_absent_after_present' || $input['report_type'] == 'in_out_missing'){
+            if($input['report_type'] == 'ot' || $input['report_type'] == 'present' || $input['report_type'] == 'working_hour' || $input['report_type'] == 'late' || $input['report_type'] == 'before_absent_after_present' || $input['report_type'] == 'in_out_missing' || $input['report_type'] == 'in_missing' || $input['report_type'] == 'out_missing'){
                 $attData->leftjoin(DB::raw('(' . $employeeData_sql. ') AS emp'), function($join) use ($employeeData) {
                     $join->on('a.as_id', '=', 'emp.as_id')->addBinding($employeeData->getBindings());
                 });
@@ -644,26 +657,30 @@ class DailyActivityReportController extends Controller
                 if($input['report_format'] == 1 && $input['report_group'] != null){
                     
                     $attData->select('emp.'.$input['report_group'], DB::raw('count(*) as total'))->groupBy('emp.'.$input['report_group']);
-                    
                 }else{
                     $attData->select('emp.as_id', 'emp.as_gender', 'emp.as_shift_id', 'emp.as_oracle_code','emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id','emp.as_subsection_id');
                     if($input['report_type'] == 'leave'){
                         $attData->addSelect('l.leave_type');
                     }
 
-                    if($input['report_type'] == 'in_out_missing' || $input['report_type'] == 'present' || $input['report_type'] == 'late'){
+                    if($input['report_type'] == 'in_out_missing' || $input['report_type'] == 'present' || $input['report_type'] == 'late'  || $input['report_type'] == 'in_missing' || $input['report_type'] == 'out_missing'){
                         $attData->addSelect('a.in_time', 'a.out_time', 'a.remarks');
                     }
                 }
             }
-            if($input['report_group'] == 'as_section_id' || $input['report_group'] == 'as_subsection_id'){
-                $attData->orderBy('emp.as_department_id', 'asc');
+            if($input['report_format'] == 0){
+                $attData->orderBy('emp.as_oracle_sl', 'asc')->orderBy('emp.temp_id','asc');
             }else{
-                $attData->orderBy($groupBy, 'asc');
+
+                if($input['report_group'] == 'as_section_id' || $input['report_group'] == 'as_subsection_id'){
+                    $attData->orderBy('emp.as_department_id', 'asc');
+                }else{
+                    $attData->orderBy($groupBy, 'asc');
+                }
+                if($input['report_group'] == 'as_subsection_id'){
+                    $attData->orderBy('emp.as_section_id', 'asc');
+                } 
             }
-            if($input['report_group'] == 'as_subsection_id'){
-                $attData->orderBy('emp.as_section_id', 'asc');
-            } 
             $getEmployee = $attData->get();
             
             if($input['report_format'] == 1 && $input['report_group'] != null){
@@ -701,7 +718,7 @@ class DailyActivityReportController extends Controller
 
             if($input['report_type'] == 'ot'){
                 return view('hr.reports.daily_activity.attendance.ot_report', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees','totalValue', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'uniqueGroupEmp'));
-            }elseif($input['report_type'] == 'in_out_missing'){
+            }elseif($input['report_type'] == 'in_out_missing' || $input['report_type'] == 'in_missing' || $input['report_type'] == 'out_missing'){
                 return view('hr.reports.daily_activity.attendance.in_out_mis_report', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'uniqueGroupEmp'));
             }elseif($input['report_type'] == 'employee'){
                 return view('hr.reports.daily_activity.attendance.employee', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'uniqueGroupEmp'));

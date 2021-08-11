@@ -25,6 +25,7 @@
         $attendanceBonus = 0;
         // dd($locationDataSet);
     @endphp
+    <?php $j=1;?>
     @foreach($uniqueLocation as $locKey=>$location)
         @php
             $pageKey = 0;
@@ -157,7 +158,7 @@
                             </thead>
                             <tbody>
                                 {{-- @foreach($locationDataSet as $pageKey=>$lists) --}}
-                                <?php $j=1;?>
+                                
                                 @foreach($lists as $k=>$list)
                                     @if($list->as_unit_id == $location && $list != null)
                                         <tr>
@@ -541,7 +542,7 @@
                         $fraction = $fraction<0?0:$fraction;
                         $fraction = number_format((float)$fraction, 2, '.', '');
                     @endphp
-                    @if($fraction > 0 || $sum->totalAdvanceAmount > 0)
+                    @if($fraction > 0 || $pageHead->totalAdvanceAmount > 0)
                     <td style="width:19%;">
                         <p style="margin:0;padding: 0"><strong> অগ্রিম সমন্বয়: </strong>
                             {{ eng_to_bn(bn_money($pageHead->totalAdvanceAmount)) }}

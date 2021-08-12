@@ -18,9 +18,9 @@ class ShiftRepository
 
 	protected $date;
 
-	public function __construct(EmployeeRepository $employeeRepository)
+	public function __construct()
 	{
-		$this->employeeRepository = $employeeRepository;
+		$this->employeeRepository = new EmployeeRepository;
 	}
 
 

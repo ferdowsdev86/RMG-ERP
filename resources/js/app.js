@@ -21,6 +21,10 @@ Vue.use(plugin);
 
 window.moment = require('moment');
 Vue.use(require('vue-moment'));
+
+import Popper from 'vue-popperjs';
+import 'vue-popperjs/dist/vue-popper.css';
+Vue.component('popper', Popper);
 // import mixin from './plugins/mixin' 
 //Vue.component('create-shift', require('./components/hr/shift/ShiftCreate.vue').default);
 

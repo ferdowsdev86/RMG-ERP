@@ -2389,6 +2389,90 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 /* harmony default export */ __webpack_exports__["default"] = ({
@@ -2402,12 +2486,19 @@ __webpack_require__.r(__webpack_exports__);
       associates: [],
       errors: {},
       //jobcard: [],
-      loader: true
+      loader: true,
+      shifts: [],
+      modalShift: {},
+      modalExtraOT: {},
+      modalAbsent: {},
+      selectedShift: ''
     };
   },
   props: ['params', 'jobcard'],
   components: {
     viewSingleCard: _ViewSingleCard__WEBPACK_IMPORTED_MODULE_1__["default"]
+  },
+  created: function created() {//this.selectedShift=this.modalShift.shift_code
   },
   methods: {
     range: function range(startDate, endDate) {
@@ -2420,14 +2511,108 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       return dates;
-    }
+    },
+    onchangeTime: function onchangeTime(time, type) {
+      var formatTime = moment__WEBPACK_IMPORTED_MODULE_0___default()(time.toString(), "LT").format('HH:mm:ss');
+
+      if (formatTime === 'Invalid date') {
+        $.notify('Invalid Date Format', 'error');
+        this.modalExtraOT[type] = '';
+      } else {
+        this.modalExtraOT[type] = formatTime;
+      }
+    },
+    formSave: function formSave() {
+      var _this = this;
+
+      var totalRow = $(".single_date").length - 1;
+
+      if ($(".single_date").length > 0) {
+        $('.app-loader').show();
+      }
+
+      $(".single_date").each(function (i, element) {
+        setTimeout(function () {
+          $(element).click();
+
+          if (i === totalRow) {
+            _this.salaryProcess();
+          }
+        }, i * 300);
+      });
+    },
+    salaryProcess: function salaryProcess() {
+      var _this2 = this;
+
+      setTimeout(function () {
+        var self = _this2;
+        axios.post('/hr/operation/individual-salary-process', {
+          info: self.jobcard.info
+        }).then(function (response) {
+          $('.app-loader').hide();
+
+          if (response.data.type === 'success') {
+            self.jobcard.info.otHour = response.data.value.otCount;
+            self.jobcard.info.totalAbsent = response.data.value.absentCount;
+            self.jobcard.info.totalPresent = response.data.value.presentCount;
+          }
+
+          $.notify(response.data.message, response.data.type);
+        })["catch"](function (error) {
+          console.log(error);
+        });
+      }, 400);
+    },
+    shiftLoad: function shiftLoad() {
+      var self = this;
+      axios.get('/hr/operation/job-card-unit-shift', {
+        params: {
+          as_unit_id: this.jobcard.info.as_unit_id
+        }
+      }).then(function (response) {
+        // console.log(response.data)
+        if (response.data !== 'error') {
+          self.jobcard.getShiftData = response.data;
+        } else {
+          self.jobcard.getShiftData = [];
+        }
+      })["catch"](function (error) {
+        console.log(error);
+      });
+    },
+    setModalShift: function setModalShift(modalShift) {
+      this.modalShift = modalShift;
+    },
+    setModalExtraOT: function setModalExtraOT(modalExtraOT) {
+      this.modalExtraOT = modalExtraOT;
+    },
+    setModalAbsent: function setModalAbsent(modalAbsent) {
+      this.modalAbsent = modalAbsent;
+    },
+    changeSaveShift: function changeSaveShift() {},
+    saveExtraOT: function saveExtraOT() {
+      var self = this;
+      axios.post('/hr/operation/special-ot-save', self.modalExtraOT).then(function (response) {
+        console.log(response.data);
+
+        if (response.data.type === 'success') {} // if(type !== '' || response.data.type !== 'success'){
+        //     $.notify(response.data.message, response.data.type);
+        // }
+
+      })["catch"](function (error) {
+        console.log(error);
+        self.errors = true;
+      });
+    },
+    saveAbsentReason: function saveAbsentReason() {}
   },
   mounted: function mounted() {
-    var _this = this;
+    var _this3 = this;
 
     this.loader = true;
+    this.shiftLoad();
     setTimeout(function () {
-      return _this.loader = false;
+      return _this3.loader = false;
     }, 200);
   }
 });
@@ -2445,6 +2630,7 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Report__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Report */ "./resources/js/components/Hr/job_card/Report.vue");
 /* harmony import */ var vue_router__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! vue-router */ "./node_modules/vue-router/dist/vue-router.esm.js");
+//
 //
 //
 //
@@ -2752,6 +2938,8 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
 
 
 
@@ -2849,6 +3037,10 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
       } else {
         this.$emit('viewtype', 'show');
       }
+    },
+    reGenerate: function reGenerate() {
+      this.loader = true;
+      this.jobCardPreview();
     }
   },
   mounted: function mounted() {
@@ -2871,6 +3063,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _ViewSingleCard__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ViewSingleCard */ "./resources/js/components/Hr/job_card/ViewSingleCard.vue");
+//
+//
+//
 //
 //
 //
@@ -3041,6 +3236,22 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+ // import shift from './Shift';
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Job-Card-View-Single",
@@ -3054,21 +3265,34 @@ __webpack_require__.r(__webpack_exports__);
       outtime: '-',
       ot: '-',
       late_status: 0,
+      ot_day: 0,
       remarks: '',
       floor: '',
       line: '',
       loader: true,
       attDisable: false,
-      saveMode: false
+      saveMode: false,
+      shift: '',
+      shift_code: '',
+      shift_name: ''
     };
   },
   props: ['card', 'date', 'mode'],
+  // components:{
+  //   shift
+  // },
   methods: {
     timeCardPreview: function timeCardPreview() {
       var _data$info$as_line_id, _data$info$as_floor_i;
 
       var data = this.card;
       var self = this;
+
+      if (self.mode === 'edit') {
+        self.intime = '';
+        self.outtime = '';
+      }
+
       data.lineId = (_data$info$as_line_id = data.info.as_line_id) !== null && _data$info$as_line_id !== void 0 ? _data$info$as_line_id : '';
       data.floorId = (_data$info$as_floor_i = data.info.as_floor_id) !== null && _data$info$as_floor_i !== void 0 ? _data$info$as_floor_i : '';
 
@@ -3097,8 +3321,6 @@ __webpack_require__.r(__webpack_exports__);
           self.outtime = moment__WEBPACK_IMPORTED_MODULE_0___default()(data.presentDate[self.date].out_time).format('HH:mm:ss');
         }
 
-        self.ot = 0;
-
         if (data.info.as_ot === '1') {
           self.ot = this.$helpers.numberToTimeClockFormat(data.presentDate[self.date].ot_hour);
         }
@@ -3119,6 +3341,16 @@ __webpack_require__.r(__webpack_exports__);
         }
       }
 
+      if (Object.keys(data.otPresentDate).includes(self.date)) {
+        self.ot_day = 1;
+      }
+
+      if (Object.keys(data.getShift).includes(self.date)) {
+        self.shift = moment__WEBPACK_IMPORTED_MODULE_0___default()(self.date + ' ' + data.getShift[self.date].time.hr_shift_start_time).format('HH:mm') + ' - ' + moment__WEBPACK_IMPORTED_MODULE_0___default()(self.date + ' ' + data.getShift[self.date].time.hr_shift_out_time).format('HH:mm');
+        self.shift_code = data.getShift[self.date].time.hr_shift_code;
+        self.shift_name = data.getShift[self.date].time.hr_shift_name;
+      }
+
       if (data.floor[data.floorId]) {
         self.floor = data.floor[data.floorId].hr_floor_name;
       }
@@ -3127,15 +3359,127 @@ __webpack_require__.r(__webpack_exports__);
         self.line = data.line[data.lineId].hr_line_name;
       }
     },
-    onchangeTime: function onchangeTime(e) {
+    onchangeTime: function onchangeTime(time, type) {
       this.saveMode = true;
+      var formatTime = moment__WEBPACK_IMPORTED_MODULE_0___default()(time.toString(), "LT").format('HH:mm:ss');
+
+      if (formatTime === 'Invalid date') {
+        $.notify('Invalid Date Format', 'error');
+        this[type] = '';
+      } else {
+        this[type] = formatTime;
+      }
+    },
+    singleRow: function singleRow(date) {
+      this.singleSave(date, 'individual');
     },
     singleSave: function singleSave(date) {
-      console.log(date);
+      var _this = this;
+
+      var type = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : '';
+      // console.log(date);
+      var self = this;
+      axios.post('/hr/operation/job-card-single-update', {
+        date: date,
+        intime: $("#intime-" + date).val(),
+        outtime: $("#outtime-" + date).val(),
+        shift_bill: self.card.getShift[date],
+        activity: self.card,
+        manual: self.saveMode,
+        type: type
+      }).then(function (response) {
+        if (response.data.type === 'success') {
+          _this.saveMode = false;
+
+          if (response.data.status !== 0) {
+            if (self.card.info.as_ot === '1') {
+              self.ot = self.$helpers.numberToTimeClockFormat(response.data.ot);
+            }
+
+            self.attStatus = 'Present';
+            self.bgColor = 'bg-default';
+            self.late_status = response.data.late;
+            self.intime = response.data.intime;
+            self.outtime = response.data.outtime;
+
+            if (response.data.status === 2) {
+              self.ot_day = 1;
+            }
+          } else {
+            self.attStatus = 'Absent';
+            self.bgColor = 'bg-danger';
+            self.late_status = 0;
+          }
+        }
+
+        if (type !== '' || response.data.type !== 'success') {
+          $.notify(response.data.message, response.data.type);
+        }
+
+        if (type !== '' && response.data.value) {
+          self.card.info.otHour = response.data.value.otCount;
+          self.card.info.totalAbsent = response.data.value.absentCount;
+          self.card.info.totalPresent = response.data.value.presentCount;
+        }
+      })["catch"](function (error) {
+        console.log(error);
+        self.errors = true;
+      });
+    },
+    attendanceUndo: function attendanceUndo(date) {
+      var self = this;
+      $('.app-loader').show();
+      axios.post('/hr/operation/attendance-undo', {
+        date: date,
+        as_id: self.card.info.as_id
+      }).then(function (response) {
+        // console.log(response.data)
+        if (response.data === 'success') {
+          // this.singleSave(date, 'individual');
+          $('.re_generate').click();
+          $.notify("Successfully Undo", 'success');
+        } else {
+          $.notify("Something wrong, please try again", 'error');
+        }
+
+        $('.app-loader').hide();
+      })["catch"](function (error) {
+        console.log(error);
+      });
+    },
+    shiftClickEvent: function shiftClickEvent(date) {
+      var shiftData = {
+        shift_roaster_associate_id: this.card.info.associate_id,
+        shift_code: this.shift_code,
+        date: date
+      };
+      this.$emit('modalShift', shiftData);
+      this.$emit('selectedShift', this.shift_code);
+      $("#shiftModal").modal('show');
+    },
+    extraOTClickEvent: function extraOTClickEvent(date) {
+      var otData = {
+        as_id: this.card.info.as_id,
+        as_unit_id: this.card.info.as_unit_id,
+        in_date: date
+      };
+      this.$emit('modalExtraOT', otData);
+      $("#extraOTModal").modal('show');
+    },
+    absentClickEvent: function absentClickEvent(date) {
+      var absentData = {
+        date: date,
+        associate_id: this.card.info.associate_id
+      };
+      this.$emit('modalAbsent', absentData);
+      $("#absentModal").modal('show');
     }
   },
   mounted: function mounted() {
-    this.timeCardPreview();
+    this.timeCardPreview(); // $('.intime,.outtime,.friday').datetimepicker({
+    //   format:'HH:mm:ss',
+    //   allowInputToggle: false
+    // });
   }
 });
 
@@ -8192,6 +8536,25 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./node_modules/css-loader/index.js?!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-popperjs/dist/vue-popper.css":
+/*!***************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-popperjs/dist/vue-popper.css ***!
+  \***************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.popper {\n  width: auto;\n  background-color: #fafafa;\n  color: #212121;\n  text-align: center;\n  padding: 2px;\n  display: inline-block;\n  border-radius: 3px;\n  position: absolute;\n  font-size: 14px;\n  font-weight: normal;\n  border: 1px #ebebeb solid;\n  z-index: 200000;\n  box-shadow: rgb(58, 58, 58) 0 0 6px 0;\n}\n.popper .popper__arrow {\n  width: 0;\n  height: 0;\n  border-style: solid;\n  position: absolute;\n  margin: 5px;\n}\n.popper[x-placement^=\"top\"] {\n  margin-bottom: 5px;\n}\n.popper[x-placement^=\"top\"] .popper__arrow {\n  border-width: 5px 5px 0 5px;\n  border-color: #fafafa transparent transparent transparent;\n  bottom: -5px;\n  left: calc(50% - 5px);\n  margin-top: 0;\n  margin-bottom: 0;\n}\n.popper[x-placement^=\"bottom\"] {\n  margin-top: 5px;\n}\n.popper[x-placement^=\"bottom\"] .popper__arrow {\n  border-width: 0 5px 5px 5px;\n  border-color: transparent transparent #fafafa transparent;\n  top: -5px;\n  left: calc(50% - 5px);\n  margin-top: 0;\n  margin-bottom: 0;\n}\n.popper[x-placement^=\"right\"] {\n  margin-left: 5px;\n}\n.popper[x-placement^=\"right\"] .popper__arrow {\n  border-width: 5px 5px 5px 0;\n  border-color: transparent #fafafa transparent transparent;\n  left: -5px;\n  top: calc(50% - 5px);\n  margin-left: 0;\n  margin-right: 0;\n}\n.popper[x-placement^=\"left\"] {\n  margin-right: 5px;\n}\n.popper[x-placement^=\"left\"] .popper__arrow {\n  border-width: 5px 0 5px 5px;\n  border-color: transparent transparent transparent #fafafa;\n  right: -5px;\n  top: calc(50% - 5px);\n  margin-left: 0;\n  margin-right: 0;\n}\n", ""]);
+
+// exports
+
+
+/***/ }),
+
 /***/ "./node_modules/css-loader/index.js?!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-select/dist/vue-select.css":
 /*!*************************************************************************************************************************************!*\
   !*** ./node_modules/css-loader??ref--6-1!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-select/dist/vue-select.css ***!
@@ -8242,7 +8605,26 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__dropdown-toggle {\n    padding: 3px 0 6px;\n    border-radius: 6px;\n}\n.form-control {border-radius: 6px;\n}\n.career-style{\n    position: relative;\n}\n.overlay{\n    position: absolute;\n    width: 100%;\n    height: 100%;\n    opacity: .5;\n    background: #ffffffe8;\n    border-radius: 8px;\n}\n.select-search-group.has-float-label label, .select-search-group.has-float-label label, .has-float-label label::after, .has-float-label>span::after {\n    background: #F6FBFB;\n}\n.job-card-accordion {\n    backdrop-filter: blur(20.5px);\n    -webkit-backdrop-filter: blur(20.5px);\n    border-radius: 8px;\n    transition: .2s background ease;\n    -webkit-animation: .4s _slideUp_1c07o_1;\n            animation: .4s _slideUp_1c07o_1;\n    -webkit-animation-timing-function: cubic-bezier(.3,.5,0,1);\n            animation-timing-function: cubic-bezier(.3,.5,0,1);\n    background: 0 0;\n    display: flex;\n    box-shadow: 0 2.8px 2.2px rgb(0 0 0 / 2%), 0 6.7px 5.3px rgb(0 0 0 / 2%), 0 12.5px 10px rgb(0 0 0 / 2%), 0 22.3px 17.9px rgb(0 0 0 / 2%), 0 41.8px 33.4px rgb(0 0 0 / 2%), 0 100px 80px rgb(0 0 0 / 7%);\n    flex-direction: column;\n}\n", ""]);
+exports.push([module.i, "\n.vs__dropdown-toggle {\n    padding: 3px 0 6px;\n    border-radius: 6px;\n}\n.form-control {border-radius: 6px;\n}\n.career-style{\n    position: relative;\n}\n.overlay{\n    position: absolute;\n    width: 100%;\n    height: 100%;\n    opacity: .5;\n    background: #ffffffe8;\n    border-radius: 8px;\n}\n.select-search-group.has-float-label label, .select-search-group.has-float-label label, .has-float-label label::after, .has-float-label>span::after {\n    background: #F6FBFB;\n}\n.job-card-accordion {\n    backdrop-filter: blur(20.5px);\n    -webkit-backdrop-filter: blur(20.5px);\n    border-radius: 8px;\n    transition: .2s background ease;\n    -webkit-animation: .4s _slideUp_1c07o_1;\n            animation: .4s _slideUp_1c07o_1;\n    -webkit-animation-timing-function: cubic-bezier(.3,.5,0,1);\n            animation-timing-function: cubic-bezier(.3,.5,0,1);\n    /*background: 0 0;*/\n    display: flex;\n    /*box-shadow: 0 2.8px 2.2px rgb(0 0 0 / 2%), 0 6.7px 5.3px rgb(0 0 0 / 2%), 0 12.5px 10px rgb(0 0 0 / 2%), 0 22.3px 17.9px rgb(0 0 0 / 2%), 0 41.8px 33.4px rgb(0 0 0 / 2%), 0 100px 80px rgb(0 0 0 / 7%);*/\n    flex-direction: column;\n}\n\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css&":
+/*!************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css& ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.customize-header{\n    min-height: 50px !important;\n}\n", ""]);
 
 // exports
 
@@ -61189,6 +61571,36 @@ if(false) {}
 
 /***/ }),
 
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css&":
+/*!****************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css& ***!
+  \****************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Report.vue?vue&type=style&index=0&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
 /***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/payroll/Incentive.vue?vue&type=style&index=0&lang=css&":
 /*!******************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/payroll/Incentive.vue?vue&type=style&index=0&lang=css& ***!
@@ -63839,7 +64251,7 @@ var render = function() {
                   ? _c("tr", [
                       _c(
                         "td",
-                        { staticClass: "text-center", attrs: { colspan: "7" } },
+                        { staticClass: "text-center", attrs: { colspan: "9" } },
                         [_vm._v("No Record Found!")]
                       )
                     ])
@@ -63859,6 +64271,8 @@ var render = function() {
                                   { staticClass: "bg-dark text-white" },
                                   [_vm._v("Present")]
                                 ),
+                                _vm._v(" "),
+                                _c("td"),
                                 _vm._v(" "),
                                 _c("td"),
                                 _vm._v(" "),
@@ -63924,7 +64338,12 @@ var render = function() {
                             : _vm._e(),
                           _vm._v(" "),
                           _c("viewSingleCard", {
-                            attrs: { card: _vm.jobcard, date: i, mode: "edit" }
+                            attrs: { card: _vm.jobcard, date: i, mode: "edit" },
+                            on: {
+                              modalShift: _vm.setModalShift,
+                              modalExtraOT: _vm.setModalExtraOT,
+                              modalAbsent: _vm.setModalAbsent
+                            }
                           })
                         ]
                       }
@@ -63940,6 +64359,8 @@ var render = function() {
                 ]),
                 _vm._v(" "),
                 _c("th", [_vm._v(_vm._s(_vm.jobcard.info.totalPresent))]),
+                _vm._v(" "),
+                _c("th"),
                 _vm._v(" "),
                 _c("th"),
                 _vm._v(" "),
@@ -63966,12 +64387,492 @@ var render = function() {
                 ]),
                 _vm._v(" "),
                 _vm.jobcard.lock === 0 && _vm.jobcard.info.as_status === "1"
-                  ? _c("td", [_vm._m(2)])
+                  ? _c("td", [
+                      _c(
+                        "button",
+                        {
+                          staticClass: "btn btn-outline-primary pull-right",
+                          attrs: { type: "button" },
+                          on: {
+                            click: function($event) {
+                              return _vm.formSave()
+                            }
+                          }
+                        },
+                        [
+                          _c("i", {
+                            staticClass: "ace-icon fa fa-check bigger-110"
+                          }),
+                          _vm._v(" Save\n                        ")
+                        ]
+                      )
+                    ])
                   : _vm._e()
               ])
             ])
           ]
+        ),
+    _vm._v(" "),
+    _c(
+      "div",
+      {
+        staticClass: "modal fade apps-modal",
+        attrs: {
+          id: "shiftModal",
+          tabindex: "-1",
+          role: "dialog",
+          "aria-labelledby": "appsModalLabel",
+          "aria-hidden": "true",
+          "data-backdrop": "false"
+        }
+      },
+      [
+        _c(
+          "div",
+          {
+            staticClass: "modal-dialog modal-dialog-centered",
+            attrs: { role: "document" }
+          },
+          [
+            _c(
+              "div",
+              {
+                staticClass: "modal-content",
+                staticStyle: {
+                  height: "auto",
+                  width: "380px",
+                  left: "40%",
+                  top: "50px",
+                  background: "#fff",
+                  "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+                  "border-radius": "10px",
+                  "min-height": "100px",
+                  "margin-bottom": "50px"
+                }
+              },
+              [
+                _vm._m(2),
+                _vm._v(" "),
+                _c("div", { staticClass: "content-area p-4" }, [
+                  _c("h4", { staticClass: "font-weight-bold text-center" }, [
+                    _vm._v(_vm._s(_vm.modalShift.date))
+                  ]),
+                  _vm._v(" "),
+                  _c("hr"),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "row" }, [
+                    _c("div", { staticClass: "col-md-12 ml-auto mr-auto" }, [
+                      _c("p", { staticClass: "font-weight-bold mb-2" }),
+                      _vm._v(" "),
+                      _c(
+                        "div",
+                        {
+                          staticClass:
+                            "form-group has-float-label has-required select-search-group"
+                        },
+                        [
+                          _c(
+                            "select",
+                            {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.modalShift.shift_code,
+                                  expression: "modalShift.shift_code"
+                                }
+                              ],
+                              staticClass:
+                                "form-control capitalize select-search",
+                              attrs: { id: "shift-" + _vm.modalShift.date },
+                              on: {
+                                change: function($event) {
+                                  var $$selectedVal = Array.prototype.filter
+                                    .call($event.target.options, function(o) {
+                                      return o.selected
+                                    })
+                                    .map(function(o) {
+                                      var val =
+                                        "_value" in o ? o._value : o.value
+                                      return val
+                                    })
+                                  _vm.$set(
+                                    _vm.modalShift,
+                                    "shift_code",
+                                    $event.target.multiple
+                                      ? $$selectedVal
+                                      : $$selectedVal[0]
+                                  )
+                                }
+                              }
+                            },
+                            _vm._l(_vm.jobcard.getShiftData, function(
+                              shift,
+                              key
+                            ) {
+                              return _c(
+                                "option",
+                                { domProps: { value: shift.hr_shift_code } },
+                                [
+                                  _vm._v(
+                                    _vm._s(shift.hr_shift_start_time) +
+                                      " - " +
+                                      _vm._s(shift.hr_shift_end_time) +
+                                      " (" +
+                                      _vm._s(shift.hr_shift_name) +
+                                      ")"
+                                  )
+                                ]
+                              )
+                            }),
+                            0
+                          ),
+                          _vm._v(" "),
+                          _c(
+                            "label",
+                            { attrs: { for: "shift-" + _vm.modalShift.date } },
+                            [_vm._v("Shift")]
+                          )
+                        ]
+                      )
+                    ])
+                  ]),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "form-group" }, [
+                    _c(
+                      "button",
+                      {
+                        staticClass: "btn btn-outline-primary",
+                        attrs: { type: "button" },
+                        on: {
+                          click: function($event) {
+                            return _vm.changeSaveShift()
+                          }
+                        }
+                      },
+                      [
+                        _c("i", { staticClass: "fa fa-save" }),
+                        _vm._v(" Change")
+                      ]
+                    )
+                  ])
+                ])
+              ]
+            )
+          ]
         )
+      ]
+    ),
+    _vm._v(" "),
+    _c(
+      "div",
+      {
+        staticClass: "modal fade apps-modal",
+        attrs: {
+          id: "extraOTModal",
+          tabindex: "-1",
+          role: "dialog",
+          "aria-labelledby": "appsModalLabel",
+          "aria-hidden": "true",
+          "data-backdrop": "false"
+        }
+      },
+      [
+        _c(
+          "div",
+          {
+            staticClass: "modal-dialog modal-dialog-centered",
+            attrs: { role: "document" }
+          },
+          [
+            _c(
+              "div",
+              {
+                staticClass: "modal-content",
+                staticStyle: {
+                  height: "auto",
+                  width: "380px",
+                  left: "40%",
+                  top: "50px",
+                  background: "#fff",
+                  "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+                  "border-radius": "10px",
+                  "min-height": "100px",
+                  "margin-bottom": "50px"
+                }
+              },
+              [
+                _vm._m(3),
+                _vm._v(" "),
+                _c("div", { staticClass: "content-area p-4" }, [
+                  _c("h4", { staticClass: "font-weight-bold text-center" }, [
+                    _vm._v(
+                      "Add Friday OT : " + _vm._s(_vm.modalExtraOT.in_date)
+                    )
+                  ]),
+                  _vm._v(" "),
+                  _c("hr"),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "row" }, [
+                    _c("div", { staticClass: "col-md-12 ml-auto mr-auto" }, [
+                      _c("p", { staticClass: "font-weight-bold mb-2" }),
+                      _vm._v(" "),
+                      _c(
+                        "div",
+                        {
+                          staticClass:
+                            "form-group has-float-label has-required "
+                        },
+                        [
+                          _c("input", {
+                            directives: [
+                              {
+                                name: "model",
+                                rawName: "v-model",
+                                value: _vm.modalExtraOT.in_time,
+                                expression: "modalExtraOT.in_time"
+                              }
+                            ],
+                            staticClass: "manual friday form-control",
+                            attrs: {
+                              id: "fri_in" + _vm.modalExtraOT.in_date,
+                              type: "text",
+                              placeholder: "HH:mm:ss",
+                              autocomplete: "off"
+                            },
+                            domProps: { value: _vm.modalExtraOT.in_time },
+                            on: {
+                              change: function($event) {
+                                return _vm.onchangeTime(
+                                  _vm.modalExtraOT.in_time,
+                                  "in_time"
+                                )
+                              },
+                              input: function($event) {
+                                if ($event.target.composing) {
+                                  return
+                                }
+                                _vm.$set(
+                                  _vm.modalExtraOT,
+                                  "in_time",
+                                  $event.target.value
+                                )
+                              }
+                            }
+                          }),
+                          _vm._v(" "),
+                          _c(
+                            "label",
+                            {
+                              attrs: {
+                                for: "fri_in" + _vm.modalExtraOT.in_date
+                              }
+                            },
+                            [_vm._v("In Time")]
+                          )
+                        ]
+                      ),
+                      _vm._v(" "),
+                      _c(
+                        "div",
+                        {
+                          staticClass:
+                            "form-group has-float-label has-required "
+                        },
+                        [
+                          _c("input", {
+                            directives: [
+                              {
+                                name: "model",
+                                rawName: "v-model",
+                                value: _vm.modalExtraOT.out_time,
+                                expression: "modalExtraOT.out_time"
+                              }
+                            ],
+                            staticClass: "manual friday form-control",
+                            attrs: {
+                              id: "fri_out" + _vm.modalExtraOT.in_date,
+                              type: "text",
+                              placeholder: "HH:mm:ss",
+                              autocomplete: "off"
+                            },
+                            domProps: { value: _vm.modalExtraOT.out_time },
+                            on: {
+                              change: function($event) {
+                                return _vm.onchangeTime(
+                                  _vm.modalExtraOT.out_time,
+                                  "out_time"
+                                )
+                              },
+                              input: function($event) {
+                                if ($event.target.composing) {
+                                  return
+                                }
+                                _vm.$set(
+                                  _vm.modalExtraOT,
+                                  "out_time",
+                                  $event.target.value
+                                )
+                              }
+                            }
+                          }),
+                          _vm._v(" "),
+                          _c(
+                            "label",
+                            {
+                              attrs: {
+                                for: "fri_out" + _vm.modalExtraOT.in_date
+                              }
+                            },
+                            [_vm._v("Out Time")]
+                          )
+                        ]
+                      )
+                    ])
+                  ]),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "form-group" }, [
+                    _c(
+                      "button",
+                      {
+                        staticClass: "btn btn-outline-primary",
+                        attrs: { type: "button" },
+                        on: {
+                          click: function($event) {
+                            return _vm.saveExtraOT()
+                          }
+                        }
+                      },
+                      [_c("i", { staticClass: "fa fa-save" }), _vm._v(" Save")]
+                    )
+                  ])
+                ])
+              ]
+            )
+          ]
+        )
+      ]
+    ),
+    _vm._v(" "),
+    _c(
+      "div",
+      {
+        staticClass: "modal fade apps-modal",
+        attrs: {
+          id: "absentModal",
+          tabindex: "-1",
+          role: "dialog",
+          "aria-labelledby": "appsModalLabel",
+          "aria-hidden": "true",
+          "data-backdrop": "false"
+        }
+      },
+      [
+        _c(
+          "div",
+          {
+            staticClass: "modal-dialog modal-dialog-centered",
+            attrs: { role: "document" }
+          },
+          [
+            _c(
+              "div",
+              {
+                staticClass: "modal-content",
+                staticStyle: {
+                  height: "auto",
+                  width: "380px",
+                  left: "40%",
+                  top: "50px",
+                  background: "#fff",
+                  "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+                  "border-radius": "10px",
+                  "min-height": "100px",
+                  "margin-bottom": "50px"
+                }
+              },
+              [
+                _vm._m(4),
+                _vm._v(" "),
+                _c("div", { staticClass: "content-area p-4" }, [
+                  _c("h4", { staticClass: "font-weight-bold text-center" }, [
+                    _vm._v("Absent : " + _vm._s(_vm.modalAbsent.date))
+                  ]),
+                  _vm._v(" "),
+                  _c("hr"),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "row" }, [
+                    _c("div", { staticClass: "col-md-12 ml-auto mr-auto" }, [
+                      _c("p", { staticClass: "font-weight-bold mb-2" }),
+                      _vm._v(" "),
+                      _c(
+                        "div",
+                        {
+                          staticClass:
+                            "form-group has-float-label has-required "
+                        },
+                        [
+                          _c("textarea", {
+                            directives: [
+                              {
+                                name: "model",
+                                rawName: "v-model",
+                                value: _vm.modalAbsent.comment,
+                                expression: "modalAbsent.comment"
+                              }
+                            ],
+                            staticClass: "form-control",
+                            attrs: {
+                              id: "reason" + _vm.modalAbsent.date,
+                              rows: "3"
+                            },
+                            domProps: { value: _vm.modalAbsent.comment },
+                            on: {
+                              input: function($event) {
+                                if ($event.target.composing) {
+                                  return
+                                }
+                                _vm.$set(
+                                  _vm.modalAbsent,
+                                  "comment",
+                                  $event.target.value
+                                )
+                              }
+                            }
+                          }),
+                          _vm._v(" "),
+                          _c(
+                            "label",
+                            { attrs: { for: "reason" + _vm.modalAbsent.date } },
+                            [_vm._v("Absent reason")]
+                          )
+                        ]
+                      )
+                    ])
+                  ]),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "form-group" }, [
+                    _c(
+                      "button",
+                      {
+                        staticClass: "btn btn-outline-primary",
+                        attrs: { type: "button" },
+                        on: {
+                          click: function($event) {
+                            return _vm.saveAbsentReason()
+                          }
+                        }
+                      },
+                      [_c("i", { staticClass: "fa fa-save" }), _vm._v(" Save")]
+                    )
+                  ])
+                ])
+              ]
+            )
+          ]
+        )
+      ]
+    )
   ])
 }
 var staticRenderFns = [
@@ -64002,13 +64903,15 @@ var staticRenderFns = [
         _vm._v(" "),
         _c("th", { attrs: { width: "10%" } }, [_vm._v("Floor")]),
         _vm._v(" "),
-        _c("th", { attrs: { width: "10%" } }, [_vm._v("Line")]),
+        _c("th", { attrs: { width: "8%" } }, [_vm._v("Line")]),
         _vm._v(" "),
-        _c("th", { attrs: { width: "10%" } }, [_vm._v("In Time")]),
+        _c("th", { attrs: { width: "10%" } }, [_vm._v("Shift")]),
         _vm._v(" "),
-        _c("th", { attrs: { width: "10%" } }, [_vm._v("Out Time")]),
+        _c("th", { attrs: { width: "12%" } }, [_vm._v("In Time")]),
         _vm._v(" "),
-        _c("th", { attrs: { width: "10%" } }, [_vm._v("OT Hour")]),
+        _c("th", { attrs: { width: "12%" } }, [_vm._v("Out Time")]),
+        _vm._v(" "),
+        _c("th", { attrs: { width: "8%" } }, [_vm._v("OT Hour")]),
         _vm._v(" "),
         _c("th", { attrs: { width: "10%" } }, [_vm._v("Action")])
       ])
@@ -64021,13 +64924,48 @@ var staticRenderFns = [
     return _c(
       "button",
       {
-        staticClass: "btn btn-outline-primary pull-right",
-        attrs: { type: "button" }
+        staticClass: "close",
+        attrs: {
+          type: "button",
+          "data-dismiss": "modal",
+          "aria-label": "Close"
+        }
       },
-      [
-        _c("i", { staticClass: "ace-icon fa fa-check bigger-110" }),
-        _vm._v(" Save\n                        ")
-      ]
+      [_c("i", { staticClass: "fa fa-times" })]
+    )
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "button",
+      {
+        staticClass: "close",
+        attrs: {
+          type: "button",
+          "data-dismiss": "modal",
+          "aria-label": "Close"
+        }
+      },
+      [_c("i", { staticClass: "fa fa-times" })]
+    )
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "button",
+      {
+        staticClass: "close",
+        attrs: {
+          type: "button",
+          "data-dismiss": "modal",
+          "aria-label": "Close"
+        }
+      },
+      [_c("i", { staticClass: "fa fa-times" })]
     )
   }
 ]
@@ -64289,178 +65227,160 @@ var render = function() {
   return _c("div", [
     _c("div", { staticClass: "panel w-100" }, [
       _c("div", { staticClass: "panel-body" }, [
-        _c("div", { staticClass: "offset-1 col-10" }, [
+        _c("div", { staticClass: "col-12" }, [
           _vm.loader == true
             ? _c("div", { staticClass: "pageload" }, [_vm._m(0)])
             : _c("div", { staticClass: "job-card-section" }, [
+                _c(
+                  "button",
+                  {
+                    staticClass: "btn btn-outline-success btn-sm re_generate",
+                    staticStyle: {
+                      visibility: "hidden",
+                      width: "1px",
+                      padding: "0",
+                      margin: "0"
+                    },
+                    attrs: { type: "button" },
+                    on: {
+                      click: function($event) {
+                        return _vm.reGenerate()
+                      }
+                    }
+                  },
+                  [_c("i", { staticClass: "ace-icon fa fa-save bigger-110" })]
+                ),
+                _vm._v(" "),
                 _c("div", { staticClass: "iq-card" }, [
-                  _c("div", { staticClass: "iq-card-header d-flex mb-0" }, [
-                    _c("div", { staticClass: "iq-header-title w-100" }, [
-                      _c("div", { staticClass: "row" }, [
-                        _vm._m(1),
-                        _vm._v(" "),
-                        _c("div", { staticClass: "col-6 text-center" }, [
-                          _c(
-                            "h4",
-                            { staticClass: "card-title capitalize inline" },
-                            [
-                              _vm.viewtype === "show"
-                                ? _c(
-                                    "a",
-                                    { staticClass: "btn view prev_btn" },
+                  _c(
+                    "div",
+                    {
+                      staticClass:
+                        "iq-card-header d-flex mb-0 pt-3 customize-header"
+                    },
+                    [
+                      _c("div", { staticClass: "iq-header-title w-100" }, [
+                        _c("div", { staticClass: "row" }, [
+                          _vm._m(1),
+                          _vm._v(" "),
+                          _vm._m(2),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "col-1" }, [
+                            _vm.jobcard.lock === 0 &&
+                            _vm.jobcard.info.as_status === "1"
+                              ? _c("div", { staticClass: "text-right" }, [
+                                  _c(
+                                    "h4",
+                                    {
+                                      staticClass:
+                                        "card-title capitalize inline"
+                                    },
                                     [
-                                      _c("i", {
-                                        staticClass: "las la-chevron-left"
-                                      })
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _c(
-                                "b",
-                                {
-                                  staticClass: "f-16",
-                                  attrs: { id: "result-head" }
-                                },
-                                [
-                                  _vm._v(
-                                    _vm._s(
-                                      _vm._f("moment")(
-                                        _vm.jobcard.info.yearMonth,
-                                        "MMMM, Y"
+                                      _c(
+                                        "router-link",
+                                        {
+                                          attrs: {
+                                            to: {
+                                              name: "job-card-edit",
+                                              params: {
+                                                id:
+                                                  _vm.jobcard.info.associate_id,
+                                                month:
+                                                  _vm.jobcard.info.yearMonth
+                                              }
+                                            }
+                                          }
+                                        },
+                                        [
+                                          _vm.viewtype === "show"
+                                            ? _c(
+                                                "a",
+                                                {
+                                                  staticClass:
+                                                    "btn view list_view no-padding",
+                                                  attrs: {
+                                                    id: "jobcard-edit",
+                                                    "data-toggle": "tooltip",
+                                                    "data-placement": "top",
+                                                    title: "",
+                                                    "data-original-title":
+                                                      "Manual Edit Job Card"
+                                                  },
+                                                  on: {
+                                                    click: function($event) {
+                                                      return _vm.generate()
+                                                    }
+                                                  }
+                                                },
+                                                [
+                                                  _c("i", {
+                                                    staticClass:
+                                                      "fa fa-edit bigger-120"
+                                                  })
+                                                ]
+                                              )
+                                            : _vm._e()
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "router-link",
+                                        {
+                                          attrs: {
+                                            to: {
+                                              name: "jobcard",
+                                              params: {
+                                                id:
+                                                  _vm.jobcard.info.associate_id,
+                                                month:
+                                                  _vm.jobcard.info.yearMonth
+                                              }
+                                            }
+                                          }
+                                        },
+                                        [
+                                          _vm.viewtype === "edit"
+                                            ? _c(
+                                                "a",
+                                                {
+                                                  staticClass:
+                                                    "btn view list_view no-padding",
+                                                  attrs: {
+                                                    id: "jobcard-show",
+                                                    "data-toggle": "tooltip",
+                                                    "data-placement": "top",
+                                                    title: "",
+                                                    "data-original-title":
+                                                      "Job Card"
+                                                  },
+                                                  on: {
+                                                    click: function($event) {
+                                                      return _vm.generate()
+                                                    }
+                                                  }
+                                                },
+                                                [
+                                                  _c("i", {
+                                                    staticClass:
+                                                      "fa fa-eye bigger-120"
+                                                  })
+                                                ]
+                                              )
+                                            : _vm._e()
+                                        ]
                                       )
-                                    ) + " "
+                                    ],
+                                    1
                                   )
-                                ]
-                              ),
-                              _vm._v(" "),
-                              _vm.viewtype === "show"
-                                ? _c(
-                                    "a",
-                                    { staticClass: "btn view next_btn" },
-                                    [
-                                      _c("i", {
-                                        staticClass: "las la-chevron-right"
-                                      })
-                                    ]
-                                  )
-                                : _vm._e()
-                            ]
-                          )
-                        ]),
-                        _vm._v(" "),
-                        _c("div", { staticClass: "col-3" }, [
-                          _vm.jobcard.lock === 0 &&
-                          _vm.jobcard.info.as_status === "1"
-                            ? _c("div", { staticClass: "text-right" }, [
-                                _c(
-                                  "h4",
-                                  {
-                                    staticClass: "card-title capitalize inline"
-                                  },
-                                  [
-                                    _c(
-                                      "router-link",
-                                      {
-                                        attrs: {
-                                          to: {
-                                            name: "job-card-edit",
-                                            params: {
-                                              id: _vm.jobcard.info.associate_id,
-                                              month: _vm.jobcard.info.yearMonth
-                                            }
-                                          }
-                                        }
-                                      },
-                                      [
-                                        _vm.viewtype === "show"
-                                          ? _c(
-                                              "a",
-                                              {
-                                                staticClass:
-                                                  "btn view list_view no-padding",
-                                                attrs: {
-                                                  id: "jobcard-edit",
-                                                  "data-toggle": "tooltip",
-                                                  "data-placement": "top",
-                                                  title: "",
-                                                  "data-original-title":
-                                                    "Manual Edit Job Card"
-                                                },
-                                                on: {
-                                                  click: function($event) {
-                                                    return _vm.generate()
-                                                  }
-                                                }
-                                              },
-                                              [
-                                                _c("i", {
-                                                  staticClass:
-                                                    "fa fa-edit bigger-120"
-                                                })
-                                              ]
-                                            )
-                                          : _vm._e()
-                                      ]
-                                    ),
-                                    _vm._v(" "),
-                                    _c(
-                                      "router-link",
-                                      {
-                                        attrs: {
-                                          to: {
-                                            name: "jobcard",
-                                            params: {
-                                              id: _vm.jobcard.info.associate_id,
-                                              month: _vm.jobcard.info.yearMonth
-                                            }
-                                          }
-                                        }
-                                      },
-                                      [
-                                        _vm.viewtype === "edit"
-                                          ? _c(
-                                              "a",
-                                              {
-                                                staticClass:
-                                                  "btn view list_view no-padding",
-                                                attrs: {
-                                                  id: "jobcard-show",
-                                                  "data-toggle": "tooltip",
-                                                  "data-placement": "top",
-                                                  title: "",
-                                                  "data-original-title":
-                                                    "Job Card"
-                                                },
-                                                on: {
-                                                  click: function($event) {
-                                                    return _vm.generate()
-                                                  }
-                                                }
-                                              },
-                                              [
-                                                _c("i", {
-                                                  staticClass:
-                                                    "fa fa-eye bigger-120"
-                                                })
-                                              ]
-                                            )
-                                          : _vm._e()
-                                      ]
-                                    )
-                                  ],
-                                  1
-                                )
-                              ])
-                            : _vm._e()
+                                ])
+                              : _vm._e()
+                          ])
                         ])
                       ])
-                    ])
-                  ]),
+                    ]
+                  ),
                   _vm._v(" "),
                   _c("div", { staticClass: "iq-card-body p-0" }, [
-                    _vm._m(2),
-                    _vm._v(" "),
                     _c(
                       "div",
                       {
@@ -64479,33 +65399,39 @@ var render = function() {
                             _c(
                               "div",
                               {
-                                staticClass: "page-header",
+                                staticClass: "page-header mb-0",
                                 staticStyle: {
-                                  "border-bottom": "2px double #666",
-                                  "text-align": "center"
+                                  "text-align": "center",
+                                  "border-bottom": "1px double #666"
                                 },
                                 attrs: { id: "brand-head" }
                               },
                               [
                                 _c(
-                                  "h3",
-                                  { staticStyle: { margin: "4px 10px" } },
+                                  "h4",
+                                  {
+                                    staticClass: "mb-0",
+                                    staticStyle: { margin: "4px 10px" }
+                                  },
                                   [
                                     _vm._v(
-                                      "\n                                  " +
+                                      "\n                                      " +
                                         _vm._s(
                                           _vm.jobcard.unit[
                                             _vm.jobcard.info.as_unit_id
                                           ].hr_unit_name
                                         ) +
-                                        "\n                                "
+                                        "\n                                    "
                                     )
                                   ]
                                 ),
                                 _vm._v(" "),
                                 _c(
                                   "h5",
-                                  { staticStyle: { margin: "4px 10px" } },
+                                  {
+                                    staticClass: "mt-0",
+                                    staticStyle: { margin: "4px 10px" }
+                                  },
                                   [_vm._v("Job Card Report")]
                                 ),
                                 _vm._v(" "),
@@ -64513,14 +65439,23 @@ var render = function() {
                                   "h5",
                                   { staticStyle: { margin: "4px 10px" } },
                                   [
-                                    _vm._v(
-                                      "For the month of " +
-                                        _vm._s(
-                                          _vm._f("moment")(
-                                            _vm.jobcard.info.yearMonth,
-                                            "MMMM , Y"
-                                          )
+                                    _vm._v("For the month of "),
+                                    _c(
+                                      "b",
+                                      {
+                                        staticClass: "f-16",
+                                        attrs: { id: "result-head" }
+                                      },
+                                      [
+                                        _vm._v(
+                                          _vm._s(
+                                            _vm._f("moment")(
+                                              _vm.jobcard.info.yearMonth,
+                                              "MMMM, Y"
+                                            )
+                                          ) + " "
                                         )
+                                      ]
                                     )
                                   ]
                                 )
@@ -64530,129 +65465,152 @@ var render = function() {
                             _c(
                               "table",
                               {
-                                staticClass: "table",
+                                staticClass: "table mb-0",
                                 staticStyle: { width: "100%" },
                                 attrs: { cellpadding: "5" }
                               },
                               [
                                 _c("tr", [
-                                  _c("th", { staticStyle: { width: "40%" } }, [
-                                    _c(
-                                      "p",
-                                      {
-                                        staticStyle: { "margin-left": "10px" }
-                                      },
-                                      [
-                                        _vm._v("ID  # "),
-                                        _c("b", {
-                                          domProps: {
-                                            innerHTML: _vm._s(
-                                              _vm.jobcard.info.associate_id
-                                            )
-                                          }
-                                        })
-                                      ]
-                                    ),
-                                    _vm._v(" "),
-                                    _c(
-                                      "p",
-                                      {
-                                        staticStyle: { "margin-left": "10px" }
-                                      },
-                                      [
-                                        _vm._v(
-                                          "Name : " +
-                                            _vm._s(_vm.jobcard.info.as_name)
-                                        )
-                                      ]
-                                    ),
-                                    _vm._v(" "),
-                                    _c(
-                                      "p",
-                                      {
-                                        staticStyle: { "margin-left": "10px" }
-                                      },
-                                      [
-                                        _vm._v(
-                                          "DOJ : " +
-                                            _vm._s(
-                                              _vm._f("moment")(
-                                                _vm.jobcard.info.as_doj,
-                                                "DD-MM-YYYY"
+                                  _c(
+                                    "th",
+                                    {
+                                      staticStyle: {
+                                        width: "40%",
+                                        "text-center": "left"
+                                      }
+                                    },
+                                    [
+                                      _c(
+                                        "p",
+                                        {
+                                          staticStyle: { "margin-left": "10px" }
+                                        },
+                                        [
+                                          _vm._v("ID  # "),
+                                          _c("b", {
+                                            domProps: {
+                                              innerHTML: _vm._s(
+                                                _vm.jobcard.info.associate_id
                                               )
-                                            )
-                                        )
-                                      ]
-                                    )
-                                  ]),
-                                  _vm._v(" "),
-                                  _c("th", [
-                                    _c("p", [
-                                      _vm._v(
-                                        "Oracle ID : " +
-                                          _vm._s(
-                                            _vm.jobcard.info.as_oracle_code
-                                          ) +
-                                          " "
-                                      )
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("p", [
-                                      _vm._v(
-                                        "Section : " +
-                                          _vm._s(
-                                            _vm.jobcard.section[
-                                              _vm.jobcard.info.as_section_id
-                                            ].hr_section_name
-                                          ) +
-                                          " "
-                                      )
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("p", [
-                                      _vm._v(
-                                        "Designation : " +
-                                          _vm._s(
-                                            _vm.jobcard.designation[
-                                              _vm.jobcard.info.as_designation_id
-                                            ].hr_designation_name
-                                          ) +
-                                          " "
-                                      )
-                                    ])
-                                  ]),
-                                  _vm._v(" "),
-                                  _c("th", [
-                                    _c("p", [
-                                      _vm._v(
-                                        "Total Present : " +
-                                          _vm._s(
-                                            _vm.jobcard.info.totalPresent
-                                          ) +
-                                          " "
-                                      )
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("p", [
-                                      _vm._v(
-                                        "Total Absent : " +
-                                          _vm._s(_vm.jobcard.info.totalAbsent)
-                                      )
-                                    ]),
-                                    _vm._v(" "),
-                                    _vm.jobcard.info.as_ot === "1"
-                                      ? _c("p", [
+                                            }
+                                          })
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "p",
+                                        {
+                                          staticStyle: { "margin-left": "10px" }
+                                        },
+                                        [
                                           _vm._v(
-                                            "Total OT : " +
+                                            "Name : " +
+                                              _vm._s(_vm.jobcard.info.as_name)
+                                          )
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "p",
+                                        {
+                                          staticStyle: { "margin-left": "10px" }
+                                        },
+                                        [
+                                          _vm._v(
+                                            "DOJ : " +
                                               _vm._s(
-                                                _vm.$helpers.numberToTimeClockFormat(
-                                                  _vm.jobcard.info.otHour
+                                                _vm._f("moment")(
+                                                  _vm.jobcard.info.as_doj,
+                                                  "DD-MM-YYYY"
                                                 )
                                               )
                                           )
-                                        ])
-                                      : _vm._e()
-                                  ])
+                                        ]
+                                      )
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "th",
+                                    {
+                                      staticStyle: {
+                                        width: "40%",
+                                        "text-center": "left"
+                                      }
+                                    },
+                                    [
+                                      _c("p", [
+                                        _vm._v(
+                                          "Oracle ID : " +
+                                            _vm._s(
+                                              _vm.jobcard.info.as_oracle_code
+                                            ) +
+                                            " "
+                                        )
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("p", [
+                                        _vm._v(
+                                          "Section : " +
+                                            _vm._s(
+                                              _vm.jobcard.section[
+                                                _vm.jobcard.info.as_section_id
+                                              ].hr_section_name
+                                            ) +
+                                            " "
+                                        )
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("p", [
+                                        _vm._v(
+                                          "Designation : " +
+                                            _vm._s(
+                                              _vm.jobcard.designation[
+                                                _vm.jobcard.info
+                                                  .as_designation_id
+                                              ].hr_designation_name
+                                            ) +
+                                            " "
+                                        )
+                                      ])
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "th",
+                                    { staticStyle: { "text-center": "left" } },
+                                    [
+                                      _c("p", [
+                                        _vm._v(
+                                          "Total Present : " +
+                                            _vm._s(
+                                              _vm.jobcard.info.totalPresent
+                                            ) +
+                                            " "
+                                        )
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("p", [
+                                        _vm._v(
+                                          "Total Absent : " +
+                                            _vm._s(_vm.jobcard.info.totalAbsent)
+                                        )
+                                      ]),
+                                      _vm._v(" "),
+                                      _vm.jobcard.info.as_ot === "1"
+                                        ? _c("p", [
+                                            _vm._v(
+                                              "Total OT : " +
+                                                _vm._s(
+                                                  _vm.$helpers.numberToTimeClockFormat(
+                                                    _vm.jobcard.info.otHour
+                                                  )
+                                                )
+                                            )
+                                          ])
+                                        : _vm._e()
+                                    ]
+                                  )
                                 ])
                               ]
                             ),
@@ -64709,7 +65667,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "col-3" }, [
+    return _c("div", { staticClass: "col-1" }, [
       _c("div", { staticClass: "action-section" }, [
         _c("h4", { staticClass: "card-title capitalize inline" }, [
           _c(
@@ -64735,35 +65693,37 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("ul", { staticClass: "color-bar" }, [
-      _c("li", [
-        _c("span", { staticClass: "color-label bg-default" }),
-        _c("span", { staticClass: "lib-label" }, [_vm._v(" Present ")])
-      ]),
-      _vm._v(" "),
-      _c("li", [
-        _c("span", { staticClass: "color-label bg-danger" }),
-        _c("span", { staticClass: "lib-label" }, [_vm._v(" Absent ")])
-      ]),
-      _vm._v(" "),
-      _c("li", [
-        _c("span", { staticClass: "color-label bg-warning" }),
-        _c("span", { staticClass: "lib-label" }, [_vm._v(" Weekend ")])
-      ]),
-      _vm._v(" "),
-      _c("li", [
-        _c("span", { staticClass: "color-label bg-primary" }),
-        _c("span", { staticClass: "lib-label" }, [_vm._v(" Leave")])
-      ]),
-      _vm._v(" "),
-      _c("li", [
-        _c("span", { staticClass: "color-label bg-success" }),
-        _c("span", { staticClass: "lib-label" }, [_vm._v(" Outside")])
-      ]),
-      _vm._v(" "),
-      _c("li", [
-        _c("span", { staticClass: "color-label bg-dark" }),
-        _c("span", { staticClass: "lib-label" }, [_vm._v(" Extra OT")])
+    return _c("div", { staticClass: "col-10 text-center" }, [
+      _c("ul", { staticClass: "color-bar m-0 p-0" }, [
+        _c("li", [
+          _c("span", { staticClass: "color-label bg-default" }),
+          _c("span", { staticClass: "lib-label" }, [_vm._v(" Present ")])
+        ]),
+        _vm._v(" "),
+        _c("li", [
+          _c("span", { staticClass: "color-label bg-danger" }),
+          _c("span", { staticClass: "lib-label" }, [_vm._v(" Absent ")])
+        ]),
+        _vm._v(" "),
+        _c("li", [
+          _c("span", { staticClass: "color-label bg-warning" }),
+          _c("span", { staticClass: "lib-label" }, [_vm._v(" Weekend ")])
+        ]),
+        _vm._v(" "),
+        _c("li", [
+          _c("span", { staticClass: "color-label bg-primary" }),
+          _c("span", { staticClass: "lib-label" }, [_vm._v(" Leave")])
+        ]),
+        _vm._v(" "),
+        _c("li", [
+          _c("span", { staticClass: "color-label bg-success" }),
+          _c("span", { staticClass: "lib-label" }, [_vm._v(" Outside")])
+        ]),
+        _vm._v(" "),
+        _c("li", [
+          _c("span", { staticClass: "color-label bg-dark" }),
+          _c("span", { staticClass: "lib-label" }, [_vm._v(" Extra OT")])
+        ])
       ])
     ])
   }
@@ -64821,7 +65781,7 @@ var render = function() {
                   ? _c("tr", [
                       _c(
                         "td",
-                        { staticClass: "text-center", attrs: { colspan: "7" } },
+                        { staticClass: "text-center", attrs: { colspan: "8" } },
                         [_vm._v("No Record Found!")]
                       )
                     ])
@@ -64841,6 +65801,8 @@ var render = function() {
                                   { staticClass: "bg-dark text-white" },
                                   [_vm._v("Present")]
                                 ),
+                                _vm._v(" "),
+                                _c("td"),
                                 _vm._v(" "),
                                 _c("td"),
                                 _vm._v(" "),
@@ -64921,6 +65883,8 @@ var render = function() {
                 _vm._v(" "),
                 _c("th"),
                 _vm._v(" "),
+                _c("th"),
+                _vm._v(" "),
                 _c("th", { staticStyle: { "text-align": "right" } }, [
                   _vm._v("Total Over Time")
                 ]),
@@ -64972,9 +65936,11 @@ var staticRenderFns = [
         _vm._v(" "),
         _c("th", { attrs: { width: "10%" } }, [_vm._v("Floor")]),
         _vm._v(" "),
-        _c("th", { attrs: { width: "10%" } }, [_vm._v("Line")]),
+        _c("th", { attrs: { width: "8%" } }, [_vm._v("Line")]),
         _vm._v(" "),
-        _c("th", { attrs: { width: "10%" } }, [_vm._v("In Time")]),
+        _c("th", { attrs: { width: "10%" } }, [_vm._v("Shift")]),
+        _vm._v(" "),
+        _c("th", { attrs: { width: "12%" } }, [_vm._v("In Time")]),
         _vm._v(" "),
         _c("th", { attrs: { width: "10%" } }, [_vm._v("Out Time")]),
         _vm._v(" "),
@@ -65019,7 +65985,21 @@ var render = function() {
           ? _c("span", { staticClass: "label label-danger" }, [
               _vm._v(_vm._s(_vm.card.as_status_name))
             ])
-          : _c("span", [_vm._v(_vm._s(_vm.attStatus))]),
+          : _c("span", [
+              _vm.attStatus === "Absent"
+                ? _c(
+                    "a",
+                    {
+                      on: {
+                        click: function($event) {
+                          return _vm.absentClickEvent(_vm.date)
+                        }
+                      }
+                    },
+                    [_vm._v(_vm._s(_vm.attStatus))]
+                  )
+                : _c("p", [_vm._v(_vm._s(_vm.attStatus))])
+            ]),
         _vm._v(" "),
         _vm.late_status === 1
           ? _c(
@@ -65066,8 +66046,7 @@ var render = function() {
             )
           : _vm._e(),
         _vm._v(" "),
-        Object.keys(_vm.card.otPresentDate).includes(_vm.date) &&
-        _vm.card.info.as_ot === "1"
+        _vm.ot_day !== 0 && _vm.card.info.as_ot === "1"
           ? _c(
               "span",
               {
@@ -65083,6 +66062,22 @@ var render = function() {
     _c("td", [_vm._v("\n            " + _vm._s(_vm.floor) + "\n        ")]),
     _vm._v(" "),
     _c("td", [_vm._v("\n            " + _vm._s(_vm.line) + "\n        ")]),
+    _vm._v(" "),
+    _c("td", [
+      _vm.mode === "edit"
+        ? _c(
+            "a",
+            {
+              on: {
+                click: function($event) {
+                  return _vm.shiftClickEvent(_vm.date)
+                }
+              }
+            },
+            [_vm._v(_vm._s(_vm.shift))]
+          )
+        : _c("span", [_vm._v(_vm._s(_vm.shift))])
+    ]),
     _vm._v(" "),
     _c("td", [
       _vm.mode === "edit"
@@ -65106,7 +66101,7 @@ var render = function() {
             domProps: { value: _vm.intime },
             on: {
               change: function($event) {
-                return _vm.onchangeTime($event)
+                return _vm.onchangeTime(_vm.intime, "intime")
               },
               input: function($event) {
                 if ($event.target.composing) {
@@ -65143,7 +66138,7 @@ var render = function() {
             domProps: { value: _vm.outtime },
             on: {
               change: function($event) {
-                return _vm.onchangeTime($event)
+                return _vm.onchangeTime(_vm.outtime, "outtime")
               },
               input: function($event) {
                 if ($event.target.composing) {
@@ -65168,11 +66163,11 @@ var render = function() {
             ? _c(
                 "button",
                 {
-                  staticClass: "btn btn-outline-primary btn-sm single_date",
+                  staticClass: "btn btn-outline-primary btn-sm single_row",
                   attrs: { type: "button" },
                   on: {
                     click: function($event) {
-                      return _vm.singleSave(_vm.date)
+                      return _vm.singleRow(_vm.date)
                     }
                   }
                 },
@@ -65184,8 +66179,52 @@ var render = function() {
             ? _c(
                 "button",
                 {
+                  staticClass: "btn btn-outline-success btn-sm single_date",
+                  staticStyle: {
+                    visibility: "hidden",
+                    width: "1px",
+                    padding: "0",
+                    margin: "0"
+                  },
+                  attrs: { type: "button" },
+                  on: {
+                    click: function($event) {
+                      return _vm.singleSave(_vm.date)
+                    }
+                  }
+                },
+                [_c("i", { staticClass: "ace-icon fa fa-save bigger-110" })]
+              )
+            : _vm._e(),
+          _vm._v(" "),
+          !_vm.card.specialAttDate[_vm.date] &&
+          _vm.shift_name === "Friday Night"
+            ? _c(
+                "button",
+                {
+                  staticClass: "btn btn-outline-warning pull-right btn-sm",
+                  attrs: { type: "button" },
+                  on: {
+                    click: function($event) {
+                      return _vm.extraOTClickEvent(_vm.date)
+                    }
+                  }
+                },
+                [_c("i", { staticClass: "ace-icon fa fa-plus bigger-110" })]
+              )
+            : _vm._e(),
+          _vm._v(" "),
+          _vm.attDisable === false
+            ? _c(
+                "button",
+                {
                   staticClass: "btn btn-outline-success pull-right btn-sm",
-                  attrs: { type: "button" }
+                  attrs: { type: "button" },
+                  on: {
+                    click: function($event) {
+                      return _vm.attendanceUndo(_vm.date)
+                    }
+                  }
                 },
                 [_c("i", { staticClass: "ace-icon fa fa-undo bigger-110" })]
               )
@@ -71320,6 +72359,48 @@ Object.defineProperty(exports, '__esModule', { value: true });
 })));
 
 /* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./../../webpack/buildin/global.js */ "./node_modules/webpack/buildin/global.js")))
+
+/***/ }),
+
+/***/ "./node_modules/vue-popperjs/dist/vue-popper.css":
+/*!*******************************************************!*\
+  !*** ./node_modules/vue-popperjs/dist/vue-popper.css ***!
+  \*******************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../css-loader??ref--6-1!../../postcss-loader/src??ref--6-2!./vue-popper.css */ "./node_modules/css-loader/index.js?!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-popperjs/dist/vue-popper.css");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/vue-popperjs/dist/vue-popper.min.js":
+/*!**********************************************************!*\
+  !*** ./node_modules/vue-popperjs/dist/vue-popper.min.js ***!
+  \**********************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+!function(e,t){ true?module.exports=t(__webpack_require__(/*! popper.js */ "./node_modules/popper.js/dist/esm/popper.js")):undefined}(this,function(e){"use strict";function t(e,t,o){e&&t&&o&&(document.addEventListener?e.addEventListener(t,o,!1):e.attachEvent("on"+t,o))}function o(e,t,o){e&&t&&(document.removeEventListener?e.removeEventListener(t,o,!1):e.detachEvent("on"+t,o))}e=e&&e.hasOwnProperty("default")?e.default:e;var n={props:{tagName:{type:String,default:"span"},trigger:{type:String,default:"hover",validator:function(e){return["clickToOpen","click","clickToToggle","hover","focus"].indexOf(e)>-1}},delayOnMouseOver:{type:Number,default:10},delayOnMouseOut:{type:Number,default:10},disabled:{type:Boolean,default:!1},content:String,enterActiveClass:String,leaveActiveClass:String,boundariesSelector:String,reference:{},forceShow:{type:Boolean,default:!1},dataValue:{default:null},appendToBody:{type:Boolean,default:!1},visibleArrow:{type:Boolean,default:!0},transition:{type:String,default:""},stopPropagation:{type:Boolean,default:!1},preventDefault:{type:Boolean,default:!1},options:{type:Object,default:function(){return{}}},rootClass:{type:String,default:""}},data:function(){return{referenceElm:null,popperJS:null,showPopper:!1,currentPlacement:"",popperOptions:{placement:"bottom",computeStyle:{gpuAcceleration:!1}}}},watch:{showPopper:function(e){e?(this.$emit("show",this),this.popperJS&&this.popperJS.enableEventListeners(),this.updatePopper()):(this.popperJS&&this.popperJS.disableEventListeners(),this.$emit("hide",this))},forceShow:{handler:function(e){this[e?"doShow":"doClose"]()},immediate:!0},disabled:function(e){e&&(this.showPopper=!1)}},created:function(){this.appendedArrow=!1,this.appendedToBody=!1,this.popperOptions=Object.assign(this.popperOptions,this.options)},mounted:function(){switch(this.referenceElm=this.reference||this.$slots.reference[0].elm,this.popper=this.$slots.default[0].elm,this.trigger){case"clickToOpen":t(this.referenceElm,"click",this.doShow),t(document,"click",this.handleDocumentClick);break;case"click":case"clickToToggle":t(this.referenceElm,"click",this.doToggle),t(document,"click",this.handleDocumentClick);break;case"hover":t(this.referenceElm,"mouseover",this.onMouseOver),t(this.popper,"mouseover",this.onMouseOver),t(this.referenceElm,"mouseout",this.onMouseOut),t(this.popper,"mouseout",this.onMouseOut);break;case"focus":t(this.referenceElm,"focus",this.onMouseOver),t(this.popper,"focus",this.onMouseOver),t(this.referenceElm,"blur",this.onMouseOut),t(this.popper,"blur",this.onMouseOut)}},methods:{doToggle:function(e){this.stopPropagation&&e.stopPropagation(),this.preventDefault&&e.preventDefault(),this.forceShow||(this.showPopper=!this.showPopper)},doShow:function(){this.showPopper=!0},doClose:function(){this.showPopper=!1},doDestroy:function(){this.showPopper||(this.popperJS&&(this.popperJS.destroy(),this.popperJS=null),this.appendedToBody&&(this.appendedToBody=!1,document.body.removeChild(this.popper.parentElement)))},createPopper:function(){var t=this;this.$nextTick(function(){if(t.visibleArrow&&t.appendArrow(t.popper),t.appendToBody&&!t.appendedToBody&&(t.appendedToBody=!0,document.body.appendChild(t.popper.parentElement)),t.popperJS&&t.popperJS.destroy&&t.popperJS.destroy(),t.boundariesSelector){var o=document.querySelector(t.boundariesSelector);o&&(t.popperOptions.modifiers=Object.assign({},t.popperOptions.modifiers),t.popperOptions.modifiers.preventOverflow=Object.assign({},t.popperOptions.modifiers.preventOverflow),t.popperOptions.modifiers.preventOverflow.boundariesElement=o)}t.popperOptions.onCreate=function(){t.$emit("created",t),t.$nextTick(t.updatePopper)},t.popperJS=new e(t.referenceElm,t.popper,t.popperOptions)})},destroyPopper:function(){o(this.referenceElm,"click",this.doToggle),o(this.referenceElm,"mouseup",this.doClose),o(this.referenceElm,"mousedown",this.doShow),o(this.referenceElm,"focus",this.doShow),o(this.referenceElm,"blur",this.doClose),o(this.referenceElm,"mouseout",this.onMouseOut),o(this.referenceElm,"mouseover",this.onMouseOver),o(document,"click",this.handleDocumentClick),this.showPopper=!1,this.doDestroy()},appendArrow:function(e){if(!this.appendedArrow){this.appendedArrow=!0;var t=document.createElement("div");t.setAttribute("x-arrow",""),t.className="popper__arrow",e.appendChild(t)}},updatePopper:function(){this.popperJS?this.popperJS.scheduleUpdate():this.createPopper()},onMouseOver:function(){var e=this;clearTimeout(this._timer),this._timer=setTimeout(function(){e.showPopper=!0},this.delayOnMouseOver)},onMouseOut:function(){var e=this;clearTimeout(this._timer),this._timer=setTimeout(function(){e.showPopper=!1},this.delayOnMouseOut)},handleDocumentClick:function(e){this.$el&&this.referenceElm&&!this.elementContains(this.$el,e.target)&&!this.elementContains(this.referenceElm,e.target)&&this.popper&&!this.elementContains(this.popper,e.target)&&(this.$emit("documentClick",this),this.forceShow||(this.showPopper=!1))},elementContains:function(e,t){return"function"==typeof e.contains&&e.contains(t)}},destroyed:function(){this.destroyPopper()}};const r=n;n.__file="popper.js.vue";return function(e,t,o,n,r,s,i,p,c,a){"function"==typeof i&&(c=p,p=i,i=!1);const d="function"==typeof o?o.options:o;let l;if(e&&e.render&&(d.render=e.render,d.staticRenderFns=e.staticRenderFns,d._compiled=!0,r&&(d.functional=!0)),n&&(d._scopeId=n),s?(l=function(e){(e=e||this.$vnode&&this.$vnode.ssrContext||this.parent&&this.parent.$vnode&&this.parent.$vnode.ssrContext)||"undefined"==typeof __VUE_SSR_CONTEXT__||(e=__VUE_SSR_CONTEXT__),t&&t.call(this,c(e)),e&&e._registeredComponents&&e._registeredComponents.add(s)},d._ssrRegister=l):t&&(l=i?function(){t.call(this,a(this.$root.$options.shadowRoot))}:function(e){t.call(this,p(e))}),l)if(d.functional){const e=d.render;d.render=function(t,o){return l.call(o),e(t,o)}}else{const e=d.beforeCreate;d.beforeCreate=e?[].concat(e,l):[l]}return o}({render:function(){var e=this,t=e.$createElement,o=e._self._c||t;return o(e.tagName,{tag:"component"},[o("transition",{attrs:{name:e.transition,"enter-active-class":e.enterActiveClass,"leave-active-class":e.leaveActiveClass},on:{"after-leave":e.doDestroy}},[o("span",{directives:[{name:"show",rawName:"v-show",value:!e.disabled&&e.showPopper,expression:"!disabled && showPopper"}],ref:"popper",class:e.rootClass},[e._t("default",[e._v(e._s(e.content))])],2)]),e._v(" "),e._t("reference")],2)},staticRenderFns:[]},void 0,r,void 0,!1,void 0,void 0,void 0)});
+
 
 /***/ }),
 
@@ -86635,6 +87716,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var vue_select_dist_vue_select_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! vue-select/dist/vue-select.css */ "./node_modules/vue-select/dist/vue-select.css");
 /* harmony import */ var vue_select_dist_vue_select_css__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(vue_select_dist_vue_select_css__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _resources_helpers__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./resources/helpers */ "./resources/js/resources/helpers.js");
+/* harmony import */ var vue_popperjs__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! vue-popperjs */ "./node_modules/vue-popperjs/dist/vue-popper.min.js");
+/* harmony import */ var vue_popperjs__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(vue_popperjs__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var vue_popperjs_dist_vue_popper_css__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! vue-popperjs/dist/vue-popper.css */ "./node_modules/vue-popperjs/dist/vue-popper.css");
+/* harmony import */ var vue_popperjs_dist_vue_popper_css__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(vue_popperjs_dist_vue_popper_css__WEBPACK_IMPORTED_MODULE_4__);
 __webpack_require__(/*! ./bootstrap */ "./resources/js/bootstrap.js");
 
 window.Vue = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.common.js"); // register global components
@@ -86651,7 +87736,10 @@ var plugin = {
 };
 Vue.use(plugin);
 window.moment = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
-Vue.use(__webpack_require__(/*! vue-moment */ "./node_modules/vue-moment/dist/vue-moment.js")); // import mixin from './plugins/mixin' 
+Vue.use(__webpack_require__(/*! vue-moment */ "./node_modules/vue-moment/dist/vue-moment.js"));
+
+
+Vue.component('popper', vue_popperjs__WEBPACK_IMPORTED_MODULE_3___default.a); // import mixin from './plugins/mixin' 
 //Vue.component('create-shift', require('./components/hr/shift/ShiftCreate.vue').default);
 // import  hr js components
 
@@ -86968,7 +88056,9 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Report_vue_vue_type_template_id_1ec78457___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Report.vue?vue&type=template&id=1ec78457& */ "./resources/js/components/Hr/job_card/Report.vue?vue&type=template&id=1ec78457&");
 /* harmony import */ var _Report_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Report.vue?vue&type=script&lang=js& */ "./resources/js/components/Hr/job_card/Report.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+/* empty/unused harmony star reexport *//* harmony import */ var _Report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Report.vue?vue&type=style&index=0&lang=css& */ "./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
 
 
 
@@ -86976,7 +88066,7 @@ __webpack_require__.r(__webpack_exports__);
 
 /* normalize component */
 
-var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
   _Report_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
   _Report_vue_vue_type_template_id_1ec78457___WEBPACK_IMPORTED_MODULE_0__["render"],
   _Report_vue_vue_type_template_id_1ec78457___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
@@ -87005,6 +88095,22 @@ component.options.__file = "resources/js/components/Hr/job_card/Report.vue"
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Report.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/Report.vue?vue&type=script&lang=js&");
 /* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css&":
+/*!*****************************************************************************************!*\
+  !*** ./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css& ***!
+  \*****************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Report.vue?vue&type=style&index=0&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
 
 /***/ }),
 

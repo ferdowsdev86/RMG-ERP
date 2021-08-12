@@ -279,7 +279,7 @@
 
             @if($user->can('Holiday Roster') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'holiday-roster') active @endif">
-               <a href="{{ url('hr/operation/holiday-roster') }}"><i class="las la-stream"></i>Holiday Roster</a>
+               <a href="{{ url('hr/operation/holiday-roster/create') }}"><i class="las la-stream"></i>Holiday Roster</a>
             </li>
             @endif
 
@@ -303,11 +303,11 @@
                <a href="{{ url('hr/operation/salary-sheet') }}"><i class="las la-file-invoice-dollar"></i>Salary Disburse</a>
             </li>
             @endif
-            {{-- @if($user->can('Payslip') || $user->hasRole('Super Admin'))
+            @if($user->buyer_template_permission == 1)
             <li class="@if($segment3 == 'payslip') active @endif">
-               <a href="{{ url('hr/operation/payslip') }}"><i class="las la-address-card"></i>Payslip</a>
+               <a href="{{ url('hrm/operation/payslip') }}"><i class="las la-file-invoice-dollar"></i>Pay Slip</a>
             </li>
-            @endif --}}
+            @endif
 
             @if($user->can('Bill Announcement') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'bill-announcement') active @endif">
@@ -339,7 +339,7 @@
             {{-- aminul create  --}}
             @if($user->can('Partial Salary') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'partial-salary-sheet') active @endif">
-               <a href="{{ url('hr/operation/partial-salary-sheet') }}"><i class="las la-file-invoice-dollar"></i>Partial Salary Initialised</a>
+               <a href="{{ url('hr/operation/partial-salary-sheet') }}"><i class="las la-file-invoice-dollar"></i>Partial Salary Initialized</a>
             </li>
             @endif
 
@@ -482,7 +482,7 @@
             @endif
 
 @if($user->can('Data Annalysis') || $user->hasRole('Super Admin'))
-<li class="@if($segment3 == 'data-annalysis') active @endif"><a href="{{ url('hr/reports/data-annalysis') }}"><i class="las la-calendar-alt"></i>Data Annalysis</a></li>
+<li class="@if($segment3 == 'data-annalysis') active @endif"><a href="{{ url('hr/reports/data-annalysis') }}"><i class="las la-calendar-alt"></i>Data Analysis</a></li>
 @endif
 
 @if($user->can('Management In Out') || $user->hasRole('Super Admin'))

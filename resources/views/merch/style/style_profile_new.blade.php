@@ -733,13 +733,15 @@
                                                                             <th>Main Category</th>
                                                                             <th>Item</th>
                                                                             <!--th>Item Code</th-->
-                                                                            <th>Description</th>
-                                                                            <th>Color</th>
+                                                                            <th>Item Description</th>
+                                                                            <th>Supplier</th>
+                                                                            <th width="130">Article No/ Item Code</th>
+                                                                            <th width="130">Color/Shade</th>
                                                                             <th>Size / Width</th>
-                                                                            <th>Article</th>
+                                                                        
                                                                             <th>Composition</th>
                                                                             <th>Construction</th>
-                                                                            <th>Supplier</th>
+                                                                            
                                                                             <th>Consumption</th>
                                                                             <th>Extra (%)</th>
                                                                             <th>UoM</th>
@@ -768,12 +770,14 @@
                                                                             <td>{{ $styleCatMcat->item_name}}</td>
                                                                             <!-- <td>{{ $styleCatMcat->item_code}}</td> -->
                                                                             <td>{{ $styleCatMcat->item_description}}</td>
+                                                                            <td width="80">{{ $styleCatMcat->sup_name}}</td>
+                                                                            <td width="80">{{ $styleCatMcat->art_name}}</td>
                                                                             <td width="80">{{ $styleCatMcat->clr_name}}</td>
                                                                             <td>{{ $styleCatMcat->size}}</td>
-                                                                            <td width="80">{{ $styleCatMcat->art_name}}</td>
+                                                                            
                                                                             <td>{{ $styleCatMcat->composition}}</td>
                                                                             <td>{{ $styleCatMcat->construction}}</td>
-                                                                            <td width="80">{{ $styleCatMcat->sup_name}}</td>
+                                                                            
                                                                             <td>{{ $styleCatMcat->consumption}}</td>
                                                                             <td>{{ $styleCatMcat->extra_percent}}</td>
                                                                             <td width="80">{{ $styleCatMcat->uom}}</td>
@@ -811,17 +815,19 @@
                                                                             <td>
                                                                             {{ $styleCatMcat->item_description}}</td>
                                                                             <td width="80">
+                                                                            {{ $styleCatMcat->sup_name}}</td>
+                                                                            <td width="80">
+                                                                            {{ $styleCatMcat->art_name}}</td>
+                                                                            <td width="80">
                                                                             {{ $styleCatMcat->clr_name}}</td>
                                                                             <td>
                                                                             {{ $styleCatMcat->size}}</td>
-                                                                            <td width="80">
-                                                                            {{ $styleCatMcat->art_name}}</td>
+                                                                            
                                                                             <td>
                                                                             {{ $styleCatMcat->composition}}</td>
                                                                             <td>
                                                                             {{ $styleCatMcat->construction}}</td>
-                                                                            <td width="80">
-                                                                            {{ $styleCatMcat->sup_name}}</td>
+                                                                            
                                                                             <td>
                                                                             {{ $styleCatMcat->consumption}}</td>
                                                                             <td>
@@ -864,12 +870,14 @@
                                                                             <td>{{ $styleCatMcat->item_name}}</td>
                                                                             <!-- <td>{{ $styleCatMcat->item_code}}</td> -->
                                                                             <td>{{ $styleCatMcat->item_description}}</td>
+                                                                            <td width="80">{{ $styleCatMcat->sup_name}}</td>
+                                                                            <td width="80">{{ $styleCatMcat->art_name}}</td>
                                                                             <td width="80">{{ $styleCatMcat->clr_name}}</td>
                                                                             <td>{{ $styleCatMcat->size}}</td>
-                                                                            <td width="80">{{ $styleCatMcat->art_name}}</td>
+                                                                            
                                                                             <td>{{ $styleCatMcat->composition}}</td>
                                                                             <td>{{ $styleCatMcat->construction}}</td>
-                                                                            <td width="80">{{ $styleCatMcat->sup_name}}</td>
+                                                                            
                                                                             <td>{{ $styleCatMcat->consumption}}</td>
                                                                             <td>{{ $styleCatMcat->extra_percent}}</td>
                                                                             <td width="80">{{ $styleCatMcat->uom}}</td>

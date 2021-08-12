@@ -57,7 +57,7 @@
                 {{ line }}
             </td>
             <td>
-                <a v-if="mode === 'edit'" @click="shiftClickEvent(date)">{{ shift.start_end }}</a>
+                <a v-if="mode === 'edit'" @click="shiftClickEvent(date)" data-toggle="tooltip" data-placement="top" title="" :data-original-title="shift.name">{{ shift.start_end }}</a>
                 <span v-else>{{ shift.start_end }}</span>
             </td>
             <td>
@@ -76,21 +76,21 @@
                 {{ ot }}
             </td>
             <td v-if="mode === 'edit'">
-                <button v-if="saveMode === true && saveLoader === false" class="btn btn-outline-primary btn-sm single_row" type="button" @click="singleRow(date)" :id="'modify-'+date">
+                <button v-if="saveMode === true && saveLoader === false" class="btn btn-outline-primary btn-sm single_row" type="button" @click="singleRow(date)" :id="'modify-'+date" data-toggle="tooltip" data-placement="top" title="" data-original-title="Save Attendance">
                   <i class="ace-icon fa fa-check bigger-110"></i>
                 </button>
-                <button v-if="saveLoader === true" class="btn btn-outline-primary btn-sm single_row" type="button" >
+                <button v-if="saveLoader === true" class="btn btn-outline-primary btn-sm single_row" type="button" data-toggle="tooltip" data-placement="top" title="" data-original-title="Saving Process">
                   <i class="ace-icon fa fa-spin fa-spinner bigger-110"></i>
                 </button>
                 <button v-if="attDisable === false" class="btn btn-outline-success btn-sm single_date" type="button" style="visibility: hidden;width: 1px; padding: 0; margin: 0;" @click="singleSave(date)">
                   <i class="ace-icon fa fa-save bigger-110"></i>
                 </button>
 
-                <button v-if="!card.specialAttDate[date] && shift.ot_shift !== null" class="btn btn-outline-warning pull-right btn-sm" type="button" @click="extraOTClickEvent(date)">
+                <button v-if="!card.specialAttDate[date] && shift.ot_shift !== null" class="btn btn-outline-warning pull-right btn-sm" type="button" @click="extraOTClickEvent(date)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Special OT">
                   <i class="ace-icon fa fa-plus bigger-110"></i>
                 </button>
 
-                <button v-if="attDisable === false" class="btn btn-outline-success pull-right btn-sm" type="button" @click="attendanceUndo(date)">
+                <button v-if="attDisable === false" class="btn btn-outline-success pull-right btn-sm" type="button" @click="attendanceUndo(date)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Attendance undo">
                   <i class="ace-icon fa fa-undo bigger-110"></i>
                 </button>
             </td>
@@ -381,7 +381,7 @@
         },
         mounted(){
             this.timeCardPreview();
-
+            $('[data-toggle="tooltip"]').tooltip();
             // $('.intime,.outtime,.friday').datetimepicker({
             //   format:'HH:mm:ss',
             //   allowInputToggle: false

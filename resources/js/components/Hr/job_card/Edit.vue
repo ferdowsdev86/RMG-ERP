@@ -136,7 +136,6 @@
 <script>
     import moment from 'moment'
     import viewSingleCard from './ViewSingleCard';
-    import viewSingleSpecialCard from './ViewSingleSpecialCard';
     
     export default {
         name: "job-card-edit",
@@ -160,7 +159,7 @@
         },
         props:['params', 'jobcard'],
         components:{
-          viewSingleCard, viewSingleSpecialCard
+          viewSingleCard
         },
         
         methods:{
@@ -318,6 +317,7 @@
             this.loader = true;
             this.shiftLoad()
             setTimeout(() => this.loader = false, 200);
+            
         }
     }
 </script>

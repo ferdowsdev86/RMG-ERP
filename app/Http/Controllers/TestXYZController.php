@@ -506,64 +506,95 @@ class TestXYZController extends Controller
     }
     public function annaBillCheck()
     {
-        $date = '2021-04-';
+        $date = '2021-07-';
         $data = [];
-        // $getBill = DB::table('hr_bill')
-        //     ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-        //     ->whereBetween('bill_date', ['2021-04-01', '2021-04-30'])
-        //     ->where('bill_type', 2)
-        //     ->get()
-        //     ->keyBy('asdate')
-        //     ->toArray();
-        // for ($i=1; $i < 31; $i++) { 
-        //     $getatt = DB::table('hr_attendance_mbm')
-        //     ->select(DB::raw("CONCAT(in_date,as_id) AS asdate"), 'in_date', 'in_time', 'out_time', 'as_id')
-        //     ->where('in_date', date('Y-m-d', strtotime($date.$i)))
-        //     ->where('in_time', '>', $date.$i.' 18:00:00')
-        //     ->get()
-        //     ->keyBy('asdate')
-        //     ->toArray();
-        //     foreach ($getatt as $att) {
-        //         if(!isset($getBill[$att->in_date.$att->as_id])){
+        $insert = [];
+        $getBill = DB::table('hr_bill')
+            ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
+            ->whereBetween('bill_date', ['2021-07-01', '2021-07-31'])
+            ->where('bill_type', 1)
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+        for ($i=01; $i <= 31; $i++) { 
+            $day = date('Y-m-d', strtotime($date.$i));
+            $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+            $getatt = DB::table('hr_attendance_mbm AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location')
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
+            ->join('hr_shift AS s', function($q){
+                $q->on('s.hr_shift_code', 'm.hr_shift_code');
+            })
+            ->where('m.in_date', $day)
+            //->where('m.out_time', '>', $addEndDate.' 00:00:59')
+            ->where('m.out_time', '>', $day.' 20:44:59')
+            //->where('m.out_time', '<', $day.' 23:59:59')
+            ->where('in_time', '<', $day.' 11:00:00')
+            ->where('s.hr_shift_night_flag', 0)
+            //->whereIn('b.as_location', [9])
+            //->whereNotIn('b.as_location', [12,13])
+            //->where('b.as_subsection_id', '!=', 108)
+            //->where('b.as_subsection_id', '!=', 190)
+            //->where('b.as_section_id', '!=', 127)
+            //->where('b.as_designation_id', '!=', 354)
+            //->where('b.as_designation_id', '!=', 225)
+            //->where('b.as_designation_id', '!=', 432)
+            //->where('b.as_designation_id', '!=', 436)
+            // ->whereIn('b.as_designation_id', [436, 432, 225, 354])
+            //->whereIn('s.hr_shift_code', ['THREEDA'])
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+            //return $getatt;
+            foreach ($getatt as $att) {
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
 
-        //             $data[] = $att;
-        //             $insert[] = [
-        //                 'as_id' => $att->as_id,
-        //                 'bill_date' => $att->in_date,
-        //                 'bill_type' => 2,
-        //                 'amount' => 70,
-        //                 'pay_status' => 0
-        //             ];
-        //         // }elseif(isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type == 1){
-        //         //     $data[] = $att;
-        //         //     DB::table('hr_bill')
-        //         //     ->where('bill_date', $att->in_date)
-        //         //     ->where('as_id', $att->as_id)
-        //         //     ->update([
-        //         //         'pay_status' => 2,
-        //         //         'amount' => 70
-        //         //     ]);
-        //         }
-        //     }
+                     $data[] = $att;
+                    // $insert[] = [
+                    //     'as_id' => $att->as_id,
+                    //     'bill_date' => $att->in_date,
+                    //     'bill_type' => 1,
+                    //     'amount' => 20,
+                    //     'pay_status' => 0
+                    // ];
+                
+                }
+                elseif(isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type == 1){
+                   // $data[] = $att;
+                    // DB::table('hr_bill')
+                    // ->where('bill_date', $att->in_date)
+                    // ->where('as_id', $att->as_id)
+                    // ->delete();
+                    // DB::table('hr_bill')
+                    // ->where('bill_date', $att->in_date)
+                    // ->where('as_id', $att->as_id)
+                    // ->update([
+                    //     'bill_type' => 2,
+                    //     'amount' => 70
+                    // ]);
+                }
+            }
 
-        // }
-        // return $data;
-        // if(count($insert) > 0){
-        //     $chunk = collect($insert)->chunk(200);
-        //     foreach ($chunk as $key => $n) {        
-        //         DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
-        //     }
-        // }
-        // return 'success';
+        }
+        return ($data);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        return 'success';
         // dd($data);
 
         for ($i=14; $i <= 30; $i++) { 
             $getBill = DB::table('hr_bill')
-            ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->where('bill_date', date('Y-m-d', strtotime($date.$i)))
+            ->select('b.as_id as bas_id', 'hr_bill.as_id', DB::raw("CONCAT(hr_bill.bill_date,hr_bill.as_id) AS asdate"), 'hr_bill.bill_date', 'hr_bill.bill_type')
+            ->where('hr_bill.bill_date', date('Y-m-d', strtotime($date.$i)))
             ->join('hr_as_basic_info AS b', 'hr_bill.as_id', 'b.as_id')
             ->whereIn('b.as_unit_id', [1,4,5])
-            ->where('bill_type', 4)
+            ->where('hr_bill.bill_type', 4)
             ->get()
             ->keyBy('asdate')
             ->toArray();

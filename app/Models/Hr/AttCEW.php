@@ -17,11 +17,6 @@ class AttCEW extends Model
 
     protected static $logAttributes = ['in_time', 'out_time', 'late_status', 'ot_hour'];
 
-    public function getDescriptionForEvent(string $eventName): string
-    {
-        return "Attendance has been {$eventName}";
-    }
-
     protected static $logName = 'attendance';
     
     protected $dates = [

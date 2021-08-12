@@ -1079,6 +1079,8 @@ class NewStyleController extends Controller
     ));
   }
 
+
+
   public function removeGalleryImage(Request $request){
     $im_id = $request->im_id;
     StyleImage::where('id',$im_id )->delete();
@@ -1961,7 +1963,26 @@ class NewStyleController extends Controller
                   ->leftJoin("mr_season AS se", "se.se_id", "=", "s.mr_season_se_id")
                   ->where("s.stl_id", $stylebom_id)
                   ->first();
-              //dd($style);exit;
+
+          function multiexplode ($delimiters,$string) {
+
+            $ready = str_replace($delimiters, $delimiters[0], $string);
+            $launch = explode($delimiters[0], $ready);
+            return  $launch;
+                }
+          
+            $text =$style->techpack;
+            $exploded = multiexplode(array("/",".","¿"),$text);
+            // dd (count($exploded));
+            if(count($exploded)==1)
+            {
+              $uploaded_techpack=null;
+            }
+            else
+            {
+            $uploaded_techpack=$exploded[4].'.'.end($exploded);
+            }
+              //dd($uploaded_techpack);exit;
 
               $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
 
@@ -1999,7 +2020,8 @@ class NewStyleController extends Controller
                           ->leftJoin('mr_construction','mr_stl_bom_n_costing.mr_construction_id','=','mr_construction.id')
                           ->leftJoin('mr_material_color','mr_stl_bom_n_costing.clr_id','=','mr_material_color.clr_id')
                           ->where('mr_stl_bom_n_costing.mr_style_stl_id',$stylebom_id)
-                          ->get();
+                          ->get()
+                          ->groupBy('mcat_name');
       $styleCatMcatFabs = DB::table("mr_stl_bom_n_costing")
                             ->leftJoin('mr_material_category','mr_stl_bom_n_costing.mr_material_category_mcat_id','=','mr_material_category.mcat_id')
                             ->leftJoin('mr_cat_item','mr_stl_bom_n_costing.mr_cat_item_id','=','mr_cat_item.id')
@@ -2068,7 +2090,8 @@ class NewStyleController extends Controller
         "other_cost",
         "special_operations",
         "orders",
-        'style_steps'
+        'style_steps',
+        'uploaded_techpack'
       ));
 
     }

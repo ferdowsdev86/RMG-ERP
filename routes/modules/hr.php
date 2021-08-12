@@ -858,7 +858,13 @@ Route::group(['middleware' => 'permission:Designation Setup'], function(){
 	Route::post('hr/setup/designation','Hr\Setup\DesignationController@designationStore');
 	Route::get('hr/setup/designation/{hr_designation_id}','Hr\Setup\DesignationController@designationDelete');
 	Route::get('hr/setup/designation_update/{hr_designation_id}','Hr\Setup\DesignationController@designationUpdate');
+
 	Route::post('hr/setup/designation_update','Hr\Setup\DesignationController@designationupdateStore');
+
+	Route::get('hr/setup/designation_parentget','Hr\Setup\DesignationController@parentget');
+
+	Route::get('hr/setup/designation_hierarchy','Hr\Setup\DesignationController@hierarchynew');
+	Route::get('hr/setup/designation_tree','Hr\Setup\DesignationController@Tree_show');
 });
 Route::post('hr/hierarchy', 'Hr\Setup\DesignationController@hierarchy');
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Hr\Setup;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Hr\Designation;
+use App\Models\Hr\designation_tree;
 use App\Models\Hr\EmpType;
 use Validator,DB, ACL, Cache, stdClass;
 
@@ -15,7 +16,15 @@ class DesignationController extends Controller
     {
         //ACL::check(["permission" => "hr_setup"]);
         #-----------------------------------------------------------#
-        $emp_type= EmpType::where('hr_emp_type_status','1')->pluck('hr_emp_type_name','emp_type_id');
+        $hr_grade = DB::table('hr_grade')
+                    ->orderBy('grade_sequence' ,'asc')
+                    ->pluck('grade_name','id');
+
+                    // dd($parent_id);
+
+        $emp_type= EmpType::where('hr_emp_type_status','1')
+                   ->pluck('hr_emp_type_name','emp_type_id');
+
         $designations= DB::table('hr_designation AS d')
             ->select(
                 'd.hr_designation_id',
@@ -28,9 +37,122 @@ class DesignationController extends Controller
             ->leftJoin('hr_emp_type AS emp', 'emp.emp_type_id', '=', 'd.hr_designation_emp_type')
             ->orderBy('d.hr_designation_position', 'DESC')
             ->get();
-
-    	return view('hr.setup.designation',compact('emp_type', 'designations'));
+    	return view ('hr.setup.designation',compact('emp_type', 'designations','hr_grade'));
     }
+
+public function parentget(Request $request)
+    {
+
+                $list = "<option value=\"\">Select Department Name </option>";
+        if (!empty($request->hr_designation_emp_type))
+        {
+            $lineList  =DB::table('hr_designation')
+                    ->where('hr_designation_emp_type',$request->hr_designation_emp_type)
+                    ->orderBy('hr_designation_name' ,'asc')
+                    ->pluck('hr_designation_name','hr_designation_id');
+
+            foreach ($lineList as $key => $value)
+            {
+                $list .= "<option value=\"$key\">$value</option>";
+            }
+        }
+        return $list;
+
+
+    }
+
+
+public function hierarchynew()
+    {
+
+            // $designation_master = DB::table('hr_designation')
+            //         ->where('parent_id','=',0)
+            //         ->get();
+
+            $designation_for_top_managenent =designation_tree::with('subcategory')
+                                ->where('parent_id',0)
+                                ->get();
+
+            $designation_for_managenent_staff=designation_tree:://setEmptype([1])
+                                with('subcategory')
+                                ->where('parent_id',-1)
+                                ->get();
+
+           $designation_for_worker=designation_tree:://setEmptype([1])
+                    with('subcategory')
+                    ->where('parent_id',-8)
+                    ->get();
+            // dd($designation_for_worker);
+
+                    $hr_grade = DB::table('hr_grade')
+                    ->orderBy('grade_sequence' ,'asc')
+                    ->pluck('grade_name','id');
+
+                    $emp_type= EmpType::where('hr_emp_type_status','1')
+                   ->pluck('hr_emp_type_name','emp_type_id');
+
+
+        return view('hr.setup.designation_hierarchy',compact( 'designation_for_top_managenent','designation_for_managenent_staff','designation_for_worker','hr_grade','emp_type'));
+    }
+
+
+    
+
+// public function Tree_show(Request $request)
+//  {
+//             $designation_master = DB::table('hr_designation')
+//                     ->where('parent_id','=',0)
+//                     ->orderBy('hr_designation_name' ,'asc')
+//                     ->get();
+//             $data = [];
+//             $parent_id=0;
+//             foreach($designation_master as $key => $designation_master1){  
+//             $designation_tree = $this->buildTree($parent_id);
+//             }               
+//             // return ($designation_tree);
+//             // dd ($designation_tree);
+//             return Response()->json($designation_tree);
+// }
+
+
+    // public function buildTree($parent_id)
+
+    // {
+    //             $designation_child = DB::table('hr_designation')
+    //             ->where('parent_id','=',$parent_id)
+    //             ->get();
+    //             $output=[];
+    //             foreach($designation_child as $key => $designation_child1){
+    //                 $sub_array = [];
+    //                 $sub_array['text'] = $designation_child1->hr_designation_name;
+    //                 $sub_array['nodes'] =$this->buildTree($designation_child1->hr_designation_id);
+    //                 $output[] = $sub_array;
+    //             }
+    //                // $sub_array['text'] = '<a href="https://www.w3schools.com/'.$designation_child1->hr_designation_id.'"target="_blank">'.$designation_child1->hr_designation_name.'</a>';
+    //             return $output;
+
+    //             // $designation_child = DB::table('hr_designation')
+    //             // ->where('parent_id','=',$parent_id)
+    //             // ->get();
+    //             // $output=[];
+    //             // $parentChild = [];
+                
+    //             // foreach($designation_child as $key => $designation_child1){
+    //             // $sub_array=[];
+    //             // $sub_array['text']=$designation_child1->hr_designation_name;
+    //             // $sub_array['nodes']=$node++;
+    //             // $output[]=$sub_array;
+    //             // $childData=$this->buildTree($designation_child1->hr_designation_id);
+    //             // $parentChild=array_merge_recursive($childData,$parentChild);
+    //             // }
+    //             //    // $sub_array['text'] = '<a href="https://www.w3schools.com/'.$designation_child1->hr_designation_id.'"target="_blank">'.$designation_child1->hr_designation_name.'</a>';
+    //             // if(count($parentChild) > 0){
+    //             //     $output=array_merge($output,$parentChild);
+    //             // }
+    //             // return $output;
+
+
+    // }
 
     public function designationStore(Request $request)
     {

@@ -2158,7 +2158,25 @@ class NewStyleController extends Controller
                 ->leftJoin('mr_garment_type AS g', 'g.gmt_id', '=', 's.gmt_id')
                 ->where('s.stl_id',$id)
                 ->first();
-               // dd($style);
+        function multiexplode ($delimiters,$string) {
+
+          $ready = str_replace($delimiters, $delimiters[0], $string);
+          $launch = explode($delimiters[0], $ready);
+          return  $launch;
+              }
+        
+          $text =$style->techpack;
+          $exploded = multiexplode(array("/",".","¿"),$text);
+          // dd (count($exploded));
+          if(count($exploded)==1)
+          {
+            $uploaded_techpack=null;
+          }
+          else
+          {
+          $uploaded_techpack=$exploded[4].'.'.end($exploded);
+          }
+               //dd($uploaded_techpack);
     $sampleTypeList   = SampleType::where('b_id',$style->b_id)->pluck('sample_name','sample_id');
     // $sizegroup        = ProductSize::where('b_id',$style->b_id)->where('size_grp_product_type',$style->prd_type_id)->pluck('mr_product_pallete_name', 'mr_product_size_group_id');
     $season  = Season::where('b_id','=',$style->b_id)->pluck('se_name','se_id');
@@ -2453,7 +2471,8 @@ class NewStyleController extends Controller
       'sizeGroupDatatoShow',
       'sizegroupListModal',
       'style_id',
-      'pdSizeList'
+      'pdSizeList',
+      'uploaded_techpack'
     ));
     } else {
       return view('merch/style/style_new_copy_form', compact('stylelist'));
@@ -2846,7 +2865,26 @@ class NewStyleController extends Controller
                 ->leftJoin('mr_garment_type AS g', 'g.gmt_id', '=', 's.gmt_id')
                 ->where('s.stl_id',$id)
                 ->first();
-               // dd($style);
+
+                function multiexplode ($delimiters,$string) {
+
+                  $ready = str_replace($delimiters, $delimiters[0], $string);
+                  $launch = explode($delimiters[0], $ready);
+                  return  $launch;
+                      }
+                
+                  $text =$style->techpack;
+                  $exploded = multiexplode(array("/",".","¿"),$text);
+                  // dd (count($exploded));
+                  if(count($exploded)==1)
+                  {
+                    $uploaded_techpack=null;
+                  }
+                  else
+                  {
+                  $uploaded_techpack=$exploded[4].'.'.end($exploded);
+                  }
+                //dd($uploaded_techpack);
     $sampleTypeList   = SampleType::where('b_id',$style->b_id)->pluck('sample_name','sample_id');
     $samples = DB::table("mr_stl_sample AS ss")
                         ->where("ss.stl_id", $id)
@@ -3097,7 +3135,8 @@ class NewStyleController extends Controller
       'sizegroupListModal',
       'sizeGroupDatatoShow',
       'style_id',
-      'pdSizeList'
+      'pdSizeList',
+      'uploaded_techpack'
     ));
     } else {
       return view('merch/style/style_new_copy_form', compact('stylelist'));

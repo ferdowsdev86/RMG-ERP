@@ -161,7 +161,7 @@ class JobCardController extends Controller
                 $employeeValue = array_merge($info, $value);
                 $this->billProcess->makeBillProcess($employeeValue, $shiftBill);
                 // absent delete
-                Absent::where($absentData)->delete();  
+                Absent::where($absentData)->delete();
             }
             if($input['type'] == 'individual'){
                 $data = $this->salaryRepository->employeeMonthlySalaryProcess($info['as_id'], $info['month'], $info['year'], $info['totalDay']);

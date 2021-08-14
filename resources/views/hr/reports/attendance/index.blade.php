@@ -200,6 +200,8 @@
 	        </div>
 	    </div>
 	</div>
+	
+	@include('common.right-modal')
 @endsection
 
 @push('js')

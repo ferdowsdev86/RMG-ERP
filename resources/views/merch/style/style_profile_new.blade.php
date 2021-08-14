@@ -385,7 +385,7 @@
                 
                 /*div1 */
                 h4{font-size: 10pt;}
-                div,p,td,span,strong,th,b{line-height: 120%;padding: 0;margin: 0;font-size: 5.9pt;}
+                div,p,td,span,strong,th,b{line-height: 120%;padding: 0;margin: 0;font-size: 6pt;}
                 p{padding: 0;margin: 0;}
                 @import url(https://fonts.googleapis.com/css?family=Poppins:200,200i,300,400,500,600,700,800,900&amp;display=swap);
                 body {font-family: Poppins,sans-serif;}
@@ -655,7 +655,7 @@
                                                                             <th>Consumption</th>
                                                                             <th>Extra (%)</th>
                                                                             <th>Extra Qty</th>
-                                                                            <th>Total</th>
+                                                                            <th>Per Unit Consumption</th>
                                                                         </tr>
                                                                         </thead>
                                                                         <tbody>

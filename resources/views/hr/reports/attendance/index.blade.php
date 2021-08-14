@@ -66,6 +66,9 @@
 		  font-weight: bold;
 		  color: #04a0b2;
 		}
+		#right_modal_lg_drawer_emplist .table-title{
+		    display: none;
+		}
 	</style>
 
 @endpush
@@ -86,7 +89,7 @@
 	            </ul>
 	        </div>
 	    </div>
-	    <div class="panel">
+	    <div class="panel" style="position:relative;">
 	    	<div class="panel-heading">
 	    		<form id="formReport" role="form" method="get" action="{{ url("hr/reports/get_att_summary_report") }}" >
                     @csrf
@@ -127,32 +130,25 @@
 			
 		</div>
 		<hr class="mt-2">
+		<div id="shift-checkbox-area" class="form-group mb-2">
+		  <label for="" class="m-0 fwb">Shift <input type='checkbox' id="shift" class="shift-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></label>
+		  <hr class="mt-2">
+		  <div id="shift-checkbox-area" class="row">
+		    @php $incr = 0; @endphp
+		    @foreach($shifts as $shift)
+	      		<div class="col-sm-6 pr-0 ">
+	        		@php $incr++ @endphp
+			        <div class="custom-control custom-checkbox custom-checkbox-color-check" title="{{ $shift }}">
+			          <input type="checkbox" name="shift[]" class="custom-control-input bg-primary shift" value="{{$shift}}" id="shift-checkbox-{{$incr}}" checked>
+			          <label class="custom-control-label" for="shift-checkbox-{{$incr}}"> {{ $shift }}</label>
+			        </div>
+		      	</div>
+		    @endforeach
+		  </div>
+		</div>
+		
 	@endsection
 	@section('right-nav')
-	  	{{-- <hr class="mt-2">
-	  	<div class="form-group mb-2">
-	    	<label for="" class="m-0 fwb">Salary</label>
-	    	<hr class="mt-2">
-	    	<div class="row">
-	      		<div class="col-5 pr-0">
-	        		<div class="form-group has-float-label has-required">
-	          			<input type="number" class="report_date min_sal form-control" id="min_sal" name="min_sal" placeholder="Min Salary" required="required" value="0" min="0" max="{{ $salaryMax }}" autocomplete="off" />
-	          			<label for="min_sal">Min</label>
-	        		</div>
-	      		</div>
-	      		<div class="col-1 p-0" style="line-height: 35px;">
-	        		<div class="c1DHiF text-center">-</div>
-	      		</div>
-	      		<div class="col-6 pl-0">
-	        		<div class="form-group has-float-label has-required">
-	          			<input type="number" class="report_date max_sal form-control" id="max_sal" name="max_sal" placeholder="Max Salary" required="required" value="{{ $salaryMax }}" min="0" max="{{ $salaryMax }}" autocomplete="off" />
-	          			<label for="max_sal">Max</label>
-	        		</div>
-	      		</div>
-	    	</div>
-	  	</div>
- --}}
-	  	<!----- exclude filtering ---->
 	  	<hr class="mt-2">
 	  	<label for="" class="m-0 fwb">Exclude</label>
 	  	<hr class="mt-2">
@@ -180,6 +176,30 @@
 	@endsection
 	<!--- include right modal -->
 	@include('common.right-navbar', ['filter_status' => 0 ])
+
+
+	<div class="modal right fade" id="right_modal_lg_drawer_emplist" tabindex="-1" role="dialog" aria-labelledby="right_modal_lg_drawer_emplist">
+	    <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+	        <div class="modal-content">
+	            <div class="modal-header">
+	                <a class="view " data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+	                    <i class="las la-chevron-left"></i>
+	                </a>
+	                <h5 class="modal-title right-modal-title text-center" id="modal-title-right-drawer"> &nbsp; </h5>
+	                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+	                    <span aria-hidden="true">&times;</span>
+	                </button>
+	            </div>
+	            <div class="modal-body">
+	                <button class="btn btn-sm btn-primary modal-print" onclick="printDiv('content-result-drawer_emp')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
+	                <div class="modal-content-result-drawer_emp" id="content-result-drawer_emp">
+
+	                </div>
+	            </div>
+
+	        </div>
+	    </div>
+	</div>
 @endsection
 
 @push('js')
@@ -195,5 +215,42 @@
 	            return $(content).children(".popover-body").html();
 	        }
 	    });
+	    $(document).on('change', '#report_date', function(){
+	    	let dateForShift = $(this).val(); 
+	    	$.ajax({
+		      url : "{{url('hr/fetch/shift-list-checkbox')}}"+'?date='+dateForShift,
+		      type: 'get',
+		      success: function(data)
+		      {
+		      	$('#shift-checkbox-area').html(data);
+		      },
+		      error: function(reject)
+		      { 
+		      }
+		    });
+	    })
+
+
+	    function fetchEmployeeList(field, field_id, ot)
+	    {
+	    	let urldata = $('#query_params').val();
+	        $("#modal-title-right-drawer").html('');
+	        $('#right_modal_lg_drawer_emplist').modal('show');
+	        $("#content-result-drawer_emp").html(loaderContent);
+	        $.ajax({
+	            url: '{{ url('hr/reports/get_att_summary_report') }}?'+urldata+'&report_format=employee&'+field+'='+field_id+'&otnonot='+ot,
+	            type: "GET",
+	            success: function(response){
+	                // console.log(response);
+	                if(response !== 'error'){
+	                    setTimeout(function(){
+	                        $("#content-result-drawer_emp").html(response);
+	                    }, 1000);
+	                }else{
+	                }
+	            }
+	        });
+
+	    }
 	</script>
 @endpush

@@ -12,6 +12,11 @@
 
 
 {{-- looping through ot and non ot --}}
+@php
+	$urldata = http_build_query($request) . "\n";
+@endphp
+<a href='{{ url("hr/reports/get_att_summary_report?$urldata")}}&export=excel' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute;top: 10px;left: 60px;font-size: 12px;"><i class="fa fa-file-excel-o"></i></a>
+
 <div id="attendance-content"> 
 	<style type="text/css">
 		.center{text-align: center!important;}
@@ -73,20 +78,21 @@
 	<div style="text-align: center;margin-bottom: 10px;">
 		<h2 style="margin-bottom:10px;">Daily Attendance Summary Report</h2>
 		<h4 style="margin-bottom: 15px;"> 	Unit : 
-    				@php
-    					if($request['unit'] != null){
-    						foreach($request['unit'] as $un){
-    							echo $unit[$un]['hr_unit_short_name']??'';
-    							echo ', ';
-    						}
-    					}else{
-    						echo 'ALL';
-    					}
-    				@endphp
-    		</h4>
+			@php
+				if($request['unit'] != null){
+					foreach($request['unit'] as $un){
+						echo $unit[$un]['hr_unit_short_name']??'';
+						echo ', ';
+					}
+				}else{
+					echo 'ALL';
+				}
+			@endphp
+		</h4>
     	
 	</div>
 <div style="display: flex;">
+	<input type="hidden" id="query_params" value="{{http_build_query($request)}}">
 	<div style="width:40%">
 		<p class="flex"> <b class="subhead-left-text">	Date : </b>
     			<b class="subhead-right-text"> {{date('d F, Y', strtotime($date))}}</b>
@@ -324,18 +330,18 @@
 					<th class="center">Absent (%)</th>
 				</tr>
 				@foreach($area as $key2 => $department)
-					<tr>
-						<td colspan="9" class="dept-title"> {{$libDepartment[$key2]['hr_department_name']??''}}</td>
+					<tr class="cursor-pointer" data-toggle="tooltip" data-placement="top" title="Preview {{$libDepartment[$key2]['hr_department_name']??''}} department's employees" onclick="fetchEmployeeList('department',{{$key2}},{{$key}})">
+						<td colspan="9" class="dept-title" > {{$libDepartment[$key2]['hr_department_name']??''}}</td>
 					</tr>
 					@foreach($department as $key3 => $section)
-						<tr>
+						<tr class="cursor-pointer" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's employees" onclick="fetchEmployeeList('section',{{$key3}},{{$key}})">
 							<td rowspan="@if(count($section) > 1){{count($section) + 2}}@else {{count($section) + 1}} @endif "> 
 								{{$libSection[$key3]['hr_section_name']??''}}
 							</td>
 						</tr>
 
 						@foreach($section as $key4 => $subsection)
-						<tr class="subsection-row">
+						<tr class="subsection-row cursor-pointer" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}})">
 							@php 
 								$ct = $subsection->t - $subsection->u;
 								$per = round(($subsection->a/($ct == 0?1:$ct))*100,2);

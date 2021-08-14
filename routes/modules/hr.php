@@ -1680,6 +1680,8 @@ Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll'], function()
 // mmr setup
 Route::get('hr/setup/mmr', 'Hr\Reports\MMRController@setup');
 
+Route::get('hr/fetch/shift-list-checkbox', 'Hr\Reports\AttendanceReportController@fetchShiftListCheckbox');
+
 
 // audit routes
 

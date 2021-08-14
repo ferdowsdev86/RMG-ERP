@@ -102,17 +102,17 @@ class ReservationController extends Controller
                     <i class=\"las la-cog action-icon-group\"></i>
                 </a>";
                 $action_buttons.= "<div class=\"dropdown-menu\">
-                    <a class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-id=\"'.$data->id.'\" data-type=\"Edit reservation\" data-toggle=\"tooltip\" title=\"Edit Reservation\">
+                    <a class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-id=\"$data->id\" data-type=\"Edit reservation\" data-toggle=\"tooltip\" title=\"Edit Reservation\">
                     <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
                     </a>";
 
                     
                     if($data->res_quantity > (isset($ordered[$data->id])?($ordered[$data->id]->qty??0):0) && $flag == 0) {
-                        $action_buttons.= "<a class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Order Entry\" data-type=\"Order Entry\" data-resid=\"'.$data->id.'\">
+                        $action_buttons.= "<a class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Order Entry\" data-type=\"Order Entry\" data-resid=\"$data->id\">
                         <center><i class=\"ace-icon fa fa-cart-plus icon-color-orderTOpo\"></i></center>
                         </a>";
                     }
-                    $action_buttons.= "<a class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Order List\" data-type=\"Order List\" data-resid=\"'.$data->id.'\">
+                    $action_buttons.= "<a class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Order List\" data-type=\"Order List\" data-resid=\"$data->id\">
                     <center><i class=\"ace-icon fa fa-list icon-color-edit\"></i></center>
                         </a>";
                 $action_buttons.= "</div></div></center>";

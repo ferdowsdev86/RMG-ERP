@@ -92,8 +92,16 @@
 		            			<p style="text-align: center; font-size: 14px;">Month : {{ date('M Y', strtotime($input['month'])) }} </p>
 					            <p style="text-align: center; font-size: 14px;">Total Employee : {{ $totalEmployees }} </p>
 					            @if($input['pay_status'] == 'all')
-					            <p style="text-align: center; font-size: 14px;">Total Payable : {{ bn_money(round($totalSalary,2)) }} </p>
-	                			@endif
+						            @if($totalPartialAmount > 0)
+						            <p style="text-align: center; font-size: 14px;">Total Payable : {{ bn_money(round(($totalSalary + $totalPartialAmount),2)) }} </p>
+						            @else
+						            <p style="text-align: center; font-size: 14px;">Total Payable : {{ bn_money(round($totalSalary,2)) }} </p>
+						            @endif
+	                		@endif
+	                		@if($totalPartialAmount > 0)
+	                		<p style="text-align: center; font-size: 14px;">Advance Paid : {{ bn_money(round($totalPartialAmount,2)) }} </p>
+	                		<p style="text-align: center; font-size: 14px;">Remaining Payable : {{ bn_money(round(($totalSalary),2)) }} </p>
+	                		@endif
 		            		</td>
 		            		<td>
 		            			@if($input['subSection'] != null)
@@ -388,7 +396,7 @@
 							$head = '';
 						}
 					@endphp
-					<table class="table table-bordered table-hover table-head" border="1" style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" cellpadding="5">
+					<table class="table table-bordered table-hover table-head table-responsive" border="1" style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" cellpadding="5">
 						<!-- custom design for all-->
 						@if($input['pay_status'] == 'all')
 							<thead>
@@ -397,7 +405,13 @@
 									<th rowspan="2"> {{ $head }} Name</th>
 									<th colspan="3">No. of Employee</th>
 									<th rowspan="2">OT Hour</th>
+									@if($totalPartialAmount > 0)
+									<th rowspan="2">Total Salary</th>
+									<th rowspan="2">Advance Salary</th>
+									<th rowspan="2">Remaining Payable Salary</th>
+									@else
 									<th rowspan="2">Payable Salary</th>
+									@endif
 									<th colspan="5">Salary segmentation (BDT)</th>
 									<th rowspan="2">Net Pay Amount</th>
 									<th colspan="3">Cash & Bank (BDT)</th>
@@ -484,11 +498,18 @@
 									</td>
 									<td style="text-align: center;">
 										{{ $employee->total }}
-										
 									</td>
 									<td class="text-right">
 										{{ numberToTimeClockFormat($employee->groupOt) }}
 									</td>
+									@if($totalPartialAmount > 0)
+									<td class="text-right">
+										{{ bn_money(round($employee->groupTotal+$employee->groupStamp+$foodAmount + $employee->partialAmount)) }}
+									</td>
+									<td class="text-right">
+										{{ bn_money(round($employee->partialAmount)) }}
+									</td>
+									@endif
 									<td class="text-right">
 										{{ bn_money(round($employee->groupTotal+$employee->groupStamp+$foodAmount)) }}
 									</td>
@@ -531,6 +552,10 @@
 									<td class="text-center fwb">{{ $tOt }}</td>
 									<td class="text-center fwb">{{ $totalEmployees }}</td>
 									<td class="text-right fwb">{{ numberToTimeClockFormat(round($totalOtHour,2)) }}</td>
+									@if($totalPartialAmount > 0)
+									<td class="text-right fwb">{{ bn_money(round($totalGroupPay + $totalStamp + $totalFoodDeduct + $totalPartialAmount)) }}</td>
+									<td class="text-right fwb">{{ bn_money(round($totalPartialAmount)) }}</td>
+									@endif
 									<td class="text-right fwb">{{ bn_money(round($totalGroupPay + $totalStamp + $totalFoodDeduct)) }}</td>
 									<td class="text-right fwb">{{ bn_money(round($totalNonOtSalary)) }}</td>
 									<td class="text-right fwb">{{ bn_money(round($totalOtSalary)) }}</td>
@@ -549,7 +574,7 @@
 								
 								@else
 								<tr>
-					            	<td colspan="14" class="text-center">No Data Found!</td>
+					            	<td colspan="16" class="text-center">No Data Found!</td>
 					            </tr>
 								@endif
 							</tbody>
@@ -807,19 +832,5 @@
         });
 
     }
-    function printDiv(divName)
-    {   
-        var mywindow=window.open('','','width=800,height=800');
-        
-        mywindow.document.write('<html><head><title>Print Contents</title>');
-        mywindow.document.write('<style>@page {size: landscape; color: color;} </style>');
-        mywindow.document.write('</head><body>');
-        mywindow.document.write(document.getElementById(divName).innerHTML);
-        mywindow.document.write('</body></html>');
-
-        mywindow.document.close();  
-        mywindow.focus();           
-        mywindow.print();
-        mywindow.close();
-    }
+    
 </script>

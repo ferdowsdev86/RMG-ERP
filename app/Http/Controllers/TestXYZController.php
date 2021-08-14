@@ -24,6 +24,7 @@ use Carbon\CarbonImmutable;
 use DB;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
+use Spatie\Activitylog\Models\Activity;
 
 class TestXYZController extends Controller
 {
@@ -38,7 +39,7 @@ class TestXYZController extends Controller
     }
     public function rfidUpdate()
     {
-        return $this->lateCheck();
+        return $this->designationGradeUpdate();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -504,64 +505,95 @@ class TestXYZController extends Controller
     }
     public function annaBillCheck()
     {
-        $date = '2021-04-';
+        $date = '2021-07-';
         $data = [];
-        // $getBill = DB::table('hr_bill')
-        //     ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-        //     ->whereBetween('bill_date', ['2021-04-01', '2021-04-30'])
-        //     ->where('bill_type', 2)
-        //     ->get()
-        //     ->keyBy('asdate')
-        //     ->toArray();
-        // for ($i=1; $i < 31; $i++) { 
-        //     $getatt = DB::table('hr_attendance_mbm')
-        //     ->select(DB::raw("CONCAT(in_date,as_id) AS asdate"), 'in_date', 'in_time', 'out_time', 'as_id')
-        //     ->where('in_date', date('Y-m-d', strtotime($date.$i)))
-        //     ->where('in_time', '>', $date.$i.' 18:00:00')
-        //     ->get()
-        //     ->keyBy('asdate')
-        //     ->toArray();
-        //     foreach ($getatt as $att) {
-        //         if(!isset($getBill[$att->in_date.$att->as_id])){
+        $insert = [];
+        $getBill = DB::table('hr_bill')
+            ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
+            ->whereBetween('bill_date', ['2021-07-01', '2021-07-31'])
+            ->where('bill_type', 1)
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+        for ($i=01; $i <= 31; $i++) { 
+            $day = date('Y-m-d', strtotime($date.$i));
+            $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+            $getatt = DB::table('hr_attendance_mbm AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location')
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
+            ->join('hr_shift AS s', function($q){
+                $q->on('s.hr_shift_code', 'm.hr_shift_code');
+            })
+            ->where('m.in_date', $day)
+            //->where('m.out_time', '>', $addEndDate.' 00:00:59')
+            ->where('m.out_time', '>', $day.' 20:44:59')
+            //->where('m.out_time', '<', $day.' 23:59:59')
+            ->where('in_time', '<', $day.' 11:00:00')
+            ->where('s.hr_shift_night_flag', 0)
+            //->whereIn('b.as_location', [9])
+            //->whereNotIn('b.as_location', [12,13])
+            //->where('b.as_subsection_id', '!=', 108)
+            //->where('b.as_subsection_id', '!=', 190)
+            //->where('b.as_section_id', '!=', 127)
+            //->where('b.as_designation_id', '!=', 354)
+            //->where('b.as_designation_id', '!=', 225)
+            //->where('b.as_designation_id', '!=', 432)
+            //->where('b.as_designation_id', '!=', 436)
+            // ->whereIn('b.as_designation_id', [436, 432, 225, 354])
+            //->whereIn('s.hr_shift_code', ['THREEDA'])
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+            //return $getatt;
+            foreach ($getatt as $att) {
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
 
-        //             $data[] = $att;
-        //             $insert[] = [
-        //                 'as_id' => $att->as_id,
-        //                 'bill_date' => $att->in_date,
-        //                 'bill_type' => 2,
-        //                 'amount' => 70,
-        //                 'pay_status' => 0
-        //             ];
-        //         // }elseif(isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type == 1){
-        //         //     $data[] = $att;
-        //         //     DB::table('hr_bill')
-        //         //     ->where('bill_date', $att->in_date)
-        //         //     ->where('as_id', $att->as_id)
-        //         //     ->update([
-        //         //         'pay_status' => 2,
-        //         //         'amount' => 70
-        //         //     ]);
-        //         }
-        //     }
+                     $data[] = $att;
+                    // $insert[] = [
+                    //     'as_id' => $att->as_id,
+                    //     'bill_date' => $att->in_date,
+                    //     'bill_type' => 1,
+                    //     'amount' => 20,
+                    //     'pay_status' => 0
+                    // ];
+                
+                }
+                elseif(isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type == 1){
+                   // $data[] = $att;
+                    // DB::table('hr_bill')
+                    // ->where('bill_date', $att->in_date)
+                    // ->where('as_id', $att->as_id)
+                    // ->delete();
+                    // DB::table('hr_bill')
+                    // ->where('bill_date', $att->in_date)
+                    // ->where('as_id', $att->as_id)
+                    // ->update([
+                    //     'bill_type' => 2,
+                    //     'amount' => 70
+                    // ]);
+                }
+            }
 
-        // }
-        // return $data;
-        // if(count($insert) > 0){
-        //     $chunk = collect($insert)->chunk(200);
-        //     foreach ($chunk as $key => $n) {        
-        //         DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
-        //     }
-        // }
-        // return 'success';
+        }
+        return ($data);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        return 'success';
         // dd($data);
 
         for ($i=14; $i <= 30; $i++) { 
             $getBill = DB::table('hr_bill')
-            ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->where('bill_date', date('Y-m-d', strtotime($date.$i)))
+            ->select('b.as_id as bas_id', 'hr_bill.as_id', DB::raw("CONCAT(hr_bill.bill_date,hr_bill.as_id) AS asdate"), 'hr_bill.bill_date', 'hr_bill.bill_type')
+            ->where('hr_bill.bill_date', date('Y-m-d', strtotime($date.$i)))
             ->join('hr_as_basic_info AS b', 'hr_bill.as_id', 'b.as_id')
             ->whereIn('b.as_unit_id', [1,4,5])
-            ->where('bill_type', 4)
+            ->where('hr_bill.bill_type', 4)
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -2758,139 +2790,7 @@ class TestXYZController extends Controller
         ->get()
         ->keyBy('associate_id');
 
-        $getData = array(
-            '21E000586A' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '21D111316N' => array(0 => '6/4/2021', 1 => '6/22/2021', 2 => '7/6/2021', 3 => '', 4 => ''),
-            '21D111317N' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '21E112098N' => array(0 => '', 1 => '6/10/2021', 2 => '6/24/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '21F113495N' => array(0 => '', 1 => '', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '21F113670N' => array(0 => '', 1 => '', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '21A700417P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '21C700631P' => array(0 => '', 1 => '6/6/2021', 2 => '6/23/2021', 3 => '7/7/2021', 4 => '7/16/2021'),
-            '21C700639P' => array(0 => '6/7/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => ''),
-            '21C700640P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '21C700641P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
-            '21C700649P' => array(0 => '6/7/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => ''),
-            '21C700650P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => ''),
-            '21C700651P' => array(0 => '6/4/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => ''),
-            '21C700658P' => array(0 => '6/8/2021', 1 => '6/22/2021', 2 => '7/6/2021', 3 => '', 4 => ''),
-            '21C700659P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '21C700660P' => array(0 => '6/10/2021', 1 => '6/24/2021', 2 => '7/8/2021', 3 => '', 4 => ''),
-            '21C700661P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
-            '21C700691P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
-            '21D700692P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '21D700694P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
-            '21D700700P' => array(0 => '6/4/2021', 1 => '6/22/2021', 2 => '7/6/2021', 3 => '', 4 => ''),
-            '21D700701P' => array(0 => '6/8/2021', 1 => '6/22/2021', 2 => '7/6/2021', 3 => '', 4 => ''),
-            '21D700702P' => array(0 => '6/4/2021', 1 => '6/23/2021', 2 => '7/14/2021', 3 => '', 4 => ''),
-            '21E700703P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
-            '21E700705P' => array(0 => '6/7/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => '7/19/2021'),
-            '21E700709P' => array(0 => '6/9/2021', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
-            '21E700710P' => array(0 => '6/10/2021', 1 => '6/24/2021', 2 => '7/8/2021', 3 => '', 4 => ''),
-            '21F700711P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '21F700712P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '21F700713P' => array(0 => '6/4/2021', 1 => '6/24/2021', 2 => '7/8/2021', 3 => '', 4 => ''),
-            '21F700714P' => array(0 => '6/4/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
-            '21F700715P' => array(0 => '6/4/2021', 1 => '6/24/2021', 2 => '7/8/2021', 3 => '', 4 => ''),
-            '21F700717P' => array(0 => '6/4/2021', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
-            '21F700719P' => array(0 => '6/4/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => ''),
-            '21F700721P' => array(0 => '6/14/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => ''),
-            '21F700724P' => array(0 => '6/4/2021', 1 => '6/24/2021', 2 => '7/8/2021', 3 => '', 4 => ''),
-            '21F700725P' => array(0 => '6/4/2021', 1 => '6/19/2021', 2 => '7/3/2021', 3 => '', 4 => ''),
-            '21F700726P' => array(0 => '6/4/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
-            '21F700727P' => array(0 => '6/4/2021', 1 => '6/24/2021', 2 => '7/8/2021', 3 => '', 4 => ''),
-            '21F700728P' => array(0 => '', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
-            '21F700729P' => array(0 => '', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
-            '21F700731P' => array(0 => '', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
-            '21F700732P' => array(0 => '', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => '7/19/2021'),
-            '21F700733P' => array(0 => '', 1 => '', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '21F700734P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '21F700735P' => array(0 => '', 1 => '', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '21F700736P' => array(0 => '', 1 => '6/26/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
-            '21G700737P' => array(0 => '', 1 => '', 2 => '', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '21G700738P' => array(0 => '', 1 => '', 2 => '', 3 => '', 4 => '7/16/2021'),
-            '21G700739P' => array(0 => '', 1 => '', 2 => '', 3 => '', 4 => ''),
-            '89L700007P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '13J700004P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '96A100002N' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '98H700019P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '20K700398P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
-            '20K700401P' => array(0 => '6/8/2021', 1 => '6/22/2021', 2 => '7/6/2021', 3 => '', 4 => ''),
-            '20K700403P' => array(0 => '6/7/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => '7/19/2021'),
-            '12G700031P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '05A700033P' => array(0 => '6/8/2021', 1 => '6/22/2021', 2 => '7/6/2021', 3 => '', 4 => ''),
-            '17G700011P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '96E700032P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
-            '11J700030P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '11J700005P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '99E100003N' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '96G100004N' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '19G700055P' => array(0 => '6/7/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => '7/19/2021'),
-            '18L700065P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
-            '15F700039P' => array(0 => '6/10/2021', 1 => '6/24/2021', 2 => '7/8/2021', 3 => '', 4 => ''),
-            '17M700034P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '06H700027P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '20K700395P' => array(0 => '6/7/2021', 1 => '6/21/2021', 2 => '7/12/2021', 3 => '', 4 => '7/19/2021'),
-            '08F700020P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
-            '11L700058P' => array(0 => '6/9/2021', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
-            '13J700026P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '19L700379P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '19G700085P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
-            '89L700029P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
-            '20K700404P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '20L700405P' => array(0 => '6/7/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => ''),
-            '05B700024P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '19G700073P' => array(0 => '6/9/2021', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
-            '09F700052P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/6/2021', 4 => '7/16/2021'),
-            '19G700086P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
-            '20L700409P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/6/2021', 4 => '7/16/2021'),
-            '19K700362P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '17M700063P' => array(0 => '6/9/2021', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
-            '20L700408P' => array(0 => '6/9/2021', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
-            '13L700028P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '12L700018P' => array(0 => '6/4/2021', 1 => '6/18/2021', 2 => '7/2/2021', 3 => '', 4 => ''),
-            '19K700357P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
-            '14E700023P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
-            '19K700355P' => array(0 => '6/9/2021', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
-            '19K700358P' => array(0 => '6/9/2021', 1 => '6/23/2021', 2 => '7/7/2021', 3 => '', 4 => ''),
-            '17E700001P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '02M700022P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '19K700364P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
-            '10A700002P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '17E700044P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
-            '20M700412P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '15M700038P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
-            '04G700021P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => ''),
-            '10F700043P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '14J700092P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '19L700370P' => array(0 => '6/8/2021', 1 => '6/22/2021', 2 => '7/6/2021', 3 => '', 4 => ''),
-            '18C700093P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
-            '19L700369P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
-            '19L700373P' => array(0 => '6/7/2021', 1 => '6/21/2021', 2 => '7/5/2021', 3 => '', 4 => ''),
-            '14L700059P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
-            '18J700060P' => array(0 => '6/8/2021', 1 => '6/22/2021', 2 => '7/6/2021', 3 => '', 4 => ''),
-            '12D700017P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '12E700042P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '17J700045P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '19D700080P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '16E700069P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
-            '15J700072P' => array(0 => '6/5/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
-            '17K700089P' => array(0 => '6/10/2021', 1 => '6/24/2021', 2 => '7/8/2021', 3 => '', 4 => ''),
-            '16E700066P' => array(0 => '6/6/2021', 1 => '6/20/2021', 2 => '', 3 => '7/4/2021', 4 => '7/18/2021'),
-            '18G700078P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '15K700040P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '12L700036P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '12M700035P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '99G000002A' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '13G700013P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '13B700012P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '15K700053P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '15L700037P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '17H700050P' => array(0 => '6/3/2021', 1 => '', 2 => '6/19/2021', 3 => '7/3/2021', 4 => '7/17/2021'),
-            '18B700025P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '18C700051P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-            '16M700008P' => array(0 => '', 1 => '6/4/2021', 2 => '6/18/2021', 3 => '7/2/2021', 4 => '7/16/2021'),
-        );
+        $getData = [];
         
         foreach($getData as $key=> $value){
             if(isset($getEmployee[$key])){
@@ -2930,5 +2830,168 @@ class TestXYZController extends Controller
             
         }
         return 'success';
+    }
+
+    public function designationGradeUpdate()
+    {
+        $getData = [
+            'CLEANER',
+            'COOK',
+            'DRIVER',
+            'JUNIOR SECURITY GUARD',
+            'JUNIOR WELFARE OFFICER',
+            'JUNIOR OFFICER',
+            'MEDICAL ASSISTANT',
+            'MESSENGER',
+            'NURSE',
+            'OFFICE ASSISTANT',
+            'PAINTER',
+            'SECURITY GUARD',
+            'SENIOR WELFARE OFFICER',
+            'SWEEPER',
+            'WELFARE OFFICER',
+            'ASSISTANT',
+            'MANAGEMENT TRAINEE',
+            'JUNIOR EXECUTIVE',
+            'EXECUTIVE',
+            'OFFICER',
+            'SENIOR EXECUTIVE',
+            'SENIOR OFFICER',
+            'ASSISTANT MANAGER',
+            'DEPUTY MANAGER',
+            'MANAGER',
+            'SENIOR MANAGER',
+            'ASSISTANT GENERAL MANAGER',
+            'DEPUTY GENERAL MANAGER',
+            'GENERAL MANAGER',
+            'SENIOR GENERAL MANAGER',
+            'ASSISTANT VICE PRESIDENT',
+            'CHIEF OPERATING OFFICER',
+            'CHIEF EXECUTIVE OFFICER',
+            'ASSISTANT MANAGING DIRECTOR',
+            'STORE ASSISTANT',
+            'BABY SITTER',
+            'CAREGIVER',
+            'FORK LIFT OPERATOR',
+            'PHOTOCOPY MACHINE OPERATOR',
+            'PRODUCTION REPORTER',
+            'SENIOR CUTTERMAN',
+            'SENIOR IRONMAN',
+            'SENIOR OPERATOR',
+            'SENIOR QUALITY INSPECTOR',
+            'SENIOR SAMPLEMAN',
+            'SENIOR SPOTMAN',
+            'ASSISTANT ETP OPERATOR',
+            'ASSISTANT LIFT OPERATOR',
+            'ASSISTANT PRODUCTION REPORTER',
+            'AUTO SPREADER',
+            'BUNDLINGMAN',
+            'CANTEEN BOY',
+            'CHECKER',
+            'CUTTERMAN',
+            'DISTRIBUTOR',
+            'FOLDINGMAN',
+            'GARDENER',
+            'INPUTMAN',
+            'IRONMAN',
+            'ISSUEMAN',
+            'LOADER',
+            'NEEDLEMAN',
+            'NUMBERINGMAN',
+            'OPERATOR',
+            'ORDINARY ELECTRICIAN',
+            'PACKINGMAN',
+            'PEON',
+            'POLYMAN',
+            'PRINTER',
+            'QUALITY INSPECTOR',
+            'SAMPLEMAN',
+            'SCISSORMAN',
+            'SPOTMAN',
+            'TAGMAN',
+            'JUNIOR BUNDLINGMAN',
+            'JUNIOR CUTTERMAN',
+            'JUNIOR DISTRIBUTOR',
+            'JUNIOR FOLDINGMAN',
+            'JUNIOR INPUTMAN',
+            'JUNIOR IRONMAN',
+            'JUNIOR LAYMAN',
+            'JUNIOR NIDDLEMAN',
+            'JUNIOR NUMBERINGMAN',
+            'JUNIOR OPERATOR',
+            'JUNIOR PACKER',
+            'JUNIOR QUALITY INSPECTOR',
+            'JUNIOR SAMPLEMAN',
+            'JUNIOR SCISSORMAN',
+            'JUNIOR SPOTMAN',
+            'JUNIOR TAGMAN',
+            'ORDENARY SAMPLE MAN',
+            'ORDINARY BUNDLINGMAN',
+            'ORDINARY CUTTERMAN',
+            'ORDINARY FOLDINGMAN',
+            'ORDINARY INPUTMAN',
+            'ORDINARY IRONMAN',
+            'ORDINARY LAYMAN',
+            'ORDINARY MARKERMAN',
+            'ORDINARY NEEDLEMAN',
+            'ORDINARY NUMBERINGMAN',
+            'ORDINARY OPERATOR',
+            'ORDINARY PACKER',
+            'ORDINARY POLYMAN',
+            'ORDINARY PRINTER',
+            'ORDINARY QUALITY INSPECTOR',
+            'ORDINARY RECEIVEMAN',
+            'ORDINARY SCISSORMAN',
+            'ORDINARY SHADEMAN',
+            'ORDINARY SPOTMAN',
+            'ORDINARY TAGMAN',
+            'ASSISTANT PRINTER',
+            'LINE IRONMAN'
+        ];
+        $getDesignation = DB::table('hr_designation')
+        ->whereNotIn('hr_designation_name', $getData)
+        ->update(['hr_designation_status'=> 0]);
+        // ->get();
+        dd($getDesignation);
+        $getData = [];
+        $r = [];
+        $m = [];
+        foreach($getData as $d){
+            $getDesignation = DB::table("hr_designation")
+            ->where('hr_designation_name', $d['CORRECTED DESIGNATION'])
+            ->first();
+            if($getDesignation != null){
+                $r[] = $d;
+            }else{
+                $m[] = $d;
+            }
+        }
+        return $m;
+    }
+
+    public function employeeDesignationUpdate()
+    {
+        $getData = [];
+        $getEmployee = DB::table('hr_as_basic_info')
+        ->select('as_id', 'associate_id', 'as_designation_id')
+        ->get()
+        ->keyBy('associate_id');
+        $m =[];
+        $dd = [];
+        foreach($getData as $d){
+            $designation = DB::table('hr_designation')
+            ->where('hr_designation_name', $d['CORRECTED DESIGNATION'])
+            ->pluck('hr_designation_id')
+            ->first()??'';
+            if($designation != ''){
+                $dd[] = $designation;
+                // DB::table('hr_as_basic_info')
+                // ->where('associate_id', $d['Associate ID'])
+                // ->update(['as_designation_id'=>$designation]);
+            }else{
+                $m[] = $d['CORRECTED DESIGNATION'];
+            }
+        }
+        return $dd;
     }
 }

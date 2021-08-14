@@ -7,7 +7,7 @@
                 <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
               </div>
               <div v-else class="job-card-section">
-                <button class="btn btn-outline-success btn-sm re_generate" type="button" style="visibility: hidden;width: 1px; padding: 0; margin: 0;" @click="reGenerate()">
+                <button class="btn btn-outline-success btn-sm re_generate" type="button" style="visibility: hidden;width: 1px; padding: 0; margin: 0;" id="re_generate" @click="reGenerate()">
                   <i class="ace-icon fa fa-save bigger-110"></i>
                 </button>
                 <div class="iq-card">

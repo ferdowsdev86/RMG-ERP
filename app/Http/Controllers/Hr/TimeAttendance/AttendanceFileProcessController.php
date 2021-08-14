@@ -105,6 +105,7 @@ class AttendanceFileProcessController extends Controller
                 if(($unit==1 || $unit==4 || $unit==5 || $unit==9) && !empty($lineData) && (strlen($lineData)>1)){
                     if($input['device'] == 2){
                         $dataExplode = explode(',', $lineData);
+                        return $dataExplode;
                         if(count($dataExplode) < 4){
                             $msg[] = " Punch Problem!";
                             continue;
@@ -113,6 +114,17 @@ class AttendanceFileProcessController extends Controller
                         $date = $dataExplode[3];
                         $time = $dataExplode[4];
                         $rfid = $dataExplode[2];
+                    }elseif($input['device'] == 1){
+                        $removeExtraL = preg_replace('/"+/', '', $lineData);
+                        $dataExplode = explode(',', $removeExtraL);
+                        if(count($dataExplode) == 0){
+                            $msg[] = " Punch Problem!";
+                            continue;
+                        }
+                        
+                        $date   = $dataExplode[2];
+                        $time   = $dataExplode[3];
+                        $rfid = $dataExplode[6];
                     }elseif($input['device'] == 3){
                         $dataExplode = explode('",,"', $lineData);
                         if(count($dataExplode) == 0){
@@ -148,6 +160,7 @@ class AttendanceFileProcessController extends Controller
                         // $time   = substr($lineData, 12, 6);
                         // $rfid = substr($lineData, 19, 10);
                     }
+
                     $checktime = ((!empty($date) && !empty($time))?date("Y-m-d H:i:s", strtotime("$date $time")):null);
                 }
                 else if($unit==2 && !empty($lineData) && (strlen($lineData)>1)){

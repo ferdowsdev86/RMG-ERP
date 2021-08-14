@@ -3,7 +3,7 @@
 			@php
 				$urldata = http_build_query($input) . "\n";
 			@endphp
-			<a href='{{ url("hr/reports/summary/excel?$urldata")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 20px; left: 66px;"><i class="fa fa-file-excel-o"></i></a>
+			<a href='{{ url("hr/reports/summary/excel?$urldata")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 15px; left: 66px;"><i class="fa fa-file-excel-o"></i></a>
 		<div class="report_section" id="report_section">
 			@php
 				$formatHead = explode('_',$format);
@@ -140,24 +140,25 @@
 								@endphp
 			                	@if($head != '')
 			                    <th colspan="2" style="font-style: bold;">{{ $head }}</th>
-			                    <th colspan="11" style="font-style: bold;">{{ $body }}</th>
+			                    <th colspan="13" style="font-style: bold;">{{ $body }}</th>
 			                    @endif
 			                </tr>
 			                @endif
 			                <tr>
 			                    <th style="width:20px;">Sl</th>
 			                    {{-- <th>Photo</th> --}}
-			                    <th style="width:60px;">Associate ID</th>
+			                    <th style="width:50px;">ID</th>
 			                    <th style="width:100px;">Name & Phone</th>
-			                    <th style="width:5%;">Oracle ID</th>
-			                    <th style="width:100px;">Designation</th>
+			                    <th style="width:8%;">DOJ & Length</th>
+			                    <th style="width:4%;">Gender</th>
+			                    <th style="width:100px;">Designation & Grade</th>
 			                    <th style="width:100px;">Department</th>
 			                    <th style="width:5%;">Section</th>
 			                    <th style="width:100px;">Sub Section</th>
 			                    <th style="width:5%;">Floor</th>
 			                    <th style="width:5%;">Line</th>
 			                    <th style="width:5%;">Type</th>
-			                    <th style="width:5%;">Date</th>
+			                    <th style="width:7%;">Date</th>
 			                    <th style="width:5%;">View</th>
 			                </tr>
 			            </thead>
@@ -176,13 +177,25 @@
 			            	<tr>
 			            		<td>{{ ++$i }}</td>
 				            	{{-- <td><img src="{{ emp_profile_picture($employee) }}" class='small-image' style="height: 40px; width: auto;"></td> --}}
-				            	<td><a href='{{ url("hr/operation/job_card?associate=$employee->associate_id&month_year=$month") }}' target="_blank">{{ $employee->associate_id }}</a></td>
+				            	<td>
+				            		<a href='{{ url("hr/operation/job_card?associate=$employee->associate_id&month_year=$month") }}' target="_blank">{{ $employee->associate_id }}</a>
+				            		@if($employee->as_oracle_code != null)
+				            		<br>
+				            		{{ $employee->as_oracle_code }}
+				            		@endif
+				            	</td>
 				            	<td>
 				            		<b>{{ $employee->as_name }}</b>
 				            		<p>{{ $employee->as_contact }}</p>
 				            	</td>
-				            	<td>{{ $employee->as_oracle_code }}</td>
-				            	<td>{{ $designation[$employee->as_designation_id]['hr_designation_name']??'' }}</td>
+				            	<td>
+				            		{{ $employee->as_doj }}
+				            		<br>
+				            		{{ \Carbon\Carbon::parse($employee->as_doj)->diffForHumans() }}
+				            	</td>
+				            	<td>{{ $employee->as_gender }}</td>
+				            	<td>{{ $designation[$employee->as_designation_id]['hr_designation_name']??'' }}
+				            		<br>{{ $designation[$employee->as_designation_id]['hr_designation_grade']??'' }}</td>
 				            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
 				            	<td>{{ $section[$employee->as_section_id]['hr_section_name']??'' }}</td>
 				            	<td>{{ $subSection[$employee->as_subsection_id]['hr_subsec_name']??'' }}</td>
@@ -200,7 +213,7 @@
 			            @endforeach
 			            @else
 				            <tr>
-				            	<td colspan="15" class="text-center">No OT Employee Found!</td>
+				            	<td colspan="17" class="text-center">No OT Employee Found!</td>
 				            </tr>
 			            @endif
 			            </tbody>

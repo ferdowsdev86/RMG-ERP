@@ -1129,6 +1129,9 @@ Route::post('hr/operation/job-card-single-update', 'Hr\Operation\JobCardControll
 Route::post('hr/operation/individual-salary-process', 'Hr\Operation\JobCardController@individualSalaryProcess');
 
 Route::post('hr/operation/special-ot-save', 'Hr\Operation\JobCardController@otStore');
+Route::post('hr/operation/special-ot-update', 'Hr\Operation\JobCardController@spOtUpdate');
+Route::post('hr/operation/job-card-shift-change', 'Hr\Operation\JobCardController@singleShiftChange');
+Route::post('hr/operation/job-card-absent-reason', 'Hr\Operation\JobCardController@absentReason');
 
 //EMPLOYEE
 Route::get('hr/reports/employee_report', 'Hr\Reports\EmployeeReportController@report');
@@ -1237,6 +1240,7 @@ Route::get('hr/reports/monthly-maternity-report', 'Hr\Reports\MonthlyReportContr
 Route::get('hr/daily-activity-audit', 'Hr\Reports\DailyActivityReportController@attendanceAudit');
 
 // monthly salary audit
+Route::get('hr/reports/monthly-salary-audit-report', 'Hr\Reports\SalaryReportController@salaryAudit');
 Route::get('hr/monthly-salary-audit', 'Hr\Reports\MonthlyActivityReportController@salaryAudit');
 Route::post('hr/operation/salary-audit', 'Hr\Operation\SalaryProcessController@salaryAuditStatus');
 Route::post('hr/operation/salary-individual-audit', 'Hr\Operation\SalaryProcessController@individualAudit');

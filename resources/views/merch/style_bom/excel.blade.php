@@ -49,7 +49,7 @@
                                     </tr>
                                     <tr>
                                         <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">SMV/PC</th>
-                                        <td colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">{{ (!empty($style->stl_smv)?$style->stl_smv:null) }}</td>
+                                        <td align="left" colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">{{ (!empty($style->stl_smv)?$style->stl_smv:null) }}</td>
                                         <td></td>
                                         
                                         <th colspan="1" style="font-weight: bold; font-size:11px; border:1px solid black;">Speacial Machine</th>

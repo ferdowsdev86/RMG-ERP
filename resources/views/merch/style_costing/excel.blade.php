@@ -102,9 +102,9 @@
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->item_name}}</td>
                             
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->item_description}}</td>
-                            <td width="80" style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->sup_name}}</td>
-                            <td width="80" style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->art_name}}</td>
-                            <td width="80" style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->clr_name}}</td>
+                            <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->sup_name}}</td>
+                            <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->art_name}}</td>
+                            <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->clr_name}}</td>
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->size}}</td>
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->thread_brand}}</td>
                             
@@ -113,7 +113,7 @@
                             
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->consumption}}</td>
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->extra_percent}}</td>
-                            <td width="80" style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->uom}}</td>
+                            <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->uom}}</td>
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->bom_term}}</td>
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->precost_fob}}</td>
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->precost_lc}}</td>
@@ -149,11 +149,11 @@
                             
                             <td style="font-size:11px; border:1px solid black;">
                             {{ $styleCatMcat->item_description}}</td>
-                            <td width="80" style="font-size:11px; border:1px solid black;">
+                            <td style="font-size:11px; border:1px solid black;">
                             {{ $styleCatMcat->sup_name}}</td>
-                            <td width="80" style="font-size:11px; border:1px solid black;">
+                            <td style="font-size:11px; border:1px solid black;">
                             {{ $styleCatMcat->art_name}}</td>
-                            <td width="80" style="font-size:11px; border:1px solid black;">
+                            <td style="font-size:11px; border:1px solid black;">
                             {{ $styleCatMcat->clr_name}}</td>
                             <td style="font-size:11px; border:1px solid black;">
                             {{ $styleCatMcat->size}}</td>
@@ -169,7 +169,7 @@
                             {{ $styleCatMcat->consumption}}</td>
                             <td style="font-size:11px; border:1px solid black;">
                             {{ $styleCatMcat->extra_percent}}</td>
-                            <td width="80" style="font-size:11px; border:1px solid black;">
+                            <td style="font-size:11px; border:1px solid black;">
                             {{ $styleCatMcat->uom}}</td>
                             <td style="font-size:11px; border:1px solid black;">
                             {{ $styleCatMcat->bom_term}}</td>
@@ -209,9 +209,9 @@
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->item_name}}</td>
                             
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->item_description}}</td>
-                            <td width="80" style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->sup_name}}</td>
-                            <td width="80" style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->art_name}}</td>
-                            <td width="80" style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->clr_name}}</td>
+                            <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->sup_name}}</td>
+                            <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->art_name}}</td>
+                            <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->clr_name}}</td>
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->size}}</td>
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->thread_brand}}</td>
                             
@@ -220,7 +220,7 @@
                             
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->consumption}}</td>
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->extra_percent}}</td>
-                            <td width="80" style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->uom}}</td>
+                            <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->uom}}</td>
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->bom_term}}</td>
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->precost_fob}}</td>
                             <td style="font-size:11px; border:1px solid black;">{{ $styleCatMcat->precost_lc}}</td>

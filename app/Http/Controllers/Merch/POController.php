@@ -182,7 +182,8 @@ class POController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
-    {
+    { 
+        // dd($request->all());
         $input = $request->all();
         $data['type'] = 'error';
         $data['value'] = [];
@@ -254,6 +255,7 @@ class POController extends Controller
             return response()->json($data);
         } catch (\Exception $e) {
             DB::rollback();
+            //dd($e);
             $bug = $e->getMessage();
             $data['message'] = $bug;
             return response()->json($data);

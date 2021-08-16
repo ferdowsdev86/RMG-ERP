@@ -1,6 +1,6 @@
 <table>
     <tr>
-        <td align="center" colspan="13"
+        <td align="center" colspan="16"
             style=" font-weight: bold; font-size:15px; border:1px solid black; background:#d9d9d9;"><h4>Po Bom</h4></td>
     </tr>
 

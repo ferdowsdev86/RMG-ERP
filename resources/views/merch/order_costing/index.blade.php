@@ -66,10 +66,11 @@
                                                 <tr class="text-center active">
 
                                                     <th width="150" class="vertical-align">Item Description</th>
-                                                    <th width="100" class="vertical-align">Color</th>
-                                                    <th width="80" class="vertical-align">Size / Width</th>
                                                     <th width="130" class="vertical-align">Supplier</th>
                                                     <th width="130" class="vertical-align">Article</th>
+                                                    <th width="100" class="vertical-align">Color / Shade</th>
+                                                    <th width="80" class="vertical-align">Size / Width</th>
+                                                    <th width="80" class="vertical-align">Thread/ Brand</th>
                                                     {{-- <th width="80" class="vertical-align">Cost</th> --}}
                                                     <th width="70" class="vertical-align p-1">Consum- ption</th>
                                                     <th width="80" class="vertical-align">Extra (%)</th>
@@ -89,7 +90,7 @@
                                                 @foreach($itemCategory as $itemCat)
                                                     <tbody>
                                                     <tr class="table-active">
-                                                        <td colspan="17"><h5
+                                                        <td colspan="18"><h5
                                                                 class="capilize">{{ $itemCat->mcat_name }}</h5></td>
                                                     </tr>
                                                     @php $totalStylePrice = 0; @endphp
@@ -132,12 +133,20 @@
                                                                     <br>
                                                                     {{ $itemBom->item_description }}
                                                                 </td>
-                                                                <td> {{ $getColor[$itemBom->clr_id]->clr_name??'' }} </td>
-                                                                <td> {{ $itemBom->size }} </td>
                                                                 <td> {{ $getSupplier[$itemBom->mr_supplier_sup_id]->sup_name??'' }} </td>
+
                                                                 <td> {{ $getArticle[$itemBom->mr_article_id]->art_name??'' }} </td>
+                                                                <td> {{ $getColor[$itemBom->clr_id]->clr_name??'' }} </td>
+
+
+                                                            
+                                                                <td> {{ $itemBom->size }} </td>
+                                                                <td> Thrade </td>
+                                                                
                                                                 <td>
-                                                                    <p class="consumption">{{ $itemBom->consumption }}</p>
+                                                                    <p class="consumption" data-garments-qty="{{$itemBom->garments_qty}}">
+                                                                        {{ $itemBom->consumption }}
+                                                                    </p>
                                                                 </td>
                                                                 <td><p class="extra">{{ $itemBom->extra_percent }}</p>
                                                                 </td>
@@ -241,7 +250,7 @@
                                                                            ondrop="return false;"
                                                                            onpaste="return false;"
 
-                                                                           value="{{ $itemPrice??'0' }}">
+                                                                          value="{{ number_format((float)$itemPrice, 4, '.', '')??'0' }}">
                                                                 </td>
                                                                 <td>
                                                                     <p id="percosting-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
@@ -255,7 +264,7 @@
                                                                 </td>
                                                                 <td class="table-warning">
                                                                     <p class="text-right fwb">
-                                                                        {{ number_format((float)$itemStyleUnitPrice, 6, '.', '') }}
+                                                                        {{ number_format((float)$itemStyleUnitPrice, 4, '.', '') }}
                                                                     </p>
                                                                 </td>
                                                                 <td>
@@ -268,6 +277,9 @@
                                                                            data-catid="{{ $itemBom->mcat_id}}"
                                                                            class="form-control fwb totalperqty"
                                                                            value="12">
+
+                                                                   
+
                                                                 </td>
                                                                 <td>
                                                                     <p id="pervalue-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
@@ -276,7 +288,7 @@
                                                             </tr>
                                                         @endforeach
                                                         <tr class="table-default">
-                                                            <td colspan="13"><h5 class="capilize">
+                                                            <td colspan="14"><h5 class="capilize">
                                                                     Total {{ $itemCat->mcat_name }} Price</h5></td>
                                                             <td>
                                                                 <p id="totalcosting-{{ $itemBom->mcat_id}}"
@@ -296,7 +308,7 @@
                                                 @endforeach
                                                 <tbody>
                                                 <tr class="table-default">
-                                                    <td colspan="13"><h5 class="capilize">Total Sewing and Finishing
+                                                    <td colspan="14"><h5 class="capilize">Total Sewing and Finishing
                                                             Accessories Price</h5></td>
                                                     <td>
                                                         <p id="tsewing-finishing" class="text-right fwb">0</p>
@@ -307,7 +319,7 @@
 
                                                 @foreach($specialOperation as $spo)
                                                     <tr class="table-default">
-                                                        <td colspan="5"><p class="capilize">{{ $spo->opr_name }}</p>
+                                                        <td colspan="6"><p class="capilize">{{ $spo->opr_name }}</p>
                                                         </td>
                                                         <td> 1</td>
                                                         <td> 0</td>
@@ -352,7 +364,7 @@
                                                     </tr>
                                                 @endforeach
                                                 <tr class="table-default">
-                                                    <td colspan="5"><p class="capilize">Testing Cost</p></td>
+                                                    <td colspan="6"><p class="capilize">Testing Cost</p></td>
                                                     <td> 1</td>
                                                     <td> 0</td>
                                                     <td>Piece</td>
@@ -379,7 +391,7 @@
                                                     <td colspan="2"></td>
                                                 </tr>
                                                 <tr class="table-default">
-                                                    <td colspan="5"><p class="capilize">CM</p></td>
+                                                    <td colspan="6"><p class="capilize">CM</p></td>
                                                     <td> 1</td>
                                                     <td> 0</td>
                                                     <td>Piece</td>
@@ -405,7 +417,7 @@
                                                     <td colspan="2"></td>
                                                 </tr>
                                                 <tr class="table-default">
-                                                    <td colspan="8"><p class="capilize">Commercial Cost</p></td>
+                                                    <td colspan="9"><p class="capilize">Commercial Cost</p></td>
                                                     <td colspan="4"></td>
                                                     <td>
                                                         <input type="text" step="any" min="0" name="commercial_cost"
@@ -429,7 +441,7 @@
                                                     <td colspan="2"></td>
                                                 </tr>
                                                 <tr class="table-default">
-                                                    <td colspan="13"><h5 class="capilize">Net FOB</h5></td>
+                                                    <td colspan="14"><h5 class="capilize">Net FOB</h5></td>
                                                     <td>
                                                         <p id="net-fob" class="text-right fwb">0</p>
                                                         <input type="hidden" id="net_fob" name="net_fob" value="0">
@@ -442,7 +454,7 @@
                                                     <td colspan="2"></td>
                                                 </tr>
                                                 <tr class="table-default">
-                                                    <td colspan="5"><h5 class="capilize">Buyer FOB</h5></td>
+                                                    <td colspan="6"><h5 class="capilize">Buyer FOB</h5></td>
                                                     <td>
                                                         <input type="text" step="any" min="0"
                                                                name="buyer_comission_percent"
@@ -477,7 +489,7 @@
                                                     <td colspan="2"></td>
                                                 </tr>
                                                 <tr class="table-default">
-                                                    <td colspan="5"><h5 class="capilize">Agent FOB</h5></td>
+                                                    <td colspan="6"><h5 class="capilize">Agent FOB</h5></td>
                                                     <td>
                                                         <input type="text" step="any" min="0"
                                                                name="agent_comission_percent"
@@ -519,7 +531,7 @@
                                                 </tr>
 
                                                 <tr class="table-default">
-                                                    <td colspan="13" class="tsticky-bottom"><h5 class="capilize ">Total
+                                                    <td colspan="14" class="tsticky-bottom"><h5 class="capilize ">Total
                                                             FOB</h5></td>
                                                     <td class="tsticky-bottom">
                                                         <p id="totalfob" class="text-right fwb ">0</p>
@@ -563,6 +575,8 @@
 
         <script src="{{ asset('assets/js/costing.js')}}"></script>
         <script>
+            let test = '{{json_encode($groupBom)}}';
+            console.log(JSON.parse(test))
             function saveCosting(savetype) {
                 if (savetype == 'manual') $(".app-loader").show();
                 var curStep = $(this).closest("#costingForm"),

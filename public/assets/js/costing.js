@@ -56,6 +56,7 @@ function changeCost(thisvalue, type) {
     var fob = index.find(".fob").val();
     var lc = index.find(".lc").val();
     var consumption = index.find(".consumption").text();
+    var garments_qty = index.find(".consumption").data('garments-qty'); 
     var freight = index.find(".freight").val();
     var extraCon = index.find(".extra").text();
     var unitprice = index.find(".unitprice").val();
@@ -64,14 +65,15 @@ function changeCost(thisvalue, type) {
     lc = (isNaN(lc) || lc == '')?'0':lc;
     freight = (isNaN(freight) || freight == '')?'0':freight;
     consumption = (isNaN(consumption) || consumption == '')?'0':consumption;
+    garments_qty = (isNaN(garments_qty) || garments_qty == '')?'0':garments_qty;
     extraCon = (isNaN(extraCon) || extraCon == '')?'0':extraCon;
     unitprice = (isNaN(unitprice) || unitprice == '')?'0':unitprice;
 
     // var total_unit_price = fob+lc+freight;
 
-    var unitprice_for_fob_freight_lc = parseFloat(parseFloat(lc)+parseFloat(freight)+parseFloat(fob));
+    var unitprice_for_fob_freight_lc = parseFloat(parseFloat(lc)+parseFloat(freight)+parseFloat(fob)).toFixed(4);
 
-     console.log(unitprice_for_fob_freight_lc);
+     // console.log(unitprice_for_fob_freight_lc);
     var comsumptionPer = parseFloat((parseFloat(consumption) * parseFloat(extraCon)) / 100).toFixed(4);
 
     var comsumptionEx = parseFloat(consumption) + parseFloat(comsumptionPer);
@@ -109,9 +111,10 @@ function changeCost(thisvalue, type) {
     // order & po costing qty, value cal
     if($("#blade_type").val() === 'order' || $("#blade_type").val() === 'po'){
         var orderQty = $("#order-qty").val();
-        var precost_req_qty = parseFloat((parseFloat(consumption) + parseFloat(comsumptionPer)) * parseFloat(orderQty)).toFixed(4);
+        var precost_req_qty =parseFloat((parseFloat(consumption) + parseFloat(comsumptionPer)) * parseFloat(garments_qty)).toFixed(4);
+       
         // var precost_req_qty = (parseFloat(consumption)) .toFixed(4);
-        var total_value = parseFloat(parseFloat(unitprice)*parseFloat(precost_req_qty)).toFixed(4);
+        var total_value = parseFloat(parseFloat(totalpercost)*parseFloat(precost_req_qty)).toFixed(4);
         index.find(".totalperqty").html(precost_req_qty);
         index.find(".totalpervalue").html(total_value);
     }

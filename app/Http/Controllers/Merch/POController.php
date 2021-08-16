@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Merch;
 
+use App\Exports\Merch\PoBomExport;
+use App\Exports\Merch\StyleBomExport;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\MrPoBomOtherCosting;
 use App\Models\Merch\MrPoOperationNCost;
@@ -16,6 +18,7 @@ use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\StyleSizeGroup;
 use DB;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 use Yajra\DataTables\DataTables;
 
 class POController extends Controller
@@ -179,7 +182,8 @@ class POController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
-    {
+    { 
+        // dd($request->all());
         $input = $request->all();
         $data['type'] = 'error';
         $data['value'] = [];
@@ -251,6 +255,7 @@ class POController extends Controller
             return response()->json($data);
         } catch (\Exception $e) {
             DB::rollback();
+            //dd($e);
             $bug = $e->getMessage();
             $data['message'] = $bug;
             return response()->json($data);
@@ -284,6 +289,19 @@ class POController extends Controller
                 ->pluck('port_name', 'id');
 
             $order = OrderEntry::orderInfoWithStyle($po->mr_order_entry_order_id);
+
+            $polist = DB::select("select a.po_id as id, a.po_no as PO, b.clr_name as Color, c.cnt_name as Country, d.port_name as Port, a.po_qty as Quantity, a.po_ex_fty as Exfactory_Date
+from mr_purchase_order as a,
+     mr_material_color as b,
+     mr_country as c,
+     cm_port as d
+where a.mr_order_entry_order_id = $order->order_id
+and b.clr_id = a.clr_id
+and c.cnt_id = a.po_delivery_country
+and d.id = a.port_id
+order by a.po_id DESC
+");
+
             if($order == null || $order->style == null){
                 toastr()->error("Order Not Found!");
                 return back();
@@ -310,7 +328,8 @@ class POController extends Controller
             $sizeValue = collect($getSizeGroup)->pluck('value','mr_product_pallete_name');
             $totalPoQty = PurchaseOrder::getPoOrderSumQtyOrderIdWise($order->order_id);
             $totalPoQty = $totalPoQty??0;
-            return view('merch.po.edit', compact('po', 'order', 'getSizeGroup', 'sizeValue', 'totalPoQty', 'totalPoValue', 'getPort'));
+
+            return view('merch.po.edit', compact('polist','po', 'order', 'getSizeGroup', 'sizeValue', 'totalPoQty', 'totalPoValue', 'getPort'));
         } catch (\Exception $e) {
             $bug = $e->getMessage();
             toastr()->error($bug);
@@ -422,12 +441,13 @@ class POController extends Controller
             $sizeValue = collect($getSizeGroup)->pluck('value','mr_product_pallete_name');
             $totalPoQty = PurchaseOrder::getPoOrderSumQtyOrderIdWise($order->order_id);
             $totalPoQty = $totalPoQty??0;
+            $orderNo = $input['order_id'];
             $polist = DB::select("select a.po_id as id, a.po_no as PO, b.clr_name as Color, c.cnt_name as Country, d.port_name as Port, a.po_qty as Quantity, a.po_ex_fty as Exfactory_Date
 from mr_purchase_order as a,
      mr_material_color as b,
      mr_country as c,
      cm_port as d
-where a.mr_order_entry_order_id = '24'
+where a.mr_order_entry_order_id = $orderNo
 and b.clr_id = a.clr_id
 and c.cnt_id = a.po_delivery_country
 and d.id = a.port_id
@@ -597,6 +617,79 @@ order by a.po_id DESC
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
             return 'error';
+        }
+    }
+
+
+    public function bomSingleView(Request $request, $id){
+        try {
+            $data = [];
+
+
+            $data['po_bom'] = DB::table('mr_po_bom_costing_booking as p')
+                ->join('mr_order_bom_costing_booking as o', 'o.id', '=', 'p.ord_bom_id')
+                ->join('mr_stl_bom_n_costing as s', 'o.stl_bom_id', '=', 's.id')
+
+                ->join('mr_material_category as c', 'p.mr_material_category_mcat_id', '=', 'c.mcat_id')
+                ->join('mr_cat_item as d', 'p.mr_cat_item_id', '=', 'd.id')
+                ->join('mr_material_color as  mmc', 'p.clr_id', '=', 'mmc.clr_id')
+                ->join('mr_supplier as ms', 'p.mr_supplier_sup_id', '=', 'ms.sup_id')
+                ->join('mr_article as ma', 'p.mr_article_id', '=', 'ma.id')
+
+                ->select('p.depends_on','p.id', 'c.mcat_name', 'mmc.clr_name', 'ms.sup_name', 'ma.art_name',
+                    'd.item_name', 'p.mr_material_category_mcat_id AS mcat_id', 'p.mr_cat_item_id', 'p.item_description', 'p.clr_id', 'p.size', 'p.mr_supplier_sup_id', 'p.mr_article_id', 'p.uom', 'p.consumption', 'p.bom_term', 'p.precost_fob', 'p.precost_lc', 'p.precost_freight', 'p.precost_unit_price', 'p.extra_percent','p.gmt_qty', DB::raw('(p.consumption/100)*p.extra_percent AS qty'), DB::raw('((p.consumption/100)*p.extra_percent)+p.consumption AS total'),DB::raw('ceil((((p.consumption/100)*p.extra_percent)+p.consumption)*p.gmt_qty) AS requiredqty'), 'p.sl', 'p.depends_on', 'p.order_id', 'p.ord_bom_id', 'p.po_id','p.thread_brand', DB::raw('(((s.consumption / 100) * s.extra_percent) + s.consumption) + s.precost_unit_price as style_cost'), 's.precost_unit_price as style_unit_price', 'o.stl_bom_id', DB::raw('(((o.consumption / 100) * o.extra_percent) + o.consumption) + o.precost_unit_price as order_cost'))
+                ->where('p.po_id', $id)
+                ->orderBy('p.sl', 'asc')
+                ->get();
+
+            $getOrderID = $data['po_bom'][1]->order_id;
+
+
+/*            $data['order'] =  DB::table('mr_order_entry as a')
+                ->join('mr_buyer as b','b.b_id', '=', 'a.mr_buyer_b_id')
+                ->join('hr_unit as c','c.hr_unit_id', '=', 'a.unit_id')
+                ->join('mr_season as d','d.se_id', '=', 'a.mr_season_se_id')
+                ->join('mr_style as e','e.stl_id', '=', 'a.mr_style_stl_id')
+                //->join('mr_purchase_order as p','p.po_id', '=', '38')
+                ->join('mr_material_color as m','m.clr_id', '=', 'p.clr_id')
+                ->join('mr_country as n','n.cnt_id', '=', 'p.po_delivery_country')
+                ->join('cm_port as cp','cp.id', '=', 'p.port_id')
+                ->select('a.order_code', 'a.order_qty', 'b.b_name', 'a.order_ref_no',
+                    'c.hr_unit_name', 'a.order_delivery_date', 'd.se_name', 'e.stl_no', 'p.po_no',
+                    'p.po_qty', 'p.po_ex_fty', 'n.cnt_name', 'm.clr_name', 'cp.port_name')
+                ->where("order_id", $getOrderID)
+                ->where("p.po_id", $id)
+                ->first();*/
+
+            $data['orderCollect'] = DB::select(DB::raw("select a.order_code, a.order_qty, b.b_name, a.order_ref_no,
+       c.hr_unit_name, a.order_delivery_date, d.se_name, e.stl_no,
+       p.po_no, p.po_qty, p.po_ex_fty, n.cnt_name, m.clr_name, cp.port_name
+from `mr_order_entry` as a
+inner join mr_buyer as b on b.b_id = a.mr_buyer_b_id
+inner join hr_unit as c on c.hr_unit_id = a.unit_id
+inner join mr_season as d on d.se_id = a.mr_season_se_id
+inner join mr_style as e on e.stl_id = a.mr_style_stl_id
+inner join mr_purchase_order as p on p.po_id = $id
+inner join mr_material_color as m on m.clr_id = p.clr_id
+inner join mr_country as n on n.cnt_id = p.po_delivery_country
+inner join cm_port as cp on cp.id = p.port_id
+where  `order_id` = $getOrderID"));
+
+           $data['order'] = collect($data['orderCollect'])->first();
+
+            //dd($orderInfo);
+
+            if(isset($request->export)){
+                $filename = 'po-Bom';
+                $filename .= '.xlsx';
+                return Excel::download(new PoBomExport($data), $filename);
+            }
+
+            return view('merch.po.excel', $data);
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
         }
     }
 }

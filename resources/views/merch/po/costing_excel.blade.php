@@ -1,37 +1,105 @@
 
+                                        <table>
+                                            <tr>
+                                                <td align="center" colspan="21"
+                                                    style=" font-weight: bold; font-size:15px; border:1px solid black; background:#d9d9d9;"><h4>Po Costing</h4></td>
+                                            </tr>
+                                        
+                                            <tr>
+                                        
+                                                <th colspan="2" style="font-weight: bold; font-size:11px;border:1px solid black;">Internal Order No :</th>
+                                                <td colspan="2"
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ (!empty($orderInfo->order_code)?$order->order_code:null) }}</td>
+                                        
+                                                <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Order Quantity :</th>
+                                                <td colspan="2"
+                                                    style="font-weight: bold; font-size:11px; text-align: left; border:1px solid black;">{{ (!empty($orderInfo->order_qty)?$order->order_qty:null) }}</td>
+                                        
+                                            </tr>
+                                            <tr>
+                                                <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Buyer :</th>
+                                                <td colspan="2"
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{$orderInfo->b_name??''}}</td>
+                                        
+                                        
+                                                <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Unit</th>
+                                                <td colspan="2"
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;"> {{ $orderInfo->hr_unit_name??'' }} </td>
+                                        
+                                            </tr>
+                                            <tr>
+                                                <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Delivery Date</th>
+                                                <td colspan="2"
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderInfo->order_delivery_date??'' }}</td>
+                                        
+                                        
+                                                <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Style No</th>
+                                                <td colspan="2"
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderInfo->stl_no??'' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Season No</th>
+                                                <td colspan="2"
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderInfo->se_name??'' }}</td>
+                                        
+                                                <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Po No</th>
+                                                <td colspan="2"
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderInfo->po_no??'' }}</td>
+                                            </tr>
+                                        
+                                            <tr>
+                                                <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Po Qty</th>
+                                                <td colspan="2"
+                                                    style="font-weight: bold; font-size:11px;  text-align: left; border:1px solid black;">{{ $orderInfo->po_qty??'' }}</td>
+                                        
+                                                <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Po Ex FTY</th>
+                                                <td colspan="2"
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderInfo->po_ex_fty??'' }}</td>
+                                            </tr>
+                                        
+                                            <tr>
+                                                <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Country Name</th>
+                                                <td colspan="2"
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderInfo->cnt_name??'' }}</td>
+                                        
+                                                <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Color</th>
+                                                <td colspan="2"
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderInfo->clr_name??'' }}</td>
+                                            </tr>
+                                        
+                                        </table>
                                         <table class="table table-bordered table-hover table-fixed table-head" id="itemList">
                                             <thead>
                                                 <tr class="text-center active">
 
-                                                    <th  class="vertical-align">Item Description</th>
-                                                    <th  class="vertical-align">Color</th>
-                                                    <th  class="vertical-align">Size / Width</th>
-                                                    <th  class="vertical-align">Supplier</th>
-                                                    <th  class="vertical-align">Article</th>
-
-                                                    
-                                                    <th  class="vertical-align p-1" >Consum- ption</th>
-                                                    <th  class="vertical-align">Extra (%)</th>
-                                                    <th  class="vertical-align">UOM</th>
-
-                                                    <th  class="vertical-align">Terms</th>
-                                                    <th  class="vertical-align">FOB</th>
-                                                    <th  class="vertical-align">L/C</th>
-                                                    <th  class="vertical-align">Freight</th>
-                                                    <th  class="vertical-align">Unit Price</th>
-                                                    <th  class="vertical-align">Total Price</th>
-                                                    <th  class="vertical-align">Order Cost</th>
-                                                    <th  class="vertical-align">Style Cost</th>
-                                                    <th  class="vertical-align">Req. Qty</th>
-                                                    <th  class="vertical-align">Total Value</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Main Category</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Item</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Item Description</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Supplier</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Article No/Item Code</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Color/Shade</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Size/Width</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Thread Brand</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Consumption</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Extra (%)</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">UoM</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Terms</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">FOB</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">L/C</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Frieght</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Unit Price</th>
+                                                    <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Total Price</th>
+                                                    <th  style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Order Cost</th>
+                                                    <th  style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Style Cost</th>
+                                                    <th  style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Req. Qty</th>
+                                                    <th  style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Total Value</th>
                                                 </tr>
+                                                
                                             </thead>
 
                                             @foreach($itemCategory as $itemCat)
                                             <tbody>
-                                                <tr class="table-active">
-                                                    <td colspan="18"><h5 class="capilize">{{ $itemCat->mcat_name }}</h5></td>
-                                                </tr>
+                                                
                                                 @php $totalOrdPrice = 0;
                                                
                                                 @endphp
@@ -41,7 +109,6 @@
                                                       $itemOrdUnitPrice = 0;
                                                       $itemPrice = $itemBom->precost_unit_price;
 
-                                                      $stylePrice = $itemBom->style_unit_price;*/
                                                     @endphp
                                                     @if(isset($orderCosting[$itemBom->ord_bom_id]) && ($orderCosting[$itemBom->ord_bom_id]->mr_cat_item_id == $itemBom->mr_cat_item_id))
                                                       @php
@@ -50,22 +117,27 @@
                                                     @endif
 
                                                     @php
-                                                       
+                                                        
                                                           $totalOrdPrice += $itemOrdUnitPrice;
                                                     @endphp
 
-                                                  <tr id="itemRow-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}">
+                                                  <tr>
+                                                      <td>{{ $itemCat->mcat_name }}</td>
+                                                      
                                                       <td>
                                                           
                                                           {{ $getItem[$itemBom->mr_cat_item_id]->item_name??'' }}
-                                                          
-                                                          <br>
+                                                      </td>
+                                                      <td>
                                                           {{ $itemBom->item_description }}
                                                       </td>
-                                                      <td> {{ $getColor[$itemBom->clr_id]->clr_name??'' }} </td>
-                                                      <td> {{ $itemBom->size }} </td>
                                                       <td> {{ $getSupplier[$itemBom->mr_supplier_sup_id]->sup_name??'' }} </td>
                                                       <td> {{ $getArticle[$itemBom->mr_article_id]->art_name??'' }} </td>
+                                                      <td> {{ $getColor[$itemBom->clr_id]->clr_name??'' }} </td>
+                                                      <td> {{ $itemBom->size }} </td>
+                                                      <td> {{ $itemBom->thread_brand }} </td>
+                                                      
+                                                      
                                                       <td>{{ $itemBom->consumption }}</td>
                                                       <td>{{ $itemBom->extra_percent }}</td>
                                                       <td> {{ $itemBom->uom }} </td>
@@ -83,20 +155,19 @@
                                                           {{ $itemPrice??'0' }}
                                                       </td>
                                                       <td>
-                                                        <p id="percosting-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="text-right fwb totalpercost">0</p>
-                                                        <input type="hidden" step="any" min="0" name="pertotal[]" id="pertotal-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-catid="{{ $itemBom->mcat_id}}" class="form-control pertotalcosting catTotalCost-{{ $itemBom->mcat_id}}" autocomplete="off" value="0">
+                                                        total price
                                                       </td>
 
 
-                                                      <td class="table-warning">
-                                                        <p class="text-right fwb">
+                                                      <td>
+                                                        
                                                           {{ number_format((float)$itemOrdUnitPrice, 6, '.', '') }}
-                                                        </p>
+                                                        
                                                       </td>
                                                       <td >
-                                                          <p class="text-right fwb">
+                                                          
                                                               {{ number_format((float)$itemBom->style_cost, 6, '.', '') }}
-                                                          </p>
+                                                          
                                                       </td>
                                                       <td>
                                                         <p id="perqty-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="text-right fwb totalperqty">0</p>
@@ -107,7 +178,7 @@
                                                   </tr>
                                                   @endforeach
                                                   <tr class="table-default">
-                                                    <td colspan="13"><h5 class="capilize">Total {{ $itemCat->mcat_name }} Price</h5></td>
+                                                    <td colspan="16"></td>
                                                     <td>
                                                       <p id="totalcosting-{{ $itemBom->mcat_id}}" class="text-right fwb categoryPrice {{ $itemCat->mcat_name }}">0</p>
                                                     </td>
@@ -127,7 +198,7 @@
                                             @endforeach
                                             <tbody>
                                               <tr class="table-default">
-                                                  <td colspan="13"><h5 class="capilize">Total Sewing and Finishing Accessories Price</h5></td>
+                                                  <td colspan="16"><h5 class="capilize">Total Sewing and Finishing Accessories Price</h5></td>
                                                   <td>
                                                     <p id="tsewing-finishing" class="text-right fwb">0</p>
                                                   </td>
@@ -168,13 +239,13 @@
                                               </tr>
                                               @endforeach
                                               <tr class="table-default">
-                                                <td colspan="5"><p class="capilize">Testing Cost</p></td>
+                                                <td colspan="8"><p class="capilize">Testing Cost</p></td>
                                                 <td> 1 </td>
                                                 <td> 0 </td>
                                                 <td>Piece</td>
                                                 <td colspan="4"></td>
                                                 <td>
-                                                  <input type="text" step="any" min="0" name="testing_cost" id="tcunitprice" class="form-control sp_price tcunitprice action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $otherCosting->testing_cost??'0' }}">
+                                                  {{ $otherCosting->testing_cost??'0' }}
                                                 </td>
                                                 <td>
                                                   <p id="testing-cost" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($otherCosting->testing_cost??'0'), 6,'.','') }}</p>
@@ -188,13 +259,13 @@
                                                 <td colspan="2"></td>
                                               </tr>
                                               <tr class="table-default">
-                                                <td colspan="5"><p class="capilize">CM</p></td>
+                                                <td colspan="8"><p class="capilize">CM</p></td>
                                                 <td> 1 </td>
                                                 <td> 0 </td>
                                                 <td>Piece</td>
                                                 <td colspan="4"></td>
                                                 <td>
-                                                  <input type="text" step="any" min="0" name="cm" id="cmunitprice" class="form-control sp_price cmunitprice action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $otherCosting->cm??'0' }}">
+                                                  {{ $otherCosting->cm??'0' }}
                                                 </td>
                                                 <td>
                                                   <p id="cm-cost" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($otherCosting->cm??'0'), 6,'.','') }}</p>
@@ -208,10 +279,10 @@
                                                 <td colspan="2"></td>
                                               </tr>
                                               <tr class="table-default">
-                                                <td colspan="8"><p class="capilize">Commercial Cost</p></td>
+                                                <td colspan="11"><p class="capilize">Commercial Cost</p></td>
                                                 <td colspan="4"></td>
                                                 <td>
-                                                  <input type="text" step="any" min="0" name="commercial_cost" id="commercialunitprice" class="form-control sp_price commercialunitprice action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $otherCosting->commercial_cost??'0' }}">
+                                                  {{ $otherCosting->commercial_cost??'0' }}
                                                 </td>
                                                 <td>
                                                   <p id="commercial-cost" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($otherCosting->commercial_cost??'0'), 6,'.','') }}</p>
@@ -225,7 +296,7 @@
                                                 <td colspan="2"></td>
                                               </tr>
                                               <tr class="table-default">
-                                                  <td colspan="13"><h5 class="capilize">Net FOB</h5></td>
+                                                  <td colspan="16"><h5 class="capilize">Net FOB</h5></td>
                                                   <td>
                                                     <p id="net-fob" class="text-right fwb">0</p>
                                                     <input type="hidden" id="net_fob" name="net_fob" value="0">
@@ -238,9 +309,9 @@
                                                   <td colspan="2"></td>
                                               </tr>
                                               <tr class="table-default">
-                                                <td colspan="5"><h5 class="capilize">Buyer FOB</h5></td>
+                                                <td colspan="8"><h5 class="capilize">Buyer FOB</h5></td>
                                                 <td>
-                                                  <input type="text" step="any" min="0" name="buyer_comission_percent" id="buyer-commission-percent" class="form-control commission buyer-commission-percent" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $otherCosting->buyer_comission_percent??'0' }}">
+                                                  {{ $otherCosting->buyer_comission_percent??'0' }}
                                                 </td>
                                                 <td>%</td>
                                                 <td></td>
@@ -261,9 +332,9 @@
                                                 <td colspan="2"></td>
                                               </tr>
                                               <tr class="table-default">
-                                                <td colspan="5"><h5 class="capilize">Agent FOB</h5></td>
+                                                <td colspan="8"><h5 class="capilize">Agent FOB</h5></td>
                                                 <td>
-                                                  <input type="text" step="any" min="0" name="agent_comission_percent" id="agent-commission-percent" class="form-control commission agent-commission-percent" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $otherCosting->agent_comission_percent??'0' }}">
+                                                  {{ $otherCosting->agent_comission_percent??'0' }}
                                                 </td>
                                                 <td>%</td>
                                                 <td></td>
@@ -286,7 +357,7 @@
                                               </tr>
 
                                               <tr class="table-default">
-                                                  <td colspan="13" class="tsticky-bottom"><h5 class="capilize ">Total FOB</h5></td>
+                                                  <td colspan="16" class="tsticky-bottom"><h5 class="capilize ">Total FOB</h5></td>
                                                   <td class="tsticky-bottom">
                                                     <p id="totalfob" class="text-right fwb ">0</p>
                                                   </td>

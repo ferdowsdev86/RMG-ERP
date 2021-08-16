@@ -1,3 +1,4 @@
+@php use Illuminate\Support\Str; @endphp
 @extends('merch.layout')
 @section('title', 'Style Profile')
 @section('main-content')
@@ -371,6 +372,14 @@
                 
             }
 
+            .ellipsis {
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: block;
+            overflow: hidden;
+            width=15em;
+            }
+
             @media print {
                 
                 
@@ -491,9 +500,10 @@
                                                         <tr>
                                                             
                                                             @if($style->techpack)
-                                                            <th width="50%">Techpack</th>
-                                                            <td width="50%">{{(!empty($style->techpack_name)?$style->techpack_name:'No Name') }}</td>
-                                                            <td width="50%"><a href="{{ asset($style->techpack) }}" target="blank" class="btn btn-lg btn-primary"><i class="las la-eye"></i></a></td>
+                                                            <th width="35%">Techpack</th>
+                                                            <td width="55%" title="{{ $uploaded_techpack }}">{{(!empty($uploaded_techpack)?Str::limit($uploaded_techpack, 17):'No Name') }}</td>
+                                                            
+                                                            <td width="10%"><a href="{{ asset($style->techpack) }}" target="blank" class="btn btn-lg btn-primary"><i class="las la-eye"></i></a></td>
                                                             @else
                                                             <th width="10%">Techpack</th>
                                                             <td width="50%" style="color:red;">No Techpack Uploaded</td>
@@ -627,58 +637,63 @@
                                                                 <div class="widget-body" id="">
                                                                     <table id="bomItemTable"
                                                                            class="custom-font-table table table-bordered">
-                                                                        <thead>
+                                                                           <thead>
                                                                         <tr>
                                                                             <th>Main Category</th>
                                                                             <th>Item</th>
-                                                                            <!--th>Item Code</th-->
-                                                                            <th>Description</th>
-                                                                            <th width="80">Color</th>
+                                                                          
+                                                                            <th>Item Description</th>
+                                                                            <th >Supplier</th>
+                                                                            <th width="100">Article No / Item Code</th>
+                                                                            <th >Color/Shade</th>
                                                                             <th>Size/Width</th>
-                                                                            <th width="80">Supplier</th>
-                                                                            <th width="80">Article</th>
-                                                                            <th>Composition</th>
-                                                                            <th>Construction</th>
-                                                                            <th width="80">UoM</th>
+                                                                            
+                                                                            
+                                                                            <th >Thread Brand</th>
+                                                                           
+                                                                            <th >UoM</th>
                                                                             <th>Consumption</th>
                                                                             <th>Extra (%)</th>
                                                                             <th>Extra Qty</th>
-                                                                            <th>Total</th>
+                                                                            <th>Per Unit Consumption</th>
                                                                         </tr>
                                                                         </thead>
                                                                         <tbody>
-                                                                        <?php if(count($styleCatMcats) == 0){ ?>
+                                                                        @if(count($styleCatMcats) == 0)
                                                                         <tr>
                                                                             <td colspan="15"><h4
                                                                                     class="text-center">No BOM
                                                                                     found for this style</h4>
                                                                             </td>
                                                                         </tr>
-                                                                        <?php }else{ ?>
-                                                                        <?php
-                                                                        foreach ($styleCatMcats as $styleCatMcat) {?>
-                                                                        <tr>
-                                                                            <td>{{ $styleCatMcat->mcat_name}}</td>
-                                                                            <td>{{ $styleCatMcat->item_name}}</td>
-                                                                            <!--td>{{ $styleCatMcat->item_code}}</td-->
-                                                                            <td>{{ $styleCatMcat->item_description}}</td>
-                                                                            <td width="80">{{ $styleCatMcat->clr_name}}</td>
-                                                                            <td>{{ $styleCatMcat->size}}</td>
-                                                                            <td width="80">{{ $styleCatMcat->sup_name}}</td>
-                                                                            <td width="80">{{ $styleCatMcat->art_name}}</td>
-                                                                            <td>{{ $styleCatMcat->composition}}</td>
-                                                                            <td>{{ $styleCatMcat->construction}}</td>
-                                                                            <td width="80">{{ $styleCatMcat->uom}}</td>
-                                                                            <td>{{ $styleCatMcat->consumption}}</td>
-                                                                            <td>{{ $styleCatMcat->extra_percent}}</td>
-                                                                            <td><?= ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 ?></td>
-                                                                           <!-- /* <td><?= $styleCatMcat->extra_percent / 100 ?></td> */ -->
-                                                                           <!-- /* <td><?= $styleCatMcat->extra_percent != 0 ? $styleCatMcat->precost_unit_price + $styleCatMcat->extra_percent / 100 : 0  ?></td> */ -->
-                                                                           <!-- /* <td><?= $styleCatMcat->extra_percent != 0 ? $styleCatMcat->precost_unit_price + (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100) + $styleCatMcat->consumption: 0  ?></td> */ -->
-                                                                            <td><?= $styleCatMcat->extra_percent != 0 ? (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100) + $styleCatMcat->consumption: 0  ?></td> 
-                                                                        </tr>
-                                                                        <?php } ?>
-                                                                        <?php } ?>
+                                                                        @else
+                                                                        
+                                                                        @foreach ($styleCatMcats as $catwise)
+                                                                            @foreach ($catwise as $styleCatMcat)
+
+                                                                            <tr>
+                                                                                <td>{{ $styleCatMcat->mcat_name}}</td>
+                                                                                <td>{{ $styleCatMcat->item_name}}</td>
+                                                                            
+                                                                                <td>{{ $styleCatMcat->item_description}}</td>
+                                                                                <td width="80">{{ $styleCatMcat->sup_name}}</td>
+                                                                                <td width="80">{{ $styleCatMcat->art_name}}</td>
+                                                                                <td width="80">{{ $styleCatMcat->clr_name}}</td>
+                                                                                <td>{{ $styleCatMcat->size}}</td>
+                                                                                
+                                                                                
+                                                                                <td>{{ $styleCatMcat->thread_brand}}</td>
+                                                                                
+                                                                                <td width="80">{{ $styleCatMcat->uom}}</td>
+                                                                                <td>{{ $styleCatMcat->consumption}}</td>
+                                                                                <td>{{ $styleCatMcat->extra_percent}}</td>
+                                                                                <td><?= ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 ?></td>
+                                                                            
+                                                                                <td><?= $styleCatMcat->extra_percent != 0 ? (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100) + $styleCatMcat->consumption: 0  ?></td> 
+                                                                            </tr>
+                                                                            @endforeach
+                                                                        @endforeach
+                                                                        @endif
                                                                         </tbody>
                                                                     </table>
                                                                     <br>
@@ -712,22 +727,25 @@
                                                             <div class="profile-user-info">
                                                                 <div class="widget-body" id="" >
                                                                     <table id="bomCostingTable"
-                                                                           class="custom-font-table table table-bordered table-responsive">
+                                                                           class="custom-font-table table table-bordered">
                                                                         <thead>
                                                                         <tr>
                                                                             <th>Main Category</th>
                                                                             <th>Item</th>
-                                                                            <!--th>Item Code</th-->
-                                                                            <th>Description</th>
-                                                                            <th>Color</th>
+                                                                            
+                                                                            <th>Item Description</th>
+                                                                            <th>Supplier</th>
+                                                                            <th width="130">Article No/ Item Code</th>
+                                                                            <th width="130">Color/ Shade</th>
                                                                             <th>Size / Width</th>
-                                                                            <th>Article</th>
+                                                                            <th >Thread Brand</th>
+                                                                        
                                                                             <th>Composition</th>
                                                                             <th>Construction</th>
-                                                                            <th>Supplier</th>
+                                                                            
                                                                             <th>Consumption</th>
                                                                             <th>Extra (%)</th>
-                                                                            <th>Unit</th>
+                                                                            <th>UoM</th>
                                                                             <th>Terms</th>
                                                                             <th>FOB</th>
                                                                             <th>L/C</th>
@@ -737,28 +755,31 @@
                                                                         </tr>
                                                                         </thead>
                                                                         <tbody>
-                                                                        <?php if(!empty($other_cost)){?>
-                                                                        <?php if($other_cost->agent_fob != 0){?>
-                                                                        <?php if(count($styleCatMcatFabs) > 0){?>
+                                                            @if(!empty($other_cost))
+                                                                @if($other_cost->agent_fob != 0)
+                                                                    @if(count($styleCatMcatFabs) > 0)
                                                                         <tr>
 
-                                                                            <?php
-                                                                            $netFab = 0;
-                                                                            foreach ($styleCatMcatFabs as $styleCatMcat) {
+                                                                            @php
+                                                                            $netFab = 0; @endphp
+                                                                            @foreach ($styleCatMcatFabs as $styleCatMcat) @php
                                                                             $thisUnit = $styleCatMcat->precost_unit_price;
                                                                             $thisTotal = ($thisUnit + $thisUnit * ($styleCatMcat->extra_percent / 100)) * $styleCatMcat->consumption;
                                                                             $netFab = $netFab + $thisTotal;
-                                                                            ?>
+                                                                            @endphp
                                                                             <td> {{ $styleCatMcat->mcat_name}}</td>
                                                                             <td>{{ $styleCatMcat->item_name}}</td>
-                                                                            <!-- <td>{{ $styleCatMcat->item_code}}</td> -->
+                                                                            
                                                                             <td>{{ $styleCatMcat->item_description}}</td>
+                                                                            <td width="80">{{ $styleCatMcat->sup_name}}</td>
+                                                                            <td width="80">{{ $styleCatMcat->art_name}}</td>
                                                                             <td width="80">{{ $styleCatMcat->clr_name}}</td>
                                                                             <td>{{ $styleCatMcat->size}}</td>
-                                                                            <td width="80">{{ $styleCatMcat->art_name}}</td>
+                                                                            <td>{{ $styleCatMcat->thread_brand}}</td>
+                                                                            
                                                                             <td>{{ $styleCatMcat->composition}}</td>
                                                                             <td>{{ $styleCatMcat->construction}}</td>
-                                                                            <td width="80">{{ $styleCatMcat->sup_name}}</td>
+                                                                            
                                                                             <td>{{ $styleCatMcat->consumption}}</td>
                                                                             <td>{{ $styleCatMcat->extra_percent}}</td>
                                                                             <td width="80">{{ $styleCatMcat->uom}}</td>
@@ -769,7 +790,7 @@
                                                                             <td>{{ $thisUnit}}</td>
                                                                             <th>{{ $thisTotal}}</th>
                                                                         </tr>
-                                                                        <?php } ?>
+                                                                    @endforeach
                                                                         <tr>
                                                                         </tr>
                                                                         <tr>
@@ -779,34 +800,38 @@
                                                                             </th>
                                                                             <th>{{ $netFab }}</th>
                                                                         </tr>
-                                                                        <?php } ?>
-                                                                        <?php if(count($styleCatMcatSwings) > 0){?>
+                                                                        @endif
+                                                                        @if(count($styleCatMcatSwings) > 0)
                                                                         <tr>
-                                                                            <?php
-                                                                            $netSwings = 0;
-                                                                            foreach ($styleCatMcatSwings as $styleCatMcat) {
+                                                                            @php
+                                                                            $netSwings = 0; @endphp
+                                                                            @foreach ($styleCatMcatSwings as $styleCatMcat) @php
                                                                             $thisUnit = $styleCatMcat->precost_unit_price;
                                                                             $thisTotal = ($thisUnit + $thisUnit * ($styleCatMcat->extra_percent / 100)) * $styleCatMcat->consumption;
                                                                             $netSwings = $netSwings + $thisTotal;
-                                                                            ?>
+                                                                            @endphp
                                                                             <td>{{ $styleCatMcat->mcat_name}}</td>
                                                                             <td>
                                                                             {{ $styleCatMcat->item_name}}</td>
-                                                                            <!-- <td>{{ $styleCatMcat->item_code}}</td> -->
+                                                                            
                                                                             <td>
                                                                             {{ $styleCatMcat->item_description}}</td>
+                                                                            <td width="80">
+                                                                            {{ $styleCatMcat->sup_name}}</td>
+                                                                            <td width="80">
+                                                                            {{ $styleCatMcat->art_name}}</td>
                                                                             <td width="80">
                                                                             {{ $styleCatMcat->clr_name}}</td>
                                                                             <td>
                                                                             {{ $styleCatMcat->size}}</td>
-                                                                            <td width="80">
-                                                                            {{ $styleCatMcat->art_name}}</td>
+                                                                            <td>
+                                                                            {{ $styleCatMcat->thread_brand}}</td>
+                                                                            
                                                                             <td>
                                                                             {{ $styleCatMcat->composition}}</td>
                                                                             <td>
                                                                             {{ $styleCatMcat->construction}}</td>
-                                                                            <td width="80">
-                                                                            {{ $styleCatMcat->sup_name}}</td>
+                                                                            
                                                                             <td>
                                                                             {{ $styleCatMcat->consumption}}</td>
                                                                             <td>
@@ -825,7 +850,7 @@
                                                                             {{ $thisUnit }} </td>
                                                                             <th>{{ $thisTotal }}</th>
                                                                         </tr>
-                                                                        <?php } ?>
+                                                                        @endforeach
                                                                         <tr>
                                                                         </tr>
                                                                         <tr>
@@ -835,26 +860,29 @@
                                                                             </th>
                                                                             <th>{{ $netSwings }}</th>
                                                                         </tr>
-                                                                        <?php } ?>
-                                                                        <?php if(count($styleCatMcatFinishing) > 0){?>
+                                                                        @endif
+                                                                    @if(count($styleCatMcatFinishing) > 0)
                                                                         <tr>
-                                                                            <?php
-                                                                            $netFinishing = 0;
-                                                                            foreach ($styleCatMcatFinishing as $styleCatMcat) {
+                                                                            @php
+                                                                            $netFinishing = 0; @endphp
+                                                                            @foreach ($styleCatMcatFinishing as $styleCatMcat) @php
                                                                             $thisUnit = $styleCatMcat->precost_unit_price;
                                                                             $thisTotal = ($thisUnit + $thisUnit * ($styleCatMcat->extra_percent / 100)) * $styleCatMcat->consumption;
                                                                             $netFinishing = $netFinishing + $thisTotal;
-                                                                            ?>
+                                                                            @endphp
                                                                             <td>{{ $styleCatMcat->mcat_name}}</td>
                                                                             <td>{{ $styleCatMcat->item_name}}</td>
-                                                                            <!-- <td>{{ $styleCatMcat->item_code}}</td> -->
+                                                                            
                                                                             <td>{{ $styleCatMcat->item_description}}</td>
+                                                                            <td width="80">{{ $styleCatMcat->sup_name}}</td>
+                                                                            <td width="80">{{ $styleCatMcat->art_name}}</td>
                                                                             <td width="80">{{ $styleCatMcat->clr_name}}</td>
                                                                             <td>{{ $styleCatMcat->size}}</td>
-                                                                            <td width="80">{{ $styleCatMcat->art_name}}</td>
+                                                                            <td>{{ $styleCatMcat->thread_brand}}</td>
+                                                                            
                                                                             <td>{{ $styleCatMcat->composition}}</td>
                                                                             <td>{{ $styleCatMcat->construction}}</td>
-                                                                            <td width="80">{{ $styleCatMcat->sup_name}}</td>
+                                                                            
                                                                             <td>{{ $styleCatMcat->consumption}}</td>
                                                                             <td>{{ $styleCatMcat->extra_percent}}</td>
                                                                             <td width="80">{{ $styleCatMcat->uom}}</td>
@@ -865,7 +893,7 @@
                                                                             <td>{{ $thisUnit }} </td>
                                                                             <th>{{ $thisTotal }}</th>
                                                                         </tr>
-                                                                        <?php } ?>
+                                                                    @endforeach
                                                                         <tr>
                                                                         </tr>
                                                                         <tr>
@@ -875,9 +903,9 @@
                                                                             </th>
                                                                             <th>{{ $netFinishing }}</th>
                                                                         </tr>
-                                                                        <?php } ?>
-                                                                        <?php if(count($special_operations) > 0) {?>
-                                                                        <?php foreach ($special_operations as $special_operation) {?>
+                                                                    @endif
+                                                                        @if(count($special_operations) > 0) 
+                                                                        @foreach ($special_operations as $special_operation)
                                                                         <tr>
                                                                             <td colspan='10'
                                                                                 class='text-center'>{{$special_operation->opr_name}}</td>
@@ -894,7 +922,8 @@
                                                                                 {{$special_operation->unit_price}}
                                                                             </td>
                                                                         </tr>
-                                                                        <?php } }?>
+                                                                        @endforeach
+                                                                         @endif
                                                                         <tr>
                                                                             <td colspan="10"
                                                                                 class="text-center">Testing Cost
@@ -959,9 +988,9 @@
                                                                                 %
                                                                             </td>
                                                                             <td>
-                                                                                <?php
+                                                                                @php
                                                                                 $buyer_comm = number_format(($other_cost->net_fob * ($other_cost->buyer_comission_percent / 100)), 2, '.', '');
-                                                                                ?>
+                                                                                @endphp
                                                                                 {{ $buyer_comm }}
                                                                             </td>
                                                                             <td>
@@ -987,9 +1016,9 @@
                                                                                 %
                                                                             </td>
                                                                             <td>
-                                                                                <?php
+                                                                                @php
                                                                                 $agent_comm = number_format(($other_cost->buyer_fob * ($other_cost->agent_comission_percent / 100)), 2, '.', '');
-                                                                                ?>
+                                                                                @endphp
                                                                                 {{ $agent_comm }}
                                                                             </td>
                                                                             <td>
@@ -1012,21 +1041,22 @@
                                                                                 {{ isset($other_cost->agent_fob)?$other_cost->agent_fob:''}}
                                                                             </th>
                                                                         </tr>
-                                                                        <?php }else{?>
+                                                                        @else
                                                                         <tr>
                                                                             <td colspan="19"><h4
                                                                                     class="text-center">No
                                                                                     Costing found for this
                                                                                     style</h4></td>
                                                                         </tr>
-                                                                        <?php    } }else{ ?>
+                                                                           @endif
+                                                                            @else
                                                                         <tr>
                                                                             <td colspan="19"><h4
                                                                                     class="text-center">No
                                                                                     Costing found for this
                                                                                     style</h4></td>
                                                                         </tr>
-                                                                        <?php } ?>
+                                                                        @endif
                                                                         </tbody>
                                                                     </table>
                                                                     <br>

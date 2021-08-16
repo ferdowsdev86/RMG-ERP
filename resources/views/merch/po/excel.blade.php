@@ -18,7 +18,7 @@
     <tr>
         <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Buyer :</th>
         <td colspan="2"
-            style="font-weight: bold; font-size:11px; border:1px solid black;">{!! $order->b_name??'' !!}</td>
+            style="font-weight: bold; font-size:11px; border:1px solid black;">{{$order->b_name??''}}</td>
 
 
         <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Unit</th>
@@ -34,36 +34,36 @@
 
         <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Style No</th>
         <td colspan="2"
-            style="font-weight: bold; font-size:11px; border:1px solid black;">{!! $order->stl_no??'' !!}</td>
+            style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $order->stl_no??'' }}</td>
     </tr>
     <tr>
         <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Season No</th>
         <td colspan="2"
-            style="font-weight: bold; font-size:11px; border:1px solid black;">{!! $order->se_name??'' !!}</td>
+            style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $order->se_name??'' }}</td>
 
         <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Po No</th>
         <td colspan="2"
-            style="font-weight: bold; font-size:11px; border:1px solid black;">{!! $order->po_no??'' !!}</td>
+            style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $order->po_no??'' }}</td>
     </tr>
 
     <tr>
         <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Po Qty</th>
         <td colspan="2"
-            style="font-weight: bold; font-size:11px;  text-align: left; border:1px solid black;">{!! $order->po_qty??'' !!}</td>
+            style="font-weight: bold; font-size:11px;  text-align: left; border:1px solid black;">{{ $order->po_qty??'' }}</td>
 
         <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Po Ex FTY</th>
         <td colspan="2"
-            style="font-weight: bold; font-size:11px; border:1px solid black;">{!! $order->po_ex_fty??'' !!}</td>
+            style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $order->po_ex_fty??'' }}</td>
     </tr>
 
     <tr>
         <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Country Name</th>
         <td colspan="2"
-            style="font-weight: bold; font-size:11px; border:1px solid black;">{!! $order->cnt_name??'' !!}</td>
+            style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $order->cnt_name??'' }}</td>
 
         <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Color</th>
         <td colspan="2"
-            style="font-weight: bold; font-size:11px; border:1px solid black;">{!! $order->clr_name??'' !!}</td>
+            style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $order->clr_name??'' }}</td>
     </tr>
 
 </table>

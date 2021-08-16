@@ -619,59 +619,114 @@ class NewStyleController extends Controller
         ->editColumn('agent_fob', function ($data) use ($styleFOB) {
             return $styleFOB[$data->stl_id]??0;
         })
+        // ->editColumn('action', function ($data) use ($styleOrder) {
+        //     $return = '<div class="btn-group" >';
+        //     if(isset($styleOrder[$data->stl_id])){
+        //       $return .= "<a class=\"btn btn-sm btn-primary text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'>
+        //             <i class=\"ace-icon fa fa-copy bigger-120\"></i>
+        //       </a>";
+        //       //View
+        //       $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Style">
+        //       <i class="las la-eye"></i>
+        //   </a>';
+        //     }else{
+        //       $return .= "<a href=".url('merch/style/edit/'.$data->stl_id)." class=\"btn btn-sm btn-primary\" data-toggle=\"tooltip\" title=\"Edit Style\">
+        //             <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
+        //       </a>";
+        //     }
+        //     if(!isset($styleOrder[$data->stl_id])){
+        //       // BOM
+        //       $bomStatus = ($data->bom_status == 1)?'Edit Style BOM':'Create Style BOM';
+        //       $bomClass = ($data->bom_status == 1)?'btn-primary':'btn-warning';
+        //       $return .= '<a href="'.url('merch/style/bom/'.$data->stl_id).'" class="btn btn-sm text-white '.$bomClass.'" data-toggle="tooltip" title="'.$bomStatus.'">
+        //           <i class="las la-clipboard-list"></i>
+        //       </a>';
+
+        //       //View
+        //         $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Style">
+        //           <i class="las la-eye"></i>
+        //       </a>';
+
+        //       // Costing
+        //       $costingStatus = ($data->bom_status == 1)?'Edit Style Costing':'Create Style Costing';
+        //       $costingClass = ($data->costing_status == 1)?'btn-primary':'btn-warning';
+        //       $return .= '<a href="'.url('merch/style/costing/'.$data->stl_id).'" class="btn btn-sm text-white '.$costingClass.'" data-toggle="tooltip" title="'.$costingStatus.'">
+        //           <i class="las la-file-invoice-dollar"></i>
+        //       </a>';
+        //     }
+        //       // process to order
+        //       if($data->bom_status == 1 && $data->costing_status == 1){
+        //         $return .= '<a href="'.url('merch/orders/create?stl_id='.$data->stl_id).'" class="btn btn-sm btn-success" data-toggle="tooltip" title="Process To Order">
+        //             <i class="ace-icon fa fa-cart-plus"></i>
+        //         </a>';
+        //       }
+
+        //       //Bom
+        //       $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Bom">
+        //       <i class="las la-eye"></i>
+        //   </a>';
+        //     $return .= "</div>";
+
+
+        //     return $return;
+        // })
+
         ->editColumn('action', function ($data) use ($styleOrder) {
-            $return = '<div class="btn-group" >';
-            if(isset($styleOrder[$data->stl_id])){
-              $return .= "<a class=\"btn btn-sm btn-primary text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'>
-                    <i class=\"ace-icon fa fa-copy bigger-120\"></i>
-              </a>";
-              //View
-              $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Style">
-              <i class="las la-eye"></i>
-          </a>';
-            }else{
-              $return .= "<a href=".url('merch/style/edit/'.$data->stl_id)." class=\"btn btn-sm btn-primary\" data-toggle=\"tooltip\" title=\"Edit Style\">
-                    <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-              </a>";
+          $return = "<center><div class=\"btn-group \">
+          <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
+              <i class=\"las la-cog action-icon-group\"></i>
+          </a>";
+          $return .= "<div class=\"dropdown-menu\">";
+          if(isset($styleOrder[$data->stl_id])){
+            $return .= "<a class=\"dropdown-item btn btn-sm  text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'>
+                  <i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i>
+            </a>";
+            //View
+            $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style">
+            <i class="las la-eye icon-action"></i>
+        </a>';
+          }else{
+            $return .= "<a href=".url('merch/style/edit/'.$data->stl_id)." class=\"dropdown-item btn btn-sm btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\">
+                  <i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i>
+            </a>";
+          }
+          if(!isset($styleOrder[$data->stl_id])){
+            // BOM
+            $bomStatus = ($data->bom_status == 1)?'Edit Style BOM':'Create Style BOM';
+            $bomClass = ($data->bom_status == 1)?'icon-color-edit':'icon-color-bom';
+            $return .= '<a href="'.url('merch/style/bom/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="'.$bomStatus.'">
+                <i class="las la-clipboard-list '.$bomClass.'"></i>
+            </a>';
+
+            //View
+              $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style">
+                <i class="las la-eye icon-action"></i>
+            </a>';
+
+            // Costing
+            $costingStatus = ($data->costing_status == 1)?'Edit Style Costing':'Create Style Costing';
+            $costingClass = ($data->costing_status == 1)?'icon-color-edit':'icon-color-bom';
+            $return .= '<a href="'.url('merch/style/costing/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="'.$costingStatus.'">
+                <i class="las la-file-invoice-dollar '.$costingClass.'"></i>
+            </a>';
+          }
+            // process to order
+            if($data->bom_status == 1 && $data->costing_status == 1){
+              $return .= '<a href="'.url('merch/orders/create?stl_id='.$data->stl_id).'" class="dropdown-item btn btn-sm" data-toggle="tooltip" title="Process To Order">
+                  <i class="ace-icon fa fa-cart-plus icon-color-orderTOpo"></i>
+              </a>';
             }
-            if(!isset($styleOrder[$data->stl_id])){
-              // BOM
-              $bomStatus = ($data->bom_status == 1)?'Edit Style BOM':'Create Style BOM';
-              $bomClass = ($data->bom_status == 1)?'btn-primary':'btn-warning';
-              $return .= '<a href="'.url('merch/style/bom/'.$data->stl_id).'" class="btn btn-sm text-white '.$bomClass.'" data-toggle="tooltip" title="'.$bomStatus.'">
-                  <i class="las la-clipboard-list"></i>
-              </a>';
 
-              //View
-                $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Style">
-                  <i class="las la-eye"></i>
-              </a>';
-
-              // Costing
-              $costingStatus = ($data->bom_status == 1)?'Edit Style Costing':'Create Style Costing';
-              $costingClass = ($data->costing_status == 1)?'btn-primary':'btn-warning';
-              $return .= '<a href="'.url('merch/style/costing/'.$data->stl_id).'" class="btn btn-sm text-white '.$costingClass.'" data-toggle="tooltip" title="'.$costingStatus.'">
-                  <i class="las la-file-invoice-dollar"></i>
-              </a>';
-            }
-              // process to order
-              if($data->bom_status == 1 && $data->costing_status == 1){
-                $return .= '<a href="'.url('merch/orders/create?stl_id='.$data->stl_id).'" class="btn btn-sm btn-success" data-toggle="tooltip" title="Process To Order">
-                    <i class="ace-icon fa fa-cart-plus"></i>
-                </a>';
-              }
-
-              //Bom
-              $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Bom">
-              <i class="las la-eye"></i>
-          </a>';
-            $return .= "</div>";
+            //Bom
+            $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white" data-toggle="tooltip" title="View Bom">
+            <i class="las la-eye icon-action"></i>
+        </a>';
+          $return .= "</div></div></center>";
 
 
-            return $return;
-        })
+          return $return;
+      })
 
-        
         ->rawColumns(['stl_img_link','se_name','b_name','stl_no','action'])
         ->make(true);
   }
@@ -1023,6 +1078,8 @@ class NewStyleController extends Controller
       'techpack'
     ));
   }
+
+
 
   public function removeGalleryImage(Request $request){
     $im_id = $request->im_id;
@@ -1906,7 +1963,26 @@ class NewStyleController extends Controller
                   ->leftJoin("mr_season AS se", "se.se_id", "=", "s.mr_season_se_id")
                   ->where("s.stl_id", $stylebom_id)
                   ->first();
-              //dd($style);exit;
+
+          function multiexplode ($delimiters,$string) {
+
+            $ready = str_replace($delimiters, $delimiters[0], $string);
+            $launch = explode($delimiters[0], $ready);
+            return  $launch;
+                }
+          
+            $text =$style->techpack;
+            $exploded = multiexplode(array("/",".","¿"),$text);
+            // dd (count($exploded));
+            if(count($exploded)==1)
+            {
+              $uploaded_techpack=null;
+            }
+            else
+            {
+            $uploaded_techpack=$exploded[4].'.'.end($exploded);
+            }
+              //dd($uploaded_techpack);exit;
 
               $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
 
@@ -1944,7 +2020,8 @@ class NewStyleController extends Controller
                           ->leftJoin('mr_construction','mr_stl_bom_n_costing.mr_construction_id','=','mr_construction.id')
                           ->leftJoin('mr_material_color','mr_stl_bom_n_costing.clr_id','=','mr_material_color.clr_id')
                           ->where('mr_stl_bom_n_costing.mr_style_stl_id',$stylebom_id)
-                          ->get();
+                          ->get()
+                          ->groupBy('mcat_name');
       $styleCatMcatFabs = DB::table("mr_stl_bom_n_costing")
                             ->leftJoin('mr_material_category','mr_stl_bom_n_costing.mr_material_category_mcat_id','=','mr_material_category.mcat_id')
                             ->leftJoin('mr_cat_item','mr_stl_bom_n_costing.mr_cat_item_id','=','mr_cat_item.id')
@@ -2013,7 +2090,8 @@ class NewStyleController extends Controller
         "other_cost",
         "special_operations",
         "orders",
-        'style_steps'
+        'style_steps',
+        'uploaded_techpack'
       ));
 
     }
@@ -2080,7 +2158,25 @@ class NewStyleController extends Controller
                 ->leftJoin('mr_garment_type AS g', 'g.gmt_id', '=', 's.gmt_id')
                 ->where('s.stl_id',$id)
                 ->first();
-               // dd($style);
+        function multiexplode ($delimiters,$string) {
+
+          $ready = str_replace($delimiters, $delimiters[0], $string);
+          $launch = explode($delimiters[0], $ready);
+          return  $launch;
+              }
+        
+          $text =$style->techpack;
+          $exploded = multiexplode(array("/",".","¿"),$text);
+          // dd (count($exploded));
+          if(count($exploded)==1)
+          {
+            $uploaded_techpack=null;
+          }
+          else
+          {
+          $uploaded_techpack=$exploded[4].'.'.end($exploded);
+          }
+               //dd($uploaded_techpack);
     $sampleTypeList   = SampleType::where('b_id',$style->b_id)->pluck('sample_name','sample_id');
     // $sizegroup        = ProductSize::where('b_id',$style->b_id)->where('size_grp_product_type',$style->prd_type_id)->pluck('mr_product_pallete_name', 'mr_product_size_group_id');
     $season  = Season::where('b_id','=',$style->b_id)->pluck('se_name','se_id');
@@ -2375,7 +2471,8 @@ class NewStyleController extends Controller
       'sizeGroupDatatoShow',
       'sizegroupListModal',
       'style_id',
-      'pdSizeList'
+      'pdSizeList',
+      'uploaded_techpack'
     ));
     } else {
       return view('merch/style/style_new_copy_form', compact('stylelist'));
@@ -2768,7 +2865,26 @@ class NewStyleController extends Controller
                 ->leftJoin('mr_garment_type AS g', 'g.gmt_id', '=', 's.gmt_id')
                 ->where('s.stl_id',$id)
                 ->first();
-               // dd($style);
+
+                function multiexplode ($delimiters,$string) {
+
+                  $ready = str_replace($delimiters, $delimiters[0], $string);
+                  $launch = explode($delimiters[0], $ready);
+                  return  $launch;
+                      }
+                
+                  $text =$style->techpack;
+                  $exploded = multiexplode(array("/",".","¿"),$text);
+                  // dd (count($exploded));
+                  if(count($exploded)==1)
+                  {
+                    $uploaded_techpack=null;
+                  }
+                  else
+                  {
+                  $uploaded_techpack=$exploded[4].'.'.end($exploded);
+                  }
+                //dd($uploaded_techpack);
     $sampleTypeList   = SampleType::where('b_id',$style->b_id)->pluck('sample_name','sample_id');
     $samples = DB::table("mr_stl_sample AS ss")
                         ->where("ss.stl_id", $id)
@@ -3019,7 +3135,8 @@ class NewStyleController extends Controller
       'sizegroupListModal',
       'sizeGroupDatatoShow',
       'style_id',
-      'pdSizeList'
+      'pdSizeList',
+      'uploaded_techpack'
     ));
     } else {
       return view('merch/style/style_new_copy_form', compact('stylelist'));

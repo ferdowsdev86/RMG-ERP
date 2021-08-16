@@ -13,6 +13,7 @@ use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\StyleSpecialMachine;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Exports\Merch\StyleBomExport;
+use App\Exports\Merch\StyleCostingExport;
 use Maatwebsite\Excel\Facades\Excel;
 use DB;
 use Illuminate\Http\Request;
@@ -283,7 +284,7 @@ class BOMController extends Controller
     	}
     }
 
-	public function bomSingleView(Request $request,$styleId=null){
+	public function bomSingleView(Request $request,$styleId){
 		try {
 			$data = [];
 			$stylebom_id=$styleId;
@@ -358,24 +359,70 @@ class BOMController extends Controller
 								->get()
 								->groupBy('mcat_name');
 
-
-
-
-
-
-
-			//dd($styleCatMcats);exit;
-
-
-
-			// $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
-
-						$styleImages =[];
+			$data['styleCatMcatFabs'] = DB::table("mr_stl_bom_n_costing")
+								->leftJoin('mr_material_category','mr_stl_bom_n_costing.mr_material_category_mcat_id','=','mr_material_category.mcat_id')
+								->leftJoin('mr_cat_item','mr_stl_bom_n_costing.mr_cat_item_id','=','mr_cat_item.id')
+								->leftJoin('mr_supplier','mr_stl_bom_n_costing.mr_supplier_sup_id','=','mr_supplier.sup_id')
+								->leftJoin('mr_article','mr_stl_bom_n_costing.mr_article_id','=','mr_article.id')
+								->leftJoin('mr_composition','mr_stl_bom_n_costing.mr_composition_id','=','mr_composition.id')
+								->leftJoin('mr_construction','mr_stl_bom_n_costing.mr_construction_id','=','mr_construction.id')
+								->leftJoin('mr_material_color','mr_stl_bom_n_costing.clr_id','=','mr_material_color.clr_id')
+								->where('mr_stl_bom_n_costing.mr_style_stl_id',$stylebom_id)
+								->where('mr_stl_bom_n_costing.mr_material_category_mcat_id',1)
+								->get();
+	
+		  $data['styleCatMcatSwings'] = DB::table("mr_stl_bom_n_costing")
+								  ->leftJoin('mr_material_category','mr_stl_bom_n_costing.mr_material_category_mcat_id','=','mr_material_category.mcat_id')
+								  ->leftJoin('mr_cat_item','mr_stl_bom_n_costing.mr_cat_item_id','=','mr_cat_item.id')
+								  ->leftJoin('mr_supplier','mr_stl_bom_n_costing.mr_supplier_sup_id','=','mr_supplier.sup_id')
+								  ->leftJoin('mr_article','mr_stl_bom_n_costing.mr_article_id','=','mr_article.id')
+								  ->leftJoin('mr_composition','mr_stl_bom_n_costing.mr_composition_id','=','mr_composition.id')
+								  ->leftJoin('mr_construction','mr_stl_bom_n_costing.mr_construction_id','=','mr_construction.id')
+								  ->leftJoin('mr_material_color','mr_stl_bom_n_costing.clr_id','=','mr_material_color.clr_id')
+								  ->where('mr_stl_bom_n_costing.mr_style_stl_id',$stylebom_id)
+								  ->where('mr_stl_bom_n_costing.mr_material_category_mcat_id',2)
+								  ->get();
+	
+		  $data['styleCatMcatFinishing'] = DB::table("mr_stl_bom_n_costing")
+									->leftJoin('mr_material_category','mr_stl_bom_n_costing.mr_material_category_mcat_id','=','mr_material_category.mcat_id')
+									->leftJoin('mr_cat_item','mr_stl_bom_n_costing.mr_cat_item_id','=','mr_cat_item.id')
+									->leftJoin('mr_supplier','mr_stl_bom_n_costing.mr_supplier_sup_id','=','mr_supplier.sup_id')
+									->leftJoin('mr_article','mr_stl_bom_n_costing.mr_article_id','=','mr_article.id')
+									->leftJoin('mr_composition','mr_stl_bom_n_costing.mr_composition_id','=','mr_composition.id')
+									->leftJoin('mr_construction','mr_stl_bom_n_costing.mr_construction_id','=','mr_construction.id')
+									->leftJoin('mr_material_color','mr_stl_bom_n_costing.clr_id','=','mr_material_color.clr_id')
+									->where('mr_stl_bom_n_costing.mr_style_stl_id',$stylebom_id)
+									->where('mr_stl_bom_n_costing.mr_material_category_mcat_id',3)
+									->get();
+		  //dd($styleCatMcats);exit;
+		  $data['special_operations'] = DB::table("mr_style_operation_n_cost AS oc")
+								  ->leftJoin("mr_operation AS o", "oc.mr_operation_opr_id","=","o.opr_id")
+								  ->where("oc.mr_style_stl_id", $stylebom_id)
+								  ->where("oc.opr_type", 2)
+								  ->get();
+	
+		  $data['other_cost'] = BomOtherCosting::where('mr_style_stl_id', $stylebom_id)->first();
+		  // dd($other_cost);exit;
+		  $data['orders'] = DB::table('mr_order_entry')
+					  ->leftJoin('mr_buyer','mr_order_entry.mr_buyer_b_id','=','mr_buyer.b_id')
+					  ->leftJoin('mr_brand','mr_order_entry.mr_brand_br_id','=','mr_brand.br_id')
+					  ->leftJoin('mr_season','mr_order_entry.mr_season_se_id','=','mr_season.se_id')
+					  ->where('mr_style_stl_id', $stylebom_id)
+					  ->get();
+		  // $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
+	
+					  $styleImages =[];
+						//dd($request->costingExport);
 
 						if(isset($request->export)){
 							$filename = 'Style-Bom';
 							$filename .= '.xlsx';
 							return Excel::download(new StyleBomExport($data), $filename);
+						}
+						if(isset($request->costingExport)){
+							$filename = 'Style-Costing';
+							$filename .= '.xlsx';
+							return Excel::download(new StyleCostingExport($data), $filename);
 						}
 
 

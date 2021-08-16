@@ -42,7 +42,15 @@
                            class="btn btn-outline-success btn-sm pull-right"> <i class="fa fa-plus"></i> Add Costing</a>
                         <a href="{{ url('merch/orders')}}" target="_blank"
                            class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> Order List</a>
+                        {{-- <a href="{{ url('merch/orders')}}" target="_blank"
+                           class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> Order List</a>  --}}
+                        <a class="btn btn-sm btn-info hidden-print" 
+                        href='{{ url("merch/order/orderSingleview/$order->order_id?export=excel") }}'
+                        data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                  <i class="fa fa-file-excel-o"></i>
+                        </a>     
                         &nbsp;
+                        {{-- /merch/sample/sample_requisition_view/{{ $id }}?export=excel --}}
                     </li>
                 </ul><!-- /.breadcrumb -->
             </div>

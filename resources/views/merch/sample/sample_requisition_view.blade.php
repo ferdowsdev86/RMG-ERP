@@ -371,6 +371,11 @@
                 
             }
 
+            .hrad-space{
+                display: inline-block;
+                width: 122px;
+            }
+
             @media print {
 
 
@@ -418,16 +423,18 @@
         </li>
         <li class="active">Sample Requisition VIEW</li>
         <li class="top-nav-btn">
+
+            <a class="btn btn-sm btn-info hidden-print" href="/merch/sample/sample_requisition_view/{{ $id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                  <i class="fa fa-file-excel-o"></i>
+                                </a>
             <button class="btn btn-xs btn-primary pull-right hidden-print"
                     onclick="printDivStyleProfile()"
-                    style="border-radius: 5px;"><span class="glyphicon glyphicon-print"
-                                                      aria-hidden="true"></span> Print
+                    style="border-radius: 5px;margin-left: 5px;
+    height: 25px;"><span class="glyphicon glyphicon-print"
+                                                      aria-hidden="true"></span> 
+                                                      <i class="las la-print"></i>
             </button>
-           <a class="btn btn-sm btn-info hidden-print" 
-           href="/merch/sample/sample_requisition_view/{{ $id }}?export=excel" 
-             data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
-                  <i class="fa fa-file-excel-o"></i>
-            </a>
+           
         </li>
     </ul><!-- /.breadcrumb -->
     
@@ -448,21 +455,24 @@
                             </h4>
                             </div>
                            </div> --}}
-                           <p style="text-align:center;font-weight: bold; "> <strong style="font-size: 25px;">{{$unit}}</strong></p>
+                           <p style="text-align:center;font-weight: bold; "> <strong style="font-size: 25px;">{{$unit->hr_unit_name}}</strong></p>
                         </div>
                     </div>
+                    {{-- @php
+                    dd($unit);
+                    @endphp --}}
                     <div class="row">
-                        <div class="col-md-12" style="padding-right:30px;">
+                        <div class="col-md-12">
                                 <div class="row ">
                                     <div class="col-md-12">
                                         {{-- class="widget-body" --}}
-                                        <div  style="border-radius:0;padding-left:15px">
+                                        <div  style="border-radius:0;">
                                             <div style="text-align: center;border: 2px solid #1b1b1c;font-weight:bold;font-size: 16px;"> SAMPLE REQUISITION FORM </div>
                                             <div style="padding-left:11px"  >
                                             <tr>
                                               <th style="width:50%;"> 
-                                                <p style="margin:0;padding:4px 20px"><strong>Atten </strong>: {{ $spl_man->as_name }}</p>
-                                                <p style="margin:0;padding:4px 20px"><strong>Merchandiser </strong>: {{ $splview->style }} </p>
+                                                <p style="margin:0;padding:4px 20px"><strong class="hrad-space">Atten </strong>: {{ $spl_man->as_name }}</p>
+                                                <p style="margin:0;padding:4px 20px"><strong class="hrad-space">Merchandiser </strong >: {{ $req_merchandiser->as_name }} </p>
                                               </th>
                                             </tr>
                                             </div>
@@ -487,30 +497,37 @@
           <p style="margin:0;padding:4px 10px"><strong >Garment Delivery Date</strong></p>
         </div>
         <div class="col-md-3" style="border:1px solid #ccc;border-left-style: none;border-top-style: none;border-bottom-style: none;">
-          <p style="margin:0;padding:4px 10px;">  :&nbsp;&nbsp;{{ $splview->buyer }}</p>
-          <p style="margin:0;padding:4px 10px">  :&nbsp;&nbsp;{{ $splview->style }}</p>
-          <p style="margin:0;padding:4px 10px">  :&nbsp;&nbsp;{{ $splview->prd_type_name }}</p>
-          <p style="margin:0;padding:4px 10px">  :&nbsp;&nbsp;{{ $splview->style_description }}</p>
-          <p style="margin:0;padding:4px 10px">  :&nbsp;&nbsp;{{ $splview->color }}</p>
-          <p style="margin:0;padding:4px 10px">  :&nbsp;&nbsp;{{ $splview->size }}</p>
-          <p style="margin:0;padding:4px 10px">  :&nbsp;&nbsp;{{ $splview->wash }}</p>
-          <p style="margin:0;padding:4px 10px">  :&nbsp;&nbsp;{{ $splview->sample_name }}</p>
-          <p style="margin:0;padding:4px 10px">  :&nbsp;&nbsp;{{ $splview->requisition_date }}</p>
-          <p style="margin:0;padding:4px 10px">  :&nbsp;&nbsp;{{ $splview->send_date }}</p>
+    <p style="margin:0;padding:4px 10px;"> <strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->buyer }}</strong></p>
+      <p style="margin:0;padding:4px 10px"><strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->style }}</strong></p>
+      <p style="margin:0;padding:4px 10px"><strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->prd_type_name }}</strong></p>
+      <p style="margin:0;padding:4px 10px"><strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->style_description }}</strong></p>
+      <p style="margin:0;padding:4px 10px"><strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->color }}</strong></p>
+      <p style="margin:0;padding:4px 10px"><strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->size }}</strong></p>
+      <p style="margin:0;padding:4px 10px"><strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->wash }}</strong></p>
+      <p style="margin:0;padding:4px 10px"><strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->sample_name }}</strong></p>
+      <p style="margin:0;padding:4px 10px"><strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->requisition_date }}</strong></p>
+      <p style="margin:0;padding:4px 10px"><strong>:&nbsp;&nbsp;&nbsp;&nbsp;{{ $splview->send_date }}</strong></p>
         </div>
         {{-- </div> --}}
-        <div class="col-md-3" style="border:1px solid #ccc; border-left-style: none;border-top-style: none;border-bottom-style: none;" >
+        <div class="col-md-3" style="border:1px solid #ccc; border-left-style: none;border-top-style: none;border-bottom-style: none;padding: 0;" >
                 <table class="table table-bordered" >
                 <thead>
                 <tr>
                 <th> Sample size</th>
                 <th> Qty</th>
                 </tr>
+
                 </thead>
                 <tbody>
+                    @foreach($requsitsize as $key=>$value)
                     <tr>
-                        <td> S </td>
-                        <td> 5 </td>
+                        <td> {{$key}} </td>
+                        <td> {{$value}} </td>
+                    </tr>
+                    @endforeach
+                    <tr>
+                    <td style="font-weight: bold;">Total :</td> 
+                    <td style="font-weight: bold;">{{ collect($requsitsize)->sum()}}</td> 
                     </tr>
                 </tbody>
                 </table>
@@ -557,10 +574,15 @@
         </div>
                         </div>
                    </div>
+        <div> {{-- BOM add --}}
+          {!!$BomRender!!}   
+        </div> {{-- End BOM --}}
                    </div>
-                </div> <!--panel-body-->
+ </div> <!--panel-body-->
             </div><!--main-content-inner-->
         </div><!--end main-content -->
+        
+
 
                         {{-- <div class="row">
                             <div class="col-md-12">

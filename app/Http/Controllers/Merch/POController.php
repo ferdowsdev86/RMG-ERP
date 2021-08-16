@@ -685,7 +685,7 @@ where  `order_id` = $getOrderID"));
                 return Excel::download(new PoBomExport($data), $filename);
             }
 
-            return view('merch.po.excel', $data);
+           
         } catch (\Exception $e) {
             $bug = $e->getMessage();
             toastr()->error($bug);

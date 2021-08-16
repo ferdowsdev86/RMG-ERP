@@ -208,23 +208,16 @@
 
                                               @foreach($specialOperation as $spo)
                                               <tr class="table-default">
-                                                <td colspan="5"><p class="capilize">{{ $spo->opr_name }}</p></td>
+                                                <td colspan="8"><p class="capilize">{{ $spo->opr_name }}</p></td>
                                                 <td> 1 </td>
                                                 <td> 0 </td>
                                                 <td>
-                                                  <select name="spuom[]" id="spuom-{{ $spo->id }}" class="form-control" >
-                                                    @foreach($uom as $key => $um)
-                                                      <option value="{{ $um }}" @if($um == $spo->uom) selected @endif>{{ $um }}</option>
-                                                    @endforeach
-                                                  </select>
+                                                  {{$spo->uom}}
                                                 </td>
                                                 <td colspan="4"></td>
 
                                                 <td>
-                                                  <input type="text" step="any" min="0" name="spunitprice[]" id="spunitprice-{{ $spo->id }}" class="form-control sp_price spunitprice action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $spo->unit_price??'0' }}">
-                                                  <input type="hidden" name="op_id[]" value="{{ $spo->id }}">
-                                                  <input type="hidden" name="opr_type[]" value="{{ $spo->opr_type }}">
-                                                  <input type="hidden" name="mr_operation_opr_id[]" value="{{ $spo->mr_operation_opr_id }}">
+                                                 {{ $spo->unit_price??'0' }}
                                                 </td>
                                                 <td>
                                                   <p id="sp-{{ $spo->id }}" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($spo->unit_price??'0'), 6,'.','') }}</p>

@@ -15,6 +15,8 @@ use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\SampleStyle;
 use App\Models\Merch\StyleSpecialMachine;
 use App\Packages\QueryExtra\QueryExtra;
+use App\Exports\Merch\PoCostingExport;
+use Maatwebsite\Excel\Facades\Excel;
 use DB;
 use Illuminate\Http\Request;
 
@@ -28,48 +30,60 @@ class CostingController extends Controller
     public function show(Request $request, $id)
     {
     	try {
-    		$po = PurchaseOrder::findOrFail($id);
-			if($po == null){
+			$data = [];
+			$data['id'] = $id;
+			
+
+    		$data['po'] = PurchaseOrder::findOrFail($id);
+			if($data['po'] == null){
 				toastr()->error("PO Not Found!");
 				return back();
 			}
-    		$orderId = $po->mr_order_entry_order_id;
-			$order = OrderEntry::orderInfoWithStyle($orderId);
+    		$data['orderId'] = $data['po']->mr_order_entry_order_id;
+			$data['order'] = OrderEntry::orderInfoWithStyle($data['orderId']);
 
-			if($order == null){
+			if($data['order'] == null){
 				toastr()->error("Order Not Found!");
 				return back();
 			}
 
 			// PO BOM & Costing
-			$getBom = PoBOM::getPoIdWisePoBOM($id);
-			$groupBom = collect($getBom->toArray())->groupBy('mcat_id',true);
+			$data['getBom'] = PoBOM::getPoIdWisePoBOM($id);
+			$data['groupBom'] = collect($data['getBom']->toArray())->groupBy('mcat_id',true);
 
-			$specialOperation = MrPoOperationNCost::getPoIdWiseOperationInfo($id, 2);
-			$otherCosting = MrPoBomOtherCosting::getOpIdWisePoOtherCosting($id);
+			$data['specialOperation'] = MrPoOperationNCost::getPoIdWiseOperationInfo($id, 2);
+			$data['otherCosting'] = MrPoBomOtherCosting::getOpIdWisePoOtherCosting($id);
 
 			// order costing info
-			$orderCosting = OrderBOM::getOrderIdWiseOrderBOM($orderId);
-			$orderCosting = collect($orderCosting->toArray())->keyBy('id')->toArray();
+			$data['orderCosting'] = OrderBOM::getOrderIdWiseOrderBOM($data['orderId']);
+			$data['orderCosting'] = collect($data['orderCosting']->toArray())->keyBy('id')->toArray();
 
-			$ordSPOperation = OrderOperationNCost::getOrderIdWiseOperationInfo($orderId, 2);
-			$ordOthCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($orderId);
+			$data['ordSPOperation'] = OrderOperationNCost::getOrderIdWiseOperationInfo($data['orderId'], 2);
+			$data['ordOthCosting'] = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($data['orderId']);
 			// other operation
-			$samples = SampleStyle::getStyleIdWiseSampleName($order->mr_style_stl_id);
-		    $operations = OperationCost::getStyleIdWiseOperationCostName($order->mr_style_stl_id);
-		    $machines = StyleSpecialMachine::getStyleIdWiseSpMachineName($order->mr_style_stl_id);
+			$data['samples'] = SampleStyle::getStyleIdWiseSampleName($data['order']->mr_style_stl_id);
+		    $data['operations'] = OperationCost::getStyleIdWiseOperationCostName($data['order']->mr_style_stl_id);
+		    $data['machines'] = StyleSpecialMachine::getStyleIdWiseSpMachineName($data['order']->mr_style_stl_id);
 		    // cache data
-		    $getUnit = unit_by_id();
-		    $getSupplier = supplier_by_id();
-        	$getArticle = article_by_id();
-        	$getItem = item_by_id();
-		    $getColor = material_color_by_id();
-		    $itemCategory = item_category_by_id();
-		    $getBuyer = buyer_by_id();
-		    $uom = uom_by_id();
-			$uom = collect($uom)->pluck('measurement_name','id');
+		    $data['getUnit'] = unit_by_id();
+		    $data['getSupplier'] = supplier_by_id();
+        	$data['getArticle'] = article_by_id();
+        	$data['getItem'] = item_by_id();
+		    $data['getColor'] = material_color_by_id();
+		    $data['itemCategory'] = item_category_by_id();
+		    $data['getBuyer'] = buyer_by_id();
+		    $data['uom'] = uom_by_id();
+			$data['uom'] = collect($data['uom'])->pluck('measurement_name','id');
 
-		    return view('merch.po.costing', compact('po','order', 'samples', 'operations', 'machines', 'getColor', 'itemCategory', 'uom', 'groupBom', 'getArticle', 'getSupplier', 'getItem', 'specialOperation', 'otherCosting', 'getBuyer', 'getUnit', 'orderCosting', 'ordSPOperation', 'ordOthCosting'));
+			
+
+			if(isset($request->export)){
+				$filename = 'Po-costing';
+				$filename .= '.xlsx';
+				return Excel::download(new PoCostingExport($data), $filename);
+			}
+
+		    return view('merch.po.costing', $data);
 
 		} catch (\Exception $e) {
 			$bug = $e->getMessage();

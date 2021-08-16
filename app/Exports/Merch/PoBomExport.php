@@ -23,6 +23,7 @@ class PoBomExport implements FromView , WithHeadingRow,ShouldAutoSize{
     public function view(): View
     {
         $fields = $this->data;
+        //dd($fields);
         return view('merch.po.excel',$fields);
 
     }

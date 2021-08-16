@@ -104,12 +104,18 @@ span.toggle-handle.btn.btn-light {
                       $bNewId = request()->bNewId;
                     }
                     @endphp
-
+                   {{--  @php
+                    dd($req_data->hr_unit_id);
+                    @endphp --}}
+                    
+                    <div class="form-group has-float-label select-search-group has-required">
+                      {{ Form::select('unit', $unit, $req_data->hr_unit_id, ['id'=> 'unit', 'placeholder' => 'Select unit', 'required' => 'required']) }}
+                      <label for="unit" >Unit</label>
+                    </div>
                     <div class="form-group has-float-label select-search-group has-required">
                       {{ Form::select('buyer', $buyer, $req_data->buyer, ['id'=> 'buyer', 'placeholder' => 'Select Buyer', 'required' => 'required']) }}
                       <label for="buyer" >Buyer</label>
                     </div>
-
                     <div class="form-group has-float-label select-search-group has-required">
 
                       {{ Form::select('mr_brand_br_id', $brand, $req_data->brand, ['id'=> 'mr_brand_br_id', 'placeholder' => 'Select Brand', 'required' => 'required']) }}
@@ -187,8 +193,8 @@ span.toggle-handle.btn.btn-light {
                       <label for="size" > Size/Width </label>
                     </div>
                     <div class="form-group has-float-label">
-                      <input type="text" id="size" name="size" value="{{$req_data->stl_smv}}" placeholder="Enter Value" class=" form-control" autocomplete="off" required="number" required-allowing="float"/>
-                      <label for="size" > Smv </label>
+                      <input type="text" id="smv" name="smv" value="{{$req_data->stl_smv}}" placeholder="Enter Value" class=" form-control" autocomplete="off" required="number" required-allowing="float"/>
+                      <label for="smv" > Smv </label>
                     </div>
 
                     <div class="form-group has-float-label">
@@ -220,15 +226,24 @@ span.toggle-handle.btn.btn-light {
                       <label for="sample_man"> Responsible Sample Man </label>
                     </div>
 
-                    <div class="form-group has-float-label  wash"  @if($selectedWahsData == null)style="display:none;" @endif>
-                      {{-- style="display:none;" --}}
+                   {{--  <div class="form-group has-float-label  wash"  @if($selectedWahsData == null)style="display:none;" @endif>
                                         <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" id="washTypeModalId" data-target="#washTypeSelectModal" style="border-radius: 5px;">Select Wash Type</button>
                                        @hasanyrole("Super Admin|merchandiser")
                                             <a href="{{ url('merch/setup/wash_type') }}" class="btn btn-sm btn-info" target="_blank"><i class="fa fa-plus"></i></a>
                                         @endhasanyrole
-                    </div>
+                    </div> --}}
                     <div  id="show_selected_wash_type" class="mb-3">
                        {!! $selectedWahsData !!}
+                    </div>
+
+                   {{--  <div class="form-group " >
+                                        <button type="button" class="btn btn-primary btn-sm"  data-toggle="modal" id="sizeGroupModalId" data-target="#sizeGroupModal" style="border-radius: 5px;">Select Size Group</button>
+                                        @hasanyrole("Super Admin|merchandiser")
+                                            <a id="size-group-buyer" href="{{ url('/merch/setup/productsize?buyer=&&p_type=')}}" target="_blank" class="addart btn btn-sm btn-info" ><i class="fa fa-plus"></i></a>
+                                        @endhasanyrole
+                    </div> --}}
+                    <div  id="show_selected_size_group" >
+                        {!! $sizeGroupDatatoShow !!}
                     </div>
 
                   </div>

@@ -360,30 +360,7 @@ class OrderController extends Controller
                 return $orderFOB[$data->order_id]??0;
             })
             ->addColumn('action', function ($data) {
-                // $return = '<div class="btn-group" >';
-
-                // $return .= "<a href='#' class=\"btn btn-sm btn-secondary \" data-type=\"Order Edit\" data-toggle=\"tooltip\" title=\"Order Edit\" data-orderid=\"$data->order_id\">
-                //     <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-                //     </a>";
-                // // BOM
-                // $bomStatus = ($data->bom_status == 1)?'Edit Order BOM':'Create Order BOM';
-                // $bomClass = ($data->bom_status == 1)?'btn-primary':'btn-warning';
-                // $return .= '<a href="'.url('merch/order/bom/'.$data->order_id).'" class="btn btn-sm text-white '.$bomClass.'" data-toggle="tooltip" title="'.$bomStatus.'">
-                //   <i class="las la-clipboard-list"></i>
-                // </a>';
-                // // Costing
-                // $costingStatus = ($data->bom_status == 1)?'Edit Order Costing':'Create Order Costing';
-                // $costingClass = ($data->costing_status == 1)?'btn-primary':'btn-warning';
-                // $return .= '<a href="'.url('merch/order/costing/'.$data->order_id).'" class="btn btn-sm text-white '.$costingClass.'" data-toggle="tooltip" title="'.$costingStatus.'">
-                //   <i class="las la-file-invoice-dollar"></i>
-                // </a>';
-                // // process to order
-                // if($data->bom_status == 1 && $data->costing_status == 1){
-                //     $return .= "<a href='".url("merch/po-order?order_id=$data->order_id")."' class=\"btn btn-sm btn-success\" data-toggle=\"tooltip\" title=\"Order PO\">
-                //     <i class=\"las la-shopping-cart\"></i>
-                //     </a>";
-                // }
-                // $return .= "</div>";
+                
 
                     $return="<center>
                              <div class=\"btn-group\">

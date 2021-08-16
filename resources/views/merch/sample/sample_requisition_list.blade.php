@@ -5,7 +5,7 @@
 <style type="text/css">
   tr td:nth-child(2){
       display: block;
-      width: 130px !important;
+      width: 75px !important;
   }
   tr th:nth-child(3) input{
     width: 80px !important;
@@ -91,9 +91,6 @@
             <thead>
               <tr>
                 <th>Sl.</th>
-                @can('Manage Employee')
-                <th>Action</th>
-                @endcan
                 <th>Buyer</th>
                 <th>Style</th>
                 <th>Product</th>
@@ -103,6 +100,11 @@
                 <th>Quantity</th>
                 <th>Requisition Date</th>
                 <th>Sample Delevery Date</th>
+                <th>Test Send Date</th>
+                <th>Test Status</th>
+                @can('Manage Employee')
+                <th>Action</th>
+                @endcan
               </tr>
             </thead>
     
@@ -181,7 +183,6 @@ $(document).ready(function()
         ], 
     columns: [
     {data: 'DT_RowIndex', name: 'DT_RowIndex'},
-    {data: 'action', name: 'action', orderable: false, searchable: false},
     {data: 'buyer', name:  'buyer'},
     {data: 'style',name:  'style',orderable: false},
 	{data: 'product',name:'product'},
@@ -190,7 +191,11 @@ $(document).ready(function()
 	{data: 'sample_name',name:'sample_name'},
 	{data: 'quantity',name:'quantity'},
 	{data: 'requisition_date',name:'requisition_date'},
-	{data: 'sample_delevary_date',name:'sample_delevary_date'}
+	{data: 'sample_delevary_date',name:'sample_delevary_date'},
+    {data: 'test_send_date',name:'test_send_date'},
+    {data: 'test_status',name:'test_status'},
+    {data: 'action', name: 'action', orderable: false, searchable: false}
+    
     ]
 });
  

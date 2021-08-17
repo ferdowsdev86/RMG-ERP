@@ -39,7 +39,7 @@ class TestXYZController extends Controller
     }
     public function rfidUpdate()
     {
-        return $this->designationGradeUpdate();
+        return $this->empAbsentStart();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -2971,6 +2971,247 @@ class TestXYZController extends Controller
 
     public function employeeDesignationUpdate()
     {
+
+        $getDesignationD = array(
+            'CLEANING MAN' => array('new_des' => 'CLEANER'),
+            'CLEANER' => array('new_des' => 'CLEANER'),
+            'COOKER' => array('new_des' => 'COOK'),
+            'COOK' => array('new_des' => 'COOK'),
+            'DRIVER' => array('new_des' => 'DRIVER'),
+            'JR. SECURITY GUARD' => array('new_des' => 'JUNIOR SECURITY GUARD'),
+            'JR. Welfare Officer' => array('new_des' => 'JUNIOR WELFARE OFFICER'),
+            'LIFT MAN' => array('new_des' => 'JUNIOR OFFICER'),
+            'MEDICAL ASSISTANT' => array('new_des' => 'MEDICAL ASSISTANT'),
+            'MESSENGER' => array('new_des' => 'MESSENGER'),
+            'NURSE' => array('new_des' => 'NURSE'),
+            'OFFICE ASSISTANT' => array('new_des' => 'OFFICE ASSISTANT'),
+            'PEON' => array('new_des' => 'OFFICE ASSISTANT'),
+            'PAINTER' => array('new_des' => 'PAINTER'),
+            'SECURITY GUARD' => array('new_des' => 'SECURITY GUARD'),
+            'SR. WELFARE OFFICER' => array('new_des' => 'SENIOR WELFARE OFFICER'),
+            'SWEEPER' => array('new_des' => 'SWEEPER'),
+            'WELFARE OFFICER' => array('new_des' => 'WELFARE OFFICER'),
+            'ASSISTANT' => array('new_des' => 'ASSISTANT'),
+            'ASSISTANT PATTERN' => array('new_des' => 'ASSISTANT'),
+            'HELPER' => array('new_des' => 'ASSISTANT'),
+            'TRAINEE' => array('new_des' => 'MANAGEMENT TRAINEE'),
+            'ASSISTANT MERCHANDISER' => array('new_des' => 'JUNIOR EXECUTIVE'),
+            'JUNIOR EXECUTIVE COMMERCIAL' => array('new_des' => 'JUNIOR EXECUTIVE'),
+            'SENIOR MARKER MAN' => array('new_des' => 'JUNIOR OFFICER'),
+            'JUNIOR OFFICER' => array('new_des' => 'JUNIOR OFFICER'),
+            'SEWING TECHNICAL' => array('new_des' => 'JUNIOR OFFICER'),
+            'SAMPLE COORDINATOR' => array('new_des' => 'JUNIOR OFFICER'),
+            'JR OFFICER' => array('new_des' => 'JUNIOR OFFICER'),
+            'PLUMBER' => array('new_des' => 'JUNIOR OFFICER'),
+            'SUPERVISOR' => array('new_des' => 'JUNIOR OFFICER'),
+            'LAB TECHNICIAN' => array('new_des' => 'JUNIOR OFFICER'),
+            'CARPENTER' => array('new_des' => 'JUNIOR OFFICER'),
+            'SECURITY SUPERVISOR' => array('new_des' => 'JUNIOR OFFICER'),
+            'A C TECHNICIAN' => array('new_des' => 'JUNIOR OFFICER'),
+            'PRODUCTION CLARK' => array('new_des' => 'JUNIOR OFFICER'),
+            'JUNIOR OFFICER FIRE SAFETY' => array('new_des' => 'JUNIOR OFFICER'),
+            'JUNIOR R&D OFFICER' => array('new_des' => 'JUNIOR OFFICER'),
+            'ASST. PRODUCT SAFETY OFFICER' => array('new_des' => 'JUNIOR OFFICER'),
+            'ASST. FABRIC TECHNOLOGIST' => array('new_des' => 'JUNIOR OFFICER'),
+            'ASSISTANT AUTOMOBILE MECHANIC' => array('new_des' => 'JUNIOR OFFICER'),
+            'System Engineer' => array('new_des' => 'EXECUTIVE'),
+            'EXECUTIVE' => array('new_des' => 'EXECUTIVE'),
+            'ECR' => array('new_des' => 'EXECUTIVE'),
+            'PATTERN MASTER' => array('new_des' => 'OFFICER'),
+            'OFFICER' => array('new_des' => 'OFFICER'),
+            'MERCHANDISER' => array('new_des' => 'OFFICER'),
+            'QUALITY ASSURANCE' => array('new_des' => 'OFFICER'),
+            'MEDICAL OFFICER' => array('new_des' => 'OFFICER'),
+            'SR. SUPERVISOR' => array('new_des' => 'OFFICER'),
+            'LINE MANAGER' => array('new_des' => 'OFFICER'),
+            'SITE ENGINEER' => array('new_des' => 'OFFICER'),
+            'AUTOMOBILE MECHANIC' => array('new_des' => 'OFFICER'),
+            'GPQ' => array('new_des' => 'OFFICER'),
+            'PRODUCTION COORDINATOR' => array('new_des' => 'OFFICER'),
+            'TRAINER' => array('new_des' => 'OFFICER'),
+            'FINAL AUDITOR' => array('new_des' => 'OFFICER'),
+            'LINE LEADER' => array('new_des' => 'OFFICER'),
+            'PRODUCT SAFETY OFFICER' => array('new_des' => 'OFFICER'),
+            'SR. EXECUTIVE' => array('new_des' => 'SENIOR EXECUTIVE'),
+            'SENIOR SYSTEM SUPPORT OFFICER' => array('new_des' => 'SENIOR EXECUTIVE'),
+            'SENIOR MERCHANDISER' => array('new_des' => 'SENIOR EXECUTIVE'),
+            'DESIGNER' => array('new_des' => 'SENIOR EXECUTIVE'),
+            'SR. OFFICER' => array('new_des' => 'SENIOR OFFICER'),
+            'SAMPLE INCHARG' => array('new_des' => 'SENIOR OFFICER'),
+            'DYING SHIFT INCHARGE' => array('new_des' => 'SENIOR OFFICER'),
+            'SENIOR OFFICER' => array('new_des' => 'SENIOR OFFICER'),
+            'IN-CHARGE SEWING MACHINE' => array('new_des' => 'SENIOR OFFICER'),
+            'SENIOR TECHNICIAN' => array('new_des' => 'SENIOR OFFICER'),
+            'SENIOR SITE ENGINEER' => array('new_des' => 'SENIOR OFFICER'),
+            'QUALITY IN CHARGE' => array('new_des' => 'SENIOR OFFICER'),
+            'DYEING INCHARGE' => array('new_des' => 'SENIOR OFFICER'),
+            'INCHARGE' => array('new_des' => 'SENIOR OFFICER'),
+            'EMBROIDERY INCHARGE' => array('new_des' => 'SENIOR OFFICER'),
+            'IN-CHARGE SPECIAL MACHINE' => array('new_des' => 'SENIOR OFFICER'),
+            'SHIFT INCHARGE (DRY PRC)' => array('new_des' => 'SENIOR OFFICER'),
+            'SR. LINE MANAGER' => array('new_des' => 'SENIOR OFFICER'),
+            'SECURITY INCHARGE' => array('new_des' => 'SENIOR OFFICER'),
+            'ASST. MANAGER' => array('new_des' => 'ASSISTANT MANAGER'),
+            'SENIOR INCHARGE' => array('new_des' => 'ASSISTANT MANAGER'),
+            'SR. SHIFT INCHARGE' => array('new_des' => 'ASSISTANT MANAGER'),
+            'DEPUTY MANAGER' => array('new_des' => 'DEPUTY MANAGER'),
+            'MANAGER' => array('new_des' => 'MANAGER'),
+            'PRODUCTION MANAGER' => array('new_des' => 'MANAGER'),
+            'SENIOR MANAGER' => array('new_des' => 'SENIOR MANAGER'),
+            'ASST GENERAL MANAGER' => array('new_des' => 'ASSISTANT GENERAL MANAGER'),
+            'DEPUTY GENERAL MANAGER' => array('new_des' => 'DEPUTY GENERAL MANAGER'),
+            'GENERAL MANAGER.' => array('new_des' => 'GENERAL MANAGER'),
+            'SENIOR GENERAL MANAGER' => array('new_des' => 'SENIOR GENERAL MANAGER'),
+            'ASST VICE PRESIDENT' => array('new_des' => 'ASSISTANT VICE PRESIDENT'),
+            'CHIEF OPERATING OFFICER' => array('new_des' => 'CHIEF OPERATING OFFICER'),
+            'CHIEF EXECUTIVE OFFICER' => array('new_des' => 'CHIEF EXECUTIVE OFFICER'),
+            'ASST.MANAGING DIRECTOR' => array('new_des' => 'ASSISTANT MANAGING DIRECTOR'),
+            'STORE ASSISTANT' => array('new_des' => 'STORE ASSISTANT'),
+            'BABY SITTER' => array('new_des' => 'BABY SITTER'),
+            'CAREGIVER' => array('new_des' => 'CAREGIVER'),
+            'FORK LIFT OPERATOR' => array('new_des' => 'FORK LIFT OPERATOR'),
+            'PHOTO COPY MACHINE OPR' => array('new_des' => 'PHOTOCOPY MACHINE OPERATOR'),
+            'PRODUCTION COUNTER' => array('new_des' => 'PRODUCTION REPORTER'),
+            'PRODUCTION REPORTER' => array('new_des' => 'PRODUCTION REPORTER'),
+            'SENIOR CUTTER MAN' => array('new_des' => 'SENIOR CUTTERMAN'),
+            'SENIOR IRON MAN' => array('new_des' => 'SENIOR IRONMAN'),
+            'SR. IRON MAN' => array('new_des' => 'SENIOR IRONMAN'),
+            'SR. OPERATOR' => array('new_des' => 'SENIOR OPERATOR'),
+            'SR SEWING MACHINE OPERATOR' => array('new_des' => 'SENIOR OPERATOR'),
+            'SR. SAMPLE OPERATOR' => array('new_des' => 'SENIOR OPERATOR'),
+            'SR. WASHING MACHINE OPERATOR' => array('new_des' => 'SENIOR OPERATOR'),
+            'SR. QUALITY INSPECTOR' => array('new_des' => 'SENIOR QUALITY INSPECTOR'),
+            'SENIOR SAMPLE MAN' => array('new_des' => 'SENIOR SAMPLEMAN'),
+            'SENIOR SPOT MAN' => array('new_des' => 'SENIOR SPOTMAN'),
+            'ASSISTANT ETP OPERATOR' => array('new_des' => 'ASSISTANT ETP OPERATOR'),
+            'ASSISTANT LIFT OPERATOR' => array('new_des' => 'ASSISTANT LIFT OPERATOR'),
+            'ASSISTANT PRODUCTION REPORTER' => array('new_des' => 'ASSISTANT PRODUCTION REPORTER'),
+            'AUTO SPREADER' => array('new_des' => 'AUTO SPREADER'),
+            'BUNDLE MAN' => array('new_des' => 'BUNDLINGMAN'),
+            'CANTEEN BOY' => array('new_des' => 'CANTEEN BOY'),
+            'CHECKER' => array('new_des' => 'CHECKER'),
+            'CUTTER MAN' => array('new_des' => 'CUTTERMAN'),
+            'DISTRIBUTOR' => array('new_des' => 'DISTRIBUTOR'),
+            'FOLDING MAN' => array('new_des' => 'FOLDINGMAN'),
+            'GARDENER' => array('new_des' => 'GARDENER'),
+            'INPUT-MAN' => array('new_des' => 'INPUTMAN'),
+            'DELIVERY MAN' => array('new_des' => 'INPUTMAN'),
+            'IRON MAN' => array('new_des' => 'IRONMAN'),
+            'FABRICS ISSUE MAN' => array('new_des' => 'ISSUEMAN'),
+            'JR.SECURITY GUARD' => array('new_des' => 'JUNIOR SECURITY GUARD'),
+            'STORE LABOR' => array('new_des' => 'LOADER'),
+            'PACKING LABOR' => array('new_des' => 'LOADER'),
+            'MAINTENANCE LABOR' => array('new_des' => 'LOADER'),
+            'FINISHING LABOR' => array('new_des' => 'LOADER'),
+            'CUTTING LABOR' => array('new_des' => 'LOADER'),
+            'LOADER' => array('new_des' => 'LOADER'),
+            'LABOR' => array('new_des' => 'LOADER'),
+            'NIDDLE MAN' => array('new_des' => 'NEEDLEMAN'),
+            'NEEDLE MAN' => array('new_des' => 'NEEDLEMAN'),
+            'NUMBERING MAN' => array('new_des' => 'NUMBERINGMAN'),
+            'OPERATOR' => array('new_des' => 'OPERATOR'),
+            'EMBROIDERY OPERATOR' => array('new_des' => 'OPERATOR'),
+            'SEWING MACHINE OPERATOR' => array('new_des' => 'OPERATOR'),
+            'DRY. MACHINE OPERATOR' => array('new_des' => 'OPERATOR'),
+            'WASHING MACHINE OPERATOR' => array('new_des' => 'OPERATOR'),
+            'FUSING MACHINE OPERATOR' => array('new_des' => 'OPERATOR'),
+            'LAB OPERATOR' => array('new_des' => 'OPERATOR'),
+            'ORDINARY ELECTRICIAN' => array('new_des' => 'ORDINARY ELECTRICIAN'),
+            'PACKER' => array('new_des' => 'PACKINGMAN'),
+            'PACKING MAN' => array('new_des' => 'PACKINGMAN'),
+            'PION' => array('new_des' => 'PEON'),
+            'POLY MAN' => array('new_des' => 'POLYMAN'),
+            'PRINTER' => array('new_des' => 'PRINTER'),
+            'QUALITY INSPECTOR' => array('new_des' => 'QUALITY INSPECTOR'),
+            'SAMPLE MAN' => array('new_des' => 'SAMPLEMAN'),
+            'Scissor Man' => array('new_des' => 'SCISSORMAN'),
+            'SPOT MAN' => array('new_des' => 'SPOTMAN'),
+            'TAG MAN' => array('new_des' => 'TAGMAN'),
+            'JR. BUNDLE MAN' => array('new_des' => 'JUNIOR BUNDLINGMAN'),
+            'JR. CUTTER MAN' => array('new_des' => 'JUNIOR CUTTERMAN'),
+            'Jr. Distributor' => array('new_des' => 'JUNIOR DISTRIBUTOR'),
+            'JUNIOR FOLDING MAN' => array('new_des' => 'JUNIOR FOLDINGMAN'),
+            'JR.FOLDING MAN/WOMAN' => array('new_des' => 'JUNIOR FOLDINGMAN'),
+            'JR. INPUT-MAN' => array('new_des' => 'JUNIOR INPUTMAN'),
+            'JUNIOR IRONMAN' => array('new_des' => 'JUNIOR IRONMAN'),
+            'JR FINISHING IRON MAN' => array('new_des' => 'JUNIOR IRONMAN'),
+            'JR. LAY MAN' => array('new_des' => 'JUNIOR LAYMAN'),
+            'JUNIOR NIDDLE MAN' => array('new_des' => 'JUNIOR NIDDLEMAN'),
+            'JR. NUMBERING MAN' => array('new_des' => 'JUNIOR NUMBERINGMAN'),
+            'JR. OPERATOR' => array('new_des' => 'JUNIOR OPERATOR'),
+            'JR SEWING MACHINE OPERATOR' => array('new_des' => 'JUNIOR OPERATOR'),
+            'JR.SEWING MACHINE OPERATOR' => array('new_des' => 'JUNIOR OPERATOR'),
+            'JR. EMBROIDERY OPERATOR' => array('new_des' => 'JUNIOR OPERATOR'),
+            'JR. DRYER OPERATOR' => array('new_des' => 'JUNIOR OPERATOR'),
+            'JR. WASHING MACHINE OPERATOR' => array('new_des' => 'JUNIOR OPERATOR'),
+            'JR. FUSING MACHINE OPERATOR' => array('new_des' => 'JUNIOR OPERATOR'),
+            'JR.OPERATOR LAB' => array('new_des' => 'JUNIOR OPERATOR'),
+            'JUNIOR PACKER' => array('new_des' => 'JUNIOR PACKER'),
+            'JUNIOR QUALITY INSPECTOR' => array('new_des' => 'JUNIOR QUALITY INSPECTOR'),
+            'JR.QUALITY INSPECTOR' => array('new_des' => 'JUNIOR QUALITY INSPECTOR'),
+            'JUNIOR SAMPLE MAN' => array('new_des' => 'JUNIOR SAMPLEMAN'),
+            'JR. SCISSOR MAN' => array('new_des' => 'JUNIOR SCISSORMAN'),
+            'JR. SPOT MAN' => array('new_des' => 'JUNIOR SPOTMAN'),
+            'JR. TAG MAN' => array('new_des' => 'JUNIOR TAGMAN'),
+            'ORDENARY SAMPLE MAN' => array('new_des' => 'ORDENARY SAMPLE MAN'),
+            'ORD. BUNDLE MAN' => array('new_des' => 'ORDINARY BUNDLINGMAN'),
+            'ORDINARY BUNDLING MAN' => array('new_des' => 'ORDINARY BUNDLINGMAN'),
+            'ORDI. CUTTER MAN' => array('new_des' => 'ORDINARY CUTTERMAN'),
+            'ORD. FOLDING MAN' => array('new_des' => 'ORDINARY FOLDINGMAN'),
+            'ORDINARY FOLDING MAN' => array('new_des' => 'ORDINARY FOLDINGMAN'),
+            'ORDINARY INPUTMAN' => array('new_des' => 'ORDINARY INPUTMAN'),
+            'ORD. INPUTMAN' => array('new_des' => 'ORDINARY INPUTMAN'),
+            'ORD. FINISHING IRONMAN' => array('new_des' => 'ORDINARY IRONMAN'),
+            'ORDINARY IRONMAN' => array('new_des' => 'ORDINARY IRONMAN'),
+            'ORDINARY LAY-MAN' => array('new_des' => 'ORDINARY LAYMAN'),
+            'ORD. LAYER MAN' => array('new_des' => 'ORDINARY LAYMAN'),
+            'Ordinary Marker Man' => array('new_des' => 'ORDINARY MARKERMAN'),
+            'ORDINARY NEEDLEMAN' => array('new_des' => 'ORDINARY NEEDLEMAN'),
+            'ORD. NUMBERING MAN' => array('new_des' => 'ORDINARY NUMBERINGMAN'),
+            'ORDINARY NUMBERING MAN' => array('new_des' => 'ORDINARY NUMBERINGMAN'),
+            'ORD SEWING MACH OPERATOR' => array('new_des' => 'ORDINARY OPERATOR'),
+            'ORD. FUSING MACHINE OPERATOR' => array('new_des' => 'ORDINARY OPERATOR'),
+            'ORD.WASHING MACHINE OPERATOR' => array('new_des' => 'ORDINARY OPERATOR'),
+            'ORDINARY OPERATOR' => array('new_des' => 'ORDINARY OPERATOR'),
+            'MACING MAN' => array('new_des' => 'ORDINARY OPERATOR'),
+            'ORD. DEN. OPERATOR' => array('new_des' => 'ORDINARY OPERATOR'),
+            'ORDI. OPERATOR RELAXATION' => array('new_des' => 'ORDINARY OPERATOR'),
+            'ORDI. DRYER OPERATOR' => array('new_des' => 'ORDINARY OPERATOR'),
+            'ORDINARY PACKER' => array('new_des' => 'ORDINARY PACKER'),
+            'ORDINARY POLY MAN' => array('new_des' => 'ORDINARY POLYMAN'),
+            'ORDINARY PRINTER' => array('new_des' => 'ORDINARY PRINTER'),
+            'ORDINARY QUALITY INSPECTOR' => array('new_des' => 'ORDINARY QUALITY INSPECTOR'),
+            'ORDINARY RECEIVE MAN' => array('new_des' => 'ORDINARY RECEIVEMAN'),
+            'ORD. SCISSOR MAN' => array('new_des' => 'ORDINARY SCISSORMAN'),
+            'ORDINARY SCISSOR MAN' => array('new_des' => 'ORDINARY SCISSORMAN'),
+            'ORDINARY SHADE MAN' => array('new_des' => 'ORDINARY SHADEMAN'),
+            'ORDINARY SPOT MAN' => array('new_des' => 'ORDINARY SPOTMAN'),
+            'ORD. TAG. MAN' => array('new_des' => 'ORDINARY TAGMAN'),
+            'ASSISTANT PRINTER' => array('new_des' => 'ASSISTANT PRINTER'),
+            'LINE IRON MAN' => array('new_des' => 'LINE IRONMAN'),
+            'SEWING IRON MAN' => array('new_des' => 'LINE IRONMAN'),
+        );
+        
+        $getEmployee = DB::table('hr_as_basic_info AS b')
+        ->select('b.as_id', 'b.associate_id', 'b.as_designation_id', 'd.hr_designation_name')
+        ->join('hr_designation AS d', 'b.as_designation_id', 'd.hr_designation_id')
+        ->where('d.hr_designation_status', 0)
+        ->get();
+        //->limit(10)->get();
+        dd($getEmployee);
+        foreach($getEmployee as $emp){
+            if($getDesignationD[$emp->hr_designation_name]){
+                $designation = DB::table('hr_designation')
+                ->where('hr_designation_name', $getDesignationD[$emp->hr_designation_name]['new_des'])
+                ->pluck('hr_designation_id')
+                ->first()??'';
+                if($designation != ''){
+                    DB::table('hr_as_basic_info')->where('as_id', $emp->as_id)->update(['as_designation_id'=>$designation]);
+                }
+
+            }
+        }
+        return 'success';
         $getData = [];
         $getEmployee = DB::table('hr_as_basic_info')
         ->select('as_id', 'associate_id', 'as_designation_id')
@@ -2993,5 +3234,129 @@ class TestXYZController extends Controller
             }
         }
         return $dd;
+    }
+
+    public function empAbsentStart()
+    {
+        $getData = [
+            '18A102492N',
+            '18C102407N',
+            '18J102462N',
+            '18K102439N',
+            '19B102182N',
+            '19C102285N',
+            '19G102272N',
+            '19K105998N',
+            '19K106027N',
+            '19K106033N',
+            '20G109607N',
+            '20G109619N',
+            '20G109628N',
+            '20G109945N',
+            '20H109668N',
+            '20H109669N',
+            '20H109714N',
+            '20K109747N',
+            '20K109750N',
+            '20K109757N',
+            '20K109763N',
+            '20K109767N',
+            '20K109779N',
+            '20L109583N',
+            '20L109635N',
+            '20L109711N',
+            '20M109603N',
+            '20M109675N',
+            '20M109740N',
+            '20M109802N',
+            '20M109807N',
+            '20M109816N',
+            '20M109829N',
+            '20M109837N',
+            '20M109839N',
+            '20M109844N',
+            '20M109957N',
+            '20M109981N',
+            '21A109588N',
+            '21A109706N',
+            '21A109863N',
+            '21A109871N',
+            '21A109873N',
+            '21A109881N',
+            '21A109889N',
+            '21A109896N',
+            '21A109905N',
+            '21A109906N',
+            '21A109930N',
+            '21B109624N',
+            '21B109748N',
+            '21B110231N',
+            '21B110234N',
+            '21B110445N',
+            '21B110449N',
+            '21C111000N',
+            '21C111007N',
+            '21C111027N',
+            '21C111032N',
+            '21C111052N',
+            '21C111088N',
+            '21C111098N',
+            '21D111210N',
+            '21D111493N',
+            '21D111552N',
+            '21D111559N',
+            '21E111936N',
+            '21E111996N',
+            '21E112271N',
+            '21E112273N',
+            '21E112326N',
+            '21E112338N',
+            '21F112708N',
+            '21F112713N',
+            '21F112727N',
+            '21F112782N',
+            '21F112785N',
+            '21F112795N',
+            '21F112801N',
+            '21F112808N',
+            '21F112809N',
+            '21F112812N',
+            '21F112834N',
+            '21G113802N',
+            '21G113803N'
+        ];
+        
+        $getAtt = DB::table('hr_attendance_aql AS m')
+        ->select('m.*', 'b.associate_id', 'b.as_department_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_oracle_code', 'b.as_name', 'b.as_designation_id')
+        ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
+        ->whereIn('b.associate_id', $getData)
+        ->where('m.in_date', '>', '2021-07-31')
+        ->groupBy('m.as_id')
+        ->orderBy('m.in_date', 'desc')
+        ->get();
+
+        $designation = designation_by_id();
+        $department = department_by_id();
+        $location = location_by_id();
+        $section = section_by_id();
+        $subSection = subSection_by_id();
+
+        $d = [];
+        $i = 0;
+        foreach ($getAtt as $emp) {
+            $d[] = array(
+                'Sl' => ++$i,
+                'Oracle ID' => $emp->as_oracle_code,
+                'Associate ID' => $emp->associate_id,
+                'Name' => $emp->as_name,
+                'Designation' => $designation[$emp->as_designation_id]['hr_designation_name']??'',
+                'Department' => $department[$emp->as_department_id]['hr_department_name']??'',
+                'Section' => $section[$emp->as_section_id]['hr_section_name'],
+                'Sub section' => $subSection[$emp->as_subsection_id]['hr_subsec_name'],
+                'Last Present Date' => $emp->in_date
+            );
+        }
+        return (new FastExcel(collect($d)))->download('last present list.xlsx');
+
     }
 }

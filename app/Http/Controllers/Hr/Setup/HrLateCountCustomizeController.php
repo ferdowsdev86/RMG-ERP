@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\Validator;
 
 class HrLateCountCustomizeController extends Controller
 {
-    public function showForm($lateCountCustomize_single='')
+    public function showForm($lateCountCustomizeSingle='')
     {
         try {
-            if(empty($lateCountCustomize_single)) {
-                $lateCountCustomize_single = (object)[
+            if(empty($lateCountCustomizeSingle)) {
+                $lateCountCustomizeSingle = (object)[
                     'id'            => '',
                     'hr_unit_id'    => '',
                     'shift_id'      => '',
@@ -27,18 +27,21 @@ class HrLateCountCustomizeController extends Controller
                     'comment'       => ''
                 ];
             }
-            $unit_list               = Unit::pluck('hr_unit_name','hr_unit_id')->all();
-            $lateCountCustomize_list = hrLateCountCustomize::all();
-        	return view('hr/setup/hr_late_count_customize', compact('unit_list','lateCountCustomize_list','lateCountCustomize_single'));
+            $unit_list = collect(unit_authorization_by_id())->pluck('hr_unit_name', 'hr_unit_id');
+            $lateCountCustomize_list = hrLateCountCustomize::whereIn('hr_unit_id', array_keys($unit_list->toArray()))->get();
+        	return view('hr/setup/hr_late_count_customize', compact('unit_list','lateCountCustomize_list','lateCountCustomizeSingle'));
         } catch(\Exception $e) {
             $bug = $e->getMessage();
             return redirect()->back()->with('error', $bug);
         }
     }
     public function getShiftsByUnit(Request $request){
-        $data = DB::table('hr_shift')->where('hr_shift_unit_id','=', $request->unit_id)
-                                    ->select('hr_shift_id', 'hr_shift_name', 'hr_shift_code', 'hr_shift_start_time', 'hr_shift_end_time')
-                                    ->get()->toArray();
+        $data = DB::table('hr_shift')
+                ->where('hr_shift_unit_id','=', $request->unit_id)
+                ->where('hr_shift_status', 1)
+                ->select('hr_shift_id', 'hr_shift_name', 'hr_shift_code', 'hr_shift_start_time', 'hr_shift_end_time')
+                ->get()
+                ->toArray();
 
         return Response::json($data);
     }
@@ -98,16 +101,18 @@ class HrLateCountCustomizeController extends Controller
         try {
             $getLateCustomize = hrLateCountCustomize::checkExistsAlreadyHaving($input);
             if(empty($getLateCustomize)) {
-                $id = hrLateCountCustomize::insertGetId($input);
+                $id = hrLateCountCustomize::create($input)->id;
                 $getLateCount = HrLateCount::getUnitShiftIdWiseCheckExists($input['hr_unit_id'], $input['hr_shift_name']);
                 
                 if($getLateCount != null){
                     $defultData = [
                         'date_from' => $input['date_from'],
                         'date_to'   => $input['date_to'],
-                        'value'     => $input['time']
+                        'value'     => $input['time'],
+                        'updated_by' => auth()->user()->id
                     ];
-                    $getUnitLate = HrLateCount::where('id',$getLateCount->id)->update($defultData);
+                    $lateCount = HrLateCount::findOrFail($getLateCount->id);
+                    $lateCount->update($defultData);
                     
                 }else{
                     $defultData = [
@@ -116,7 +121,8 @@ class HrLateCountCustomizeController extends Controller
                         'default_value' => $input['time'],
                         'date_from'     => $input['date_from'],
                         'date_to'       => $input['date_to'],
-                        'value'         => $input['time']
+                        'value'         => $input['time'],
+                        'created_by'    => auth()->user()->id
                     ];
                     HrLateCount::create($defultData);
                 }
@@ -128,7 +134,6 @@ class HrLateCountCustomizeController extends Controller
                 $msg = 'Time exist in this date range.';
             }
 
-            $this->logFileWrite($msg, $id);
             $result['value'] = $msg;
             DB::commit();
             return $result;
@@ -144,9 +149,9 @@ class HrLateCountCustomizeController extends Controller
     public function editLateCountCustomize($id)
     {
         try {
-            $lateCountCustomize_single = hrLateCountCustomize::where('id',$id)->first();
-            if(!empty($lateCountCustomize_single)){
-                return $this->showForm($lateCountCustomize_single);
+            $lateCountCustomizeSingle = hrLateCountCustomize::where('id',$id)->first();
+            if(!empty($lateCountCustomizeSingle)){
+                return $this->showForm($lateCountCustomizeSingle);
             } else {
                 return redirect()->back()->with('error','Data not found.');
             }
@@ -171,24 +176,28 @@ class HrLateCountCustomizeController extends Controller
             return redirect()->back()->with('error','Data not found.');
         }
         $input = $request->all();
+        $input['updated_by'] = auth()->user()->id;
         DB::beginTransaction();
         try {
             $getLateCount = HrLateCount::getUnitShiftWiseCheckExists($input['unit_id'], $input['shift_id']);
             $defultData = [
                 'date_from' => $input['date_from'],
                 'date_to'   => $input['date_to'],
-                'value'     => $input['time']
+                'value'     => $input['time'],
+                'updated_by' => auth()->user()->id
             ];
-            $getUnitLate = HrLateCount::where('id',$getLateCount->id)->update($defultData);
+            $late = HrLateCount::findOrFail($getLateCount->id);
+            $late->update($defultData);
+
             $getLateCountCustomize->update($input);
-            $msg = 'Late Count Customize Update Success';
-            $this->logFileWrite($msg, $id);
+            toastr()->success('Late Count Customize Update Successfully');
             DB::commit();
-            return redirect()->back()->with('success', $msg);
+            return back();
         } catch(\Exception $e) {
             DB::rollback();
             $bug = $e->getMessage();
-            return redirect()->back()->with('error', $bug);
+            toastr()->error($bug);
+            return back();
         }
     }
 
@@ -198,8 +207,9 @@ class HrLateCountCustomizeController extends Controller
         try {
             // check if exist
             $getLateCountCustomize = hrLateCountCustomize::where('id',$id)->first();
+
             if(!empty($getLateCountCustomize)) {
-                $getLateCount = HrLateCount::getUnitShiftWiseCheckExists($getLateCountCustomize->hr_unit_id, $getLateCountCustomize->hr_shift_id);
+                $getLateCount = HrLateCount::getUnitShiftWiseCheckExists($getLateCountCustomize->hr_unit_id, $getLateCountCustomize->hr_shift_name);
                 $getCheckLate = HrLateCount::getCheckExistsLateCount($getLateCountCustomize);
                 if($getCheckLate != null){
                     $defultData = [
@@ -207,21 +217,24 @@ class HrLateCountCustomizeController extends Controller
                         'date_to'   => '',
                         'value'     => ''
                     ];
-                    $getUnitLate = HrLateCount::where('id',$getLateCount->id)->update($defultData);
+                    $late = HrLateCount::findOrFail($getLateCount->id);
+                    $late->update($defultData);
                 }
-                
-                hrLateCountCustomize::where('id',$id)->delete();
-                $msg = 'Late Count Customize Delete Success';
-                $this->logFileWrite($msg, $id);
+                $lateCountCustomize = hrLateCountCustomize::findOrFail($id);
+                $lateCountCustomize->delete();
                 DB::commit();
-                return redirect('hr/setup/late_count_customize')->with('success','Delete Success');
+                toastr()->success('Delete Successfully');
+                return redirect('hr/setup/late_count_customize');
             } else {
-                return redirect()->back()->with('error','Data not found.');
+                toastr()->error('Data not found.');
+                return back();
             }
         } catch(\Exception $e) {
             DB::rollback();
             $bug = $e->getMessage();
-            return redirect()->back()->with('error', $bug);
+            return $bug;
+            toastr()->error($bug);
+            return back();
         }
     }
 

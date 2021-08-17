@@ -18,7 +18,7 @@
 @endpush
 
 @php
-$lcc_single = $lateCountCustomize_single;
+$lcc_single = $lateCountCustomizeSingle;
 @endphp
 <div class="main-content">
 	<div class="main-content-inner">
@@ -36,7 +36,7 @@ $lcc_single = $lateCountCustomize_single;
 		</div>
         @include('inc/message')
         <div class="row">
-            <div class="col-sm-4">
+            <div class="col-sm-3 pr-0">
                 <div class="panel">
                     <div class="panel-body">
                         @php
@@ -87,8 +87,10 @@ $lcc_single = $lateCountCustomize_single;
                                 <label for="comment"> Comment </label>
                                 <textarea name="comment" id="comment" class="form-control">{{ $lcc_single->comment }}</textarea>
                             </div>
+                            <br>
+                            <br>
                             <div class="form-group">
-                                <button class="btn btn-success btn-xs" type="submit">
+                                <button class="btn btn-success btn-md" type="submit">
                                     <i class="ace-icon fa fa-check bigger-110"></i> {{ !empty($lcc_single->id)?'Update':'Submit' }}
                                 </button>
                             </div>
@@ -98,7 +100,7 @@ $lcc_single = $lateCountCustomize_single;
                     </div>
                 </div>
             </div>
-            <div class="col-sm-8">
+            <div class="col-sm-9">
                 <?php $type='late_count_customize'; ?>
                 <div class="panel">
                     <div class="panel-body">
@@ -130,7 +132,7 @@ $lcc_single = $lateCountCustomize_single;
                                         <td>{{ $lateCountCustomize->comment }}</td>
                                         <td>
                                             @if($lcc_single->id !== $lateCountCustomize->id)
-                                            <a href="{{ url('hr/setup/edit_late_count_customize/'.$lateCountCustomize->id) }}" class="btn btn-info btn-xs">
+                                            <a href="{{ url('hr/setup/edit_late_count_customize/'.$lateCountCustomize->id) }}" class="btn btn-primary btn-xs">
                                                 <span class="fa fa-pencil"></span>
                                             </a>
                                             @endif

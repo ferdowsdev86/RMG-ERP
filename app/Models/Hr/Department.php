@@ -7,14 +7,18 @@ use App\Models\Hr\Department;
 use App\Models\Hr\Floor;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Department extends Model
 {
-	use SoftDeletes;
+	use SoftDeletes, LogsActivity;
 	 
 	protected $table = 'hr_department';
 	protected $primaryKey = 'hr_department_id';
-    protected $guarded = [];
+    protected $fillable = ['hr_department_area_id', 'hr_department_name', 'hr_department_name_bn', 'hr_department_code', 'hr_department_min_range', 'hr_department_max_range', 'hr_department_status', 'created_by', 'updated_by', 'sequence'];
+
+    protected static $logAttributes = ['hr_department_area_id', 'hr_department_name', 'hr_department_name_bn', 'hr_department_code', 'hr_department_status'];
+    protected static $logName = 'department';
 
     protected $dates = [
         'created_at', 'updated_at', 'deleted_at'

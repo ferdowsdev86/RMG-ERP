@@ -7,43 +7,27 @@ use App\Http\Controllers\Controller;
 use App\Models\Hr\Area;
 use App\Models\Hr\Section;
 use App\Models\Hr\Subsection;
-
-use Validator,DB,ACL;
-
+use Validator,DB,ACL, Cache;
 use App\Models\Hr\Department;
-
 
 class SubsectionController extends Controller
 {
     #show subsection
     public function subsection()
     {
-        //ACL::check(["permission" => "hr_setup"]);
-        #-----------------------------------------------------------#
-    	$areaList = Area::where('hr_area_status', 1)->pluck('hr_area_name','hr_area_id');
-        $subSections= DB::table('hr_subsection AS ss')
-                        ->Select(
-                            'ss.hr_subsec_id',
-                            'ss.hr_subsec_name',
-                            'ss.hr_subsec_name_bn',
-                            'a.hr_area_name',
-                            'd.hr_department_name',
-                            's.hr_section_name'
-                        )
-                        ->leftJoin('hr_area AS a', 'a.hr_area_id', '=', 'ss.hr_subsec_area_id')
-                        ->leftJoin('hr_department AS d', 'd.hr_department_id', '=', 'ss.hr_subsec_department_id')
-                        ->leftJoin('hr_section AS s', 's.hr_section_id', '=', 'ss.hr_subsec_section_id')
-                        ->get();
+        $areaList = collect(area_by_id())->pluck('hr_area_name','hr_area_id');
+
+        $subSections = Subsection::get();
+        $department = department_by_id();
+        $section = section_by_id();
+        
         $trashed = [];
-    	return view('hr.setup.subsection', compact('areaList', 'subSections', 'trashed'));
+    	return view('hr.setup.subsection', compact('areaList', 'subSections', 'trashed', 'section', 'department'));
     }
 
     public function subsectionStore(Request $request)
     {
-        //ACL::check(["permission" => "hr_setup"]);
-        #-----------------------------------------------------------#
-
-    	$validator= Validator::make($request->all(),[
+        $validator= Validator::make($request->all(),[
             'hr_subsec_area_id'       => 'required|max:11',
             'hr_subsec_department_id' => 'required|max:11',
     		'hr_subsec_section_id'    => 'required|max:11',
@@ -51,40 +35,25 @@ class SubsectionController extends Controller
     		'hr_subsec_name_bn' => 'max:255',
     		'hr_subsec_code'    => 'max:10'
     	]);
-
-
-    	if($validator->fails()){
-    		return back()
-    			->withErrors($validator)
-    			->withInput()
-    			->with('error', 'Please fillup all required fields!');
-    	}
-    	else
-        {
-    		$subsec= new Subsection;
-            $subsec->hr_subsec_area_id  = $request->hr_subsec_area_id;
-            $subsec->hr_subsec_department_id  = $request->hr_subsec_department_id;
-    		$subsec->hr_subsec_section_id     = $request->hr_subsec_section_id;
-    		$subsec->hr_subsec_name	    = $request->hr_subsec_name;
-    		$subsec->hr_subsec_name_bn  = $request->hr_subsec_name_bn;
-    		$subsec->hr_subsec_code	    = $request->hr_subsec_code;
-
-    		if ($subsec->save())
-            {
-                $this->logFileWrite("Subsection Saved", $subsec->hr_subsec_id );
-                return back()
-                    ->withInput()
-                    ->with('success', 'Save Successful.');
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
             }
-            else
-            {
-                return back()
-                    ->withInput()->with('error', 'Please try again.');
-            }
-    	}
+        }
+
+        $input = $request->all();
+        $input['created_by'] = auth()->user()->id;
+        try {
+            Subsection::create($input);
+            Cache::forget('subSection_by_id');
+            toastr()->success('Successfully Sub Section created');
+            return back();
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
-
-
 
     // # Return Sub Section List by Area, Department & Section ID
     public function getSubSectionListBySectionID(Request $request)
@@ -105,12 +74,22 @@ class SubsectionController extends Controller
         }
         return $list;
     }
-    public function subsectionDelete($id){
-        DB::table('hr_subsection')->where('hr_subsec_id',$id)->delete();
-        $this->logFileWrite("Subsection Deleted", $id );
-        return redirect('/hr/setup/subsection')->with('success', "Successfuly deleted Sub-Section");
+    public function subsectionDelete($id)
+    {
+        try {
+            $subsection = Subsection::findOrFail($id);
+            $subsection->delete();
+            Cache::forget('subSection_by_id');
+            toastr()->success('Successfully Sub Section deleted');
+            return back();
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
-    public function subsectionUpdate($id){
+    public function subsectionUpdate($id)
+    {
         $subSections= DB::table('hr_subsection AS ss')
                         ->Select(
                             'ss.hr_subsec_id',
@@ -147,27 +126,24 @@ class SubsectionController extends Controller
             'hr_subsec_code'    => 'max:10'
         ]);
 
-
         if($validator->fails()){
-            return back()
-                ->withErrors($validator)
-                ->withInput()
-                ->with('error', 'Please fillup all required fields!');
+            foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
+            }
         }
-        else
-        {
-            DB::table('hr_subsection')->where('hr_subsec_id', $request->hr_subsec_id)
-            ->update([
-                'hr_subsec_area_id' => $request->hr_subsec_area_id,
-                'hr_subsec_department_id' => $request->hr_subsec_department_id,
-                'hr_subsec_section_id' => $request->hr_subsec_section_id,
-                'hr_subsec_name' => $request->hr_subsec_name,
-                'hr_subsec_name_bn' => $request->hr_subsec_name_bn,
-                'hr_subsec_code' => $request->hr_subsec_code
-            ]);
-            $this->logFileWrite("Subsection Saved", $request->hr_subsec_id );
 
-            return redirect('/hr/setup/subsection')->with('success', 'Successfuly updated Seb-Section');
+        $input = $request->all();
+        $input['updated_by'] = auth()->user()->id;
+        try {
+            $subSection = Subsection::findOrFail($request->hr_subsec_id);
+            $subSection->update($input);
+            Cache::forget('subSection_by_id');
+            toastr()->success('Successfully Sub Section updated');
+            return redirect('hr/setup/subsection');
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
         }
     }
 }

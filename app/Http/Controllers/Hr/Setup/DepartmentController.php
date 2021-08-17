@@ -6,18 +6,14 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Hr\Area;
 use App\Models\Hr\Department;
-use Validator, ACL,DB;
+use Validator, ACL,DB, Cache;
 
 
 class DepartmentController extends Controller
 {
-    #show department
     public function department()
     {
-        //ACL::check(["permission" => "hr_setup"]);
-        #-----------------------------------------------------------#
-
-        $areaList = Area::where('hr_area_status', 1)->pluck('hr_area_name','hr_area_id');
+        $areaList = collect(area_by_id())->pluck('hr_area_name','hr_area_id');
         $departments= Department::all();
         $trashed= Department::onlyTrashed();
     	return view('hr.setup.department', compact('areaList', 'departments','trashed'));
@@ -25,47 +21,33 @@ class DepartmentController extends Controller
 
     public function departmentStore(Request $request)
     {
-        //ACL::check(["permission" => "hr_setup"]);
-        #-----------------------------------------------------------#
-
     	$validator= Validator::make($request->all(),[
             'hr_department_area_id' =>'required|max:11',
             'hr_department_name'    =>'required|max:128',
     		'hr_department_name_bn' =>'required|max:255',
             'hr_department_code'    =>'required|max:2|unique:hr_department',
-            'hr_department_min_range'    =>'required| max:10',
-    		'hr_department_max_range'    =>'required| max:10'
+            'hr_department_min_range' =>'required| max:10',
+    		'hr_department_max_range' =>'required| max:10'
     	]);
 
-
-    	if($validator->fails()){
-    		return back()
-    			->withErrors($validator)
-    			->withInput();
-    	}
-    	else
-        {
-    		$department= new Department;
-            $department->hr_department_area_id = $request->hr_department_area_id;
-            $department->hr_department_name    = $request->hr_department_name;
-    		$department->hr_department_name_bn = $request->hr_department_name_bn;
-            $department->hr_department_code    = $request->hr_department_code;
-            $department->hr_department_min_range    = $request->hr_department_min_range;
-    		$department->hr_department_max_range	   = $request->hr_department_max_range;
-
-    		if ($department->save())
-            {
-                $this->logFileWrite("Department Saved", $department->hr_department_id );
-                return back()
-                    ->withInput()
-                    ->with('success', 'Save Successful.');
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
             }
-            else
-            {
-                return back()
-                    ->withInput()->with('error', 'Please try again.');
-            }
-    	}
+        }
+
+        $input = $request->all();
+        $input['created_by'] = auth()->user()->id;
+        try {
+            Department::create($input);
+            Cache::forget('department_by_id');
+            toastr()->success('Successfully Department created');
+            return back();
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
 
     # Return Department List by Area ID
@@ -88,11 +70,17 @@ class DepartmentController extends Controller
     
     public function departmentDelete($id)
     {
-        DB::table('hr_department')
-        ->where('hr_department_id', $id)
-        ->delete();
-
-        return redirect('/hr/setup/department')->with('success', "Successfuly deleted Department");
+        try {
+            $department = Department::findOrFail($id);
+            $department->delete();
+            Cache::forget('department_by_id');
+            toastr()->success('Successfully Department deleted');
+            return back();
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
     public function departmentUpdate($id)
     {
@@ -115,27 +103,24 @@ class DepartmentController extends Controller
             'hr_department_max_range'    =>'required| max:10'
         ]);
 
-
         if($validator->fails()){
-            return back()
-                ->withErrors($validator)
-                ->withInput();
+            foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
+            }
         }
-        else
-        {
-            DB::table('hr_department')->where('hr_department_id', $request->hr_department_id)
-            ->update([
-                'hr_department_area_id' => $request->hr_department_area_id,
-                'hr_department_name' => $request->hr_department_name,
-                'hr_department_name_bn' => $request->hr_department_name_bn,
-                'hr_department_code' => $request->hr_department_code,
-                'hr_department_min_range' => $request->hr_department_min_range,
-                'hr_department_min_range' => $request->hr_department_min_range,
-                'hr_department_max_range' => $request->hr_department_max_range
-            ]);
 
-            $this->logFileWrite("Department Updated", $request->hr_department_id);
-            return redirect('/hr/setup/department')->with('success', "Successfuly updated Department");
+        $input = $request->all();
+        $input['updated_by'] = auth()->user()->id;
+        try {
+            $department = Department::findOrFail($request->hr_department_id);
+            $department->update($input);
+            Cache::forget('department_by_id');
+            toastr()->success('Successfully Department updated');
+            return redirect('hr/setup/department');
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
         }
     }
 

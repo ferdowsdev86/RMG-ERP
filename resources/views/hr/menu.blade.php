@@ -476,24 +476,28 @@
             <li class="@if($segment3 == 'employee-daily-attendance') active @endif"><a href="{{ url('hr/reports/employee-daily-attendance') }}"><i class="las la-calendar-alt"></i>Employee  Excel</a></li>
             @endif
 
-             <!-- aminul route create menu -->
+            <!-- aminul route create menu -->
             @if($user->can('Date Wise Employee') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'date-wise-employee') active @endif"><a href="{{ url('hr/reports/date-wise-employee') }}"><i class="las la-calendar-alt"></i>Date Wise Employee</a></li>
             @endif
 
-@if($user->can('Data Annalysis') || $user->hasRole('Super Admin'))
-<li class="@if($segment3 == 'data-annalysis') active @endif"><a href="{{ url('hr/reports/data-annalysis') }}"><i class="las la-calendar-alt"></i>Data Analysis</a></li>
-@endif
+            @if($user->can('Data Annalysis') || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'data-annalysis') active @endif"><a href="{{ url('hr/reports/data-annalysis') }}"><i class="las la-calendar-alt"></i>Data Analysis</a></li>
+            @endif
 
-@if($user->can('Management In Out') || $user->hasRole('Super Admin'))
-<li class="@if($segment3 == 'management-in-out') active @endif"><a href="{{ url('hr/reports/management-in-out') }}"><i class="las la-calendar-alt"></i>Management In Out</a></li>
-@endif
+            @if($user->can('Management In Out') || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'management-in-out') active @endif"><a href="{{ url('hr/reports/management-in-out') }}"><i class="las la-calendar-alt"></i>Management In Out</a></li>
+            @endif
 
-          <!-- aminul route create menu -->
+            <!-- aminul route create menu -->
           
 
             @if($user->id == 17)
             <li class="@if($segment3 == 'monthly-salary-sheet') active @endif"><a href="{{ url('hr/reports/monthly-salary-sheet') }}"><i class="las la-calendar-alt"></i>Salary  Excel</a></li>
+            @endif
+
+            @if($user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'employee-cross-analysis') active @endif"><a href="{{ url('hr/reports/employee-cross-analysis') }}"><i class="las la-calendar-alt"></i>Employee Cross Analysis</a></li>
             @endif
          </ul>
       </li>

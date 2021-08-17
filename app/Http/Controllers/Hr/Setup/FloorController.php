@@ -6,81 +6,54 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Hr\Unit;
 use App\Models\Hr\Floor;
-Use Validator,DB, ACL;
+Use Validator,DB, ACL, Cache;
 
 class FloorController extends Controller
 {
-    # show Form
     public function floor()
     {
-        //ACL::check(["permission" => "hr_setup"]);
-        #-----------------------------------------------------------#
+        $unitList  = collect(unit_authorization_by_id())->pluck('hr_unit_name', 'hr_unit_id');
+        $floors= Floor::Select(
+                    'hr_floor.hr_floor_id',
+                    'hr_floor.hr_floor_name',
+                    'hr_floor.hr_floor_name_bn',
+                    'u.hr_unit_name'
+                )
+                ->leftJoin('hr_unit AS u', 'u.hr_unit_id', '=', 'hr_floor.hr_floor_unit_id')
+                ->whereIn('hr_floor_unit_id', array_keys($unitList->toArray()))
+                ->get();
 
-        $unitList  = Unit::where('hr_unit_status', '1')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->pluck('hr_unit_name', 'hr_unit_id');
-        $floors= DB::table('hr_floor as f')
-                    ->Select(
-                        'f.hr_floor_id',
-                        'f.hr_floor_name',
-                        'f.hr_floor_name_bn',
-                        'u.hr_unit_name'
-                    )
-                    ->leftJoin('hr_unit AS u', 'u.hr_unit_id', '=', 'f.hr_floor_unit_id')
-                    ->whereIn('f.hr_floor_unit_id', auth()->user()->unit_permissions())
-                    ->get();
-       /* $trashed= DB::table('hr_floor as f')
-                    ->Select(
-                        'f.hr_floor_id',
-                        'f.hr_floor_name',
-                        'f.hr_floor_name_bn',
-                        'u.hr_unit_name'
-                    )
-                    ->leftJoin('hr_unit AS u', 'u.hr_unit_id', '=', 'f.hr_floor_unit_id')
-                    ->whereIn('f.hr_floor_unit_id', auth()->user()->unit_permissions())
-                    ->whereNotNull('deleted_at')
-                    ->onlyTrashed();*/
     	return view('hr/setup/floor', compact('unitList', 'floors'));
     }
 
     public function floorStore(Request $request)
     {
-        //ACL::check(["permission" => "hr_setup"]);
-        #-----------------------------------------------------------#
     	$validator= Validator::make($request->all(),[
     		'hr_floor_unit_id'=>'required|max:11',
     		'hr_floor_name'=>'required|max:128',
             'hr_floor_name_bn'=>'max:255'
     	]);
 
-    	if($validator->fails()){
-    		return back()
-    			->withErrors($validator)
-    			->withInput()
-    			->with('error', 'Please fillup all required fields!');
-    	}
-    	else
-        {
-    		$floor = new Floor();
-    		$floor->hr_floor_unit_id = $request->hr_floor_unit_id;
-            $floor->hr_floor_name    = $request->hr_floor_name;
-    		$floor->hr_floor_name_bn	 = $request->hr_floor_name_bn;
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
+            }
+        }
 
-    		if ($floor->save())
-                {
-                    $this->logFileWrite("Floor Saved", $floor->hr_floor_id );
-                    return back()
-                        ->withInput()
-                        ->with('success', 'Save Successful.');
-                }
-                else
-                {
-                    return back()
-                        ->withInput()->with('error', 'Please try again.');
-                }
-    	}
+        $input = $request->all();
+        $input['created_by'] = auth()->user()->id;
+        try {
+            Floor::create($input);
+            Cache::forget('floor_by_id');
+            toastr()->success('Successfully Floor created');
+            return back();
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
 
-
-    # Return Floor List by Unit ID with Select Option
     public function getFloorListByUnitID(Request $request)
     {
         $list = "<option value=\"\">Select Floor Name </option>";
@@ -98,9 +71,17 @@ class FloorController extends Controller
         return $list;
     }
     public function floorDelete($id){
-        Floor::where('hr_floor_id','=',$id)->delete();
-        $this->logFileWrite("Floor Deleted", $id );
-        return redirect('/hr/setup/floor')->with('success', "Successfuly deleted Floor");
+        try {
+            $floor = Floor::findOrFail($id);
+            $floor->delete();
+            Cache::forget('floor_by_id');
+            toastr()->success('Successfully Floor deleted');
+            return back();
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
     public function floorUpdate(Request $request){
         $unitList  = Unit::where('hr_unit_status', '1')->pluck('hr_unit_name', 'hr_unit_id');
@@ -119,31 +100,31 @@ class FloorController extends Controller
         return view('hr/setup/floor_update', compact('floor','unitList','floors'));
     }
 
-
     public function floorUpdateStore(Request $request){
-        // dd($request->all());
         $validator= Validator::make($request->all(),[
             'hr_floor_unit_id'=>'required|max:11',
             'hr_floor_name'=>'required|max:128',
             'hr_floor_name_bn'=>'max:255'
         ]);
-        if($validator->fails()){
-            return back()
-                ->withErrors($validator)
-                ->withInput()
-                ->with('error', 'Please fillup all required fields!');
-        }
-        else
-        {
-            DB::table('hr_floor AS f')->where('f.hr_floor_id','=', $request->hr_floor_id)
-                ->update([
-                    'hr_floor_unit_id' => $request->hr_floor_unit_id,
-                    'hr_floor_name' => $request->hr_floor_name,
-                    'hr_floor_name_bn' => $request->hr_floor_name_bn
-                ]);
 
-                $this->logFileWrite("Floor Updated", $request->hr_floor_id );
-            return redirect('/hr/setup/floor')->with('success', "Successfuly updated Floor");
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
+            }
+        }
+
+        $input = $request->all();
+        $input['updated_by'] = auth()->user()->id;
+        try {
+            $floor = Floor::findOrFail($request->hr_floor_id);
+            $floor->update($input);
+            Cache::forget('line_by_id');
+            toastr()->success('Successfully Floor updated');
+            return redirect('hr/setup/floor');
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
         }
     }
 }

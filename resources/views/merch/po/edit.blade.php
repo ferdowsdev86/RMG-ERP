@@ -258,6 +258,7 @@
 								<div class="form-group has-float-label mb-0">
 									<input type="text" step="any" min="0" name="totalqty" id="totalQty" class="form-control action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $totalPoValue??0}}" readonly>
 									<label  for="totalQty"> Total Quantity </label>
+									
 								</div>
                             </div>
                         </div>

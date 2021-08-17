@@ -112,6 +112,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::get('/costing-list', 'CostingController@index');
 	Route::get("/costing-list-data", "CostingController@getListData");
 	Route::get('costing/{id}', 'CostingController@show');
+	Route::get('costingSingleview/{id}', 'CostingController@costingSingleview');
 	Route::post('costing-ajax-store', 'CostingController@ajaxStore');
 
 });

@@ -33,7 +33,13 @@
                            class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-plus"></i> Order BOM</a>
                         &nbsp;
                         <a href="{{ url('merch/orders')}}" class="btn btn-outline-primary btn-sm pull-right"> <i
-                                class="fa fa-list"></i> Order List</a> &nbsp;
+                                class="fa fa-list"></i> Order List</a>
+
+                        <a class="btn btn-sm btn-info hidden-print" 
+                        href='{{ url("merch/order/costingSingleview/$order->order_id?export=excel") }}' 
+                        data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                  <i class="fa fa-file-excel-o"></i>
+                        </a>   &nbsp;
 
                     </li>
                 </ul><!-- /.breadcrumb -->

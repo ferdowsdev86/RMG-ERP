@@ -474,12 +474,21 @@ class BOMController extends Controller
 				->orderBy('b.sl', 'asc')
 				->get();
 				// dd($excelView);
-
-                if(isset($request->export)){
+               
+               // dd($request->export);
+               /// For Order download
+                if($request->export=='excel'){
 							$filename = 'Order-Bom';
 							$filename .= '.xlsx';
 							return Excel::download(new OrderBomExport($data), $filename);
 						}
+
+ 
+				// if($request->export=='excel'){
+				// 			$filename = 'Order-Costing';
+				// 			$filename .= '.xlsx';
+				// 			return Excel::download(new OrderCostingExport($data), $filename);
+				// 		}	
 
 			    //dd($getColor);
 			    return view('merch.order_bom.orderSingleView', $data);

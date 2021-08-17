@@ -223,9 +223,7 @@
 		                	</div>
 		            	</div>
 
-                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
-                            Click To Show Respective Size
-                        </button>
+                       
 
                         <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
                             <div class="modal-dialog" role="document">
@@ -257,6 +255,11 @@
                                 		@endforeach
                                 	</tbody>
                                 </table>
+								<div class="form-group has-float-label mb-0">
+									<input type="text" step="any" min="0" name="totalqty" id="totalQty" class="form-control action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $totalPoValue??0}}" readonly>
+									<label  for="totalQty"> Total Quantity </label>
+									
+								</div>
                             </div>
                         </div>
 
@@ -270,12 +273,11 @@
                         <div class="row">
                         	<div class="col-sm-12">
                         		<div class="row">
-                        			<div class="col-sm-6"></div>
+                        			<div class="col-sm-6"> <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
+										Click To Show Respective Size
+									</button></div>
                         			<div class="col-sm-2">
-                        				<div class="form-group has-float-label mb-0">
-		                                	<input type="text" step="any" min="0" name="totalqty" id="totalQty" class="form-control action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $totalPoValue??0}}" readonly>
-		                                    <label  for="totalQty"> Total Quantity </label>
-		                                </div>
+                        				
                         			</div>
                         			<div class="col-sm-4">
 
@@ -292,7 +294,7 @@
 		        </form>
 
         	</div>
-            @if($order->mr_buyer_b_id == 41)
+            {{-- @if($order->mr_buyer_b_id == 41)
         	<div class="panel">
         		<div class="panel-body">
 
@@ -308,9 +310,9 @@
 	            					<input type="hidden" name="b_id" value="{{ $order->mr_buyer_b_id }}">
 	            				</div>
 	            				<div class="col-sm-4">
-	            					<button type="submit" class=" btn btn-primary btn-sm "><i class="las la-recycle"></i> Process</button>
+	            					<button type="submit" class=" btn btn-primary btn-sm "><i class="las la-recycle"></i> Process</button> --}}
 	            					{{-- <a class="process btn btn-primary btn-sm text-white" onClick="process()"><i class="las la-recycle"></i> Process</a> --}}
-	            				</div>
+	            				{{-- </div>
 	            			</div>
 	            		</div>
 	            	</form>
@@ -318,7 +320,7 @@
 
         		</div>
         	</div>
-            @endif
+            @endif --}}
             @include('merch.common.order_po_list')
         </div>
     	@include('merch.common.right-modal')

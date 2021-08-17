@@ -27,7 +27,7 @@
               </li>
               <li class="active">Order PO Costing</li>
               <li class="top-nav-btn">
-                <a style="margin-right: -18px;" class="btn btn-sm btn-info hidden-print" href="/merch/po-costing/{{ $id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                <a style="margin-right: -18px;" class="btn btn-sm btn-info hidden-print" href="/merch/po-costing_single/{{ $id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                   <i class="fa fa-file-excel-o"></i>
                 </a>
                 <a href='{{ url("merch/style/costing/$order->mr_style_stl_id") }}' class="btn btn-outline-primary btn-sm pull-right" target="_blank"> <i class="fa fa-eye"></i> Style Costing</a> &nbsp;
@@ -131,7 +131,10 @@
                                                           <br>
                                                           {{ $itemBom->item_description }}
                                                       </td>
-                                                      <td> {{ $getColor[$itemBom->clr_id]->clr_name??'' }} </td>
+
+                                                      
+                                                      {{-- <td> {{ $getColor[$itemBom->clr_id]->clr_name??'' }} </td> --}}
+                                                      <td> @isset( $getColor[$itemBom->clr_id]) {{  $getColor[$itemBom->clr_id]->clr_name??'' }} @endisset </td>
                                                       <td> {{ $itemBom->size }} </td>
                                                       <td> {{ $getSupplier[$itemBom->mr_supplier_sup_id]->sup_name??'' }} </td>
                                                       <td> {{ $getArticle[$itemBom->mr_article_id]->art_name??'' }} </td>

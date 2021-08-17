@@ -75,6 +75,68 @@ class CostingController extends Controller
 		    $data['uom'] = uom_by_id();
 			$data['uom'] = collect($data['uom'])->pluck('measurement_name','id');
 
+			
+
+		    return view('merch.po.costing', $data);
+
+		} catch (\Exception $e) {
+			//dd($e);
+			$bug = $e->getMessage();
+		    toastr()->error($bug);
+		    return back();
+		}
+    }
+
+	
+
+	public function costing_single(Request $request, $id)
+    {
+    	try {
+			$data = [];
+			$data['id'] = $id;
+			
+
+    		$data['po'] = PurchaseOrder::findOrFail($id);
+			if($data['po'] == null){
+				toastr()->error("PO Not Found!");
+				return back();
+			}
+    		$data['orderId'] = $data['po']->mr_order_entry_order_id;
+			$data['order'] = OrderEntry::orderInfoWithStyle($data['orderId']);
+
+			if($data['order'] == null){
+				toastr()->error("Order Not Found!");
+				return back();
+			}
+
+			// PO BOM & Costing
+			$data['getBom'] = PoBOM::getPoIdWisePoBOM($id);
+			$data['groupBom'] = collect($data['getBom']->toArray())->groupBy('mcat_id',true);
+
+			$data['specialOperation'] = MrPoOperationNCost::getPoIdWiseOperationInfo($id, 2);
+			$data['otherCosting'] = MrPoBomOtherCosting::getOpIdWisePoOtherCosting($id);
+
+			// order costing info
+			$data['orderCosting'] = OrderBOM::getOrderIdWiseOrderBOM($data['orderId']);
+			$data['orderCosting'] = collect($data['orderCosting']->toArray())->keyBy('id')->toArray();
+
+			$data['ordSPOperation'] = OrderOperationNCost::getOrderIdWiseOperationInfo($data['orderId'], 2);
+			$data['ordOthCosting'] = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($data['orderId']);
+			// other operation
+			$data['samples'] = SampleStyle::getStyleIdWiseSampleName($data['order']->mr_style_stl_id);
+		    $data['operations'] = OperationCost::getStyleIdWiseOperationCostName($data['order']->mr_style_stl_id);
+		    $data['machines'] = StyleSpecialMachine::getStyleIdWiseSpMachineName($data['order']->mr_style_stl_id);
+		    // cache data
+		    $data['getUnit'] = unit_by_id();
+		    $data['getSupplier'] = supplier_by_id();
+        	$data['getArticle'] = article_by_id();
+        	$data['getItem'] = item_by_id();
+		    $data['getColor'] = material_color_by_id();
+		    $data['itemCategory'] = item_category_by_id();
+		    $data['getBuyer'] = buyer_by_id();
+		    $data['uom'] = uom_by_id();
+			$data['uom'] = collect($data['uom'])->pluck('measurement_name','id');
+
 			$data['po_bom'] = DB::table('mr_po_bom_costing_booking as p')
                 ->join('mr_order_bom_costing_booking as o', 'o.id', '=', 'p.ord_bom_id')
                 ->join('mr_stl_bom_n_costing as s', 'o.stl_bom_id', '=', 's.id')
@@ -90,8 +152,9 @@ class CostingController extends Controller
                 ->where('p.po_id', $id)
                 ->orderBy('p.sl', 'asc')
                 ->get();
+				//dd($data['po_bom']);
 
-            $getOrderID = $data['po_bom'][1]->order_id;
+				$getOrderID = $data['po_bom'][1]->order_id;
 
 			$data['orderCollect'] = DB::select(DB::raw("select a.order_code, a.order_qty, b.b_name, a.order_ref_no,
 										c.hr_unit_name, a.order_delivery_date, d.se_name, e.stl_no,
@@ -109,7 +172,7 @@ class CostingController extends Controller
 
            $data['orderInfo'] = collect($data['orderCollect'])->first();
 
-			// dd($data);
+			 
 
 			if(isset($request->export)){
 				$filename = 'Po-costing';
@@ -120,6 +183,7 @@ class CostingController extends Controller
 		    return view('merch.po.costing', $data);
 
 		} catch (\Exception $e) {
+			//dd($e);
 			$bug = $e->getMessage();
 		    toastr()->error($bug);
 		    return back();

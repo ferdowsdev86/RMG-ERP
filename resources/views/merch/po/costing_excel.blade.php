@@ -154,8 +154,9 @@
                                                       <td>
                                                           {{ $itemPrice??'0' }}
                                                       </td>
+                                                     
                                                       <td>
-                                                        total price
+                                                       {{ ((($itemBom->consumption * $itemBom->extra_percent)/100) + $itemBom->consumption)*$itemPrice}}
                                                       </td>
 
 
@@ -178,7 +179,7 @@
                                                   </tr>
                                                   @endforeach
                                                   <tr class="table-default">
-                                                    <td colspan="16"></td>
+                                                    <td colspan="16"><h5 class="capilize">Total {{ $itemCat->mcat_name }} Price</h5></td>
                                                     <td>
                                                       <p id="totalcosting-{{ $itemBom->mcat_id}}" class="text-right fwb categoryPrice {{ $itemCat->mcat_name }}">0</p>
                                                     </td>
@@ -291,8 +292,7 @@
                                               <tr class="table-default">
                                                   <td colspan="16"><h5 class="capilize">Net FOB</h5></td>
                                                   <td>
-                                                    <p id="net-fob" class="text-right fwb">0</p>
-                                                    <input type="hidden" id="net_fob" name="net_fob" value="0">
+                                                    {{ $otherCosting->net_fob??'0' }}
                                                   </td>
                                                   <td class="table-warning">
                                                   <p class="text-right fwb">
@@ -314,7 +314,7 @@
                                                   <input type="hidden" name="buyer_fob" value="0" id="buyer_fob">
                                                 </td>
                                                 <td>
-                                                  <p id="buyer-fob" class="text-right fwb totalpercost">0</p>
+                                                  {{ $otherCosting->net_fob??'0' }}
 
                                                 </td>
                                                 <td class="table-warning">
@@ -338,7 +338,7 @@
                                                   <input type="hidden" step="any" min="0" name="agent_fob" id="agent_fob" class="form-control agent-commission-unitprice" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="0">
                                                 </td>
                                                 <td>
-                                                  <p id="agent-fob" class="text-right fwb totalpercost">0</p>
+                                                  {{ $otherCosting->agent_fob??'0' }}
 
                                                 </td>
                                                 <td class="table-warning">
@@ -352,7 +352,7 @@
                                               <tr class="table-default">
                                                   <td colspan="16" class="tsticky-bottom"><h5 class="capilize ">Total FOB</h5></td>
                                                   <td class="tsticky-bottom">
-                                                    <p id="totalfob" class="text-right fwb ">0</p>
+                                                    {{ $otherCosting->agent_fob??'0' }}
                                                   </td>
                                                   <td class="tsticky-bottom table-warning">
                                                     <p class="text-right fwb">

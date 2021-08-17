@@ -78,4 +78,42 @@ class SearchController extends Controller
         }
     }
 
+    public function view(Request $request)
+    {
+        $input = $request->all();
+        try {
+            if($input['type'] == 'as_designation_id'){
+                $query = DB::table('hr_designation')
+                ->select('hr_designation_id AS id', 'hr_designation_name AS text')
+                ->where('hr_designation_status', 1);
+            }elseif($input['type'] == 'as_department_id'){
+                $query = DB::table('hr_department')
+                ->select('hr_department_id AS id', 'hr_department_name AS text')
+                ->where('hr_department_status', 1);
+            }elseif($input['type'] == 'as_section_id'){
+                $query = DB::table('hr_section')
+                ->select('hr_section_id AS id', 'hr_section_name AS text')
+                ->where('hr_section_status', 1);
+            }elseif($input['type'] == 'as_subsection_id'){
+                $query = DB::table('hr_subsection')
+                ->select('hr_subsec_id AS id', 'hr_subsec_name AS text')
+                ->where('hr_subsec_status', 1);
+            }elseif($input['type'] == 'as_location'){
+                $query = DB::table('hr_location')
+                ->select('hr_location_id AS id', 'hr_location_name AS text')
+                ->where('hr_location_status', 1)
+                ->orderBy('hr_location_name', 'desc');
+            }elseif($input['type'] == 'as_unit_id'){
+                $query = DB::table('hr_unit')
+                ->select('hr_unit_id AS id', 'hr_unit_name AS text')
+                ->where('hr_unit_status', 1)
+                ->orderBy('hr_unit_name', 'desc');
+            }else{
+                return 'error';
+            }
+            return $query->get();
+        } catch (\Exception $e) {
+            return 'error';
+        }
+    }
 }

@@ -500,9 +500,12 @@ Route::post('hr/operation/bonus-audit', 'Hr\Reports\BonusSheetController@audit')
 // bonus reports
 Route::get('hr/reports/bonus', 'Hr\Reports\BonusSheetController@index');
 Route::get('hr/reports/bonus-report', 'Hr\Reports\BonusSheetController@report');
-
+// cross analysis
+Route::get('hr/reports/employee-cross-analysis', 'Hr\Reports\CrossAnalysisController@index');
+Route::get('hr/reports/employee-cross-analysis-report', 'Hr\Reports\CrossAnalysisController@report');
 
 Route::get('hr/search-type', 'Hr\Search\SearchController@type');
+Route::get('hr/type-wise-data-view', 'Hr\Search\SearchController@view');
 
 
 

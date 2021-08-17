@@ -37,6 +37,7 @@
                     <strong style="display:block;font-size:9px;">Dept: {{$associate->hr_department_name}}</strong>
                     <span style="display:block;font-size:9px">DOJ: {{date("d-M-Y", strtotime($associate->as_doj))}}</span>
                     <span style="display:block;font-size:9px">Previous ID: {{$associate->as_oracle_code}}</span>
+                    <span style="display:block;font-size:9px">Issue Date: {{date("d-M-Y")}}</span>
                 </td>
             </tr>
             <tr>
@@ -178,7 +179,11 @@
                     <br>
                     <strong style="display:block;font-size: 11px; text-align: center;">
                         টেলিফোন নং: {{$associate->hr_unit_telephone??''}}
-                    </strong> 
+                    </strong>
+                    <strong style="display:block;font-size:9px;text-align: center;">প্রদানের তারিখ: 
+                        {{str_replace($position, $bnValue, (date("d M, Y")))}} ইং
+
+                    </strong>
                 </td>
             </tr>
             <tr>

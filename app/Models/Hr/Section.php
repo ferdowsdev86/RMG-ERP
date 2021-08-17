@@ -7,14 +7,18 @@ use App\Models\Hr\Section;
 use App\Models\Hr\Subsection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Section extends Model
 {
-	use SoftDeletes;
+	use SoftDeletes, LogsActivity;
 
 	protected $table = 'hr_section';
 	protected $primaryKey = 'hr_section_id';
-    protected $guarded = [];
+    protected $fillable = ['hr_section_area_id', 'hr_section_department_id', 'hr_section_name', 'hr_section_name_bn', 'hr_section_code', 'hr_section_status', 'created_by', 'updated_by'];
+
+    protected static $logAttributes = ['hr_section_area_id', 'hr_section_department_id', 'hr_section_name', 'hr_section_name_bn', 'hr_section_code', 'hr_section_status'];
+    protected static $logName = 'section';
 
     protected $dates = [
         'created_at', 'updated_at', 'deleted_at'

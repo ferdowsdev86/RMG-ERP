@@ -25,7 +25,7 @@
                 <div class="panel-heading">
                     <h6>
                         Location
-                        <a class="btn btn-primary pull-right" href="#list">Location List</a>
+                        
                     </h6>
                 </div> 
                 <div class="panel-body">
@@ -75,7 +75,7 @@
                                     <label  for="hr_location_code"> Location Code </label>
                                 </div>
                                 <div class="form-group"> 
-                                    <button class="btn pull-right btn-primary" type="submit">Submit</button>
+                                    <button class="btn pull-right btn-primary" type="submit"><i class="fa fa-save"></i> Submit</button>
                                 </div>
                                 
                             </div>
@@ -91,7 +91,8 @@
                         <table id="global-datatable" class="table table-striped table-bordered" style="display: block;overflow-x: auto;width: 100%;">
                         <thead>
                             <tr>
-                                
+                                <th width="8%">SL</th>
+                                <th width="30%">Unit Name</th>
                                 <th width="30%">Location Name</th>
                                 <th width="30%">Short Name</th>
                                 <th width="30%">লোকেশন (বাংলা)</th>
@@ -100,17 +101,21 @@
                             </tr>
                         </thead>
                         <tbody>
+                            @php $i=0; @endphp
                             @foreach($locations as $loc)
                             <tr>
-                                
+                                <td>{{ ++$i }}</td>
+                                <td>{{ $unitList[$loc->hr_location_unit_id]??'' }}</td>
                                 <td>{{ $loc->hr_location_name }}</td>
                                 <td>{{ $loc->hr_location_short_name }}</td>
                                 <td>{{ $loc->hr_location_name_bn }}</td>
                                 <td>{{ $loc->hr_location_code }}</td>
                                 <td>
                                     <div class="btn-group">
-                                        {{-- <a type="button" href="{{ url('hr/setup/location_update/'.$loc->hr_location_id) }}" class='btn btn-xs btn-primary' data-toggle="tooltip" title="Edit"> <i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                        <a href="{{ url('hr/setup/location/'.$loc->hr_location_id) }}" type="button" class='btn btn-xs btn-danger' data-toggle="tooltip" title="Delete" onclick="return confirm('Are you sure?')"><i class="ace-icon fa fa-trash bigger-120"></i></a> --}}
+                                        @if(auth()->user()->hasRole('Super Admin'))
+                                        <a type="button" href="{{ url('hr/setup/location_update/'.$loc->hr_location_id) }}" class='btn btn-xs btn-primary' data-toggle="tooltip" title="Edit"> <i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                        <a href="{{ url('hr/setup/location/'.$loc->hr_location_id) }}" type="button" class='btn btn-xs btn-danger' data-toggle="tooltip" title="Delete" onclick="return confirm('Are you sure?')"><i class="ace-icon fa fa-trash bigger-120"></i></a>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>

@@ -6,25 +6,20 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Hr\Location;
 use App\Models\Hr\Unit;
-
-Use Validator, Image,ACL,DB;
-
+Use Validator, Image,ACL,DB, Cache;
 
 class LocationController extends Controller
 {
     public function location()
     {
-        //ACL::check(["permission" => "hr_setup"]);
-        #-----------------------------------------------------------#
-        $locations= Location::all();
-        $unitList= Unit::pluck('hr_unit_name', 'hr_unit_id');
+        $unitList  = collect(unit_authorization_by_id())->pluck('hr_unit_name', 'hr_unit_id');
+        $locations= Location::whereIn('hr_location_unit_id', array_keys($unitList->toArray()))
+                ->get();
     	return view('hr/setup/location', compact('locations','unitList'));
     }
 
     public function locationStore(Request $request)
     {
-        //ACL::check(["permission" => "hr_setup"]);
-        #-----------------------------------------------------------#
     	$validator= Validator::make($request->all(),[
             'hr_location_name'=>'required|max:128|unique:hr_location',
     		'hr_location_short_name'=>'required|max:64|unique:hr_location',
@@ -36,54 +31,37 @@ class LocationController extends Controller
             'hr_location_logo' => 'image|mimes:jpeg,png,jpg|max:200|dimensions:min_width=248,min_height=148',
     	]);
 
-
-
-    	if($validator->fails()){
-    		return back()
-    			->withErrors($validator)
-    			->withInput()
-    			->with('error', 'Please fillup all required fields!');
-    	}
-    	else
-        {
-         DB::beginTransaction();
-         try {
-    		$loc= new Location();
-            $loc->hr_location_name       = $request->hr_location_name;
-    		$loc->hr_location_short_name = $request->hr_location_short_name;
-            $loc->hr_location_unit_id = $request->hr_location_unit_id;
-            $loc->hr_location_name_bn    = $request->hr_location_name_bn;
-            $loc->hr_location_address    = $request->hr_location_address;
-            $loc->hr_location_address_bn = $request->hr_location_address_bn;
-            $loc->hr_location_code     = $request->hr_location_code;
-    	    $loc->save();
-
-            $this->logFileWrite("Location Entry Saved", $loc->hr_location_id);
-
-
-            DB::commit();
-
-
-            return back()
-                    ->withInput()
-                    ->with('success', 'Save Successful.');
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
             }
-            catch (\Exception $e) {
-            DB::rollback();
+        }
+
+        $input = $request->all();
+        $input['created_by'] = auth()->user()->id;
+        try {
+            Location::create($input);
+            Cache::forget('location_by_id');
+            toastr()->success('Successfully Location created');
+            return back();
+        } catch (\Exception $e) {
             $bug = $e->getMessage();
-            //$bug = $e->errorInfo[1];;
-
-            return redirect()->back()->with('error',$bug);
-          }
-
-    	}
+            toastr()->error($bug);
+            return back();
+        }
     }
     public function locationDelete($id){
-        //dd($id);
-        Location::where('hr_location_id','=',$id)->delete();
-        $this->logFileWrite("Location Entry Deleted", $id);
-        return redirect('/hr/setup/location')->with('success', "Successfuly deleted Location");
-
+        try {
+            $location = Location::findOrFail($id);
+            $location->delete();
+            Cache::forget('location_by_id');
+            toastr()->success('Successfully Location deleted');
+            return back();
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
     public function locationUpdate($id){
         $locations= Location::all();
@@ -92,7 +70,6 @@ class LocationController extends Controller
         return view('/hr/setup/location_update',compact('location','unitList','locations'));
     }
     public function locationUpdateStore(Request $request){
-        // dd($request->all());
         $validator= Validator::make($request->all(),[
             'hr_location_name'=>'required|max:128',
             'hr_location_short_name'=>'required|max:64',
@@ -103,39 +80,26 @@ class LocationController extends Controller
             'hr_location_address_bn'=>'max:512',
             'hr_location_logo' => 'image|mimes:jpeg,png,jpg|max:200|dimensions:min_width=248,min_height=148',
         ]);
+
         if($validator->fails()){
-            return back()
-                ->withErrors($validator)
-                ->withInput()
-                ->with('error', 'Please fillup all required fields!');
-        }
-        else{
-
-            DB::beginTransaction();
-            try {
-              DB::table('hr_location AS u')->where('u.hr_location_id', '=', $request->hr_location_id)
-              ->update([
-                'hr_location_name' => $request->hr_location_name,
-                'hr_location_short_name' => $request->hr_location_short_name,
-                'hr_location_unit_id' => $request->hr_location_unit_id,
-                'hr_location_name_bn' => $request->hr_location_name_bn,
-                'hr_location_address' => $request->hr_location_address,
-                'hr_location_address_bn' => $request->hr_location_address_bn,
-                'hr_location_code' => $request->hr_location_code
-              ]);
-               $this->logFileWrite("Location Entry Updated", $request->hr_location_id);
-              DB::commit();
-              return redirect('/hr/setup/location')->with('success', "Successfuly updated Location");
+            foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
             }
-            catch (\Exception $e) {
-            DB::rollback();
-            $bug = $e->getMessage();
-            //$bug = $e->errorInfo[1];;
-
-            return redirect()->back()->with('error',$bug);
-          }
         }
 
+        $input = $request->all();
+        $input['updated_by'] = auth()->user()->id;
+        try {
+            $location = Location::findOrFail($request->hr_location_id);
+            $location->update($input);
+            Cache::forget('location_by_id');
+            toastr()->success('Successfully Location updated');
+            return redirect('hr/setup/location');
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
 
     public function locationListUnit(Request $request)

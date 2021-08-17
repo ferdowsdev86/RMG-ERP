@@ -92,7 +92,7 @@ class OrderController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
-          // dd($input['res_id']);
+           //dd($input);
         $data['type'] = 'error';
 
         $input['created_by'] = auth()->user()->id;

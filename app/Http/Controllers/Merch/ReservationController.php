@@ -277,6 +277,7 @@ class ReservationController extends Controller
 
             $seasonList = Style::getSeasonStyleBuyerIdWise($reservation->b_id);
             $seasonList = collect($seasonList)->pluck('text', 'id');
+            //dd($reservation);
             return view('merch/order/res_order', compact('reservation', 'seasonList'));
         } catch (\Exception $e) {
             return 'error';
@@ -287,6 +288,8 @@ class ReservationController extends Controller
     public function orderStore(Request $request)
     {
         $input = $request->all();
+        // dd($input);
+        
         $data['type'] = 'error';
         $yearMonth = explode('-', $input['order_year_month']);
         $input['order_month'] = $yearMonth[1];

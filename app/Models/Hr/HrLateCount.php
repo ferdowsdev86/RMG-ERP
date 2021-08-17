@@ -7,13 +7,18 @@ use App\Models\Hr\Unit;
 use App\Models\Hr\Shift;
 use Illuminate\Database\Eloquent\Model;
 use Awobaz\Compoships\Compoships;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class HrLateCount extends Model
 {
-	// public $with = ['shift'];
+    use Compoships, LogsActivity;
+
     protected $table = "hr_late_count";
     protected $fillable = ['hr_unit_id', 'hr_shift_name', 'default_value', 'date_from', 'date_to', 'value', 'created_by', 'updated_by'];
-    use Compoships;
+
+    protected static $logAttributes = ['hr_unit_id', 'hr_shift_name', 'default_value'];
+    protected static $logName = 'latecount';
+    
     public function unit()
     {
     	return $this->hasOne(Unit::class,'hr_unit_id','hr_unit_id');
@@ -43,14 +48,14 @@ class HrLateCount extends Model
 
     public static function getUnitShiftWiseCheckExists($unitId, $shiftId)
     {
-        return HrLateCount::where(['hr_unit_id' => $unitId, 'hr_shift_id' => $shiftId])->first();
+        return HrLateCount::where(['hr_unit_id' => $unitId, 'hr_shift_name' => $shiftId])->first();
     }
 
     public static function getCheckExistsLateCount($data)
     {
         return HrLateCount::
         where('hr_unit_id', $data->hr_unit_id)
-        ->where('hr_shift_id', $data->hr_shift_id)
+        ->where('hr_shift_name', $data->hr_shift_name)
         ->where('date_from', $data->date_from)
         ->where('date_to', $data->date_to)
         ->where('value', $data->time)

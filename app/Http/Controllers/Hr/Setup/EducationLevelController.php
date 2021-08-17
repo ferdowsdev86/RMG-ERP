@@ -29,38 +29,41 @@ class EducationLevelController extends Controller
     	//ACL::check(["permission" => "hr_setup"]);
         #-----------------------------------------------------------#
         $validator= Validator::make($request->all(),[
-        	'id'					=> 'required',
+            'education_level_id'  => 'required',
         	'education_degree_title' => 'required| max:128'
         ]);
-        if($validator->fails())
-        {
-        	return back()
-        			->withInput()
-        			->with('error', "Invalid Input!");
+
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
+            }
         }
-        else{
-        	$title= new EducationDegree();
 
-        	$title->education_level_id = $request->id ;
-        	$title->education_degree_title = $request->education_degree_title ;
-
-        	if($title->save()){
-                $this->logFileWrite("Education Degree Saved", $title->id );
-        		return back()
-        				->with('success', "Saved Successfully!!");
-        	}
-        	else{
-        		return back()
-        			->withInput()
-        			->with('error', 'Something wrong!!');
-        	}
+        $input = $request->all();
+        $input['created_by'] = auth()->user()->id;
+        try {
+            EducationDegree::create($input);
+            toastr()->success('Successfully EducationDegree created');
+            return back();
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
         }
     }
 
     public function degreeDelete($id){
-        EducationDegree::where('id',$id)->delete();
-       
-        return redirect('/hr/setup/education_title')->with('success', "Successfuly deleted Degree");
+        try {
+            $educationDegree = EducationDegree::findOrFail($id);
+            $educationDegree->delete();
+            toastr()->success('Successfully EducationDegree deleted');
+            return back();
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
 
     public function degreeEdit($id){
@@ -88,32 +91,30 @@ class EducationLevelController extends Controller
     }
 
     public function degreeUpdate(Request $request){
-        //dd($request);
-        ACL::check(["permission" => "hr_setup"]);
-        #-----------------------------------------------------------# 
         $validator= Validator::make($request->all(),[
-            'id'                    => 'required',
+            'education_level_id'  => 'required',
             'education_degree_title' => 'required| max:128'
         ]);
+
         if($validator->fails()){
-            return back()
-                ->withErrors($validator)
-                ->withInput()
-                ->with('error', 'Please fillup all required fields!');
-        }
-        else{
-            
-            
-           EducationDegree::where('id',$request->id)
-                    ->update([
-                        'education_level_id' => $request->lvlid,
-                        'education_degree_title' =>$request->education_degree_title
-                        ]);
-            
-
-            return redirect('/hr/setup/education_title')->with('success', 'Successfuly updated Seb-Section');
-
+            foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
             }
+        }
+
+        $input = $request->all();
+        $input['updated_by'] = auth()->user()->id;
+        try {
+            $educationDegree = EducationDegree::findOrFail($request->id);
+            $educationDegree->update($input);
+            
+            toastr()->success('Successfully EducationDegree updated');
+            return redirect('hr/setup/education_title');
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
 }
 

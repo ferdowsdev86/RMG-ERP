@@ -87,7 +87,7 @@
                                                     <th width="150">Item Name</th>
                                                     <th width="100">Item <br>Description</th>
                                                     <th width="130">Supplier</th>
-                                                    <th width="130">Article No/<br>Item Code <br> <small>(Thread-tex/count)</small></th>
+                                                    <th width="130">Article No/<br>Item Code <br> </th>
                                                     <th width="80">Color/<br>Shade</th>
                                                     <th width="80">Size/ Width</th>
                                                     <th width="80">Thread/ Brand</th>
@@ -204,7 +204,7 @@
                                                                             </select>
 
                                                                         </div>
-                                                                        <div class="col-3 pl-0 pr-0 pt-2">
+                                                                        {{-- <div class="col-3 pl-0 pr-0 pt-2">
                                                                             <a class="btn btn-xs btn-primary text-white addSupplier add-new"
                                                                                data-type="supplier"
                                                                                id="addsupplier_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
@@ -215,7 +215,7 @@
                                                                                 <i class="fa fa-plus"></i>
                                                                             </a>
 
-                                                                        </div>
+                                                                        </div> --}}
                                                                     </div>
                                                                 </td>
                                                                 <td>
@@ -501,7 +501,7 @@
                                                                     </select>
 
                                                                 </div>
-                                                                <div class="col-3 pl-0 pr-0 pt-2">
+                                                                {{-- <div class="col-3 pl-0 pr-0 pt-2">
                                                                     <a class="btn btn-xs btn-primary text-white addSupplier add-new"
                                                                        data-type="supplier"
                                                                        id="addsupplier_{{ $itemCat->mcat_id}}_1"
@@ -511,7 +511,7 @@
                                                                         <i class="fa fa-plus"></i>
                                                                     </a>
 
-                                                                </div>
+                                                                </div> --}}
                                                             </div>
                                                         </td>
                                                         <td>

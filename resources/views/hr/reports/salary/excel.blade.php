@@ -76,6 +76,7 @@
                                 <th style=" font-weight: bold; font-size:13px;">OT Amount</th>
                                 
                                 <th style=" font-weight: bold; font-size:13px;">Attendance Bonus</th>
+                                <th style=" font-weight: bold; font-size:13px;">Salary advance</th>
                                 <th style=" font-weight: bold; font-size:13px;">Payable Salary</th>
                                 @if($input['pay_status'] == 'all' || ($input['pay_status'] != 'cash' && $input['pay_status'] != null))
                                 <th style=" font-weight: bold; font-size:13px;">Bank Amount</th>
@@ -126,6 +127,7 @@
                                     <td><b>{{ $otAmount }}</b></td>
                                     
                                     <td>{{ $employee->attendance_bonus }}</td>
+                                    <td>{{ $employee->partial_amount??0 }}</td>
                                     <td>
                                         @php $totalPay = $employee->total_payable + $employee->stamp; @endphp
                                         {{ ($totalPay) }}
@@ -192,6 +194,7 @@
                                     <td><b>{{ $otAmount }}</b></td>
                                     
                                     <td>{{ $employee->attendance_bonus }}</td>
+                                    <td>{{ $employee->partial_amount??0 }}</td>
                                     <td>
                                         @php $totalPay = $employee->total_payable + $employee->stamp; @endphp
                                         {{ ($totalPay) }}
@@ -240,11 +243,11 @@
                         @else
                             <tr>
                                 @if($input['pay_status'] == 'cash')
-                                <td colspan="16" class="text-center">No Employee Found!</td>
+                                <td colspan="17" class="text-center">No Employee Found!</td>
                                 @elseif($input['pay_status'] != 'cash' && $input['pay_status'] != 'all')
-                                <td colspan="16" class="text-center">No Employee Found!</td>
+                                <td colspan="17" class="text-center">No Employee Found!</td>
                                 @else
-                                <td colspan="16" class="text-center">No Employee Found!</td>
+                                <td colspan="17" class="text-center">No Employee Found!</td>
                                 @endif
                             </tr>
                         @endif
@@ -283,6 +286,7 @@
                                     <th>OT</th>
                                     <th>Total</th>
                                     <th>OT Hour</th>
+                                    <th>Advance Salary</th>
                                     <th>Payable Salary</th>
                                     <th>Salary</th>
                                     <th>Wages</th>
@@ -346,7 +350,9 @@
                                     <td class="text-right">
                                         {{ numberToTimeClockFormat($groupSal->otHour) }}
                                     </td>
-
+                                    <td class="text-right">
+                                        {{ (round($groupSal->advanceAmount)) }}
+                                    </td>
                                     <td class="text-right">
                                         {{ (round($groupSal->totalPayable+$groupSal->stamp+$groupSal->foodAmount)) }}
                                     </td>
@@ -388,6 +394,7 @@
                                     <td class="text-center fwb" style="font-weight: bold; font-size:13px;">{{ $summary->totalOt }}</td>
                                     <td class="text-center fwb" style="font-weight: bold; font-size:13px;">{{ $summary->totalEmployees }}</td>
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ numberToTimeClockFormat(round($summary->totalOtHour,2)) }}</td>
+                                    <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ (round($summary->totalAdvanceAmount,2)) }}</td>
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ (round($summary->totalSalary + $summary->totalStamp + $summary->totalFood,2)) }}</td>
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ (round($summary->totalNonotAmount,2)) }}</td>
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ (round($summary->totalOtAmount,2)) }}</td>
@@ -403,7 +410,7 @@
                                 
                                 @else
                                 <tr>
-                                    <td colspan="14" class="text-center">No Data Found!</td>
+                                    <td colspan="15" class="text-center">No Data Found!</td>
                                 </tr>
                                 @endif
                             </tbody>

@@ -7,7 +7,24 @@ use Illuminate\Database\Eloquent\Model;
 class HrAllGivenBenefits extends Model
 {
 	protected $table = "hr_all_given_benefits";
+
 	public $timestamps = false;
+
+    protected $appends = ['type'];
+
+
+    public function getTypeAttribute()
+    {
+        $types = [
+            '2' => 'Resign',
+            '3' => 'Termination',
+            '4' => 'Dismiss',
+            '5' => 'Left',
+            '7' => 'Death',
+            '8' => 'Retirement'
+        ];
+        return $types[$this->benefit_on];
+    }
 
 
     public static function storeBenefits($request)
@@ -28,5 +45,17 @@ class HrAllGivenBenefits extends Model
  		$data->save();
 
  		return 'success';
+    }
+
+
+    public function audit()
+    {
+        return $this->hasOne('App\Models\Audit\EndOfJobAudit','hr_end_of_job_id','id');
+    }
+
+
+    public function employee()
+    {
+        return $this->belongsTo('App\Models\Employee','associate_id','associate_id');
     }
 }

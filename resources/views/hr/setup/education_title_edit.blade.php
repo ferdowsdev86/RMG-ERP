@@ -26,7 +26,7 @@
                             <input type="hidden" name="id" value="{{$degree->id}}">
                             <div class="form-group">
                                 <label for="id"> Education Level  </label>
-                                {{ Form::select('id', $levelList, $degree->lvl_id, ['placeholder'=>'Select Education Level', 'id'=>'id', 'class'=> 'form-control', 'data-validation' => 'required']) }}  
+                                {{ Form::select('education_level_id', $levelList, $degree->lvl_id, ['placeholder'=>'Select Education Level', 'id'=>'id', 'class'=> 'form-control', 'data-validation' => 'required']) }}  
                             </div> 
 
                             <div class="form-group">

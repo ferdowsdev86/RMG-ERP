@@ -250,8 +250,13 @@ class BuyerModeController extends Controller
     {
         $alias = $request->table_alias;
         $input = $request->except('_token');
-        $input['hr_location'] = 7;
+        // 
+        $getLocation = collect(location_by_id())->where('hr_location_unit_id', $input['hr_unit_id'])->pluck('hr_location_id')->all();
 
+        $location = implode(',', $getLocation);
+
+        $input['hr_location'] = $location;
+        $input['created_by'] = auth()->user()->id;
         $buyer = DB::table('hr_buyer_template')->insert($input);
 
         $atttable = $this->createTable('hr_buyer_att_'.$alias, $this->atttable);
@@ -367,7 +372,8 @@ class BuyerModeController extends Controller
                 DB::table('hr_buyer_template_detail')
                 ->where('id', $temp_info->id)
                 ->update([
-                    'holidays' => json_encode($holidays)
+                    'holidays' => json_encode($holidays),
+                    'updated_by' => auth()->user()->id
                 ]);
             }else{
                 DB::table('hr_buyer_template_detail')
@@ -375,7 +381,8 @@ class BuyerModeController extends Controller
                     'buyer_template_id' => $id,
                     'month' => $request->month,
                     'year'  => $request->year,
-                    'holidays' => json_encode($holidays)
+                    'holidays' => json_encode($holidays),
+                    'created_by' => auth()->user()->id
                 ]);
             }
             return response([
@@ -386,7 +393,7 @@ class BuyerModeController extends Controller
 
         return response([
                 'status' => 0,
-                'msg' => 'You are not authorised! '
+                'msg' => 'You are not authorized! '
             ]);
     }
 

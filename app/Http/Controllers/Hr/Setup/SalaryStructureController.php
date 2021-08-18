@@ -40,23 +40,18 @@ class SalaryStructureController extends Controller
     		SalaryStructure::where('status',1)->update([ "status" => 0]);
 
     		$newStructure= new SalaryStructure();
-    		$newStructure->basic = $request->basic ;
-    		$newStructure->medical = $request->medical ;
-    		$newStructure->transport = $request->transport ;
-    		$newStructure->food = $request->food ;
-    		$newStructure->updated_by = $user ;
+    		$newStructure->basic = $request->basic;
+    		$newStructure->medical = $request->medical;
+    		$newStructure->transport = $request->transport;
+    		$newStructure->food = $request->food;
+    		$newStructure->updated_by = $user;
     		$newStructure->status = 1;
             $salaryStructure = $newStructure->save();
             //dd($salaryStructure);exit;
-            $this->logFileWrite("Salary Structure Saved", $newStructure->id );
 
     		if($salaryStructure){
-          $hrBenifits = Benefits::get();
-          //dd($hrBenifits);exit;
-
-          $this->updateBenifts($hrBenifits,$request);
-
-
+                $hrBenifits = Benefits::get();
+                $this->updateBenifts($hrBenifits,$request);
     			return back()
     			->with('success', "Salary Structure Updated Successfully!!");
     		}
@@ -83,8 +78,6 @@ class SalaryStructureController extends Controller
             'ben_transport'=>$request->transport,
             'ben_food'=>$request->food]
             );
-
-          $this->logFileWrite("Benefits Updated", $hrBenifit->ben_id );
       }
 
     }

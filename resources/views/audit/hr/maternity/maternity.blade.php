@@ -2,7 +2,7 @@
 	$salaryMax = get_salary_max();
 @endphp
 @extends('hr.layout')
-@section('title', 'Attendance Summary Report')
+@section('title', 'Audit - Maternity')
 @push('css')
 	<style type="text/css">
 		.select2-container .select2-selection--multiple{
@@ -194,7 +194,7 @@
                        </div>
                     	<div class="form-group">
                     		<label class="font-weight-bold" for="audit-comment">Comment</label>
-                            <textarea id="audit-comment" class="form-control" placeholder="Search..." ></textarea> 
+                            <textarea id="audit-comment" class="form-control" placeholder="Write comments..." ></textarea> 
                     	</div>
                         </div>
                     </div>
@@ -229,6 +229,24 @@
 		        }
     		});
 		});
+
+		$(document).on('click','#partial-salary', function(){
+			$('#right_modal_maternity').modal('show')
+			$("#maternity-content-result").html(loaderContent)
+			var id = $(this).data('emp'), salary_date = $(this).data('salary-date');
+			$.ajax({
+		        url: '{{ url('hr/preview/partial-salary') }}?associate_id='+id+'&salary_date='+salary_date,
+		        type: "GET",
+		        success: function(response){
+		            if(response !== 'error'){
+		                $("#maternity-content-result").html(response);
+		            }else{
+		                $("#maternity-content-result").html('Nothing found!');
+		            }
+		        }
+    		});
+		});
+
 		$(document).on('click','#auditAction', function(){
 			$('#maternityAudit').modal('show')
 			$('#audit-leave-id').val($(this).data('id'));
@@ -242,7 +260,6 @@
 			    comment = $('#audit-comment').val()
 
 			$(this).attr('disabled',true)
-			console.log(leave_id,status,comment);
 			$.ajax({
 		        url: '{{ url('hr/audit/action/maternity_leave') }}',
 		        type: "POST",

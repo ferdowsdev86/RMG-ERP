@@ -127,8 +127,8 @@ $(document).ready(function(){
                     $('#first_month').val(data.first_month);
                     $('#second_month').val(data.second_month);
                 },
-                error: function() {
-                    console.log('failed...');
+                error: function(res) {
+                    $.notify(res, 'error');
                 }
         });
     });

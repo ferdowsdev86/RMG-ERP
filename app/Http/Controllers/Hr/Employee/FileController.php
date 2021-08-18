@@ -33,7 +33,8 @@ class FileController extends Controller
         	'appointment_letter' => 'Appointment Letter',
         	'nominee' => 'Nominee',
         	'background_verification' => 'Background Verification',
-            'night_concern'=> 'Night Concern'
+            'night_concern'=> 'Night Concern',
+            'inc_promo_his'=> 'Increment Promotion History'
         ];
 
         return view('hr.employee.files.index', $data);
@@ -161,5 +162,33 @@ class FileController extends Controller
         	return response(['msg' => $e->getMessage()]);
         }
 
+	}
+
+	public function gethistory(Request $request,$id)
+	{
+		// dd($id);
+		
+        try{
+			$emp = DB::table('hr_basic_info_view')
+			     ->where('associate_id',$id)
+            	->first();
+
+            $increment_history = DB::table('hr_increment_view')
+			     ->where('associate_id',$id)
+			     ->orderby('effective_date','asc')
+            	->get();
+
+            $promotion_history = DB::table('hr_promotion_view')
+			     ->where('associate_id',$id)
+			     ->orderby('effective_date','asc')
+            	->get();
+            	
+            	// dd($promotion_history);
+     
+
+        return view('hr.employee.files.increment_promotion_history', compact('emp','increment_history', 'promotion_history'))->render();
+          }catch(\Exception $e){
+        	return response(['msg' => $e->getMessage()]);
+        }
 	}
 }

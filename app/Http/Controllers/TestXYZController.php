@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessAttendanceIntime;
 use App\Jobs\ProcessAttendanceOuttime;
 use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
@@ -17,24 +18,28 @@ use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\YearlyHolyDay;
 use App\Repository\Hr\AttendanceProcessRepository;
 use App\Repository\Hr\SalaryRepository;
+use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use DB;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
+use Spatie\Activitylog\Models\Activity;
 
 class TestXYZController extends Controller
 {
     protected $attProcess;
     protected $salary;
-    function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary)
+    protected $shiftRepository;
+    function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository)
     {
         $this->attProcess = $attProcess;
         $this->salary = $salary;
+        $this->shiftRepository = $shiftRepository;
     }
     public function rfidUpdate()
     {
-        return $this->manualInPunch();
+        return $this->empAbsentStart();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -233,7 +238,7 @@ class TestXYZController extends Controller
         $section = section_by_id();
         $department = department_by_id();
         $d = [];
-        // $getData = DB::table('hr_attendance_mbm AS m')
+        // $getData = DB::table('hr_attendance_ceil AS m')
         //     ->select('ba.associate_id', 'ba.as_oracle_code', 'ba.as_department_id', 'ba.as_section_id', 'ba.as_name','m.*', 'b.hr_shift_end_time', 'b.hr_shift_break_time')
         //     ->whereIn('m.in_date', ['2021-03-12', '2021-03-19'])
         //     // ->whereIn('m.as_id', $getBasic)
@@ -263,16 +268,20 @@ class TestXYZController extends Controller
         // }
         // return (new FastExcel(collect($d)))->download('Ot missing(12 19).xlsx');
         // dd($getData);
+        $tb = 'hr_attendance_cew AS m';
+        $tb1 = 'hr_attendance_cew';
+        $uniti = [8];
+        $aunit = 8;
         $getBasic = DB::table('hr_as_basic_info')
         ->where('as_ot', 1)
-        ->whereIn('as_unit_id', [8])
+        ->whereIn('as_unit_id', $uniti)
         ->where('as_status', 1)
         ->pluck('as_id');
         $getat = [];
         for($i=1; $i<=31; $i++) {
-            $getData = DB::table('hr_attendance_cew AS m')
+            $getData = DB::table($tb)
             ->select('ba.associate_id', 'ba.as_oracle_code', 'ba.as_department_id', 'ba.as_section_id', 'ba.as_name','m.*', 'b.hr_shift_end_time', 'b.hr_shift_break_time')
-            ->where('m.in_date', '2021-03-'.$i)
+            ->where('m.in_date', '2021-07-'.$i)
             ->whereIn('m.as_id', $getBasic)
             ->leftJoin('hr_shift AS b', function($q){
                 $q->on('b.hr_shift_code', 'm.hr_shift_code');
@@ -298,6 +307,12 @@ class TestXYZController extends Controller
         }
 
         foreach ($getat as $att) {
+            if($att->in_time && $att->out_time){
+                $queue = (new ProcessAttendanceOuttime($tb, $att->id, $aunit))
+                        ->delay(Carbon::now()->addSeconds(2));
+                        dispatch($queue);
+            }
+            
             $d[] = array(
                 'Oracle Id' => $att->as_oracle_code,
                 'Associate Id' => $att->associate_id,
@@ -310,6 +325,69 @@ class TestXYZController extends Controller
             );
         }
         return (new FastExcel(collect($d)))->download('Ot missing.xlsx');
+        
+    }
+
+    public function lateCheck()
+    {
+        $section = section_by_id();
+        $department = department_by_id();
+        $d = [];
+        $tb = 'hr_attendance_mbm';
+        $tableName = $tb.' AS m';
+        $asUnit = [1,4,5];
+        $aunit = 1;
+        $yearMonth = '2021-07-';
+        $getat = [];
+        for($i=1; $i<=1; $i++) {
+            $getData = DB::table($tableName)
+            ->select('ba.associate_id', 'ba.as_oracle_code', 'ba.as_department_id', 'ba.as_section_id', 'ba.as_name','m.*', 'b.hr_shift_start_time')
+            ->leftJoin('hr_shift AS b', function($q){
+                $q->on('b.hr_shift_code', 'm.hr_shift_code');
+            })
+            ->leftJoin('hr_as_basic_info AS ba', function($q){
+                $q->on('ba.as_id', 'm.as_id');
+            })
+            ->where('m.in_date', $yearMonth.$i)
+            ->where('m.late_status', 0)
+            ->get();
+
+            
+            foreach ($getData as $data) {
+                $flag = 0;
+                $shiftIntime = date('Y-m-d H:i:s', strtotime('+2 minute', strtotime($data->in_date.' '.$data->hr_shift_start_time)));
+                $intime = date('Y-m-d H:i:s', strtotime($data->in_time));
+                if(strtotime($intime) > strtotime($shiftIntime)){
+                    $flag = 1;
+                    $getat[$data->as_id.' '.$data->in_date] = $data;
+                }else if($data->remarks == 'DSI'){
+                    $flag = 1;
+                    $getat[$data->as_id.' '.$data->in_date] = $data;
+                }
+
+                if($flag == 1){
+                    $queue = (new ProcessAttendanceIntime($tb, $data->id, $aunit))
+                            ->delay(Carbon::now()->addSeconds(2));
+                            dispatch($queue);
+                }
+
+            }
+        }
+
+        foreach ($getat as $att) {
+            $d[] = array(
+                'Oracle Id' => $att->as_oracle_code,
+                'Associate Id' => $att->associate_id,
+                'Name' => $att->as_name,
+                'Department' => $department[$att->as_department_id]['hr_department_name']??'',
+                'Section' => $section[$att->as_section_id]['hr_section_name']??'',
+                'Date' =>  date('m/d/Y', strtotime($att->in_date)),
+                'In Time' => date('H:i:s', strtotime($att->in_time)),
+                'Out Time' => date('H:i:s', strtotime($att->out_time)),
+                'late' => $att->late_status
+            );
+        }
+        return (new FastExcel(collect($d)))->download('late missing.xlsx');
         
     }
     public function earlyarPunchCheck()
@@ -427,64 +505,95 @@ class TestXYZController extends Controller
     }
     public function annaBillCheck()
     {
-        $date = '2021-04-';
+        $date = '2021-07-';
         $data = [];
-        // $getBill = DB::table('hr_bill')
-        //     ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-        //     ->whereBetween('bill_date', ['2021-04-01', '2021-04-30'])
-        //     ->where('bill_type', 2)
-        //     ->get()
-        //     ->keyBy('asdate')
-        //     ->toArray();
-        // for ($i=1; $i < 31; $i++) { 
-        //     $getatt = DB::table('hr_attendance_mbm')
-        //     ->select(DB::raw("CONCAT(in_date,as_id) AS asdate"), 'in_date', 'in_time', 'out_time', 'as_id')
-        //     ->where('in_date', date('Y-m-d', strtotime($date.$i)))
-        //     ->where('in_time', '>', $date.$i.' 18:00:00')
-        //     ->get()
-        //     ->keyBy('asdate')
-        //     ->toArray();
-        //     foreach ($getatt as $att) {
-        //         if(!isset($getBill[$att->in_date.$att->as_id])){
+        $insert = [];
+        $getBill = DB::table('hr_bill')
+            ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
+            ->whereBetween('bill_date', ['2021-07-01', '2021-07-31'])
+            ->where('bill_type', 1)
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+        for ($i=01; $i <= 31; $i++) { 
+            $day = date('Y-m-d', strtotime($date.$i));
+            $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+            $getatt = DB::table('hr_attendance_mbm AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location')
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
+            ->join('hr_shift AS s', function($q){
+                $q->on('s.hr_shift_code', 'm.hr_shift_code');
+            })
+            ->where('m.in_date', $day)
+            //->where('m.out_time', '>', $addEndDate.' 00:00:59')
+            ->where('m.out_time', '>', $day.' 20:44:59')
+            //->where('m.out_time', '<', $day.' 23:59:59')
+            ->where('in_time', '<', $day.' 11:00:00')
+            ->where('s.hr_shift_night_flag', 0)
+            //->whereIn('b.as_location', [9])
+            //->whereNotIn('b.as_location', [12,13])
+            //->where('b.as_subsection_id', '!=', 108)
+            //->where('b.as_subsection_id', '!=', 190)
+            //->where('b.as_section_id', '!=', 127)
+            //->where('b.as_designation_id', '!=', 354)
+            //->where('b.as_designation_id', '!=', 225)
+            //->where('b.as_designation_id', '!=', 432)
+            //->where('b.as_designation_id', '!=', 436)
+            // ->whereIn('b.as_designation_id', [436, 432, 225, 354])
+            //->whereIn('s.hr_shift_code', ['THREEDA'])
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+            //return $getatt;
+            foreach ($getatt as $att) {
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
 
-        //             $data[] = $att;
-        //             $insert[] = [
-        //                 'as_id' => $att->as_id,
-        //                 'bill_date' => $att->in_date,
-        //                 'bill_type' => 2,
-        //                 'amount' => 70,
-        //                 'pay_status' => 0
-        //             ];
-        //         // }elseif(isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type == 1){
-        //         //     $data[] = $att;
-        //         //     DB::table('hr_bill')
-        //         //     ->where('bill_date', $att->in_date)
-        //         //     ->where('as_id', $att->as_id)
-        //         //     ->update([
-        //         //         'pay_status' => 2,
-        //         //         'amount' => 70
-        //         //     ]);
-        //         }
-        //     }
+                     $data[] = $att;
+                    // $insert[] = [
+                    //     'as_id' => $att->as_id,
+                    //     'bill_date' => $att->in_date,
+                    //     'bill_type' => 1,
+                    //     'amount' => 20,
+                    //     'pay_status' => 0
+                    // ];
+                
+                }
+                elseif(isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type == 1){
+                   // $data[] = $att;
+                    // DB::table('hr_bill')
+                    // ->where('bill_date', $att->in_date)
+                    // ->where('as_id', $att->as_id)
+                    // ->delete();
+                    // DB::table('hr_bill')
+                    // ->where('bill_date', $att->in_date)
+                    // ->where('as_id', $att->as_id)
+                    // ->update([
+                    //     'bill_type' => 2,
+                    //     'amount' => 70
+                    // ]);
+                }
+            }
 
-        // }
-        // return $data;
-        // if(count($insert) > 0){
-        //     $chunk = collect($insert)->chunk(200);
-        //     foreach ($chunk as $key => $n) {        
-        //         DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
-        //     }
-        // }
-        // return 'success';
+        }
+        return ($data);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        return 'success';
         // dd($data);
 
         for ($i=14; $i <= 30; $i++) { 
             $getBill = DB::table('hr_bill')
-            ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->where('bill_date', date('Y-m-d', strtotime($date.$i)))
+            ->select('b.as_id as bas_id', 'hr_bill.as_id', DB::raw("CONCAT(hr_bill.bill_date,hr_bill.as_id) AS asdate"), 'hr_bill.bill_date', 'hr_bill.bill_type')
+            ->where('hr_bill.bill_date', date('Y-m-d', strtotime($date.$i)))
             ->join('hr_as_basic_info AS b', 'hr_bill.as_id', 'b.as_id')
             ->whereIn('b.as_unit_id', [1,4,5])
-            ->where('bill_type', 4)
+            ->where('hr_bill.bill_type', 4)
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -1342,474 +1451,7 @@ class TestXYZController extends Controller
         
             
         
-        $data = array(
-            '21F113140N' => array('Name' => 'MD. BABUL MIA', 'Rocket Account Number' => '019571036953'),
-            '21F112609N' => array('Name' => 'MST. JAKIYA AKTER', 'Rocket Account Number' => '019116524089'),
-            '21F113252N' => array('Name' => 'MD. SHAMIM', 'Rocket Account Number' => '019169340300'),
-            '21F000624A' => array('Name' => 'Sanjit Kumar', 'Rocket Account Number' => '017238245894'),
-            '21F113456N' => array('Name' => 'MD. SHOHANUR RAHMAN', 'Rocket Account Number' => '016080851772'),
-            '21F113457N' => array('Name' => 'SHANU AKTER PRIYA', 'Rocket Account Number' => '019168890598'),
-            '21F112702N' => array('Name' => 'MD. MOMIN MIA', 'Rocket Account Number' => '017831516647'),
-            '21F112961N' => array('Name' => 'MD. JUWEL SHEIKH', 'Rocket Account Number' => '017783590995'),
-            '21F112600N' => array('Name' => 'MD. SUMON MIA', 'Rocket Account Number' => '017844174508'),
-            '21F112971N' => array('Name' => 'POLASH CHANDRA SARKER', 'Rocket Account Number' => '017738302069'),
-            '21F113121N' => array('Name' => 'JUNAYED', 'Rocket Account Number' => '017513621614'),
-            '21F113138N' => array('Name' => 'MD. RAJON', 'Rocket Account Number' => '019108851795'),
-            '21F113180N' => array('Name' => 'BRISTI AKTER', 'Rocket Account Number' => '017039897169'),
-            '21F113229N' => array('Name' => 'FATEMA', 'Rocket Account Number' => '017998864802'),
-            '21F113433N' => array('Name' => 'MST. TANIA', 'Rocket Account Number' => '019796351064'),
-            '21F113498N' => array('Name' => 'MD. KANCHAN MRIDHA', 'Rocket Account Number' => '018617977821'),
-            '21F112437N' => array('Name' => 'MD. SHARIFUL ISLAM', 'Rocket Account Number' => '019095655767'),
-            '21F112508N' => array('Name' => 'HRIDOY AHMMED', 'Rocket Account Number' => '017548739049'),
-            '21F112509N' => array('Name' => 'ATIQUR RAHMAN', 'Rocket Account Number' => '019801126982'),
-            '21F112515N' => array('Name' => 'MD.ABDUL KADER ISLAM', 'Rocket Account Number' => '017961176391'),
-            '21F112517N' => array('Name' => 'MD.MANIK HOSSAIN', 'Rocket Account Number' => '017062384395'),
-            '21F112736N' => array('Name' => 'MD. MIZAN', 'Rocket Account Number' => '017586638741'),
-            '21F112775N' => array('Name' => 'MD. AJIM UDDIN', 'Rocket Account Number' => '013066646250'),
-            '21F112779N' => array('Name' => 'TAUFIK NOOR', 'Rocket Account Number' => '016453338662'),
-            '21F112993N' => array('Name' => 'PARUL', 'Rocket Account Number' => '015171678713'),
-            '21F113153N' => array('Name' => 'MD. JULHAS', 'Rocket Account Number' => '016242351555'),
-            '21F113626N' => array('Name' => 'MST. SHATHI AKTER', 'Rocket Account Number' => '017775697570'),
-            '21F112447N' => array('Name' => 'TALEB', 'Rocket Account Number' => '019877152392'),
-            '21F112550N' => array('Name' => 'SAMIM MIA', 'Rocket Account Number' => '015525759952'),
-            '21F112554N' => array('Name' => 'MD. HAFIZUR RAHMAN', 'Rocket Account Number' => '017453988701'),
-            '21F112559N' => array('Name' => 'MST. TASLIMA BEGUM', 'Rocket Account Number' => '017542966355'),
-            '21F112602N' => array('Name' => 'MOST. REYA MONI', 'Rocket Account Number' => '013082270658'),
-            '21F113222N' => array('Name' => 'MST. JOSNA', 'Rocket Account Number' => '018622885085'),
-            '21F113225N' => array('Name' => 'MD. RUHUL AMIN', 'Rocket Account Number' => '017860736435'),
-            '21F113428N' => array('Name' => 'OPOLA', 'Rocket Account Number' => '017047418792'),
-            '21F113621N' => array('Name' => 'MST. ASMA KHATUN', 'Rocket Account Number' => '019565018965'),
-            '21F112738N' => array('Name' => 'MD. JASHIM', 'Rocket Account Number' => '018668113144'),
-            '21F112957N' => array('Name' => 'MST. SHIRIN AKTAR', 'Rocket Account Number' => '019797585931'),
-            '21F113228N' => array('Name' => 'SALMA AKTER', 'Rocket Account Number' => '019273861569'),
-            '21F113429N' => array('Name' => 'MST. BEAUTY AKTER', 'Rocket Account Number' => '013102307812'),
-            '21F113444N' => array('Name' => 'MST. RONJONA KHATUN', 'Rocket Account Number' => '017455276420'),
-            '21F112747N' => array('Name' => 'MD. SHORIFUL ISLAM', 'Rocket Account Number' => '019251960432'),
-            '21F112566N' => array('Name' => 'MST. ROJINA AKHTER', 'Rocket Account Number' => '017914206595'),
-            '21F112610N' => array('Name' => 'NADIRA AKTER', 'Rocket Account Number' => '017577977146'),
-            '21F112626N' => array('Name' => 'RESHMI AKTER', 'Rocket Account Number' => '019266198559'),
-            '21F112714N' => array('Name' => 'SHAHNAJ', 'Rocket Account Number' => '019274859159'),
-            '21F112755N' => array('Name' => 'MST. ALPONA KHATUN', 'Rocket Account Number' => '017030278800'),
-            '21F112974N' => array('Name' => 'SHIKHA AKTAR', 'Rocket Account Number' => '019745288030'),
-            '21F112991N' => array('Name' => 'MST. RIA', 'Rocket Account Number' => '018481063370'),
-            '21F113210N' => array('Name' => 'MD. ALIM', 'Rocket Account Number' => '019416236497'),
-            '21F113221N' => array('Name' => 'MD. HANIF', 'Rocket Account Number' => '019936709462'),
-            '21F112440N' => array('Name' => 'MAJEDA AKTER', 'Rocket Account Number' => '019252259087'),
-            '21F112561N' => array('Name' => 'MST. GOLAPI BEGUM', 'Rocket Account Number' => '017788486549'),
-            '21F112570N' => array('Name' => 'TAMANNA AKTER', 'Rocket Account Number' => '019597636184'),
-            '21F112575N' => array('Name' => 'MD. ALAK JANDAR', 'Rocket Account Number' => '016425543477'),
-            '21F112604N' => array('Name' => 'MST. SHARIFA BEGUM', 'Rocket Account Number' => '019550814393'),
-            '21F112615N' => array('Name' => 'SHORNA', 'Rocket Account Number' => '017746981481'),
-            '21F112621N' => array('Name' => 'PAKHI', 'Rocket Account Number' => '017602238510'),
-            '21F112660N' => array('Name' => 'SUMI', 'Rocket Account Number' => '013225557163'),
-            '21F112661N' => array('Name' => 'MOSSAMAT SAMSUN NAHAR', 'Rocket Account Number' => '019720553521'),
-            '21F112776N' => array('Name' => 'SALMA', 'Rocket Account Number' => '019050266533'),
-            '21F112819N' => array('Name' => 'MD. RUBEL', 'Rocket Account Number' => '019595372098'),
-            '21F112980N' => array('Name' => 'MD. PARVEZ HAWLADER', 'Rocket Account Number' => '019492060444'),
-            '21F113216N' => array('Name' => 'MST. SALMA KHATUN', 'Rocket Account Number' => '013139458337'),
-            '21F113219N' => array('Name' => 'ARAFAT HOSSAIN SUMON', 'Rocket Account Number' => '017392764927'),
-            '21F113465N' => array('Name' => 'HUSNA', 'Rocket Account Number' => '017588038263'),
-            '21F112446N' => array('Name' => 'MST. SUMI KHATUN', 'Rocket Account Number' => '013149965350'),
-            '21F112552N' => array('Name' => 'AKHI AKTER', 'Rocket Account Number' => '019177534950'),
-            '21F112617N' => array('Name' => 'HELENA', 'Rocket Account Number' => '018849134832'),
-            '21F112997N' => array('Name' => 'LAIZU AKTER', 'Rocket Account Number' => '017392550229'),
-            '21F112438N' => array('Name' => 'MD. KHAIRUL ISLAM', 'Rocket Account Number' => '018909516647'),
-            '21F112556N' => array('Name' => 'MST. JANNATUL FERDOUS', 'Rocket Account Number' => '019191651138'),
-            '21F112571N' => array('Name' => 'MD. RAKIBUL HASAN', 'Rocket Account Number' => '019216739657'),
-            '21F113001N' => array('Name' => 'MD. JAHIDUL ISLAM BAPPI', 'Rocket Account Number' => '019971383008'),
-            '21F113274N' => array('Name' => 'PARVIN', 'Rocket Account Number' => '019570225887'),
-            '21F113213N' => array('Name' => 'MST. BINA KHATUN', 'Rocket Account Number' => '017448287497'),
-            '21E111952N' => array('Name' => 'ALEYA', 'Rocket Account Number' => '017745049760'),
-            '21F112436N' => array('Name' => 'CHAMPA AKTER', 'Rocket Account Number' => '019232139151'),
-            '21F112450N' => array('Name' => 'JAWEL', 'Rocket Account Number' => '019930486239'),
-            '21F112551N' => array('Name' => 'MST. SELINA BEGUM', 'Rocket Account Number' => '016811183645'),
-            '21F112574N' => array('Name' => 'MD. MAHAMUDUL', 'Rocket Account Number' => '017998276884'),
-            '21F112598N' => array('Name' => 'MST. AYESHA', 'Rocket Account Number' => '019074490231'),
-            '21F112599N' => array('Name' => 'PAPIA AKTAR PRIA', 'Rocket Account Number' => '017607453960'),
-            '21F112740N' => array('Name' => 'BOBITA', 'Rocket Account Number' => '017975398454'),
-            '21F112995N' => array('Name' => 'SULTANA PARVEEN', 'Rocket Account Number' => '018395318360'),
-            '21F113217N' => array('Name' => 'SHOFIQUL ISLAM', 'Rocket Account Number' => '019955586858'),
-            '21F113289N' => array('Name' => 'SHAPNA AKTER', 'Rocket Account Number' => '019273856711'),
-            '21F113432N' => array('Name' => 'REHANA BEGUM', 'Rocket Account Number' => '019536946310'),
-            '21F113458N' => array('Name' => 'SUMA AKTER', 'Rocket Account Number' => '018762005901'),
-            '21F113178N' => array('Name' => 'MST. SHARMIN AKTER', 'Rocket Account Number' => '017468019651'),
-            '21F112444N' => array('Name' => 'MST. RUKIYA AKTER', 'Rocket Account Number' => '018107588747'),
-            '21F112638N' => array('Name' => 'MD. MOJAHID', 'Rocket Account Number' => '013114774694'),
-            '21F112966N' => array('Name' => 'BILKIS AKTER', 'Rocket Account Number' => '019222896456'),
-            '21F112988N' => array('Name' => 'BITHI AKTER', 'Rocket Account Number' => '016118221939'),
-            '21F113231N' => array('Name' => 'RINA BEGUM', 'Rocket Account Number' => '016443302703'),
-            '21F113232N' => array('Name' => 'FAHIMA AKTER BITHI', 'Rocket Account Number' => '017062408283'),
-            '21F112531N' => array('Name' => 'MD. RIFAT AHMMED', 'Rocket Account Number' => '013169721769'),
-            '21F112983N' => array('Name' => 'MST. SURAYA AKTER', 'Rocket Account Number' => '017808634472'),
-            '21F113502N' => array('Name' => 'JESMIN AKTER', 'Rocket Account Number' => '019148679188'),
-            '21F113694N' => array('Name' => 'MD. SHAH  ALAM', 'Rocket Account Number' => '017999251423'),
-            '21E111767N' => array('Name' => 'MD. RIPON MOLLA', 'Rocket Account Number' => '016428193955'),
-            '21F112503N' => array('Name' => 'LIMA BEGUM', 'Rocket Account Number' => '019178925255'),
-            '21F112532N' => array('Name' => 'ECNUR RAHMAN', 'Rocket Account Number' => '013063565307'),
-            '21F112567N' => array('Name' => 'SIMA BEGUM', 'Rocket Account Number' => '019295414760'),
-            '21F112572N' => array('Name' => 'SHIPON SHIKDER', 'Rocket Account Number' => '017805354924'),
-            '21F112613N' => array('Name' => 'MST. FATEMA BEGUM', 'Rocket Account Number' => '019256257849'),
-            '21F112637N' => array('Name' => 'SHAHANAZ AKTER', 'Rocket Account Number' => '019950939064'),
-            '21F112648N' => array('Name' => 'MD. BABUL SARDAR', 'Rocket Account Number' => '019413952532'),
-            '21F112649N' => array('Name' => 'ROKEYA', 'Rocket Account Number' => '017483236721'),
-            '21F112699N' => array('Name' => 'MD. MIZAN MIA', 'Rocket Account Number' => '019267368733'),
-            '21F112707N' => array('Name' => 'DULAL MIA', 'Rocket Account Number' => '017251571257'),
-            '21F112720N' => array('Name' => 'MD. AJMAL HOSSAIN', 'Rocket Account Number' => '017631929197'),
-            '21F112721N' => array('Name' => 'MD. ABUL HOSSAIN', 'Rocket Account Number' => '013071072117'),
-            '21F112768N' => array('Name' => 'SUMON AZAD', 'Rocket Account Number' => '017946426192'),
-            '21F112818N' => array('Name' => 'JIBON MIA', 'Rocket Account Number' => '016376898403'),
-            '21F112821N' => array('Name' => 'NAZMUN NAHAR NARGIS', 'Rocket Account Number' => '019761230945'),
-            '21F112823N' => array('Name' => 'MD. ABDUL MANNAN PRAMANIK', 'Rocket Account Number' => '017005559521'),
-            '21F112959N' => array('Name' => 'MD. REZAUL RAHMAN', 'Rocket Account Number' => '019216739913'),
-            '21F113034N' => array('Name' => 'MD. IBRAHIM HOSSAIN', 'Rocket Account Number' => '019902043628'),
-            '21F113038N' => array('Name' => 'MD. ISLAM', 'Rocket Account Number' => '017548742155'),
-            '21F113136N' => array('Name' => 'SHOHAG MIA', 'Rocket Account Number' => '017872562914'),
-            '21F501689O' => array('Name' => 'MD. ZAKARIA HOSSAIN', 'Rocket Account Number' => '017609048349'),
-            '21F065216K' => array('Name' => 'MD. SOBUJ MIA', 'Rocket Account Number' => '019252560630'),
-            '21F113218N' => array('Name' => 'SHAKIL MOLLA', 'Rocket Account Number' => '019236753159'),
-            '21F113226N' => array('Name' => 'MST. SUFIA BEGUM', 'Rocket Account Number' => '019026120019'),
-            '21F113230N' => array('Name' => 'MST. MAZEDA KHATUN', 'Rocket Account Number' => '017461794279'),
-            '21F113353N' => array('Name' => 'MD. SHAMIM', 'Rocket Account Number' => '014097336399'),
-            '21F501737O' => array('Name' => 'MD. AKHTAR HOSSAIN', 'Rocket Account Number' => '017432643418'),
-            '21F113451N' => array('Name' => 'MST. NAFUJA KHATUN', 'Rocket Account Number' => '014038036227'),
-            '21F113462N' => array('Name' => 'MST. RANU', 'Rocket Account Number' => '019833212260'),
-            '21F113581N' => array('Name' => 'IBRAHIM', 'Rocket Account Number' => '019330914547'),
-            '21F113582N' => array('Name' => 'MD. FAJLUL HAQUE', 'Rocket Account Number' => '019492566487'),
-            '21F112502N' => array('Name' => 'ARMAN MIA', 'Rocket Account Number' => '018757024503'),
-            '21E111752N' => array('Name' => 'ANJUARA KHATUN', 'Rocket Account Number' => '017037458777'),
-            '21F112439N' => array('Name' => 'MD. IMRAN HOSSAIN', 'Rocket Account Number' => '018704965304'),
-            '21F112565N' => array('Name' => 'NASIMA', 'Rocket Account Number' => '017658762227'),
-            '21F112752N' => array('Name' => 'MST. POLY AKTER', 'Rocket Account Number' => '019898024904'),
-            '21F112968N' => array('Name' => 'MARINA AKTER', 'Rocket Account Number' => '018162892497'),
-            '21F113431N' => array('Name' => 'MST. JHINU BEGUM', 'Rocket Account Number' => '017424116391'),
-            '21F113577N' => array('Name' => 'MST. IRANI AKTER', 'Rocket Account Number' => '017576041172'),
-            '21F113416N' => array('Name' => 'MST. TASLIMA KHATUN', 'Rocket Account Number' => '017930928727'),
-            '21F112625N' => array('Name' => 'MD. AL AMIN KHAN', 'Rocket Account Number' => '017448839820'),
-            '21F113208N' => array('Name' => 'JERIN KHATUN', 'Rocket Account Number' => '019647183769'),
-            '21F113380N' => array('Name' => 'MD. RAHUL SHAIKH', 'Rocket Account Number' => '019910988009'),
-            '21F501597O' => array('Name' => 'MD. NURNOBI', 'Rocket Account Number' => '019185114071'),
-            '21F501628O' => array('Name' => 'FARHAD AHMED', 'Rocket Account Number' => '017953152041'),
-            '21F112534N' => array('Name' => 'MD. SUMON ALI', 'Rocket Account Number' => '017246684209'),
-            '21F112760N' => array('Name' => 'MD. ALI AKBAR', 'Rocket Account Number' => '018761894237'),
-            '21F112766N' => array('Name' => 'MD. BABUL MIA', 'Rocket Account Number' => '018808669874'),
-            '21F112963N' => array('Name' => 'MST. TANZILA', 'Rocket Account Number' => '017857617049'),
-            '21F501700O' => array('Name' => 'RAKIB MIA', 'Rocket Account Number' => '018866448228'),
-            '21F501722O' => array('Name' => 'MD. MAHMUDUR RAHMAN', 'Rocket Account Number' => '017518894800'),
-            '21F113578N' => array('Name' => 'RATNA BEGUM', 'Rocket Account Number' => '018823407874'),
-            '21F113587N' => array('Name' => 'MST. MST. ALPINA AKTHER', 'Rocket Account Number' => '017947754384'),
-            '21F113619N' => array('Name' => 'MST. RAZIA AKTER', 'Rocket Account Number' => '018324444197'),
-            '21F501591O' => array('Name' => 'SHAHIDA AKTAR', 'Rocket Account Number' => '017293826233'),
-            '21F501594O' => array('Name' => 'NAHID HOSEN', 'Rocket Account Number' => '017966962660'),
-            '21F501595O' => array('Name' => 'MD. ANISUR RAHMAN', 'Rocket Account Number' => '017593440840'),
-            '21F501596O' => array('Name' => 'TAUSHIF ISLAM KAJOL', 'Rocket Account Number' => '015713432186'),
-            '21F112518N' => array('Name' => 'MD. SUMON', 'Rocket Account Number' => '017952371946'),
-            '21F112568N' => array('Name' => 'ROZINA AKTER', 'Rocket Account Number' => '018309630731'),
-            '21F112596N' => array('Name' => 'MST. URMI', 'Rocket Account Number' => '017254286691'),
-            '21F112703N' => array('Name' => 'MD. REAJUL ISLAM', 'Rocket Account Number' => '019656260328'),
-            '21F501615O' => array('Name' => 'DILRUBA KHANOM', 'Rocket Account Number' => '019329240456'),
-            '21F112730N' => array('Name' => 'MD. SHOHEL RANA', 'Rocket Account Number' => '017038796001'),
-            '21F501632O' => array('Name' => 'MD. LIMON AHMMED', 'Rocket Account Number' => '017671445158'),
-            '88A501644O' => array('Name' => 'MD. MOSHIUR RAHMAN (MILON)', 'Rocket Account Number' => '017776723660'),
-            '21F112985N' => array('Name' => 'AL AMIN', 'Rocket Account Number' => '018251195265'),
-            '21F501662O' => array('Name' => 'MD. ISMAILE HOSSAIN', 'Rocket Account Number' => '017759373626'),
-            '21F113147N' => array('Name' => 'MD. SELIM MIA', 'Rocket Account Number' => '019340049259'),
-            '21F501688O' => array('Name' => 'MD. ENAYET HOSSAIN', 'Rocket Account Number' => '017560234696'),
-            '21F501694O' => array('Name' => 'MOST. PAPYARA KHATUN', 'Rocket Account Number' => '017502515803'),
-            '21F113254N' => array('Name' => 'FARJANA AKTER JOTI', 'Rocket Account Number' => '017281844067'),
-            '21F113264N' => array('Name' => 'MD. ALAMIN MIA', 'Rocket Account Number' => '019211358934'),
-            '21F113276N' => array('Name' => 'HABIBULLAH', 'Rocket Account Number' => '018829100687'),
-            '21F113373N' => array('Name' => 'MOUSUMI AKTER', 'Rocket Account Number' => '017217254797'),
-            '21F501728O' => array('Name' => 'FEROJ BAPARY', 'Rocket Account Number' => '017072017245'),
-            '21F113586N' => array('Name' => 'SUVO TARA', 'Rocket Account Number' => '019707054727'),
-            '21F113688N' => array('Name' => 'MD. ALA UDDIN PRAMANIK', 'Rocket Account Number' => '019549649764'),
-            '21F113692N' => array('Name' => 'MD. SHAH ALOM', 'Rocket Account Number' => '017554073449'),
-            '21F113120N' => array('Name' => 'MD. BADAL MIA', 'Rocket Account Number' => '017512215974'),
-            '21F112478N' => array('Name' => 'AL MAMUN', 'Rocket Account Number' => '018378202692'),
-            '21F112480N' => array('Name' => 'MD. ASIK MIA', 'Rocket Account Number' => '017018649145'),
-            '21F112976N' => array('Name' => 'MD. SHAFIQUL BISWAS', 'Rocket Account Number' => '018698627448'),
-            '21F113145N' => array('Name' => 'ALIULLAH', 'Rocket Account Number' => '019413574572'),
-            '21F113449N' => array('Name' => 'MD. ALADIN', 'Rocket Account Number' => '019597700138'),
-            '21F113583N' => array('Name' => 'MUNNA BEPARI', 'Rocket Account Number' => '013165400203'),
-            '21F113663N' => array('Name' => 'ABDUL RAZZAK TALUKDER', 'Rocket Account Number' => '015525759952'),
-            '21F113686N' => array('Name' => 'MD. SAJIB AHMED', 'Rocket Account Number' => '019909218214'),
-            '21F501592O' => array('Name' => 'MD. ALAMGIR HOSSAIN', 'Rocket Account Number' => '019114514912'),
-            '21F112512N' => array('Name' => 'SHABUDDIN', 'Rocket Account Number' => '013086344862'),
-            '21F112652N' => array('Name' => 'MAMUN HASASN', 'Rocket Account Number' => '017779134407'),
-            '21F501639O' => array('Name' => 'MERAJUL ISLAM', 'Rocket Account Number' => '019206605688'),
-            '21F113042N' => array('Name' => 'SURAJ ALI', 'Rocket Account Number' => '013138047314'),
-            '21F113047N' => array('Name' => 'ACHINTO DAS', 'Rocket Account Number' => '017174957380'),
-            '21F501674O' => array('Name' => 'AKHIRI HABIB ANCHAFUL ISLAM', 'Rocket Account Number' => '017734704449'),
-            '21F113062N' => array('Name' => 'MST. LIZA AKTAR', 'Rocket Account Number' => '019227036952'),
-            '21F113098N' => array('Name' => 'SHAHIN', 'Rocket Account Number' => '019266193509'),
-            '21F113099N' => array('Name' => 'MD. SHAKIL ALOM', 'Rocket Account Number' => '017529348079'),
-            '21F501683O' => array('Name' => 'CHANDNI KHANAM', 'Rocket Account Number' => '017806412216'),
-            '21F501699O' => array('Name' => 'MAHABUBUL ALAM', 'Rocket Account Number' => '019904885060'),
-            '21F501701O' => array('Name' => 'ISRAFIL BOKGTIAR', 'Rocket Account Number' => '018753884347'),
-            '21F501703O' => array('Name' => 'MS. SHAMIM KHONDOKAR', 'Rocket Account Number' => '017612844720'),
-            '21F501704O' => array('Name' => 'MD. SOMRAT HOSSAIN', 'Rocket Account Number' => '015810124158'),
-            '21F113394N' => array('Name' => 'MOHAMMAD MENHAZ ALI', 'Rocket Account Number' => '017398076220'),
-            '21F112629N' => array('Name' => 'MD. SAHED HOSSAIN', 'Rocket Account Number' => '016114499137'),
-            '21F501686O' => array('Name' => 'MOST. SHUMA KHATUN', 'Rocket Account Number' => '019779120287'),
-            '96G112978N' => array('Name' => 'MD. MOTAHAR HOSSAIN', 'Rocket Account Number' => '018905642171'),
-            '21F501659O' => array('Name' => 'AHSAN HABIB', 'Rocket Account Number' => '017398224860'),
-            '21F113154N' => array('Name' => 'MD. RUBEL HOSSAIN SADDAM', 'Rocket Account Number' => '013174246593'),
-            '21F501710O' => array('Name' => 'MD. SHAWON KHAN', 'Rocket Account Number' => '019186260623'),
-            '21F501714O' => array('Name' => 'KOMOL CHANDRA DAS', 'Rocket Account Number' => '017466643828'),
-            '21F501715O' => array('Name' => 'MD. ABDULLAH', 'Rocket Account Number' => '017430865814'),
-            '21F113238N' => array('Name' => 'ROMON MIA', 'Rocket Account Number' => '017955229783'),
-            '21F113270N' => array('Name' => 'MD. SAYED NUR', 'Rocket Account Number' => '019232137675'),
-            '21F113381N' => array('Name' => 'MD. RASHIDUL ISLAM', 'Rocket Account Number' => '017517269025'),
-            '21F112465N' => array('Name' => 'MD. FARUK', 'Rocket Account Number' => '017062526766'),
-            '21F112507N' => array('Name' => 'MD. JIHAD', 'Rocket Account Number' => '017875686311'),
-            '21F112526N' => array('Name' => 'MD. AL AMIN', 'Rocket Account Number' => '019378400457'),
-            '21F112627N' => array('Name' => 'JAHIDUL ISLAM', 'Rocket Account Number' => '019819012840'),
-            '21F112634N' => array('Name' => 'TAMIM SHEIKH', 'Rocket Account Number' => '017565208498'),
-            '21F112742N' => array('Name' => 'MD. RONY', 'Rocket Account Number' => '018186682633'),
-            '21F112744N' => array('Name' => 'MD. RAIHAN', 'Rocket Account Number' => '017423443682'),
-            '21F112745N' => array('Name' => 'MOBARAK HOSSAIN', 'Rocket Account Number' => '019630747024'),
-            '21F112749N' => array('Name' => 'MD. MOSARRAF HOSSAIN', 'Rocket Account Number' => '017067190648'),
-            '21F112969N' => array('Name' => 'JUWEL', 'Rocket Account Number' => '017289022654'),
-            '21F113240N' => array('Name' => 'MD. ARSHAD HOSSAIN', 'Rocket Account Number' => '019085004950'),
-            '21F113282N' => array('Name' => 'MD. SIDDIQUR RAHMAN', 'Rocket Account Number' => '017791075470'),
-            '21F113203N' => array('Name' => 'MD. MAJNU', 'Rocket Account Number' => '019974275243'),
-            '21F112464N' => array('Name' => 'MD.  BABUL  ISLAM', 'Rocket Account Number' => '017595471223'),
-            '21F112469N' => array('Name' => 'SWAPAN KUMAR GAIN', 'Rocket Account Number' => '014046379664'),
-            '21F501590O' => array('Name' => 'MD. AL AMIN', 'Rocket Account Number' => '017753089698'),
-            '21F501598O' => array('Name' => 'MD. SAHADAT HOSSAIN', 'Rocket Account Number' => '017598565893'),
-            '21F501601O' => array('Name' => 'MD. IBRAHIM', 'Rocket Account Number' => '016102879598'),
-            '21F501602O' => array('Name' => 'RAKIBUL ISLAM', 'Rocket Account Number' => '017272804022'),
-            '21F501603O' => array('Name' => 'MD. IMRAN SHEIKH', 'Rocket Account Number' => '017417129177'),
-            '21F501624O' => array('Name' => 'MD. ATIKUR RAHMAN', 'Rocket Account Number' => '017247277562'),
-            '21F501627O' => array('Name' => 'MD. ARAFAT IMROZ SHADHIN', 'Rocket Account Number' => '016892707090'),
-            '21F501631O' => array('Name' => 'MD. UZZAL HOSSAIN', 'Rocket Account Number' => '013005759601'),
-            '21F501635O' => array('Name' => 'MD. LITON MIAH', 'Rocket Account Number' => '017621027991'),
-            '21F501656O' => array('Name' => 'MD. ABDUR RAHMAN', 'Rocket Account Number' => '018166510610'),
-            '21F501660O' => array('Name' => 'SHAMIM HOSSAIN', 'Rocket Account Number' => '013027359250'),
-            '21F113036N' => array('Name' => 'MD. JAHID HASAN', 'Rocket Account Number' => '013180130784'),
-            '21F501673O' => array('Name' => 'ASHRAFUL MOLLAH', 'Rocket Account Number' => '018846914690'),
-            '21F113125N' => array('Name' => 'MD. RIPON PRAMANIK', 'Rocket Account Number' => '017049635353'),
-            '21F113169N' => array('Name' => 'RAKIB HOWLADER', 'Rocket Account Number' => '018532090705'),
-            '21F501685O' => array('Name' => 'BAIZID BOSTAMI', 'Rocket Account Number' => '017242043780'),
-            '21F501691O' => array('Name' => 'AYSHA AKTER', 'Rocket Account Number' => '019108520657'),
-            '21F501695O' => array('Name' => 'ABUL KALAM', 'Rocket Account Number' => '017076690653'),
-            '21F501698O' => array('Name' => 'MST. AYESA AKTER', 'Rocket Account Number' => '016087958496'),
-            '21F501706O' => array('Name' => 'MD. SHOURAV HOSSAIN', 'Rocket Account Number' => '017057621330'),
-            '21F501708O' => array('Name' => 'SARKAR AHMED ZOBEER', 'Rocket Account Number' => '013232761713'),
-            '21F501709O' => array('Name' => 'MD. SHAHADAT HOSSAIN', 'Rocket Account Number' => '017995176490'),
-            '21F501713O' => array('Name' => 'MD. ROMJAN MIA', 'Rocket Account Number' => '019374824397'),
-            '21F501716O' => array('Name' => 'MD. KAYSAR HOSEN', 'Rocket Account Number' => '017061991270'),
-            '21F113255N' => array('Name' => 'MD. AL HABIB', 'Rocket Account Number' => '013083916648'),
-            '21F501720O' => array('Name' => 'MD. TUFAN SHEIKH', 'Rocket Account Number' => '017604260870'),
-            '21F501723O' => array('Name' => 'MOTALIB MIA', 'Rocket Account Number' => '013224906122'),
-            '21F501724O' => array('Name' => 'FAISAL HOSSAN', 'Rocket Account Number' => '019508770735'),
-            '21F501734O' => array('Name' => 'TANVIR AHMED', 'Rocket Account Number' => '017322164520'),
-            '21F501736O' => array('Name' => 'MD. SOHAG MONDAL', 'Rocket Account Number' => '018145501815'),
-            '21F501740O' => array('Name' => 'MD. ALI MASHRUR', 'Rocket Account Number' => '013124861768'),
-            '21F501741O' => array('Name' => 'MD. AKIJ HOSSAIN', 'Rocket Account Number' => '018759171249'),
-            '21F113584N' => array('Name' => 'MST. SHILPI KHATUN', 'Rocket Account Number' => '017894693405'),
-            '21F501745O' => array('Name' => 'MD. ARIFUL ISLAM', 'Rocket Account Number' => '017408165196'),
-            '21F700736P' => array('Name' => 'MD. MIZANUR RAHMAN', 'Rocket Account Number' => '018733682478'),
-            '21F112521N' => array('Name' => 'MD. NAZMUL SHEIKH', 'Rocket Account Number' => '017320885966'),
-            '21F112527N' => array('Name' => 'GOLAM MORSHED', 'Rocket Account Number' => '017030439389'),
-            '21F112541N' => array('Name' => 'RAFI MIA', 'Rocket Account Number' => '019180734513'),
-            '21F112630N' => array('Name' => 'TUTUL MINA', 'Rocket Account Number' => '017842322902'),
-            '21F112636N' => array('Name' => 'MD. TOFAEL HOSSAIN', 'Rocket Account Number' => '013166652590'),
-            '21F112639N' => array('Name' => 'MD. MEHEDI HASAN', 'Rocket Account Number' => '016467779760'),
-            '21F112750N' => array('Name' => 'MD. ZAHID HASAN', 'Rocket Account Number' => '018169175291'),
-            '21F112765N' => array('Name' => 'BABUL MIA', 'Rocket Account Number' => '019305390204'),
-            '21F112967N' => array('Name' => 'RAHEL', 'Rocket Account Number' => '017835409287'),
-            '21F113048N' => array('Name' => 'MD. TANGIL HOSSEN', 'Rocket Account Number' => '017652396923'),
-            '21F113256N' => array('Name' => 'MD. CHAN MIA MONDOL', 'Rocket Account Number' => '019785245908'),
-            '21F700712P' => array('Name' => 'MD. HABIBUR RAHMAN  HABIB', 'Rocket Account Number' => '019250990496'),
-            '21F000596A' => array('Name' => 'MRS. BILKIS KHATUN', 'Rocket Account Number' => '013164264530'),
-            '21F000598A' => array('Name' => 'MST. HUSNA BANU', 'Rocket Account Number' => '016216042901'),
-            '21F000599A' => array('Name' => 'MD. JALIL MIA', 'Rocket Account Number' => '017842745492'),
-            '21F000619A' => array('Name' => 'TARA BEGUM', 'Rocket Account Number' => '013217864539'),
-            '21F000620A' => array('Name' => 'MD. SIDDIKUR RAHMAN', 'Rocket Account Number' => '016861828002'),
-            '21F000621A' => array('Name' => 'MD. HABIBULLAH PRAMANIK', 'Rocket Account Number' => '017230854442'),
-            '21F113446N' => array('Name' => 'MD. RAKIB HOSSAIN', 'Rocket Account Number' => '018641260731'),
-            '21F112511N' => array('Name' => 'MD. JONY ISLAM', 'Rocket Account Number' => '017263424498'),
-            '21F112516N' => array('Name' => 'MD. RONY KHAN', 'Rocket Account Number' => '019202273595'),
-            '21F112632N' => array('Name' => 'MD. SOHEL RANA', 'Rocket Account Number' => '019464281617'),
-            '21F112635N' => array('Name' => 'MD. RAZIB HOSSAIN', 'Rocket Account Number' => '019252560885'),
-            '21F112754N' => array('Name' => 'ZUEL HOSSEN', 'Rocket Account Number' => '018870670345'),
-            '21F112756N' => array('Name' => 'MD. IMRAN ALI', 'Rocket Account Number' => '019169534224'),
-            '21F112758N' => array('Name' => 'MD. AYUB ALI', 'Rocket Account Number' => '013138908269'),
-            '21F112764N' => array('Name' => 'MD. NOYON MIA', 'Rocket Account Number' => '015300941125'),
-            '21E113253N' => array('Name' => 'MD. ABU KALAM', 'Rocket Account Number' => '018145696820'),
-            '21F113260N' => array('Name' => 'MD.SABU', 'Rocket Account Number' => '018927650495'),
-            '21F113262N' => array('Name' => 'ALAMIN', 'Rocket Account Number' => '019940443668'),
-            '21F113263N' => array('Name' => 'KAZI NUR MOHAMMED RONI', 'Rocket Account Number' => '018694343176'),
-            '21F113265N' => array('Name' => 'MD. MAJAHARUL', 'Rocket Account Number' => '017998801329'),
-            '21F113266N' => array('Name' => 'MD. MEHEDY HASAN', 'Rocket Account Number' => '019805751043'),
-            '21F113267N' => array('Name' => 'MD. BORJU MIA', 'Rocket Account Number' => '019538446940'),
-            '21F113268N' => array('Name' => 'MAZHARUL ISLAM', 'Rocket Account Number' => '017013561875'),
-            '21F113272N' => array('Name' => 'MD.FOZOR ALY', 'Rocket Account Number' => '013049063911'),
-            '21F113275N' => array('Name' => 'MD. BABUL', 'Rocket Account Number' => '019885055184'),
-            '21F113290N' => array('Name' => 'MD.AZIZUL ISLAM', 'Rocket Account Number' => '017504754746'),
-            '21E111686N' => array('Name' => 'HOSNAHAR BEGUM', 'Rocket Account Number' => '017822044394'),
-            '21E111887N' => array('Name' => 'NARGIS KHARUN', 'Rocket Account Number' => '017667747025'),
-            '21E111888N' => array('Name' => 'REZINA BEGUM', 'Rocket Account Number' => '017746150326'),
-            '21F112462N' => array('Name' => 'MSST. SUMAYA AKTAR', 'Rocket Account Number' => '013144148799'),
-            '21F112467N' => array('Name' => 'MST. HASINA AKTAR', 'Rocket Account Number' => '019186591549'),
-            '21F112470N' => array('Name' => 'MST. SUVA AKTAR', 'Rocket Account Number' => '018609482082'),
-            '21F112473N' => array('Name' => 'MST. ANNI KHATUN', 'Rocket Account Number' => '018903701586'),
-            '21F112489N' => array('Name' => 'MST. SHEULI KHATUN', 'Rocket Account Number' => '017256248406'),
-            '21F112493N' => array('Name' => 'MISS. MOMI AKTER', 'Rocket Account Number' => '013224277840'),
-            '21F112494N' => array('Name' => 'MST. JUTI AKTER', 'Rocket Account Number' => '013077315468'),
-            '21F112510N' => array('Name' => 'SONIA AKTER', 'Rocket Account Number' => '019250979057'),
-            '21F112514N' => array('Name' => 'MD. SHORIFUL ISLAM', 'Rocket Account Number' => '017856337971'),
-            '21F112522N' => array('Name' => 'RONI AKTAR', 'Rocket Account Number' => '017433421705'),
-            '21F700711P' => array('Name' => 'NASIR UDDIN', 'Rocket Account Number' => '019980826301'),
-            '21F112647N' => array('Name' => 'SREE MOTI ONJONA RANI', 'Rocket Account Number' => '017475239525'),
-            '21F112650N' => array('Name' => 'URMI AKTAR', 'Rocket Account Number' => '019350174227'),
-            '21F112654N' => array('Name' => 'SHAPLA KHATUN', 'Rocket Account Number' => '018227476160'),
-            '21F112655N' => array('Name' => 'SHAPLA KHATUN', 'Rocket Account Number' => '013025619379'),
-            '21F112700N' => array('Name' => 'MD. MASUM PARVEZ', 'Rocket Account Number' => '017234121746'),
-            '21F112711N' => array('Name' => 'MYNA', 'Rocket Account Number' => '019273464424'),
-            '21F112723N' => array('Name' => 'MST. ALPONA BEGUM', 'Rocket Account Number' => '016107841103'),
-            '21F112725N' => array('Name' => 'SHOMPA MONI', 'Rocket Account Number' => '013071848051'),
-            '21F112732N' => array('Name' => 'MST. BOBI AKTER', 'Rocket Account Number' => '017242768468'),
-            '21F112734N' => array('Name' => 'RAHIMA KHATUN', 'Rocket Account Number' => '013238440657'),
-            '21F112735N' => array('Name' => 'MD. JUMON MIA', 'Rocket Account Number' => '017224827644'),
-            '21F112739N' => array('Name' => 'MD. ABDULLAH AL ROTON', 'Rocket Account Number' => '017645011959'),
-            '21F700714P' => array('Name' => 'MOHAMMAD HANIF ALI', 'Rocket Account Number' => '019713787962'),
-            '21F700715P' => array('Name' => 'MD. MAMUN MIA', 'Rocket Account Number' => '018317007375'),
-            '21F112773N' => array('Name' => 'MD. MEHEDI HASAN EMON', 'Rocket Account Number' => '015808409751'),
-            '21F700717P' => array('Name' => 'MD. LITON', 'Rocket Account Number' => '018235445693'),
-            '21F700719P' => array('Name' => 'MD. HASAN SARKAR', 'Rocket Account Number' => '017978579248'),
-            '21F700720P' => array('Name' => 'MD. OMAR FARUK', 'Rocket Account Number' => '017295001338'),
-            '21F112778N' => array('Name' => 'RAHIMA', 'Rocket Account Number' => '019808849364'),
-            '21F700721P' => array('Name' => 'BOKTIAR RAHMAN', 'Rocket Account Number' => '017552822777'),
-            '21F112822N' => array('Name' => 'MST. SHULI KHATUN', 'Rocket Account Number' => '019273861870'),
-            '21F112824N' => array('Name' => 'MST. NIPA KHATUN', 'Rocket Account Number' => '014060037568'),
-            '21F112825N' => array('Name' => 'MST. KULSUM', 'Rocket Account Number' => '019457080840'),
-            '21F112826N' => array('Name' => 'MAHFUZA AKTER', 'Rocket Account Number' => '016275571425'),
-            '21F112827N' => array('Name' => 'MST. LIPI', 'Rocket Account Number' => '018870235551'),
-            '21F112830N' => array('Name' => 'MST. SHAPLA KHATUN', 'Rocket Account Number' => '017548617837'),
-            '21F112844N' => array('Name' => 'MST. RUMA KHATUN', 'Rocket Account Number' => '013096344034'),
-            '21F112846N' => array('Name' => 'MST. MOHA RANI', 'Rocket Account Number' => '017534348585'),
-            '21F112850N' => array('Name' => 'JAYNAB KHATUN', 'Rocket Account Number' => '017917195377'),
-            '21F112851N' => array('Name' => 'MD. AL AMIN', 'Rocket Account Number' => '016426165646'),
-            '21F112852N' => array('Name' => 'TOPOTI RANI PRAMANIK', 'Rocket Account Number' => '017379786445'),
-            '21F112853N' => array('Name' => 'AFROZA KHATUN', 'Rocket Account Number' => '017637092393'),
-            '21F112854N' => array('Name' => 'MST. JULEKHA', 'Rocket Account Number' => '017497129844'),
-            '21F112855N' => array('Name' => 'MST. SHOPNA KHATUN', 'Rocket Account Number' => '017860694705'),
-            '21F112856N' => array('Name' => 'MST. MUKTA KHATUN', 'Rocket Account Number' => '017586240327'),
-            '21F112857N' => array('Name' => 'MST. JAHIRON BEGUM', 'Rocket Account Number' => '019227033277'),
-            '21F112952N' => array('Name' => 'MST. MUKTI KHATUN', 'Rocket Account Number' => '017855920132'),
-            '21F112953N' => array('Name' => 'MST. LOTA KHATUN', 'Rocket Account Number' => '019834665683'),
-            '21F112955N' => array('Name' => 'MST. SALMA BEGUM', 'Rocket Account Number' => '017470989279'),
-            '21F112956N' => array('Name' => 'MST. FATEMA KHATUN', 'Rocket Account Number' => '017549135347'),
-            '21F700724P' => array('Name' => 'MD. NUR JAMAL HAQUE', 'Rocket Account Number' => '018707566836'),
-            '21F112964N' => array('Name' => 'SUMAIYA AKTAR', 'Rocket Account Number' => '014073503332'),
-            '21F700725P' => array('Name' => 'MD. NURUL ISLAM', 'Rocket Account Number' => '018409666100'),
-            '21F112998N' => array('Name' => 'MST. BITHI AKTER', 'Rocket Account Number' => '017182240327'),
-            '21F113000N' => array('Name' => 'MST. BINA KHATUN', 'Rocket Account Number' => '017998783257'),
-            '21F700727P' => array('Name' => 'MD. DELWAR HOSSAIN', 'Rocket Account Number' => '017454838299'),
-            '21F700728P' => array('Name' => 'MD. ABDUL ALIM', 'Rocket Account Number' => '017066448523'),
-            '21F113039N' => array('Name' => 'AFSANA AKTAR', 'Rocket Account Number' => '017960496870'),
-            '21F113041N' => array('Name' => 'PANNA AKTAR', 'Rocket Account Number' => '019248595285'),
-            '21F700729P' => array('Name' => 'MD. OLI ULLAH', 'Rocket Account Number' => '017228620652'),
-            '21F113126N' => array('Name' => 'SIRINA', 'Rocket Account Number' => '017424129774'),
-            '21F113127N' => array('Name' => 'ROMECHA', 'Rocket Account Number' => '017637401545'),
-            '21F113128N' => array('Name' => 'LUCKY BEGUM', 'Rocket Account Number' => '013043468402'),
-            '21F113131N' => array('Name' => 'MORIOM KHATUN', 'Rocket Account Number' => '017466137465'),
-            '21F113132N' => array('Name' => 'SELINA BEGUM NIPA', 'Rocket Account Number' => '018273359032'),
-            '21F113133N' => array('Name' => 'RUMA AKTAR', 'Rocket Account Number' => '017599791768'),
-            '21F113150N' => array('Name' => 'MST. HOSNE ARA', 'Rocket Account Number' => '017578846608'),
-            '21F113151N' => array('Name' => 'ASMA AKTAR', 'Rocket Account Number' => '019254172230'),
-            '21F113160N' => array('Name' => 'KHOSH NAHAR', 'Rocket Account Number' => '017632041216'),
-            '21F113164N' => array('Name' => 'DIPTI RANI DAS', 'Rocket Account Number' => '019515424760'),
-            '21F113166N' => array('Name' => 'KHADIZA BEGUM', 'Rocket Account Number' => '013060884985'),
-            '21F113168N' => array('Name' => 'ROKEYA KHATUN', 'Rocket Account Number' => '017076177755'),
-            '21F113171N' => array('Name' => 'RIGIA BEGUM', 'Rocket Account Number' => '017952376774'),
-            '21F113239N' => array('Name' => 'MD. ABU EUSUF FARHAD', 'Rocket Account Number' => '013084137221'),
-            '21F113242N' => array('Name' => 'MST. FAHIMA BEGUM', 'Rocket Account Number' => '017539707559'),
-            '21F113243N' => array('Name' => 'LOLITA RANI', 'Rocket Account Number' => '017704597149'),
-            '21F113244N' => array('Name' => 'BISHUKA RANI', 'Rocket Account Number' => '019532036482'),
-            '21F113245N' => array('Name' => 'RUBY AKTER', 'Rocket Account Number' => '019895177668'),
-            '21F113247N' => array('Name' => 'MST. MORSHEDA KHATUN', 'Rocket Account Number' => '017434401749'),
-            '21F113248N' => array('Name' => 'RUMA AKTAR', 'Rocket Account Number' => '018292130035'),
-            '21F113249N' => array('Name' => 'RAZIYA AKTER', 'Rocket Account Number' => '019162300017'),
-            '21F113250N' => array('Name' => 'MST. MAYA KHATUN', 'Rocket Account Number' => '013217699689'),
-            '21F113259N' => array('Name' => 'MST. SETU AKTER', 'Rocket Account Number' => '017359396212'),
-            '21F113280N' => array('Name' => 'TOPIN', 'Rocket Account Number' => '017357640962'),
-            '21F113283N' => array('Name' => 'TAJMINA KHATUN', 'Rocket Account Number' => '017790362747'),
-            '21F113284N' => array('Name' => 'HALIMA AKTER', 'Rocket Account Number' => '019266199670'),
-            '21F113285N' => array('Name' => 'PAKHIA BEGUM', 'Rocket Account Number' => '017576569797'),
-            '21F113286N' => array('Name' => 'ARJINA AKTER', 'Rocket Account Number' => '019152259261'),
-            '21F113292N' => array('Name' => 'KAJOL REKHA', 'Rocket Account Number' => '019266172559'),
-            '21F113294N' => array('Name' => 'MST. SULTANA KHATUN', 'Rocket Account Number' => '017548316248'),
-            '21F113296N' => array('Name' => 'MST. FERDOSI KHATUN', 'Rocket Account Number' => '019614575186'),
-            '21F113346N' => array('Name' => 'MST. SUNDORI KHATUN', 'Rocket Account Number' => '017677513404'),
-            '21F113347N' => array('Name' => 'AMBIA KHATUN', 'Rocket Account Number' => '017552094508'),
-            '21F113348N' => array('Name' => 'MST. ROHENA AKTER', 'Rocket Account Number' => '019266232510'),
-            '21F113349N' => array('Name' => 'MOMTAJ BEGUM', 'Rocket Account Number' => '017160280041'),
-            '21F113351N' => array('Name' => 'MST. KOLPONA BEGUM', 'Rocket Account Number' => '017627538511'),
-            '21F113352N' => array('Name' => 'MST. ALEYA KHATUN', 'Rocket Account Number' => '016484693723'),
-            '21F113354N' => array('Name' => 'DEPULI KHATUN', 'Rocket Account Number' => '017470189428'),
-            '21F113355N' => array('Name' => 'NAZMA BEGUM', 'Rocket Account Number' => '019273854702'),
-            '21F113356N' => array('Name' => 'MST. JONI  KHATUN', 'Rocket Account Number' => '018764405312'),
-            '21F113357N' => array('Name' => 'NUR MOHAMMAD', 'Rocket Account Number' => '016239223282'),
-            '21F113358N' => array('Name' => 'MAHMUDA BEGUM', 'Rocket Account Number' => '013169008289'),
-            '21F113359N' => array('Name' => 'MD. RABBI MIA', 'Rocket Account Number' => '019035494655'),
-            '21F113360N' => array('Name' => 'MD. SUBEL MIA', 'Rocket Account Number' => '019763467993'),
-            '21F113361N' => array('Name' => 'ASADUL HAQUE', 'Rocket Account Number' => '019760075731'),
-            '21F113369N' => array('Name' => 'ASMA', 'Rocket Account Number' => '013003320817'),
-            '21F113370N' => array('Name' => 'MST. EMILI KHATUN', 'Rocket Account Number' => '017031901006'),
-            '21F113371N' => array('Name' => 'MST. MORJINA KHATUN', 'Rocket Account Number' => '019550873692'),
-            '21F113374N' => array('Name' => 'MST. SOMSUNNAHER BEGUM', 'Rocket Account Number' => '019527219604'),
-            '21F113375N' => array('Name' => 'SHAGIA KHATUN', 'Rocket Account Number' => '014061120336'),
-            '21F113386N' => array('Name' => 'MST. NASIMA KHATUN', 'Rocket Account Number' => '017708063671'),
-            '21F113387N' => array('Name' => 'SELIM', 'Rocket Account Number' => '013017427738'),
-            '21F113388N' => array('Name' => 'SAJEDA AKTER', 'Rocket Account Number' => '017400341589'),
-            '21F113396N' => array('Name' => 'Sonya Begum', 'Rocket Account Number' => '019874171957'),
-            '21F113397N' => array('Name' => 'MST. MONOARA  KHATUN', 'Rocket Account Number' => '019833952761'),
-            '21F113398N' => array('Name' => 'BIBI RASHEDA BEGUM', 'Rocket Account Number' => '017239489458'),
-            '21F113399N' => array('Name' => 'MST. REHENA KHATUN', 'Rocket Account Number' => '019849358564'),
-            '21F113402N' => array('Name' => 'MST. SHABANA KHATUN', 'Rocket Account Number' => '017424062465'),
-            '21F113403N' => array('Name' => 'MST. BIPUL AKTER', 'Rocket Account Number' => '019520531218'),
-            '21F113404N' => array('Name' => 'SABINA YASMIN', 'Rocket Account Number' => '018591224903'),
-            '21F113405N' => array('Name' => 'SUMAYA AKTER', 'Rocket Account Number' => '018359819946'),
-            '21F113406N' => array('Name' => 'MST. MINA AKTER', 'Rocket Account Number' => '018626713722'),
-            '21F113418N' => array('Name' => 'JARINA BEGUM', 'Rocket Account Number' => '013203828545'),
-            '21F113422N' => array('Name' => 'PANNA KHATUN', 'Rocket Account Number' => '019249553970'),
-            '21F113423N' => array('Name' => 'BILKIS AKTER SWEETY', 'Rocket Account Number' => '017401847028'),
-            '21F113424N' => array('Name' => 'ARJU AKTER', 'Rocket Account Number' => '019790318469'),
-            '21F113425N' => array('Name' => 'MST. GOLAPI KHATUN', 'Rocket Account Number' => '017314327582'),
-            '21F113426N' => array('Name' => 'MST. MOMINA BEGUM', 'Rocket Account Number' => '017660196077'),
-            '21F113427N' => array('Name' => 'MST. ASMA KHATUN', 'Rocket Account Number' => '017548577905'),
-            '21F113439N' => array('Name' => 'AYASHA BEGUM', 'Rocket Account Number' => '014052003186'),
-            '21F113441N' => array('Name' => 'SHORNA AKTER', 'Rocket Account Number' => '017548514222'),
-            '21F113454N' => array('Name' => 'AMOL KARMAKER', 'Rocket Account Number' => '017926808592'),
-            '21F113470N' => array('Name' => 'MD. JOYDEB CHANDRO ROY', 'Rocket Account Number' => '013109037395'),
-            '21F113494N' => array('Name' => 'MST. RABIA KHATUN', 'Rocket Account Number' => '019200545143'),
-            '21F113495N' => array('Name' => 'MD. ROKY AHMED', 'Rocket Account Number' => '013243590660'),
-            '21F113497N' => array('Name' => 'MD. NAHID HASAN', 'Rocket Account Number' => '019121893059'),
-            '21F113504N' => array('Name' => 'RAKIB HOSSAIN', 'Rocket Account Number' => '019285854921'),
-            '21F113506N' => array('Name' => 'NAZMA AKTER', 'Rocket Account Number' => '016484598487'),
-            '21F113509N' => array('Name' => 'MOST. FAJJI BEGUM', 'Rocket Account Number' => '019274861132'),
-            '21F700733P' => array('Name' => 'MD. SHAHIN MIA', 'Rocket Account Number' => '018133797529'),
-            '21F113579N' => array('Name' => 'MST. SHAMOLI KHATUN', 'Rocket Account Number' => '017678436839'),
-            '21F113585N' => array('Name' => 'KHUSHNARA BEGUM', 'Rocket Account Number' => '017056258866'),
-            '21F113615N' => array('Name' => 'HASINA BEGUM', 'Rocket Account Number' => '017051315286'),
-            '21F700734P' => array('Name' => 'EJAJUL MIA', 'Rocket Account Number' => '019121336164'),
-            '21F113616N' => array('Name' => 'MD. TUSHAR HOSSAIN', 'Rocket Account Number' => '018366787533'),
-            '21F113630N' => array('Name' => 'FARIDA AKTER', 'Rocket Account Number' => '019327674529'),
-            '21F113664N' => array('Name' => 'ROJE', 'Rocket Account Number' => '019256251078'),
-            '21F113666N' => array('Name' => 'MST. MAYMUNA', 'Rocket Account Number' => '019482981447'),
-            '21F113667N' => array('Name' => 'MIM AKTER', 'Rocket Account Number' => '019210624640'),
-            '21F113670N' => array('Name' => 'MD. RAZU MIA', 'Rocket Account Number' => '017955700514'),
-            '21F113678N' => array('Name' => 'MST. NURJAHAN AKTER', 'Rocket Account Number' => '018850381918'),
-            '21F113679N' => array('Name' => 'ANGURI', 'Rocket Account Number' => '019179064362'),
-            '21F113681N' => array('Name' => 'MST. FUYARA KHATUN', 'Rocket Account Number' => '019273856544'),
-            '21F113683N' => array('Name' => 'MST. KEYA KHATUN', 'Rocket Account Number' => '017030593502'),
-            '21F113685N' => array('Name' => 'MST. MINA KHATUN', 'Rocket Account Number' => '017554073449'),
-            '21F113689N' => array('Name' => 'MST. MORIUM', 'Rocket Account Number' => '014061407023'),
-            '21F113697N' => array('Name' => 'AYSHA AKTER', 'Rocket Account Number' => '017399164205'),
-            '21F113460N' => array('Name' => 'MST. HALIMA', 'Rocket Account Number' => '018733705367')
-        );
+        $data = [];
         
         $emp = DB::table('hr_as_basic_info as b')
                 ->select('b.as_id','b.associate_id','ben.ben_current_salary','b.as_oracle_code', 'ben.bank_no')
@@ -2006,11 +1648,12 @@ class TestXYZController extends Controller
     public function shiftAssigned()
     {
         $year = 2021;
-        $month = '04';
+        $month = '07';
         $getEmployee = DB::table('hr_as_basic_info')
         ->where('as_unit_id', 2)
         ->where('as_location', 7)
         ->where('as_status', 1)
+        ->whereIn('as_floor_id', [92, 93, 88, 87, 85, 90, 91, 89, 82])
         ->get();
         $empIds = collect($getEmployee)->pluck('associate_id');
 
@@ -2024,26 +1667,20 @@ class TestXYZController extends Controller
         $insert = [];
         $update = [];
         foreach ($getEmployee as $key => $emp) {
-            $shift = 'Ramadan Day Early First';
+            $shift = 'Ramadan Day Early 6';
             
             if(isset($roster[$emp->associate_id])){
                 $update[$emp->associate_id] = DB::table('hr_shift_roaster')
                 ->where('shift_roaster_id', $roster[$emp->associate_id]->shift_roaster_id)
                 // ->first();
-                ->update(['day_24' => $shift, 'day_25' => $shift, 'day_26' => $shift, 'day_27' => $shift, 'day_28' => $shift, 'day_29' => $shift, 'day_30' => $shift]);
+                ->update(['day_19' => $shift]);
             }else{
                 $insert[$emp->associate_id] = [
                     'shift_roaster_associate_id' => $emp->associate_id,
                     'shift_roaster_user_id' => $emp->as_id,
                     'shift_roaster_year' => $year,
                     'shift_roaster_month' => $month,
-                    'day_24' => $shift,
-                    'day_25' => $shift,
-                    'day_26' => $shift,
-                    'day_27' => $shift,
-                    'day_28' => $shift,
-                    'day_29' => $shift,
-                    'day_30' => $shift
+                    'day_19' => $shift
                 ];
                 
             }
@@ -2487,10 +2124,10 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId =6936;//15794;//9071; //3762;
+        $asId =8253;//15794;//9071; //3762;
         $year = 2021;
-        $month = '06';
-        $totalDay = 30;
+        $month = '07';
+        $totalDay = 31;
         return $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
     }
 
@@ -2743,10 +2380,10 @@ class TestXYZController extends Controller
     public function incentiveBonus($value='')
     {
         $getData = [];
-        $getEmployee = DB::table('hr_as_basic_info')
-        ->whereIn('as_unit_id', [1,4,5])
-        ->get()
-        ->keyBy('associate_id');
+        // $getEmployee = DB::table('hr_as_basic_info')
+        // ->whereIn('as_unit_id', [1,4,5])
+        // ->get()
+        // ->keyBy('associate_id');
         $d = [];
         $ud = [];
         foreach($getData as $data){
@@ -2764,6 +2401,43 @@ class TestXYZController extends Controller
             }
         }
         return $d;
+        if(count($d) > 0){
+            $chunk = collect($d)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_incentive_bonus')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        return ($ud);
+        return count($d);
+    }
+    public function incentiveBonusAql($value='')
+    {
+        $getData = array();
+        $d = [];
+        $ud = [];
+        foreach($getData as $data){
+            $query = DB::table('hr_as_basic_info')
+            ->where('as_unit_id', 3);
+            if(strlen($data['ID']) > 4){
+                $query->where('associate_id', 'LIKE', '%'.$data['ID'].'%');
+            }else{
+                $query->where('as_oracle_code', 'LIKE', '%'.$data['ID'].'%');
+            }
+            $employee = $query->first();
+            $date = '2021-06-15';
+            $line = 'A02';
+            if($employee != '' && $employee->as_id != '' && $data['amount'] != ''){
+                $d[] = [
+                    'as_id' => $employee->as_id,
+                    'date' => date('Y-m-d', strtotime($date)),
+                    'amount' => $data['amount'],
+                    'line_id' => $line
+                ];
+            }else{
+                $ud[] = $data;
+            }
+        }
+        return $ud;
         if(count($d) > 0){
             $chunk = collect($d)->chunk(200);
             foreach ($chunk as $key => $n) {        
@@ -2967,5 +2641,722 @@ class TestXYZController extends Controller
             } 
         }
         return $d;
+    }
+
+    public function inactiveEmpSalaryRemove()
+    {
+        $getEmployee = DB::table('hr_as_basic_info')
+        ->where('as_status', '!=', 1)
+        ->get();
+        $month = '07';
+        $year = '2021';
+        $d = [];
+        foreach($getEmployee as $emp){
+            $d[] = DB::table('hr_monthly_salary')
+            ->where('month', $month)
+            ->where('year', $year)
+            ->where('as_id', $emp->associate_id)
+            ->where('emp_status', 1)
+            ->get();
+        }
+
+        return $d;
+    }
+
+    public function attendanceDateTime($value='')
+    {
+        $getData = [];
+        $re = [];
+        foreach($getData as $data){
+            $l = explode(',', $data);
+            // 3,4
+            $date = date('Y-m-d H:i:s', strtotime('-9 hour', strtotime($l[3].' '.$l[4])));
+            $nDate = date('Y/m/d', strtotime($date));
+            $nTime = date('H:i:s', strtotime($date));
+            $re[] = ',,'.$l[2].','.$nDate.','.$nTime;
+
+        }
+        return $re;
+    }
+
+    public function defaultPunch()
+    {
+        $getData = [];
+        $re = [];
+        foreach($getData as $data){
+            $as_info = Employee::where('as_rfid_code', $data)->first();
+            $today = date('Y-m-d', strtotime('2021-08-01'));
+            $getShift = $this->shiftRepository->getEmployeeShiftByDate($as_info->associate_id, $today);
+
+            $shift = $getShift->time;
+            $shift_start_time   = $shift->hr_shift_start_time;
+            $intime = date('Y-m-d H:i:s', strtotime('-5 minute', strtotime($today.' '.$shift_start_time)));
+            $nDate = date('Y/m/d', strtotime($intime));
+            $nTime = date('H:i:s', strtotime($intime));
+            $re[] = ',,'.$data.','.$nDate.','.$nTime;
+            // $tableName = get_att_table($as_info->as_unit_id);
+            // DB::table($tableName)->insertOrIgnore([
+            //     'as_id' => $as_info->as_id,
+            //     'in_date' => $today,
+            //     'remarks' => 'BM',
+            //     'in_time' => $intime,
+            //     'late_status' => 0,
+            //     'hr_shift_code' => $shift->hr_shift_code,
+            //     'in_unit' => $as_info->as_unit_id
+            // ]);
+            // DB::table('hr_absent')->where('associate_id', $as_info->associate_id)->where('date', $today)->delete();
+        }
+        return $re;
+    }
+
+    public function holidayEntry()
+    {
+        $getEmployee = DB::table('hr_as_basic_info')
+        ->whereIn('as_unit_id', [1,4,5])
+        ->where('as_department_id', '!=', 67)
+        ->where('as_subsection_id', '!=', 108)
+        ->where('as_status', 1)
+        ->get();
+        foreach($getEmployee as $emp){
+            if($emp->shift_roaster_status == 0){
+                DB::table('holiday_roaster')
+                ->where('as_id', $emp->associate_id)
+                ->whereIn('date', ['2021-07-24', '2021-07-25', '2021-07-26', '2021-07-27'])
+                ->delete();
+            }else{
+                DB::table('holiday_roaster')
+                ->updateOrInsert([
+                    'as_id' => $emp->associate_id,
+                    'date'  => '2021-07-24'
+                ],
+                [
+                    'year' => '2021',
+                    'month' => '07',
+                    'remarks' => 'Holiday',
+                    'comment' => 'Eid UL Adha Replace Holiday(04-06-2021)',
+                    'status' => 1
+                ]);
+
+                DB::table('holiday_roaster')
+                ->updateOrInsert([
+                    'as_id' => $emp->associate_id,
+                    'date'  => '2021-07-25'
+                ],
+                [
+                    'year' => '2021',
+                    'month' => '07',
+                    'remarks' => 'Holiday',
+                    'comment' => 'Eid UL Adha Replace Holiday(18-06-2021)',
+                    'status' => 1
+                ]);
+
+                DB::table('holiday_roaster')
+                ->updateOrInsert([
+                    'as_id' => $emp->associate_id,
+                    'date'  => '2021-07-26'
+                ],
+                [
+                    'year' => '2021',
+                    'month' => '07',
+                    'remarks' => 'Holiday',
+                    'comment' => 'Eid UL Adha Replace Holiday(02-07-2021)',
+                    'status' => 1
+                ]);
+
+                DB::table('holiday_roaster')
+                ->updateOrInsert([
+                    'as_id' => $emp->associate_id,
+                    'date'  => '2021-07-27'
+                ],
+                [
+                    'year' => '2021',
+                    'month' => '07',
+                    'remarks' => 'Holiday',
+                    'comment' => 'Eid UL Adha Replace Holiday(16-07-2021)',
+                    'status' => 1
+                ]);
+            }
+        }
+        return 'success';
+    }
+
+    public function holidayRosterEntry()
+    {
+        $getEmployee = DB::table('hr_as_basic_info')
+        ->whereIn('as_unit_id', [1,4,5])
+        // ->where('as_department_id', '!=', 67)
+        // ->where('as_subsection_id', '!=', 108)
+        ->where('as_status', 1)
+        ->get()
+        ->keyBy('associate_id');
+
+        $getData = [];
+        
+        foreach($getData as $key=> $value){
+            if(isset($getEmployee[$key])){
+                $date = '2021-07-27';
+                $val = $value[4];
+                if($val != ''){
+                    $remarks = date('d-m-Y', strtotime($val));
+                    $msg = 'Eid UL Adha Replace Holiday('.$remarks.')';
+                    DB::table('holiday_roaster')
+                    ->updateOrInsert([
+                        'as_id' => $getEmployee[$key]->associate_id,
+                        'date'  => $date
+                    ],
+                    [
+                        'year' => '2021',
+                        'month' => '07',
+                        'remarks' => 'Holiday',
+                        'comment' => $msg,
+                        'status' => 1
+                    ]);
+                }else{
+                    DB::table('holiday_roaster')
+                    ->updateOrInsert([
+                        'as_id' => $getEmployee[$key]->associate_id,
+                        'date'  => $date
+                    ],
+                    [
+                        'year' => '2021',
+                        'month' => '07',
+                        'remarks' => 'Holiday',
+                        'comment' => null,
+                        'status' => 1
+                    ]);
+                }
+                
+            }
+            
+        }
+        return 'success';
+    }
+
+    public function designationGradeUpdate()
+    {
+        $getData = [
+            'CLEANER',
+            'COOK',
+            'DRIVER',
+            'JUNIOR SECURITY GUARD',
+            'JUNIOR WELFARE OFFICER',
+            'JUNIOR OFFICER',
+            'MEDICAL ASSISTANT',
+            'MESSENGER',
+            'NURSE',
+            'OFFICE ASSISTANT',
+            'PAINTER',
+            'SECURITY GUARD',
+            'SENIOR WELFARE OFFICER',
+            'SWEEPER',
+            'WELFARE OFFICER',
+            'ASSISTANT',
+            'MANAGEMENT TRAINEE',
+            'JUNIOR EXECUTIVE',
+            'EXECUTIVE',
+            'OFFICER',
+            'SENIOR EXECUTIVE',
+            'SENIOR OFFICER',
+            'ASSISTANT MANAGER',
+            'DEPUTY MANAGER',
+            'MANAGER',
+            'SENIOR MANAGER',
+            'ASSISTANT GENERAL MANAGER',
+            'DEPUTY GENERAL MANAGER',
+            'GENERAL MANAGER',
+            'SENIOR GENERAL MANAGER',
+            'ASSISTANT VICE PRESIDENT',
+            'CHIEF OPERATING OFFICER',
+            'CHIEF EXECUTIVE OFFICER',
+            'ASSISTANT MANAGING DIRECTOR',
+            'STORE ASSISTANT',
+            'BABY SITTER',
+            'CAREGIVER',
+            'FORK LIFT OPERATOR',
+            'PHOTOCOPY MACHINE OPERATOR',
+            'PRODUCTION REPORTER',
+            'SENIOR CUTTERMAN',
+            'SENIOR IRONMAN',
+            'SENIOR OPERATOR',
+            'SENIOR QUALITY INSPECTOR',
+            'SENIOR SAMPLEMAN',
+            'SENIOR SPOTMAN',
+            'ASSISTANT ETP OPERATOR',
+            'ASSISTANT LIFT OPERATOR',
+            'ASSISTANT PRODUCTION REPORTER',
+            'AUTO SPREADER',
+            'BUNDLINGMAN',
+            'CANTEEN BOY',
+            'CHECKER',
+            'CUTTERMAN',
+            'DISTRIBUTOR',
+            'FOLDINGMAN',
+            'GARDENER',
+            'INPUTMAN',
+            'IRONMAN',
+            'ISSUEMAN',
+            'LOADER',
+            'NEEDLEMAN',
+            'NUMBERINGMAN',
+            'OPERATOR',
+            'ORDINARY ELECTRICIAN',
+            'PACKINGMAN',
+            'PEON',
+            'POLYMAN',
+            'PRINTER',
+            'QUALITY INSPECTOR',
+            'SAMPLEMAN',
+            'SCISSORMAN',
+            'SPOTMAN',
+            'TAGMAN',
+            'JUNIOR BUNDLINGMAN',
+            'JUNIOR CUTTERMAN',
+            'JUNIOR DISTRIBUTOR',
+            'JUNIOR FOLDINGMAN',
+            'JUNIOR INPUTMAN',
+            'JUNIOR IRONMAN',
+            'JUNIOR LAYMAN',
+            'JUNIOR NIDDLEMAN',
+            'JUNIOR NUMBERINGMAN',
+            'JUNIOR OPERATOR',
+            'JUNIOR PACKER',
+            'JUNIOR QUALITY INSPECTOR',
+            'JUNIOR SAMPLEMAN',
+            'JUNIOR SCISSORMAN',
+            'JUNIOR SPOTMAN',
+            'JUNIOR TAGMAN',
+            'ORDENARY SAMPLE MAN',
+            'ORDINARY BUNDLINGMAN',
+            'ORDINARY CUTTERMAN',
+            'ORDINARY FOLDINGMAN',
+            'ORDINARY INPUTMAN',
+            'ORDINARY IRONMAN',
+            'ORDINARY LAYMAN',
+            'ORDINARY MARKERMAN',
+            'ORDINARY NEEDLEMAN',
+            'ORDINARY NUMBERINGMAN',
+            'ORDINARY OPERATOR',
+            'ORDINARY PACKER',
+            'ORDINARY POLYMAN',
+            'ORDINARY PRINTER',
+            'ORDINARY QUALITY INSPECTOR',
+            'ORDINARY RECEIVEMAN',
+            'ORDINARY SCISSORMAN',
+            'ORDINARY SHADEMAN',
+            'ORDINARY SPOTMAN',
+            'ORDINARY TAGMAN',
+            'ASSISTANT PRINTER',
+            'LINE IRONMAN'
+        ];
+        $getDesignation = DB::table('hr_designation')
+        ->whereNotIn('hr_designation_name', $getData)
+        ->update(['hr_designation_status'=> 0]);
+        // ->get();
+        dd($getDesignation);
+        $getData = [];
+        $r = [];
+        $m = [];
+        foreach($getData as $d){
+            $getDesignation = DB::table("hr_designation")
+            ->where('hr_designation_name', $d['CORRECTED DESIGNATION'])
+            ->first();
+            if($getDesignation != null){
+                $r[] = $d;
+            }else{
+                $m[] = $d;
+            }
+        }
+        return $m;
+    }
+
+    public function employeeDesignationUpdate()
+    {
+
+        $getDesignationD = array(
+            'CLEANING MAN' => array('new_des' => 'CLEANER'),
+            'CLEANER' => array('new_des' => 'CLEANER'),
+            'COOKER' => array('new_des' => 'COOK'),
+            'COOK' => array('new_des' => 'COOK'),
+            'DRIVER' => array('new_des' => 'DRIVER'),
+            'JR. SECURITY GUARD' => array('new_des' => 'JUNIOR SECURITY GUARD'),
+            'JR. Welfare Officer' => array('new_des' => 'JUNIOR WELFARE OFFICER'),
+            'LIFT MAN' => array('new_des' => 'JUNIOR OFFICER'),
+            'MEDICAL ASSISTANT' => array('new_des' => 'MEDICAL ASSISTANT'),
+            'MESSENGER' => array('new_des' => 'MESSENGER'),
+            'NURSE' => array('new_des' => 'NURSE'),
+            'OFFICE ASSISTANT' => array('new_des' => 'OFFICE ASSISTANT'),
+            'PEON' => array('new_des' => 'OFFICE ASSISTANT'),
+            'PAINTER' => array('new_des' => 'PAINTER'),
+            'SECURITY GUARD' => array('new_des' => 'SECURITY GUARD'),
+            'SR. WELFARE OFFICER' => array('new_des' => 'SENIOR WELFARE OFFICER'),
+            'SWEEPER' => array('new_des' => 'SWEEPER'),
+            'WELFARE OFFICER' => array('new_des' => 'WELFARE OFFICER'),
+            'ASSISTANT' => array('new_des' => 'ASSISTANT'),
+            'ASSISTANT PATTERN' => array('new_des' => 'ASSISTANT'),
+            'HELPER' => array('new_des' => 'ASSISTANT'),
+            'TRAINEE' => array('new_des' => 'MANAGEMENT TRAINEE'),
+            'ASSISTANT MERCHANDISER' => array('new_des' => 'JUNIOR EXECUTIVE'),
+            'JUNIOR EXECUTIVE COMMERCIAL' => array('new_des' => 'JUNIOR EXECUTIVE'),
+            'SENIOR MARKER MAN' => array('new_des' => 'JUNIOR OFFICER'),
+            'JUNIOR OFFICER' => array('new_des' => 'JUNIOR OFFICER'),
+            'SEWING TECHNICAL' => array('new_des' => 'JUNIOR OFFICER'),
+            'SAMPLE COORDINATOR' => array('new_des' => 'JUNIOR OFFICER'),
+            'JR OFFICER' => array('new_des' => 'JUNIOR OFFICER'),
+            'PLUMBER' => array('new_des' => 'JUNIOR OFFICER'),
+            'SUPERVISOR' => array('new_des' => 'JUNIOR OFFICER'),
+            'LAB TECHNICIAN' => array('new_des' => 'JUNIOR OFFICER'),
+            'CARPENTER' => array('new_des' => 'JUNIOR OFFICER'),
+            'SECURITY SUPERVISOR' => array('new_des' => 'JUNIOR OFFICER'),
+            'A C TECHNICIAN' => array('new_des' => 'JUNIOR OFFICER'),
+            'PRODUCTION CLARK' => array('new_des' => 'JUNIOR OFFICER'),
+            'JUNIOR OFFICER FIRE SAFETY' => array('new_des' => 'JUNIOR OFFICER'),
+            'JUNIOR R&D OFFICER' => array('new_des' => 'JUNIOR OFFICER'),
+            'ASST. PRODUCT SAFETY OFFICER' => array('new_des' => 'JUNIOR OFFICER'),
+            'ASST. FABRIC TECHNOLOGIST' => array('new_des' => 'JUNIOR OFFICER'),
+            'ASSISTANT AUTOMOBILE MECHANIC' => array('new_des' => 'JUNIOR OFFICER'),
+            'System Engineer' => array('new_des' => 'EXECUTIVE'),
+            'EXECUTIVE' => array('new_des' => 'EXECUTIVE'),
+            'ECR' => array('new_des' => 'EXECUTIVE'),
+            'PATTERN MASTER' => array('new_des' => 'OFFICER'),
+            'OFFICER' => array('new_des' => 'OFFICER'),
+            'MERCHANDISER' => array('new_des' => 'OFFICER'),
+            'QUALITY ASSURANCE' => array('new_des' => 'OFFICER'),
+            'MEDICAL OFFICER' => array('new_des' => 'OFFICER'),
+            'SR. SUPERVISOR' => array('new_des' => 'OFFICER'),
+            'LINE MANAGER' => array('new_des' => 'OFFICER'),
+            'SITE ENGINEER' => array('new_des' => 'OFFICER'),
+            'AUTOMOBILE MECHANIC' => array('new_des' => 'OFFICER'),
+            'GPQ' => array('new_des' => 'OFFICER'),
+            'PRODUCTION COORDINATOR' => array('new_des' => 'OFFICER'),
+            'TRAINER' => array('new_des' => 'OFFICER'),
+            'FINAL AUDITOR' => array('new_des' => 'OFFICER'),
+            'LINE LEADER' => array('new_des' => 'OFFICER'),
+            'PRODUCT SAFETY OFFICER' => array('new_des' => 'OFFICER'),
+            'SR. EXECUTIVE' => array('new_des' => 'SENIOR EXECUTIVE'),
+            'SENIOR SYSTEM SUPPORT OFFICER' => array('new_des' => 'SENIOR EXECUTIVE'),
+            'SENIOR MERCHANDISER' => array('new_des' => 'SENIOR EXECUTIVE'),
+            'DESIGNER' => array('new_des' => 'SENIOR EXECUTIVE'),
+            'SR. OFFICER' => array('new_des' => 'SENIOR OFFICER'),
+            'SAMPLE INCHARG' => array('new_des' => 'SENIOR OFFICER'),
+            'DYING SHIFT INCHARGE' => array('new_des' => 'SENIOR OFFICER'),
+            'SENIOR OFFICER' => array('new_des' => 'SENIOR OFFICER'),
+            'IN-CHARGE SEWING MACHINE' => array('new_des' => 'SENIOR OFFICER'),
+            'SENIOR TECHNICIAN' => array('new_des' => 'SENIOR OFFICER'),
+            'SENIOR SITE ENGINEER' => array('new_des' => 'SENIOR OFFICER'),
+            'QUALITY IN CHARGE' => array('new_des' => 'SENIOR OFFICER'),
+            'DYEING INCHARGE' => array('new_des' => 'SENIOR OFFICER'),
+            'INCHARGE' => array('new_des' => 'SENIOR OFFICER'),
+            'EMBROIDERY INCHARGE' => array('new_des' => 'SENIOR OFFICER'),
+            'IN-CHARGE SPECIAL MACHINE' => array('new_des' => 'SENIOR OFFICER'),
+            'SHIFT INCHARGE (DRY PRC)' => array('new_des' => 'SENIOR OFFICER'),
+            'SR. LINE MANAGER' => array('new_des' => 'SENIOR OFFICER'),
+            'SECURITY INCHARGE' => array('new_des' => 'SENIOR OFFICER'),
+            'ASST. MANAGER' => array('new_des' => 'ASSISTANT MANAGER'),
+            'SENIOR INCHARGE' => array('new_des' => 'ASSISTANT MANAGER'),
+            'SR. SHIFT INCHARGE' => array('new_des' => 'ASSISTANT MANAGER'),
+            'DEPUTY MANAGER' => array('new_des' => 'DEPUTY MANAGER'),
+            'MANAGER' => array('new_des' => 'MANAGER'),
+            'PRODUCTION MANAGER' => array('new_des' => 'MANAGER'),
+            'SENIOR MANAGER' => array('new_des' => 'SENIOR MANAGER'),
+            'ASST GENERAL MANAGER' => array('new_des' => 'ASSISTANT GENERAL MANAGER'),
+            'DEPUTY GENERAL MANAGER' => array('new_des' => 'DEPUTY GENERAL MANAGER'),
+            'GENERAL MANAGER.' => array('new_des' => 'GENERAL MANAGER'),
+            'SENIOR GENERAL MANAGER' => array('new_des' => 'SENIOR GENERAL MANAGER'),
+            'ASST VICE PRESIDENT' => array('new_des' => 'ASSISTANT VICE PRESIDENT'),
+            'CHIEF OPERATING OFFICER' => array('new_des' => 'CHIEF OPERATING OFFICER'),
+            'CHIEF EXECUTIVE OFFICER' => array('new_des' => 'CHIEF EXECUTIVE OFFICER'),
+            'ASST.MANAGING DIRECTOR' => array('new_des' => 'ASSISTANT MANAGING DIRECTOR'),
+            'STORE ASSISTANT' => array('new_des' => 'STORE ASSISTANT'),
+            'BABY SITTER' => array('new_des' => 'BABY SITTER'),
+            'CAREGIVER' => array('new_des' => 'CAREGIVER'),
+            'FORK LIFT OPERATOR' => array('new_des' => 'FORK LIFT OPERATOR'),
+            'PHOTO COPY MACHINE OPR' => array('new_des' => 'PHOTOCOPY MACHINE OPERATOR'),
+            'PRODUCTION COUNTER' => array('new_des' => 'PRODUCTION REPORTER'),
+            'PRODUCTION REPORTER' => array('new_des' => 'PRODUCTION REPORTER'),
+            'SENIOR CUTTER MAN' => array('new_des' => 'SENIOR CUTTERMAN'),
+            'SENIOR IRON MAN' => array('new_des' => 'SENIOR IRONMAN'),
+            'SR. IRON MAN' => array('new_des' => 'SENIOR IRONMAN'),
+            'SR. OPERATOR' => array('new_des' => 'SENIOR OPERATOR'),
+            'SR SEWING MACHINE OPERATOR' => array('new_des' => 'SENIOR OPERATOR'),
+            'SR. SAMPLE OPERATOR' => array('new_des' => 'SENIOR OPERATOR'),
+            'SR. WASHING MACHINE OPERATOR' => array('new_des' => 'SENIOR OPERATOR'),
+            'SR. QUALITY INSPECTOR' => array('new_des' => 'SENIOR QUALITY INSPECTOR'),
+            'SENIOR SAMPLE MAN' => array('new_des' => 'SENIOR SAMPLEMAN'),
+            'SENIOR SPOT MAN' => array('new_des' => 'SENIOR SPOTMAN'),
+            'ASSISTANT ETP OPERATOR' => array('new_des' => 'ASSISTANT ETP OPERATOR'),
+            'ASSISTANT LIFT OPERATOR' => array('new_des' => 'ASSISTANT LIFT OPERATOR'),
+            'ASSISTANT PRODUCTION REPORTER' => array('new_des' => 'ASSISTANT PRODUCTION REPORTER'),
+            'AUTO SPREADER' => array('new_des' => 'AUTO SPREADER'),
+            'BUNDLE MAN' => array('new_des' => 'BUNDLINGMAN'),
+            'CANTEEN BOY' => array('new_des' => 'CANTEEN BOY'),
+            'CHECKER' => array('new_des' => 'CHECKER'),
+            'CUTTER MAN' => array('new_des' => 'CUTTERMAN'),
+            'DISTRIBUTOR' => array('new_des' => 'DISTRIBUTOR'),
+            'FOLDING MAN' => array('new_des' => 'FOLDINGMAN'),
+            'GARDENER' => array('new_des' => 'GARDENER'),
+            'INPUT-MAN' => array('new_des' => 'INPUTMAN'),
+            'DELIVERY MAN' => array('new_des' => 'INPUTMAN'),
+            'IRON MAN' => array('new_des' => 'IRONMAN'),
+            'FABRICS ISSUE MAN' => array('new_des' => 'ISSUEMAN'),
+            'JR.SECURITY GUARD' => array('new_des' => 'JUNIOR SECURITY GUARD'),
+            'STORE LABOR' => array('new_des' => 'LOADER'),
+            'PACKING LABOR' => array('new_des' => 'LOADER'),
+            'MAINTENANCE LABOR' => array('new_des' => 'LOADER'),
+            'FINISHING LABOR' => array('new_des' => 'LOADER'),
+            'CUTTING LABOR' => array('new_des' => 'LOADER'),
+            'LOADER' => array('new_des' => 'LOADER'),
+            'LABOR' => array('new_des' => 'LOADER'),
+            'NIDDLE MAN' => array('new_des' => 'NEEDLEMAN'),
+            'NEEDLE MAN' => array('new_des' => 'NEEDLEMAN'),
+            'NUMBERING MAN' => array('new_des' => 'NUMBERINGMAN'),
+            'OPERATOR' => array('new_des' => 'OPERATOR'),
+            'EMBROIDERY OPERATOR' => array('new_des' => 'OPERATOR'),
+            'SEWING MACHINE OPERATOR' => array('new_des' => 'OPERATOR'),
+            'DRY. MACHINE OPERATOR' => array('new_des' => 'OPERATOR'),
+            'WASHING MACHINE OPERATOR' => array('new_des' => 'OPERATOR'),
+            'FUSING MACHINE OPERATOR' => array('new_des' => 'OPERATOR'),
+            'LAB OPERATOR' => array('new_des' => 'OPERATOR'),
+            'ORDINARY ELECTRICIAN' => array('new_des' => 'ORDINARY ELECTRICIAN'),
+            'PACKER' => array('new_des' => 'PACKINGMAN'),
+            'PACKING MAN' => array('new_des' => 'PACKINGMAN'),
+            'PION' => array('new_des' => 'PEON'),
+            'POLY MAN' => array('new_des' => 'POLYMAN'),
+            'PRINTER' => array('new_des' => 'PRINTER'),
+            'QUALITY INSPECTOR' => array('new_des' => 'QUALITY INSPECTOR'),
+            'SAMPLE MAN' => array('new_des' => 'SAMPLEMAN'),
+            'Scissor Man' => array('new_des' => 'SCISSORMAN'),
+            'SPOT MAN' => array('new_des' => 'SPOTMAN'),
+            'TAG MAN' => array('new_des' => 'TAGMAN'),
+            'JR. BUNDLE MAN' => array('new_des' => 'JUNIOR BUNDLINGMAN'),
+            'JR. CUTTER MAN' => array('new_des' => 'JUNIOR CUTTERMAN'),
+            'Jr. Distributor' => array('new_des' => 'JUNIOR DISTRIBUTOR'),
+            'JUNIOR FOLDING MAN' => array('new_des' => 'JUNIOR FOLDINGMAN'),
+            'JR.FOLDING MAN/WOMAN' => array('new_des' => 'JUNIOR FOLDINGMAN'),
+            'JR. INPUT-MAN' => array('new_des' => 'JUNIOR INPUTMAN'),
+            'JUNIOR IRONMAN' => array('new_des' => 'JUNIOR IRONMAN'),
+            'JR FINISHING IRON MAN' => array('new_des' => 'JUNIOR IRONMAN'),
+            'JR. LAY MAN' => array('new_des' => 'JUNIOR LAYMAN'),
+            'JUNIOR NIDDLE MAN' => array('new_des' => 'JUNIOR NIDDLEMAN'),
+            'JR. NUMBERING MAN' => array('new_des' => 'JUNIOR NUMBERINGMAN'),
+            'JR. OPERATOR' => array('new_des' => 'JUNIOR OPERATOR'),
+            'JR SEWING MACHINE OPERATOR' => array('new_des' => 'JUNIOR OPERATOR'),
+            'JR.SEWING MACHINE OPERATOR' => array('new_des' => 'JUNIOR OPERATOR'),
+            'JR. EMBROIDERY OPERATOR' => array('new_des' => 'JUNIOR OPERATOR'),
+            'JR. DRYER OPERATOR' => array('new_des' => 'JUNIOR OPERATOR'),
+            'JR. WASHING MACHINE OPERATOR' => array('new_des' => 'JUNIOR OPERATOR'),
+            'JR. FUSING MACHINE OPERATOR' => array('new_des' => 'JUNIOR OPERATOR'),
+            'JR.OPERATOR LAB' => array('new_des' => 'JUNIOR OPERATOR'),
+            'JUNIOR PACKER' => array('new_des' => 'JUNIOR PACKER'),
+            'JUNIOR QUALITY INSPECTOR' => array('new_des' => 'JUNIOR QUALITY INSPECTOR'),
+            'JR.QUALITY INSPECTOR' => array('new_des' => 'JUNIOR QUALITY INSPECTOR'),
+            'JUNIOR SAMPLE MAN' => array('new_des' => 'JUNIOR SAMPLEMAN'),
+            'JR. SCISSOR MAN' => array('new_des' => 'JUNIOR SCISSORMAN'),
+            'JR. SPOT MAN' => array('new_des' => 'JUNIOR SPOTMAN'),
+            'JR. TAG MAN' => array('new_des' => 'JUNIOR TAGMAN'),
+            'ORDENARY SAMPLE MAN' => array('new_des' => 'ORDENARY SAMPLE MAN'),
+            'ORD. BUNDLE MAN' => array('new_des' => 'ORDINARY BUNDLINGMAN'),
+            'ORDINARY BUNDLING MAN' => array('new_des' => 'ORDINARY BUNDLINGMAN'),
+            'ORDI. CUTTER MAN' => array('new_des' => 'ORDINARY CUTTERMAN'),
+            'ORD. FOLDING MAN' => array('new_des' => 'ORDINARY FOLDINGMAN'),
+            'ORDINARY FOLDING MAN' => array('new_des' => 'ORDINARY FOLDINGMAN'),
+            'ORDINARY INPUTMAN' => array('new_des' => 'ORDINARY INPUTMAN'),
+            'ORD. INPUTMAN' => array('new_des' => 'ORDINARY INPUTMAN'),
+            'ORD. FINISHING IRONMAN' => array('new_des' => 'ORDINARY IRONMAN'),
+            'ORDINARY IRONMAN' => array('new_des' => 'ORDINARY IRONMAN'),
+            'ORDINARY LAY-MAN' => array('new_des' => 'ORDINARY LAYMAN'),
+            'ORD. LAYER MAN' => array('new_des' => 'ORDINARY LAYMAN'),
+            'Ordinary Marker Man' => array('new_des' => 'ORDINARY MARKERMAN'),
+            'ORDINARY NEEDLEMAN' => array('new_des' => 'ORDINARY NEEDLEMAN'),
+            'ORD. NUMBERING MAN' => array('new_des' => 'ORDINARY NUMBERINGMAN'),
+            'ORDINARY NUMBERING MAN' => array('new_des' => 'ORDINARY NUMBERINGMAN'),
+            'ORD SEWING MACH OPERATOR' => array('new_des' => 'ORDINARY OPERATOR'),
+            'ORD. FUSING MACHINE OPERATOR' => array('new_des' => 'ORDINARY OPERATOR'),
+            'ORD.WASHING MACHINE OPERATOR' => array('new_des' => 'ORDINARY OPERATOR'),
+            'ORDINARY OPERATOR' => array('new_des' => 'ORDINARY OPERATOR'),
+            'MACING MAN' => array('new_des' => 'ORDINARY OPERATOR'),
+            'ORD. DEN. OPERATOR' => array('new_des' => 'ORDINARY OPERATOR'),
+            'ORDI. OPERATOR RELAXATION' => array('new_des' => 'ORDINARY OPERATOR'),
+            'ORDI. DRYER OPERATOR' => array('new_des' => 'ORDINARY OPERATOR'),
+            'ORDINARY PACKER' => array('new_des' => 'ORDINARY PACKER'),
+            'ORDINARY POLY MAN' => array('new_des' => 'ORDINARY POLYMAN'),
+            'ORDINARY PRINTER' => array('new_des' => 'ORDINARY PRINTER'),
+            'ORDINARY QUALITY INSPECTOR' => array('new_des' => 'ORDINARY QUALITY INSPECTOR'),
+            'ORDINARY RECEIVE MAN' => array('new_des' => 'ORDINARY RECEIVEMAN'),
+            'ORD. SCISSOR MAN' => array('new_des' => 'ORDINARY SCISSORMAN'),
+            'ORDINARY SCISSOR MAN' => array('new_des' => 'ORDINARY SCISSORMAN'),
+            'ORDINARY SHADE MAN' => array('new_des' => 'ORDINARY SHADEMAN'),
+            'ORDINARY SPOT MAN' => array('new_des' => 'ORDINARY SPOTMAN'),
+            'ORD. TAG. MAN' => array('new_des' => 'ORDINARY TAGMAN'),
+            'ASSISTANT PRINTER' => array('new_des' => 'ASSISTANT PRINTER'),
+            'LINE IRON MAN' => array('new_des' => 'LINE IRONMAN'),
+            'SEWING IRON MAN' => array('new_des' => 'LINE IRONMAN'),
+        );
+        
+        $getEmployee = DB::table('hr_as_basic_info AS b')
+        ->select('b.as_id', 'b.associate_id', 'b.as_designation_id', 'd.hr_designation_name')
+        ->join('hr_designation AS d', 'b.as_designation_id', 'd.hr_designation_id')
+        ->where('d.hr_designation_status', 0)
+        ->get();
+        //->limit(10)->get();
+        dd($getEmployee);
+        foreach($getEmployee as $emp){
+            if($getDesignationD[$emp->hr_designation_name]){
+                $designation = DB::table('hr_designation')
+                ->where('hr_designation_name', $getDesignationD[$emp->hr_designation_name]['new_des'])
+                ->pluck('hr_designation_id')
+                ->first()??'';
+                if($designation != ''){
+                    DB::table('hr_as_basic_info')->where('as_id', $emp->as_id)->update(['as_designation_id'=>$designation]);
+                }
+
+            }
+        }
+        return 'success';
+        $getData = [];
+        $getEmployee = DB::table('hr_as_basic_info')
+        ->select('as_id', 'associate_id', 'as_designation_id')
+        ->get()
+        ->keyBy('associate_id');
+        $m =[];
+        $dd = [];
+        foreach($getData as $d){
+            $designation = DB::table('hr_designation')
+            ->where('hr_designation_name', $d['CORRECTED DESIGNATION'])
+            ->pluck('hr_designation_id')
+            ->first()??'';
+            if($designation != ''){
+                $dd[] = $designation;
+                // DB::table('hr_as_basic_info')
+                // ->where('associate_id', $d['Associate ID'])
+                // ->update(['as_designation_id'=>$designation]);
+            }else{
+                $m[] = $d['CORRECTED DESIGNATION'];
+            }
+        }
+        return $dd;
+    }
+
+    public function empAbsentStart()
+    {
+        $getData = [
+            '18A102492N',
+            '18C102407N',
+            '18J102462N',
+            '18K102439N',
+            '19B102182N',
+            '19C102285N',
+            '19G102272N',
+            '19K105998N',
+            '19K106027N',
+            '19K106033N',
+            '20G109607N',
+            '20G109619N',
+            '20G109628N',
+            '20G109945N',
+            '20H109668N',
+            '20H109669N',
+            '20H109714N',
+            '20K109747N',
+            '20K109750N',
+            '20K109757N',
+            '20K109763N',
+            '20K109767N',
+            '20K109779N',
+            '20L109583N',
+            '20L109635N',
+            '20L109711N',
+            '20M109603N',
+            '20M109675N',
+            '20M109740N',
+            '20M109802N',
+            '20M109807N',
+            '20M109816N',
+            '20M109829N',
+            '20M109837N',
+            '20M109839N',
+            '20M109844N',
+            '20M109957N',
+            '20M109981N',
+            '21A109588N',
+            '21A109706N',
+            '21A109863N',
+            '21A109871N',
+            '21A109873N',
+            '21A109881N',
+            '21A109889N',
+            '21A109896N',
+            '21A109905N',
+            '21A109906N',
+            '21A109930N',
+            '21B109624N',
+            '21B109748N',
+            '21B110231N',
+            '21B110234N',
+            '21B110445N',
+            '21B110449N',
+            '21C111000N',
+            '21C111007N',
+            '21C111027N',
+            '21C111032N',
+            '21C111052N',
+            '21C111088N',
+            '21C111098N',
+            '21D111210N',
+            '21D111493N',
+            '21D111552N',
+            '21D111559N',
+            '21E111936N',
+            '21E111996N',
+            '21E112271N',
+            '21E112273N',
+            '21E112326N',
+            '21E112338N',
+            '21F112708N',
+            '21F112713N',
+            '21F112727N',
+            '21F112782N',
+            '21F112785N',
+            '21F112795N',
+            '21F112801N',
+            '21F112808N',
+            '21F112809N',
+            '21F112812N',
+            '21F112834N',
+            '21G113802N',
+            '21G113803N'
+        ];
+        
+        $getAtt = DB::table('hr_attendance_aql AS m')
+        ->select('m.*', 'b.associate_id', 'b.as_department_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_oracle_code', 'b.as_name', 'b.as_designation_id')
+        ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
+        ->whereIn('b.associate_id', $getData)
+        ->where('m.in_date', '>', '2021-07-31')
+        ->groupBy('m.as_id')
+        ->orderBy('m.in_date', 'desc')
+        ->get();
+
+        $designation = designation_by_id();
+        $department = department_by_id();
+        $location = location_by_id();
+        $section = section_by_id();
+        $subSection = subSection_by_id();
+
+        $d = [];
+        $i = 0;
+        foreach ($getAtt as $emp) {
+            $d[] = array(
+                'Sl' => ++$i,
+                'Oracle ID' => $emp->as_oracle_code,
+                'Associate ID' => $emp->associate_id,
+                'Name' => $emp->as_name,
+                'Designation' => $designation[$emp->as_designation_id]['hr_designation_name']??'',
+                'Department' => $department[$emp->as_department_id]['hr_department_name']??'',
+                'Section' => $section[$emp->as_section_id]['hr_section_name'],
+                'Sub section' => $subSection[$emp->as_subsection_id]['hr_subsec_name'],
+                'Last Present Date' => $emp->in_date
+            );
+        }
+        return (new FastExcel(collect($d)))->download('last present list.xlsx');
+
     }
 }

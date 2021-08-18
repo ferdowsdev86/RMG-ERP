@@ -25,6 +25,7 @@ class JobCardController extends Controller
             return redirect('hrm/operation/job_card');
         }
         $input = $request->all();
+        $input['month_year'] = $input['month_year']??date('Y-m');
         return view("hr/reports/job_card/index", compact('input'));
     }
 
@@ -39,6 +40,12 @@ class JobCardController extends Controller
     {
         $result = $this->jobCard->jobCardByMonth($request);
         return view('hr/reports/job_card/report', $result);
+    }
+
+    public function jobCardData(Request $request)
+    {
+        $result = $this->jobCard->jobCardByMonth($request);
+        return $result;
     }
 
     public function jobCardEdit(Request $request)

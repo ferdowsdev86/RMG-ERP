@@ -35,17 +35,16 @@ class SummaryReportController extends Controller
             'leave' => 'Leave',
         ];
         if(auth()->user()->can('OT Report')){
-            $reportType['ot_levis'] = 'OT (Levis format)';
+        $reportType['ot_levis'] = 'OT (Levis format)';
         }
+        $reportType['hourly_ot'] = 'Hourly OT Report';
+        $reportType['hourly_ot_lnf'] = 'LNF (Hourly OT)';
         $reportType['left_resign'] = 'Left & Resign';
-        
-
         $reportType['recruitment'] = 'Recruitment';
         $reportType['absentreason'] = 'Habitual Absent List';
         $reportType['latewarning'] = 'late warning Letter';
         $reportType['linechangedaily'] = 'Current Line Wise Manpower';
-
-         $signatory_name= DB::table('hr_signatory_name')
+        $signatory_name= DB::table('hr_signatory_name')
         ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
         ->orderBy('as_name','asc')
         ->pluck('as_name', 'as_id');

@@ -32,6 +32,10 @@
     .table-bordered th, .table-bordered td {
       border: 1px solid #aeaeae99;
     }
+    .table tbody + tbody {
+        border-top: 0px solid #dee2e6;
+    }
+    td span p{display: inline;}
 </style>
 @endpush
 <div class="main-content">
@@ -48,114 +52,20 @@
         <li class="active"> Job Card</li>
       </ul><!-- /.breadcrumb -->
     </div>
-    <div class="iq-accordion career-style mat-style  ">
-        <div class="iq-card iq-accordion-block mb-3 accordion-active">
-            <div class="active-mat clearfix">
-              <div class="container-fluid">
-                 <div class="row">
-                    <div class="col-sm-12"><a class="accordion-title"><span class="header-title" style="line-height:1.8;"> Employee Wise </span> </a></div>
-                 </div>
-              </div>
-            </div>
-            <div class="accordion-details">
-                <div class="row">
-                    <div class="col">
-                      <form role="form" method="get" action="#" class="attendanceReport" id="attendanceReportEmp">
-                        <div class="panel mb-0">
-                            
-                            <div class="panel-body pb-5" >
-                                <div class="row">
-                                    <div class="col-4">
-                                        <div class="form-group has-float-label has-required select-search-group">
-                                            {{ Form::select('associate', [Request::get('associate') => Request::get('associate')], Request::get('associate'), ['placeholder'=>'Select Associate\'s ID', 'id'=>'associate', 'class'=> 'allassociates no-select col-xs-12','style', 'required'=>'required']) }}
-                                            <label  for="associate"> Associate's ID </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-2">
-                                        <div class="form-group has-float-label has-required select-search-group">
-                                            <input type="month" class="form-control" id="month" name="month_year" placeholder=" Month-Year"required="required" value="{{ (request()->month_year?request()->month_year:date('Y-m') )}}"autocomplete="off" max="{{ date('Y-m') }}" />
-                                            <label  for="month"> Month </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-6">
-                                        <button type="button" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-save"></i> Generate</button>
-                                        
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                  </div>
-              </div>
-           </div>
-        </div>
-        
-    </div>
-    <div class="page-content content-show" style="display: none;">
-      <div class="panel w-100">
-        <div class="panel-body">
-          <div class="offset-1 col-10 h-min-400">
-            <div id="result-data"></div>
-          </div>
+    @php
+      $view = Request::get('view')??'show';
+    @endphp
+    <div class="page-content">
+      <div class="row">
+        <div class="col">
+          <job-card :attributes="{{ json_encode($input) }}" :view="{{ json_encode($view) }}"></job-card>  
         </div>
       </div>
-      
-    </div><!-- /.page-content -->
+    </div>
   </div>
 </div>
+
 @push('js')
-<script src="{{ asset('assets/js/moment.min.js')}}"></script>
-<script type="text/javascript">
-  @if(Request::get('associate') !== null && Request::get('month_year') !== null) 
-    jobCardPreview();
-  @endif
-
-  function jobCardPreview(){
-
-    if($("#associate").val() === null && $("#month") === null){
-      $.notify('Please Select Associate Id & Month', 'error');
-      return false;
-    }
-    $(".content-show").show();
-    $("#result-data").html(loaderContent);
-    $('html, body').animate({
-        scrollTop: $("#result-data").offset().top
-    }, 2000);
-    var data = $("#attendanceReportEmp").serialize();
-    $.ajax({
-        type: "GET",
-        url: '{{ url("hr/reports/job-card-report") }}',
-        data: data, // serializes the form's elements.
-        success: function(response)
-        {
-          if(response !== 'error'){
-            $("#result-data").html(response);
-          }else{
-            $("#result-data").html('');
-          }
-        },
-        error: function (reject) {
-            console.log(reject);
-        }
-    });
-  }
-  $(document).on('click', '.activityReportBtn', function(event) {
-    event.preventDefault();
-    jobCardPreview();
-  });
-  $(document).on('click', '.next_btn', function(event) {
-    var monthYear = $('input[name="month_year"]').val();
-    var monthAfter = moment(monthYear).add(1 , 'month').format("YYYY-MM");
-    $('input[name="month_year"]').val(monthAfter);
-    jobCardPreview();
-  });
-
-  $(document).on('click', '.prev_btn', function(event) {
-    var monthYear = $('input[name="month_year"]').val();
-    var monthAfter = moment(monthYear).subtract(1 , 'month').format("YYYY-MM");
-    $('input[name="month_year"]').val(monthAfter);
-    jobCardPreview();
-  });
-</script>
+  <script src="{{ asset('assets/js/bootstrap-datetimepicker.min.js') }}"></script>
 @endpush
 @endsection

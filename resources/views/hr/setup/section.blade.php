@@ -23,7 +23,7 @@
                 <div class="panel-heading">
                     <h6>
                         Section
-                        <a class="btn btn-primary pull-right" href="#list">Section List</a>
+                        <a class="btn btn-outline-primary pull-right" href="#list"><i class="fa fa-list"></i> Section List</a>
                     </h6>
                 </div> 
                 <div class="panel-body">
@@ -67,7 +67,7 @@
                                     <label  for="hr_section_code"> Section Code </label>
                                 </div>
                                 <div class="form-group"> 
-                                    <button class="btn pull-right btn-primary" type="submit">Submit</button>
+                                    <button class="btn pull-right btn-primary" type="submit"><i class="fa fa-save"></i> Submit</button>
                                 </div>
                                 
                             </div>
@@ -103,15 +103,17 @@
                                     <tbody>
                                         @foreach($sections as $section)
                                         <tr>
-                                            <td>{{ $section->hr_area_name }}</td>
-                                            <td>{{ $section->hr_department_name }}</td>
+                                            <td>{{ $areaList[$section->hr_section_area_id]??'' }}</td>
+                                            <td>{{ $department[$section->hr_section_department_id]['hr_department_name']??'' }}</td>
                                             <td>{{ $section->hr_section_name }}</td>
                                             <td>{{ $section->hr_section_name_bn }}</td>
                                             <td>
+                                                @if(auth()->user()->hasRole('Super Admin'))
                                                 <div class="btn-group">
                                                     <a type="button" href="{{ url('hr/setup/section_update/'.$section->hr_section_id) }}" class='btn btn-xs btn-primary' data-toggle="tooltip" title="Edit"> <i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                                     <a href="{{ url('hr/setup/section/'.$section->hr_section_id) }}" type="button" class='btn btn-xs btn-danger' data-toggle="tooltip" title="Delete" onclick="return confirm('Are you sure?')"><i class="ace-icon fa fa-trash bigger-120"></i></a>
                                                 </div>
+                                                @endif
                                             </td>
                                         </tr>
                                         @endforeach
@@ -140,8 +142,10 @@
                                             <td>{{ $section->hr_section_name_bn }}</td>
                                             <td>
                                                 <div class="btn-group">
+                                                    @if(auth()->user()->hasRole('Super Admin'))
                                                     <a type="button" href="{{ url('hr/setup/section_update/'.$section->hr_section_id) }}" class='btn btn-xs btn-primary' data-toggle="tooltip" title="Edit"> <i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                                     <a href="{{ url('hr/setup/section/'.$section->hr_section_id) }}" type="button" class='btn btn-xs btn-danger' data-toggle="tooltip" title="Delete" onclick="return confirm('Are you sure?')"><i class="ace-icon fa fa-trash bigger-120"></i></a>
+                                                    @endif
                                                 </div>
                                             </td>
                                         </tr>

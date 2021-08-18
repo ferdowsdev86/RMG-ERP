@@ -10,7 +10,7 @@
 			}
 		@endphp
 
-		<a href='{{ $modeUrl }}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 19.5px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
+		<a href='{{ $modeUrl }}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 21px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
 
 		
 		<div id="report_section" class="report_section">
@@ -152,8 +152,14 @@
 		          		<td>
 		          			<p style="text-align: center; font-size: 14px;">Month : {{ date('F Y', strtotime($input['year_month'])) }} </p>
 				            <p style="text-align: center; font-size: 14px;">Total Employee : {{ $summary->totalEmployees }} </p>
+				            @if($summary->totalAdvanceAmount == 0)
+					            <p style="text-align: center; font-size: 14px;">Total Payable : {{ bn_money(round($summary->totalSalary,2)) }} </p>
+					          @else
+					            <p style="text-align: center; font-size: 14px;">Total Payable : {{ bn_money(round(($summary->totalSalary + $summary->totalAdvanceAmount),2)) }} </p>
+					            <p style="text-align: center; font-size: 14px;">Advance Paid : {{ bn_money(round($summary->totalAdvanceAmount,2)) }} </p>
+	                		<p style="text-align: center; font-size: 14px;">Remaining Payable : {{ bn_money(round(($summary->totalSalary),2)) }} </p>
+					          @endif
 				            
-				            <p style="text-align: center; font-size: 14px;">Total Payable : {{ bn_money(round($summary->totalSalary,2)) }} </p>
 		          		</td>
 		          	</tr>
 		          </table>
@@ -453,7 +459,13 @@
 								<th rowspan="2"> {{ $head }} Name</th>
 								<th colspan="3">No. of Employee</th>
 								<th rowspan="2">OT Hour</th>
-								<th rowspan="2">Payable Salary</th>
+								@if($summary->totalAdvanceAmount > 0)
+									<th rowspan="2">Total Salary</th>
+									<th rowspan="2">Advance Salary</th>
+									<th rowspan="2">Remaining Payable Salary</th>
+								@else
+									<th rowspan="2">Payable Salary</th>
+								@endif
 								<th colspan="5">Salary segmentation (BDT)</th>
 								<th rowspan="2">Net Pay Amount</th>
 								<th colspan="3">Cash & Bank (BDT)</th>
@@ -531,6 +543,14 @@
 								<td class="text-right">
 									{{ numberToTimeClockFormat($groupSal->otHour) }}
 								</td>
+								@if($summary->totalAdvanceAmount > 0)
+									<td class="text-right">
+										{{ bn_money(round($groupSal->totalPayable+$groupSal->stamp+$groupSal->foodAmount + $groupSal->advanceAmount)) }}
+									</td>
+									<td class="text-right">
+										{{ bn_money(round($groupSal->advanceAmount)) }}
+									</td>
+								@endif
 								<td class="text-right">
 									{{ bn_money(round($groupSal->totalPayable+$groupSal->stamp+$groupSal->foodAmount)) }}
 								</td>
@@ -573,6 +593,10 @@
 								<td class="text-center fwb">{{ $summary->totalOt }}</td>
 								<td class="text-center fwb">{{ $summary->totalEmployees }}</td>
 								<td class="text-right fwb">{{ numberToTimeClockFormat(round($summary->totalOtHour,2)) }}</td>
+								@if($summary->totalAdvanceAmount > 0)
+									<td class="text-right fwb">{{ bn_money(round($summary->totalSalary + $summary->totalStamp + $summary->totalFood + $summary->totalAdvanceAmount)) }}</td>
+									<td class="text-right fwb">{{ bn_money(round($summary->totalAdvanceAmount)) }}</td>
+								@endif
 								<td class="text-right fwb">{{ bn_money(round($summary->totalSalary + $summary->totalStamp + $summary->totalFood)) }}</td>
 								<td class="text-right fwb">{{ bn_money(round($summary->totalNonotAmount)) }}</td>
 								<td class="text-right fwb">{{ bn_money(round($summary->totalOtAmount)) }}</td>

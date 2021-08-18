@@ -16,7 +16,7 @@
                     <a href="#">Buyer Mode</a>
                 </li>
                 @if(auth()->user()->hasRole('Super Admin'))
-                <li class="top-nav-btn btn btn-sm btn-primary" data-toggle="modal" data-target="#right_modal_template">Create Template</li>
+                <li class="top-nav-btn" data-toggle="modal" data-target="#right_modal_template"> <a class=" btn btn-sm btn-outline-primary"><i class="fa fa-plus"></i> Create Template </a></li>
                 @endif
             </ul>
         </div>
@@ -99,7 +99,7 @@
                                             <input type="base_ot" class="form-control" id="base_ot" name="base_ot" placeholder="Enter Template Name" required="required" value="" autocomplete="off" />
                                             <label  for="base_ot"> Base OT </label>
                                         </div>
-                                        <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-save"></i>Create Template</button>
+                                        <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-save"></i> Create Template</button>
                                     </div>
                                 </div>
                             </div>

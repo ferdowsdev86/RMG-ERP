@@ -27,7 +27,7 @@
               </li>
               <li class="active">Order PO Costing</li>
               <li class="top-nav-btn">
-                <a style="margin-right: -18px;" class="btn btn-sm btn-info hidden-print" href="/merch/po-costing_single/{{ $id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                <a style="margin-right: -18px;" class="btn btn-sm btn-info hidden-print" href="/merch/po-excel-view/{{ $id }}?export_costing=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                   <i class="fa fa-file-excel-o"></i>
                 </a>
                 <a href='{{ url("merch/style/costing/$order->mr_style_stl_id") }}' class="btn btn-outline-primary btn-sm pull-right" target="_blank"> <i class="fa fa-eye"></i> Style Costing</a> &nbsp;

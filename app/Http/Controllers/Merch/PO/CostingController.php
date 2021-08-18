@@ -14,8 +14,10 @@ use App\Models\Merch\PoBOM;
 use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\SampleStyle;
 use App\Models\Merch\StyleSpecialMachine;
+use App\Models\Merch\McatItem;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Exports\Merch\PoCostingExport;
+use App\Exports\Merch\PoBomExport;
 use Maatwebsite\Excel\Facades\Excel;
 use DB;
 use Illuminate\Http\Request;
@@ -90,7 +92,7 @@ class CostingController extends Controller
 
 	
 
-	public function costing_single(Request $request, $id)
+	public function single_view(Request $request, $id)
     {
     	try {
 			$data = [];
@@ -109,13 +111,20 @@ class CostingController extends Controller
 				toastr()->error("Order Not Found!");
 				return back();
 			}
+			
 
 			// PO BOM & Costing
 			$data['getBom'] = PoBOM::getPoIdWisePoBOM($id);
 			$data['groupBom'] = collect($data['getBom']->toArray())->groupBy('mcat_id',true);
+			
 
 			$data['specialOperation'] = MrPoOperationNCost::getPoIdWiseOperationInfo($id, 2);
 			$data['otherCosting'] = MrPoBomOtherCosting::getOpIdWisePoOtherCosting($id);
+
+			// item
+        	$itemsId = array_column($data['getBom']->toArray(), 'mr_cat_item_id');
+        	$data['getItems'] = McatItem::getItemListItemIdsWise($itemsId);
+        	$data['getItems'] = collect($data['getItems']->toArray())->keyBy('id');
 
 			// order costing info
 			$data['orderCosting'] = OrderBOM::getOrderIdWiseOrderBOM($data['orderId']);
@@ -140,13 +149,23 @@ class CostingController extends Controller
 		    $data['uom'] = uom_by_id();
 			$data['uom'] = collect($data['uom'])->pluck('measurement_name','id');
 
-			if(isset($request->export)){
+
+
+		
+
+			if(isset($request->export_costing)){
 				$filename = 'Po-costing';
 				$filename .= '.xlsx';
 				return Excel::download(new PoCostingExport($data), $filename);
 			}
 
-		    return view('merch.po.costing', $data);
+			if(isset($request->export_bom)){
+                $filename = 'po-Bom';
+                $filename .= '.xlsx';
+                return Excel::download(new PoBomExport($data), $filename);
+            }
+
+		   
 
 		} catch (\Exception $e) {
 			//dd($e);

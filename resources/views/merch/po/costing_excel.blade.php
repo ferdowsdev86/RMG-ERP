@@ -1,15 +1,10 @@
-{{-- @php
-  $getSeason = season_by_id();
-  $getUnit = unit_by_id();
-  $getBuyer = buyer_by_id();
-  $getColor = material_color_by_id();
-  $getCountry = country_by_id();
-@endphp --}}
+
                                         <table>
                                             <tr>
                                                 <td align="center" colspan="21"
                                                     style=" font-weight: bold; font-size:15px; border:1px solid black; background:#d9d9d9;"><h4>Po Costing</h4></td>
                                             </tr>
+                                            
                                         
                                             <tr>
                                         

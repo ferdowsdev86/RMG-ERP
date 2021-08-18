@@ -20,6 +20,7 @@ use App\Models\Hr\SalaryAdjustDetails;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\SalaryStructure;
 use App\Models\Hr\Unit;
+use App\Packages\NumberLakh\NumberLakh;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
@@ -107,6 +108,8 @@ class IncrementController extends Controller
                 ->orderBy('inc.effective_date','desc')
                 ->orderBy('inc.created_at','desc')
                 ->get();
+
+                // dd($data);
         $incrementHistory = DB::table('hr_increment_approval')
         ->where('effective_date', '>=', $year.'-01-01')
         ->where('effective_date', '<=', $year.'-12-31')
@@ -137,7 +140,10 @@ class IncrementController extends Controller
 
                     //$button .= "<a type=\"button\" href=".url('hr/payroll/increment_edit/'.$data->id)." class=\"btn btn-sm btn-primary\"><i class=\"fa fa-pencil\"></i></a>";
                     if($data->status == 1){
-                        if($data->as_emp_type_id == 3){
+                        if($data->as_emp_type_id == 30000){
+
+                         
+
                             $letter = array(
                                 'name' => $data->hr_bn_associate_name,
                                 'Previous_salary' => eng_to_bn(bn_money($data->current_salary)),
@@ -151,7 +157,7 @@ class IncrementController extends Controller
 
 
 
-                            $button .=" <button type=\"button\" onclick='printLetter(".json_encode($letter).")' class=\"btn btn-sm btn-success\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment Letter Only'>  <i class=\"fa fa-print\"></i></button> 
+                            $button .="<button type=\"button\" onclick='printLetter(".json_encode($letter).")' class=\"btn btn-sm btn-success\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment Letter Only'>  <i class=\"fa fa-print\"></i></button> 
                             <button type=\"button\" onclick='printLetterboth_bn(".json_encode($letter).")' class=\"btn btn-sm btn-warning\"><i class=\"fa fa-print\" data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment & Promotion Letter'></i></button>"; 
 
                         }else{
@@ -172,11 +178,12 @@ class IncrementController extends Controller
                                     $pro_head = '& Promotion';
                                 }
                             }
+                            $nLakh = new NumberLakh;
                             $letter = array(
                                 'name' => $data->as_name,
                                 'designation' => $pre_desg_name,
                                 'salary' => bn_money($data->current_salary),
-                                'increment_amount' => bn_money($data->increment_amount).'/-'.' (Taka '.Custom::convertNumberToWord($data->increment_amount).' Only)',
+                                'increment_amount' => bn_money($data->increment_amount).'/-'.' (Taka '.$nLakh->numToWord($data->increment_amount).' Only)',
                                 'new_salary' => bn_money(($data->current_salary + $data->increment_amount)),
                                 'department' => $department[$data->as_department_id]['hr_department_name']??'',
                                 'effective_date' => date('d-F-Y', strtotime($data->effective_date)),
@@ -190,15 +197,54 @@ class IncrementController extends Controller
                                 'food_allowance' => bn_money($data->ben_food),
                                 'medical_allowance' => bn_money($data->ben_medical),
                                 'conveyance_allowance' => bn_money($data->ben_transport),
-                                'salary_inword' => 'Taka '.Custom::convertNumberToWord($data->ben_current_salary).' Only',
+                                'salary_inword' => 'Taka '.$nLakh->numToWord($data->ben_current_salary).' Only',
                                 'grand_total' => bn_money($data->ben_current_salary),
                                 'inType' => $inType,
                                 'pro_designation' => $promotionContent,
                                 'pro_head' => $pro_head
                                 
                             );
+                            $cur_desg_name='';
+                             $dearStatus = $data->as_gender == 'Male'?'জনাব,':'জনাবা,';
+                            if(isset($promotionHistory[$data->associate_id]) && $promotionHistory[$data->associate_id]->effective_date == $data->effective_date){
 
-                            $button .=" <button type=\"button\" onclick='printEnLetter(".json_encode($letter).")' class=\"btn btn-sm btn-danger\"><i class=\"fa fa-print\"></i></button";
+                                $pre_desg = $promotionHistory[$data->associate_id]->previous_designation_id;
+
+                                $cur_desg_id = $promotionHistory[$data->associate_id]->current_designation_id;
+
+                                
+                        $pre_desg_name=$designation[$pre_desg]['hr_designation_name_bn']??'';
+
+                        $cur_desg_name=$designation[$cur_desg_id]['hr_designation_name_bn']??'';
+
+                        // dd($cur_desg_name);
+                       
+
+                                $type = 'both';
+
+                            }else{
+                                $type = 'single';
+                            }
+
+
+                            $letter2 = array(
+                                'name' => $data->hr_bn_associate_name,
+                                'Previous_salary' => eng_to_bn(bn_money($data->current_salary)),
+                                'increment_amount' => eng_to_bn(bn_money($data->increment_amount)),
+                                'new_salary' => eng_to_bn(bn_money(($data->current_salary + $data->increment_amount))),
+                                'designation' => $designation[$data->as_designation_id]['hr_designation_name_bn']??'',
+                                'section' => $section[$data->as_section_id]['hr_section_name_bn']??'',
+                                'effective_date' => eng_to_bn($data->effective_date),
+                                'associate_id' => $data->associate_id,
+                                'pre_desg_name' => $pre_desg_name,
+                                'cur_desg_name' => $cur_desg_name,
+                                'dearStatus2' => $dearStatus,
+                                'type' => $type
+                            );
+
+
+                            $button .=" <button type=\"button\" onclick='printEnLetter(".json_encode($letter).")' class=\"btn btn-sm btn-success\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment & Promotion Letter English'><i class=\"fa fa-print\"></i></button> 
+                            <button type=\"button\" onclick='printLetter(".json_encode($letter2).")' class=\"btn btn-sm btn-warning\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment & Promotion Letter Bangla'>  <i class=\"fa fa-print\"></i></button>";
                         }
 
                     }

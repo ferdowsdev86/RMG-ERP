@@ -97,12 +97,14 @@ class ProcessAttendanceIntime implements ShouldQueue
                 ->first();
                 
                 if(!empty($shift) && $shift->$day_num != null){
+                    $shiftStartHour = date('Y-m-d H:i:s', strtotime($getEmpAtt->in_date.' '.$shift->hr_shift_start_time));
                     $cShifStart = strtotime(date("H:i", strtotime($shift->hr_shift_start_time)));
                     $cShifEnd = strtotime(date("H:i", strtotime($shift->hr_shift_end_time)));
                     $cBreak = $shift->hr_shift_break_time*60;
                     $shiftName = $shift->hr_shift_name;
                 }
                 else{
+                    $shiftStartHour = date('Y-m-d H:i:s', strtotime($getEmpAtt->in_date.' '.$getEmployee->shift['hr_shift_start_time']));
                     $cShifStart = strtotime(date("H:i", strtotime($getEmployee->shift['hr_shift_start_time'])));
                     $cShifEnd = strtotime(date("H:i", strtotime($getEmployee->shift['hr_shift_end_time'])));
                     $cBreak = $getEmployee->shift['hr_shift_break_time']*60;
@@ -122,11 +124,13 @@ class ProcessAttendanceIntime implements ShouldQueue
                 }else{
                     $lateTime = 2;
                 }
-                $inTime = ($cShifStart+($lateTime * 60));
-
+                // $inTime = ($cShifStart+($lateTime * 60));
+                $addMin = '+'.$lateTime.' minute';
+                $cInTime = strtotime(date('Y-m-d H:i:s', strtotime($getEmpAtt->in_time)));
+                $inTime = strtotime(date('Y-m-d H:i:s', strtotime($addMin, strtotime($shiftStartHour))));
                 if($dayStatus == 'OT'){
                     $late = 0;
-                }else if($cIn > $inTime  || $getEmpAtt->remarks == 'DSI'){
+                }else if($cInTime > $inTime  || $getEmpAtt->remarks == 'DSI'){
                     $late = 1;
                 }else{
                     $late = 0;

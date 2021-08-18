@@ -22,11 +22,12 @@
         "niklasravnsborg/laravel-pdf": "^4.0",
         "queueworker/sansdaemon": "^1.2",
         "rap2hpoutre/fast-excel": "^2.0",
+        "smalot/pdfparser": "^0.18",
+        "spatie/laravel-activitylog": "^3.17",
         "spatie/laravel-permission": "^3.13",
         "yajra/laravel-datatables": "^1.5",
         "yajra/laravel-datatables-oracle": "~9.0",
-        "yoeunes/toastr": "^1.2",
-        "smalot/pdfparser": "^0.18"
+        "yoeunes/toastr": "^1.2"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.4",

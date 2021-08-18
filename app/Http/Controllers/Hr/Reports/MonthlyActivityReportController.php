@@ -174,7 +174,7 @@ class MonthlyActivityReportController extends Controller
             
             if(($input['report_format'] == 1 || $input['report_format'] == 2)  && $input['report_group'] != null){
                 $queryData->select(DB::raw('count(*) as total'), DB::raw('sum(total_payable) as groupTotal'),DB::raw('COUNT(CASE WHEN s.ot_status = 1 THEN s.ot_status END) AS ot, COUNT(CASE WHEN s.ot_status = 0 THEN s.ot_status END) AS nonot'),
-                DB::raw('sum(salary_payable) as groupSalary'), DB::raw('sum(cash_payable) as groupCashSalary'),DB::raw('sum(stamp) as groupStamp'),DB::raw('sum(tds) as groupTds'), DB::raw('sum(bank_payable) as groupBankSalary'), DB::raw('sum(ot_hour) as groupOt'), DB::raw('sum(ot_hour * ot_rate) as groupOtAmount'),DB::raw("SUM(IF(ot_status=0,total_payable,0)) AS totalNonOt"),DB::raw("SUM(deduct.food_deduct) AS foodDeduct"));
+                DB::raw('sum(salary_payable) as groupSalary'), DB::raw('sum(cash_payable) as groupCashSalary'),DB::raw('sum(stamp) as groupStamp'),DB::raw('sum(tds) as groupTds'), DB::raw('sum(bank_payable) as groupBankSalary'), DB::raw('sum(ot_hour) as groupOt'), DB::raw('sum(ot_hour * ot_rate) as groupOtAmount'),DB::raw("SUM(IF(ot_status=0,total_payable,0)) AS totalNonOt"),DB::raw("SUM(deduct.food_deduct) AS foodDeduct"), DB::raw("SUM(partial_amount) AS partialAmount"));
                 if($input['report_group'] == 'as_unit_id'){
                     $queryData->addSelect('s.unit_id AS as_unit_id');
                     $queryData->groupBy('s.unit_id');
@@ -196,7 +196,7 @@ class MonthlyActivityReportController extends Controller
                 }
             }else{
                 $queryData->select('s.unit_id AS as_unit_id','s.as_id AS associate_id', 's.designation_id AS as_designation_id','subsec.hr_subsec_area_id AS as_area_id', 'subsec.hr_subsec_department_id AS as_department_id', 'subsec.hr_subsec_section_id AS as_section_id', 's.sub_section_id AS as_subsection_id', 's.pay_type AS bank_name');
-                $queryData->addSelect('deg.hr_designation_position','deg.hr_designation_name', 'ben.bank_no','emp.as_id','emp.as_gender', 'emp.as_oracle_code', 'emp.as_line_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 's.present', 's.absent', 's.ot_hour', 's.ot_rate', 's.total_payable','s.salary_payable', 's.bank_payable', 's.cash_payable', 's.tds', 's.stamp', 's.pay_status',DB::raw('(ot_hour * ot_rate) as otAmount'));
+                $queryData->addSelect('deg.hr_designation_position','deg.hr_designation_name', 'ben.bank_no','emp.as_id','emp.as_gender', 'emp.as_oracle_code', 'emp.as_line_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 's.present', 's.absent', 's.ot_hour', 's.ot_rate', 's.total_payable','s.salary_payable', 's.bank_payable', 's.cash_payable', 's.tds', 's.stamp', 's.pay_status',DB::raw('(ot_hour * ot_rate) as otAmount'), 's.partial_amount');
                 
             }
 
@@ -211,6 +211,7 @@ class MonthlyActivityReportController extends Controller
                 $totalEmployees = array_sum(array_column($getEmployee->toArray(),'total'));
                 $totalOtHour = array_sum(array_column($getEmployee->toArray(),'groupOt'));
                 $totalOTAmount = round(array_sum(array_column($getEmployee->toArray(),'groupOtAmount')));
+                $totalPartialAmount = round(array_sum(array_column($getEmployee->toArray(),'partialAmount')));
             }else{
                 $datas = collect($getEmployee);
                 $totalSalary = round($datas->sum("total_payable"));
@@ -220,7 +221,7 @@ class MonthlyActivityReportController extends Controller
                 $totalTax = round($datas->sum("tds"));
                 $totalOtHour = ($datas->sum("ot_hour"));
                 $totalOTAmount = round($datas->sum('otAmount'));
-
+                $totalPartialAmount = round($datas->sum("partial_amount"));
                 $totalEmployees = count($getEmployee);
             }
 
@@ -298,9 +299,9 @@ class MonthlyActivityReportController extends Controller
             // dd($uniqueGroupEmp);
             if($input['pay_status'] == null){
 
-                $view = view('hr.reports.monthly_activity.salary.report', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalSalary', 'totalEmployees', 'totalOtHour','totalOTAmount', 'totalCashSalary', 'totalBankSalary', 'totalTax', 'totalStamp'))->render();
+                $view = view('hr.reports.monthly_activity.salary.report', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalSalary', 'totalEmployees', 'totalOtHour','totalOTAmount', 'totalCashSalary', 'totalBankSalary', 'totalTax', 'totalStamp', 'totalPartialAmount'))->render();
             }else{
-                $view = view('hr.reports.monthly_activity.salary.report_payment_wise', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalSalary', 'totalEmployees', 'totalOtHour','totalOTAmount', 'totalCashSalary', 'totalBankSalary', 'totalTax', 'totalStamp', 'uniqueGroupEmp'))->render();
+                $view = view('hr.reports.monthly_activity.salary.report_payment_wise', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalSalary', 'totalEmployees', 'totalOtHour','totalOTAmount', 'totalCashSalary', 'totalBankSalary', 'totalTax', 'totalStamp', 'uniqueGroupEmp', 'totalPartialAmount'))->render();
             }
             return $view;
         } catch (\Exception $e) {
@@ -579,7 +580,7 @@ class MonthlyActivityReportController extends Controller
             $yearMonth = explode('-', $input['month']);
             $month = $yearMonth[1];
             $year = $yearMonth[0];
-
+            $input['year_month'] = $input['month'];
             $input['area']       = isset($request['area'])?$request['area']:'';
             $input['otnonot']    = isset($request['otnonot'])?$request['otnonot']:'';
             $input['department'] = isset($request['department'])?$request['department']:'';

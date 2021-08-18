@@ -18,9 +18,9 @@ class ShiftRepository
 
 	protected $date;
 
-	public function __construct(EmployeeRepository $employeeRepository)
+	public function __construct()
 	{
-		$this->employeeRepository = $employeeRepository;
+		$this->employeeRepository = new EmployeeRepository;
 	}
 
 
@@ -73,6 +73,34 @@ class ShiftRepository
 
 
 		return $shift;
+	}
+
+
+	public function getShiftForSelectByDate($date = null)
+	{
+		$date 	= $date??date('Y-m-d');
+		$month  = date('m', strtotime($date));
+		$year  = date('Y', strtotime($date));
+		$day  = 'day_'.(int) date('d', strtotime($date));
+
+		$shift = Shift::whereIn('hr_shift_unit_id', auth()->user()->unit_permissions())
+			->pluck('hr_shift_name')
+			->unique();
+
+		$default = Employee::where('as_status', 1)->pluck('as_shift_id')->unique()->toArray();
+
+		$changed = ShiftRoaster::where('shift_roaster_month', $month )
+			->where('shift_roaster_year', $year )
+			->pluck($day)
+			->unique()
+			->merge($default)
+			->toarray();
+
+		return $shift->intersect($changed);
+
+
+		
+
 	}
 
 
@@ -232,7 +260,12 @@ class ShiftRepository
 
 		$roaster 	= $this->getShiftRoaster($date);
 
-		$employees 	= $this->employeeRepository->getEmployeeBy($request, $date, $select);
+		if($select){
+			$employees 	= $this->employeeRepository->getEmployeeBy($request, $date, $select);
+		}else{
+
+			$employees 	= $this->employeeRepository->getEmployeeBy($request, $date);
+		}
 
 		return collect($employees)->map(function($q) use ($roaster){
 				if(isset($roaster[$q->associate_id])){

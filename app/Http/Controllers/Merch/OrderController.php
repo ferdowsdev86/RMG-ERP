@@ -54,13 +54,29 @@ class OrderController extends Controller
             $unitList = unit_by_id();
             $buyerList = buyer_by_id();
             $reservation = Reservation::getReservationForOrder((array)$style);
-            if($reservation != null){
-                $order = OrderEntry::getResIdWiseOrder($reservation->id);
-                $orderQty = $order->sum??0;
-                $reservation->balance = $reservation->res_quantity - $orderQty;
-            }
+            // dd($reservation);
+            if($reservation !=null){
+            $order = OrderEntry::getResIdWiseOrder($reservation->id);
+            $orderQty = $order->sum??0;// dd($reservation->id);
+            $reservation->resbalance=$reservation->res_quantity-$orderQty;
+             }
+            // dd($reservation);
 
-            return view('merch.order.create', compact('style', 'season', 'productType', 'brand', 'unitList', 'buyerList', 'reservation'));
+              
+            // $reservation_month =Reservation::getReservationForOrderEntyr((array)$style)->pluck('res_month');
+            // $reservationMonth = collect($reservation_month->toArray())->map(function($q){
+            //     return collect($q)->only(['res_month', 'res_year'])->all();
+            // });
+
+              // dd($reservation);
+          // if($reservation != null){
+          //       $order = OrderEntry::getResIdWiseOrder($reservation->id);
+          //       $orderQty = $order->sum??0;
+          //       $reservation->balance = $reservation->res_quantity - $orderQty;
+          //       // dd($reservation);
+          //   }
+         
+        return view('merch.order.create', compact('style', 'season', 'productType', 'brand', 'unitList', 'buyerList', 'reservation'));
         }
 
 
@@ -76,6 +92,7 @@ class OrderController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
+           //dd($input);
         $data['type'] = 'error';
 
         $input['created_by'] = auth()->user()->id;
@@ -89,26 +106,38 @@ class OrderController extends Controller
         }else{
             $input['mr_buyer_b_id'] = $input['b_id'];
         }
-        // return $input;
+        
         DB::beginTransaction();
         try {
 
-
-            if($input['res_id'] == 0){
-                // check reservation exists
-                $getRes = Reservation::checkReservationExists($input);
-                if($getRes == true){
-                    $data['message'] = "Reservation already exists.";
-                    return response()->json($data);
-                }
-                // create reservation
+            // if($input['res_id'] == '0'){
                 $resYearMonth = explode('-', $input['res_year_month']);
                 $input['res_month'] = $resYearMonth[1];
                 $input['res_year'] = $resYearMonth[0];
-
+                $order = OrderEntry::getResIdWiseOrder($input['res_id']);
+                $orderQty = $order->sum??0;
+                $input['res_quantity'] =$input['res_quantity']+$orderQty;
+                // dd($input['res_quantity']);
+                // check reservation exists
+                $getRes = Reservation::checkReservationExists($input);
+                if($getRes == true){
+                    $up = Reservation::findOrFail($input['res_id']);
+                    $up->update($input);
+                    // return 'hi';
+                    // $data['message'] = "Reservation already exists.";
+                    // return response()->json($data);
+                }else{
+                // create reservation
+                
                 $input['res_id'] = Reservation::create($input)->id;
-            }
+                }
+                // $up = Reservation::findOrFail($id);
+                // $up->update($input);
 
+                // update or create
+
+
+            // }
             // check & create order base on mr_style_stl_id
             if($input['mr_style_stl_id'] == null && $input['mr_style_stl_id'] == ''){
                 DB::rollback();
@@ -130,6 +159,8 @@ class OrderController extends Controller
             $input['order_code'] = make_order_number($input, $input['order_year']);
 
             $checkOrder = OrderEntry::getCheckOrderExists($input);
+
+             // dd($checkOrder);
             if($checkOrder == true){
                 DB::rollback();
                 $data['message'] = "Order Already Exists";
@@ -329,34 +360,88 @@ class OrderController extends Controller
                 return $orderFOB[$data->order_id]??0;
             })
             ->addColumn('action', function ($data) {
-                $return = '<div class="btn-group" >';
+                
 
-                $return .= "<a href='#' class=\"btn btn-sm btn-secondary add-new\" data-type=\"Order Edit\" data-toggle=\"tooltip\" title=\"Order Edit\" data-orderid=\"$data->order_id\">
-                    <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-                    </a>";
-                // BOM
-                $bomStatus = ($data->bom_status == 1)?'Edit Order BOM':'Create Order BOM';
-                $bomClass = ($data->bom_status == 1)?'btn-primary':'btn-warning';
-                $return .= '<a href="'.url('merch/order/bom/'.$data->order_id).'" class="btn btn-sm text-white '.$bomClass.'" data-toggle="tooltip" title="'.$bomStatus.'">
-                  <i class="las la-clipboard-list"></i>
-                </a>';
-                // Costing
-                $costingStatus = ($data->bom_status == 1)?'Edit Order Costing':'Create Order Costing';
-                $costingClass = ($data->costing_status == 1)?'btn-primary':'btn-warning';
-                $return .= '<a href="'.url('merch/order/costing/'.$data->order_id).'" class="btn btn-sm text-white '.$costingClass.'" data-toggle="tooltip" title="'.$costingStatus.'">
-                  <i class="las la-file-invoice-dollar"></i>
-                </a>';
-                // process to order
-                if($data->bom_status == 1 && $data->costing_status == 1){
-                    $return .= "<a href='".url("merch/po-order?order_id=$data->order_id")."' class=\"btn btn-sm btn-success\" data-toggle=\"tooltip\" title=\"Order PO\">
-                    <i class=\"las la-shopping-cart\"></i>
-                    </a>";
-                }
-                $return .= "</div>";
+                    $return="<center>
+                             <div class=\"btn-group\">
+                            <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
+                            <i class=\"las la-cog icon-action action-icon-group\"></i>
+                            </a>";
+                    $return.= "<div class=\"dropdown-menu\">";
 
-                return $return;
+                    $return.= "<a href='#' class=\"dropdown-item btn btn-xs btn-secondary add-new\" 
+                                        data-type=\"Order Edit\" 
+                                        data-toggle=\"tooltip\" 
+                                        title=\"Order Edit\" 
+                                        data-orderid=\"$data->order_id\">
+                           <center>
+                            <i class=\"las ace-icon fa fa-pencil icon-color-edit \"></i>
+                            </center>
+                            </a>";        
+
+                    $bomStatus = ($data->bom_status == 1)?'Edit Order BOM':'Create Order BOM';
+                    $bomClass = ($data->bom_status == 1)?'btn-primary':'btn-warning';
+                    $return.="<a href='".url("merch/order/bom/$data->order_id")."' 
+                               class=\"dropdown-item btn btn-xs btn-secondary '.$bomClass.'\" 
+                               data-toggle=\"tooltip\" 
+                               title=\"$bomStatus\">
+                              <center>
+                              <i class=\"las la-clipboard-list icon-color-bom\"></i>
+                              </center>
+                              </a>";
+
+                    $costingStatus = ($data->bom_status == 1)?'Edit Order Costing':'Create Order Costing';
+                    // $costingClass = ($data->costing_status == 1)?'btn-primary':'btn-warning';
+                    $return .='<a href="'.url('merch/order/costing/'.$data->order_id).'" 
+                                class="dropdown-item btn  " data-toggle="tooltip" 
+                                title="'.$costingStatus.'">
+                                <i class="las la-file-invoice-dollar icon-color-costing "></i>
+                                
+                                </a>';
+
+
+                    if($data->bom_status == 1 && $data->costing_status == 1){
+                    $return .= "<a href='".url("merch/po-order?order_id=$data->order_id")."' 
+                               class=\"dropdown-item btn btn-xs btn-secondary '.$bomClass.'\" 
+                               data-toggle=\"tooltip\" 
+                               title=\"Order to PO\">
+                              <center>
+                              <i class=\"las la-shopping-cart icon-color-orderTOpo\"></i>
+                              </center>
+                              </a>";
+                     }
+                    $return.="</div>";
+                    $return.="</div> </center>";
+             return $return;
+
+
             })
+
+
             ->rawColumns(['order_code', 'order_ref_no', 'hr_unit_name', 'b_name', 'se_name', 'stl_no', 'order_qty', 'order_delivery_date', 'fob', 'action'])
             ->make(true);
+    }
+
+
+     public function monthReservatiionCheck(Request $request)
+    {
+          // dd($request->all());
+          $style_info = Style::getStyleIdWiseStyleInfo($request->stl_id, ['stl_id', 'stl_no', 'prd_type_id', 'mr_season_se_id', 'stl_year', 'mr_brand_br_id', 'mr_buyer_b_id', 'unit_id', 'stl_product_name']);
+          $style_info->mnthyr=$request->mnthyr;
+           // dd($style_info);
+
+          $reservation = Reservation::getReservationForOrderEntyr((array)$style_info);
+           if($reservation!=null){
+              $order = OrderEntry::getResIdWiseOrder($reservation->id);
+              $orderQty = $order->sum??0;
+              // dd($reservation->id);
+              $reservation->resbalance=$reservation->res_quantity-$orderQty; 
+              // dd($reservation);
+             }else{
+                $reservation = (object)[];
+               $reservation->resbalance=null;
+              }
+        
+        return response()->json($reservation);
     }
 }

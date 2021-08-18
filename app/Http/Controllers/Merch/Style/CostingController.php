@@ -153,7 +153,7 @@ class CostingController extends Controller
 		    $uom = uom_by_id();
 			$uom = collect($uom)->pluck('measurement_name','id');
 
-		    return view('merch.style_costing.index', compact('style', 'samples', 'operations', 'machines', 'getColor', 'itemCategory', 'uom', 'groupStyleBom', 'getArticle', 'getSupplier', 'getItem', 'specialOperation', 'otherCosting', 'getBuyer'));
+		    return view('merch.style_costing.index', compact('id','style', 'samples', 'operations', 'machines', 'getColor', 'itemCategory', 'uom', 'groupStyleBom', 'getArticle', 'getSupplier', 'getItem', 'specialOperation', 'otherCosting', 'getBuyer'));
 
 		} catch (\Exception $e) {
 			$bug = $e->getMessage();

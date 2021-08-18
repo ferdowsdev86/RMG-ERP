@@ -939,33 +939,33 @@ class EmployeeController extends Controller
     # Show User by Associate ID
     /*get employee attendance table*/
     public function getTableName($unit)
-{
-    $tableName = "";
-    //CEIL
-    if($unit == 2){
-        $tableName= "hr_attendance_ceil AS a";
+    {
+        $tableName = "";
+        //CEIL
+        if($unit == 2){
+            $tableName= "hr_attendance_ceil AS a";
+        }
+        //AQl
+        else if($unit == 3){
+            $tableName= "hr_attendance_aql AS a";
+        }
+        // MBM
+        else if($unit == 1 || $unit == 4 || $unit == 5 || $unit == 9){
+            $tableName= "hr_attendance_mbm AS a";
+        }
+        //HO
+        else if($unit == 6){
+            $tableName= "hr_attendance_ho AS a";
+        }
+        // CEW
+        else if($unit == 8){
+            $tableName= "hr_attendance_cew AS a";
+        }
+        else{
+            $tableName= "hr_attendance_mbm AS a";
+        }
+        return $tableName;
     }
-    //AQl
-    else if($unit == 3){
-        $tableName= "hr_attendance_aql AS a";
-    }
-    // MBM
-    else if($unit == 1 || $unit == 4 || $unit == 5 || $unit == 9){
-        $tableName= "hr_attendance_mbm AS a";
-    }
-    //HO
-    else if($unit == 6){
-        $tableName= "hr_attendance_ho AS a";
-    }
-    // CEW
-    else if($unit == 8){
-        $tableName= "hr_attendance_cew AS a";
-    }
-    else{
-        $tableName= "hr_attendance_mbm AS a";
-    }
-    return $tableName;
-}
 
     public function show(Request $request)
     {

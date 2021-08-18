@@ -1,772 +1,255 @@
 @extends('hr.layout')
-@section('title', 'Holiday Roster')
+@section('title', 'Holiday Roster List')
 @section('main-content')
-
 @push('css')
+<style type="text/css">
     
-    <style>
-        table.header-fixed1 tbody {max-height: 500px; overflow-y: scroll;}
-        input[type=checkbox] {
-            transform: scale(1.5);
-        }
-        .form-group { margin-bottom: 25px;}
-        .fc-widget-content{
-            height: auto !important;
-        }
-        .fc-bgevent {
-            background: #0db5c8 !important;
-            color: #fff !important;
-        }
-        .fc-bgevent, .fc-highlight {
-            opacity: .7 !important;
-        }
-        .fc-day-grid-container{
-            height: auto !important;
-        }
-    </style>
-    <link rel="stylesheet" href="{{ asset('assets/css/fullcalendar2.min.css') }}">
+    #dataTables th:nth-child(3) input, #dataTables th:nth-child(4) input, #dataTables th:nth-child(5) input, #dataTables th:nth-child(6) input, #dataTables th:nth-child(8) input, #dataTables th:nth-child(12) input{
+      width: 80px !important;
+    }
+
+    #dataTables th:nth-child(7) input{
+      width: 100px !important;
+    }
+    #dataTables th:nth-child(2) input, #dataTables th:nth-child(9) input, #dataTables th:nth-child(10) input{
+      width: 40px !important;
+    }
+    #dataTables th:nth-child(11) input{
+      width: 60px !important;
+    }
+    
+    .nav-year {
+        font-size: 13px;
+        font-weight: bold;
+        color: #9c9c9c;
+        padding: 1px 10px;
+        border-radius: 10px;
+        margin: 0 2px;
+        background: #eff7f8;
+        display: inline-block;
+    }
+</style>
 @endpush
+
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="#">Human Resource</a>
+                    <a href="#"> Human Resource </a>
                 </li>
                 <li>
                     <a href="#"> Operation </a>
                 </li>
-                <li class="active"> Holiday Roster Assign </li>
+                <li class="active"> Holiday : {{\Carbon\Carbon::parse($month)->format('F, Y')}}</li>
                 <li class="top-nav-btn">
-                    <a href="{{ url('hr/operation/shift_assign')}}" target="_blank" class="btn btn-warning btn-sm pull-right"> <i class="fa fa-eye"></i> Shift Roster</a>
-                    &nbsp;
-                    <a href="{{ url('/hr/reports/holiday-roster')}}" target="_blank" class="btn btn-primary btn-sm pull-right"> <i class="fa fa-eye"></i> View Holiday Roster</a>
+                    <a href="{{ url('hr/operation/holiday-roster/create')}}" class="btn btn-sm  btn-primary"> <i class="fa fa-plus"></i> Holiday Roster Assign</a>
+                    @php
+                        $url = url("hr/operation/holiday-roster?year_month=$month");
+                    @endphp
+                    
                 </li>
             </ul><!-- /.breadcrumb -->
+ 
         </div>
-
-        <div class="panel panel-info">
-
-            <div class="panel-body ">
-                @include('inc/message')
-                <div class="row">
-                    <div class="col-12">
-                        <div class="row">
-                            <div class="col-sm-3"> 
-                                <div class="form-group has-float-label select-search-group">
-                                    {{ Form::select('unit', $unitList, null, ['placeholder'=>'Select Unit','id'=>'unit_shift', 'class'=> 'form-control', 'required'=> 'required']) }} 
-                                    <label  for="unit">Unit </label>
-                                </div>
-                                <div class="form-group has-float-label select-search-group">
-                                    {{ Form::select('location', $locationList, null, ['placeholder'=>'Select location','id'=>'location_shift', 'class'=> 'form-control', 'required'=> 'required']) }} 
-                                    <label  for="location">Location </label>
-                                </div>
-                                <div class="form-group has-float-label select-search-group">
-                                    {{ Form::select('area', $areaList, null, ['placeholder'=>'Select Area','id'=>'area_shift', 'class'=> 'form-control ', 'disabled']) }} 
-                                    <label  for="area">Area </label>
-                                </div>
-                                
-                            </div>
-                            <div class="col-sm-3">
-                                <div class="form-group has-float-label select-search-group">
-                                    <select name="department" id="department_shift" class= "form-control" disabled ><option value="">Select Department</option></select>
-                                    <label  for="department">Department </label>
-                                </div>
-                                <div class="form-group has-float-label select-search-group">
-                                    {{ Form::select('section', [], null, ['placeholder'=>'Select Section','id'=>'section_shift', 'class'=> 'form-control','disabled']) }} 
-                                    <label  for="section">Section </label>
-                                </div>
-                                <div class="form-group has-float-label select-search-group">
-                                    {{ Form::select('subsection', [], null, ['placeholder'=>'Select Sub Section','id'=>'subsection_shift', 'class'=> 'form-control', 'disabled']) }}
-                                    <label  for="subsection">Sub Section </label>
-                                </div>
-                                
-                            </div>
-                            <div class="col-sm-3"> 
-                                <div class="form-group has-float-label select-search-group">
-                                    {{ Form::select('emp_type', $employeeTypes, null, ['placeholder'=>'Select Employee Type', 'class'=> 'form-control']) }} 
-                                    <label  for="emp_type">Employee Type </label>
-                                </div>
-                                <div class="form-group has-float-label select-search-group">
-                                    <select name="otnonot" id="otnonot" class="form-control">
-                                        <option value="">Select OT/Non-OT</option>
-                                        <option value="0">Non-OT</option>
-                                        <option value="1">OT</option>
-                                    </select>
-                                    <label  for="otnonot">OT/Non-OT </label>
-                                </div>
-                                <div class="form-group has-float-label select-search-group">
-                                    <select class="form-control" id="emp_status" name="emp_status">
-                                        <option value="">Select Status</option>
-                                        <option value="0" >Shift</option>
-                                        <option value="1">Roster</option>
-                                    </select> 
-                                    <label  for="emp_status" style="color: maroon;">Employee Status </label>
-                                </div>
-                            </div>
-                            <div class="col-sm-3">
-                                <div class="form-group has-float-label select-search-group">
-                                    <select class="form-control" id="dayType" name="searchtype">
-                                        <option value="">Select Type</option>
-                                        <option value="Holiday" >Holiday</option>
-                                        <option value="General" >General</option>
-                                        <option value="OT" >OT</option>
-                                    </select> 
-                                    <label  for="dayType" style="color: maroon;">Day Type </label>
-                                </div>
-                                <div class="form-group has-float-label has-required">
-                                    <input type="date" class="report_date datepicker form-control" id="dates" name="dates" placeholder="Y-m-d" multiple autocomplete="off" />
-                                    <label for="dates">Dates</label>
-                                </div>
-                                <div class="row">
-                                    <div class="col pr-0">
-                                        <div class="form-group has-float-label">
-                                            <input type="date" class="report_date datepicker form-control" id="doj" name="doj" placeholder="Y-m-d" value="" autocomplete="off" />
-                                            <label for="doj">Date of Join</label>
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="form-group has-float-label select-search-group"> 
-                                            <select id="condition" class="form-control" name="condition">
-                                                <option value="">Select Condition</option>
-                                                <option value="Equal">Equal</option>
-                                                <option value="Less Than">Less Than</option>
-                                                <option value="Greater Than">Greater Than</option>
-                                            </select>
-                                            <label for="condition" style="color: maroon;">Condition </label>
-                                        </div>
-                                    </div>
-                                  </div>
-                                <div class="form-group">
-                                    <button class="btn btn-outline-success nextBtn btn-lg pull-right filter" type="button" ><i class="fa fa-search"></i> Search</button>
-                                </div>
-                            </div> 
-                        </div>
-                    </div>
+        <div class="page-content"> 
+            <div class="panel">
+                <div class="panel-body text-center p-2">
+                    @foreach(array_reverse($months) as $k => $i)
+                        <a href="{{url('hr/operation/holiday-roster?year_month='.$k)}}" class="nav-year @if($k== $month) bg-primary text-white @endif" data-toggle="tooltip" data-placement="top" title="" data-original-title="Holiday list of {{$i}}" >
+                            {{$i}}
+                        </a>
+                    @endforeach
                 </div>
             </div>
-        </div>
-        <div class="panel panel-info">
-            <div class="panel-body">
-                <form role="form" class="row">
-                    <input type="hidden" name="_token" value="{{ csrf_token() }}">
-                    <div class="col-sm-6">
-                        <div class="panel panel-warning">
-                            <div class="panel-body">
-                                <div class="row">
-                                    <div class="col-sm-6 text-center" style="background-color: lightcoral; color: #fff;">
-                                        <p style="padding-top: 8px;">Selected Employee: <span id="selectEmp" style="font-weight: bold;"></span></p>
-                                    </div>
-                                    <div class="col-sm-6 text-center" style="background-color: #87B87F; color: #fff;">
-                                        <p style="padding-top: 8px;">Total Employee: <span id="totalEmp" style="font-weight: bold;"></span></p>
-                                    </div>
-                                </div>
-                                <div style="height: 400px; overflow: auto;">
-                                    <table id="AssociateTable" class="table header-fixed1 table-compact table-bordered">
-                                        <thead>
-                                            <tr>
-                                                <th style='position: sticky; top: -1px;'><input type="checkbox" id="checkAll"/></th>
-                                                <th class="sticky-th">Image</th>
-                                                <th class="sticky-th">Associate ID</th>
-                                                <th class="sticky-th">Oracle ID</th>
-                                                <th class="sticky-th">Name</th>
-                                                <th class="sticky-th">Current Shift - ref.</th>
-                                            </tr>
-                                            <tr>
-                                                <th colspan="6" id="user_filter" style='position: sticky; top: -1px;'></th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="user_info">
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-6 pt-3">
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <div class="form-group has-float-label has-required select-search-group">
-                                    {{ Form::select('associate', [Request::get('associate') => Request::get('associate')], Request::get('associate'), ['placeholder'=>'Select Associate\'s ID', 'id'=>'associate', 'class'=> 'associates no-select col-xs-12','style']) }}
-                                    <label  for="associate"> Associate's ID </label>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="form-group has-required has-float-label select-search-group">
-                                    <select class="form-control" id="targetType" name="type" required>
-                                        <option value="">Select Type</option>
-                                        <option value="Holiday" >Holiday</option>
-                                        <option value="General" >General</option>
-                                        <option value="OT" >OT</option>
-                                    </select> 
-                                    <label  for="targetType" style="color: maroon;">Type </label>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="form-group has-float-label">
-                                    <input type="text" class="form-control" id="comment" name="comment" placeholder="Comment" value="" autocomplete="off" />
-                                    <label for="comment">Comment</label>
-                                </div>
-                            </div>
-                            <div class="col-sm-12">
-                                <div class="widget-box widget-color-blue3">
-                                    <div class="widget-header">
-                                        <h4 class="widget-title smaller">
-                                          Select Dates From Calendar *
-                                        </h4>
-                                        {{-- <div class="widget-toolbar">
-                                            <a href="#" data-action="collapse">
-                                                <i class="ace-icon fa fa-chevron-down"></i>
-                                            </a>
-                                        </div> --}}
-                                    </div>
-                                    <div class="widget-body">
-                                        <div class="widget-main padding-16">
-                                            <div id="event-calendar"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <input type="hidden" id="assignDates" name="assignDates" value="">
-                        
-                        <div class="form-group overflow-hidden"> 
-                            <button type="button" id="formSubmit" class="btn btn-primary pull-left" >
-                                <i class="fa fa-save"></i> Save
-                            </button> 
-                        </div>
-                    </div>
-                    
-                </form>
-            </div>   
-        </div>
+            <div class="panel panel-info"> 
+                <div class="panel-body">
+
+                    <table id="dataTables" class="table table-striped table-bordered" style="width: 100%; overflow-x: auto; display: block; ">
+                        <thead>
+                            <tr>
+                                <th width="5%">SL.</th>
+                                <th width="5%">Unit</th>
+                                <th width="10%">Designation</th>
+                                <th width="10%">Section</th>
+                                <th width="10%">Sub Section</th>
+                                <th width="10%">Floor</th>
+                                <th width="10%">Name</th>
+                                <th width="10%">ID</th>
+                                <th width="5%">Date</th>
+                                <th width="5%">Day</th>
+                                <th width="8%">Day Type</th>
+                                <th width="10%">Comment</th>
+                                {{-- <th width="8%">Action</th> --}}
+                            </tr>
+                        </thead>  
+                    </table>
+                </div>
+            </div>
+        </div><!-- /.page-content -->
     </div>
 </div>
 @push('js')
-<script src="{{ asset('assets/js/moment.min.js') }}"></script>
-<script src="{{ asset('assets/js/fullcalendar2.min.js') }}"></script>
-
 <script type="text/javascript">
-var multiselect = [];
-var singleselect = [];
-$(document).ready(function(){
-    var totalempcount = 0;
-    var totalemp = 0;
-  // $('#date').datepicker({
-  //
-  //         multidate: true
-  //
-  //     });
-  // .on('changeDate', function(e) {
-  //     // `e` here contains the extra attributes
-  //     $(this).find('.input-group-addon .count').text(' ' + e.dates.length);
-  // });
-    $('#dataTables2').DataTable({
-        pagingType: "full_numbers" ,
-        // searching: false,
-        // "lengthChange": false,
-        // 'sDom': 't'
-        "sDom": '<"F"tp>'
-    });
-    //Filter User
-    $("body").on("keyup", "#AssociateSearch", function(e) {
-        if(e.keyCode == 13){
-            var value = $(this).val().toLowerCase();
-            // $('#AssociateTable tr input:checkbox').prop('checked', false);
-            $('#AssociateTable tr').removeAttr('class');
-            $("#AssociateTable #user_info tr").filter(function() {
-                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
-                if($(this).text().toLowerCase().indexOf(value) > -1) {
-                    $(this).attr('class','add');
-                    var numberOfChecked = $('#AssociateTable tr.add input:checkbox:checked').length;
-                    var numberOfCheckBox = $('#AssociateTable tr.add input:checkbox').length;
-                    if(numberOfChecked == numberOfCheckBox) {
-                        $('#checkAll').prop('checked', true);
-                    } else {
-                        $('#checkAll').prop('checked', false);
+$(document).ready(function(){ 
+    var searchable = [1,2,3,4,5,6,7,8,9,10];
+    var selectable = [];
+    var dropdownList = {
+        //'1':[@foreach($unit as $u) <?php echo "'$u'," ?> @endforeach],
+        //'4':['Holiday','General','OT']
+    };
+    var exportColName = ['Sl','Unit', 'Designation', 'Section', 'Sub Section', 'Floor', 'Name', 'ID','Date', 'Day','Day Type', 'Comment'];
+    var exportCol = [1,2,3,4,5,6,7,8,9,10, 11,12];
+    var dt = $('#dataTables').DataTable({
+        order: [],  
+        processing: true,
+        responsive: false,
+        serverSide: true,
+        language: {
+            processing: '<i class="fa fa-spinner fa-spin fa-3x fa-fw"></i><span class="sr-only">Loading...</span> '
+
+        },
+        pagingType: "full_numbers", 
+        dom:'lBfrtip', 
+        ajax: {
+            url: '{!! url("hr/operation/holiday-roster-list") !!}',
+            type: "GET",
+            data:{
+                year_month: '{{request()->get('year_month')??date('Y-m') }}'
+            },
+            // headers: {
+            //       'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            // } 
+        }, 
+        buttons: [  
+            {
+                extend: 'csv', 
+                className: 'btn-sm btn-success',
+                title: 'Holiday roster',
+                header: false,
+                footer: true,
+                "action": allExport,
+                exportOptions: {
+                    columns: exportCol,
+                      format: {
+                          header: function ( data, columnIdx ) {
+                              return exportColName[columnIdx];
+                          }
                     }
                 }
-            });
-        }
-    });
-
-    var userInfo = $("#user_info");
-    var userFilter = $("#user_filter");
-    var emp_type = $("select[name=emp_type]");
-    var unit     = $("select[name=unit]");
-    var location     = $("select[name=location]");
-    var otnonot     = $("select[name=otnonot]");
-    var shift    = $("select[name=shift_id]");
-    var section  = $("select[name=section]");
-    var subsection = $("select[name=subsection]");
-    var area = $("select[name=area]");
-    var department = $("select[name=department]");
-    var type = $("select[name=searchtype]");
-    var emp_status = $("select[name=emp_status]");
-    var doj = $("#doj");
-    var condition = $("select[name=condition]");
-    $(".filter").on('click', function(){
-        loadEmployeeSearchWise();
-    });
-    function loadEmployeeSearchWise(){
-        
-        if(unit.val() !== '' || location.val() !== ''){
-            userInfo.html('<th colspan="6" style=\"text-align: center; font-size: 14px; color: green;\">Searching Please Wait...</th>');
-            $.ajax({
-                url: '{{ url("hr/operation/holiday_roster_assign_employee") }}',
-                data: {
-                    emp_type: emp_type.val(),
-                    otnonot: otnonot.val(),
-                    unit    : unit.val(),
-                    location : location.val(),
-                    shift   : shift.val(),
-                    section : section.val(),
-                    subsection : subsection.val(),
-                    area : area.val(),
-                    department : department.val(),
-                    dates:$('#dates').val(),
-                    type:type.val(),
-                    shift_roster_status:emp_status.val(),
-                    status:$("select[name=status]").val(),
-                    doj:doj.val(),
-                    condition: condition.val()
-
-                },
-                success: function(data)
-                {
-                    // console.log(data);
-                    userFilter.html(data.filter);
-                    totalempcount = 0;
-                    totalemp = 0;
-                    if(data.result == ""){
-                        $('#totalEmp').text('0');
-                        $('#selectEmp').text('0');
-                        userInfo.html('<th colspan="6" style=\"text-align: center; font-size: 14px; color:red;\">No Data Found</th>');
+            }, 
+            {
+                extend: 'excel', 
+                className: 'btn-sm btn-warning',
+                title: 'Holiday roster',
+                header: false,
+                footer: true,
+                "action": allExport,
+                exportOptions: {
+                    columns: exportCol,
+                       format: {
+                          header: function ( data, columnIdx ) {
+                              return exportColName[columnIdx];
+                          }
                     }
-                    else{
-                      //console.log(data.total);
-                        userInfo.html(data.result);
-                        totalemp = data.total;
-                        $('#selectEmp').text(totalempcount);
-                        $('#totalEmp').text(data.total);
-                    }
-                },
-                error:function(xhr)
-                {
-                    console.log(xhr);
                 }
-            });
-        }else{
-            $.notify("Select Unit Or Location", 'error');
-        }
-    }
-
-    
-
-    $('#checkAll').click(function(){
-        var checked =$(this).prop('checked');
-        var selectemp = 0;
-        if(!checked) {
-            selectemp = $('#AssociateTable tr.add input:checkbox:checked').length;
-            selectemp = totalempcount - selectemp;
-            totalempcount = 0;
-        } else {
-            selectemp = $('#AssociateTable tr.add input:checkbox:not(:checked)').length;
-        }
-        $('#AssociateTable tr.add input:checkbox').prop('checked', checked);
-        totalempcount = totalempcount+selectemp;
-        $('#selectEmp').text(totalempcount);
-    });
-
-    $('body').on('click', 'input:checkbox', function() {
-        if(!this.checked) {
-            $('#checkAll').prop('checked', false);
-        }
-        else {
-            var numChecked = $('input:checkbox:checked:not(#checkAll)').length;
-            var numTotal = $('input:checkbox:not(#checkAll)').length;
-            if(numTotal == numChecked) {
-                $('#checkAll').prop('checked', true);
-            }
-        }
-        if($(this).prop('checked')) {
-            if(typeof $(this).attr('id') === "undefined"){
-                totalempcount += 1;
-            }
-        } else {
-            if(typeof $(this).attr('id') === "undefined"){
-                totalempcount -= 1;
-            }
-        }
-        $('#selectEmp').text(totalempcount);
-    });
-
-    $('#formSubmit').on("click", function(e){
-        var checkedBoxes = [];
-        var checkedIds   = [];
-        var msg = '';
-        var flag = 0;
-        var calendar = $('#event-calendar');
-        var assignDates = $("input[name=assignDates]").val();
-        var type = $("select[name=type]").val();
-        var comment = $("input[name=comment]").val();
-        $('input[type="checkbox"]:checked').each(function() {
-            if(this.value != "on")
+            }, 
             {
-                checkedBoxes.push($(this).val());
-                // checkedIds.push($(this).data('id'));
-            }
-        });
-        var employeeId = $('#associate').val();
-        
-        if(checkedBoxes.length === 0 && employeeId === null){
-            msg = "Please Select Employee At Least One";
-            flag = 1;
-        }
-        if(type == null || type == ''){
-            msg = "Please Select Target Day Type";
-            flag = 1;
-        }
-        if(assignDates.length === 0){
-            msg = "Please Select Action Date On The Calendar";
-            flag = 1;
-        }
-        if(employeeId !== ''){
-            checkedBoxes = [];
-            checkedBoxes[0] = employeeId;
-        }
-        // console.log(checkedBoxes);
-        if(flag === 0){
-            $(".app-loader").show();
-            $.ajax({
-                type: "POST",
-                url: '{{ url("/hr/operation/holiday_roster_assign_action") }}',
-                headers: {
-                  'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                },
-                data: {
-                    assigned: checkedBoxes,
-                    type: type,
-                    assignDates: assignDates,
-                    comment: comment
-                },
-                success: function(response)
-                {
-                    console.log(response);
-                    for (i = 0; i < response.message.length; i++) {
-                        $.notify(response.message[i], response.type);
-                    }
-                    
-                    if(response.type === 'success'){
-                        $('input[type="checkbox"]:checked').each(function() {
-                            $(this).prop("checked", false);
-                        });
-                        $("#selectEmp").text('0');
-                        $("#assignDates").val('');
-                        totalempcount = 0;
-                        // Clear all events
-                        
-                        calendar.fullCalendar('removeEvents', function(eventObject) {
-                            if(eventObject.id !== undefined){
-                                removeEventCalendar(eventObject);
-                                
-                            }
-                            return true;
-                        });
-                        loadEmployeeSearchWise();
-                        setTimeout(function(){
-                            window.location.href='{{ url("/hr/operation/holiday-roster") }}';
-                        }, 1000);
-                    }
-                    
-                    setTimeout(function(){
-                        $(".app-loader").hide();
-                    }, 2000);
-                    
-                    
-                },
-                error: function (reject) {
-                    $(".app-loader").hide();
-                    // console.log(reject)
+                extend: 'pdf', 
+                className: 'btn-sm btn-primary', 
+                title: 'Holiday roster',
+                header: false,
+                footer: true,
+                "action": allExport,
+                exportOptions: {
+                    columns: exportCol,
+                      format: {
+                          header: function ( data, columnIdx ) {
+                              return exportColName[columnIdx];
+                          }
+                      }
                 }
+            }, 
+            {
+                extend: 'print', 
+                className: 'btn-sm btn-default',
+                title: 'Holiday roster',
+                header: true,
+                footer: false,
+                "action": allExport,
+                exportOptions: {
+                    columns: exportCol,
+                      format: {
+                          header: function ( data, columnIdx ) {
+                              return exportColName[columnIdx];
+                          }
+                      },
+                    stripHtml: false
+                } 
+            } 
+        ], 
+        columns: [ 
+            { data: 'DT_RowIndex', name: 'DT_RowIndex' },
+            { data: 'hr_unit_name', name: 'hr_unit_name' }, 
+            { data: 'hr_designation_name', name: 'hr_designation_name' }, 
+            { data: 'hr_section_name', name: 'hr_section_name' }, 
+            { data: 'hr_subsec_name', name: 'hr_subsec_name' }, 
+            { data: 'hr_floor_name', name: 'hr_floor_name' }, 
+            { data: 'as_name', name: 'as_name' }, 
+            { data: 'emp_id', name: 'emp_id' }, 
+            { data: 'date',  name: 'date' },
+            { data: 'day',  name: 'day' },
+            { data: 'remarks', name: 'remarks' },  
+            { data: 'comment', name: 'comment' },  
+            // { data: 'reference_date', name: 'reference_date' },  
+            // { data: 'reference_comment', name: 'reference_comment' },  
+            // { data: 'action', name: 'action', orderable: false, searchable: false }
+        ], 
+        initComplete: function () {   
+            var api =  this.api();
+
+            // Apply the search 
+            api.columns(searchable).every(function () {
+                var column = this; 
+                var input = document.createElement("input"); 
+                input.setAttribute('placeholder', $(column.header()).text());
+                input.setAttribute('style', 'width: 140px; height:25px; border:1px solid whitesmoke;');
+
+                $(input).appendTo($(column.header()).empty())
+                .on('keyup', function () {
+                    column.search($(this).val(), false, false, true).draw();
+                });
+
+                $('input', this.column(column).header()).on('click', function(e) {
+                    e.stopPropagation();
+                });
             });
-        }else{
-            $.notify(msg, 'error');
-        }
+ 
+            // each column select list
+            api.columns(selectable).every( function (i, x) {
+                var column = this; 
 
-    });
-    function removeEventCalendar(event) {
-        console.log(event);
-        $('#event-calendar').fullCalendar('removeEvents', [event._id]);
-        $("#assignDates").val('');
-    }
-    /// Target & Current Shift
+                var select = $('<select  style="width: 140px; height:25px; border:1px solid whitesmoke; font-size: 12px; font-weight:bold;"><option value="">'+$(column.header()).text()+'</option></select>')
+                    .appendTo($(column.header()).empty())
+                    .on('change', function(e){
+                        var val = $.fn.dataTable.util.escapeRegex(
+                            $(this).val()
+                        );
+                        column.search(val ? val : '', true, false ).draw();
+                        e.stopPropagation();
+                    });
 
-    var unit= $("#unit_shift");
-
-    var row=$("#shifttablerow");
-    ///
-    $("#doja").bind("change", function(e) {
-
-        var data =
-        // '<div class="form-group">'+
-
-        '<div class="col-sm-12 no-padding-right" >'+
-        '<?php
-        $conditions = ['Equal'=>'Equal','Less Than'=>'Less Than','Greater Than'=>'Greater Than'];
-        ?>'+
-        '{{ Form::select('condition', $conditions,null, ['placeholder'=>'Select Condition', 'id'=>'condition', 'style'=> 'width:100%', 'data-validation'=>'required',  'data-validation-error-msg'=>'This field is required']) }}'+
-        '</div>'+
-        
-        $('.ot').empty();
-        $('.ot').append(data);
-        ///unit on change section enable
-    });
-    unit.on("change", function(){
-        //userInfo.html('<th colspan="6" style=\"text-align: center; font-size: 14px; color: green;\">Please Choose Area</th>');
-        $( "#area_shift" ).prop( "disabled", false );
-        // $( "#dates" ).prop( "disabled", false );
-
-    });
-    ///unit on change section enable
-
-    $("#dayType").on("change", function(){
-        // console.log($(this).val());
-        if($(this).val() !== ''){
-            $( "#dates" ).prop( "disabled", false );
-        }else{
-           $( "#dates" ).prop( "disabled", true );
-        }
-
-    });
-
-    /// area on change department select
-
-    $('#area_shift').on('change', function(){
-        //userInfo.html('<th colspan="6" style=\"text-align: center; font-size: 14px; color: green;\">Please Choose Department</th>');
-        $( "#department_shift" ).prop( "disabled", false );
-
-        // console.log($(this).val());
-        $.ajax({
-            url : "{{ url('hr/timeattendance/areaDepartment') }}",
-            type: 'get',
-            data: {area_id : $(this).val()},
-            success: function(data)
-            {
-                $("#department_shift").html(data);
-
-
-            },
-            error: function(data)
-            {
-                console.log(data);
-            }
-        });
-
-    });
-
-    $('#department_shift').on('change', function(){
-
-        $( "#section_shift" ).prop( "disabled", false );
-
-        // console.log($(this).val());
-        $.ajax({
-            url : "{{ url('hr/timeattendance/departmentSection') }}",
-            type: 'get',
-            data: {department_id : $(this).val()},
-            success: function(data)
-            {
-                $("#section_shift").html(data);
-
-
-            },
-            error: function(data)
-            {
-                console.log(data);
-            }
-        });
-
-    });
-    //section on change subsection enable
-
-    $("#section_shift").on("change", function(){
-
-        $( "#subsection_shift" ).prop( "disabled", false );
-
-        $.ajax({
-            url : "{{ url('hr/timeattendance/sectionSubsection') }}",
-            type: 'get',
-            data: {section_id : $(this).val()},
-            success: function(data)
-            {
-                $("#subsection_shift").html(data);
-
-
-            },
-            error: function(data)
-            {
-                console.log(data);
-            }
-        });
-
-    });
-
+                // column.data().unique().sort().each( function ( d, j ) {
+                // if(d) select.append('<option value="'+d+'">'+d+'</option>' )
+                // });
+                $.each(dropdownList[i], function(j, v) {
+                    select.append('<option value="'+v+'">'+v+'</option>')
+                }); 
+            });
+        }   
+    }); 
 });
-function formatState (state) {
- //console.log(state.element);
-    if (!state.id) {
-        return state.text;
-    }
-    var $state = $(
-        '<span><img /> <span></span></span>'
-    );
-
-    var targetName = state.text;
-    $state.find("span").text(targetName);
-    return $state;
-};
-$('select.associates').select2({
-    templateSelection:formatState,
-    placeholder: 'Select Associate\'s ID',
-    ajax: {
-        url: '{{ url("hr/associate-search") }}',
-        dataType: 'json',
-        delay: 250,
-        data: function (params) {
-            return {
-                keyword: params.term
-            };
-        },
-        processResults: function (data) {
-            return {
-                results:  $.map(data, function (item) {
-                    var oCode = '';
-                    if(item.as_oracle_code !== null){
-                        oCode = item.as_oracle_code + ' - ';
-                    }
-                    return {
-                        text: oCode + item.associate_name,
-                        id: item.associate_id,
-                        name: item.associate_name
-                    }
-                })
-            };
-      },
-      cache: true
-    }
-});
-
-$(document).ready(function() {
-    var i = 0;
-    var subArrayDate = new Array();
-    $('#event-calendar').fullCalendar({
-        // defaultDate: '2014-11-10',
-        header: {
-            left: 'prev,next today',
-            center: 'title',
-            right: 'month,agendaWeek,agendaDay'
-        },
-        defaultView: 'month',
-        events: [{
-            start: '2014-11-12T13:00:00',
-            end: '2014-11-12T16:00:00',
-        }, ],
-        selectable: true,
-        select: function (start, end, jsEvent, view) {
-            var selectDate = jsEvent.target.dataset.date;
-            if(selectDate !== undefined){
-                subArrayDate.push(selectDate);
-                $("#assignDates").val(subArrayDate);
-                // console.log(selectDate);
-                // console.log(subArrayDate);
-                $("#event-calendar").fullCalendar('addEventSource', [{
-                    _id: i,
-                    selectDate: selectDate,
-                    start: start,
-                    end: end,
-                    rendering: 'background',
-                    block: true,
-                }, ]);
-                i++;
-            }
-
-            $("#event-calendar").fullCalendar("unselect");
-        },
-        selectOverlap: function(event) {
-            var selectDate = event.selectDate;
-            // console.log(event);
-            subArrayDate.splice(subArrayDate.indexOf(selectDate), 1);
-            // console.log(subArrayDate);
-            $('#event-calendar').fullCalendar('removeEvents', event._id);
-            $("#assignDates").val(subArrayDate);
-
-        }
-    });
-    
-});
-
-$('body').on("click",'#substitute', function(){
-    $("#calendarSection").show();
-    var i = 0;
-    var subArrayDate = new Array();
-    $('#calendar').fullCalendar({
-        // defaultDate: '2014-11-10',
-        header: {
-            left: 'prev,next today',
-            center: 'title',
-            right: 'month,agendaWeek,agendaDay'
-        },
-        defaultView: 'month',
-        events: [{
-            start: '2014-11-12T13:00:00',
-            end: '2014-11-12T16:00:00',
-        }, ],
-        selectable: true,
-        select: function (start, end, jsEvent, view) {
-            var selectDate = jsEvent.target.dataset.date;
-            if(selectDate !== undefined){
-                subArrayDate.push(selectDate);
-                $("#subDates").val(subArrayDate);
-                // console.log(selectDate);
-                // console.log(subArrayDate);
-                $("#calendar").fullCalendar('addEventSource', [{
-                    id: i,
-                    selectDate: selectDate,
-                    start: start,
-                    end: end,
-                    rendering: 'background',
-                    block: true,
-                }, ]);
-                i++;
-            }
-
-            $("#calendar").fullCalendar("unselect");
-        },
-        selectOverlap: function(event) {
-            var selectDate = event.selectDate;
-            subArrayDate.splice(subArrayDate.indexOf(selectDate), 1);
-            // console.log(subArrayDate);
-            $('#calendar').fullCalendar('removeEvents', event.id);
-            $("#subDates").val(subArrayDate);
-
-        }
-    });
-});
-
-$(document).ready(function() {
-    $(".fc-prev-button").click(function(event) {
-        return false;
-    });
-
-    $("#substitute-remove").click(function(event) {
-        $("#calendarSection").hide();
-        $("#subDates").val(null);
-        $("#subtype").val(null);
-        $("#subcomment").val(null);
-    });
-});
-
 </script>
 @endpush
 @endsection

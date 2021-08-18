@@ -23,28 +23,6 @@ use Validator,DB,ACL,DataTables;
 
 class ShiftRoasterController extends Controller
 {
-    public function index()
-    {
-      $employeeTypes  = EmpType::where('hr_emp_type_status', '1')->pluck('hr_emp_type_name', 'emp_type_id');
-      $unitList  = Unit::where('hr_unit_status', '1')
-        ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-        ->orderBy('hr_unit_name', 'desc')
-        ->pluck('hr_unit_name', 'hr_unit_id');
-
-      $locationList  = Location::where('hr_location_status', '1')
-        ->whereIn('hr_location_id', auth()->user()->location_permissions())
-        ->orderBy('hr_location_name', 'desc')
-        ->pluck('hr_location_name', 'hr_location_id');
-
-      $shiftList = Shift::where('hr_shift_status', 1)->pluck("hr_shift_name", "hr_shift_id");
-
-      // $sectionList = Section::where('hr_section_status',1)->pluck('hr_section_name','hr_section_id');
-      // $subsectionList = Subsection::where('hr_subsec_status',1)->pluck('hr_subsec_name','hr_subsec_id');
-      $areaList = Area::where('hr_area_status',1)->pluck('hr_area_name','hr_area_id');
-      // dd($sectionList, $subsectionList);
-      return view('hr/operation/holiday_roster/index', compact('shiftList', 'employeeTypes', 'unitList', 'locationList','areaList'));
-
-    }
 
     public function employeeWiseRosterSave($associate_id, $selectedDates, $type, $comment)
     {

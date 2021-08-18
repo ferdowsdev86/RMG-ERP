@@ -118,7 +118,7 @@ class SalaryReportController extends Controller
     {
         try {
             $getSalary = $this->processSalary($request);
-            $getSalary = collect($getSalary)->sortBy('as_oracle_sl')->sortBy('temp_id');
+            $getSalary = collect($getSalary)->sortBy('serial');
 
             $getEmpIds = collect($getSalary)->pluck('as_id');
             $per_page = $request->perpage??6;
@@ -192,5 +192,38 @@ class SalaryReportController extends Controller
             return $e->getMessage();
             return 'error';
         }
+    }
+
+    public function previewSalary(Request $request)
+    {
+        $employee = get_employee_by_id($request->associate_id);
+        $voucher = '';
+        $exp = explode("-",$request->salary_date);
+        $salary = DB::table('hr_monthly_salary')
+            ->where('as_id', $employee->associate_id)
+            ->where('year', $exp[0])
+            ->where('month', $exp[1])
+            ->first();
+
+        if($salary){
+            $voucher = view('hr.common.partial_salary_sheet', compact('salary','employee'))->render();
+        }else{
+            $voucher = '<p class="text-center">No partial salary found!</p>';
+        }
+        return $voucher;
+    }
+
+    public function salaryAudit(Request $request)
+    {
+        
+        $getSalary = $this->processSalary($request);
+        dd($getSalary);
+        $result = $this->salary->getSalaryReport($request, $getSalary);
+        if(isset($request->export)){
+            $filename = 'Salary Report - ';
+            $filename .= '.xlsx';
+            return Excel::download(new SalarySheetExport($result, 'report'), $filename);
+        }
+        return view('hr.reports.salary.report', $result)->render();
     }
 }

@@ -32,8 +32,33 @@ class HolidayPlannerController extends Controller
             $months[$max->format('Y-m')] = $max->format('M, y');
             $max = $max->subMonth(1);
         }
+        if($request->view && $request->view == 'calendar'){
+            $unitHoliday = collect($this->getDateRangeWisePlanner($month))->groupBy('hr_yhp_unit');
+            $defaultDate = date('Y-m-d', strtotime($month.'-01'));
+            $unit = collect(unit_authorization_by_id())->pluck('hr_unit_name', 'hr_unit_id');
+            return view('hr.operation.holiday_planner.calendar', compact('unit','month','months', 'unitHoliday', 'defaultDate'));
+        }
         // return $months;
         return view('hr.operation.holiday_planner.index', compact('unit','month','months'));
+    }
+
+    public function getDateRangeWisePlanner($yearMonth='', $unit='')
+    {
+        $yearMonth = $yearMonth??date('Y-m');
+        $startDate = date('Y-m-d', strtotime($yearMonth.'-01'));
+        $endDate = date('Y-m-t', strtotime($startDate));
+        if($unit == ''){
+            $unitId = collect(unit_authorization_by_id())->pluck('hr_unit_id');
+        }else{
+            $unitId[] = $unit;
+        }
+        
+        $data = YearlyHolyDay::
+            whereBetween('hr_yhp_dates_of_holidays', [$startDate, $endDate])
+            ->whereIn('hr_yhp_unit', $unitId)
+            ->orderBy('hr_yhp_dates_of_holidays', 'asc')
+            ->get();
+        return $data;
     }
 
     /**
@@ -44,17 +69,8 @@ class HolidayPlannerController extends Controller
     public function list(Request $request)
     {
         $unit = unit_by_id();
-        $startDate = date('Y-m-d', strtotime($request->year_month.'-01'));
-        $endDate = date('Y-m-t', strtotime($startDate));
+        $data = $this->getDateRangeWisePlanner($request->year_month);
 
-        $unitId = collect(unit_authorization_by_id())->pluck('hr_unit_id');
-        
-        $data = YearlyHolyDay::
-            whereBetween('hr_yhp_dates_of_holidays', [$startDate, $endDate])
-            ->whereIn('hr_yhp_unit', $unitId)
-            ->orderBy('hr_yhp_dates_of_holidays', 'asc')
-            ->get();
-        
         return Datatables::of($data)
             ->addIndexColumn()
             ->editColumn('hr_unit_name', function($data) use ($unit){
@@ -112,6 +128,7 @@ class HolidayPlannerController extends Controller
             $data['message'] = 'Unit not select';
             return $data;
         }
+
         DB::beginTransaction();
         try {
             $anotherDate = [];
@@ -156,6 +173,10 @@ class HolidayPlannerController extends Controller
                 // weekend
                 for ($w=0; $w < $totalWeekend; $w++) {
                     $weekendDate = $input['hr_yhp_dates_of_holidays'][$w];
+                    $holidayType = 1;
+                    if(isset($input['holiday_type'][$weekendDate])){
+                        $holidayType = 2;
+                    }
                     $weekendData = [
                         'hr_yhp_unit' => $unitId,
                         'hr_yhp_dates_of_holidays' => $weekendDate,
@@ -163,6 +184,7 @@ class HolidayPlannerController extends Controller
                         'hr_yhp_status' => 1,
                         'hr_yhp_open_status' => 0,
                         'flag' => 0,
+                        'holiday_type' => $holidayType,
                         'created_by' => auth()->user()->id
                     ];
                     YearlyHolyDay::insertOrIgnore($weekendData);
@@ -183,6 +205,7 @@ class HolidayPlannerController extends Controller
                             'reference_comment' => $input['ref_comment'][$o],
                             'reference_date' => $input['ref_date'][$o],
                             'flag' => 1,
+                            'holiday_type' => $input['another_type'][$o],
                             'created_by' => auth()->user()->id
                         ];
                         YearlyHolyDay::insertOrIgnore($otherData);
@@ -365,7 +388,6 @@ class HolidayPlannerController extends Controller
         $endDate = date('t', strtotime($yearMonth.'-01'));
         $weekends= $weekends;
         
-        $data='';
         if(isset($weekends) && count($weekends) > 0){
             $totalDay = count($weekends);
             $dayDates = [];
@@ -375,20 +397,8 @@ class HolidayPlannerController extends Controller
                 $get_name = date('l', strtotime($date));
                 $dayDates[$get_name][] = $date; 
             }
-
-            for ($j=0; $j < $totalDay; $j++) { 
-                $selectDay = $weekends[$j];
-                if(in_array($selectDay, array_keys($dayDates))){
-                    $week = $dayDates[$selectDay];
-                    $data .= '<div class="col-sm-2 pl-0"><div class="card"><div class="card-header text-center min-h-62">'.$selectDay.' of <br>'.date('F Y', strtotime($yearMonth)).'</div><ul class="list-group list-group-flush">';
-                    foreach($week as $value){
-                        $data .= '<li class="list-group-item text-center">'.$value.'<input type="hidden" name="hr_yhp_dates_of_holidays[]" value="'. $value . '" /><input type="hidden" name="hr_yhp_comments[]" value="Weekend"/></li>';
-                    }
-                    $data .='</ul></div></div>';
-                }
-            }
-            
+            return view('hr.operation.holiday_planner.dates', compact('totalDay', 'weekends', 'dayDates', 'yearMonth'))->render();
         }
-        return $data;
+        return '';
     }
 }

@@ -152,7 +152,8 @@
                             @endif
                         </td>
                         <td style="width: 32%;padding-left: 15px; ">
-                            <p>অগ্রিম গ্রহণ/ভোগ্যপণ্য ক্রয়/অন্যান্য কর্তন</p>
+                            <p>ভোগ্যপণ্য ক্রয়/অন্যান্য কর্তন</p>
+                            <p>অগ্রিম গ্রহণ</p>
                             <p>প্রদেয় মজুরি&nbsp;&nbsp;&nbsp;</p>
                             <p>অতিরিক্ত কাজের মজুরি &nbsp;&nbsp;&nbsp;</p>
                             <p>হাজিরা বোনাস&nbsp;&nbsp;&nbsp;</p>
@@ -172,7 +173,18 @@
                         
                         <td  style="width: 12%;text-align: right; color:hotpink;" >
 
-                            <p>&nbsp;&nbsp;&nbsp; {{eng_to_bn($deduct)}} =/টঃ</p>
+                            <p>
+                                &nbsp;&nbsp;&nbsp; {{eng_to_bn($deduct)}} =/টঃ
+                            </p>
+                            <p>
+                                @php
+                                    $advanceDeductAmount = 0;
+                                    if(isset($emp->partial_amount) && $emp->partial_amount > 0){
+                                        $advanceDeductAmount += $emp->partial_amount??0;
+                                    }
+                                @endphp
+                                &nbsp;&nbsp;&nbsp; {{eng_to_bn($advanceDeductAmount)}} =/টঃ
+                            </p>
                             <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->salary_payable) }} =/টঃ</p>
                             <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($ot) }} =/টঃ</p>
                             <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->attendance_bonus) }} =/টঃ</p>
@@ -187,6 +199,7 @@
                                     if(isset($salaryAdjust[$emp->as_id][2])){
                                         $salaryExtraAdd += $salaryAdjust[$emp->as_id][2]->sum??0;
                                     }
+
                                 @endphp
 
                                 {{ eng_to_bn(number_format($salaryExtraAdd,2)??'0.0') }}
@@ -245,13 +258,17 @@
                     </p>
                 </td>
                 @php
-                    $fraction = $sum->totalSalary - ($sum->tSalaryPayable + round($sum->totalOTHourAmount) + $sum->totalAttBonus);
+                    $fraction = ($sum->totalSalary + $sum->totalAdvanceAmount) - ($sum->tSalaryPayable + round($sum->totalOTHourAmount) + $sum->totalAttBonus);
                     $fraction = $fraction<0?0:$fraction;
                     $fraction = number_format((float)$fraction, 2, '.', '');
+                    
                 @endphp
-                @if($fraction > 0)
-                <td style="width:10%; text-align:right;">
-                    <p style="margin:0;padding: 0"><strong>সমন্বয়: </strong>
+                @if($fraction > 0 || $sum->totalAdvanceAmount > 0)
+                <td style="width:19%;">
+                    <p style="margin:0;padding: 0"><strong> অগ্রিম সমন্বয়: </strong>
+                        {{ eng_to_bn(bn_money($sum->totalAdvanceAmount)) }}
+                    </p>
+                    <p style="margin:0;padding: 0"><strong>অন্যান্য সমন্বয়: </strong>
                         {{ eng_to_bn(bn_money($fraction)) }}
                     </p>
                 </td>

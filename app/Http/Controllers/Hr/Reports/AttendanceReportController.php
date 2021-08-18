@@ -26,8 +26,20 @@ class AttendanceReportController extends Controller
 	public function showForm(Request $request)
     {
     	$data = [];
-        return view('hr.reports.attendance.index', compact('data'));
+    	
+    	$shifts = $this->attendanceRepository->getCurrentShiftForSelect();
+
+        return view('hr.reports.attendance.index', compact('data','shifts'));
     }
+
+
+    public function fetchShiftListCheckbox(Request $request)
+    {
+    	$shifts =  $this->attendanceRepository->getCurrentShiftForSelect($request->all());
+    	return view('hr.reports.attendance.shift_checkbox', compact('shifts'));
+    }
+
+
 
 
     public function summaryReport(Request $request)

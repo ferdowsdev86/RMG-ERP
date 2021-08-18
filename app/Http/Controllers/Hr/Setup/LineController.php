@@ -6,40 +6,32 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Hr\Unit;
 use App\Models\Hr\Line;
-
-use Validator,DB, ACL;
-
+use Validator,DB, ACL, Cache;
 use App\Models\Hr\Floor;
-
 
 class LineController extends Controller
 {
     public function line()
     {
-        //ACL::check(["permission" => "hr_setup"]);
-        #-----------------------------------------------------------#
-        $unitList  = Unit::where('hr_unit_status', '1')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->pluck('hr_unit_name', 'hr_unit_id');
-        $lines= DB::table('hr_line AS l')
-                    ->Select(
-                        'l.hr_line_id',
-                        'l.hr_line_name',
-                        'l.hr_line_name_bn',
-                        'u.hr_unit_name',
-                        'f.hr_floor_name'
-                    )
-                    ->leftJoin('hr_unit AS u', 'u.hr_unit_id', '=', 'l.hr_line_unit_id')
-                    ->leftJoin('hr_floor AS f', 'f.hr_floor_id', '=', 'l.hr_line_floor_id')
-                    ->whereIn('hr_line_unit_id', auth()->user()->unit_permissions())
-                    ->get();
-        $trashed = [];
+        $unitList  = collect(unit_authorization_by_id())->pluck('hr_unit_name', 'hr_unit_id');
 
+        $lines= Line::Select(
+                'hr_line.hr_line_id',
+                'hr_line.hr_line_name',
+                'hr_line.hr_line_name_bn',
+                'u.hr_unit_name',
+                'f.hr_floor_name'
+            )
+            ->leftJoin('hr_unit AS u', 'u.hr_unit_id', '=', 'hr_line.hr_line_unit_id')
+            ->leftJoin('hr_floor AS f', 'f.hr_floor_id', '=', 'hr_line.hr_line_floor_id')
+            ->whereIn('hr_line_unit_id', array_keys($unitList->toArray()))
+            ->get();
+        $trashed = [];
     	return view('hr/setup/line', compact('unitList', 'lines', 'trashed'));
     }
 
     public function lineStore(Request $request)
     {
-        //ACL::check(["permission" => "hr_setup"]);
-        #-----------------------------------------------------------#
     	$validator= Validator::make($request->all(),[
     		'hr_line_unit_id'=>'required|max:11',
     		'hr_line_floor_id'=>'required|max:11',
@@ -47,38 +39,26 @@ class LineController extends Controller
     		'hr_line_name_bn'=>'max:255'
     	]);
 
-    	if($validator->fails()){
-    		return back()
-    			->withErrors($validator)
-    			->withInput()
-    			->with('error', 'Please fillup all required fields!');
-    	}
-    	else
-        {
-    		$line= new Line();
-    		$line->hr_line_unit_id	= $request->hr_line_unit_id;
-    		$line->hr_line_floor_id	= $request->hr_line_floor_id;
-            $line->hr_line_name     = $request->hr_line_name;
-    		$line->hr_line_name_bn		= $request->hr_line_name_bn;
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
+            }
+        }
 
-    		if ($line->save())
-            {
-                $this->logFileWrite("Line Saved", $line->hr_line_id );
-                return back()
-                    ->withInput()
-                    ->with('success', 'Save Successful.');
-            }
-            else
-            {
-                return back()
-                    ->withInput()->with('error', 'Please try again.');
-            }
-    	}
+        $input = $request->all();
+        $input['created_by'] = auth()->user()->id;
+        try {
+            Line::create($input);
+            Cache::forget('line_by_id');
+            toastr()->success('Successfully Line created');
+            return back();
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
 
-
-
-    # Return Line List by Floor ID with Select Option
     public function getLineListByFloorID(Request $request)
     {
         $list = "<option value=\"\">Select Line Name </option>";
@@ -98,9 +78,17 @@ class LineController extends Controller
     }
 
     public function lineDelete($id){
-        DB::table('hr_line')->where('hr_line_id', '=', $id)->delete();
-        $this->logFileWrite("Line Deleted", $id );
-        return redirect('/hr/setup/line')->with('success', "Successfuly deleted Line");
+        try {
+            $line = Line::findOrFail($id);
+            $line->delete();
+            Cache::forget('line_by_id');
+            toastr()->success('Successfully Line deleted');
+            return back();
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
 
     public function lineUpdate($id){
@@ -127,8 +115,6 @@ class LineController extends Controller
     }
 
     public function lineUpdateStore(Request $request){
-        // dd($request->all());
-
         $validator= Validator::make($request->all(),[
             'hr_line_unit_id'=>'required|max:11',
             'hr_line_floor_id'=>'required|max:11',
@@ -137,23 +123,23 @@ class LineController extends Controller
         ]);
 
         if($validator->fails()){
-            return back()
-                ->withErrors($validator)
-                ->withInput()
-                ->with('error', 'Please fillup all required fields!');
+            foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
+            }
         }
-        else
-        {
-           DB::table('hr_line')->where('hr_line_id','=', $request->hr_line_id)
-           ->update([
-            'hr_line_unit_id' => $request->hr_line_unit_id,
-            'hr_line_floor_id' => $request->hr_line_floor_id,
-            'hr_line_name' => $request->hr_line_name,
-            'hr_line_name_bn' => $request->hr_line_name_bn
-           ]);
 
-           $this->logFileWrite("Line Updated", $request->hr_line_id );
-           return redirect('/hr/setup/line')->with('success', "Successfuly updated Line");
+        $input = $request->all();
+        $input['updated_by'] = auth()->user()->id;
+        try {
+            $line = Line::findOrFail($request->hr_line_id);
+            $line->update($input);
+            Cache::forget('line_by_id');
+            toastr()->success('Successfully Line updated');
+            return redirect('hr/setup/line');
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
         }
     }
 }

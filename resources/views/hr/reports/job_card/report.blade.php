@@ -9,6 +9,7 @@
                 $year = $info['year']; 
                 $month = $info['month'];
                 // check activity lock/unlock
+                $lock = [];
                 $lock['month'] = date('m', strtotime($yearMonth));
                 $lock['year'] = date('Y', strtotime($yearMonth));
                 $lock['unit_id'] = $info['as_unit_id'];

@@ -63,7 +63,12 @@
                                                 <label for="reference_comment">Reference Comment </label>
                                             </div>
                                         </div>
-                                        
+                                        <div class="col-sm-4 pr-0">
+                                            <div class="form-group has-float-label has-required select-search-group">
+                                                {{ Form::select('holiday_type', ['1'=>'Holiday', '2'=>'Festival'],$day->holiday_type, ['id'=>'holiday_type', 'class'=> ' form-control select-search no-select','style', 'data-validation'=>'required']) }}
+                                                <label for="holiday_type">Holiday Type</label>
+                                            </div>
+                                        </div>
                                         
                                     </div>
                                     {{-- <div class="row">
@@ -192,7 +197,6 @@
                                 <div class="process-btn">
                                     <div class="form-group pull-right">
                                         <button type="button" class="btn btn-md btn-outline-primary pull-right" onclick="updateHoliday()"> <i class="fa fa-save"></i> Save </button>
-                                            
                                     </div>
                                 </div>
                             </div>

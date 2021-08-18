@@ -23,25 +23,24 @@ class BonusTypeController extends Controller
         'bonus_type_name' => 'required|max:50',
         'eligible_month' => 'required'
       ]);
+
       if($validator->fails()){
-        return back()->withInput()->with('error', "Incorrect Input!!");
+          foreach ($validator->errors()->all() as $message){
+              toastr()->error($message);
+          }
       }
-            
+
+      $input = $request->all();  
       try{
-        
-        $bonus = new BonusType();
-        $bonus->bonus_type_name = $this->quoteReplaceHtmlEntry($request->bonus_type_name);
-        $bonus->eligible_month = $request->eligible_month;
-        $bonus->bangla_name = $request->bangla_name;
-        if($bonus->save()){
-          log_file_write('Bonus Type "'.$bonus->bonus_type_name.'" added', $bonus->id );
+          $input['bonus_type_name'] = $this->quoteReplaceHtmlEntry($request->bonus_type_name);
+          BonusType::create($input);
           Cache::pull('bonus_type_by_id');
-          return back()->with('success', 'Bonus Type Saved Successfully ');
-        }else{
-            return back()->withInput()->with('error', "Incorrect Input!!");
-        }
+          toastr()->success('Successfully bonus type created');
+          return back();
       }catch(\Exception $e){
-        return back()->withInput()->with('error', $e->getMessage());
+          $bug = $e->getMessage();
+          toastr()->error($bug);
+          return back();
       }
     }
 
@@ -52,43 +51,47 @@ class BonusTypeController extends Controller
       return Response::json($data);
     }
 
-    //-------update
     public function entryUpdate(Request $req){
 
-      $validator = Validator::make($req->all(),[
-        'bonus_type_name' => 'required|max:50',
-        'eligible_month' => 'required'
-      ]);
+        $validator = Validator::make($req->all(),[
+          'bonus_type_name' => 'required|max:50',
+          'eligible_month' => 'required'
+        ]);
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
+            }
+        }
 
-      if($validator->fails()){
-        return back()
-          ->withInput()
-          ->with('error', "Incorrect Input!!");
-      }
-        
-      try{
-        $input = $req->all();
-        $input['bonus_type_name'] = $this->quoteReplaceHtmlEntry($req->bonus_type_name);
+        $input = $request->all();
+        $input['updated_by'] = auth()->user()->id;
+        $input['bonus_type_name'] = $this->quoteReplaceHtmlEntry($req->id);
         unset($input['_token']);
-        BonusType::where('id', $req->id)->update($input);
-
-        log_file_write('Bonus Type Updated Successfully',$req->edit_id );
-        Cache::pull('bonus_type_by_id');
-        return back()->with('success', 'Bonus Type Updated Successfully ');
-
-       }catch(\Exception $e){
-          return back()->withInput()->with('error', $e->getMessage());
-       }
+        try {
+            $bonus = BonusType::findOrFail($request->hr_floor_id);
+            $bonus->update($input);
+            Cache::forget('bonus_type_by_id');
+            toastr()->success('Successfully BonusType updated');
+            return redirect('hr/setup/bonus_type');
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
 
-
-    //Delete
     public function entryDelete($id)
     {
-    	BonusType::where('id',$id)->delete();
-    	Cache::pull('bonus_type_by_id');
-    	log_file_write('Bonus Type Deleted',$id );
-
-		return back()->with('success', 'Bonus Type Deleted Successfully ');
+      try {
+          $bonus = BonusType::findOrFail($id);
+          $bonus->delete();
+          Cache::forget('bonus_type_by_id');
+          toastr()->success('Successfully Bonus Type deleted');
+          return back();
+      } catch (\Exception $e) {
+          $bug = $e->getMessage();
+          toastr()->error($bug);
+          return back();
+      }
     }
 }

@@ -11,13 +11,15 @@ Use Validator,DB, ACL, Exception, Response;
 class AttendanceBonusConfigController extends Controller
 {
     public function index(){
-        $unitList  = Unit::where('hr_unit_status', '1')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->pluck('hr_unit_name', 'hr_unit_id');
+        
+        $unitList  = collect(unit_authorization_by_id())->pluck('hr_unit_name', 'hr_unit_id');
         $attBonusData = DB::table('hr_attendance_bonus_dynamic as b')
         ->select([
             'b.*',
             'c.hr_unit_name'
         ])
         ->leftJoin('hr_unit as c', 'c.hr_unit_id', 'b.unit_id')
+        ->whereIn('unit_id', array_keys($unitList->toArray()))
         ->orderBy('b.id', 'DESC')
         ->get();
         return view('hr.setup.attendance_bonus', compact('unitList','attBonusData'));
@@ -34,14 +36,13 @@ class AttendanceBonusConfigController extends Controller
         ]);
 
         if($validator->fails()){
-            return back()
-                ->withErrors($validator)
-                ->withInput()
-                ->with('error', 'Please fillup all required fields!');
+            foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
+            }
         }
 
         try{
-            // dd($request->all());
+            $input = $request->all();
             $units = AttendanceBonusConfig::pluck('unit_id')->toArray();
             // dd($units);
             if(in_array($request->unit_id, $units)){
@@ -53,28 +54,21 @@ class AttendanceBonusConfigController extends Controller
                     'leave_count'  => $request->leave_count,
                     'absent_count' => $request->absent_count,
                     'first_month'  => $request->first_month,
-                    'second_month' => $request->second_month
+                    'second_month' => $request->second_month,
+                    'updated_by'   => auth()->user()->id
                 ]);
-                $l_id = DB::table('hr_attendance_bonus_dynamic')->where('unit_id',$request->unit_id)->value('id');
-                $this->logFileWrite("Attendance Bonus Updated", $l_id);
-                return back()->with('success', 'Attendance Bonus Updated');
             }
             else{
-                $data = new AttendanceBonusConfig();
-                $data->unit_id      = $request->unit_id;
-                $data->late_count   = $request->late_count;
-                $data->leave_count  = $request->leave_count;
-                $data->absent_count = $request->absent_count;
-                $data->first_month  = $request->first_month;
-                $data->second_month = $request->second_month;
-                $data->save();
-                $l_id=$data->id;
-                $this->logFileWrite("Attendance Bonus Saved", $l_id);
-                return back()->with('success', 'Attendance Bonus Saved');
+                $input['created_by'] = auth()->user()->id;
+                AttendanceBonusConfig::create($input);
             }
 
+            toastr()->success("Attendance Bonus Updated");
+            return back();
         }catch(\Exception $e){
-            return back()->with('error', $e->getMessage());
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
         }
     }
 

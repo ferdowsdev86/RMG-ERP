@@ -3,11 +3,17 @@
 namespace App\Models\Hr;
 
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class BonusType extends Model
 {
+    use LogsActivity;
+
     protected $table= "hr_bonus_type";
-    protected $fillable = ['bonus_type_name'];
+    protected $fillable = ['bonus_type_name', 'bangla_name', 'eligible_month', 'created_by', 'updated_by'];
+
+    protected static $logAttributes = ['bonus_type_name', 'eligible_month'];
+    protected static $logName = 'bonustype';
 
    //  public static function storeData($data){
    //  	// dd($data);

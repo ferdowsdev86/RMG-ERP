@@ -25,7 +25,7 @@
                 <div class="panel-heading">
                     <h6>
                         Line
-                        <a class="btn btn-primary pull-right" href="#list">Line List</a>
+                        
                     </h6>
                 </div> 
                 <div class="panel-body">
@@ -64,15 +64,9 @@
                                     <label  for="hr_line_name_bn" > লাইন (বাংলা) </label>
                                 </div> 
                                 <div class="form-group"> 
-                                    <button class="btn pull-right btn-primary" type="submit">Submit</button>
+                                    <button class="btn pull-right btn-primary" type="submit"><i class="fa fa-save"></i> Submit</button>
                                 </div>
-                                
-                            </div>
-                                 
-
-                            
-
-                                
+                            </div> 
                         </div>    
                             
                     </form> 
@@ -95,6 +89,7 @@
                                 <table id="global-datatable" class="table table-striped table-bordered" style="display: block;width: 100%; ">
                                     <thead>
                                         <tr>
+                                            <th width="8%">SL</th>
                                             <th width="30%">Unit Name</th>
                                             <th width="30%">Floor Name</th>
                                             <th width="30%">Line Name</th>
@@ -103,8 +98,10 @@
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        @php $i=0; @endphp
                                         @foreach($lines as $line)
                                         <tr>
+                                            <td>{{ ++$i }}</td>
                                             <td>{{ $line->hr_unit_name }}</td>
                                             <td>{{ $line->hr_floor_name }}</td>
                                             <td>{{ $line->hr_line_name }}</td>

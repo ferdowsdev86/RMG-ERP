@@ -505,7 +505,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
         ->pluck('in_date')->toArray();
         
         $dateMerge = array_merge($date, $attDate);
-        $dateUnique = array_unique(array_keys($dateMerge)); 
+        $dateUnique = array_unique($dateMerge); 
         // absent delete
         $absent = DB::table('hr_absent')
         ->where('associate_id', $value['associate_id'])
@@ -557,5 +557,15 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
         ->where('in_date','<=', $value['lastDayMonth'])
         ->orderBy('in_date')
         ->get();
+    }
+
+    public function getEmployeeAbsentInfoWithComment($value='')
+    {
+        return DB::table('hr_absent')
+        ->where('associate_id', $value['associate_id'])
+        ->where('date','>=', $value['firstDayMonth'])
+        ->where('date','<=', $value['lastDayMonth'])
+        ->orderBy('date')
+        ->pluck('comment', 'date');
     }
 }

@@ -37,6 +37,7 @@ class BenefitsCalculationController extends Controller
     }
 
 
+
     public function getEmployeeDetails(Request $request)
     {
     	try{
@@ -90,134 +91,22 @@ class BenefitsCalculationController extends Controller
         return $this->finalSettlement->processBenefits($request);
     }
 
+    public function previewBenefits($id)
+    {
+        $benefits = HrAllGivenBenefits::find($id);
+
+        $employee = get_employee_by_id($benefits->associate_id);
+
+        $jobDuration = $this->finalSettlement->getJobDuration($employee->as_doj, $benefits->status_date);
+
+        return view('hr.common.end_of_job_final_pay', compact('employee','benefits','jobDuration'))->render();
+    }
+
 
  
 
 
-    public function storeBenefit($employee, $years, $months, $earned_leave, $request)
-    {
-
-        $service_benefit = 0;
-        $earn_leave_payment = 0;
-        $subsistance_allowance = 0;
-        $notice_pay = 0;
-        $total_payment = 0;
-        $service_days = 0;
-        $death_days = 0;
-        $termination_benefits = 0;
-        $notice_pay_month = 0;
-        $status_date = $request->status_date;
-
-        $per_day_basic = round($employee->ben_basic/30,2);
-        $per_day_gross = round($employee->ben_current_salary/30,2);
-
-        // calculate earn leave payment
-        $earn_leave_payment = $earned_leave*$per_day_gross;
-
-        // calculate service benefit
-        $service_years = $years;
-        $service_months = $months;
-        if( 5 <= $service_years && $service_years < 10){
-            if($service_months >= 8){
-                $service_years++;
-            }
-
-            $service_benefit =  (14*$service_years)*$per_day_basic;
-            $service_days =  (14*$service_years);
-        }else if($service_years >= 10){
-            if($service_months >= 8){
-                $service_years++;
-            }
-            $service_benefit =  (30*$service_years)*$per_day_basic;
-            $service_days =  (30*$service_years);
-        }
-
-        if($request->benefit_on == 'on_resign'){
-            if($request->notice_pay == 1){
-                $notice_pay_month = 2;
-                $notice_pay = 2*$employee->ben_basic;
-            }
-            $total_payment = $earn_leave_payment + $service_benefit - $notice_pay;
-            $status = 2;
-        }else if($request->benefit_on == 'on_left'){
-            $notice_pay_month = 2;
-            $notice_pay = 2*$employee->ben_basic;
-            $total_payment = $earn_leave_payment + $service_benefit - $notice_pay;
-            $status = 5;
-            $status_date = date('Y-m-d');
-        }
-        else if($request->benefit_on == 'on_dismiss') {
-            $subsistance_allowance = ($request->suspension_days*$per_day_basic)+1850;
-            $total_payment = $earn_leave_payment + $subsistance_allowance;
-            $status = 4;
-        }
-        else if($request->benefit_on == 'on_terminate') {
-            if($request->notice_pay == 1){
-                $notice_pay = 4*$employee->ben_basic;
-                $notice_pay_month = 4;
-            }
-            $total_payment = $earn_leave_payment + $service_benefit + $notice_pay;
-            $status = 3;
-        }
-        else if($request->benefit_on == 'on_death') {
-            // death_benefit
-            $death_benefit = 0;
-            if($years >= 2){
-                if($months > 4 && $months < 8) {
-                    $years += 0.5;
-                }else if($months > 8){
-                    $years += 1;
-                }
-                if($request->death_reason == 'natural_death'){
-                    $death_benefit = (30*$years)*$per_day_basic;
-                    $death_days = (30*$years);
-
-                }else if($request->death_reason  == 'duty_accidental_death'){
-                    $death_benefit = (45*$years)*$per_day_basic;
-                    $death_days = (45*$years);
-                }
-            }
-            $status = 7;
-
-            $total_payment = $earn_leave_payment + $service_benefit + $death_benefit;
-        }else if($request->benefit_on == 'on_retirement') {
-            $total_payment = $earn_leave_payment + $service_benefit;
-            $status = 8;
-        }
-
-      
-           
-        $data = new HrAllGivenBenefits();
-        $data->associate_id             = $request->associate_id;     
-        $data->benefit_on               = $status;   
-        $data->suspension_days          = $request->suspension_days??0;       
-        $data->earn_leave_amount        = $earn_leave_payment;
-        $data->service_days             = $service_days;
-        $data->service_benefits         = round($service_benefit??0,2); 
-        $data->subsistance_allowance    = round($subsistence_allowance??0,2); 
-        $data->notice_pay_month         = $notice_pay_month; 
-        $data->notice_pay               = round($notice_pay??0,2);
-        $data->termination_benefits     = $termination_benefits??0;  
-        $data->death_days               = round($death_days??0,2);  
-        $data->death_reason             = $request->death_reason; 
-        $data->death_benefits           = round($death_benefit??0,2);
-        $data->status_date              = $request->status_date;
-        $data->salary_date              = Carbon::parse($request->status_date)->subDay();
-        $data->earned_leave             = $earned_leave??0;
-        $data->created_by               = auth()->user()->id;
-        $data->save();
-
-        if($data){
-            DB::table('hr_as_basic_info')
-            ->where('associate_id', $request->associate_id)
-            ->update([
-                 'as_status' => $status,  
-                 'as_status_date' => $request->status_date 
-            ]);
-        }
-
-        return ['benefit' => $data, 'status' => $status];
-    }
+   
 
     public function givenBenefitList()
     {

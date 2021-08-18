@@ -18,7 +18,7 @@
                 @if($input['report_format'] == 0 || ($input['report_format'] == 1 && $format != null))
                 <div class="page-header">
                     <h2 style="margin:4px 10px; font-weight: bold; text-align: center;">Salary @if($input['report_format'] == 0) Details @else Summary @endif Report </h2>
-                    <h4  style="text-align: center;">Month : {{ date('M Y', strtotime($input['year_month'])) }} </h4>
+                    <h4  style="text-align: center;">Month : {{ date('M Y', strtotime($input['month'])) }} </h4>
                 </div>
                 
                 @endif
@@ -82,6 +82,7 @@
                                 <th style=" font-weight: bold; font-size:13px;">OT Amount</th>
                                 
                                 <th style=" font-weight: bold; font-size:13px;">Attendance Bonus</th>
+                                <th style=" font-weight: bold; font-size:13px;">Salary advance</th>
                                 <th style=" font-weight: bold; font-size:13px;">Payable Salary</th>
                                 @if($input['pay_status'] == 'all' || ($input['pay_status'] != 'cash' && $input['pay_status'] != null))
                                 <th style=" font-weight: bold; font-size:13px;">Bank Amount</th>
@@ -99,7 +100,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                        @php $i = 0; $otHourSum=0; $salarySum=0; $month = $input['year_month']; @endphp
+                        @php $i = 0; $otHourSum=0; $salarySum=0; $month = $input['month']; @endphp
                         @if(count($employees) > 0)
                             @foreach($employees as $employee)
                                 @php
@@ -132,6 +133,7 @@
                                     <td><b>{{ $otAmount }}</b></td>
                                     
                                     <td>{{ $employee->attendance_bonus }}</td>
+                                    <td>{{ $employee->partial_amount??0 }}</td>
                                     <td>
                                         @php $totalPay = $employee->total_payable + $employee->stamp; @endphp
                                         {{ ($totalPay) }}
@@ -198,6 +200,7 @@
                                     <td><b>{{ $otAmount }}</b></td>
                                     
                                     <td>{{ $employee->attendance_bonus }}</td>
+                                    <td>{{ $employee->partial_amount??0 }}</td>
                                     <td>
                                         @php $totalPay = $employee->total_payable + $employee->stamp; @endphp
                                         {{ ($totalPay) }}
@@ -246,11 +249,11 @@
                         @else
                             <tr>
                                 @if($input['pay_status'] == 'cash')
-                                <td colspan="16" class="text-center">No Employee Found!</td>
+                                <td colspan="17" class="text-center">No Employee Found!</td>
                                 @elseif($input['pay_status'] != 'cash' && $input['pay_status'] != 'all')
-                                <td colspan="16" class="text-center">No Employee Found!</td>
+                                <td colspan="17" class="text-center">No Employee Found!</td>
                                 @else
-                                <td colspan="16" class="text-center">No Employee Found!</td>
+                                <td colspan="17" class="text-center">No Employee Found!</td>
                                 @endif
                             </tr>
                         @endif
@@ -288,14 +291,16 @@
                                     <th colspan="3">No. of Employee</th>
                                     <th rowspan="2">OT Hour</th>
                                     
+                                    
                                     <th colspan="5">Salary Amount (BDT)</th>
                                     <th colspan="5">Bank &amp; Cash (BDT)</th>
+                                    <th rowspan="2">Salary Advance</th>
                                 </tr>
                                 <tr class="text-center">
                                     <th>Non OT</th>
                                     <th>OT</th>
                                     <th>Total</th>
-                                    <th>Salary</th>
+                                    <th>Salary </th>
                                     <th>Wages</th>
                                     <th>OT Amount</th>
                                     <th>stamp</th>
@@ -304,7 +309,7 @@
                                     <th>Stamp</th>
                                     <th>Bank</th>
                                     <th>Tax</th>
-                                    <th>Total</th>
+                                    <th>Total Payable</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -370,6 +375,7 @@
                                     <td class="text-right">
                                         {{ numberToTimeClockFormat($employee->groupOt) }}
                                     </td>
+                                    
 
                                     <td class="text-right">
                                         {{ (round($nonOtSalary)) }}
@@ -403,6 +409,9 @@
                                     <td class="text-right">
                                         {{ (round($employee->groupTotal+$employee->groupStamp)) }}
                                     </td>
+                                    <td class="text-right">
+                                        {{ round($employee->partialAmount) }}
+                                    </td>
                                 </tr>
                                 @endforeach
                                 <tr>
@@ -412,6 +421,7 @@
                                     <td class="text-center fwb" style="font-weight: bold; font-size:13px;">{{ $tOt }}</td>
                                     <td class="text-center fwb" style="font-weight: bold; font-size:13px;">{{ $totalEmployees }}</td>
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ numberToTimeClockFormat(round($totalOtHour,2)) }}</td>
+                                    
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ (round($totalNonOtSalary,2)) }}</td>
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ (round($totalOtSalary,2)) }}</td>
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ (round($totalOTAmount,2)) }}</td>
@@ -422,6 +432,7 @@
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ (round($totalBankSalary,2)) }}</td>
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ (round($totalTax,2)) }}</td>
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ (round($totalGroupSalary,2)) }}</td>
+                                    <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ round($totalPartialAmount,2) }}</td>
                                     
                                 </tr>
                                 <tr>
@@ -590,8 +601,36 @@
                             <th></th>
                             <th></th>
                             <th></th>
-                            <th colspan="2" style="font-weight: bold; font-size:13px;">Total Salary </th>
+                            <th colspan="2" style="font-weight: bold; font-size:13px;">Payable Salary </th>
                             <td style="text-align: right; font-size:13px;font-weight: bold;">{{ $totalSalary + $totalStamp }}</td>
+                        </tr>
+                        <tr>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th colspan="2" style="font-weight: bold; font-size:13px;">Advance Salary </th>
+                            <td style="text-align: right; font-size:13px;font-weight: bold;">{{ $totalPartialAmount }}</td>
+                        </tr>
+                        <tr>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th colspan="2" style="font-weight: bold; font-size:13px;">Total Salary </th>
+                            <td style="text-align: right; font-size:13px;font-weight: bold;">{{ $totalSalary + $totalStamp + $totalPartialAmount }}</td>
                         </tr>
                         @endif
                     </table>

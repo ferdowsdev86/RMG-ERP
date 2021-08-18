@@ -6,6 +6,7 @@ use App\Contracts\Hr\EmployeeInterface;
 use App\Exports\Hr\DailyReportExport;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
+use App\Models\Hr\Section;
 use App\Models\Hr\Absent;
 use App\Models\Hr\Benefits;
 use App\Models\Hr\HrMonthlySalary;
@@ -302,6 +303,8 @@ class DailyActivityReportController extends Controller
                     'shift'=>'Assigned Shift', 
                     'before_absent_after_present'=>'Present After Being Absent', 
                     'in_out_missing'=>'In/Out Missing',
+                    'in_missing'=>'In Missing',
+                    'out_missing'=>'Out Missing',
                     'leave'=>'Leave'
                 ];
             }
@@ -419,7 +422,7 @@ class DailyActivityReportController extends Controller
 
             $tableName = get_att_table($request['unit']).' AS a';
 
-            if($input['report_type'] == 'ot' || $input['report_type'] == 'present' || $input['report_type'] == 'working_hour' || $input['report_type'] == 'late' || $input['report_type'] == 'in_out_missing'){
+            if($input['report_type'] == 'ot' || $input['report_type'] == 'present' || $input['report_type'] == 'working_hour' || $input['report_type'] == 'late' || $input['report_type'] == 'in_out_missing' || $input['report_type'] == 'in_missing' || $input['report_type'] == 'out_missing'){
                 
                 $attData = DB::table($tableName)
                 ->where('a.in_date', $request['date']);
@@ -433,6 +436,17 @@ class DailyActivityReportController extends Controller
                             $q->orWhereNull('a.out_time');
                         }
                         $q->orWhere('a.remarks','DSI');
+                    });
+                }
+                if($input['report_type'] == 'in_missing'){
+                    $attData->where( function($q) use ($request){
+                        $q->whereNull('a.in_time');
+                        $q->orWhere('a.remarks','DSI');
+                    });
+                }
+                if($input['report_type'] == 'out_missing'){
+                    $attData->where( function($q) use ($request){
+                        $q->whereNull('a.out_time');
                     });
                 }
             }elseif($input['report_type'] == 'absent'){
@@ -518,7 +532,7 @@ class DailyActivityReportController extends Controller
                 }
             });
             
-            if($input['report_type'] == 'ot' || $input['report_type'] == 'present' || $input['report_type'] == 'working_hour' || $input['report_type'] == 'late' || $input['report_type'] == 'before_absent_after_present' || $input['report_type'] == 'in_out_missing'){
+            if($input['report_type'] == 'ot' || $input['report_type'] == 'present' || $input['report_type'] == 'working_hour' || $input['report_type'] == 'late' || $input['report_type'] == 'before_absent_after_present' || $input['report_type'] == 'in_out_missing' || $input['report_type'] == 'in_missing' || $input['report_type'] == 'out_missing'){
                 $attData->leftjoin(DB::raw('(' . $employeeData_sql. ') AS emp'), function($join) use ($employeeData) {
                     $join->on('a.as_id', '=', 'emp.as_id')->addBinding($employeeData->getBindings());
                 });
@@ -643,26 +657,30 @@ class DailyActivityReportController extends Controller
                 if($input['report_format'] == 1 && $input['report_group'] != null){
                     
                     $attData->select('emp.'.$input['report_group'], DB::raw('count(*) as total'))->groupBy('emp.'.$input['report_group']);
-                    
                 }else{
                     $attData->select('emp.as_id', 'emp.as_gender', 'emp.as_shift_id', 'emp.as_oracle_code','emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id','emp.as_subsection_id');
                     if($input['report_type'] == 'leave'){
                         $attData->addSelect('l.leave_type');
                     }
 
-                    if($input['report_type'] == 'in_out_missing' || $input['report_type'] == 'present' || $input['report_type'] == 'late'){
+                    if($input['report_type'] == 'in_out_missing' || $input['report_type'] == 'present' || $input['report_type'] == 'late'  || $input['report_type'] == 'in_missing' || $input['report_type'] == 'out_missing'){
                         $attData->addSelect('a.in_time', 'a.out_time', 'a.remarks');
                     }
                 }
             }
-            if($input['report_group'] == 'as_section_id' || $input['report_group'] == 'as_subsection_id'){
-                $attData->orderBy('emp.as_department_id', 'asc');
+            if($input['report_format'] == 0){
+                $attData->orderBy('emp.as_oracle_sl', 'asc')->orderBy('emp.temp_id','asc');
             }else{
-                $attData->orderBy($groupBy, 'asc');
+
+                if($input['report_group'] == 'as_section_id' || $input['report_group'] == 'as_subsection_id'){
+                    $attData->orderBy('emp.as_department_id', 'asc');
+                }else{
+                    $attData->orderBy($groupBy, 'asc');
+                }
+                if($input['report_group'] == 'as_subsection_id'){
+                    $attData->orderBy('emp.as_section_id', 'asc');
+                } 
             }
-            if($input['report_group'] == 'as_subsection_id'){
-                $attData->orderBy('emp.as_section_id', 'asc');
-            } 
             $getEmployee = $attData->get();
             
             if($input['report_format'] == 1 && $input['report_group'] != null){
@@ -700,7 +718,7 @@ class DailyActivityReportController extends Controller
 
             if($input['report_type'] == 'ot'){
                 return view('hr.reports.daily_activity.attendance.ot_report', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees','totalValue', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'uniqueGroupEmp'));
-            }elseif($input['report_type'] == 'in_out_missing'){
+            }elseif($input['report_type'] == 'in_out_missing' || $input['report_type'] == 'in_missing' || $input['report_type'] == 'out_missing'){
                 return view('hr.reports.daily_activity.attendance.in_out_mis_report', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'uniqueGroupEmp'));
             }elseif($input['report_type'] == 'employee'){
                 return view('hr.reports.daily_activity.attendance.employee', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'uniqueGroupEmp'));
@@ -2023,7 +2041,7 @@ public function latewarning(Request $request)
         ->get();
 
         if ($request->export=='V' ){
-
+// dd($data);
             $data = $data->map(function($q){
                 return collect($q)->toArray();
             });
@@ -2318,8 +2336,508 @@ public function linechangedaily(Request $request)
 }
 
 
+public function managementinoutindex(Request $request)
+{
+
+    try {
+
+        $unitList  = Unit::where('hr_unit_status', '1')
+        ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+        ->orderBy('hr_unit_name', 'desc')
+        ->pluck('hr_unit_name', 'hr_unit_id');
+
+        $department  = DB::table('hr_department')
+        ->where('hr_department_name','<>','ALL')
+        ->orderBy('hr_department_name', 'asc')
+        ->pluck('hr_department_name', 'hr_department_id');
 
 
+
+        $locationList  = Location::where('hr_location_status', '1')
+        ->whereIn('hr_location_id', auth()->user()->location_permissions())
+        ->orderBy('hr_location_name', 'desc')
+        ->pluck('hr_location_name', 'hr_location_id');
+        $areaList  = DB::table('hr_area')->where('hr_area_status', '1')->pluck('hr_area_name', 'hr_area_id');
+
+        $reportType = [
+            'ot'=>'OT', 
+            'working_hour' => 'Working Hour',
+            'leave' => 'Leave',
+        ];
+        if(auth()->user()->can('OT Report')){
+            $reportType['ot_levis'] = 'OT (Levis format)';
+        }
+        $reportType['left_resign'] = 'Left & Resign';
+
+
+        $reportType['recruitment'] = 'Recruitment';
+        $reportType['absentreason'] = 'Habitual Absent List';
+        $reportType['latewarning'] = 'late warning Letter';
+        $reportType['linechangedaily'] = 'Current Line Wise Manpower';
+
+        $signatory_name= DB::table('hr_signatory_name')
+        ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+        ->orderBy('as_name','asc')
+        ->pluck('as_name', 'as_id');
+
+
+        return view('hr/reports/summary/management_in_out_index', compact('unitList','areaList','locationList','reportType','signatory_name','department'));
+
+
+    } catch (\Exception $e) {
+        $bug = $e->getMessage();
+        dd($bug);
+        return 'error';
+
+    }
+
+}
+
+        public function getSectionListByDepartmentID(Request $request)
+        {
+
+            $list = "<option value=\"\">Select Section Name </option>";
+            if (!empty($request->department_id) && !empty($request->department_id))
+            {
+                $lineList  = Section::where('hr_section_department_id', $request->department_id)
+                ->where('hr_section_status', '1')
+                ->pluck('hr_section_name', 'hr_section_id');
+
+                foreach ($lineList as $key => $value)
+                {
+                    $list .= "<option value=\"$key\">$value</option>";
+                }
+            }
+            return $list;
+        }
+
+
+
+    public function managementinoutgetdata(Request $request)
+    {
+
+        try {
+
+
+            $input=$request->all();
+
+            $unit_name= DB::table('hr_unit')
+            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+            ->where('hr_unit_id', $request->unit)
+            ->pluck('hr_unit_name')
+            ->first();
+
+            $department_by_id= DB::table('hr_department')
+            ->where('hr_department_id', $request->department)
+            ->pluck('hr_department_name')
+            ->first();
+
+            $area_by_id= DB::table('hr_area')
+            ->where('hr_area_id', $request->area)
+            ->pluck('hr_area_name')
+            ->first();
+
+            $section_by_id= DB::table('hr_section')
+            ->where('hr_section_id',$request->section)
+            ->pluck('hr_section_name')
+            ->first();
+
+            $hr_line= DB::table('hr_line')
+            ->where('hr_line_id', $request->line_id)
+            ->pluck('hr_line_name')
+            ->first();
+
+            $hr_floor= DB::table('hr_floor')
+            ->where('hr_floor_id', $request->floor_id)
+            ->pluck('hr_floor_name')
+            ->first();
+
+            $subsection_by_id= DB::table('hr_subsection')
+            ->where('hr_subsec_id', $request->subSection)
+            ->pluck('hr_subsec_name')
+            ->first();
+
+
+
+            $location_name = location_by_id()
+            ->where('hr_location_id', $request->location)
+            ->pluck('hr_location_name', 'hr_location_id')
+            ->first();
+
+
+            $unitList  = DB::table('hr_unit')
+            ->when(!empty($request['unit']), function ($unitList) use($request){
+                return $unitList->where('hr_unit_id', $request['unit']);
+            })
+            ->pluck('hr_unit_name', 'hr_unit_id');
+
+
+
+            $data=[];
+            foreach ($unitList as $key => $value) { 
+
+                $nData = DB::select('call hr_management_in_out
+                    (
+                    "'.$key.'"
+                    ,"'.$request->department.'"
+                    ,"'.$request->location.'"
+                    ,"'.$request->from_date.'"
+                    ,"'.$request->to_date.'"
+                    ,"'.$request->section.'"
+                    )
+                    ');
+                $data=array_merge($data, $nData);
+            }
+
+
+            if ($request->export=='E' ){
+
+                $data = collect($data)->map(function($q){
+                    return collect($q)->toArray();
+                });
+
+                return (new FastExcel($data))->download('Management_in_out_data.csv');
+            }else{
+
+                $data=collect($data)
+                ->groupBy('hr_department_name')->map(function($q){
+                    return $q->groupBy('associate_id')->map(function($p){
+                        return $p->sortBy('month');
+                    });
+                });
+
+
+                return view('hr.reports.summary.management_in_out_loaddata',
+                    compact('data','input','unit_name','department_by_id','area_by_id'
+                        ,'section_by_id','subsection_by_id','location_name','hr_line','hr_floor'))->render();
+            }
+
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            dd($bug);
+            return 'error';
+
+        }
+
+    }
+
+    public function hourly_ot(Request $request)
+    {
+
+        try {
+            $input=$request->all();
+
+            $unit_name= DB::table('hr_unit')
+            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+            ->where('hr_unit_id', $request->unit)
+            ->pluck('hr_unit_name')
+            ->first();
+            if ($request->unit=='145'){
+                $unit_name='MBM+MBW+MBM2';
+            }
+
+            $department_by_id= DB::table('hr_department')
+            ->where('hr_department_id', $request->department)
+            ->pluck('hr_department_name')
+            ->first();
+
+            $area_by_id= DB::table('hr_area')
+            ->where('hr_area_id', $request->area)
+            ->pluck('hr_area_name')
+            ->first();
+
+            $section_by_id= DB::table('hr_section')
+            ->where('hr_section_id',$request->section)
+            ->pluck('hr_section_name')
+            ->first();
+
+            $hr_line= DB::table('hr_line')
+            ->where('hr_line_id', $request->line_id)
+            ->pluck('hr_line_name')
+            ->first();
+
+            $hr_floor= DB::table('hr_floor')
+            ->where('hr_floor_id', $request->floor_id)
+            ->pluck('hr_floor_name')
+            ->first();
+
+            $subsection_by_id= DB::table('hr_subsection')
+            ->where('hr_subsec_id', $request->subSection)
+            ->pluck('hr_subsec_name')
+            ->first();
+
+
+            $location_name = location_by_id()
+            ->where('hr_location_id', $request->location)
+            ->pluck('hr_location_name', 'hr_location_id')
+            ->first();
+
+
+            $u=$request->unit;
+            if ($u==145) {
+                $u='1,4,5';
+            }
+
+            if ($request->unit ==1 or $request->unit ==4 or $request->unit ==5 or $request->unit ==145)  {
+                $table='hr_daily_hour_wise_ot_view_mbm as a';
+            }
+            if ($request->unit==2) {
+                $table='hr_daily_hour_wise_ot_view_ceil as a';
+            }
+            if ($request->unit==3) {
+                $table='hr_daily_hour_wise_ot_view_aql as a';
+            }
+            if ($request->unit==8) {
+                $table='hr_daily_hour_wise_ot_view_cew as a';
+            }
+
+            $year=date('Y', strtotime($request->from_date));
+            $month=date('m', strtotime($request->from_date));
+
+              $sec = DB::table('hr_as_basic_info as a')
+                ->select(DB::raw('count(a.as_id) as count'),'a.as_section_id') 
+                ->leftjoin('hr_monthly_salary as b','b.as_id','a.associate_id')
+                ->where('b.year',$year)
+                ->where('b.month',$month)
+                ->where('a.as_ot',1)
+                ->where('a.as_unit_id',$u)
+                ->where('b.emp_status' ,1)
+                ->groupBy('a.as_section_id')
+                ->pluck('count','a.as_section_id' );
+
+
+            $data=DB::table($table)
+            ->select('a.hr_section_name',
+                'a.as_section_id',
+                DB::raw("count(a.as_id) as Present_Employee"),
+                DB::raw("count(a.ot_0_hour) as ot_0_hour"),
+                DB::raw("count(a.ot_1_hour) as ot_1_hour"),
+                DB::raw("count(a.ot_2_hour) as ot_2_hour"),
+                DB::raw("count(a.ot_3_hour) as ot_3_hour"),
+                DB::raw("count(a.ot_4_hour) as ot_4_hour"),
+                DB::raw("count(a.ot_5_hour) as ot_5_hour"),
+                DB::raw("count(a.ot_6_hour) as ot_6_hour"),
+                DB::raw("count(a.ot_7_hour) as ot_7_hour"),
+                DB::raw("count(a.ot_8_hour) as ot_8_hour"),
+                DB::raw("count(a.ot_9_hour) as ot_9_hour"),
+                DB::raw("count(a.ot_10_hour) as ot_10_hour"),
+                DB::raw("count(a.ot_11_hour) as ot_11_hour"),
+                DB::raw("round(sum(a.ot_hour),2) as total_ot_hour"),
+                DB::raw("round(avg(a.ot_hour),2) as avg_ot_hour")
+            )
+            ->where('a.in_date',$request->from_date)
+            ->where('a.hr_unit_id',$u)
+            ->groupBy('a.as_section_id')
+            ->orderBy('a.hr_section_name','asc')
+            ->get();
+
+                    $data=$data->map(function($q) use($sec) {
+                    $p = collect($q);
+                    $arr =(object)[];             
+                    $arr->hr_section_name = $p['hr_section_name'];
+                    $arr->Present_Employee = $p['Present_Employee'];
+                    $arr->ot_0_hour = $p['ot_0_hour'];
+                    $arr->ot_1_hour = $p['ot_1_hour'];
+                    $arr->ot_2_hour = $p['ot_2_hour'];
+                    $arr->ot_3_hour = $p['ot_3_hour'];
+                    $arr->ot_4_hour = $p['ot_4_hour'];
+                    $arr->ot_5_hour = $p['ot_5_hour'];
+                    $arr->ot_6_hour = $p['ot_6_hour'];
+                    $arr->ot_7_hour = $p['ot_7_hour'];
+                    $arr->ot_8_hour = $p['ot_8_hour'];
+                    $arr->ot_9_hour = $p['ot_9_hour'];
+                    $arr->ot_10_hour = $p['ot_10_hour'];
+                    $arr->ot_11_hour = $p['ot_11_hour'];
+                    $arr->total_ot_hour = $p['total_ot_hour'];
+                    $arr->avg_ot_hour = $p['avg_ot_hour'];
+                    $arr->active_employee = $sec[$p['as_section_id']]??0;
+                    return $arr;
+               });
+
+            if ($request->export=='E' ){
+
+                $data = $data->map(function($q){
+                    return collect($q)->toArray();
+                });
+                return (new FastExcel($data))->download('Employee Late List.csv');
+            }else{
+
+                return view('hr.reports.summary.hourly_ot',
+                    compact('data','input','unit_name','department_by_id','area_by_id'
+                        ,'section_by_id','subsection_by_id','location_name','hr_line','hr_floor'))->render();
+            }
+
+
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            dd($bug);
+            return 'error';
+
+        }
+    }
+
+public function hourly_ot_lnf (Request $request)
+    {
+
+        try {
+         
+            $input=$request->all();
+
+            $unit_name= DB::table('hr_unit')
+            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+            ->where('hr_unit_id', $request->unit)
+            ->pluck('hr_unit_name')
+            ->first();
+            if ($request->unit=='145'){
+                $unit_name='MBM+MBW+MBM2';
+            }
+
+            $department_by_id= DB::table('hr_department')
+            ->where('hr_department_id', $request->department)
+            ->pluck('hr_department_name')
+            ->first();
+
+            $area_by_id= DB::table('hr_area')
+            ->where('hr_area_id', $request->area)
+            ->pluck('hr_area_name')
+            ->first();
+
+            $section_by_id= DB::table('hr_section')
+            ->where('hr_section_id',$request->section)
+            ->pluck('hr_section_name')
+            ->first();
+
+            $hr_line= DB::table('hr_line')
+            ->where('hr_line_id', $request->line_id)
+            ->pluck('hr_line_name')
+            ->first();
+
+            $hr_floor= DB::table('hr_floor')
+            ->where('hr_floor_id', $request->floor_id)
+            ->pluck('hr_floor_name')
+            ->first();
+
+            $subsection_by_id= DB::table('hr_subsection')
+            ->where('hr_subsec_id', $request->subSection)
+            ->pluck('hr_subsec_name')
+            ->first();
+
+
+            $location_name = location_by_id()
+            ->where('hr_location_id', $request->location)
+            ->pluck('hr_location_name', 'hr_location_id')
+            ->first();
+
+
+            $u=$request->unit;
+            if ($u==145) {
+                $u='1,4,5';
+            }
+
+            if ($request->unit ==1 or $request->unit ==4 or $request->unit ==5 or $request->unit ==145)  {
+                $table='hr_attendance_mbm as a';
+            }
+            if ($request->unit==2) {
+                $table='hr_attendance_ceil as a';
+            }
+            if ($request->unit==3) {
+                $table='hr_attendance_aql as a';
+            }
+            if ($request->unit==8) {
+                $table='hr_attendance_cew as a';
+            }
+
+            $data=DB::table($table)
+            ->select(
+                'b.hr_section_name',
+                'b.as_section_id',
+                'b.as_id',
+                DB::raw("CASE WHEN sum(a.ot_hour)<=0 then  0  END AS wrk_hrs_upto_0"),
+                DB::raw("CASE WHEN sum(a.ot_hour)>0 and sum(a.ot_hour)<=48 then  48  END AS wrk_hrs_upto_48"),
+                DB::raw("CASE WHEN sum(a.ot_hour)>48 and sum(a.ot_hour)<=60 then 60   END AS wrk_hrs_upto_49_60"),
+                DB::raw("CASE WHEN sum(a.ot_hour)>60 and sum(a.ot_hour)<=72 then 72   END AS wrk_hrs_upto_61_72"),
+                DB::raw("CASE WHEN sum(a.ot_hour)>72 and sum(a.ot_hour)<=84 then 72   END AS wrk_hrs_upto_73_84"),
+                DB::raw("CASE WHEN sum(a.ot_hour)>84 then 85   END AS wrk_hrs_Above_84"),
+                DB::raw("round(sum(a.ot_hour),2) as total_ot_hour")
+            )
+            ->join('hr_basic_info_view as b','b.as_id','a.as_id')
+            ->where('a.in_date','>=',$request->from_date)
+            ->where('a.in_date','<=',$request->to_date)
+            ->where('b.as_ot',1)
+            ->where('b.hr_unit_id',$u)
+            ->where('b.as_status','<>',0)
+            ->groupBy('a.as_id' ,'b.as_section_id')
+            ->orderBy('b.hr_section_name','asc')
+            ->get();
+
+            $year=date('Y', strtotime($request->from_date));
+            $month=date('m', strtotime($request->from_date));
+       
+            $sec = DB::table('hr_as_basic_info as a')
+                    ->select(DB::raw('count(a.as_id) as count'),'a.as_section_id') 
+                    ->leftjoin('hr_monthly_salary as b','b.as_id','a.associate_id')
+                    ->where('b.year',$year)
+                    ->where('b.month',$month)
+                    ->where('a.as_ot',1)
+                    ->where('a.as_unit_id',$u)
+                    ->where('b.emp_status' ,1)
+                    ->groupBy('a.as_section_id')
+                    ->pluck('count','a.as_section_id' );
+
+            $data = $data->groupBy("as_section_id")->map(function($q) use ($sec) {
+                    $p = collect($q);
+                    $arr =(object)[];             
+                    $arr->Present_employee=$p->count('as_id');                
+                    $arr->total_ot_hour=$p->sum('total_ot_hour');                
+                    $arr->avg_ot_hour=$p->avg('total_ot_hour');                
+                    $arr->max_ot_hour=$p->max('total_ot_hour');  
+                    $arr->wrk_hrs_upto_0 = $p->filter(function($l5){
+                        return $l5->wrk_hrs_upto_0 != null;
+                    })->count();              
+                    $arr->wrk_hrs_upto_48 = $p->filter(function($l){
+                                return $l->wrk_hrs_upto_48 != null;
+                            })->count();
+                    $arr->wrk_hrs_upto_49_60 = $p->filter(function($l1){
+                                return $l1->wrk_hrs_upto_49_60 != null;
+                            })->count();
+                    $arr->wrk_hrs_upto_61_72 = $p->filter(function($l2){
+                                return $l2->wrk_hrs_upto_61_72 != null;
+                            })->count();
+                    $arr->wrk_hrs_upto_73_84 = $p->filter(function($l3){
+                                return $l3->wrk_hrs_upto_73_84 != null;
+                            })->count();
+                    $arr->wrk_hrs_Above_84 = $p->filter(function($l4){
+                        return $l4->wrk_hrs_Above_84 != null;
+                    })->count();
+
+                    $arr->Total_employee = $sec[$p->first()->as_section_id]??0;
+
+                    $arr->hr_section_name = $p->first()->hr_section_name;
+                    ////new column add by index check 
+                    return $arr;
+               });
+
+
+            if ($request->export=='E' ){
+                $data = $data->map(function($q){
+                    return collect($q)->toArray();
+                });
+                return (new FastExcel($data))->download('Hourly Ot Report.csv');
+            }else{
+
+                return view('hr.reports.summary.hourly_ot_lnf',
+                    compact('data','input','unit_name','department_by_id','area_by_id'
+                        ,'section_by_id','subsection_by_id','location_name','hr_line','hr_floor'))->render();
+            }
+
+
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            dd($bug);
+            return 'error';
+
+        }
+    }
 
     
 }

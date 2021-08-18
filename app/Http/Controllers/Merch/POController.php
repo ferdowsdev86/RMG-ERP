@@ -635,7 +635,6 @@ order by a.po_id DESC
                 ->join('mr_material_color as  mmc', 'p.clr_id', '=', 'mmc.clr_id')
                 ->join('mr_supplier as ms', 'p.mr_supplier_sup_id', '=', 'ms.sup_id')
                 ->join('mr_article as ma', 'p.mr_article_id', '=', 'ma.id')
-
                 ->select('p.depends_on','p.id', 'c.mcat_name', 'mmc.clr_name', 'ms.sup_name', 'ma.art_name',
                     'd.item_name', 'p.mr_material_category_mcat_id AS mcat_id', 'p.mr_cat_item_id', 'p.item_description', 'p.clr_id', 'p.size', 'p.mr_supplier_sup_id', 'p.mr_article_id', 'p.uom', 'p.consumption', 'p.bom_term', 'p.precost_fob', 'p.precost_lc', 'p.precost_freight', 'p.precost_unit_price', 'p.extra_percent','p.gmt_qty', DB::raw('(p.consumption/100)*p.extra_percent AS qty'), DB::raw('((p.consumption/100)*p.extra_percent)+p.consumption AS total'),DB::raw('ceil((((p.consumption/100)*p.extra_percent)+p.consumption)*p.gmt_qty) AS requiredqty'), 'p.sl', 'p.depends_on', 'p.order_id', 'p.ord_bom_id', 'p.po_id','p.thread_brand', DB::raw('(((s.consumption / 100) * s.extra_percent) + s.consumption) + s.precost_unit_price as style_cost'), 's.precost_unit_price as style_unit_price', 'o.stl_bom_id', DB::raw('(((o.consumption / 100) * o.extra_percent) + o.consumption) + o.precost_unit_price as order_cost'))
                 ->where('p.po_id', $id)
@@ -661,9 +660,9 @@ order by a.po_id DESC
                 ->where("p.po_id", $id)
                 ->first();*/
 
-            $data['orderCollect'] = DB::select(DB::raw("select a.order_code, a.order_qty, b.b_name, a.order_ref_no,
-       c.hr_unit_name, a.order_delivery_date, d.se_name, e.stl_no,
-       p.po_no, p.po_qty, p.po_ex_fty, n.cnt_name, m.clr_name, cp.port_name
+$data['orderCollect'] = DB::select(DB::raw("select a.order_code, a.order_qty, b.b_name, a.order_ref_no,
+c.hr_unit_name, a.order_delivery_date, d.se_name, e.stl_no,
+p.po_no, p.po_qty, p.po_ex_fty, n.cnt_name, m.clr_name, cp.port_name
 from `mr_order_entry` as a
 inner join mr_buyer as b on b.b_id = a.mr_buyer_b_id
 inner join hr_unit as c on c.hr_unit_id = a.unit_id

@@ -8,7 +8,7 @@
                                         
                                             <tr>
                                         
-                                                <th colspan="2" style="font-weight: bold; font-size:11px;border:1px solid black;">Internal Order No :</th>
+                                                <th colspan="2"  style="font-weight: bold; font-size:11px;border:1px solid black;">Internal Order No :</th>
                                                 <td colspan="2"
                                                     style="font-weight: bold; font-size:11px; border:1px solid black;">{{ (!empty($order->order_code)?$order->order_code:null) }}</td>
                                         
@@ -123,74 +123,75 @@
                                                     @endphp
 
                                                   <tr>
-                                                      <td>{{ $itemCat->mcat_name }}</td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $itemCat->mcat_name }}</td>
                                                       
-                                                      <td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                           
                                                           {{ $getItem[$itemBom->mr_cat_item_id]->item_name??'' }}
                                                       </td>
-                                                      <td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                           {{ $itemBom->item_description }}
                                                       </td>
-                                                      <td> {{ $getSupplier[$itemBom->mr_supplier_sup_id]->sup_name??'' }} </td>
-                                                      <td> {{ $getArticle[$itemBom->mr_article_id]->art_name??'' }} </td>
-                                                      <td> {{ $getColor[$itemBom->clr_id]->clr_name??'' }} </td>
-                                                      <td> {{ $itemBom->size }} </td>
-                                                      <td> {{ $itemBom->thread_brand }} </td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;"> {{ $getSupplier[$itemBom->mr_supplier_sup_id]->sup_name??'' }} </td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;"> {{ $getArticle[$itemBom->mr_article_id]->art_name??'' }} </td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;"> {{ $getColor[$itemBom->clr_id]->clr_name??'' }} </td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;"> {{ $itemBom->size }} </td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;"> {{ $itemBom->thread_brand }} </td>
                                                       
                                                       
-                                                      <td>{{ $itemBom->consumption }}</td>
-                                                      <td>{{ $itemBom->extra_percent }}</td>
-                                                      <td> {{ $itemBom->uom }} </td>
-                                                      <td>{{ $itemBom->bom_term }}</td>
-                                                      <td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $itemBom->consumption }}</td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $itemBom->extra_percent }}</td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;"> {{ $itemBom->uom }} </td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $itemBom->bom_term }}</td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                           {{ $itemBom->precost_fob??'0' }}
                                                       </td>
-                                                      <td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                           {{ $itemBom->precost_lc??'0' }}
                                                       </td>
-                                                      <td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                           {{ $itemBom->precost_freight??'0' }}
                                                       </td>
-                                                      <td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                           {{ $itemPrice??'0' }}
                                                       </td>
                                                      
-                                                      <td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                        {{ ((($itemBom->consumption * $itemBom->extra_percent)/100) + $itemBom->consumption)*$itemPrice}}
                                                       </td>
 
 
-                                                      <td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                         
                                                           {{ number_format((float)$itemOrdUnitPrice, 6, '.', '') }}
                                                         
                                                       </td>
-                                                      <td >
+                                                      <td  style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                           
                                                               {{ number_format((float)$itemBom->style_cost, 6, '.', '') }}
                                                           
                                                       </td>
-                                                      <td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                         <p id="perqty-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="text-right fwb totalperqty">0</p>
                                                       </td>
-                                                      <td>
+                                                      <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                         <p id="pervalue-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="text-right fwb totalpervalue">0</p>
                                                       </td>
                                                   </tr>
                                                   @endforeach
                                                   <tr class="table-default">
-                                                    <td colspan="16"><h5 class="capilize">Total {{ $itemCat->mcat_name }} Price</h5></td>
-                                                    <td>
+                                                    <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="16"><h5 class="capilize">Total {{ $itemCat->mcat_name }} Price</h5></td>
+                                                    <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                       <p id="totalcosting-{{ $itemBom->mcat_id}}" class="text-right fwb categoryPrice {{ $itemCat->mcat_name }}">0</p>
                                                     </td>
-                                                    <td class="table-warning">
+                                                    <td style="font-weight: bold; font-size:11px;border:1px solid black;" class="table-warning">
                                                       <p class="text-right fwb">
                                                         {{ number_format((float)$totalOrdPrice, 6, '.', '') }}
                                                         {{ number_format((float)$itemBom->order_cost, 6, '.', '') }}
                                                       </p>
                                                     </td>
-                                                    <td colspan="2"></td>
+                                                    <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="2"></td>
+                                                    <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
                                                   </tr>
 
 
@@ -200,167 +201,176 @@
                                             @endforeach
                                             <tbody>
                                               <tr class="table-default">
-                                                  <td colspan="16"><h5 class="capilize">Total Sewing and Finishing Accessories Price</h5></td>
-                                                  <td>
+                                                  <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="16"><h5 class="capilize">Total Sewing and Finishing Accessories Price</h5></td>
+                                                  <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                     <p id="tsewing-finishing" class="text-right fwb">0</p>
                                                   </td>
-                                                  <td></td>
-                                                  <td colspan="2"></td>
+                                                  <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
+                                                  <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="2"></td>
+                                                  <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
                                               </tr>
 
                                               @foreach($specialOperation as $spo)
                                               <tr class="table-default">
-                                                <td colspan="8"><p class="capilize">{{ $spo->opr_name }}</p></td>
-                                                <td> 1 </td>
-                                                <td> 0 </td>
-                                                <td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="8"><p class="capilize">{{ $spo->opr_name }}</p></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;"> 1 </td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;"> 0 </td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                   {{$spo->uom}}
                                                 </td>
-                                                <td colspan="4"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"></td>
 
-                                                <td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                  {{ $spo->unit_price??'0' }}
                                                 </td>
-                                                <td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                   <p id="sp-{{ $spo->id }}" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($spo->unit_price??'0'), 6,'.','') }}</p>
 
                                                 </td>
-                                                <td class="table-warning">
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" class="table-warning">
                                                   <p class="text-right fwb">
                                                     {{ number_format((float)(isset($ordSPOperation[$spo->id])?($ordSPOperation[$spo->id]->unit_price):'0'), 6,'.','') }}
                                                   </p>
                                                 </td>
-                                                <td colspan="2"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="2"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
                                               </tr>
                                               @endforeach
                                               <tr class="table-default">
-                                                <td colspan="8"><p class="capilize">Testing Cost</p></td>
-                                                <td> 1 </td>
-                                                <td> 0 </td>
-                                                <td>Piece</td>
-                                                <td colspan="4"></td>
-                                                <td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="8"><p class="capilize">Testing Cost</p></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;"> 1 </td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;"> 0 </td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">Piece</td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                   {{ $otherCosting->testing_cost??'0' }}
                                                 </td>
-                                                <td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                   <p id="testing-cost" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($otherCosting->testing_cost??'0'), 6,'.','') }}</p>
 
                                                 </td>
-                                                <td class="table-warning">
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" class="table-warning">
                                                   <p class="text-right fwb">
                                                     {{ number_format((float)($ordOthCosting->testing_cost??'0'), 6,'.','') }}
                                                   </p>
                                                 </td>
-                                                <td colspan="2"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="2"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
                                               </tr>
                                               <tr class="table-default">
-                                                <td colspan="8"><p class="capilize">CM</p></td>
-                                                <td> 1 </td>
-                                                <td> 0 </td>
-                                                <td>Piece</td>
-                                                <td colspan="4"></td>
-                                                <td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="8"><p class="capilize">CM</p></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;"> 1 </td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;"> 0 </td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">Piece</td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                   {{ $otherCosting->cm??'0' }}
                                                 </td>
-                                                <td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                   <p id="cm-cost" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($otherCosting->cm??'0'), 6,'.','') }}</p>
 
                                                 </td>
-                                                <td class="table-warning">
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" class="table-warning">
                                                   <p class="text-right fwb">
                                                     {{ number_format((float)($ordOthCosting->cm??'0'), 6,'.','') }}
                                                   </p>
                                                 </td>
-                                                <td colspan="2"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="2"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
                                               </tr>
                                               <tr class="table-default">
-                                                <td colspan="11"><p class="capilize">Commercial Cost</p></td>
-                                                <td colspan="4"></td>
-                                                <td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="11"><p class="capilize">Commercial Cost</p></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                   {{ $otherCosting->commercial_cost??'0' }}
                                                 </td>
-                                                <td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                   <p id="commercial-cost" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($otherCosting->commercial_cost??'0'), 6,'.','') }}</p>
 
                                                 </td>
-                                                <td class="table-warning">
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" class="table-warning">
                                                   <p class="text-right fwb">
                                                     {{ number_format((float)($ordOthCosting->commercial_cost??'0'), 6,'.','') }}
                                                   </p>
                                                 </td>
-                                                <td colspan="2"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="2"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
                                               </tr>
                                               <tr class="table-default">
-                                                  <td colspan="16"><h5 class="capilize">Net FOB</h5></td>
-                                                  <td>
+                                                  <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="16"><h5 class="capilize">Net FOB</h5></td>
+                                                  <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                     {{ $otherCosting->net_fob??'0' }}
                                                   </td>
-                                                  <td class="table-warning">
+                                                  <td style="font-weight: bold; font-size:11px;border:1px solid black;" class="table-warning">
                                                   <p class="text-right fwb">
                                                     {{ number_format((float)($ordOthCosting->net_fob??'0'), 6,'.','') }}
                                                   </p>
                                                 </td>
-                                                  <td colspan="2"></td>
+                                                  <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="2"></td>
+                                                  <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
                                               </tr>
                                               <tr class="table-default">
-                                                <td colspan="8"><h5 class="capilize">Buyer FOB</h5></td>
-                                                <td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="8"><h5 class="capilize">Buyer FOB</h5></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                   {{ $otherCosting->buyer_comission_percent??'0' }}
                                                 </td>
-                                                <td>%</td>
-                                                <td></td>
-                                                <td colspan="4"></td>
-                                                <td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">%</td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                   <input type="text" step="any" min="0" id="buyer-commission-unitprice" class="form-control buyer-commission-unitprice" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="0" readonly>
                                                   <input type="hidden" name="buyer_fob" value="0" id="buyer_fob">
                                                 </td>
-                                                <td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                   {{ $otherCosting->net_fob??'0' }}
 
                                                 </td>
-                                                <td class="table-warning">
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" class="table-warning">
                                                   <p class="text-right fwb">
                                                     {{ number_format((float)($ordOthCosting->buyer_fob ??'0'), 6,'.','') }}
                                                   </p>
                                                 </td>
-                                                <td colspan="2"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="2"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
                                               </tr>
                                               <tr class="table-default">
-                                                <td colspan="8"><h5 class="capilize">Agent FOB</h5></td>
-                                                <td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="8"><h5 class="capilize">Agent FOB</h5></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                   {{ $otherCosting->agent_comission_percent??'0' }}
                                                 </td>
-                                                <td>%</td>
-                                                <td></td>
-                                                <td colspan="4"></td>
-                                                <td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">%</td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                   <input type="text" step="any" min="0" id="agent-commission-unitprice" class="form-control agent-commission-unitprice" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="0" readonly>
 
                                                   <input type="hidden" step="any" min="0" name="agent_fob" id="agent_fob" class="form-control agent-commission-unitprice" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="0">
                                                 </td>
-                                                <td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                                                   {{ $otherCosting->agent_fob??'0' }}
 
                                                 </td>
-                                                <td class="table-warning">
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" class="table-warning">
                                                   <p class="text-right fwb">
                                                     {{ number_format((float)($ordOthCosting->agent_fob??'0'), 6,'.','') }}
                                                   </p>
                                                 </td>
-                                                <td colspan="2"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="2"></td>
+                                                <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
                                               </tr>
 
                                               <tr class="table-default">
-                                                  <td colspan="16" class="tsticky-bottom"><h5 class="capilize ">Total FOB</h5></td>
-                                                  <td class="tsticky-bottom">
+                                                  <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="16" class="tsticky-bottom"><h5 class="capilize ">Total FOB</h5></td>
+                                                  <td style="font-weight: bold; font-size:11px;border:1px solid black;" class="tsticky-bottom">
                                                     {{ $otherCosting->agent_fob??'0' }}
                                                   </td>
-                                                  <td class="tsticky-bottom table-warning">
+                                                  <td style="font-weight: bold; font-size:11px;border:1px solid black;" class="tsticky-bottom table-warning">
                                                     <p class="text-right fwb">
                                                       {{ number_format((float)($ordOthCosting->agent_fob??'0'), 6,'.','') }}
                                                     </p>
                                                   </td>
-                                                  <td colspan="2" class="tsticky-bottom"></td>
+                                                  <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="2" class="tsticky-bottom"></td>
+                                                  <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
                                               </tr>
                                             </tbody>
 

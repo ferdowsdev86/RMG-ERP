@@ -1,4 +1,10 @@
-
+{{-- @php
+  $getSeason = season_by_id();
+  $getUnit = unit_by_id();
+  $getBuyer = buyer_by_id();
+  $getColor = material_color_by_id();
+  $getCountry = country_by_id();
+@endphp --}}
                                         <table>
                                             <tr>
                                                 <td align="center" colspan="21"
@@ -9,62 +15,62 @@
                                         
                                                 <th colspan="2" style="font-weight: bold; font-size:11px;border:1px solid black;">Internal Order No :</th>
                                                 <td colspan="2"
-                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ (!empty($orderInfo->order_code)?$order->order_code:null) }}</td>
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ (!empty($order->order_code)?$order->order_code:null) }}</td>
                                         
                                                 <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Order Quantity :</th>
                                                 <td colspan="2"
-                                                    style="font-weight: bold; font-size:11px; text-align: left; border:1px solid black;">{{ (!empty($orderInfo->order_qty)?$order->order_qty:null) }}</td>
+                                                    style="font-weight: bold; font-size:11px; text-align: left; border:1px solid black;">{{ (!empty($order->order_qty)?$order->order_qty:null) }}</td>
                                         
                                             </tr>
                                             <tr>
                                                 <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Buyer :</th>
                                                 <td colspan="2"
-                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{$orderInfo->b_name??''}}</td>
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $getBuyer[$order->mr_buyer_b_id]->b_name??'' }}</td>
                                         
                                         
                                                 <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Unit</th>
                                                 <td colspan="2"
-                                                    style="font-weight: bold; font-size:11px; border:1px solid black;"> {{ $orderInfo->hr_unit_name??'' }} </td>
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;"> {{ $getUnit[$order->unit_id]['hr_unit_name']??'' }} </td>
                                         
                                             </tr>
                                             <tr>
                                                 <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Delivery Date</th>
                                                 <td colspan="2"
-                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderInfo->order_delivery_date??'' }}</td>
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ custom_date_format($order->order_delivery_date) }}</td>
                                         
                                         
                                                 <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Style No</th>
                                                 <td colspan="2"
-                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderInfo->stl_no??'' }}</td>
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $order->style->stl_no??'' }}</td>
                                             </tr>
                                             <tr>
                                                 <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Season No</th>
                                                 <td colspan="2"
-                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderInfo->se_name??'' }}</td>
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{  $getSeason[$order->style->mr_season_se_id]->se_name??'' }} - {{ $order->style->stl_year??'' }}</td>
                                         
                                                 <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Po No</th>
                                                 <td colspan="2"
-                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderInfo->po_no??'' }}</td>
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $po->po_no }}</td>
                                             </tr>
                                         
                                             <tr>
                                                 <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Po Qty</th>
                                                 <td colspan="2"
-                                                    style="font-weight: bold; font-size:11px;  text-align: left; border:1px solid black;">{{ $orderInfo->po_qty??'' }}</td>
+                                                    style="font-weight: bold; font-size:11px;  text-align: left; border:1px solid black;">{{ $po->po_qty??'' }}</td>
                                         
                                                 <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Po Ex FTY</th>
                                                 <td colspan="2"
-                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderInfo->po_ex_fty??'' }}</td>
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ custom_date_format($po->po_ex_fty) }}</td>
                                             </tr>
                                         
                                             <tr>
                                                 <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Country Name</th>
                                                 <td colspan="2"
-                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderInfo->cnt_name??'' }}</td>
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $getCountry[$po->po_delivery_country]->cnt_name??'' }}</td>
                                         
                                                 <th colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">Color</th>
                                                 <td colspan="2"
-                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderInfo->clr_name??'' }}</td>
+                                                    style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $getColor[$po->clr_id]->clr_name??'' }}</td>
                                             </tr>
                                         
                                         </table>

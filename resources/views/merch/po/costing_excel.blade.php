@@ -102,6 +102,10 @@
                                             <tbody>
                                                 
                                                 @php $totalOrdPrice = 0;
+                                                $totalPriceItemWise = 0;
+                                                $tswingAndFinishing = 0;
+                                                
+                                                
                                                
                                                 @endphp
                                                 @if(count($groupBom) > 0 && isset($groupBom[$itemCat->mcat_id]))
@@ -114,12 +118,21 @@
                                                     @if(isset($orderCosting[$itemBom->ord_bom_id]) && ($orderCosting[$itemBom->ord_bom_id]->mr_cat_item_id == $itemBom->mr_cat_item_id))
                                                       @php
                                                         $itemOrdUnitPrice = $orderCosting[$itemBom->ord_bom_id]->precost_unit_price??0;
+                                                        
                                                       @endphp
                                                     @endif
 
                                                     @php
                                                         
                                                           $totalOrdPrice += $itemOrdUnitPrice;
+                                                          $totalPrice = ((($itemBom->consumption * $itemBom->extra_percent)/100) + $itemBom->consumption)*$itemPrice??0;
+                                                          $totalPriceItemWise +=$totalPrice;
+
+                                                          if($itemCat->mcat_name == 'Sewing Accessories' || $itemCat->mcat_name == 'Finishing Accessories' ){
+                                                            $tswingAndFinishing+=$totalPriceItemWise;
+                                                          }
+                                                          
+                                                          
                                                     @endphp
 
                                                   <tr>
@@ -157,7 +170,7 @@
                                                       </td>
                                                      
                                                       <td style="font-weight: bold; font-size:11px;border:1px solid black;">
-                                                       {{ ((($itemBom->consumption * $itemBom->extra_percent)/100) + $itemBom->consumption)*$itemPrice}}
+                                                       {{ $totalPrice??'0'}}
                                                       </td>
 
 
@@ -180,9 +193,9 @@
                                                   </tr>
                                                   @endforeach
                                                   <tr class="table-default">
-                                                    <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="16"><h5 class="capilize">Total {{ $itemCat->mcat_name }} Price</h5></td>
+                                                    <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="16">Total {{ $itemCat->mcat_name }} Price</td>
                                                     <td style="font-weight: bold; font-size:11px;border:1px solid black;">
-                                                      <p id="totalcosting-{{ $itemBom->mcat_id}}" class="text-right fwb categoryPrice {{ $itemCat->mcat_name }}">0</p>
+                                                      {{ $totalPriceItemWise??'0' }}
                                                     </td>
                                                     <td style="font-weight: bold; font-size:11px;border:1px solid black;" class="table-warning">
                                                       <p class="text-right fwb">
@@ -197,13 +210,20 @@
 
                                                 @endif
 
+                                                @php
+                                                          if($itemCat->mcat_id == 2 || $itemCat->mcat_id == 3 ){
+                                                            $tswingAndFinishing+=$totalPriceItemWise;
+                                                          }    
+                                                    @endphp
+
                                             </tbody>
                                             @endforeach
                                             <tbody>
+                                              
                                               <tr class="table-default">
                                                   <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="16"><h5 class="capilize">Total Sewing and Finishing Accessories Price</h5></td>
                                                   <td style="font-weight: bold; font-size:11px;border:1px solid black;">
-                                                    <p id="tsewing-finishing" class="text-right fwb">0</p>
+                                                    {{ $tswingAndFinishing }}
                                                   </td>
                                                   <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
                                                   <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="2"></td>
@@ -216,7 +236,7 @@
                                                 <td style="font-weight: bold; font-size:11px;border:1px solid black;"> 1 </td>
                                                 <td style="font-weight: bold; font-size:11px;border:1px solid black;"> 0 </td>
                                                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">
-                                                  {{$spo->uom}}
+                                                  {{$spo->uom??'0'}}
                                                 </td>
                                                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"></td>
 

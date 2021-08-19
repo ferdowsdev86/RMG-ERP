@@ -87,19 +87,23 @@
 			                </tr>
 			                @endif
 			                <tr>
-			                    <th >Sl</th>
-			                    <th >Associate ID</th>
-			                    <th >Name</th>
-			                    <th >Phone</th>
-			                    <th >Oracle ID</th>
-			                    <th >Designation</th>
-			                    <th >Department</th>
-			                    <th >Section</th>
-			                    <th >Sub Section</th>
-			                    <th >Floor</th>
-			                    <th >Line</th>
-			                    <th >Type</th>
-			                    <th >Date</th>
+			                    <th>SL</th>
+			                    <th>Associate ID</th>
+			                    <th>Oracle ID</th>
+			                    <th>Name</th>
+			                    <th>Phone</th>
+			                    <th>DOJ</th>
+			                    <th>Service Length</th>
+			                    <th>Gender</th>
+			                    <th>Designation</th>
+			                    <th>Grade</th>
+			                    <th>Department</th>
+			                    <th>Section</th>
+			                    <th>Sub Section</th>
+			                    <th>Floor</th>
+			                    <th>Line</th>
+			                    <th>Type</th>
+			                    <th>Date</th>
 			                </tr>
 			            </thead>
 			            <tbody>
@@ -111,19 +115,20 @@
 			            @foreach($employees as $employee)
 			            	@php
 			            		$designationName = $designation[$employee->as_designation_id]['hr_designation_name']??'';
-			            		
-
 			            	@endphp
 			            	<tr>
 			            		<td>{{ ++$i }}</td>
-				            	{{-- <td><img src="{{ emp_profile_picture($employee) }}" class='small-image' style="height: 40px; width: auto;"></td> --}}
 				            	<td>{{ $employee->associate_id }}</td>
+				            	<td>{{ $employee->as_oracle_code }}</td>
 				            	<td>
 				            		<b>{{ $employee->as_name }}</b>
-				            		<p>{{ $employee->as_contact }}</p>
 				            	</td>
-				            	<td>{{ $employee->as_oracle_code }}</td>
+				            	<td>{{ $employee->as_contact }}</td>
+				            	<td>{{ $employee->as_doj }}</td>
+				            	<td>{{ \Carbon\Carbon::parse($employee->as_doj)->diffForHumans() }}</td>
+				            	<td>{{ $employee->as_gender }}</td>
 				            	<td>{{ $designation[$employee->as_designation_id]['hr_designation_name']??'' }}</td>
+				            	<td>{{ $designation[$employee->as_designation_id]['hr_designation_grade']??'' }}</td>
 				            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
 				            	<td>{{ $section[$employee->as_section_id]['hr_section_name']??'' }}</td>
 				            	<td>{{ $subSection[$employee->as_subsection_id]['hr_subsec_name']??'' }}</td>

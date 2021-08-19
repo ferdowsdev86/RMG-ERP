@@ -558,4 +558,14 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
         ->orderBy('in_date')
         ->get();
     }
+
+    public function getEmployeeAbsentInfoWithComment($value='')
+    {
+        return DB::table('hr_absent')
+        ->where('associate_id', $value['associate_id'])
+        ->where('date','>=', $value['firstDayMonth'])
+        ->where('date','<=', $value['lastDayMonth'])
+        ->orderBy('date')
+        ->pluck('comment', 'date');
+    }
 }

@@ -25,7 +25,7 @@
                 <div class="panel-heading">
                     <h6>
                         Department
-                        <a class="btn btn-primary pull-right" href="#list">Department List</a>
+                        <a class="btn btn-outline-primary pull-right" href="#list"><i class="fa fa-list"></i> Department List</a>
                     </h6>
                 </div> 
                 <div class="panel-body">
@@ -43,8 +43,6 @@
                                     <input type="text" name="hr_department_name" id="hr_department_name" placeholder="Department Name" class="form-control" required="required"/>
                                     <label  for="hr_department_name" > Department Name </label>
                                 </div>
-
-                                
                             </div>
                             <div class="col-sm-4">
                                 <div class="form-group has-required has-float-label">
@@ -56,9 +54,6 @@
                                     <input type="text" name="hr_department_code" placeholder="Department Code" class="form-control" required="required"/>
                                     <label  for="hr_department_code"> Department Code </label>
                                 </div>
-
-                                
-                                
                             </div>
                             <div class="col-sm-4">
                                 <div class="form-group">
@@ -73,15 +68,9 @@
                                     </div>
                                 </div>
                                 <div class="form-group"> 
-                                    <button class="btn pull-right btn-primary" type="submit">Submit</button>
+                                    <button class="btn pull-right btn-primary" type="submit"><i class="fa fa-save"></i> Submit</button>
                                 </div>
-                                
-                            </div>
-                                 
-
-                            
-
-                                
+                            </div> 
                         </div>    
                             
                     </form> 
@@ -104,6 +93,7 @@
                                 <table id="global-datatable" class="table table-striped table-bordered" style="display: block;width: 100%;">
                                     <thead>
                                         <tr>
+                                            <th style="width: 8%;">SL</th>
                                             <th style="width: 30%;">Department Name</th>
                                             <th style="width: 20%;">ডিপার্টমেন্ট (বাংলা)</th>
                                             <th style="width: 20%;">Department Code</th>
@@ -112,18 +102,22 @@
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        @php $i=0; @endphp
                                         @foreach($departments as $department)
                                         <tr>
+                                            <td>{{ ++$i }}</td>
                                             <td>{{ $department->hr_department_name }}</td>
                                             <td>{{ $department->hr_department_name_bn }}</td>
                                             <td>{{ $department->hr_department_code }}</td>
                                             <td>{{ $department->hr_department_min_range }}-{{ $department->hr_department_max_range }}</td>
                                             <td>
-                                            <div class="btn-group">
-                                                <a type="button" href="{{ url('hr/setup/department_update/'.$department->hr_department_id) }}" class='btn btn-xs btn-primary' data-toggle="tooltip" title="Edit"> <i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                                <a href="{{ url('hr/setup/department/'.$department->hr_department_id) }}" type="button" class='btn btn-xs btn-danger' data-toggle="tooltip" title="Delete" onclick="return confirm('Are you sure?')"><i class="ace-icon fa fa-trash bigger-120"></i></a>
-                                            </div>
-                                        </td>
+                                                <div class="btn-group">
+                                                    @if(auth()->user()->hasRole('Super Admin'))
+                                                    <a type="button" href="{{ url('hr/setup/department_update/'.$department->hr_department_id) }}" class='btn btn-xs btn-primary' data-toggle="tooltip" title="Edit"> <i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                                    <a href="{{ url('hr/setup/department/'.$department->hr_department_id) }}" type="button" class='btn btn-xs btn-danger' data-toggle="tooltip" title="Delete" onclick="return confirm('Are you sure?')"><i class="ace-icon fa fa-trash bigger-120"></i></a>
+                                                    @endif
+                                                </div>
+                                            </td>
                                         </tr>
                                         @endforeach
                                     </tbody>
@@ -151,8 +145,10 @@
                                             <td>{{ $department->hr_department_min_range }}-{{ $department->hr_department_max_range }}</td>
                                             <td>
                                             <div class="btn-group">
+                                                @if(auth()->user()->hasRole('Super Admin'))
                                                 <a type="button" href="{{ url('hr/setup/department_update/'.$department->hr_department_id) }}" class='btn btn-xs btn-primary' data-toggle="tooltip" title="Edit"> <i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                                 <a href="{{ url('hr/setup/department/'.$department->hr_department_id) }}" type="button" class='btn btn-xs btn-danger' data-toggle="tooltip" title="Delete" onclick="return confirm('Are you sure?')"><i class="ace-icon fa fa-trash bigger-120"></i></a>
+                                                @endif
                                             </div>
                                         </td>
                                         </tr>

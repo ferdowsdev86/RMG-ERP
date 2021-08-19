@@ -22,6 +22,7 @@ use App\Http\Controllers\Merch\ShortCodeLib as ShortCodeLib;
 use DB, ACL, Validator,DataTables;
 
 
+
 class ReportController extends Controller
 {
 	//get report view

@@ -27,6 +27,9 @@
               </li>
               <li class="active">Style Costing</li>
               <li class="top-nav-btn">
+                <a class="btn btn-sm btn-info hidden-print" href="/merch/style/bom-single-view/{{ $id }}?costingExport=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                  <i class="fa fa-file-excel-o"></i>
+                </a>
                 @if($style->bom_status == 1 && $style->costing_status == 1)
                 <a href='{{ url("merch/orders/create?stl_id=$style->stl_id")}}' class="btn btn-outline-success btn-sm pull-right"> <i class="ace-icon fa fa-cart-plus"></i> Process To Order</a>  &nbsp;
                 @endif
@@ -62,15 +65,18 @@
                                                 <tr class="text-center active">
 
                                                     <th width="150" class="vertical-align">Item Description</th>
-                                                    <th width="100" class="vertical-align">Color</th>
-                                                    <th width="80" class="vertical-align">Size / Width</th>
                                                     <th width="130" class="vertical-align">Supplier</th>
-                                                    <th width="130" class="vertical-align">Article</th>
+                                                    <th width="130" class="vertical-align">Article No /<br>Item Code </th>
+                                                    <th width="100" class="vertical-align">Color /<br> Shade</th>
+                                                    <th width="80" class="vertical-align">Size / Width</th>
+                                                    <th width="80" class="vertical-align">Thread Brand</th>
+                                                    <th width="80" class="vertical-align">UOM</th>
+                                                    
 
                                                     {{-- <th width="80" class="vertical-align">Cost</th> --}}
                                                     <th width="70" class="vertical-align p-1" >Consum- ption</th>
                                                     <th width="80" class="vertical-align">Extra (%)</th>
-                                                    <th width="80" class="vertical-align">UOM</th>
+                                                    
 
                                                     <th width="80" class="vertical-align">Terms</th>
                                                     <th width="80" class="vertical-align">FOB</th>
@@ -83,7 +89,7 @@
                                             @foreach($itemCategory as $itemCat)
                                             <tbody>
                                                 <tr class="table-active">
-                                                    <td colspan="14"><h5 class="capilize">{{ $itemCat->mcat_name }}</h5></td>
+                                                    <td colspan="15"><h5 class="capilize">{{ $itemCat->mcat_name }}</h5></td>
                                                 </tr>
                                                 @if(count($groupStyleBom) > 0 && isset($groupStyleBom[$itemCat->mcat_id]))
                                                   @foreach($groupStyleBom[$itemCat->mcat_id] as $itemBom)
@@ -98,13 +104,16 @@
                                                           <br>
                                                           {{ $itemBom->item_description }}
                                                       </td>
-                                                      <td> {{ $getColor[$itemBom->clr_id]->clr_name??'' }} </td>
-                                                      <td> {{ $itemBom->size }} </td>
                                                       <td> {{ $getSupplier[$itemBom->mr_supplier_sup_id]->sup_name??'' }} </td>
                                                       <td> {{ $getArticle[$itemBom->mr_article_id]->art_name??'' }} </td>
+                                                      <td> {{ $getColor[$itemBom->clr_id]->clr_name??'' }} </td>
+                                                      <td> {{ $itemBom->size }} </td>
+                                                      <td> {{ $itemBom->thread_brand }} </td>
+                                                      <td> {{ $itemBom->uom }} </td>
+                                                      
                                                       <td><p class="consumption">{{ $itemBom->consumption }}</p></td>
                                                       <td><p class="extra">{{ $itemBom->extra_percent }}</p></td>
-                                                      <td> {{ $itemBom->uom }} </td>
+                                                    
                                                       <td>
 {{--                                                        <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline ">--}}
 {{--                                                          <input type="radio" id="FOB-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" name="terms-{{ $itemBom->mcat_id}}{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="custom-control-input bg-primary terms" value="FOB" @if($itemBom->bom_term == 'FOB') checked @endif >--}}

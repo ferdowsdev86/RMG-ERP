@@ -32,6 +32,10 @@
     .table-bordered th, .table-bordered td {
       border: 1px solid #aeaeae99;
     }
+    .table tbody + tbody {
+        border-top: 0px solid #dee2e6;
+    }
+    td span p{display: inline;}
 </style>
 @endpush
 <div class="main-content">

@@ -14,7 +14,7 @@
     }
     #example th:nth-child(3) select{
       width: 120px !important;
-    } 
+    }
     #example th:nth-child(4) select{
       width: 80px !important;
     }
@@ -33,12 +33,36 @@
     #example th:nth-child(11) input{
       width: 70px !important;
     }
-    
+
     .text-warning {
         color: #c49090!important;
     }
     table.dataTable thead>tr>td.sorting, table.dataTable thead>tr>td.sorting_asc, table.dataTable thead>tr>td.sorting_desc, table.dataTable thead>tr>th.sorting, table.dataTable thead>tr>th.sorting_asc, table.dataTable thead>tr>th.sorting_desc {
         padding-right: 16px;
+    }
+
+    .dropdown-menu{
+        min-width: 60px !important;
+    }
+
+    .dropdown-toggle::after {
+        display: none;
+        content: "none";
+    }
+
+    .fa-pencil {
+        color: #089bab;
+    }
+    .la-clipboard-list {
+        color: #fda363;
+    }
+    .la-file-invoice-dollar {
+        color: #0ed3fe;
+    }
+
+    .la-cog{
+        font-weight:900 ;
+        font-size: 20px !important;
     }
 </style>
 @endpush
@@ -128,10 +152,10 @@ $(document).on('click', '.add-new', function() {
           console.log(reject);
         }
     });
-    
+
 });
-$(document).ready(function(){ 
-    
+$(document).ready(function(){
+
     var searchable = [1,4,5, 6, 7,10];
     var selectable = [2,3];
     var exportColName = ['Order No','Unit','Buyer', 'Style No','PO Number', 'Color', 'Country', 'Quantity', 'Ex-fty Date'];
@@ -148,18 +172,18 @@ $(document).ready(function(){
         },
         responsive: true,
         serverSide: true,
-        pagingType: "full_numbers", 
+        pagingType: "full_numbers",
         ajax: {
            url: '{!! url("merch/po-list") !!}',
            type: "GET",
            headers: {
                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
-           } 
-        }, 
+           }
+        },
         dom: "lBftrip",
-        buttons: [   
+        buttons: [
           {
-              extend: 'csv', 
+              extend: 'csv',
               className: 'btn btn-sm btn-success',
               title: 'Order list',
               header: true,
@@ -174,9 +198,9 @@ $(document).ready(function(){
               },
               "action": allExport,
               messageTop: ''
-          }, 
+          },
           {
-              extend: 'excel', 
+              extend: 'excel',
               className: 'btn btn-sm btn-warning',
               title: 'Order list',
               header: true,
@@ -191,10 +215,10 @@ $(document).ready(function(){
               },
               "action": allExport,
               messageTop: ''
-          }, 
+          },
           {
-              extend: 'pdf', 
-              className: 'btn btn-sm btn-primary', 
+              extend: 'pdf',
+              className: 'btn btn-sm btn-primary',
               title: 'Order list',
               header: true,
               footer: false,
@@ -208,9 +232,9 @@ $(document).ready(function(){
               },
               "action": allExport,
               messageTop: ''
-          }, 
+          },
           {
-              extend: 'print', 
+              extend: 'print',
               className: 'btn btn-sm btn-default',
               title: '',
               header: true,
@@ -225,9 +249,9 @@ $(document).ready(function(){
               },
               "action": allExport,
               messageTop: customReportHeader('Order list', { })
-          } 
+          }
         ],
-        columns: [  
+        columns: [
             { data: 'DT_RowIndex', name: 'DT_RowIndex' },
             { data: 'order_code', name: 'order_code' },
             { data: 'hr_unit_name', name: 'hr_unit_name' },
@@ -242,13 +266,13 @@ $(document).ready(function(){
             { data: 'action', name: 'action', orderable: false, searchable: false }
         ],
 
-        initComplete: function () {   
+        initComplete: function () {
             var api =  this.api();
 
-            // Apply the search 
+            // Apply the search
             api.columns(searchable).every(function () {
-                var column = this; 
-                var input = document.createElement("input"); 
+                var column = this;
+                var input = document.createElement("input");
                 input.setAttribute('placeholder', $(column.header()).text());
                 input.setAttribute('style', 'width: 120px; height:25px; border:1px solid whitesmoke;');
 
@@ -270,7 +294,7 @@ $(document).ready(function(){
                         var val = $.fn.dataTable.util.escapeRegex(
                             $(this).val()
                         );
-                        
+
                         column.search(val ? '^'+val+'$' : '', true, false ).draw();
                         column.search(val ? val.toUpperCase().replace("'S","").replace( /&/g, '&amp;' ): '', true, false ).draw();
                         e.stopPropagation();
@@ -282,8 +306,8 @@ $(document).ready(function(){
             // }, 1000);
             });
         }
-   }); 
-}); 
+   });
+});
 </script>
 @endpush
 @endsection

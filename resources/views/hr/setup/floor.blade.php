@@ -25,7 +25,7 @@
                 <div class="panel-heading">
                     <h6>
                         Floor
-                        <a class="btn btn-primary pull-right" href="#list">Floor List</a>
+                        
                     </h6>
                 </div> 
                 <div class="panel-body">
@@ -46,9 +46,6 @@
                                     <input type="text" id="hr_floor_name" name="hr_floor_name" placeholder="Floor name" class="form-control" required/>
                                     <label  for="hr_floor_name" > Floor Name  </label>
                                 </div>
-
-                                
-                                
                             </div>
                             <div class="col-sm-4">
                                 <div class="form-group has-float-label">
@@ -56,15 +53,10 @@
                                     <label  for="hr_floor_name_bn" > ফ্লোর (বাংলা) </label>
                                 </div>
                                 <div class="form-group"> 
-                                    <button class="btn pull-right btn-primary" type="submit">Submit</button>
+                                    <button class="btn pull-right btn-primary" type="submit"><i class="fa fa-save"></i> Submit</button>
                                 </div>
                                 
-                            </div>
-                                 
-
-                            
-
-                                
+                            </div>  
                         </div>    
                             
                     </form> 
@@ -87,6 +79,7 @@
                                 <table id="global-datatable" class="table table-striped table-bordered" style="display: block;width: 100%;">
                                     <thead>
                                         <tr>
+                                            <th style="width: 8%;">SL</th>
                                             <th style="width: 30%;">Unit Name</th>
                                             <th style="width: 20%;">Floor Name</th>
                                             <th style="width: 20%;">ফ্লোর (বাংলা)</th>
@@ -94,8 +87,10 @@
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        @php $i=0; @endphp
                                         @foreach($floors as $floor)
                                         <tr>
+                                            <td>{{ ++$i }}</td>
                                             <td>{{ $floor->hr_unit_name }}</td>
                                             <td>{{ $floor->hr_floor_name }}</td>
                                             <td>{{ $floor->hr_floor_name_bn }}</td>

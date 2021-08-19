@@ -588,7 +588,7 @@ class BenefitController extends Controller
     public function promotionList()
     {
         return view('hr/payroll/promotion_list');
-    }
+    promotion
 
     public function promotionListData(Request $request)
     {

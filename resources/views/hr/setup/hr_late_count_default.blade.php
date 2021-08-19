@@ -50,8 +50,8 @@
                                 <label for="default_value"> Default Value </label>
                             </div>
                             <div class="form-group">
-                                <button class="btn btn-success btn-xs" type="submit">
-                                    <i class="ace-icon fa fa-check bigger-110"></i> Submit
+                                <button class="btn btn-success btn-md" type="submit">
+                                    <i class="ace-icon fa fa-check bigger-110"></i> Save
                                 </button>
                             </div>
                         </form> 

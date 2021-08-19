@@ -162,6 +162,14 @@
                                 <td>
                                     <p style="margin:0;padding:0;text-align: center;">
                                         {{ eng_to_bn($emp->gross) }}
+                                        @if(isset($salaryIncrement[$emp->as_id]) && $salaryIncrement[$emp->as_id] != null)
+                                           <br>
+
+                                           <p style="font-size:11px;margin:0;padding:0;color:blueviolet">বর্ধিত বেতন:</p>
+                                            <p style="font-size:11px;margin:0;padding:0;color:blueviolet">
+                                                {{ Custom::engToBnConvert($salaryIncrement[$emp->as_id]->increment_amount??'0.00') }}
+                                            </p>
+                                        @endif
                                     </p>
                                 </td>
                                 <td>

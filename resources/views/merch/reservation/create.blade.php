@@ -67,12 +67,12 @@
 				    </div>
 		    	</div>
 		    </div>
-		    <div class="form-group">
+		    {{-- <div class="form-group">
 		    	<div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
                   <input type="checkbox" name="order_check" class="custom-control-input bg-primary" value="0" id="order-check" >
                   <label class="custom-control-label cursor-pointer" for="order-check"> Order Entry</label>
                 </div>
-		    </div>
+		    </div> --}}
 		    <div id="order-entry-section" style="display: none">
 		    	<input type="hidden" name="res_id" value="0">
 		    	<div class="row">

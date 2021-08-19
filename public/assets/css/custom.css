@@ -858,6 +858,7 @@ div#choice_2_div {
 .adv-info .profile-info-value {
     text-align: left;
 }
+
 .btn-group i{
     font-size: 16px;
 
@@ -1455,3 +1456,27 @@ Global Modal Menu CSS
     margin: 0;
     padding: 0;
 }
+/*-- Action icon ---*/
+
+.icon-color-edit {
+color: #089bab;
+}
+.icon-color-bom {
+color: #fda363;
+}
+.icon-color-costing {
+color: #0ed3fe;
+}
+
+.icon-action{
+color:#089bab ;
+}
+.action-icon-group {
+font-size: 20px !important;
+}
+
+.icon-color-orderTOpo {
+color:#2fa360 ;
+}
+
+

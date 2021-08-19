@@ -36,6 +36,7 @@ class JobCardRepository
         $row['year'] = date('Y', strtotime($value['month_year']));
         $row['totalDay'] = Carbon::parse($row['yearMonth'])->daysInMonth;
         $row['tableName'] = get_att_table($employee['as_unit_id']);
+        $row['modelName'] = get_att_model($employee['as_unit_id']);
         $row = array_merge($row, $employee->toArray());
 
         $basicInfo = $this->attProcess->getEmployeeMonthStartNEndInfo($row);
@@ -91,6 +92,8 @@ class JobCardRepository
         if($value['yearMonth'] < date('Y-m')){
             $value = $this->employeePreviousInfo($value);
         }
+        // absent info
+        $absentDate = $this->attProcess->getEmployeeAbsentInfoWithComment($value);
         // month lock check 
         $lock['unit_id']  = $value['as_unit_id'];
         $lock['month']  = $value['month'];
@@ -107,6 +110,7 @@ class JobCardRepository
         $data['presentDate'] = $presentDate;
         $data['outsideDate'] = $outsideDate;
         $data['specialAttDate'] = $specialAttDate;
+        $data['absentDate'] = $absentDate;
         $data['unit'] = unit_by_id();
         $data['section'] = section_by_id();
         $data['designation'] = designation_by_id();

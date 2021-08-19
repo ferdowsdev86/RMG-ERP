@@ -118,6 +118,7 @@ if(!function_exists('brand_by_id')){
 
     }
 }
+
 if(!function_exists('season_by_id')){
     function season_by_id()
     {

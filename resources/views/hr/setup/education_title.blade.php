@@ -25,7 +25,7 @@
                             @csrf
                             <div class="form-group">
                                 <label for="id"> Education Level  </label>
-                                {{ Form::select('id', $levelList, null, ['placeholder'=>'Select Education Level', 'id'=>'id', 'class'=> 'form-control', 'data-validation' => 'required']) }}  
+                                {{ Form::select('education_level_id', $levelList, null, ['placeholder'=>'Select Education Level', 'id'=>'id', 'class'=> 'form-control', 'data-validation' => 'required']) }}  
                             </div> 
 
                             <div class="form-group">
@@ -48,14 +48,17 @@
                         <table id="global-datatable" class="table table-striped table-bordered">
                             <thead>
                                 <tr>
+                                    <th>SL</th>
                                     <th>Degree</th>
                                     <th>Education Level</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody>
+                                @php $i=0; @endphp
                                 @foreach($degrees as $degree)
                                 <tr>
+                                    <td>{{ ++$i }}</td>
                                     <td>{{ $degree->education_degree_title }}</td>
                                     <td>{{ $degree->education_level_title }}</td>
                                     <td>

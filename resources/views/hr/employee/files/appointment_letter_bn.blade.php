@@ -237,7 +237,7 @@
                     <p>সংশ্লিষ্ট ব্যবস্থাপক</p>
                 </div>
                 <div style="width: 30%;text-align: center;">
-                    @if($emp->as_unit_id == 2)
+                    @if($emp->as_unit_id == 2 || $emp->as_unit_id == 3)
                         <img style="height: 40px;padding-top: -35px;" src="{{asset($un['signature'])}}"><br>
                     @endif
                     ---------------- <br>

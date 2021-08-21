@@ -151,7 +151,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 
 	// Costing
 	Route::get('po-costing/{id}', 'PO\CostingController@show');
-	Route::get('po-costing_single/{id}', 'PO\CostingController@costing_single');
+	Route::get('po-excel-view/{id}', 'PO\CostingController@single_view');
 	Route::post('po-costing-ajax-store', 'PO\CostingController@ajaxStore');
 });
 

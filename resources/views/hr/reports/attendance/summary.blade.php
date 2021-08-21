@@ -349,10 +349,10 @@
 							<td class="cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}})">{{$libSubSection[$key4]['hr_subsec_name']??''}}</td>
 							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}})">{{$subsection->t}}</td>
 							<td class="center">{{$ct}}</td>
-							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}}, 'P')">{{$subsection->p}}</td>
-							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}}, 'A')">{{$subsection->a}}</td>
-							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}},'H')">{{$subsection->h}}</td>
-							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}},'L')">{{$subsection->l}}</td>
+							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's present employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}}, 'P')">{{$subsection->p}}</td>
+							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's absent employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}}, 'A')">{{$subsection->a}}</td>
+							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's holiday employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}},'H')">{{$subsection->h}}</td>
+							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's on leave employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}},'L')">{{$subsection->l}}</td>
 
 							<td class="center @if($per > 80)bg-danger @elseif($per > 50)bg-warning @elseif($per > 0)bg-shadow @endif ">
 								{{$per}}
@@ -370,12 +370,12 @@
 
 								@endphp
 								<th >Total</th>
-								<th class="center">{{$st}}</th>
+								<th class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's employees" onclick="fetchEmployeeList('section',{{$key3}},{{$key}})">{{$st}}</th>
 								<th class="center">{{$sotu}}</th>
-								<th class="center">{{$section->sum('p')}}</th>
-								<th class="center">{{$sab}}</th>
-								<th class="center">{{$section->sum('h')}}</th>
-								<th class="center">{{$section->sum('l')}}</th>
+								<th class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's present employees" onclick="fetchEmployeeList('section',{{$key3}},{{$key}}, 'P')">{{$section->sum('p')}}</th>
+								<th class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's absent employees" onclick="fetchEmployeeList('section',{{$key3}},{{$key}}, 'A')">{{$sab}}</th>
+								<th class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's holiday employees" onclick="fetchEmployeeList('section',{{$key3}},{{$key}},'H')">{{$section->sum('h')}}</th>
+								<th class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's on leave employees" onclick="fetchEmployeeList('section',{{$key3}},{{$key}},'L')">{{$section->sum('l')}}</th>
 								<th class="center @if($stperot > 80)bg-danger @elseif($stperot > 50)bg-warning @elseif($stperot > 0)bg-shadow @endif ">
 										{{$stperot}}
 								</th>

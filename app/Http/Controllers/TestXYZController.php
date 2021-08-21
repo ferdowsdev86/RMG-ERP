@@ -613,6 +613,83 @@ class TestXYZController extends Controller
         }
         return ($data);
     }
+
+    public function ceilBill(){
+        $date = '2021-07-';
+        $data = [];
+        $insert = [];
+        $getBill = DB::table('hr_bill')
+            ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
+            ->whereBetween('bill_date', ['2021-07-01', '2021-07-18'])
+            ->where('bill_type', 1)
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+        for ($i=01; $i <= 18; $i++) { 
+            $day = date('Y-m-d', strtotime($date.$i));
+            $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+            $getatt = DB::table('hr_attendance_ceil AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location')
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
+            ->join('hr_shift AS s', function($q){
+                $q->on('s.hr_shift_code', 'm.hr_shift_code');
+            })
+            ->where('m.in_date', $day)
+            //->where('m.out_time', '>', $addEndDate.' 00:00:59')
+            //->where('m.out_time', '>', $day.' 22:59:59')
+            ->where('m.out_time', '<', $day.' 20:29:59')
+            //->where('in_time', '<', $day.' 11:00:00')
+            ->where('s.hr_shift_night_flag', 0)
+            ->whereIn('b.as_location', [7])
+            //->whereNotIn('b.as_location', [12,13])
+            ->where('b.as_subsection_id', '!=', 108)
+            // ->whereIn('b.as_designation_id', [436, 432, 225, 354])
+            //->whereIn('s.hr_shift_code', ['C1'])
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+            //return $getatt;
+            foreach ($getatt as $att) {
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
+
+                    //$data[] = $att;
+                    // $insert[] = [
+                    //     'as_id' => $att->as_id,
+                    //     'bill_date' => $att->in_date,
+                    //     'bill_type' => 1,
+                    //     'amount' => 30,
+                    //     'pay_status' => 0
+                    // ];
+                
+                }
+                elseif(isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type == 1){
+                    $data[] = $getBill[$att->in_date.$att->as_id];
+                    // DB::table('hr_bill')
+                    // ->where('bill_date', $att->in_date)
+                    // ->where('as_id', $att->as_id)
+                    // ->delete();
+                    // DB::table('hr_bill')
+                    // ->where('bill_date', $att->in_date)
+                    // ->where('as_id', $att->as_id)
+                    // ->update([
+                    //     'bill_type' => 2,
+                    //     'amount' => 70
+                    // ]);
+                }
+            }
+
+        }
+        return ($data);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        return 'success';
+    }
     public function tiffinBillCheck()
     {
         $date = '2021-04-';
@@ -756,15 +833,26 @@ class TestXYZController extends Controller
     public function billUpdate()
     {
         $getBill = DB::table("hr_bill AS t")
-        ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id')
+        ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_section_id', 'b.as_ot')
         ->leftJoin('hr_as_basic_info AS b', function($q){
             $q->on('b.as_id', 't.as_id');
         })
-        ->where('t.bill_type', 4)
-        ->where('b.as_unit_id', 2)
-        ->where('b.as_location', 7)
-        ->update(['pay_status' => 1, 'pay_date'=>date('Y-m-d')]);
-        return $getBill;
+        ->where('t.bill_type', 1)
+        ->whereBetween('t.bill_date', ['2021-07-01', '2021-07-31'])
+        ->whereIn('b.as_unit_id', [2])
+        //->where('b.as_ot', 1)
+        ->whereIn('b.as_section_id', [127,171])
+        ->whereIn('b.as_designation_id', [255,256, 271, 272, 302, 315, 355, 371])
+        //->whereIn('b.as_section_id', [124,170])
+        //->whereIn('b.as_designation_id', [225,354, 432, 436])
+        //->where('t.pay_status', 1)
+        
+        //->groupBy('as_id', true);
+        ->whereIn('b.as_location', [7])
+        ->where('t.amount', 30)
+        //->get();
+        ->update(['amount' => 40]);
+        return ($getBill);
 
     }
     public function summaryReport()

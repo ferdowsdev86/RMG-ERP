@@ -13,8 +13,8 @@
 	}
 </style>
 <div class="panel">
-	<div class="panel-body">
-		<button id="shiftDropdown" class="btn btn-outline-primary hidden-print" data-toggle="tooltip" data-placement="top" title="" data-original-title="Filter Shift" style="position: absolute; top: 15px; right: 300px;"><i class="fa fa-filter"></i></button>
+	<div class="panel-body" style="position:relative;">
+		<button id="shiftDropdown" class="btn btn-outline-primary hidden-print" data-toggle="tooltip" data-placement="top" title="" data-original-title="Filter Shift" style="position: absolute;top: -43px;right: 270px;"><i class="fa fa-filter"></i></button>
 		<div class="shift-filter" >
 			<center><b class="mb-2">Shifts</b></center>
 			@foreach($selshift as $key => $sf)

@@ -139,6 +139,7 @@ class RecruitController extends Controller
             foreach ($validator->errors()->all() as $message){
                 toastr()->error($message);
             }
+            return back()->withInput();
         }
 
         $input = $request->except('_token');

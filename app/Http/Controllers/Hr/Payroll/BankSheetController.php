@@ -13,23 +13,17 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class BankSheetController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-
-        $data['yearMonth'] = $request->year_month ?? date('Y-m');
+        $yearMonth = $request->year_month??date('Y-m', strtotime('-1 month'));
+        $data['yearMonth'] = $yearMonth;
         $data['months'] = monthly_navbar($data['yearMonth']);
-
-        $unitList = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id');
-
-        $locationList = collect(location_by_id())->pluck('hr_location_name', 'hr_location_id');
-        $salaryMax = Benefits::getSalaryRangeMax();
-        return view('hr/payroll/bank_part.index', compact('unitList', 'locationList', 'salaryMax'), $data);
+        $data['salaryMax'] = Benefits::getSalaryRangeMax();
+        return view('hr/payroll/bank_part.index', $data);
     }
 
     public function report(Request $request)
     {
-
-
         $input = $request->all();
         // return $input;
         try {

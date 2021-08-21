@@ -39,7 +39,6 @@ class BenefitController extends Controller
 
     public function benefitStore(Request $request)
     {
-        $user= Auth::user()->associate_id;
         $validator= Validator::make($request->all(), [
             'ben_joining_salary'  => 'required',
             'salary_type'         => 'required',
@@ -50,10 +49,6 @@ class BenefitController extends Controller
             'ben_food'            => 'required'
         ]);
 
-        /*$validator->sometimes('ben_as_id', 'unique:hr_benefits', function($request) {
-            return $request->ben_id != '';
-        });*/
-
         $validator->sometimes('ben_cash_amount', 'required', function($request) {
             return $request->salary_type == 'Cash';
         });
@@ -61,76 +56,70 @@ class BenefitController extends Controller
             return $request->salary_type == 'Bank';
         });
 
-        if($validator->fails()) {
-            return back()
-                ->withErrors($validator)
-                ->withInput()
-                ->with('error', 'Please fillup all required fileds!.');
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
+            }
+            return back()->withInput();
         }
-       
+
+        $input = $request->all();
+        DB::beginTransaction();
         try {
-            $benefits = Benefits::where('ben_as_id', $request->ben_as_id)->first();
-            if(!$benefits){
-                $benefits= new Benefits();
-                $benefits->ben_as_id           = $request->ben_as_id ;
-                $benefits->ben_joining_salary  = $request->ben_joining_salary ;
+            $getBenefit = [
+                'ben_current_salary' => $request->ben_joining_salary,
+                'ben_cash_amount' => $request->ben_cash_amount??0,
+                'bank_name' => $request->bank_name??null,
+                'bank_no' => $request->bank_no??null,
+                'ben_bank_amount' => $request->ben_bank_amount??0,
+                'ben_tds_amount' => $request->ben_tds_amount??0,
+                'ben_basic' => $request->ben_basic,
+                'ben_house_rent' => $request->ben_house_rent,
+                'ben_medical' => $request->ben_medical,
+                'ben_transport' => $request->ben_transport,
+                'ben_food' => $request->ben_food,
+                'ben_status' => 1
+            ];
+            if($request->ben_id != null){
+                $getBenefit['updated_by'] = auth()->user()->id;
+                $benefits = Benefits::findOrFail($request->ben_id);
+                $benefits->update($getBenefit);
+            }else{
+                $getBenefit['ben_as_id'] = $request->ben_as_id;
+                $getBenefit['ben_joining_salary'] = $request->ben_joining_salary;
+                $getBenefit['created_by'] = auth()->user()->id;
+                Benefits::create($getBenefit);
             }
-            $benefits->ben_current_salary      = $request->ben_joining_salary ;
-            $benefits->ben_cash_amount         = $request->ben_cash_amount??0 ;
-            $benefits->bank_name               = $request->bank_name??null ;
-            $benefits->bank_no                 = $request->bank_no??null ;
-            $benefits->ben_bank_amount         = $request->ben_bank_amount??0 ;
-            $benefits->ben_tds_amount          = $request->ben_tds_amount??0 ;
-            $benefits->ben_basic               = $request->ben_basic ;
-            $benefits->ben_house_rent          = $request->ben_house_rent ;
-            $benefits->ben_medical             = $request->ben_medical ;
-            $benefits->ben_transport           = $request->ben_transport ;
-            $benefits->ben_food                = $request->ben_food;
-            $benefits->ben_status              = 1 ;
-            $benefits->ben_updated_by          = $user;
-            $benefits->ben_updated_at          = date('Y-m-d H:i:s');
 
-            if ($benefits->save())
-            {
-                // process salary
-                $emp = DB::table('hr_as_basic_info')->where('associate_id',$request->ben_as_id)->first();
-                $tableName = get_att_table($emp->as_unit_id);
+            // process salary
+            $emp = DB::table('hr_as_basic_info')->where('associate_id',$request->ben_as_id)->first();
+            $tableName = get_att_table($emp->as_unit_id);
 
-                $queue = (new ProcessUnitWiseSalary($tableName, date('m'), date('Y'), $emp->as_id, date('d')))
-                        ->onQueue('salarygenerate')
-                        ->delay(Carbon::now()->addSeconds(2));
-                        dispatch($queue);
+            $queue = (new ProcessUnitWiseSalary($tableName, date('m'), date('Y'), $emp->as_id, date('d')))
+                    ->onQueue('salarygenerate')
+                    ->delay(Carbon::now()->addSeconds(2));
+                    dispatch($queue);
 
-                // update previous month also
-                $yearMonth = date("Y-m-d", strtotime("-1 months"));
-                $lock['month'] = date('m', strtotime($yearMonth));
-                $lock['year'] = date('Y', strtotime($yearMonth));
-                $lock['unit_id'] = $emp->as_unit_id;
-                $lockActivity = monthly_activity_close($lock);
-                
-                if($lockActivity  == 0){
-                    
-                    $queue = (new ProcessUnitWiseSalary($tableName, $lock['month'], $lock['year'] , $emp->as_id, date('t', strtotime($yearMonth))))
-                            ->onQueue('salarygenerate')
-                            ->delay(Carbon::now()->addSeconds(2));
-                            dispatch($queue);
-                }
-
-               
-                log_file_write("Employee benefits updated successfully", $benefits->ben_id);
-
-                return redirect('hr/payroll/employee-benefit?associate_id='.$request->ben_as_id)
-                        ->withInput()
-                        ->with('success', 'Employee benefits updated successfully.');
-
+            // update previous month also
+            $yearMonth = date("Y-m-d", strtotime("-1 months"));
+            $lock['month'] = date('m', strtotime($yearMonth));
+            $lock['year'] = date('Y', strtotime($yearMonth));
+            $lock['unit_id'] = $emp->as_unit_id;
+            $lockActivity = monthly_activity_close($lock);
+            
+            if($lockActivity == 0){
+                $queue = (new ProcessUnitWiseSalary($tableName, $lock['month'], $lock['year'] , $emp->as_id, date('t', strtotime($yearMonth))))
+                    ->onQueue('salarygenerate')
+                    ->delay(Carbon::now()->addSeconds(2));
+                    dispatch($queue);
             }
-            else
-            {
-                return back()
-                        ->withInput()->with('error', 'Please try again.');
-                
-            }
+
+            DB::commit();
+            toastr()->success('Employee benefits updated successfully.');
+            return redirect('hr/payroll/employee-benefit?associate_id='.$request->ben_as_id)
+                    ->withInput();
         } catch (\Exception $e) {
+            DB::rollback();
             $bug = $e->getMessage();
             toastr()->error($bug);
             return back();
@@ -290,7 +279,7 @@ class BenefitController extends Controller
 
 
             //this code will add an extra column CHK to check whether one item is
-            //selected for that user or not, if seleted then we will show the checkbox as
+            //selected for that user or not, if selected then we will show the checkbox as
             //checked
             foreach ($other_bnf_items as $obi) {
                 $chk=false;
@@ -342,18 +331,18 @@ class BenefitController extends Controller
             DB::table('hr_benefits')
             ->where('ben_as_id', $request->ben_as_id)
             ->update([
-                'ben_as_id'               => $request->ben_as_id ,
-                'ben_current_salary'      => $request->ben_current_salary,
-                'ben_cash_amount'         => $request->ben_cash_amount,
-                'ben_bank_amount'         => $request->ben_bank_amount,
-                'ben_basic'               => $request->ben_basic,
-                'ben_house_rent'          => $request->ben_house_rent,
-                'ben_medical'             => $request->ben_medical,
-                'ben_transport'           => $request->ben_transport,
-                'ben_food'                => $request->ben_food,
-                'ben_status'              => 1 ,
-                'ben_updated_by'        => $user,
-                'ben_updated_at'        => date('Y-m-d H:i:s')
+                'ben_as_id'          => $request->ben_as_id ,
+                'ben_current_salary' => $request->ben_current_salary,
+                'ben_cash_amount'    => $request->ben_cash_amount,
+                'ben_bank_amount'    => $request->ben_bank_amount,
+                'ben_basic'          => $request->ben_basic,
+                'ben_house_rent'     => $request->ben_house_rent,
+                'ben_medical'        => $request->ben_medical,
+                'ben_transport'      => $request->ben_transport,
+                'ben_food'           => $request->ben_food,
+                'ben_status'         => 1 ,
+                'updated_by'         => auth()->user()->id,
+                'ben_updated_at'     => date('Y-m-d H:i:s')
             ]);
 
             // Full Salary Amount Update if Fixed checked
@@ -416,7 +405,7 @@ class BenefitController extends Controller
                 ->with('success', 'Benefit Updated Successfully!');
         }
     }
-    // Other Benefit Sote
+    // Other Benefit Store
     public function otherBenefitStore(Request $request){
         $user= Auth::user()->associate_id;
 
@@ -524,7 +513,7 @@ class BenefitController extends Controller
 
     //Arear salary give
     public function arearSalaryGive($associate_id){
-        //Arear Salary ----
+        //Area Salary ----
         $arrear_data = DB::table('hr_salary_adjust_master as b')->where('b.associate_id', $associate_id)
                 ->select([
                     'b.month',

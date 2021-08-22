@@ -22,6 +22,9 @@ use DB;
 use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
 
+use App\Exports\Merch\OrderCostingExport;
+use Maatwebsite\Excel\Facades\Excel;
+
 class CostingController extends Controller
 {
 	public function __construct()
@@ -329,5 +332,173 @@ class CostingController extends Controller
 	        $data['message'] = $bug;
 	        return response()->json($data);
     	}
+    }
+
+     public function costingSingleview(Request $request, $id)
+    {
+		try {
+			$data['order'] = OrderEntry::orderInfoWithStyle($id);
+            $data['uomList']  = DB::table('uom')->select('measurement_name as id','measurement_name AS text')->get();
+            //$uomList  = UOM::all();
+
+			if($data['order']  != null){
+
+				$uom = uom_by_id();
+  				$data['uom'] = collect($uom)->pluck('measurement_name','id');
+  				$data['getBom'] = DB::table('mr_order_bom_costing_booking AS b')
+                 ->select('b.id', 'b.mr_material_category_mcat_id AS mcat_id', 'b.mr_cat_item_id', 'c.order_qty', 'b.item_description', 'b.clr_id', 'b.size', 'b.mr_supplier_sup_id','b.thread_brand', 'b.mr_article_id', 'b.uom', 'b.consumption', 'b.garments_qty', 'b.extra_percent', DB::raw('(consumption/100)*extra_percent AS qty'), DB::raw('((consumption/100)*extra_percent)+consumption AS total'),
+					DB::raw('(((consumption/100)*extra_percent)+consumption)*c.order_qty as required_qty'),'b.sl', 'b.depends_on', 'b.order_id', 'b.stl_bom_id')
+				->where('b.order_id', $id)
+				->leftJoin('mr_order_entry as c', 'c.order_id','b.order_id')
+				->orderBy('b.sl', 'asc')
+				->get();
+
+
+
+				// dd($getBom);
+
+
+				if(count($data['getBom'] ) == 0){
+					$data['getBom']  = DB::table('mr_stl_bom_n_costing AS b')
+					->select('b.id', 'b.mr_material_category_mcat_id AS mcat_id', 'b.mr_cat_item_id', 'b.item_description', 'b.clr_id', 'b.size', 'b.mr_supplier_sup_id', 'b.mr_article_id', 'b.uom', 'b.consumption', 'b.extra_percent','b.gmt_qty', DB::raw('(consumption/100)*extra_percent AS qty'), DB::raw('((consumption/100)*extra_percent)+consumption AS total'), 'b.sl', 'b.id AS stl_bom_id')
+					->where('b.mr_style_stl_id', $order->mr_style_stl_id)
+					->orderBy('b.sl', 'asc')
+					->get();
+				}
+				// return $getBom;
+				$data['getSupplier'] = array();
+				$data['getArticle'] = array();
+				$data['getItems'] = array();
+				$data['groupBom'] = collect($data['getBom']->toArray())->groupBy('mcat_id',true);
+
+
+				if(count($data['getBom']) > 0){
+					// get Supplier
+					$data['getCat'] = array_keys($data['groupBom']->toArray());
+					$supplierData= DB::table('mr_supplier');
+					$supplierDataSql= $supplierData->toSql();
+					$data['getSupplier'] = DB::table('mr_supplier_item_type AS si')
+					->select('s.sup_id', 's.sup_name', 'si.mcat_id')
+					->join(DB::raw('(' . $supplierDataSql. ') AS s'), function($join)
+					 use ($supplierData ) {
+		                $join->on('s.sup_id','si.mr_supplier_sup_id')->addBinding($supplierData->getBindings());
+		            })
+	            	->whereIn('si.mcat_id', $data['getCat'])
+	            	->get()
+	            	->groupBy('mcat_id',true)
+	            	->toArray();
+///////////////
+
+	            	$data['getItemSupplier'] = array_column($data['getBom']->toArray(), 'mr_supplier_sup_id');
+	            	$data['getItemSup'] = array_unique($data['getItemSupplier']);
+	            	// get Article
+	            	$data['getArticle'] = DB::table('mr_article')
+	            	->select('id', 'art_name', 'mr_supplier_sup_id')
+	            	->whereIn('mr_supplier_sup_id', $data['getItemSup'])
+	            	->get()
+	            	->groupBy('mr_supplier_sup_id',true)
+	            	->toArray();
+
+	            	// item
+	            	// dd($itemsId);
+	            	$data['itemsId'] = array_column($data['getBom']->toArray(), 'mr_cat_item_id');
+	            	// dd($itemsId);
+	            	$data['getItems'] = DB::table('mr_cat_item AS i')
+		            ->select('i.id','i.item_name','i.item_code', 'i.dependent_on')
+		            ->whereIn('i.id', $data['itemsId'])
+		            ->get()
+		            ->keyBy('id')
+		            ->toArray();
+
+	            	$uomData = DB::table('uom');
+            		$data['uomData_sql'] = $uomData->toSql();
+
+	            	$data['getItemUom'] = DB::table('mr_cat_item_uom AS iu')
+	            	->select('u.id AS id', 'u.measurement_name AS text','iu.mr_cat_item_id')
+	            	->whereIn('iu.mr_cat_item_id', $data['itemsId'])
+	            	->leftjoin(DB::raw('(' . $data['uomData_sql']. ') AS u'), function($join) use ($uomData) {
+		                $join->on('iu.uom_id','u.id')->addBinding($uomData->getBindings());
+		            })
+	            	->get()
+	            	->groupBy('mr_cat_item_id',true)
+	            	->toArray();
+	            	// return $getItemUom;
+	            	foreach ($data['getItems'] as $key => $item) {
+	            		if(isset($data['getItemUom'][$item->id])){
+	            			$data['itemUom']  = collect($data['getItemUom'][$item->id])->pluck('text', 'id');
+	            			$data['item'] = (object)[];
+	            			$data['item']->uom = $data['itemUom'] ;
+	            		}else{
+	            			$data['item'] = (object)[];
+
+	            			$data['item'] = $uom;
+	            		}
+	            	}
+				}
+
+				// dd($data['getBom']);
+
+			    $data['samples'] = SampleStyle::getStyleIdWiseSampleName($data['order']->mr_style_stl_id);
+			    $data['operations'] = OperationCost::getStyleIdWiseOperationCostName($data['order']->mr_style_stl_id);
+			    $data['machines'] = StyleSpecialMachine::getStyleIdWiseSpMachineName($data['order']->mr_style_stl_id);
+			    $data['getColor'] = DB::table("mr_material_color")->select('clr_id AS id', 'clr_name AS text')->get();
+			    $data['itemCategory'] = item_category_by_id();
+			    $data['getUnit'] = unit_by_id();
+			    $data['getBuyer'] = buyer_by_id();
+
+			     $data['excelVieworder']= DB::table('mr_order_entry AS c')
+                ->select('j.hr_unit_name','c.order_code','h.stl_no','g.b_name','c.order_qty')
+				->where('c.order_id', $id)
+				->leftJoin('mr_buyer as g', 'g.b_id','c.mr_buyer_b_id')
+				->leftJoin('mr_style as h', 'h.stl_id','c.mr_style_stl_id')
+				->leftJoin('hr_unit as j', 'j.hr_unit_id','c.unit_id')
+				->first();
+
+				// dd($excelVieworder);
+
+			    $data['excelView']= DB::table('mr_order_bom_costing_booking AS b')
+                 ->select('j.hr_unit_name','c.order_code','h.stl_no','g.b_name','e.item_name','f.art_name','d.sup_name','b.id', 'b.mr_material_category_mcat_id AS mcat_id', 'b.mr_cat_item_id', 'c.order_qty', 'b.item_description', 'b.clr_id', 'b.size', 'b.mr_supplier_sup_id','b.thread_brand', 'b.mr_article_id', 'b.uom', 'b.consumption', 'b.garments_qty', 'b.extra_percent', DB::raw('(consumption/100)*extra_percent AS qty'), DB::raw('((consumption/100)*extra_percent)+consumption AS total'),'b.bom_term','b.precost_fob','b.precost_lc','b.precost_freight',DB::raw('round(b.precost_fob+b.precost_lc+b.precost_freight,4) AS unitPrice'),
+                 	DB::raw('round((b.precost_fob+b.precost_lc+b.precost_freight)*(((consumption/100)*extra_percent)+consumption),4) AS totalPrice'),
+					DB::raw('(((consumption/100)*extra_percent)+consumption)*c.order_qty as required_qty'),DB::raw('((((consumption/100)*extra_percent)+consumption)*c.order_qty)*round((b.precost_fob+b.precost_lc+b.precost_freight)*(((consumption/100)*extra_percent)+consumption),4) as totalvalue'),'b.sl', 'b.depends_on', 'b.order_id', 'b.stl_bom_id')
+				->where('b.order_id', $id)
+				->leftJoin('mr_order_entry as c', 'c.order_id','b.order_id')
+				->leftJoin('mr_supplier as d', 'd.sup_id','b.mr_supplier_sup_id')
+				->leftJoin('mr_cat_item as e', 'e.id','b.mr_cat_item_id')
+				->leftJoin('mr_article as f', 'f.id','b.mr_article_id')
+				->leftJoin('mr_buyer as g', 'g.b_id','c.mr_buyer_b_id')
+				->leftJoin('mr_style as h', 'h.stl_id','b.mr_style_stl_id')
+				->leftJoin('hr_unit as j', 'j.hr_unit_id','c.unit_id')
+				->orderBy('b.sl', 'asc')
+				->get();
+
+				// $data['costexcelview']=DB::table(mr_order_bom_costing_booking)
+				// dd($excelView);
+               
+               // dd($request->export);
+               /// For Order download
+                if($request->export=='excel'){
+							$filename = 'Order-costing';
+							$filename .= '.xlsx';
+							return Excel::download(new OrderCostingExport($data), $filename);
+						}
+
+ 
+				// if($request->export=='excel'){
+				// 			$filename = 'Order-Costing';
+				// 			$filename .= '.xlsx';
+				// 			return Excel::download(new OrderCostingExport($data), $filename);
+				// 		}	
+
+			    //dd($getColor);
+			    return view('merch.order_bom.orderSingleView', $data);
+			}
+			toastr()->error("Order Not Found!");
+			return back();
+		} catch (\Exception $e) {
+			// dd($e);
+			$bug = $e->getMessage();
+		    toastr()->error($bug);
+		    return back();
+		}
     }
 }

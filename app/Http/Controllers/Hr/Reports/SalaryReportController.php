@@ -212,4 +212,18 @@ class SalaryReportController extends Controller
         }
         return $voucher;
     }
+
+    public function salaryAudit(Request $request)
+    {
+        
+        $getSalary = $this->processSalary($request);
+        dd($getSalary);
+        $result = $this->salary->getSalaryReport($request, $getSalary);
+        if(isset($request->export)){
+            $filename = 'Salary Report - ';
+            $filename .= '.xlsx';
+            return Excel::download(new SalarySheetExport($result, 'report'), $filename);
+        }
+        return view('hr.reports.salary.report', $result)->render();
+    }
 }

@@ -125,6 +125,8 @@
                                             <label for="prd_type_id" > Product Type  </label>
                                         </div>
 
+                                    
+
                                         <div class="form-group has-float-label select-search-group">
                                             {{ Form::select('gmt_id', $garmentsType, null, ['placeholder'=>'Please Select Garments Type', 'id'=>'gmt_id', 'class'=> 'form-control', 'required' => 'required']) }}
                                             <label for="gmt_id" > Garments Type  </label>
@@ -195,12 +197,16 @@
                                         </div>
 
                                                                                 
-                                   {{-- <div class="form-group file-zone">
+
+                                   <div class="form-group file-zone ">
+
                                         <label> Techpack Upload </label>
                                         <input type="file" name="techpack" id="techpack" data-validation="mime size" data-validation-allowing="docx, doc, pdf, jpg, png, jpeg" data-validation-max-size="1M"
                                         data-validation-error-msg-size="You can not upload file larger than 1MB" data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
                                         <span id="upload_error" class="red" style="display: none; font-size: 14px;">You can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(<1 MB).</span>
-                                        </div>  --}}
+
+                                    </div> 
+
                                     </div>
                                     <div class="col-sm-12">
 
@@ -244,8 +250,8 @@
                                             @hasanyrole("Super Admin|merchandiser")
                                                 <a id="size-group-buyer" href="{{ url('/merch/setup/productsize?buyer=&&p_type=')}}" target="_blank" class="addart btn btn-sm btn-info" ><i class="fa fa-plus"></i></a>
                                             @endhasanyrole
-                                        </div>
-                                        <div  id="show_selected_size_group" ></div>
+                                    </div>
+                                    <div  id="show_selected_size_group" ></div>
 
 
 
@@ -336,6 +342,7 @@
 </div>
 </div>
 </div>
+
 <!-- Product Type -->
 <div class="modal fade" id="new_product" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
     <div class="modal-dialog" role="document">
@@ -780,6 +787,7 @@ $(document).ready(function()
         }
     });
     //buyer id and product id send
+
     $("#b_id").on("change",function(){
 
       var b_id=$(this).val();
@@ -804,6 +812,7 @@ $(document).ready(function()
   });
 
     //Show Selected Wash Type from Modal
+
     var sgmodal = $("#right_modal_item");
     $("body").on("click", "#sizeGroupModalDone", function(e) {
         var selectedData="";
@@ -839,6 +848,7 @@ $(document).ready(function()
     });
 
     //Show Selected Wash Type from Modal
+
     var wmodal = $("#washTypeSelectModal");
     $("body").on("click", "#washTypeSelectModalDone", function(e) {
         var data="";

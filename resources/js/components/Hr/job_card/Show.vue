@@ -16,34 +16,16 @@
                     <th width="10%">OT Hour</th>
                 </tr>
             </thead>
-            <tbody>
-                <tr v-if="jobcard.info.totalDay === 0">
-                    <td colspan="8" class="text-center">No Record Found!</td>
-                </tr>
-                <template v-else v-for="(i) in range(jobcard.info.firstDayMonth, jobcard.info.lastDayMonth)">
-                  <tr v-if="jobcard.specialAttDate[i]">
-                    <td>{{ i }}</td>
-                    <td class="bg-dark text-white">Present</td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td>
-                      <p v-if="jobcard.specialAttDate[i].in_time != '' && jobcard.specialAttDate[i].in_time != null">
-                        {{ jobcard.specialAttDate[i].in_time | moment('HH:mm:ss') }}
-                      </p>
-                    </td>
-                    <td>
-                      <p v-if="jobcard.specialAttDate[i].out_time != ''">
-                        {{ jobcard.specialAttDate[i].out_time | moment('HH:mm:ss') }}
-                      </p>
-                    </td>
-                    <td>
-                        {{ $helpers.numberToTimeClockFormat(jobcard.specialAttDate[i].ot_hour) }}
-                    </td>
-                  </tr>
-                  <viewSingleCard :card="jobcard" :date="i"  :mode="'show'"></viewSingleCard>
-                </template>
-            </tbody>
+            <template v-if="jobcard.info.totalDay === 0">
+                <tbody>
+                    <tr>
+                        <td colspan="8" class="text-center">No Record Found!</td>
+                    </tr>
+                </tbody>
+            </template>
+            <template v-else v-for="(i) in range(jobcard.info.firstDayMonth, jobcard.info.lastDayMonth)">
+              <viewSingleCard :card="jobcard" :date="i"  :mode="'show'"></viewSingleCard>
+            </template>
             <tfoot style="border-top:2px double #999">
                 <tr>
                     <th style="text-align:right">Total present</th>

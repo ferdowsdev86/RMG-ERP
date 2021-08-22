@@ -44,7 +44,7 @@ if(!function_exists('get_att_table')){
 	{
 		$tableName = "";
         // all mbm unit 145
-        if($unit== 1 || $unit == 4 || $unit ==5 || $unit ==9 || $unit ==145){
+        if($unit== 1 || $unit == 4 || $unit ==5 || $unit ==145){
             $tableName= "hr_attendance_mbm";
         }
         else if($unit==2){
@@ -55,10 +55,35 @@ if(!function_exists('get_att_table')){
         }
         else if($unit==8){
             $tableName= "hr_attendance_cew";
+        }else if($unit==9){
+            $tableName= "hr_attendance";
         }
 
         return $tableName;
 	}
+}
+
+if(!function_exists('get_att_model')){
+
+    function get_att_model($unit = null)
+    {
+        $modelName = "";
+        // all mbm unit 145
+        if($unit== 1 || $unit == 4 || $unit ==5 || $unit ==145){
+            $modelName= "\App\Models\Hr\AttMBM";
+        }
+        else if($unit==2){
+            $modelName= "\App\Models\Hr\AttCEIL";
+        }
+        else if($unit==3){
+            $modelName= "\App\Models\Hr\AttAQL";
+        }
+        else if($unit==8){
+            $modelName= "\App\Models\Hr\AttCEW";
+        }
+
+        return $modelName;
+    }
 }
 
 if(!function_exists('sselected')){

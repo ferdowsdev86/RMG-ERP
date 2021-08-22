@@ -14,6 +14,7 @@
 		    <input type="hidden" name="unit_id" value="{{ $reservation->hr_unit_id }}" />
 		    <input type="hidden" id="res-quantity" name="res_quantity" value="{{ $reservation->res_quantity }}" />
 		    <input type="hidden" id="res-year-month" name="res_year_month" value="{{ $resYearMonth }}" />
+		    <input type="hidden"  name="prd_type_id" value="{{ $reservation->prd_type_id }}" />
 		    
 		    <div class="row">
 		    	<div class="col-sm-6">

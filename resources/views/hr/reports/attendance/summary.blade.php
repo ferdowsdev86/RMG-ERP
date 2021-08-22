@@ -12,6 +12,11 @@
 
 
 {{-- looping through ot and non ot --}}
+@php
+	$urldata = http_build_query($request) . "\n";
+@endphp
+<a href='{{ url("hr/reports/get_att_summary_report?$urldata")}}&export=excel' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute;top: 10px;left: 60px;font-size: 12px;"><i class="fa fa-file-excel-o"></i></a>
+
 <div id="attendance-content"> 
 	<style type="text/css">
 		.center{text-align: center!important;}
@@ -73,20 +78,21 @@
 	<div style="text-align: center;margin-bottom: 10px;">
 		<h2 style="margin-bottom:10px;">Daily Attendance Summary Report</h2>
 		<h4 style="margin-bottom: 15px;"> 	Unit : 
-    				@php
-    					if($request['unit'] != null){
-    						foreach($request['unit'] as $un){
-    							echo $unit[$un]['hr_unit_short_name']??'';
-    							echo ', ';
-    						}
-    					}else{
-    						echo 'ALL';
-    					}
-    				@endphp
-    		</h4>
+			@php
+				if($request['unit'] != null){
+					foreach($request['unit'] as $un){
+						echo $unit[$un]['hr_unit_short_name']??'';
+						echo ', ';
+					}
+				}else{
+					echo 'ALL';
+				}
+			@endphp
+		</h4>
     	
 	</div>
 <div style="display: flex;">
+	<input type="hidden" id="query_params" value="{{http_build_query($request)}}">
 	<div style="width:40%">
 		<p class="flex"> <b class="subhead-left-text">	Date : </b>
     			<b class="subhead-right-text"> {{date('d F, Y', strtotime($date))}}</b>
@@ -224,10 +230,10 @@
 						</td>
 						<td class="center">{{$ot->t}}</td>
 						<td class="center">{{$ctot}}</td>
-						<td class="center">{{$ot->p}}</td>
-						<td class="center">{{$ot->a}}</td>
-						<td class="center">{{$ot->h}}</td>
-						<td class="center">{{$ot->l}}</td>
+						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview  present employees" onclick="fetchEmployeeByStatus('P',{{$key}})">{{$ot->p}}</td>
+						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview  absent  employees" onclick="fetchEmployeeByStatus('A',{{$key}})">{{$ot->a}}</td>
+						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview  holiday employees" onclick="fetchEmployeeByStatus('H',{{$key}})">{{$ot->h}}</td>
+						<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview  leave  employees" onclick="fetchEmployeeByStatus('L',{{$key}})">{{$ot->l}}</td>
 
 						<td class="center @if($perot > 80)bg-danger @elseif($perot > 50)bg-warning @elseif($perot > 0)bg-shadow @endif ">
 							{{$perot}}
@@ -324,12 +330,12 @@
 					<th class="center">Absent (%)</th>
 				</tr>
 				@foreach($area as $key2 => $department)
-					<tr>
-						<td colspan="9" class="dept-title"> {{$libDepartment[$key2]['hr_department_name']??''}}</td>
+					<tr >
+						<td colspan="9" class="dept-title cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libDepartment[$key2]['hr_department_name']??''}} department's employees" onclick="fetchEmployeeList('department',{{$key2}},{{$key}})"> {{$libDepartment[$key2]['hr_department_name']??''}}</td>
 					</tr>
 					@foreach($department as $key3 => $section)
-						<tr>
-							<td rowspan="@if(count($section) > 1){{count($section) + 2}}@else {{count($section) + 1}} @endif "> 
+						<tr >
+							<td rowspan="@if(count($section) > 1){{count($section) + 2}}@else {{count($section) + 1}} @endif " class="cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's employees" onclick="fetchEmployeeList('section',{{$key3}},{{$key}})"> 
 								{{$libSection[$key3]['hr_section_name']??''}}
 							</td>
 						</tr>
@@ -340,13 +346,13 @@
 								$ct = $subsection->t - $subsection->u;
 								$per = round(($subsection->a/($ct == 0?1:$ct))*100,2);
 							@endphp
-							<td>{{$libSubSection[$key4]['hr_subsec_name']??''}}</td>
-							<td class="center">{{$subsection->t}}</td>
+							<td class="cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}})">{{$libSubSection[$key4]['hr_subsec_name']??''}}</td>
+							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}})">{{$subsection->t}}</td>
 							<td class="center">{{$ct}}</td>
-							<td class="center">{{$subsection->p}}</td>
-							<td class="center">{{$subsection->a}}</td>
-							<td class="center">{{$subsection->h}}</td>
-							<td class="center">{{$subsection->l}}</td>
+							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's present employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}}, 'P')">{{$subsection->p}}</td>
+							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's absent employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}}, 'A')">{{$subsection->a}}</td>
+							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's holiday employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}},'H')">{{$subsection->h}}</td>
+							<td class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSubSection[$key4]['hr_subsec_name']??''}} sub-section's on leave employees" onclick="fetchEmployeeList('subSection',{{$key4}},{{$key}},'L')">{{$subsection->l}}</td>
 
 							<td class="center @if($per > 80)bg-danger @elseif($per > 50)bg-warning @elseif($per > 0)bg-shadow @endif ">
 								{{$per}}
@@ -364,12 +370,12 @@
 
 								@endphp
 								<th >Total</th>
-								<th class="center">{{$st}}</th>
+								<th class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's employees" onclick="fetchEmployeeList('section',{{$key3}},{{$key}})">{{$st}}</th>
 								<th class="center">{{$sotu}}</th>
-								<th class="center">{{$section->sum('p')}}</th>
-								<th class="center">{{$sab}}</th>
-								<th class="center">{{$section->sum('h')}}</th>
-								<th class="center">{{$section->sum('l')}}</th>
+								<th class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's present employees" onclick="fetchEmployeeList('section',{{$key3}},{{$key}}, 'P')">{{$section->sum('p')}}</th>
+								<th class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's absent employees" onclick="fetchEmployeeList('section',{{$key3}},{{$key}}, 'A')">{{$sab}}</th>
+								<th class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's holiday employees" onclick="fetchEmployeeList('section',{{$key3}},{{$key}},'H')">{{$section->sum('h')}}</th>
+								<th class="center cursor-pointer text-primary" data-toggle="tooltip" data-placement="top" title="Preview {{$libSection[$key3]['hr_section_name']??''}} section's on leave employees" onclick="fetchEmployeeList('section',{{$key3}},{{$key}},'L')">{{$section->sum('l')}}</th>
 								<th class="center @if($stperot > 80)bg-danger @elseif($stperot > 50)bg-warning @elseif($stperot > 0)bg-shadow @endif ">
 										{{$stperot}}
 								</th>

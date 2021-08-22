@@ -37,6 +37,15 @@
     table.dataTable thead>tr>td.sorting, table.dataTable thead>tr>td.sorting_asc, table.dataTable thead>tr>td.sorting_desc, table.dataTable thead>tr>th.sorting, table.dataTable thead>tr>th.sorting_asc, table.dataTable thead>tr>th.sorting_desc {
         padding-right: 16px;
     }
+
+    .dropdown-menu{
+      min-width: 60px !important;
+    }
+
+    .dropdown-toggle::after{
+      display: none;
+      content: "none";
+    }
 </style>
 @endpush
 <div class="main-content">
@@ -75,7 +84,7 @@
                                     <th width="10%">Confirmed</th>
                                     <th width="10%">Balance</th>
                                     {{-- <th width="5%">Status</th> --}}
-                                    <th width="12%">Action</th>
+                                    <th width="5%">Action</th>
                                 </tr>
                             </thead>
 

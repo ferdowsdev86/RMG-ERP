@@ -17,8 +17,8 @@ class HrLateCountController extends Controller
     public function showForm()
     {
         try {
-            $unit_list = Unit::pluck('hr_unit_name','hr_unit_id')->all();
-            $lateCountDefault_list = HrLateCount::all();
+            $unit_list = collect(unit_authorization_by_id())->pluck('hr_unit_name', 'hr_unit_id');
+            $lateCountDefault_list = HrLateCount::whereIn('hr_unit_id', array_keys($unit_list->toArray()))->get();
         	return view('hr/setup/hr_late_count_default', compact('unit_list','lateCountDefault_list'));
         } catch(\Exception $e) {
             $bug = $e->getMessage();
@@ -81,15 +81,17 @@ class HrLateCountController extends Controller
             $getLateCount = HrLateCount::getUnitShiftNameWiseCheckExists($input);
             $getUnitName = Custom::unitIdWiseName($input['hr_unit_id']);
             if(empty($getLateCount)) {
+                $input['created_by'] = auth()->user()->id;
                 $getLateCountId = HrLateCount::create($input)->id;
                 $msg = "Unit: ".$getUnitName." & Shift: ".$input['hr_shift_name']." Default Late Count Assign ".$input['default_value'];
             } else {
+                $input['updated_by'] = auth()->user()->id;
                 $getLateCountId = $getLateCount->id;
                 $getLateCount = HrLateCount::findOrFail($getLateCountId);
                 $msg = "Unit: ".$getUnitName." & Shift: ".$input['hr_shift_name']." Default Late Count Updated ".$getLateCount->default_value." to ".$input['default_value'];
                 $getLateCount->update($input);
             } 
-            $this->logFileWrite($msg, $getLateCountId);
+            
             $result['type'] = 'success';
             $result['value'] = $msg;
             return $result;

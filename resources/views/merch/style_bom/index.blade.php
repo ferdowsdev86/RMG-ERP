@@ -30,6 +30,9 @@
               </li>
               <li class="active">Style BOM</li>
               <li class="top-nav-btn">
+                <a class="btn btn-sm btn-info hidden-print" href="/merch/style/bom-single-view/{{ $id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                  <i class="fa fa-file-excel-o"></i>
+                </a>
                 <a href='{{ url("merch/style/costing/$style->stl_id")}}' class="btn btn-outline-success btn-sm pull-right"> @if($style->costing_status == 1) <i class="fa fa-edit"></i> Edit Costing @else <i class="fa fa-plus"></i> Add Costing @endif</a>
                 <a href="{{ url('merch/style/style_list')}}" class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> Style List</a> &nbsp;
                 </li>
@@ -60,26 +63,33 @@
                                             <thead>
                                                 <tr class="text-center active">
                                                     <th rowspan="2" width="2%" ></th>
-                                                    <th rowspan="2" width="150" class="vertical-align">Item Name</th>
-                                                    <th rowspan="2" width="100" class="vertical-align">Description</th>
-                                                    <th colspan="2" width="180" class="vertical-align">Specification</th>
+                                                    <th rowspan="2" width="150" class="vertical-align">Item</th>
+                                                    <th rowspan="2" width="150" class="vertical-align">Item Description</th>
+                                                    {{-- <th colspan="2" width="180" class="vertical-align">Specification</th> --}}
                                                     <th rowspan="2" width="130" class="vertical-align">Supplier</th>
-                                                    <th rowspan="2" width="130" class="vertical-align">Article</th>
+                                                    <th rowspan="2" width="130" class="vertical-align">Article No / <br> Item Code <br> <small>(Thread-tex/count)</small></th>
+                                                    
+                                                    <th rowspan="2" width="130" class="vertical-align">Color / <br> Shade</th>
+                                                    <th rowspan="2" width="130" class="vertical-align">Size / <br> Width</th>
+                                                    
+                                                    
+                                                    
+                                                    <th rowspan="2" width="80" class="vertical-align">Thread Brand</th>
                                                     <th rowspan="2" width="80" class="vertical-align">UOM</th>
                                                     <th rowspan="2" width="80" class="vertical-align">Consumption</th>
                                                     <th rowspan="2" width="80" class="vertical-align">Extra (%)</th>
                                                     <th rowspan="2" width="80" class="vertical-align">Extra Qty</th>
-                                                    <th rowspan="2" width="80" class="vertical-align">Total</th>
+                                                    <th rowspan="2" width="80" class="vertical-align">Per Unit Consumption</th>
                                                 </tr>
-                                                <tr>
+                                                {{-- <tr>
                                                   <th width="100" style="top:31px;">Color</th>
                                                   <th width="80" style="top:31px;">Size/Width</th>
-                                                </tr>
+                                                </tr> --}}
                                             </thead>
                                             @foreach($itemCategory as $itemCat)
                                             <tbody class="xyz-body">
                                                 <tr class="table-active">
-                                                    <td colspan="12"><h4 class="capilize">{{ $itemCat->mcat_name }}</h4></td>
+                                                    <td colspan="13"><h4 class="capilize">{{ $itemCat->mcat_name }}</h4></td>
                                                 </tr>
                                                 @if(count($groupStyleBom) > 0 && isset($groupStyleBom[$itemCat->mcat_id]))
                                                 @foreach($groupStyleBom[$itemCat->mcat_id] as $itemBom)
@@ -111,6 +121,45 @@
                                                           <input type="text" data-type="description" name="description[]" id="description_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" value="{{ $itemBom->item_description }}">
                                                         </td>
                                                         <td>
+                                                          <input type="hidden" name="supplierid[]" id="supplierid_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" value="{{ $itemBom->mr_supplier_sup_id }}">
+                                                          <div class="row m-0">
+                                                              <div class="col-9 p-0">
+                                                                  <select name="supplier[]" id="supplier_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-category="{{ $itemBom->mcat_id }}" class="form-control supplier" >
+                                                                    <option value=""> - Select - </option>
+                                                                    @if(isset($getSupplier[$itemBom->mcat_id]))
+                                                                    @foreach($getSupplier[$itemBom->mcat_id] as $supplier)
+                                                                    <option value="{{ $supplier->sup_id }}" @if($supplier->sup_id == $itemBom->mr_supplier_sup_id) selected @endif>{{ $supplier->sup_name }}</option>
+                                                                    @endforeach
+                                                                    @endif
+                                                                  </select>
+
+                                                              </div>
+                                                              
+                                                          </div>
+                                                      </td>
+                                                      <td>
+                                                        <div class="row m-0">
+                                                            <div class="col-9 p-0">
+
+                                                                <select name="article[]" id="article_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control articlechange" >
+                                                                  <option value=""> - Select - </option>
+                                                                  @if(isset($getArticle[$itemBom->mr_supplier_sup_id]))
+                                                                  @foreach($getArticle[$itemBom->mr_supplier_sup_id] as $itemArticle)
+                                                                  <option value="{{ $itemArticle->id }}" @if($itemArticle->id == $itemBom->mr_article_id) selected @endif>{{ $itemArticle->art_name }}</option>
+                                                                  @endforeach
+                                                                  @endif
+                                                                </select>
+                                                                <input type="hidden" class="articleid" name="articleid[]" id="articleid_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" value="{{ $itemBom->mr_article_id }}">
+                                                            </div>
+                                                            <div class="col-3 pl-0 pr-0 pt-2">
+                                                                <a class="btn btn-xs btn-primary text-white add-new"  data-type="article" id="addarticle_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-catid="{{ $itemCat->mcat_id }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Article">
+                                                                    <i class="fa fa-plus"></i>
+                                                                </a>
+                                                            </div>
+                                                        </div>
+
+                                                    </td>
+                                                        <td>
                                                           <select name="color[]" id="color_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" data-toggle="tooltip" data-placement="top" title="" data-original-title="this.value">
                                                               <option value=""> - Select - </option>
                                                               @foreach($getColor as $color)
@@ -121,75 +170,35 @@
                                                         <td>
                                                           <input type="text" name="size_width[]" id="sizewidth_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control" autocomplete="off" value="{{ $itemBom->size }}" >
                                                         </td>
-                                                        <td>
-                                                            <input type="hidden" name="supplierid[]" id="supplierid_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" value="{{ $itemBom->mr_supplier_sup_id }}">
-                                                            <div class="row m-0">
-                                                                <div class="col-9 p-0">
-                                                                    <select name="supplier[]" id="supplier_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-category="{{ $itemBom->mcat_id }}" class="form-control supplier" >
-                                                                      <option value=""> - Select - </option>
-                                                                      @if(isset($getSupplier[$itemBom->mcat_id]))
-                                                                      @foreach($getSupplier[$itemBom->mcat_id] as $supplier)
-                                                                      <option value="{{ $supplier->sup_id }}" @if($supplier->sup_id == $itemBom->mr_supplier_sup_id) selected @endif>{{ $supplier->sup_name }}</option>
-                                                                      @endforeach
-                                                                      @endif
-                                                                    </select>
-
-                                                                </div>
-                                                                <div class="col-3 pl-0 pr-0 pt-2">
-                                                                    <a class="btn btn-xs btn-primary text-white addSupplier add-new" data-type="supplier" id="addsupplier_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-catid="{{ $itemBom->mcat_id }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Supplier">
-                                                                        <i class="fa fa-plus"></i>
-                                                                    </a>
-
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                        <td>
-                                                            <div class="row m-0">
-                                                                <div class="col-9 p-0">
-
-                                                                    <select name="article[]" id="article_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control articlechange" >
-                                                                      <option value=""> - Select - </option>
-                                                                      @if(isset($getArticle[$itemBom->mr_supplier_sup_id]))
-                                                                      @foreach($getArticle[$itemBom->mr_supplier_sup_id] as $itemArticle)
-                                                                      <option value="{{ $itemArticle->id }}" @if($itemArticle->id == $itemBom->mr_article_id) selected @endif>{{ $itemArticle->art_name }}</option>
-                                                                      @endforeach
-                                                                      @endif
-                                                                    </select>
-                                                                    <input type="hidden" class="articleid" name="articleid[]" id="articleid_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" value="{{ $itemBom->mr_article_id }}">
-                                                                </div>
-                                                                <div class="col-3 pl-0 pr-0 pt-2">
-                                                                    <a class="btn btn-xs btn-primary text-white add-new"  data-type="article" id="addarticle_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-catid="{{ $itemCat->mcat_id }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Article">
-                                                                        <i class="fa fa-plus"></i>
-                                                                    </a>
-                                                                </div>
-                                                            </div>
-
-                                                        </td>
-{{--                                                        <td>--}}
-{{--                                                            <select name="uom[]" id="uom_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="form-control uomchange" >--}}
-{{--                                                              <option value=""> - Select - </option>--}}
-{{--                                                              @if(isset($getItems[$itemBom->mr_cat_item_id]))--}}
-{{--                                                              @foreach($getItems[$itemBom->mr_cat_item_id]->uom as $key => $itemuom)--}}
-{{--                                                              <option value="{{ $itemuom }}" @if($itemuom == $itemBom->uom) selected @endif>{{ $itemuom }}</option>--}}
-{{--                                                              @endforeach--}}
-{{--                                                              @endif--}}
-{{--                                                            </select>--}}
-{{--                                                            <input type="hidden" class="uomname" name="uomname[]" id="uomname_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" value="{{ $itemBom->uom }}">--}}
-{{--                                                        </td>--}}
 
                                                         <td>
-                                                            <select name="uom[]"
-                                                                    id="uom_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
-                                                                    class="form-control uomchange">
-                                                                <option value=""> - Select -</option>
-                                                                @foreach($uomList as $uom)
-                                                                    <option value="{{$uom->text}}" {{$uom->text == $itemBom->uom ? 'selected': ''}}>{{$uom->text}}</option>
-                                                                @endforeach
-                                                            </select>
-                                                            <input type="hidden" class="uomname" name="uomname[]"
-                                                                   id="uomname_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
-                                                                   value="{{ $itemBom->uom }}">
-                                                        </td>
+                                                          <select
+                                                          id="threadbrand_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
+                                                          class="form-control"
+                                                          @if($itemBom->mcat_id==1) disabled @else name="threadbrand[]" @endif>
+                                                          <option value="" > - Select -</option>
+                                                          <option value="Astra" @if($itemBom->thread_brand == 'Astra')selected @endif>Astra</option>
+                                                          <option value="Dual Duty" @if($itemBom->thread_brand == 'Dual Duty')selected @endif>Dual Duty</option>
+                                                          <option value="Epic" @if($itemBom->thread_brand == 'Epic')selected @endif>Epic</option>
+                                                          <option value="PPC" @if($itemBom->thread_brand == 'PPC')selected @endif>PPC</option>
+                                                          </select>
+                                                          @if ($itemBom->mcat_id==1)
+                                                          <input type="hidden" name="threadbrand[]">
+                                                          @endif
+                                                          </td>
+                                                        <td>
+                                                          <select name="uom[]"
+                                                                  id="uom_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
+                                                                  class="form-control uomchange">
+                                                              <option value=""> - Select -</option>
+                                                              @foreach($uomList as $uom)
+                                                                  <option value="{{$uom->text}}" {{$uom->text == $itemBom->uom ? 'selected': ''}}>{{$uom->text}}</option>
+                                                              @endforeach
+                                                          </select>
+                                                          <input type="hidden" class="uomname" name="uomname[]"
+                                                                 id="uomname_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
+                                                                 value="{{ $itemBom->uom }}">
+                                                      </td>
 
 
                                                         <td>
@@ -236,6 +245,35 @@
                                                       <input type="text" data-type="description" name="description[]" id="description_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off">
                                                     </td>
                                                     <td>
+                                                      <input type="hidden" name="supplierid[]" id="supplierid_{{ $itemCat->mcat_id}}_1">
+                                                      <div class="row m-0">
+                                                          <div class="col-9 p-0">
+                                                              <select name="supplier[]" id="supplier_{{ $itemCat->mcat_id}}_1" data-category="{{ $itemCat->mcat_id }}" class="form-control supplier" disabled>
+                                                                <option value=""> - Select - </option>
+                                                              </select>
+
+                                                          </div>
+                                                          
+                                                      </div>
+                                                  </td>
+                                                  <td>
+                                                    <div class="row m-0">
+                                                        <div class="col-9 p-0">
+
+                                                            <select name="article[]" id="article_{{ $itemCat->mcat_id}}_1" class="form-control articlechange " disabled>
+                                                              <option value=""> - Select - </option>
+                                                            </select>
+                                                            <input type="hidden" class="articleid" name="articleid[]" id="articleid_{{ $itemCat->mcat_id}}_1" value="">
+                                                        </div>
+                                                        <div class="col-3 pl-0 pr-0 pt-2">
+                                                            <a class="btn btn-xs btn-primary text-white add-new"  data-type="article" id="addarticle_{{ $itemCat->mcat_id}}_1" data-catid="{{ $itemCat->mcat_id }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Article">
+                                                                <i class="fa fa-plus"></i>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+
+                                                </td>
+                                                    <td>
                                                       <select name="color[]" id="color_{{ $itemCat->mcat_id}}_1" class="form-control" data-toggle="tooltip" data-placement="top" title="" data-original-title="this.value">
                                                           <option value=""> - Select - </option>
 
@@ -244,47 +282,28 @@
                                                     <td>
                                                       <input type="text" name="size_width[]" id="sizewidth_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off" >
                                                     </td>
+                                                    
+                                                    
                                                     <td>
-                                                        <input type="hidden" name="supplierid[]" id="supplierid_{{ $itemCat->mcat_id}}_1">
-                                                        <div class="row m-0">
-                                                            <div class="col-9 p-0">
-                                                                <select name="supplier[]" id="supplier_{{ $itemCat->mcat_id}}_1" data-category="{{ $itemCat->mcat_id }}" class="form-control supplier" disabled>
-                                                                  <option value=""> - Select - </option>
-                                                                </select>
-
-                                                            </div>
-                                                            <div class="col-3 pl-0 pr-0 pt-2">
-                                                                <a class="btn btn-xs btn-primary text-white addSupplier add-new" data-type="supplier" id="addsupplier_{{ $itemCat->mcat_id}}_1" data-catid="{{ $itemCat->mcat_id }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Supplier">
-                                                                    <i class="fa fa-plus"></i>
-                                                                </a>
-
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                    <td>
-                                                        <div class="row m-0">
-                                                            <div class="col-9 p-0">
-
-                                                                <select name="article[]" id="article_{{ $itemCat->mcat_id}}_1" class="form-control articlechange " disabled>
-                                                                  <option value=""> - Select - </option>
-                                                                </select>
-                                                                <input type="hidden" class="articleid" name="articleid[]" id="articleid_{{ $itemCat->mcat_id}}_1" value="">
-                                                            </div>
-                                                            <div class="col-3 pl-0 pr-0 pt-2">
-                                                                <a class="btn btn-xs btn-primary text-white add-new"  data-type="article" id="addarticle_{{ $itemCat->mcat_id}}_1" data-catid="{{ $itemCat->mcat_id }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Article">
-                                                                    <i class="fa fa-plus"></i>
-                                                                </a>
-                                                            </div>
-                                                        </div>
-
-                                                    </td>
+                                                      <select name="threadbrand[]" id="threadbrand_{{ $itemCat->mcat_id}}_1" class="form-control"
+                                                      @if($itemCat->mcat_id==1) disabled @else name="threadbrand[]" @endif>
+                                                      <option value="" > - Select -</option>
+                                                      <option value="Astra">Astra</option>
+                                                      <option value="Dual Duty">Dual Duty</option>
+                                                      <option value="Epic">Epic</option>
+                                                      <option value="PPC">PPC</option>
+                                                      </select>
+                                                      @if ($itemCat->mcat_id==1)
+                                                      <input type="hidden" name="threadbrand[]">
+                                                      @endif
+                                                      </td>
                                                     <td>
 
-                                                        <select name="uom[]" id="uom_{{ $itemCat->mcat_id}}_1" class="form-control uomchange" disabled>
-                                                          <option value=""> - Select - </option>
-                                                        </select>
-                                                        <input type="hidden" class="uomname" name="uomname[]" id="uomname_{{ $itemCat->mcat_id}}_1" value="">
-                                                    </td>
+                                                      <select name="uom[]" id="uom_{{ $itemCat->mcat_id}}_1" class="form-control uomchange" disabled>
+                                                        <option value=""> - Select - </option>
+                                                      </select>
+                                                      <input type="hidden" class="uomname" name="uomname[]" id="uomname_{{ $itemCat->mcat_id}}_1" value="">
+                                                  </td>
                                                     <td>
                                                         <input type="text" step="any" min="0" value="0" name="consumption[]" id="consumption_{{ $itemCat->mcat_id}}_1" data-category="{{ $itemCat->mcat_id }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;">
                                                     </td>
@@ -346,6 +365,7 @@
 {{--  @include('common.calculator')--}}
 {{--</div>--}}
 @push('js')
+<!--<script src="{{ asset('assets/js/styleBOM.js')}}"></script>-->
 <script src="{{ asset('assets/js/jquery-ui.js')}}"></script>
 
 <script>
@@ -354,6 +374,8 @@
 </script>
 <script src="{{ asset('assets/js/bom.js')}}"></script>
 <script>
+
+
     function saveBOM(savetype) {
         if(savetype =='manual' ) $(".app-loader").show();
         if(savetype =='manual' ) $('#bom_status').val(1);
@@ -444,7 +466,7 @@ else{
 }
 
 });
- 
+
 </script>
 @endpush
 @endsection

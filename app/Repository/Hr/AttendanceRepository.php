@@ -2,6 +2,7 @@
 
 namespace App\Repository\Hr;
 
+use App\Exports\Hr\AttendanceSummaryExport;
 use App\Models\Employee;
 use App\Models\Hr\Absent;
 use App\Models\Hr\HolidayRoaster;
@@ -9,8 +10,9 @@ use App\Models\Hr\Leave;
 use App\Models\Hr\Shift;
 use App\Repository\Hr\EmployeeRepository;
 use App\Repository\Hr\ShiftRepository;
+use Maatwebsite\Excel\Facades\Excel;
 use Carbon\Carbon;
-use DB;
+use DB; 
 
 class AttendanceRepository 
 {
@@ -43,7 +45,14 @@ class AttendanceRepository
 
 	protected function getEmployees($request)
 	{
-		$this->employees 	  = $this->shiftRepository->getShiftEmployeeByDate($request, $this->date, ['as_id','associate_id','as_area_id','as_unit_id','as_department_id','as_section_id','as_subsection_id','shift_roaster_status','as_ot','as_shift_id']);
+		$this->employees 	  = $this->shiftRepository->getShiftEmployeeByDate($request, $this->date);
+
+		if(isset($request['shift'])){
+			$filterShift = $request['shift'];
+			$this->employees = collect($this->employees)->filter(function($q) use($filterShift){
+				return in_array($q->as_shift_id, $filterShift);
+			});
+		}
 	}
 	/*  List of Operators
 		--------------------------
@@ -66,8 +75,27 @@ class AttendanceRepository
 	*/
 	protected function getOperator()
 	{
-        
 		return [138,214,219,229,231,306,343,349,353,351,353,356];
+	}
+
+
+	public function getCurrentShiftForSelect($request = [])
+	{
+		$this->setDate($request['date']??null);
+		$input = [
+			'unit' => [],
+			'location' => []
+		];
+
+		$this->getEmployees($input);
+
+		$untraced = [];
+
+		return collect($this->employees)
+				->pluck('as_shift_id')
+				->unique()
+				->sort()
+				->toArray();
 	}
 
 
@@ -78,61 +106,99 @@ class AttendanceRepository
 		$this->setDate($request['report_date']??null);
 		$this->unit   = $request['unit'];
 
+		$date = $this->date;
 		$this->getEmployees($request);
 
 		$untraced = [];
+
+		$allShift = collect($this->employees)
+				->pluck('as_shift_id')
+				->unique()
+				->toArray();
 
 		if($this->date == date('Y-m-d')){
 
 			$runningShift = $this->shiftRepository->getCurrentShift($this->date);
 
-			$runningShift = collect($this->employees)
-				->whereIn('as_shift_id', $runningShift)
-				->pluck('as_shift_id', 'as_shift_id')
+			$runningShift = collect($allShift)
+				->intersect($runningShift)
 				->toArray();
 
-			$untraced = collect($this->employees)
-				->whereNotIn('as_shift_id', $runningShift)
-				->pluck('associate_id')
+			$untraced = collect($allShift)
+				->diff($runningShift)
 				->unique()
 				->toArray();
 
-			$allShift = collect($this->employees)
-					->pluck('as_shift_id')
-					->unique()
-					->toArray();
+		}else{
+			 $runningShift = $allShift;
+		}		
 
-			}else{
-				$runningShift = collect($this->employees)
-					->pluck('as_shift_id')
-					->unique()
-					->toArray();
-				$allShift = $runningShift;
-			}
-	
-
-
-		$this->associate = collect($this->employees)->pluck('associate_id', 'as_id')->toArray();
-
-		$present 	= $this->getPresent($this->date, $this->unit); 	// get present by as_id
-
-		//dd($present);
-		$present    = collect($present)->map(function($q, $i) {
-			return $this->associate[$q];
-		})->toArray();
-
-		$absent  	= $this->getAbsent($this->date)->toArray();	// get absent by associate_id
-		$holidayOT  = $this->getHoliday($this->date);	// get holiday by associate_id
-		$leave  	= $this->getLeave($this->date)->toArray();	// get leave by associate_id
-		$otButHoliday = collect($holidayOT['ot'])->diff($present);
-		$holiday    = collect($holidayOT['holiday'])->merge($otButHoliday)->toArray();
-
+		$att = $this->getEmployeeAttendanceStatus($untraced);
 
 		// get operator
 
 		$operator = $this->getOperator();
 
-		$att = collect($this->employees)->map(function($q) use ($present, $absent, $leave, $holiday, $untraced){
+		$presentOp = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->count();
+
+		if(isset($request['report_format'])){
+
+			// if status exist filter
+			if(isset($request['status'])){
+				$filterStatus = $request['status'];
+				$att = collect($att)->filter(function($q) use ($filterStatus){
+					return $q->status == $filterStatus;
+				});
+			}
+
+			if(isset($request['export'])){
+				$data['att'] = $att;
+				return  Excel::download(new AttendanceSummaryExport($data, 'employee'), 'attendance-summary-employee-'.$date.'.xlsx');
+			}
+			return view('hr.reports.attendance.employee_view',compact('att','date','request'))->render();
+		}
+
+		$att = collect($att)->sortByDesc('as_ot')->groupBy('as_ot', true);
+
+
+
+		$attSummary = $this->makeAttSummary($att);
+
+		$attDetails = $this->makeGroupedAttendanceBySubsection($att);
+
+		if(isset($request['export'])){
+			$data['attDetails'] = $attDetails;
+			return  Excel::download(new AttendanceSummaryExport($data, 'summary'), 'attendance-summary-'.$date.'.xlsx');
+		}
+
+
+		return view('hr.reports.attendance.summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp'))->render();
+		
+		return $response;
+
+	}
+
+	protected function getEmployeeAttendanceStatus($untraced = [])
+	{
+		$this->associate = collect($this->employees)->pluck('associate_id', 'as_id')->toArray();
+
+		$present = $this->getPresent($this->date, $this->unit); 	// get present by as_id
+
+		//dd($present);
+		$present = collect($present)->map(function($q, $i) {
+			return $this->associate[$q];
+		})->toArray();
+		// get absent by associate_id
+		$absent = $this->getAbsent($this->date)->toArray();
+		// get holiday by associate_id	
+		$holidayOT = $this->getHoliday($this->date);	
+		// get leave by associate_id
+		$leave = $this->getLeave($this->date)->toArray();	
+		$otButHoliday = collect($holidayOT['ot'])->diff($present);
+		$holiday    = collect($holidayOT['holiday'])->merge($otButHoliday)->toArray();
+
+
+		return collect($this->employees)->map(function($q) use ($present, $absent, $leave, $holiday, $untraced){
 				// update area
 				if($q->as_area_id == 1){
 					$q->as_area_id = 'Office';
@@ -149,32 +215,33 @@ class AttendanceRepository
 					$q->status = 'H';
 				}else if(in_array($q->associate_id, $leave)){
 					$q->status = 'L';
-				}else if(in_array($q->associate_id, $untraced)){
+				}else if(in_array($q->as_shift_id, $untraced)){
 					$q->status = 'U';
 				}else{
 					$q->status = 'A';
 				}
 				return $q;
 			});
-			
-
-		$presentOp = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->count();
-
-		$att = collect($att)->sortByDesc('as_ot')->groupBy('as_ot', true);
+	}
 
 
-		$attSummary = collect($att)->map(function($q){
-				return (object)[
-					't' => collect($q)->count(),
-					'p' => collect($q)->where('status', 'P')->count(),
-					'a' => collect($q)->where('status', 'A')->count(),
-					'h' => collect($q)->where('status', 'H')->count(),
-					'l' => collect($q)->where('status', 'L')->count(),
-					'u' => collect($q)->where('status', 'U')->count(),
-				];
-			});
+	protected function makeAttSummary($att)
+	{
+		return collect($att)->map(function($q){
+			return (object)[
+				't' => collect($q)->count(),
+				'p' => collect($q)->where('status', 'P')->count(),
+				'a' => collect($q)->where('status', 'A')->count(),
+				'h' => collect($q)->where('status', 'H')->count(),
+				'l' => collect($q)->where('status', 'L')->count(),
+				'u' => collect($q)->where('status', 'U')->count(),
+			];
+		});		
+	}
 
-		$attDetails = collect($att)->map(function($ot){
+	protected function makeGroupedAttendanceBySubsection($att)
+	{
+		return collect($att)->map(function($ot){
 				return collect($ot)->sortBy('as_area_id')->groupBy('as_area_id', true)
 					->map(function($area){
 						// group by department
@@ -205,11 +272,6 @@ class AttendanceRepository
 					});
 
 			});
-
-			$date = $this->date;
-
-		return view('hr.reports.attendance.summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp'))->render();
-
 	}
 
 
@@ -295,8 +357,8 @@ class AttendanceRepository
 	public function getLeave($date)
 	{
 		return DB::table('hr_leave')
-			->where('leave_from','>=', $date)
-			->where('leave_to','<=', $date)
+			->where('leave_from','<=', $date)
+			->where('leave_to','>=', $date)
 			->whereIn('leave_ass_id', $this->associate)
 			->pluck('leave_ass_id');
 	}

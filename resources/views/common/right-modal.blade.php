@@ -32,7 +32,7 @@
       </div>
       <div class="modal-body" style="padding-top: 0;">
         <div class="col-12 h-min-400">
-          <div class="modal-content-result" id="content-result"></div>
+          <div class="modal-content-result" id="content-result-jobcard"></div>
         </div>
       </div>
       
@@ -45,12 +45,13 @@
     var loader = '<div class="panel"><div class="panel-body"><p style="text-align:center;margin:100px;"><i class="ace-icon fa fa-spinner fa-spin orange bigger-30" style="font-size:60px;"></i></p></div></div>';
     var loaderContent = '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>';
     $(document).on('click', '.job_card', function() {
+
       var name = $(this).data('name');
       var associate = $(this).data('associate');
       var yearMonth = $(this).data('month-year');
       $("#modal-title-right").html(' Job Card - '+name);
       $('#right_modal_jobcard').modal('show');
-      $("#content-result").html(loaderContent);
+      $("#content-result-jobcard").html(loaderContent);
       $.ajax({
             url: "{{ url('hr/reports/job-card-report') }}",
             data: {
@@ -62,7 +63,7 @@
               // console.log(response);
                 if(response !== 'error'){
                   setTimeout(function(){
-                    $("#content-result").html(response);
+                    $("#content-result-jobcard").html(response);
                   }, 1000);
                 }else{
                   console.log(response);

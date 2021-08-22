@@ -52,7 +52,7 @@ class HolidayRosterController extends Controller
     	$subSection = subSection_by_id();
     	$floor = floor_by_id();
         $unitId = collect(unit_authorization_by_id())->pluck('hr_unit_id');
-        $yearMonth = $yearMonth??date('Y-m');
+        $yearMonth = $request->year_month??date('Y-m');
         $startDate = date('Y-m-d', strtotime($yearMonth.'-01'));
         $endDate = date('Y-m-t', strtotime($startDate));
 

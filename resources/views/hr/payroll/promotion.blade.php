@@ -130,6 +130,7 @@ $(document).ready(function()
             data: {associate_id: $(this).val()},
             success: function(data)
             { 
+                $('#ASS').text(data.designation);
                 if (data.status)
                 { 
                     $('#avatar').attr('src',data.as_pic);

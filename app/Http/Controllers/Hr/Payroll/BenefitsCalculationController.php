@@ -36,8 +36,6 @@ class BenefitsCalculationController extends Controller
     	return view('hr.payroll.end-of-job.benefits');
     }
 
-
-
     public function getEmployeeDetails(Request $request)
     {
     	try{
@@ -83,9 +81,6 @@ class BenefitsCalculationController extends Controller
         );
     }
 
-   
-
-
     public function saveBenefits(EndofJobBenefitRequest $request)
     {
         return $this->finalSettlement->processBenefits($request);
@@ -101,12 +96,6 @@ class BenefitsCalculationController extends Controller
 
         return view('hr.common.end_of_job_final_pay', compact('employee','benefits','jobDuration'))->render();
     }
-
-
- 
-
-
-   
 
     public function givenBenefitList()
     {

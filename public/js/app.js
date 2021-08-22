@@ -3395,7 +3395,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
           associate: this.params.associate.associate_id
         }
       }).then(function (response) {
-        // console.log(response.data)
+        console.log(response.data);
         _this.jobcard = response.data;
 
         if (response.data.lock === 1 && _this.viewtype === 'edit') {
@@ -3453,6 +3453,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _ViewSingleCard__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ViewSingleCard */ "./resources/js/components/Hr/job_card/ViewSingleCard.vue");
+//
+//
+//
 //
 //
 //
@@ -83251,7 +83254,34 @@ var render = function() {
             _vm._m(1),
             _vm._v(" "),
             _vm.jobcard.info.totalDay === 0
-              ? [_vm._m(2)]
+              ? [
+                  _c("tbody", [
+                    _c("tr", [
+                      _c(
+                        "td",
+                        { staticClass: "text-center", attrs: { colspan: "8" } },
+                        [
+                          _vm.jobcard.info.as_status !== "1" &&
+                          _vm.jobcard.info.as_status !== "6"
+                            ? _c("span", [
+                                _vm._v(
+                                  "This employee has " +
+                                    _vm._s(_vm.jobcard.as_status_name) +
+                                    " on " +
+                                    _vm._s(
+                                      _vm._f("moment")(
+                                        _vm.jobcard.info.as_status_date,
+                                        "DD-MMMM-YYYY"
+                                      )
+                                    )
+                                )
+                              ])
+                            : _c("span", [_vm._v("No Record Found!")])
+                        ]
+                      )
+                    ])
+                  ])
+                ]
               : _vm._l(
                   _vm.range(
                     _vm.jobcard.info.firstDayMonth,
@@ -83343,18 +83373,6 @@ var staticRenderFns = [
         _c("th", { attrs: { width: "10%" } }, [_vm._v("Out Time")]),
         _vm._v(" "),
         _c("th", { attrs: { width: "10%" } }, [_vm._v("OT Hour")])
-      ])
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("tbody", [
-      _c("tr", [
-        _c("td", { staticClass: "text-center", attrs: { colspan: "8" } }, [
-          _vm._v("No Record Found!")
-        ])
       ])
     ])
   }
@@ -83520,10 +83538,8 @@ var render = function() {
         { class: [{ "text-white": _vm.bgColor != "bg-default" }, _vm.bgColor] },
         [
           _vm.card.info.as_status !== "1" &&
-          _vm.card.info.as_status !== 6 &&
-          _vm.date === _vm.card.info.lastDayMonth &&
-          (_vm.card.info.as_status_date | _vm.moment("YYYY-MM")) ==
-            _vm.card.yearMonth
+          _vm.card.info.as_status !== "6" &&
+          _vm.date === _vm.card.info.as_status_date
             ? _c("span", { staticClass: "label label-danger" }, [
                 _vm._v(_vm._s(_vm.card.as_status_name))
               ])
@@ -83566,7 +83582,7 @@ var render = function() {
             : _vm._e(),
           _vm._v(" "),
           _vm.date == _vm.card.info.lastDayMonth &&
-          (_vm.card.info.as_doj | _vm.moment("YYYY-MM")) == _vm.card.yearMonth
+          _vm.card.info.as_doj | (_vm.moment("YYYY-MM") == _vm.card.yearMonth)
             ? _c(
                 "span",
                 {

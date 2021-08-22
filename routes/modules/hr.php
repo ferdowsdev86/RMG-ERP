@@ -383,6 +383,7 @@ Route::post('hr/operation/single-date-shift-change', 'Hr\Operation\ShiftRosterCo
 // holiday roster 
 Route::resource('hr/operation/holiday-roster', 'Hr\Operation\HolidayRosterController')->middleware(['permission:Holiday Roster']);
 Route::get('hr/operation/holiday-roster-list', 'Hr\Operation\HolidayRosterController@list')->middleware(['permission:Holiday Roster']);
+Route::get('hr/operation/holiday-roster-delete/{id}', 'Hr\Operation\HolidayRosterController@destroy')->middleware(['permission:Holiday Roster']);
 // shift Roaster
 
 Route::get('hr/reports/holiday-roster', 'Hr\ShiftRoaster\ShiftRoasterController@viewRoaster')->middleware(['permission:Holiday Roster']);

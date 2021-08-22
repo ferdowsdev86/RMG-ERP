@@ -230,6 +230,10 @@ class EmployeeController extends Controller
     {
         $first_date = date('Y-m-01');
         $last_date = Carbon::parse($first_date)->endOfMonth()->toDateString();
+        $perm = false;
+        if(auth()->user()->can('Manage Employee') || auth()->user()->hasRole('Super Admin')){
+            $perm = true; 
+        }
         $data = DB::table('hr_as_basic_info AS b')
             ->select([
                 DB::raw('b.as_id AS serial_no'),
@@ -288,15 +292,17 @@ class EmployeeController extends Controller
                 }
                 return ($ot_id2);
             })
-            ->editColumn('action', function ($user) {
+            ->editColumn('action', function ($user) use ($perm) {
 
                 $return = "<a href=".url('hr/recruitment/employee/show/'.$user->associate_id)." class=\"btn btn-sm btn-success\" data-toggle='tooltip' data-placement='top' title='' data-original-title='View Employee Profile'>
                         <i class=\"ace-icon fa fa-eye bigger-120\"></i>
-                    </a>
-                    <a href=".url('hr/recruitment/employee/edit/'.$user->associate_id)." class=\"btn btn-sm btn-primary\" data-toggle=\"tooltip\" title=\"Edit\" style=\"margin-top:1px;\">
-                        <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-                    </a>";
-                $return .= "</div>";
+                    </a> ";
+                    if($perm){
+
+                        $return .= "<a href=".url('hr/recruitment/employee/edit/'.$user->associate_id)." class=\"btn btn-sm btn-primary\" data-toggle=\"tooltip\" title=\"Edit\" style=\"margin-top:1px;\">
+                            <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
+                        </a>";
+                    }
                 return $return;
             })
             ->rawColumns([

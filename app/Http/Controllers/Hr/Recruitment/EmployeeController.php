@@ -521,6 +521,7 @@ class EmployeeController extends Controller
                 'b.as_status',
                 'b.as_oracle_code',
                 'b.as_rfid_code',
+                'b.as_contact',
                 'sec.hr_section_name',
                 'subsec.hr_subsec_name',
                 'b.as_shift_id',
@@ -533,6 +534,9 @@ class EmployeeController extends Controller
                 'adv.emp_adv_info_per_dist',
                 'adv.emp_adv_info_per_upz',
                 'adv.emp_adv_info_spouse',
+                'adv.emp_adv_info_nid',
+                'adv.emp_adv_info_fathers_name',
+                'adv.emp_adv_info_mothers_name',
                 'adv.emp_adv_info_religion'
             ])
             ->leftJoin('hr_area AS a', 'a.hr_area_id', '=', 'b.as_area_id')
@@ -674,7 +678,6 @@ class EmployeeController extends Controller
                 return $return;
             })
             ->rawColumns([
-                
                 'as_status',
                 'age',
                 'action',

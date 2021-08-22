@@ -13,7 +13,7 @@
 					<a href="#">Payroll</a>
 				</li>
 				<li class="active"> Promotion</li>
-                <li class="top-nav-btn"><a href="{{url('hr/payroll/promotion-list')}}" class="btn btn-primary pull-right">Promotion List</a></li>
+                <li class="top-nav-btn"><a href="{{url('hr/payroll/promotion-list')}}" class="btn btn-outline-primary btn-sm"><i class="fa fa-list"></i> Promotion List</a></li>
 			</ul><!-- /.breadcrumb --> 
 		</div>
 
@@ -75,7 +75,7 @@
                                </div>
                         </div>
                         <div class="col-sm-4 benefit-employee border-left">
-                            <strong>Prmotion History</strong><hr>
+                            <strong>Promotion History</strong><hr>
                             <div class="promotion-history">
                                 
                             </div>

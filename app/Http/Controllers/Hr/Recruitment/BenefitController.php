@@ -456,8 +456,6 @@ class BenefitController extends Controller
         return response()->json($result);
     }
 
-    
-
     # Associate Unit by Floor List
     public function getAssociates(Request $request)
     {
@@ -573,7 +571,6 @@ class BenefitController extends Controller
         return view('hr/payroll/promotion', compact('designationList'));
     }
 
-
     public function promotionList()
     {
         return view('hr/payroll/promotion_list');
@@ -680,60 +677,54 @@ class BenefitController extends Controller
             'effective_date'         => 'required|date',
         ]);
 
-        if ($validator->fails())
-        {
-            return back()
-                ->withErrors($validator)
-                ->withInput()
-                ->with('error', 'Please fillup all required fileds!.');
-        }
-        else
-        {
-            $check = Promotion::where('associate_id', $request->associate_id)->where('status', 0)->first();
-
-            if($check){
-                return back()
-                        ->withInput()->with('error', 'This employe has already a pending request! <a href="'.url('hr/payroll/promotion_edit/'.$check->id).'">View</a>');
-            }else{
-
-
-                $store = new Promotion;
-                $store->associate_id = $request->associate_id;
-                $store->previous_designation_id = $request->previous_designation_id;
-                $store->current_designation_id  = $request->current_designation_id;
-                $store->effective_date          = $request->effective_date;
-                if($request->effective_date <= date('Y-m-d')){
-                    $store->status          = 1;  
-                }
-
-                if( $store->save()){
-
-                    if($store->status == 1){
-                        $emp = Employee::where("associate_id", $request->associate_id)->first();
-                        $emp->as_designation_id = $request->current_designation_id;
-                        $emp->save();
-
-                        // update salary sheet also
-
-                        $month = date('m', strtotime($request->effective_date));
-                        $year = date('Y', strtotime($request->effective_date));
-                        $t = date('t', strtotime($request->effective_date));
-
-                        $tableName = get_att_table($emp->as_unit_id);
-                      
-                        $queue = (new ProcessUnitWiseSalary($tableName, $month, $year, $emp->as_id, $t))
-                                    ->onQueue('salarygenerate')
-                                    ->delay(Carbon::now()->addSeconds(2));
-                                    dispatch($queue);
-                    }
-
-                    log_file_write($request->associate_id." Associate Promoted!", $store->id);
-                    return back()->with('success', 'Promotion data stored! Employee will get promoted on the effective date!');
-                }else{
-                    return back()
-                        ->withInput()->with('error', 'Please try again.');
-                }
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
             }
+            return back()->withInput();
+        }
+        $input = $request->all();
+
+        DB::beginTransaction();
+        unset($input['_token']);
+        try {
+            $check = Promotion::where('associate_id', $request->associate_id)->where('status', 0)->first();
+            if($check){
+                return back()->withInput()->with('error', 'This employee has already a pending request! <a href="'.url('hr/payroll/promotion_edit/'.$check->id).'">View</a>');
+            }
+
+            if($request->effective_date <= date('Y-m-d')){
+                $input['status'] = 1;  
+            }
+
+            Promotion::create($input);
+
+            if($input['status'] == 1){
+                $emp = Employee::where("associate_id", $request->associate_id)->first();
+                $emp->as_designation_id = $request->current_designation_id;
+                $emp->save();
+
+                // update salary sheet also
+                $month = date('m', strtotime($request->effective_date));
+                $year = date('Y', strtotime($request->effective_date));
+                $t = date('t', strtotime($request->effective_date));
+
+                $tableName = get_att_table($emp->as_unit_id);
+              
+                $queue = (new ProcessUnitWiseSalary($tableName, $month, $year, $emp->as_id, $t))
+                        ->onQueue('salarygenerate')
+                        ->delay(Carbon::now()->addSeconds(2));
+                        dispatch($queue);
+            }
+
+            DB::commit();
+            toastr()->success('Promotion data stored! Employee will get promoted on the effective date!');
+            return back();
+        } catch (\Exception $e) {
+            DB::rollback();
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
         }
     }
     //Promotion Edit
@@ -803,16 +794,13 @@ class BenefitController extends Controller
             return back()
                 ->withErrors($validator)
                 ->withInput()
-                ->with('error', 'Please fillup all required fileds!.');
+                ->with('error', 'Please fill-up all required fields!.');
         }
         else
         {
-            $promotion = Promotion::where('id', $request->promotion_id)->first();
-            Promotion::where('id', $request->promotion_id)->update([
-                'previous_designation_id' => $request->previous_designation_id,
-                'current_designation_id' => $request->current_designation_id,
-                'effective_date'         => $request->effective_date,
-            ]);
+            $input = $request->all();
+            $promotion = Promotion::findOrFail($request->promotion_id);
+            $promotion->update($input);
 
             if($promotion->status == 1){
                 $emp = Employee::where("associate_id", $request->associate_id)->first();
@@ -833,9 +821,7 @@ class BenefitController extends Controller
                             dispatch($queue);
             }
 
-            log_file_write("Promotion Updated", $request->promotion_id);
-
-                return back()
+            return back()
                     ->with('success', 'Promotion updated Successfully!');
         }
     }

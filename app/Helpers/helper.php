@@ -44,7 +44,7 @@ if(!function_exists('get_att_table')){
 	{
 		$tableName = "";
         // all mbm unit 145
-        if($unit== 1 || $unit == 4 || $unit ==5 || $unit ==9 || $unit ==145){
+        if($unit== 1 || $unit == 4 || $unit ==5 || $unit ==145){
             $tableName= "hr_attendance_mbm";
         }
         else if($unit==2){
@@ -67,7 +67,7 @@ if(!function_exists('get_att_model')){
     {
         $modelName = "";
         // all mbm unit 145
-        if($unit== 1 || $unit == 4 || $unit ==5 || $unit ==9 || $unit ==145){
+        if($unit== 1 || $unit == 4 || $unit ==5 || $unit ==145){
             $modelName= "\App\Models\Hr\AttMBM";
         }
         else if($unit==2){

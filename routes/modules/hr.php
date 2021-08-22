@@ -860,8 +860,17 @@ Route::group(['middleware' => 'permission:Designation Setup'], function(){
 	Route::get('hr/setup/getDesignationListByEmployeeTypeID','Hr\Setup\DesignationController@getDesignationListByEmployeeTypeID');
 	Route::post('hr/setup/designation','Hr\Setup\DesignationController@designationStore');
 	Route::get('hr/setup/designation/{hr_designation_id}','Hr\Setup\DesignationController@designationDelete');
-	Route::get('hr/setup/designation_update/{hr_designation_id}','Hr\Setup\DesignationController@designationUpdate');
+	// Route::get('hr/setup/designation_update/{hr_designation_id}','Hr\Setup\DesignationController@designationUpdate');
+
 	Route::post('hr/setup/designation_update','Hr\Setup\DesignationController@designationupdateStore');
+
+	Route::get('hr/setup/designation_parentget','Hr\Setup\DesignationController@parentget');
+	Route::get('hr/setup/designation_get_worker_data','Hr\Setup\DesignationController@get_hierarchynew_data');
+
+	Route::get('hr/setup/designationgetdata/{id}','Hr\Setup\DesignationController@getdata');
+
+	Route::get('hr/setup/designation_hierarchy','Hr\Setup\DesignationController@hierarchynew');
+	Route::get('hr/setup/designation_tree','Hr\Setup\DesignationController@Tree_show');
 });
 Route::post('hr/hierarchy', 'Hr\Setup\DesignationController@hierarchy');
 
@@ -1068,8 +1077,8 @@ Route::get('hr/setup/designation','Hr\Setup\DesignationController@designation');
 Route::get('hr/setup/getDesignationListByEmployeeTypeID','Hr\Setup\DesignationController@getDesignationListByEmployeeTypeID');
 Route::post('hr/setup/designation','Hr\Setup\DesignationController@designationStore');
 Route::get('hr/setup/designation/{hr_designation_id}','Hr\Setup\DesignationController@designationDelete');
-Route::get('hr/setup/designation_update/{hr_designation_id}','Hr\Setup\DesignationController@designationUpdate');
-Route::post('hr/setup/designation_update','Hr\Setup\DesignationController@designationupdateStore');
+// Route::get('hr/setup/designation_update/{hr_designation_id}','Hr\Setup\DesignationController@designationUpdate');
+// Route::post('hr/setup/designation_update','Hr\Setup\DesignationController@designationupdateStore');
 Route::post('hr/hierarchy', 'Hr\Setup\DesignationController@hierarchy');
 
 //Loan Type

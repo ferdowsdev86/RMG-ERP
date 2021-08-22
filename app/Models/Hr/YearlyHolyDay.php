@@ -4,13 +4,21 @@ namespace App\Models\Hr;
 
 use App\Models\Hr\YearlyHolyDay;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class YearlyHolyDay extends Model
 {
+    use LogsActivity;
+
     protected $table= "hr_yearly_holiday_planner";
     public $timestamps= false;
     protected $primaryKey = 'hr_yhp_id';
     protected $guarded = [];
+
+    protected static $logAttributes = ['hr_yhp_unit', 'hr_yhp_dates_of_holidays', 'hr_yhp_comments', 'hr_yhp_status', 'hr_yhp_open_status', 'reference_comment', 'reference_date', 'flag', 'holiday_type'];
+
+    protected static $logName = 'holiday_planner';
+    protected static $logOnlyDirty = true;
 
     public static function getCheckUnitDayWiseHoliday($unit, $day, $status = null)
     {

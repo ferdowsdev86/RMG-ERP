@@ -33,7 +33,7 @@
             </td>
             <td :class="[{ 'text-white': bgColor != 'bg-default'}, bgColor]">
                 
-                <span v-if="card.info.as_status !== '1' && card.info.as_status !== 6 && date === card.info.lastDayMonth && (card.info.as_status_date | moment('YYYY-MM')) == card.yearMonth" class="label label-danger">{{ card.as_status_name }}</span>
+                <span v-if="card.info.as_status !== '1' && card.info.as_status !== '6' && date === card.info.as_status_date" class="label label-danger">{{ card.as_status_name }}</span>
                 <span v-else>
                     <a v-if="openStatus === 0" @click="absentClickEvent(date)">{{ attStatus }}</a>
                     <p v-else>{{ attStatus }} </p>
@@ -43,7 +43,7 @@
 
                 <span v-if="remarks !== ''" style="height: auto;float:right;" class="label label-danger pull-right">{{ remarks }} </span>
                 
-                <span v-if="date == card.info.lastDayMonth && (card.info.as_doj | moment('YYYY-MM')) == card.yearMonth" style="height: auto;float:right;" class="label label-danger pull-right">Joining</span>
+                <span v-if="date == card.info.lastDayMonth && card.info.as_doj | moment('YYYY-MM') == card.yearMonth" style="height: auto;float:right;" class="label label-danger pull-right">Joining</span>
                 
                 <span v-if="Object.keys(card.generalDate).includes(date)" style="height: auto;float:right;" class="label label-warning pull-right">Weekend-General</span>
                 

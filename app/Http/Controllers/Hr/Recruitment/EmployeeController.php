@@ -230,6 +230,10 @@ class EmployeeController extends Controller
     {
         $first_date = date('Y-m-01');
         $last_date = Carbon::parse($first_date)->endOfMonth()->toDateString();
+        $perm = false;
+        if(auth()->user()->can('Manage Employee') || auth()->user()->hasRole('Super Admin')){
+            $perm = true; 
+        }
         $data = DB::table('hr_as_basic_info AS b')
             ->select([
                 DB::raw('b.as_id AS serial_no'),
@@ -288,15 +292,17 @@ class EmployeeController extends Controller
                 }
                 return ($ot_id2);
             })
-            ->editColumn('action', function ($user) {
+            ->editColumn('action', function ($user) use ($perm) {
 
                 $return = "<a href=".url('hr/recruitment/employee/show/'.$user->associate_id)." class=\"btn btn-sm btn-success\" data-toggle='tooltip' data-placement='top' title='' data-original-title='View Employee Profile'>
                         <i class=\"ace-icon fa fa-eye bigger-120\"></i>
-                    </a>
-                    <a href=".url('hr/recruitment/employee/edit/'.$user->associate_id)." class=\"btn btn-sm btn-primary\" data-toggle=\"tooltip\" title=\"Edit\" style=\"margin-top:1px;\">
-                        <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-                    </a>";
-                $return .= "</div>";
+                    </a> ";
+                    if($perm){
+
+                        $return .= "<a href=".url('hr/recruitment/employee/edit/'.$user->associate_id)." class=\"btn btn-sm btn-primary\" data-toggle=\"tooltip\" title=\"Edit\" style=\"margin-top:1px;\">
+                            <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
+                        </a>";
+                    }
                 return $return;
             })
             ->rawColumns([
@@ -521,6 +527,7 @@ class EmployeeController extends Controller
                 'b.as_status',
                 'b.as_oracle_code',
                 'b.as_rfid_code',
+                'b.as_contact',
                 'sec.hr_section_name',
                 'subsec.hr_subsec_name',
                 'b.as_shift_id',
@@ -533,6 +540,9 @@ class EmployeeController extends Controller
                 'adv.emp_adv_info_per_dist',
                 'adv.emp_adv_info_per_upz',
                 'adv.emp_adv_info_spouse',
+                'adv.emp_adv_info_nid',
+                'adv.emp_adv_info_fathers_name',
+                'adv.emp_adv_info_mothers_name',
                 'adv.emp_adv_info_religion'
             ])
             ->leftJoin('hr_area AS a', 'a.hr_area_id', '=', 'b.as_area_id')
@@ -674,7 +684,6 @@ class EmployeeController extends Controller
                 return $return;
             })
             ->rawColumns([
-                
                 'as_status',
                 'age',
                 'action',
@@ -939,33 +948,33 @@ class EmployeeController extends Controller
     # Show User by Associate ID
     /*get employee attendance table*/
     public function getTableName($unit)
-{
-    $tableName = "";
-    //CEIL
-    if($unit == 2){
-        $tableName= "hr_attendance_ceil AS a";
+    {
+        $tableName = "";
+        //CEIL
+        if($unit == 2){
+            $tableName= "hr_attendance_ceil AS a";
+        }
+        //AQl
+        else if($unit == 3){
+            $tableName= "hr_attendance_aql AS a";
+        }
+        // MBM
+        else if($unit == 1 || $unit == 4 || $unit == 5 || $unit == 9){
+            $tableName= "hr_attendance_mbm AS a";
+        }
+        //HO
+        else if($unit == 6){
+            $tableName= "hr_attendance_ho AS a";
+        }
+        // CEW
+        else if($unit == 8){
+            $tableName= "hr_attendance_cew AS a";
+        }
+        else{
+            $tableName= "hr_attendance_mbm AS a";
+        }
+        return $tableName;
     }
-    //AQl
-    else if($unit == 3){
-        $tableName= "hr_attendance_aql AS a";
-    }
-    // MBM
-    else if($unit == 1 || $unit == 4 || $unit == 5 || $unit == 9){
-        $tableName= "hr_attendance_mbm AS a";
-    }
-    //HO
-    else if($unit == 6){
-        $tableName= "hr_attendance_ho AS a";
-    }
-    // CEW
-    else if($unit == 8){
-        $tableName= "hr_attendance_cew AS a";
-    }
-    else{
-        $tableName= "hr_attendance_mbm AS a";
-    }
-    return $tableName;
-}
 
     public function show(Request $request)
     {

@@ -118,7 +118,7 @@ class BOMController extends Controller
 				return back();
 			}
 
-			$buyerList =buyer_by_id();
+			$getBuyer = buyer_by_id();
 
 			$uom = uom_by_id();
 			$uom = collect($uom)->pluck('measurement_name','id');
@@ -195,7 +195,7 @@ class BOMController extends Controller
 		    $getColor = DB::table("mr_material_color")->select('clr_id AS id', 'clr_name AS text')->get();
 		    $itemCategory = item_category_by_id();
 
-		    return view('merch.style_bom.index', compact('id','buyerList','style', 'uomList', 'samples', 'operations', 'machines', 'getColor', 'itemCategory', 'uom', 'groupStyleBom', 'getArticle', 'getSupplier', 'getItems'));
+		    return view('merch.style_bom.index', compact('id','getBuyer','style', 'uomList', 'samples', 'operations', 'machines', 'getColor', 'itemCategory', 'uom', 'groupStyleBom', 'getArticle', 'getSupplier', 'getItems'));
 		} catch (\Exception $e) {
 			$bug = $e->getMessage();
 		    toastr()->error($bug);

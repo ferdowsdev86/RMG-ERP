@@ -119,6 +119,7 @@
                                             </select>
                                           <label for="unit">Unit</label>
                                         </div>
+
                                         <div class="form-group has-float-label select-search-group">
                                             <select name="location" class="form-control capitalize select-search" id="location">
                                                 <option selected="" value="">Choose...</option>
@@ -128,6 +129,7 @@
                                             </select>
                                           <label for="location">Location</label>
                                         </div>
+
                                         <div class="form-group has-float-label select-search-group">
                                             <select name="area" class="form-control capitalize select-search" id="area">
                                                 <option selected="" value="">Choose...</option>
@@ -147,6 +149,8 @@
                                             </select>
                                             <label for="department">Department</label>
                                         </div>
+
+                                        
                                         <div class="form-group has-float-label select-search-group">
                                             <select name="section" class="form-control capitalize select-search " id="section" disabled>
                                                 <option selected="" value="">Choose...</option>

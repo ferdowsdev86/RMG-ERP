@@ -136,7 +136,7 @@
                                 <div class="col-sm-6">
     
                                     {{-- <span style="color: green">* Production Type ({{ $style->stl_type == 'Development' ? 'Development' : 'Bulk'}})</span> --}}
-                                    <span style="color: green">* Production Type </span>
+                                    {{-- <span style="color: green">* Production Type </span> --}}
                                     <div class="row mt-3">
     
                                         <div class="col-sm-6" id="buyerSection">
@@ -193,12 +193,17 @@
                                                 <label for="gender"> Gender  </label>
     
                                             </div>
+                                            <div class="form-group has-float-label select-search-group">
+                                                {{ Form::select('mr_sample_style[]', $sampleTypeList, $samples, ['id'=>'mr_sample_style', 'class'=> 'form-control ','multiple']) }}
+                                                <label for="mr_sample_style"> Sample Type  </label>
+                                            </div>
+                                            
     
-                                            <div class="form-group">
+                                            {{-- <div class="form-group">
                                                 <button class="btn btn-success" type="submit">
                                                     Save  &nbsp;
                                                 </button>
-                                            </div>
+                                            </div> --}}
     
                                         </div>
                                         <div class="col-sm-6">
@@ -227,19 +232,47 @@
     
     
                                             <div class="form-group has-float-label ">
-                                                <textarea name="stl_description" id="stl_description" placeholder="Enter Remarks"  class="form-control" >{!! $style->stl_description !!}</textarea>
+                                                <textarea style="height: 130px;" name="stl_description" id="stl_description" placeholder="Enter Remarks"  class="form-control" >{!! $style->stl_description !!}</textarea>
                                                 <label for="stl_description" > Remarks</label>
                                             </div>
     
-                                            <div class="form-group has-float-label select-search-group">
-                                                {{ Form::select('mr_sample_style[]', $sampleTypeList, $samples, ['id'=>'mr_sample_style', 'class'=> 'form-control ','multiple']) }}
-                                                <label for="mr_sample_style"> Sample Type  </label>
-                                            </div>
-                                           {{--  @php dd($sampleType); @endphp --}}
+                                            
+                                            {{-- <div class="form-group file-zone">
+                                                <label> Techpack Upload </label>
+                                                <input type="file" name="techpack" id="techpack" data-validation="mime size" data-validation-allowing="docx, doc, pdf, jpg, png, jpeg" data-validation-max-size="1M"
+                                                data-validation-error-msg-size="You can not upload file larger than 1MB" data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
+                                                <span id="upload_error" class="red" style="display: none; font-size: 14px;">You can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(<1 MB).</span>
+                                            </div> --}}
+                                           {{--  @php dd($uploaded_techpack); @endphp --}}
     
     
                                         </div>
+                                    </div> <!-- end row-mt-3 -->
+                                <div class="row">
+                                    <div class="col-3">
+                                        <button class="btn btn-success" type="submit">
+                                                Save  &nbsp;
+                                        </button>
                                     </div>
+                                    
+                                    <div class="col-9">
+                                        <div class="form-group file-zone notification-info ">
+                                        <label> Techpack Upload </label>
+                                        <div class="row">
+                                        <div class="col-6">
+                                       <tdwidth="50%"><a href="{{ asset($style->techpack) }}" target="blank" class="btn btn-lg btn-primary"><i class="las la-eye"></i></a>
+                                        </td>
+                                        <td width="50%">{{(!empty($uploaded_techpack)?$uploaded_techpack:'No Name') }}</td>
+                                        </div>
+                                        <div class="col-6">
+                                        <input type="file" name="techpack" id="techpack" data-validation="mime size" data-validation-allowing="docx, doc, pdf, jpg, png, jpeg" data-validation-max-size="1M"
+                                        data-validation-error-msg-size="You can not upload file larger than 1MB" data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
+                                        <span id="upload_error" class="red" style="display: none; font-size: 14px;">You can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(<1 MB).</span>
+                                        </div>
+                                        </div>
+                                        </div> 
+                                    </div>
+                                </div>
                                 </div>
                                 <div class="col-sm-6">
                                     <label> Image  </label>

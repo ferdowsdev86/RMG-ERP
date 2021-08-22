@@ -27,6 +27,9 @@
               </li>
               <li class="active">Order PO Costing</li>
               <li class="top-nav-btn">
+                <a style="margin-right: -18px;" class="btn btn-sm btn-info hidden-print" href="/merch/po-excel-view/{{ $id }}?export_costing=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                  <i class="fa fa-file-excel-o"></i>
+                </a>
                 <a href='{{ url("merch/style/costing/$order->mr_style_stl_id") }}' class="btn btn-outline-primary btn-sm pull-right" target="_blank"> <i class="fa fa-eye"></i> Style Costing</a> &nbsp;
                 <a href='{{ url("merch/order/bom/$order->order_id") }}' class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-plus"></i> Order BOM</a> &nbsp;
                 <a href="{{ url('merch/order/bom-list')}}" target="_blank" class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> Order BOM List</a> &nbsp;
@@ -80,6 +83,7 @@
                                                     <th width="110" class="vertical-align">Unit Price</th>
                                                     <th width="80" class="vertical-align">Total Price</th>
                                                     <th width="80" class="vertical-align">Order Cost</th>
+                                                    <th width="80" class="vertical-align">Style Cost</th>
                                                     <th width="80" class="vertical-align">Req. Qty</th>
                                                     <th width="80" class="vertical-align">Total Value</th>
                                                 </tr>
@@ -88,23 +92,32 @@
                                             @foreach($itemCategory as $itemCat)
                                             <tbody>
                                                 <tr class="table-active">
-                                                    <td colspan="17"><h5 class="capilize">{{ $itemCat->mcat_name }}</h5></td>
+                                                    <td colspan="18"><h5 class="capilize">{{ $itemCat->mcat_name }}</h5></td>
                                                 </tr>
-                                                @php $totalOrdPrice = 0; @endphp
+                                                @php $totalOrdPrice = 0;
+/*                                                    $totalStylePrice = 0;*/
+                                                @endphp
                                                 @if(count($groupBom) > 0 && isset($groupBom[$itemCat->mcat_id]))
                                                   @foreach($groupBom[$itemCat->mcat_id] as $itemBom)
                                                     @php
                                                       $itemOrdUnitPrice = 0;
                                                       $itemPrice = $itemBom->precost_unit_price;
+/*                                                      $styleUnitPrice = 0;
+                                                      $stylePrice = $itemBom->style_unit_price;*/
                                                     @endphp
                                                     @if(isset($orderCosting[$itemBom->ord_bom_id]) && ($orderCosting[$itemBom->ord_bom_id]->mr_cat_item_id == $itemBom->mr_cat_item_id))
                                                       @php
                                                         $itemOrdUnitPrice = $orderCosting[$itemBom->ord_bom_id]->precost_unit_price??0;
-
                                                       @endphp
                                                     @endif
+{{--                                                    @if(isset($orderCosting[$itemBom->ord_bom_id]) && ($orderCosting[$itemBom->ord_bom_id]->mr_cat_item_id == $itemBom->mr_cat_item_id))
+                                                        @php
+                                                            $itemStyleUnitPrice = $orderCosting[$itemBom->stl_bom_id]->style_unit_price??0;
+                                                        @endphp
+                                                    @endif--}}
                                                     @php
-                                                      $totalOrdPrice += $itemOrdUnitPrice;
+                                                        //$totalStylePrice += $itemStyleUnitPrice;
+                                                          $totalOrdPrice += $itemOrdUnitPrice;
                                                     @endphp
 
                                                   <tr id="itemRow-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}">
@@ -118,7 +131,10 @@
                                                           <br>
                                                           {{ $itemBom->item_description }}
                                                       </td>
-                                                      <td> {{ $getColor[$itemBom->clr_id]->clr_name??'' }} </td>
+
+                                                      
+                                                      {{-- <td> {{ $getColor[$itemBom->clr_id]->clr_name??'' }} </td> --}}
+                                                      <td> @isset( $getColor[$itemBom->clr_id]) {{  $getColor[$itemBom->clr_id]->clr_name??'' }} @endisset </td>
                                                       <td> {{ $itemBom->size }} </td>
                                                       <td> {{ $getSupplier[$itemBom->mr_supplier_sup_id]->sup_name??'' }} </td>
                                                       <td> {{ $getArticle[$itemBom->mr_article_id]->art_name??'' }} </td>
@@ -184,10 +200,17 @@
                                                         <p id="percosting-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="text-right fwb totalpercost">0</p>
                                                         <input type="hidden" step="any" min="0" name="pertotal[]" id="pertotal-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-catid="{{ $itemBom->mcat_id}}" class="form-control pertotalcosting catTotalCost-{{ $itemBom->mcat_id}}" autocomplete="off" value="0">
                                                       </td>
+
+
                                                       <td class="table-warning">
                                                         <p class="text-right fwb">
                                                           {{ number_format((float)$itemOrdUnitPrice, 6, '.', '') }}
                                                         </p>
+                                                      </td>
+                                                      <td >
+                                                          <p class="text-right fwb">
+                                                              {{ number_format((float)$itemBom->style_cost, 6, '.', '') }}
+                                                          </p>
                                                       </td>
                                                       <td>
                                                         <p id="perqty-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="text-right fwb totalperqty">0</p>
@@ -205,10 +228,13 @@
                                                     <td class="table-warning">
                                                       <p class="text-right fwb">
                                                         {{ number_format((float)$totalOrdPrice, 6, '.', '') }}
+                                                        {{ number_format((float)$itemBom->order_cost, 6, '.', '') }}
                                                       </p>
                                                     </td>
                                                     <td colspan="2"></td>
                                                   </tr>
+
+
                                                 @endif
 
                                             </tbody>

@@ -55,6 +55,8 @@ if(!function_exists('get_att_table')){
         }
         else if($unit==8){
             $tableName= "hr_attendance_cew";
+        }else if($unit==9){
+            $tableName= "hr_attendance";
         }
 
         return $tableName;

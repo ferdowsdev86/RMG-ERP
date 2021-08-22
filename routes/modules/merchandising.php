@@ -71,6 +71,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	Route::get("/bom-list-data", "BOMController@getListData");
 	Route::get('bom/{id}', 'BOMController@show');
 	Route::post('bom-ajax-store', 'BOMController@ajaxStore');
+	Route::get('bom-single-view/{id}', 'BOMController@bomSingleView');
 
 	// Costing
 	Route::get('/costing-list', 'CostingController@index');
@@ -86,25 +87,32 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 */
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('orders', 'OrderController');
+	Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
 	Route::post('/orders-list-data','OrderController@list');
 
 	// Route::post('/order-create-n-reservation', 'OrderController@dirOrder');
 });
+// Route::get('merch/orders/mnthResCheck','Merch\OrderController@mnthResData');
 
-Route::group(['prefix' => 'merch/order','namespace' => 'Merch\Orders'], function(){
+// Route::get('orders/mnthResCheck/{id}', 'OrderController@mnthResCheck');
+
+    Route::group(['prefix' => 'merch/order','namespace' => 'Merch\Orders'], function(){
 
 	Route::get("/delete/{id}", "OrderController@orderDelete");
-	
+
 	// BOM
 	Route::get('/bom-list', 'BOMController@index');
 	Route::post("/bom-list-data", "BOMController@getListData");
 	Route::get('bom/{id}', 'BOMController@show');
+	Route::get('orderSingleview/{id}', 'BOMController@orderSingleview');
 	Route::post('bom-ajax-store', 'BOMController@ajaxStore');
+
 
 	// Costing
 	Route::get('/costing-list', 'CostingController@index');
 	Route::get("/costing-list-data", "CostingController@getListData");
 	Route::get('costing/{id}', 'CostingController@show');
+	Route::get('costingSingleview/{id}', 'CostingController@costingSingleview');
 	Route::post('costing-ajax-store', 'CostingController@ajaxStore');
 
 });
@@ -115,7 +123,7 @@ Route::group(['prefix' => 'merch/order','namespace' => 'Merch\Orders'], function
 *--------------------------------------------------------------
 */
 
-Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+    Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('reservation', 'ReservationController');
 	Route::get('reservation_list_data', 'ReservationController@getData');
 	Route::get('reservation/order-entry/{resid}', 'ReservationController@orderEntry');
@@ -129,9 +137,10 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 * PO (Purchase Order)
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+    Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('po', 'POController');
 	Route::get('po-list', 'POController@list');
+	Route::get('po-export/{id}', 'POController@bomSingleView');
 	Route::get('po-order', 'POController@orderWise');
 	Route::post('po-process-text', 'POController@process');
 	Route::get('po-size-breakdown', 'POController@sizeBreakdown');
@@ -142,6 +151,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 
 	// Costing
 	Route::get('po-costing/{id}', 'PO\CostingController@show');
+	Route::get('po-excel-view/{id}', 'PO\CostingController@single_view');
 	Route::post('po-costing-ajax-store', 'PO\CostingController@ajaxStore');
 });
 
@@ -150,7 +160,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 * Search
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch/search','namespace' => 'Merch\Search'], function(){
+    Route::group(['prefix' => 'merch/search','namespace' => 'Merch\Search'], function(){
 	Route::get('ajax-item-search', 'AjaxSearchController@item');
 	Route::get('ajax-supplier-article-search', 'AjaxSearchController@article');
 	Route::get('ajax-buyer-wise-season-search', 'AjaxSearchController@buyerWiseSeason');
@@ -161,6 +171,22 @@ Route::group(['prefix' => 'merch/search','namespace' => 'Merch\Search'], functio
 	Route::get('bulk-style-no', 'AjaxSearchController@bulkStyleNo');
 	Route::get('ajax-country-port-search', 'AjaxSearchController@port');
 
+});
+
+
+/*
+*--------------------------------------------------------------
+* Reports
+*--------------------------------------------------------------
+*/
+
+
+
+Route::group(['prefix' => 'merch/reports','namespace' => 'Merch\Report'], function(){
+	Route::get('/style_details_final', 'NewReportController@styleDetailsFinal');
+	Route::get('style_details', 'NewReportController@styleDetails');
+	Route::get('style_details_data', 'NewReportController@getData');
+	Route::get('order_details', 'NewReportController@orderDetails');
 });
 
 /*
@@ -175,7 +201,7 @@ Route::get('merch/page-content-load', 'Merch\PageContentController@index');
 *--------------------------------------------------------------
 */
 Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(){
-	
+
 	//Sample type
 	Route::get('sampletype', 'SampleController@sampleType');
 	Route::post('sampletypestore', 'SampleController@sampletypeStore');
@@ -257,7 +283,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('coloredit/{clr_id}', 'MaterialController@colorEdit');
 	Route::post('colorupdate', 'MaterialController@colorUpdate');
 
-	//article 
+	//article
 	Route::get('article/{sup_id}', 'ArticleController@articleForm');
 	Route::get('article', 'ArticleController@articleForm');
 	Route::post('article_store', 'ArticleController@articleStore');
@@ -636,6 +662,40 @@ Route::post('merch/sales_contract/amendment','Merch\Salescontract\SalesContractC
 Route::get('merch/pi_to_file','Merch\PiToFile\PiToFileController@showForm');
 Route::get('merch/pi_to_file/pi_bom_info','Merch\PiToFile\PiToFileController@piBomInfo');
 Route::post('merch/pi_to_file/update','Merch\PiToFile\PiToFileController@updatePiToFile');
+
+// Sample requisition
+
+
+Route::group(['prefix' => 'merch/sample','namespace' => 'Merch\Sample'], function(){
+
+Route::get('/sample_requisition','sampleRequisitionController@insertForm');
+Route::post('/sample_req_store','sampleRequisitionController@savetData');
+Route::post('/washgroup', 'sampleRequisitionController@washGroup');
+Route::get('/sample_requisition_list','sampleRequisitionController@list');
+Route::get('/sample_requisition_listcollect','sampleRequisitionController@listSelect');
+Route::get('/sample_requisition_edit/{id?}','sampleRequisitionController@splreqedit');
+Route::post('/sample_req_update/{id?}','sampleRequisitionController@splupdate');
+Route::get('/sample_requisition_delete/{id}','sampleRequisitionController@splreqdelete');
+Route::get('/sample_requisition_view/{id}','sampleRequisitionController@splreqview');
+Route::get('/sample_requisition_consumption', 'sampleRequisitionController@consumption');
+
+
+
+
+
+
+
+});
+
+
+// Route::get('merch/report/report_view', "Merch\Report\ReportController@getReport");
+
+
+// Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(){
+// 	Route::get('/', 'StyleController@showList');
+// 	Route::get('/create', 'StyleController@showForm');
+// 	Route::get('/edit/{stl_id}', 'StyleController@editForm');
+
 
 
 

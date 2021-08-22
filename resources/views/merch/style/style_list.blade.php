@@ -44,11 +44,19 @@
     table.dataTable thead>tr>td.sorting, table.dataTable thead>tr>td.sorting_asc, table.dataTable thead>tr>td.sorting_desc, table.dataTable thead>tr>th.sorting, table.dataTable thead>tr>th.sorting_asc, table.dataTable thead>tr>th.sorting_desc {
         padding-right: 16px;
     }
+    .dropdown-menu{
+      min-width: 60px !important;
+    }
+
+    .dropdown-toggle::after{
+      display: none;
+      content: "none";
+    }
 </style>
 @endpush
   <div class="main-content">
       <div class="main-content-inner">
-          <div class="col-sm-12">
+          <div class="col">
               <div class="breadcrumbs ace-save-state" id="breadcrumbs">
                   <ul class="breadcrumb">
                       <li>
@@ -69,22 +77,22 @@
 
                 <div class="panel-body">
                   <div class="style_section">
-                    <div class="col-xs-12 table-responsive worker-list">
-                        <table id="example" class="table table-striped table-bordered table-head" style="display: block;overflow-x: auto;width: 100%;" border="1">
+                    <div class="col table-responsive worker-list">
+                        <table id="example" class="table table-striped table-bordered table-head table-responsive" style="display: block;overflow-x: auto;width: 100%;" border="1">
                             <thead>
                                 <tr>
-                                    <th>SL</th>
-                                    <th>Image</th>
+                                    <th width: 2%;>SL</th>
+                                    <th width: 10%;>Image</th>
                                     {{-- <th>Style Type</th> --}}
-                                    <th>Product Type</th>
-                                    <th>Style Reference 1</th>
-                                    <th>Season</th>
-                                    <th>Buyer</th>
-                                    <th>Brand</th>
-                                    <th>Style Reference 2</th>
-                                    <th>Sewing</th>
-                                    <th>FOB</th>
-                                    <th>Action</th>
+                                    <th width: 10%;>Product Type</th>
+                                    <th width: 10%;>Style Reference 1</th>
+                                    <th width: 10%;>Season</th>
+                                    <th width: 10%;>Buyer</th>
+                                    <th width: 10%;>Brand</th>
+                                    <th width: 10%;>Style Reference 2</th>
+                                    <th width: 10%;>Sewing</th>
+                                    <th width: 10%;>FOB</th>
+                                    <th width: 8%;>Action</th>
                             </thead>
 
                         </table>
@@ -111,6 +119,7 @@ $(document).ready(function(){
     };
     var exportCol = [0,1,2,3,4,5,6,7,8];
     var dt = $('#example').DataTable({
+        responsive: true,
           order: [], //reset auto order
           processing: true,
           language: {

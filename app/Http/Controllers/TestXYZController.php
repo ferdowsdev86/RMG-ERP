@@ -3361,4 +3361,5 @@ class TestXYZController extends Controller
         return (new FastExcel(collect($d)))->download('last present list.xlsx');
 
     }
+    
 }

@@ -42,7 +42,13 @@ class BOMController extends Controller
 				toastr()->error("Order Not Found!");
 				return back();
 			}
-			$getBom = PoBOM::getPoIdWisePoBOM($id);
+			// $getBom = PoBOM::getPoIdWisePoBOM($id);
+            $getBom=DB::table('mr_po_bom_costing_booking as p')
+                    ->select('p.id', 'p.mr_material_category_mcat_id AS mcat_id', 'p.mr_cat_item_id', 'p.item_description', 'p.clr_id', 'p.size', 'p.mr_supplier_sup_id', 'p.mr_article_id', 'p.uom', 'p.consumption', 'p.bom_term', 'p.precost_fob', 'p.precost_lc', 'p.precost_freight', 'p.precost_unit_price', 'p.extra_percent','p.gmt_qty', DB::raw('(p.consumption/100)*p.extra_percent AS qty'), DB::raw('((p.consumption/100)*p.extra_percent)+p.consumption AS total'),DB::raw('ceil((((p.consumption/100)*p.extra_percent)+p.consumption)*p.gmt_qty) AS requiredqty'), 'p.sl', 'p.depends_on', 'p.order_id', 'p.ord_bom_id', 'p.po_id','p.thread_brand')
+            ->where('p.po_id', $id)
+            ->orderBy('p.sl', 'asc')
+            ->get();
+
 			$groupBom = collect($getBom->toArray())->groupBy('mcat_id',true);
 			$getCat = array_keys($groupBom->toArray());
 			// supplier
@@ -105,7 +111,7 @@ class BOMController extends Controller
     	$input = $request->all();
     	$data['type'] = 'error';
     	$data['value'] = [];
-    	 // return $input;
+    	  // return $input;
 
     	DB::beginTransaction();
     	try {

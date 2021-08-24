@@ -98,7 +98,7 @@
                         <div class="row">
                             <div class="col-sm-6">
                                 <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development" required="required" readonly>
-                                <span style="color: green">* Production Type</span>
+                                <!-- <span style="color: green">* Buyer Agent</span> -->
                                 <div class="row mt-3">
 
                                     <div class="col-sm-6" id="buyerSection">
@@ -113,7 +113,14 @@
                                             <label for="b_id" >Buyer </label>
 
                                         </div>
-                                        <div class="form-group has-float-label select-search-group has-required">
+                                        
+                                        <div class="form-group has-float-label select-search-group  ">
+                                             <input type="text" id="localAgent" name="localAgent" value="" readonly="readonly" class="form-control">
+
+                                            <label for="mr_brand_br_id" >Local Agent </label>
+                                        </div>
+
+                                         <div class="form-group has-float-label select-search-group has-required">
 
                                             {{ Form::select('mr_brand_br_id', $brand, null, ['id'=> 'mr_brand_br_id', 'placeholder' => 'Select Brand', 'required' => 'required']) }}
                                             <label for="mr_brand_br_id" >Brand</label>
@@ -166,6 +173,7 @@
 
 
                                     </div>
+
                                     <div class="col-sm-6">
                                         <div class="form-group has-float-label " id="style-form">
                                             <input type="text" id="stl_no" name="stl_no" placeholder="Style Reference 1" class="col-xs-12 form-control" autocomplete="off" />
@@ -786,6 +794,37 @@ $(document).ready(function()
 
         }
     });
+
+    /// buyer agent select
+         $("#b_id").on("change",function(){
+
+        var b_id = $(this).val();
+        if(b_id != ''){
+            // Action Element list
+            $.ajax({
+                url : "{{ url('merch/style/get_buyerAgent') }}",
+                type: 'get',
+                data: {b_id: b_id},
+                success: function(data)
+                {
+
+                  $("#localAgent").val(data);
+                    // $("#mr_brand_br_id").empty();
+                    // $("#mr_brand_br_id").append('<option value="">Select Brand</option>');
+                    // $.each(JSON.parse(data),function(key, value)
+                    // {
+                    //     $("#mr_brand_br_id").append($('<option></option>').attr("value", key).text(value));
+                    // });
+                },
+                error: function()
+                {
+                }
+            });
+        } else {
+
+        }
+    });
+
     //buyer id and product id send
 
     $("#b_id").on("change",function(){

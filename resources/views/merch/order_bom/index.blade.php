@@ -99,8 +99,8 @@
                                                     <th width="80">Total<br>Consumption</th>
 
                                                     {{--<th width="80">Order <br> Qty</th>--}}
-                                                    <th width="80">Garments <br> Qty</th>
-                                                    <th width="80">Required <br> Qty</th>
+                                                    <th width="80">Garment <br> Quantity</th>
+                                                    <th width="80">Required <br> Quantity</th>
                                                 </tr>
                                                 </thead>
                                                 @foreach($itemCategory as $itemCat)
@@ -610,22 +610,22 @@
                                                                    onkeypress="return IsNumeric(event);"
                                                                    ondrop="return false;" onpaste="return false;">
                                                         </td>
-                                                        {{--                                                <td>
-                                                                                                                <input type="text" step="any" min="0" value="5" data-category="{{ $itemCat->mcat_id }}" name="extraper[]" id="extraper_{{ $itemCat->mcat_id}}_1" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" >
-                                                                                                            </td>
-                                                                                                            <td>
-                                                                                                                <input type="text" step="any" min="0" value="0" name="extraqty[]" id="extraqty_{{ $itemCat->mcat_id}}_1" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  readonly>
-                                                                                                            </td>
+{{--                                                <td>
+<input type="text" step="any" min="0" value="5" data-category="{{ $itemCat->mcat_id }}" name="extraper[]" id="extraper_{{ $itemCat->mcat_id}}_1" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" >
+</td>
+<td>
+<input type="text" step="any" min="0" value="0" name="extraqty[]" id="extraqty_{{ $itemCat->mcat_id}}_1" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  readonly>
+</td>
 
-                                                                                                            <td>
-                                                                                                                <input type="text" step="any" min="0" name="garments_qty[]" {{$itemBom->mcat_id == 1 ? 'readonly': ''}} id="garments_qty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-category="{{ $itemCat->mcat_id }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  >
-                                                                                                            </td>
+<td>
+<input type="text" step="any" min="0" name="garments_qty[]" {{$itemBom->mcat_id == 1 ? 'readonly': ''}} id="garments_qty_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-category="{{ $itemCat->mcat_id }}" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  >
+</td>
 
-                                                                                                            <td>
-                                                                                                                <input type="text" step="any" min="0" value="0" name="total[]" id="total_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly>
-                                                                                                            </td>--}}
+<td>
+<input type="text" step="any" min="0" value="0" name="total[]" id="total_{{ $itemCat->mcat_id}}_1" class="form-control" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" readonly>
+</td>--}}
 
-                                                        <td>
+<td>
                                                             <input type="text" step="any" min="0"
                                                                    data-category="{{ $itemBom->mcat_id }}"
                                                                    name="extraper[]"

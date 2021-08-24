@@ -21,10 +21,10 @@
                 <div class="newItem">
                     <div class="row">
                         <div class="col-6">
-                            <div class="form-group has-float-label">
+                            {{-- <div class="form-group has-float-label">
                                 <input type="text" class=" form-control" id="item_code-0" name="item_code" placeholder="Enter Item Code" value="{{$mitem->item_code}}" autocomplete="off" />
                               <label for="item_code-0">Item Code</label>
-                            </div>
+                            </div> --}}
                             <div class="form-group has-float-label has-required">
                                 <input type="text" class=" form-control" id="item_name-0" name="item_name" placeholder="Enter Item Name" value="{{$mitem->item_name}}" autocomplete="off" required />
                               <label for="item_name-0">Item Name</label>
@@ -36,10 +36,10 @@
 
                         </div>
                         <div class="col-6">
-                            <div class="form-group has-float-label select-search-group">
+                            {{-- <div class="form-group has-float-label select-search-group">
                               {{ Form::select('buyer', $buyerList, $mitem->buyer_id, ['placeholder'=>'Select Buyer','id'=>'buyer-0','class'=> 'form-control']) }}
                               <label for="buyer-0">Buyer</label>
-                            </div>
+                            </div> --}}
                             <div class="form-group has-float-label">
                                 <input type="text" class=" form-control" id="description-0" name="description" placeholder="Enter Description" value="{{$mitem->description}}" autocomplete="off" />
                               <label for="description-0">Description</label>

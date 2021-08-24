@@ -38,7 +38,7 @@
 {{--                          onclick="printDivStyleProfile()"--}}
 {{--                          style="margin-left: 5px; height: 25px;"><i class="las la-print"></i>--}}
 {{--                  </button>--}}
-                  <a class="btn btn-sm btn-info hidden-print" href="/merch/po-export/{{ $po->po_id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                  <a class="btn btn-sm btn-info hidden-print" href="/merch/po-excel-view/{{ $po->po_id }}?export_bom=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                       <i class="fa fa-file-excel-o"></i>
                   </a>
                 <a href='{{ url("merch/po-costing/$po->po_id")}}' class="btn btn-outline-success btn-sm pull-right"> <i class="fa fa-plus"></i> Add Costing</a>

@@ -27,7 +27,7 @@
               </li>
               <li class="active">Order PO Costing</li>
               <li class="top-nav-btn">
-                <a style="margin-right: -18px;" class="btn btn-sm btn-info hidden-print" href="/merch/po-costing_single/{{ $id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                <a style="margin-right: -18px;" class="btn btn-sm btn-info hidden-print" href="/merch/po-excel-view/{{ $id }}?export_costing=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                   <i class="fa fa-file-excel-o"></i>
                 </a>
                 <a href='{{ url("merch/style/costing/$order->mr_style_stl_id") }}' class="btn btn-outline-primary btn-sm pull-right" target="_blank"> <i class="fa fa-eye"></i> Style Costing</a> &nbsp;
@@ -65,16 +65,18 @@
                                             <thead>
                                                 <tr class="text-center active">
 
-                                                    <th width="150" class="vertical-align">Item Description</th>
-                                                    <th width="100" class="vertical-align">Color</th>
-                                                    <th width="80" class="vertical-align">Size / Width</th>
-                                                    <th width="130" class="vertical-align">Supplier</th>
-                                                    <th width="130" class="vertical-align">Article</th>
+                                                  <th width="150" class="vertical-align">Item Description</th>
+                                                  <th width="130" class="vertical-align">Supplier</th>
+                                                  <th width="130" class="vertical-align">Article No /<br>Item Code </th>
+                                                  <th width="100" class="vertical-align">Color /<br> Shade</th>
+                                                  <th width="80" class="vertical-align">Size / Width</th>
+                                                  <th width="80" class="vertical-align">Thread Brand</th>
+                                                  <th width="80" class="vertical-align">UOM</th>
+                                                  
 
-                                                    {{-- <th width="80" class="vertical-align">Cost</th> --}}
-                                                    <th width="70" class="vertical-align p-1" >Consum- ption</th>
-                                                    <th width="80" class="vertical-align">Extra (%)</th>
-                                                    <th width="80" class="vertical-align">UOM</th>
+                                                  {{-- <th width="80" class="vertical-align">Cost</th> --}}
+                                                  <th width="70" class="vertical-align p-1" >Consum- ption</th>
+                                                  <th width="80" class="vertical-align">Extra (%)</th>
 
                                                     <th width="90" class="vertical-align">Terms</th>
                                                     <th width="110" class="vertical-align">FOB</th>
@@ -92,7 +94,7 @@
                                             @foreach($itemCategory as $itemCat)
                                             <tbody>
                                                 <tr class="table-active">
-                                                    <td colspan="18"><h5 class="capilize">{{ $itemCat->mcat_name }}</h5></td>
+                                                    <td colspan="19"><h5 class="capilize">{{ $itemCat->mcat_name }}</h5></td>
                                                 </tr>
                                                 @php $totalOrdPrice = 0;
 /*                                                    $totalStylePrice = 0;*/
@@ -131,11 +133,14 @@
                                                           <br>
                                                           {{ $itemBom->item_description }}
                                                       </td>
+                                                      <td> {{ $getSupplier[$itemBom->mr_supplier_sup_id]->sup_name??'' }} </td>
+                                                      <td> {{ $getArticle[$itemBom->mr_article_id]->art_name??'' }} </td>
 
                                                       
                                                       {{-- <td> {{ $getColor[$itemBom->clr_id]->clr_name??'' }} </td> --}}
                                                       <td> @isset( $getColor[$itemBom->clr_id]) {{  $getColor[$itemBom->clr_id]->clr_name??'' }} @endisset </td>
                                                       <td> {{ $itemBom->size }} </td>
+
                                                       <td> {{ $getSupplier[$itemBom->mr_supplier_sup_id]->sup_name??'' }} </td>
                                                       <td> {{ $getArticle[$itemBom->mr_article_id]->art_name??'' }} </td>
                                                       <td>
@@ -146,8 +151,9 @@
                                                         {{ $itemBom->consumption }}
                                                         </p>
                                                       </td>
+
                                                       <td><p class="extra">{{ $itemBom->extra_percent }}</p></td>
-                                                      <td> {{ $itemBom->uom }} </td>
+                                                      
                                                       <td>
 {{--                                                        <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline ">--}}
 {{--                                                          <input type="radio" id="FOB-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" name="terms-{{ $itemBom->mcat_id}}{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="custom-control-input bg-primary terms" value="FOB" @if($itemBom->bom_term == 'FOB') checked @endif >--}}
@@ -239,7 +245,7 @@
                                                   </tr>
                                                   @endforeach
                                                   <tr class="table-default">
-                                                    <td colspan="13"><h5 class="capilize">Total {{ $itemCat->mcat_name }} Price</h5></td>
+                                                    <td colspan="14"><h5 class="capilize">Total {{ $itemCat->mcat_name }} Price</h5></td>
                                                     <td>
                                                       <p id="totalcosting-{{ $itemBom->mcat_id}}" class="text-right fwb categoryPrice {{ $itemCat->mcat_name }}">0</p>
                                                     </td>
@@ -249,7 +255,7 @@
                                                         <!-- {{ number_format((float)$itemBom->order_cost, 4, '.', '') }} -->
                                                       </p>
                                                     </td>
-                                                    <td colspan="2"></td>
+                                                    <td colspan="3"></td>
                                                   </tr>
 
 
@@ -259,17 +265,17 @@
                                             @endforeach
                                             <tbody>
                                               <tr class="table-default">
-                                                  <td colspan="13"><h5 class="capilize">Total Sewing and Finishing Accessories Price</h5></td>
+                                                  <td colspan="14"><h5 class="capilize">Total Sewing and Finishing Accessories Price</h5></td>
                                                   <td>
                                                     <p id="tsewing-finishing" class="text-right fwb">0</p>
                                                   </td>
                                                   <td></td>
-                                                  <td colspan="2"></td>
+                                                  <td colspan="3"></td>
                                               </tr>
 
                                               @foreach($specialOperation as $spo)
                                               <tr class="table-default">
-                                                <td colspan="5"><p class="capilize">{{ $spo->opr_name }}</p></td>
+                                                <td colspan="6"><p class="capilize">{{ $spo->opr_name }}</p></td>
                                                 <td> 1 </td>
                                                 <td> 0 </td>
                                                 <td>
@@ -300,7 +306,7 @@
                                               </tr>
                                               @endforeach
                                               <tr class="table-default">
-                                                <td colspan="5"><p class="capilize">Testing Cost</p></td>
+                                                <td colspan="6"><p class="capilize">Testing Cost</p></td>
                                                 <td> 1 </td>
                                                 <td> 0 </td>
                                                 <td>Piece</td>
@@ -317,10 +323,10 @@
                                                     {{ number_format((float)($ordOthCosting->testing_cost??'0'), 4,'.','') }}
                                                   </p>
                                                 </td>
-                                                <td colspan="2"></td>
+                                                <td colspan="3"></td>
                                               </tr>
                                               <tr class="table-default">
-                                                <td colspan="5"><p class="capilize">CM</p></td>
+                                                <td colspan="6"><p class="capilize">CM</p></td>
                                                 <td> 1 </td>
                                                 <td> 0 </td>
                                                 <td>Piece</td>
@@ -337,10 +343,10 @@
                                                     {{ number_format((float)($ordOthCosting->cm??'0'), 4,'.','') }}
                                                   </p>
                                                 </td>
-                                                <td colspan="2"></td>
+                                                <td colspan="3"></td>
                                               </tr>
                                               <tr class="table-default">
-                                                <td colspan="8"><p class="capilize">Commercial Cost</p></td>
+                                                <td colspan="9"><p class="capilize">Commercial Cost</p></td>
                                                 <td colspan="4"></td>
                                                 <td>
                                                   <input type="text" step="any" min="0" name="commercial_cost" id="commercialunitprice" class="form-control sp_price commercialunitprice action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $otherCosting->commercial_cost??'0' }}">
@@ -354,10 +360,10 @@
                                                     {{ number_format((float)($ordOthCosting->commercial_cost??'0'), 4,'.','') }}
                                                   </p>
                                                 </td>
-                                                <td colspan="2"></td>
+                                                <td colspan="3"></td>
                                               </tr>
                                               <tr class="table-default">
-                                                  <td colspan="13"><h5 class="capilize">Net FOB</h5></td>
+                                                  <td colspan="14"><h5 class="capilize">Net FOB</h5></td>
                                                   <td>
                                                     <p id="net-fob" class="text-right fwb">0</p>
                                                     <input type="hidden" id="net_fob" name="net_fob" value="0">
@@ -367,10 +373,10 @@
                                                     {{ number_format((float)($ordOthCosting->net_fob??'0'), 4,'.','') }}
                                                   </p>
                                                 </td>
-                                                  <td colspan="2"></td>
+                                                  <td colspan="3"></td>
                                               </tr>
                                               <tr class="table-default">
-                                                <td colspan="5"><h5 class="capilize">Buyer FOB</h5></td>
+                                                <td colspan="6"><h5 class="capilize">Buyer FOB</h5></td>
                                                 <td>
                                                   <input type="text" step="any" min="0" name="buyer_comission_percent" id="buyer-commission-percent" class="form-control commission buyer-commission-percent" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $otherCosting->buyer_comission_percent??'0' }}">
                                                 </td>
@@ -390,10 +396,10 @@
                                                     {{ number_format((float)($ordOthCosting->buyer_fob ??'0'), 4,'.','') }}
                                                   </p>
                                                 </td>
-                                                <td colspan="2"></td>
+                                                <td colspan="3"></td>
                                               </tr>
                                               <tr class="table-default">
-                                                <td colspan="5"><h5 class="capilize">Agent FOB</h5></td>
+                                                <td colspan="6"><h5 class="capilize">Agent FOB</h5></td>
                                                 <td>
                                                   <input type="text" step="any" min="0" name="agent_comission_percent" id="agent-commission-percent" class="form-control commission agent-commission-percent" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $otherCosting->agent_comission_percent??'0' }}">
                                                 </td>
@@ -414,11 +420,11 @@
                                                     {{ number_format((float)($ordOthCosting->agent_fob??'0'), 4,'.','') }}
                                                   </p>
                                                 </td>
-                                                <td colspan="2"></td>
+                                                <td colspan="3"></td>
                                               </tr>
 
                                               <tr class="table-default">
-                                                  <td colspan="13" class="tsticky-bottom"><h5 class="capilize ">Total FOB</h5></td>
+                                                  <td colspan="14" class="tsticky-bottom"><h5 class="capilize ">Total FOB</h5></td>
                                                   <td class="tsticky-bottom">
                                                     <p id="totalfob" class="text-right fwb ">0</p>
                                                   </td>
@@ -427,7 +433,7 @@
                                                       {{ number_format((float)($ordOthCosting->agent_fob??'0'), 4,'.','') }}
                                                     </p>
                                                   </td>
-                                                  <td colspan="2" class="tsticky-bottom"></td>
+                                                  <td colspan="3" class="tsticky-bottom"></td>
                                               </tr>
                                             </tbody>
 

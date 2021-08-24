@@ -88,7 +88,7 @@
                                                     <th width="80">Consumption</th>
                                                     <th width="80">Extra (%)</th>
                                                     {{-- <th width="80">Extra Qty</th> --}}
-                                                    <th width="80">Per Unit Consumption</th>
+                                                    <th width="80">Total<br>Consumption</th>
                                                     <th width="80">Garments Quantity</th>
                                                     <th width="80">Required Quantity</th>
                                                 </tr>

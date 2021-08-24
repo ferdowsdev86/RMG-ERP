@@ -23,7 +23,7 @@
                         </tr>
                         <tr>
                             <th>Buyer</th>
-                            <td>{!! (!empty($style->b_name)?$style->b_name:null) !!}</td>
+                            <td>{!! (!empty($style->mr_buyer_b_id)?$getBuyer[$style->mr_buyer_b_id]->b_name:null) !!}</td>
                             <th>SMV/PC</th>
                             <td>{{ (!empty($style->stl_smv)?$style->stl_smv:null) }}</td>
                             <th>Special Machine</th>

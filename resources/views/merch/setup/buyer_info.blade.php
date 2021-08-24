@@ -129,8 +129,17 @@
                                                     </div>
                                                   </div>
                                                   <div id="addBrand"></div>
+                                                <div class="form-group">
+                                                <button class="btn btn-outline-success btn-md" type="button" id="buyerAddBtn"><i class="fa fa-save"></i> Save</button>
+                                                </div>
                                                 </div>
                                                 <div class="col-6">
+
+                                                  <div class="form-group has-float-label ">
+                                                      <input type="text" class=" form-control" id="march_buyer_agent" name="march_buyer_agent" placeholder="Enter Buyer Agent" value="" autocomplete="off"  />
+                                                    <label for="march_buyer_agent">Buyer Agent</label>
+                                                  </div>
+
                                                     <div class="form-group has-float-label has-required select-search-group">
                                                     {{ Form::select('country', $country, null, ['placeholder'=>'Select Country Name','id'=>'country_id','class'=> 'form-control filter', 'required']) }}
                                                     <label for="country_id">Country</label>
@@ -328,13 +337,13 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="row">
+                                   <!--  <div class="row">
                                         <div class="col">
                                             <div class="form-group">
                                                 <button class="btn btn-outline-success btn-md" type="button" id="buyerAddBtn"><i class="fa fa-save"></i> Save</button>
                                             </div>
                                         </div>
-                                    </div>
+                                    </div> -->
                                 </form> 
                             </div>
                           </div>
@@ -359,6 +368,7 @@
                                         <th width="5%">SL.</th>
                                         <th width="15%">Buyer Name</th>
                                         <th width="10%">Short Name</th>
+                                        <th width="15%">Buyer Agent</th>
                                         <th width="30%">Address</th>
                                         <th width="20%">Contact Persons</th>
                                         <th width="10%">Action</th>
@@ -371,6 +381,7 @@
                                             <td>{{ ++$i }}</td>
                                             <td>{!! $buyer->b_name !!}</td>
                                             <td>{!! $buyer->b_shortname !!}</td>
+                                            <td>{!! $buyer->local_agent !!}</td>
                                             <td>{!! $buyer->b_address !!} <br> {!! $buyer->b_country !!}</td>
                                             <td>
                                                 @if(isset($getBuyerContact[$buyer->b_id]) && count($getBuyerContact[$buyer->b_id]) > 0)

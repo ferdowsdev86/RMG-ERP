@@ -136,13 +136,13 @@
                                                       <td> {{ $getSupplier[$itemBom->mr_supplier_sup_id]->sup_name??'' }} </td>
                                                       <td> {{ $getArticle[$itemBom->mr_article_id]->art_name??'' }} </td>
 
-                                                      
-                                                      {{-- <td> {{ $getColor[$itemBom->clr_id]->clr_name??'' }} </td> --}}
                                                       <td> @isset( $getColor[$itemBom->clr_id]) {{  $getColor[$itemBom->clr_id]->clr_name??'' }} @endisset </td>
                                                       <td> {{ $itemBom->size }} </td>
 
-                                                      <td> {{ $getSupplier[$itemBom->mr_supplier_sup_id]->sup_name??'' }} </td>
-                                                      <td> {{ $getArticle[$itemBom->mr_article_id]->art_name??'' }} </td>
+                                                      <td> {{ $itemBom->thread_brand }} </td>
+                                                      <td> {{ $itemBom->uom }} </td>
+                                                      
+                                                      
                                                       <td>
                                                         @php
                                                         $garments_qty=$itemBom->gmt_qty;

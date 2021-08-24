@@ -82,19 +82,20 @@
                         <table id="example" class="table table-striped table-bordered table-head table-responsive" style="display: block;overflow-x: auto;width: 100%;" border="1">
                             <thead>
                                 <tr>
-                                    <th width="2%">SL</th>
-                                    <th width="10%">Image</th>
-                                    <th width="10%">Product Type</th>
-                                    <th width="10%">Style Reference 1</th>
-                                    <th width="10%">Season</th>
-                                    <th width="10%">Buyer</th>
-                                    <th width="10%">Brand</th>
-                                    <th width="10%">Style Reference 2</th>
-                                    <th width="10%">Sewing</th>
-                                    <th width="10%">FOB</th>
-                                    <th width="8%">Action</th>
-                                 </tr>
-                            </thead>
+                                    <th width: 2%;>SL</th>
+                                    <th width: 10%;>Image</th>
+                                    {{-- <th>Style Type</th> --}}
+                                    <th width: 10%;>Product Type</th>
+                                    <th width: 10%;>Style Reference 1</th>
+                                    <th width: 10%;>Season</th>
+                                    <th width: 10%;>Buyer</th>
+                                    <th width: 10%;>Brand</th>
+                                    <th width: 10%;>Style Reference 2</th>
+                                    <th width: 10%;>Sewing</th>
+                                    <th width: 10%;>FOB</th>
+                                    <th width: 10%;>Local Agent</th>
+                                    <th width: 8%;>Action</th>
+                                  </tr>  
 
                         </table>
                     </div><!-- /.col -->

@@ -335,7 +335,7 @@ class SupplierController extends Controller
             'sup_type'    => 'required'
         ]);
         
-///dd($request->all());
+//dd($request->all());
         DB::beginTransaction();
         try {
             Supplier::where('sup_id', $request->sup_id)
@@ -354,12 +354,31 @@ class SupplierController extends Controller
                 
                 if(count($request->scp_details) > 0){
                     for($i=0; $i<sizeof($request->scp_details); $i++){
-                        SupplierContact::where('sup_id',$request->sup_id)
-                        ->where('scp_id', $request->scp_id[$i])
-                        ->update([
-                            'sup_id' => $request->sup_id,
-                            'scp_details' => $request->scp_details[$i],
-                        ]);
+                        if($request->scp_id[$i] != null){
+                            SupplierContact::where('sup_id',$request->sup_id)
+                            ->where('scp_id', $request->scp_id[$i])
+                            ->update([
+                                'sup_id' => $request->sup_id,
+                                'scp_details' => $request->scp_details[$i],
+                            ]);
+                        }else{
+                            SupplierContact::insert([
+                                'sup_id' => $request->sup_id,
+                                'scp_details' => $request->scp_details[$i],
+                            ]);
+                        }
+                        
+
+                        // SupplierContact::updateOrCreate(
+                        //     [
+                        //         'sup_id',$request->sup_id,
+                        //         'scp_id', $request->scp_id[$i]
+                        //     ],
+                        //     [
+                        //         'sup_id' => $request->sup_id,
+                        //         'scp_details' => $request->scp_details[$i],
+                        //     ]
+                        // );
                     }
                 }
                 

@@ -80,7 +80,7 @@
        var i=1;
        $(document).on("click",".AddBtnEdit_bu",function() {
         var html = '<div class="row"><div class="col-10 pr-0"><div class="form-group has-float-label">';
-          html += '<input type="text" id="contact_edit'+i+'" name="scp_details[]" placeholder="Enter Contact Person (Name, Cell No, Email)" class="form-control scp_details"/>';
+          html += '<input type="hidden" name="scp_id[]" value=""><input type="text" id="contact_edit'+i+'" name="scp_details[]" placeholder="Enter Contact Person (Name, Cell No, Email)" class="form-control scp_details"/>';
           html += '<label for="contact_edit'+i+'"> Contact Person </label></div></div><div class="col-2">';
           html += '<button type="button" class="btn btn-sm btn-outline-danger RemoveBtn_bu">-</button></div></div>';
           console.log(html)

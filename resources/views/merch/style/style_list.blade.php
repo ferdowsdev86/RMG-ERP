@@ -94,6 +94,7 @@
                                     <th width: 10%;>FOB</th>
                                     <th width: 10%;>Local Agent</th>
                                     <th width: 8%;>Action</th>
+                                  </tr>  
                             </thead>
 
                         </table>

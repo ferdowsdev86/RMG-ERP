@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Merch;
 
-use App\Exports\Merch\PoBomExport;
+
 use App\Exports\Merch\StyleBomExport;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\MrPoBomOtherCosting;
@@ -18,7 +18,7 @@ use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\StyleSizeGroup;
 use DB;
 use Illuminate\Http\Request;
-use Maatwebsite\Excel\Facades\Excel;
+
 use Yajra\DataTables\DataTables;
 
 class POController extends Controller
@@ -691,4 +691,4 @@ where  `order_id` = $getOrderID"));
             return back();
         }
     }
-}
+

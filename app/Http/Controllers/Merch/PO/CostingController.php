@@ -52,6 +52,8 @@ class CostingController extends Controller
 			// PO BOM & Costing
 			$data['getBom'] = PoBOM::getPoIdWisePoBOM($id);
 			$data['groupBom'] = collect($data['getBom']->toArray())->groupBy('mcat_id',true);
+			// $m = collect($data['getBom']->toArray())->groupBy('mcat_id',true);
+			// dd($m);
 
 			$data['specialOperation'] = MrPoOperationNCost::getPoIdWiseOperationInfo($id, 2);
 			$data['otherCosting'] = MrPoBomOtherCosting::getOpIdWisePoOtherCosting($id);

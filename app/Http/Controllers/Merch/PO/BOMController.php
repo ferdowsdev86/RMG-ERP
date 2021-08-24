@@ -105,7 +105,7 @@ class BOMController extends Controller
     	$input = $request->all();
     	$data['type'] = 'error';
     	$data['value'] = [];
-    	 // return $input;
+    	  // return $input;
 
     	DB::beginTransaction();
     	try {

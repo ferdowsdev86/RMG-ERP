@@ -140,11 +140,18 @@
                                                       {{-- <td> {{ $getColor[$itemBom->clr_id]->clr_name??'' }} </td> --}}
                                                       <td> @isset( $getColor[$itemBom->clr_id]) {{  $getColor[$itemBom->clr_id]->clr_name??'' }} @endisset </td>
                                                       <td> {{ $itemBom->size }} </td>
-                                                      <td> {{ $itemBom->thread_brand }} </td>
-                                                      <td> {{ $itemBom->uom }} </td>
-                                                      
-                                                      
-                                                      <td><p class="consumption">{{ $itemBom->consumption }}</p></td>
+
+                                                      <td> {{ $getSupplier[$itemBom->mr_supplier_sup_id]->sup_name??'' }} </td>
+                                                      <td> {{ $getArticle[$itemBom->mr_article_id]->art_name??'' }} </td>
+                                                      <td>
+                                                        @php
+                                                        $garments_qty=$itemBom->gmt_qty;
+                                                        @endphp
+                                                        <p class="consumption" data-garments-qty="{{$garments_qty}}">
+                                                        {{ $itemBom->consumption }}
+                                                        </p>
+                                                      </td>
+
                                                       <td><p class="extra">{{ $itemBom->extra_percent }}</p></td>
                                                       
                                                       <td>
@@ -210,16 +217,27 @@
 
                                                       <td class="table-warning">
                                                         <p class="text-right fwb">
-                                                          {{ number_format((float)$itemOrdUnitPrice, 6, '.', '') }}
+                                                          {{ number_format((float)$itemOrdUnitPrice, 4, '.', '') }}
                                                         </p>
                                                       </td>
-                                                      <td >
+                                                      <td class="table-warning">
                                                           <p class="text-right fwb">
-                                                              {{ number_format((float)$itemBom->style_cost, 6, '.', '') }}
+                                                              {{ number_format((float)$itemBom->style_cost, 4, '.', '') }}
                                                           </p>
                                                       </td>
                                                       <td>
                                                         <p id="perqty-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="text-right fwb totalperqty">0</p>
+                                                         <!-- <input type="text" step="any" min="0"
+                                                                           name="requiredqty[]"
+                                                                           id="perqty-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}"
+                                                                           class="form-control garments_requiredqty"
+                                                                           autocomplete="off"
+                                                                           onkeypress="return IsNumeric(event);"
+                                                                           ondrop="return false;"
+                                                                           onpaste="return false;" readonly
+                                        value="{{ round((((float)$itemBom->gmt_qty)*round($itemBom->total,4)),4)}}"
+                                        
+                                                                           > -->
                                                       </td>
                                                       <td>
                                                         <p id="pervalue-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="text-right fwb totalpervalue">0</p>
@@ -233,8 +251,8 @@
                                                     </td>
                                                     <td class="table-warning">
                                                       <p class="text-right fwb">
-                                                        {{ number_format((float)$totalOrdPrice, 6, '.', '') }}
-                                                        {{ number_format((float)$itemBom->order_cost, 6, '.', '') }}
+                                                        {{ number_format((float)$totalOrdPrice, 4, '.', '') }}
+                                                        <!-- {{ number_format((float)$itemBom->order_cost, 4, '.', '') }} -->
                                                       </p>
                                                     </td>
                                                     <td colspan="3"></td>
@@ -276,12 +294,12 @@
                                                   <input type="hidden" name="mr_operation_opr_id[]" value="{{ $spo->mr_operation_opr_id }}">
                                                 </td>
                                                 <td>
-                                                  <p id="sp-{{ $spo->id }}" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($spo->unit_price??'0'), 6,'.','') }}</p>
+                                                  <p id="sp-{{ $spo->id }}" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($spo->unit_price??'0'), 4,'.','') }}</p>
 
                                                 </td>
                                                 <td class="table-warning">
                                                   <p class="text-right fwb">
-                                                    {{ number_format((float)(isset($ordSPOperation[$spo->id])?($ordSPOperation[$spo->id]->unit_price):'0'), 6,'.','') }}
+                                                    {{ number_format((float)(isset($ordSPOperation[$spo->id])?($ordSPOperation[$spo->id]->unit_price):'0'), 4,'.','') }}
                                                   </p>
                                                 </td>
                                                 <td colspan="2"></td>
@@ -297,12 +315,12 @@
                                                   <input type="text" step="any" min="0" name="testing_cost" id="tcunitprice" class="form-control sp_price tcunitprice action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $otherCosting->testing_cost??'0' }}">
                                                 </td>
                                                 <td>
-                                                  <p id="testing-cost" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($otherCosting->testing_cost??'0'), 6,'.','') }}</p>
+                                                  <p id="testing-cost" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($otherCosting->testing_cost??'0'), 4,'.','') }}</p>
 
                                                 </td>
                                                 <td class="table-warning">
                                                   <p class="text-right fwb">
-                                                    {{ number_format((float)($ordOthCosting->testing_cost??'0'), 6,'.','') }}
+                                                    {{ number_format((float)($ordOthCosting->testing_cost??'0'), 4,'.','') }}
                                                   </p>
                                                 </td>
                                                 <td colspan="3"></td>
@@ -317,12 +335,12 @@
                                                   <input type="text" step="any" min="0" name="cm" id="cmunitprice" class="form-control sp_price cmunitprice action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $otherCosting->cm??'0' }}">
                                                 </td>
                                                 <td>
-                                                  <p id="cm-cost" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($otherCosting->cm??'0'), 6,'.','') }}</p>
+                                                  <p id="cm-cost" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($otherCosting->cm??'0'), 4,'.','') }}</p>
 
                                                 </td>
                                                 <td class="table-warning">
                                                   <p class="text-right fwb">
-                                                    {{ number_format((float)($ordOthCosting->cm??'0'), 6,'.','') }}
+                                                    {{ number_format((float)($ordOthCosting->cm??'0'), 4,'.','') }}
                                                   </p>
                                                 </td>
                                                 <td colspan="3"></td>
@@ -334,12 +352,12 @@
                                                   <input type="text" step="any" min="0" name="commercial_cost" id="commercialunitprice" class="form-control sp_price commercialunitprice action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $otherCosting->commercial_cost??'0' }}">
                                                 </td>
                                                 <td>
-                                                  <p id="commercial-cost" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($otherCosting->commercial_cost??'0'), 6,'.','') }}</p>
+                                                  <p id="commercial-cost" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($otherCosting->commercial_cost??'0'), 4,'.','') }}</p>
 
                                                 </td>
                                                 <td class="table-warning">
                                                   <p class="text-right fwb">
-                                                    {{ number_format((float)($ordOthCosting->commercial_cost??'0'), 6,'.','') }}
+                                                    {{ number_format((float)($ordOthCosting->commercial_cost??'0'), 4,'.','') }}
                                                   </p>
                                                 </td>
                                                 <td colspan="3"></td>
@@ -352,7 +370,7 @@
                                                   </td>
                                                   <td class="table-warning">
                                                   <p class="text-right fwb">
-                                                    {{ number_format((float)($ordOthCosting->net_fob??'0'), 6,'.','') }}
+                                                    {{ number_format((float)($ordOthCosting->net_fob??'0'), 4,'.','') }}
                                                   </p>
                                                 </td>
                                                   <td colspan="3"></td>
@@ -375,7 +393,7 @@
                                                 </td>
                                                 <td class="table-warning">
                                                   <p class="text-right fwb">
-                                                    {{ number_format((float)($ordOthCosting->buyer_fob ??'0'), 6,'.','') }}
+                                                    {{ number_format((float)($ordOthCosting->buyer_fob ??'0'), 4,'.','') }}
                                                   </p>
                                                 </td>
                                                 <td colspan="3"></td>
@@ -399,7 +417,7 @@
                                                 </td>
                                                 <td class="table-warning">
                                                   <p class="text-right fwb">
-                                                    {{ number_format((float)($ordOthCosting->agent_fob??'0'), 6,'.','') }}
+                                                    {{ number_format((float)($ordOthCosting->agent_fob??'0'), 4,'.','') }}
                                                   </p>
                                                 </td>
                                                 <td colspan="3"></td>
@@ -412,7 +430,7 @@
                                                   </td>
                                                   <td class="tsticky-bottom table-warning">
                                                     <p class="text-right fwb">
-                                                      {{ number_format((float)($ordOthCosting->agent_fob??'0'), 6,'.','') }}
+                                                      {{ number_format((float)($ordOthCosting->agent_fob??'0'), 4,'.','') }}
                                                     </p>
                                                   </td>
                                                   <td colspan="3" class="tsticky-bottom"></td>

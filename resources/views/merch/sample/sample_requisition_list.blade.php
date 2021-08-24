@@ -112,12 +112,79 @@
         </div>
       </div>
 
+
+      <div class="modal fade" id="splTrack-modal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Sample Tracking</h4>
+                </div>
+                <form id="sampleModal">
+                    <div class="modal-body" style="padding:0 15px">
+                        <div class="row" id="splTrackModalBody" style="padding: 20px;">
+                            <input type="date" name="testsend" id="sqltestsend">
+                            <input type="text" name="sqlstatus" id="sqlstatus">
+                            <input type="hidden" name="splid" id="splid">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
+                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm">Done</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     </div><!-- /.page-content -->
   </div>
 </div>
 @push('js')
 <script type="text/javascript">
 
+
+  $(document).on('click','.splTrack', function(){
+    $('#splTrack-modal').modal('show');
+    // console.log($(this).data('spltracking'))
+    var splid=$(this).data(spltrackingid);
+    var test_send_data = $(this).data('spltestsenddt');
+    var test_status = $(this).data('splteststatus');
+    $("#sqltestsend").val(test_send_data);
+    $("#sqlstatus").val(test_status);
+    $("#splid").val(splid);
+
+ })
+
+$(document).on('click','#splTrackDone',function(){
+    var form = $("#sampleModal");
+    
+    $.ajax({
+        url : "{{ url('merch/sample/spltrackinsert') }}",
+        type: 'post',
+        data: form.serialize(),
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
+        // dataType: 'json',
+        success: function(data)
+        {
+            if(data=='success'){
+            $('#splTrack-modal').modal('hide'); 
+            }
+            
+             // $('#washTypeModalBody').html(data);
+        },
+        error: function(error)
+        {
+            // alert('failed...');
+            console.log(error)
+        }
+    });
+    
+});
+
+
+  //// sample tracking end ///
 $(document).ready(function()
 {
   $('#dataTables').DataTable({

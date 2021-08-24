@@ -77,6 +77,7 @@
 
                 <div class="panel-body">
                   <div class="style_section">
+
                     <div class="col table-responsive     worker-list">
                         <table id="example" class="table table-striped table-bordered table-head table-responsive" style="display: block;overflow-x: auto;width: 100%;" border="1">
                             <thead>
@@ -92,6 +93,7 @@
                                     <th width="10%">Sewing</th>
                                     <th width="10%">FOB</th>
                                     <th width="8%">Action</th>
+                                 </tr>
                             </thead>
 
                         </table>
@@ -208,7 +210,7 @@ $(document).ready(function(){
           columns: [  
                 { data: 'DT_RowIndex', name: 'DT_RowIndex' },
                 {data: 'stl_img_link', name: 'stl_img_link'},
-                // {data: 'stl_type',  name: 'stl_type'},
+                // {data: 'stl_type',  name: 'stl_type'},se_name
                 {data: 'prd_type_name',  name: 'prd_type_name'},
                 {data: 'stl_no', name: 'stl_no'},
                 {data: 'se_name', name: 'se_name'},
@@ -217,6 +219,7 @@ $(document).ready(function(){
                 {data: 'stl_product_name',  name: 'stl_product_name'},
                 {data: 'stl_smv', name: 'stl_smv'},
                 {data: 'agent_fob', name: 'agent_fob'},
+                {data: 'local_agent', name: 'local_agent'},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
 

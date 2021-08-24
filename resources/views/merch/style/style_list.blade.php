@@ -77,7 +77,8 @@
 
                 <div class="panel-body">
                   <div class="style_section">
-                    <div class=" table-responsive worker-list">
+
+                    <div class="col table-responsive     worker-list">
                         <table id="example" class="table table-striped table-bordered table-head table-responsive" style="display: block;overflow-x: auto;width: 100%;" border="1">
                             <thead>
                                 <tr>
@@ -95,7 +96,6 @@
                                     <th width: 10%;>Local Agent</th>
                                     <th width: 8%;>Action</th>
                                   </tr>  
-                            </thead>
 
                         </table>
                     </div><!-- /.col -->

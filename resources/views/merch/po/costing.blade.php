@@ -136,13 +136,13 @@
                                                       <td> {{ $getSupplier[$itemBom->mr_supplier_sup_id]->sup_name??'' }} </td>
                                                       <td> {{ $getArticle[$itemBom->mr_article_id]->art_name??'' }} </td>
 
-                                                      
-                                                      {{-- <td> {{ $getColor[$itemBom->clr_id]->clr_name??'' }} </td> --}}
                                                       <td> @isset( $getColor[$itemBom->clr_id]) {{  $getColor[$itemBom->clr_id]->clr_name??'' }} @endisset </td>
                                                       <td> {{ $itemBom->size }} </td>
-<<<<<<< HEAD
-                                                      <td> {{ $getSupplier[$itemBom->mr_supplier_sup_id]->sup_name??'' }} </td>
-                                                      <td> {{ $getArticle[$itemBom->mr_article_id]->art_name??'' }} </td>
+
+                                                      <td> {{ $itemBom->thread_brand }} </td>
+                                                      <td> {{ $itemBom->uom }} </td>
+                                                      
+                                                      
                                                       <td>
                                                         @php
                                                         $garments_qty=$itemBom->gmt_qty;
@@ -151,13 +151,7 @@
                                                         {{ $itemBom->consumption }}
                                                         </p>
                                                       </td>
-=======
-                                                      <td> {{ $itemBom->thread_brand }} </td>
-                                                      <td> {{ $itemBom->uom }} </td>
-                                                      
-                                                      
-                                                      <td><p class="consumption">{{ $itemBom->consumption }}</p></td>
->>>>>>> a8fc37a4a50da5289e043b5e844b94f12125507d
+
                                                       <td><p class="extra">{{ $itemBom->extra_percent }}</p></td>
                                                       
                                                       <td>

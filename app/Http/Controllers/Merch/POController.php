@@ -621,6 +621,7 @@ order by a.po_id DESC
     }
 
 
+
     public function bomSingleView(Request $request, $id){
         try {
             $data = [];
@@ -691,4 +692,5 @@ where  `order_id` = $getOrderID"));
             return back();
         }
     }
+}    
 

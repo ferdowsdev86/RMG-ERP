@@ -124,7 +124,7 @@ class LeaveRepository
             }
 
             // if leave exists => insert
-            $leave = Leave::insert($leaveEntry);
+            $leave = Leave::create($leaveEntry);
 
             if($leave){
                 if(count($leaveAdjustment) > 0){

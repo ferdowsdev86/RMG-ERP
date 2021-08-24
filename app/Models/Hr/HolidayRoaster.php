@@ -2,15 +2,24 @@
 
 namespace App\Models\Hr;
 
+use App\Models\Employee;
 use App\Models\Hr\HolidayRoaster;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class HolidayRoaster extends Model
 {
+    use LogsActivity;
+
     protected $table = "holiday_roaster";
     protected $guarded = [];
 
     public $timestamps = false;
+
+    protected static $logAttributes = ['as_id', 'date', 'remarks', 'comment', 'status', 'reference_comment', 'reference_date', 'type'];
+
+    protected static $logName = 'holiday_roster';
+    protected static $logOnlyDirty = true;
 
     protected static function boot() {
         parent::boot();
@@ -56,5 +65,10 @@ class HolidayRoaster extends Model
             $query->whereIn('remarks', $remarks);
         })
         ->first();
+    }
+
+    public function employee()
+    {
+        return $this->belongsTo(Employee::class, 'as_id', 'associate_id');
     }
 }

@@ -39,6 +39,7 @@ class AttendanceBonusConfigController extends Controller
             foreach ($validator->errors()->all() as $message){
                 toastr()->error($message);
             }
+            return back()->withInput();
         }
 
         try{

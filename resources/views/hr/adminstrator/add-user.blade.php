@@ -14,7 +14,7 @@
           </li>
           <li class="active">Create</li>
           <li class="top-nav-btn">
-              <a class="pull-right btn btn-primary bn-sm" href="{{url('hr/adminstrator/users')}}">User List</a>
+              <a class="pull-right btn btn-primary bn-sm" href="{{url('hr/adminstrator/users')}}"><i class="fa fa-list"></i> User List</a>
           </li>
       </ul><!-- /.breadcrumb --> 
   </div>

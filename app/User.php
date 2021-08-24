@@ -11,11 +11,12 @@ use Illuminate\Contracts\Auth\Access\Gate;
 use App\Models\Employee;
 use App\Models\UserActivity;
 use App\Models\UserLog;
+use Spatie\Activitylog\Traits\LogsActivity;
 use DB;
 
 class User extends Authenticatable
 {
-    use Notifiable, HasRoles, SoftDeletes;
+    use Notifiable, HasRoles, SoftDeletes, LogsActivity;
 
     /**
      * The attributes that are mass assignable.
@@ -25,6 +26,11 @@ class User extends Authenticatable
     protected $fillable = [
         'name', 'associate_id', 'email', 'password','unit_id', 'unit_permissions', 'buyer_permissions','buyer_template_permission','management_restriction'
     ];
+
+    protected static $logAttributes = ['name', 'email', 'password', 'unit_id', 'unit_permissions', 'buyer_permissions', 'buyer_template_permission', 'management_restriction'];
+
+    protected static $logName = 'user';
+    protected static $logOnlyDirty = true;
 
     // protected $with = ['employee'];
 

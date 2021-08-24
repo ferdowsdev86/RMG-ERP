@@ -232,15 +232,34 @@
 		    });
 	    })
 
-
-	    function fetchEmployeeList(field, field_id, ot)
+	    function fetchEmployeeByStatus(status, ot = null)
 	    {
 	    	let urldata = $('#query_params').val();
+	    	let  fetchUrl = '{{ url('hr/reports/get_att_summary_report') }}?'+urldata+'&report_format=employee';
+	    	fetchUrl += '&status='+status;
+	    	if(ot !=null) fetchUrl +='&otnonot='+ot;
+
+	    	fetch(fetchUrl)
+
+	    }
+
+	    function fetchEmployeeList(field, field_id, ot, status = null)
+	    {
+	    	let urldata = $('#query_params').val();
+	        let fetchUrl = '{{ url('hr/reports/get_att_summary_report') }}?'+urldata+'&report_format=employee&'+field+'='+field_id+'&otnonot='+ot
+
+	        if(status !=null) fetchUrl +='&status='+status;
+	        
+	        fetch(fetchUrl)
+	    }
+
+	    function fetch(url)
+	    {
 	        $("#modal-title-right-drawer").html('');
 	        $('#right_modal_lg_drawer_emplist').modal('show');
 	        $("#content-result-drawer_emp").html(loaderContent);
 	        $.ajax({
-	            url: '{{ url('hr/reports/get_att_summary_report') }}?'+urldata+'&report_format=employee&'+field+'='+field_id+'&otnonot='+ot,
+	            url: url,
 	            type: "GET",
 	            success: function(response){
 	                // console.log(response);
@@ -251,8 +270,10 @@
 	                }else{
 	                }
 	            }
-	        });
-
+	        })
 	    }
+
+
+
 	</script>
 @endpush

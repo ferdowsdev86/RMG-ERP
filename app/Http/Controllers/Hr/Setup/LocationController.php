@@ -35,6 +35,7 @@ class LocationController extends Controller
             foreach ($validator->errors()->all() as $message){
                 toastr()->error($message);
             }
+            return back()->withInput();
         }
 
         $input = $request->all();
@@ -85,6 +86,7 @@ class LocationController extends Controller
             foreach ($validator->errors()->all() as $message){
                 toastr()->error($message);
             }
+            return back()->withInput();
         }
 
         $input = $request->all();

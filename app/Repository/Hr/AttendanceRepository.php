@@ -142,6 +142,15 @@ class AttendanceRepository
 		$presentOp = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->count();
 
 		if(isset($request['report_format'])){
+
+			// if status exist filter
+			if(isset($request['status'])){
+				$filterStatus = $request['status'];
+				$att = collect($att)->filter(function($q) use ($filterStatus){
+					return $q->status == $filterStatus;
+				});
+			}
+
 			if(isset($request['export'])){
 				$data['att'] = $att;
 				return  Excel::download(new AttendanceSummaryExport($data, 'employee'), 'attendance-summary-employee-'.$date.'.xlsx');
@@ -348,8 +357,8 @@ class AttendanceRepository
 	public function getLeave($date)
 	{
 		return DB::table('hr_leave')
-			->where('leave_from','>=', $date)
-			->where('leave_to','<=', $date)
+			->where('leave_from','<=', $date)
+			->where('leave_to','>=', $date)
 			->whereIn('leave_ass_id', $this->associate)
 			->pluck('leave_ass_id');
 	}

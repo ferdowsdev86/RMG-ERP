@@ -443,6 +443,10 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
             $firstDateMonth = '0000-00-00';
             $lastDateMonth = '0000-00-00';
             $totalDay = 0;
+        }elseif($value['as_status'] != 1 && $value['as_status'] != 6 && $value['yearMonth'] > date('Y-m', strtotime($value['as_status_date']))){
+            $firstDateMonth = '0000-00-00';
+            $lastDateMonth = '0000-00-00';
+            $totalDay = 0;
         }
         
         

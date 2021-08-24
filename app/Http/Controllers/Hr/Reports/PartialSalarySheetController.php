@@ -1037,7 +1037,7 @@ public function partsalaryexcel(Request $request)
 {
     try
     {
-        
+        // dd($request->all());
             $unit=$request->unit;
             $location=$request->location;
             $area=$request->area;
@@ -1078,8 +1078,12 @@ public function partsalaryexcel(Request $request)
             ,"'.$paymentType.'"
             ,"'.$location.'"
             ,"'.$request->printtype.'"
+            ,"'.$floor.'"
+            ,"'.$line.'"
             )
             ');
+
+
         // $printload_date=$printload_date
         //                 ->select('associate_id')
         //                 ->get()

@@ -261,7 +261,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('ajax_save_supplier', 'SupplierController@ajaxSaveSupplier');
 	Route::get('supplier_delete/{sup_id}', 'SupplierController@SupplierDelete');
 	Route::get('supplier_edit/{sup_id}', 'SupplierController@SupplierEdit');
-	Route::post('supplier_update', 'SupplierController@SupplierUpdate');
+	Route::post('supplier_update', 'SupplierController@ajaxUpdateSupplier');
 
 	//Materials item
 	Route::get('item', 'MaterialController@itemForm');

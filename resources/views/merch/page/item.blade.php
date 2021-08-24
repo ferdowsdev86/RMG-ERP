@@ -21,10 +21,10 @@
                       <input type="text" class="autocomplete_sub_cat form-control" id="subcategory_name" name="subcategory_name" data-type="subcategory_name" placeholder="Enter Sub Category" value="" autocomplete="off" />
                     <label for="subcategory_name">Sub Category</label>
                   </div>
-                  <div class="form-group has-float-label">
+                  {{-- <div class="form-group has-float-label">
                       <input type="text" class=" form-control" id="item_code" name="item_code" placeholder="Enter Item Code" value="" autocomplete="off" />
                     <label for="item_code">Item Code</label>
-                  </div>
+                  </div> --}}
                   <div class="form-group has-float-label has-required">
                       <input type="text" class=" form-control" id="item_name" name="item_name" placeholder="Enter Item Name" value="" autocomplete="off" required />
                     <label for="item_name">Item Name</label>

@@ -38,6 +38,7 @@ class EducationLevelController extends Controller
             foreach ($validator->errors()->all() as $message){
                 toastr()->error($message);
             }
+            return back()->withInput();
         }
 
         $input = $request->all();
@@ -100,6 +101,7 @@ class EducationLevelController extends Controller
             foreach ($validator->errors()->all() as $message){
                 toastr()->error($message);
             }
+            return back()->withInput();
         }
 
         $input = $request->all();

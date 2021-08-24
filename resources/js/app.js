@@ -28,7 +28,6 @@ Vue.component('popper', Popper);
 // import mixin from './plugins/mixin' 
 //Vue.component('create-shift', require('./components/hr/shift/ShiftCreate.vue').default);
 
-
 // import  hr js components
 require('./resources/hr');
 

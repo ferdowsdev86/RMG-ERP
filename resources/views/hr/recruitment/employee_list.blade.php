@@ -211,6 +211,10 @@
 								<th>Grade</th>
 								<th>Default Shift</th>
 								<th>Last Education</th>
+								<th>Phone</th>
+								<th>NID</th>
+								<th>Father Name</th>
+								<th>Mother Name</th>
 								<th>Present Address</th>
 								<th>Permanent Address</th>
 								<th>Permanent District</th>
@@ -273,8 +277,8 @@ $(document).ready(function()
 		
 
 		
-		var exportColName = ['Sl.','','Associate ID','Name','Designation','Oracle ID','RFID','Date of Join','Unit','Location',  'Floor','Line','Department','Section','Subsection','Employee Type','Gender','Date Of Birth','OT Status','Grade','Shift', 'Education', 'Present Address', 'Permanent Address', 'Permanent District', 'Permanent Upazila', 'Spouse','Religion', 'Salary'];
-      	var exportCol = [2,3,4,5,10,11,12,13,14,15, 16, 17, 18,19,20,21,22,23,24, 25,26,27,28];
+		var exportColName = ['Sl.','','Associate ID','Name','Designation','Oracle ID','RFID','Date of Join','Unit','Location',  'Floor','Line','Department','Section','Subsection','Employee Type','Gender','Date Of Birth','OT Status','Grade','Shift', 'Education', 'Phone', 'NID', 'Father Name', 'Mother Name', 'Present Address', 'Permanent Address', 'Permanent District', 'Permanent Upazila', 'Spouse','Religion', 'Salary'];
+      	var exportCol = [2,3,4,5,10,11,12,13,14,15, 16, 17, 18,19,20,21,22,23,24, 25,26,27,28,29,30,31,32];
 
 	    var dt = $('#dataTables').DataTable({
 
@@ -331,6 +335,10 @@ $(document).ready(function()
 		        {data:'hr_designation_grade', name: 'hr_designation_grade'},
 		        {data:'as_shift_id', name: 'as_shift_id', orderable: false},
 		        {data:'education', name: 'education'},
+		        {data:'as_contact', name: 'as_contact'},
+		        {data:'emp_adv_info_nid', name: 'emp_adv_info_nid'},
+		        {data:'emp_adv_info_fathers_name', name: 'emp_adv_info_fathers_name'},
+		        {data:'emp_adv_info_mothers_name', name: 'emp_adv_info_mothers_name'},
 		        {data:'present_address', name: 'present_address'},
 		        {data:'permanent_address', name: 'permanent_address'},
 		        {data:'permanent_dist', name: 'permanent_dist'},
@@ -365,7 +373,7 @@ $(document).ready(function()
                   header: true,
                   footer: false,
                   exportOptions: {
-                      columns: [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19, 20, 21,22,23,24,25,26,27,28],
+                      columns: [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19, 20, 21,22,23,24,25,26,27,28,29,30,31,32],
                       format: {
                           header: function ( data, columnIdx ) {
                               return exportColName[columnIdx];

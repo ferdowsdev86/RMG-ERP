@@ -108,9 +108,22 @@ class SalaryReportController extends Controller
 
     public function bankSheetReport(Request $request)
     {
-        $getSalary = $this->processSalary($request);
-        $result = $this->salary->getSalaryReport($request, $getSalary);
-
+        $result['getEmployee'] = $this->processSalary($request);
+        $result['input']       = $request->all();
+        $result['unit']        = unit_by_id();
+        $result['location']    = location_by_id();
+        $result['line']        = line_by_id();
+        $result['floor']       = floor_by_id();
+        $result['department']  = department_by_id();
+        $result['designation'] = designation_by_id();
+        $result['section']     = section_by_id();
+        $result['subSection']  = subSection_by_id();
+        $result['area']        = area_by_id();
+        if(isset($request->export)){
+            $filename = 'Salary Report - ';
+            $filename .= '.xlsx';
+            return Excel::download(new SalarySheetExport($result, 'bank-report'), $filename);
+        }
         return view('hr.payroll.bank_part.reports', $result)->render();
     }
 

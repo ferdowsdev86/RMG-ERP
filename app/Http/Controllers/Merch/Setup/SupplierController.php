@@ -368,17 +368,6 @@ class SupplierController extends Controller
                             ]);
                         }
                         
-
-                        // SupplierContact::updateOrCreate(
-                        //     [
-                        //         'sup_id',$request->sup_id,
-                        //         'scp_id', $request->scp_id[$i]
-                        //     ],
-                        //     [
-                        //         'sup_id' => $request->sup_id,
-                        //         'scp_details' => $request->scp_details[$i],
-                        //     ]
-                        // );
                     }
                 }
                 
@@ -410,7 +399,8 @@ class SupplierController extends Controller
                 }
 
                 DB::commit();
-                return back()->with('success', "Updated Successfully!!");
+                toastr()->success('Supplier  Updated Successfully!!');
+                return back();
         } catch (\Exception $e) {
             DB::rollback();
             $bug = $e->getMessage();

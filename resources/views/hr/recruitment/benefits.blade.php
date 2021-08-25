@@ -33,7 +33,7 @@
                 <div class="panel-heading">
                     <h6>
                         Benefits 
-                        <a class="btn btn-primary pull-right" href="{{url('hr/payroll/benefit_list')}}">Benefit List</a>
+                        <a class="btn btn-primary pull-right" href="{{url('hr/payroll/benefit_list')}}"><i class="fa fa-list"></i> Benefit List</a>
                     </h6>
                 </div> 
                 
@@ -55,7 +55,7 @@
                                     }
                                 @endphp
                                 <div class="form-group has-float-label has-required ">
-                                    <input type="text" name="ben_joining_salary" id="ben_joining_salary" placeholder="Gross Salary(tk) As Per Joining Letter" class="form-control" {{ $extra }}/>
+                                    <input type="text" name="ben_joining_salary" id="ben_joining_salary" placeholder="Gross Salary(tk) As Per Joining Letter" class="form-control" autocomplete="off" {{ $extra }} />
                                     <label  for="ben_joining_salary"> Gross Salary  </label>
                                 </div> 
                                 <div class="row">
@@ -94,7 +94,7 @@
                                     <div class="col-6">
                                         <div class="form-inline mb-3 mt-10">
                                             <div class="custom-control custom-radio custom-control-inline">
-                                               <input type="radio" id="partial_amount" name="salary_type" class="salary_type custom-control-input" value="Partial" checked>
+                                               <input type="radio" id="partial_amount" name="salary_type" class="salary_type custom-control-input" value="Partial">
                                                <label class="custom-control-label" for="partial_amount"> Partial </label>
                                             </div>
                                             <div class="custom-control custom-radio custom-control-inline">
@@ -102,7 +102,7 @@
                                                <label class="custom-control-label" for="bank_amount"> Bank </label>
                                             </div>
                                             <div class="custom-control custom-radio custom-control-inline">
-                                               <input type="radio" id="cash_amount" name="salary_type" class="salary_type custom-control-input" value="Cash">
+                                               <input type="radio" id="cash_amount" name="salary_type" class="salary_type custom-control-input" value="Cash" checked>
                                                <label class="custom-control-label" for="cash_amount"> Cash </label>
                                             </div>
                                         </div>
@@ -112,7 +112,7 @@
                                             <input type="number" name="ben_cash_amount" id="ben_cash_amount" placeholder="Amount Paid in Cash" class="form-control" min="0"/>
                                             <label  for="ben_cash_amount"> Cash Amount  </label>
                                         </div>
-                                        <div id="bank_input">
+                                        <div id="bank_input" style="display:none;">
                                             
                                             <div class="row">
                                                 <div class="col">
@@ -202,11 +202,11 @@ $(document).ready(function(){
         get_benefit(associate_id) 
     }
     $(document).on('change','#ben_as_id', function(){
-        $('#bank_input').show();
-        $('#cash_input').show();
+        // $('#bank_input').show();
+        // $('#cash_input').show();
         $('#ben_cash_amount').val('').attr('required',true);
-        $('#ben_bank_amount').val('').attr('required',true);
-        $('input[name="salary_type"][value="Partial"]').prop('checked', 'checked');
+        $('#ben_bank_amount').val('').attr('required',false);
+        $('input[name="salary_type"][value="Cash"]').prop('checked', 'checked');
         get_benefit($(this).val());
     });
 
@@ -249,7 +249,7 @@ $(document).ready(function(){
             },
             success: function(result)
             {  
-                console.log(result);
+                // console.log(result);
                 draw_new_button(associate_id);
                 $('#avatar').attr('src',result.employee.as_pic);
                 $('#user-name').text(result.employee.as_name);
@@ -285,6 +285,8 @@ $(document).ready(function(){
                         $('#cash_input').hide();
                         $('input[name="salary_type"][value="Bank"]').prop('checked', 'checked');
                     }else{
+                        $('#bank_input').show();
+                        $('#cash_input').show();
                         $('#ben_cash_amount').attr('required',true);
                         $('#ben_bank_amount').attr('required',true);
                         $('input[name="salary_type"][value="Partial"]').prop('checked', 'checked');
@@ -330,6 +332,12 @@ $(document).ready(function(){
         }else{
             $('#ben_basic').val('');
             $('#ben_house_rent').val(''); 
+        }
+
+        if($("input[name='salary_type']:checked").val() == 'Bank'){
+            $("#ben_bank_amount").val(salary);
+        }else{
+            $("#ben_cash_amount").val(salary);
         }
 
     });
@@ -382,18 +390,18 @@ $(document).ready(function(){
         }
     });
 
-    $('#ben_joining_salary').on('keyup', function(){
-        var cash= parseFloat($('#ben_cash_amount').val()).toFixed(2);
-        var bank= parseFloat($('#ben_bank_amount').val()).toFixed(2);
-        if(bank>0 || cash> 0){
-            $('#ben_cash_amount').val(0);
-            $('#ben_bank_amount').val(0);
-        }
-    });
+    // $('#ben_joining_salary').on('keyup', function(){
+    //     var cash= parseFloat($('#ben_cash_amount').val()).toFixed(2);
+    //     var bank= parseFloat($('#ben_bank_amount').val()).toFixed(2);
+    //     if(bank>0 || cash> 0){
+    //         $('#ben_cash_amount').val(0);
+    //         $('#ben_bank_amount').val(0);
+    //     }
+    // });
 
 /* For Fixed Salary */
 
-     $('#ben_joining_salary_fixed').on('change', function(){
+    $('#ben_joining_salary_fixed').on('change', function(){
         var basic_percent= '{{ $structure->basic }}';
         var house= '{{ $structure->house_rent }}';
         var medical= '{{ $structure->medical }}';
@@ -412,7 +420,7 @@ $(document).ready(function(){
         var salary= parseFloat($('#ben_joining_salary_fixed').val());
         
         if(isNaN(salary)){
-            alert("Please enter Joining Salary first");
+            $.notify("Please enter Joining Salary first", 'error');
         }
         else{
 

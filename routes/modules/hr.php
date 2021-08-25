@@ -383,6 +383,7 @@ Route::post('hr/operation/single-date-shift-change', 'Hr\Operation\ShiftRosterCo
 // holiday roster 
 Route::resource('hr/operation/holiday-roster', 'Hr\Operation\HolidayRosterController')->middleware(['permission:Holiday Roster']);
 Route::get('hr/operation/holiday-roster-list', 'Hr\Operation\HolidayRosterController@list')->middleware(['permission:Holiday Roster']);
+Route::get('hr/operation/holiday-roster-delete/{id}', 'Hr\Operation\HolidayRosterController@destroy')->middleware(['permission:Holiday Roster']);
 // shift Roaster
 
 Route::get('hr/reports/holiday-roster', 'Hr\ShiftRoaster\ShiftRoasterController@viewRoaster')->middleware(['permission:Holiday Roster']);
@@ -860,8 +861,17 @@ Route::group(['middleware' => 'permission:Designation Setup'], function(){
 	Route::get('hr/setup/getDesignationListByEmployeeTypeID','Hr\Setup\DesignationController@getDesignationListByEmployeeTypeID');
 	Route::post('hr/setup/designation','Hr\Setup\DesignationController@designationStore');
 	Route::get('hr/setup/designation/{hr_designation_id}','Hr\Setup\DesignationController@designationDelete');
-	Route::get('hr/setup/designation_update/{hr_designation_id}','Hr\Setup\DesignationController@designationUpdate');
+	// Route::get('hr/setup/designation_update/{hr_designation_id}','Hr\Setup\DesignationController@designationUpdate');
+
 	Route::post('hr/setup/designation_update','Hr\Setup\DesignationController@designationupdateStore');
+
+	Route::get('hr/setup/designation_parentget','Hr\Setup\DesignationController@parentget');
+	Route::get('hr/setup/designation_get_worker_data','Hr\Setup\DesignationController@get_hierarchynew_data');
+
+	Route::get('hr/setup/designationgetdata/{id}','Hr\Setup\DesignationController@getdata');
+
+	Route::get('hr/setup/designation_hierarchy','Hr\Setup\DesignationController@hierarchynew');
+	Route::get('hr/setup/designation_tree','Hr\Setup\DesignationController@Tree_show');
 });
 Route::post('hr/hierarchy', 'Hr\Setup\DesignationController@hierarchy');
 
@@ -1068,8 +1078,8 @@ Route::get('hr/setup/designation','Hr\Setup\DesignationController@designation');
 Route::get('hr/setup/getDesignationListByEmployeeTypeID','Hr\Setup\DesignationController@getDesignationListByEmployeeTypeID');
 Route::post('hr/setup/designation','Hr\Setup\DesignationController@designationStore');
 Route::get('hr/setup/designation/{hr_designation_id}','Hr\Setup\DesignationController@designationDelete');
-Route::get('hr/setup/designation_update/{hr_designation_id}','Hr\Setup\DesignationController@designationUpdate');
-Route::post('hr/setup/designation_update','Hr\Setup\DesignationController@designationupdateStore');
+// Route::get('hr/setup/designation_update/{hr_designation_id}','Hr\Setup\DesignationController@designationUpdate');
+// Route::post('hr/setup/designation_update','Hr\Setup\DesignationController@designationupdateStore');
 Route::post('hr/hierarchy', 'Hr\Setup\DesignationController@hierarchy');
 
 //Loan Type
@@ -1167,6 +1177,10 @@ Route::get('hr/reports/monthly-attendance-activity-data', 'Hr\Reports\SalaryRepo
 
 // salary disburse
 Route::get('hr/operation/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@disburseSheet');
+
+// salary bank sheet
+Route::get('hr/reports/bank-part-salary-report', 'Hr\Reports\SalaryReportController@bankSheetReport');
+
 
 // bill announce
 Route::get('hr/reports/bill-announcement', 'Hr\Reports\BillReportController@index');

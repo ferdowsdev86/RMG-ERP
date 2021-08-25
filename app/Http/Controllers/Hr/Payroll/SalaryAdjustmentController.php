@@ -189,7 +189,8 @@ class SalaryAdjustmentController extends Controller
                             'cg_deduct' => $input['cgdeduct'][$i],
                             'food_deduct' => $input['fooddeduct'][$i],
                             'others_deduct' => $input['otherdeduct'][$i],
-                            'salary_add' => $input['salaryadd'][$i]
+                            'salary_add' => $input['salaryadd'][$i],
+                            'updated_by' => auth()->user()->id
                         ]);
                     }else{
                         DB::table('hr_salary_add_deduct')
@@ -201,7 +202,8 @@ class SalaryAdjustmentController extends Controller
                             'cg_deduct' => $input['cgdeduct'][$i],
                             'food_deduct' => $input['fooddeduct'][$i],
                             'others_deduct' => $input['otherdeduct'][$i],
-                            'salary_add' => $input['salaryadd'][$i]
+                            'salary_add' => $input['salaryadd'][$i],
+                            'created_by' => auth()->user()->id
                         ]);
                     }
 

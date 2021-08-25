@@ -5,19 +5,22 @@ use App\Models\Employee;
 use App\Models\Hr\Leave;
 use App\Models\Hr\Shift;
 use Awobaz\Compoships\Compoships;
+use Spatie\Activitylog\Traits\LogsActivity;
 use DB;
 use Illuminate\Database\Eloquent\Model;
 
 class Employee extends Model
 {
-	use Compoships;
+	use Compoships, LogsActivity;
 
-    //public $with = ['employee_bengali','designation', 'unit', 'floor', 'department'];
-	//public $with = ['designation'];
     protected $table = "hr_as_basic_info";
+    protected $primaryKey = 'as_id';
     protected $guarded = [];
 
-    protected $primaryKey = 'as_id';
+    protected static $logAttributes = ['as_emp_type_id', 'as_designation_id', 'as_unit_id', 'as_location', 'as_floor_id', 'as_line_id', 'as_shift_id', 'as_area_id', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_doj', 'as_name', 'as_gender', 'as_dob', 'as_contact', 'as_ot', 'as_status', 'as_status_date', 'as_remarks', 'as_rfid_code', 'shift_roaster_status'];
+    protected static $logName = 'employee';
+
+    protected static $logOnlyDirty = true;
 
     protected $dates = [
         'as_doj', 'created_at', 'updated_at', 'as_dob'

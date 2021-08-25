@@ -11,12 +11,21 @@ use App\Models\Hr\EmpType;
 use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\Shift;
 use App\Models\Hr\YearlyHolyDay;
+use App\Repository\Hr\SalaryRepository;
 use Carbon\Carbon;
 use DB,DataTables;
 use Illuminate\Http\Request;
 
 class HolidayRosterController extends Controller
 {
+
+    protected $salaryRepository;
+    public function __construct(SalaryRepository $salaryRepository)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->salaryRepository = $salaryRepository;
+    }
+
 	public function index(Request $request)
 	{
 		$months = [];
@@ -96,17 +105,16 @@ class HolidayRosterController extends Controller
             ->editColumn('day', function($data){
                 return date('D', strtotime($data->date));
             })
-            // ->addColumn('action', function ($data) {
-            // 	return '';
-            //     $button = '<div class="btn-group">';
-            //     $button .= '<a href='.url("hr/operation/holiday-planner/$data->id/edit").' class="btn btn-sm btn-outline-primary btn-round" data-toggle="tooltip" title="Edit Day"><i class="ace-icon fa fa-edit bigger-120"></i></a>
-            //         &nbsp;';
-            //     $button .= '<a href='.url("hr/operation/holiday-planner-delete/$data->id").' class="btn btn-sm btn-outline-danger btn-round" onclick=\'return confirm("Are you sure you want to delete this record?");\' data-toggle="tooltip" title="Delete Day"><i class="fa fa-trash-o" aria-hidden="true"></i></a>';
+            ->addColumn('action', function ($data) {
+                $button = '<div class="btn-group">';
+                $button .= '<a class="btn btn-sm btn-outline-primary btn-round holiday-edit" data-toggle="tooltip" title="Edit Day" data-id="'.$data->id.'" data-type="" data-comment="" data-ref-date="" data-ref-comment="" data-holiday-type="" data-date=""><i class="ace-icon fa fa-edit bigger-120"></i></a>
+                    &nbsp;';
+                $button .= '<a href='.url("hr/operation/holiday-roster-delete/$data->id").' class="btn btn-sm btn-outline-danger btn-round" onclick=\'return confirm("Are you sure you want to delete this record?");\' data-toggle="tooltip" title="Delete Day"><i class="fa fa-trash-o" aria-hidden="true"></i></a>';
                 
-            //     $button .= '</div>';
-            //     return $button;
-            // })
-            ->rawColumns(['hr_unit_name','hr_designation_name', 'hr_section_name','date','hr_subsec_name', 'hr_floor_name', 'as_name', 'emp_id', 'date', 'day', 'comment', 'remarks'])
+                $button .= '</div>';
+                return $button;
+            })
+            ->rawColumns(['hr_unit_name','hr_designation_name', 'hr_section_name','date','hr_subsec_name', 'hr_floor_name', 'as_name', 'emp_id', 'date', 'day', 'comment', 'remarks', 'action'])
             ->make(true);
     }
 
@@ -319,5 +327,40 @@ class HolidayRosterController extends Controller
     public function rosterSave($value='')
     {
     	// code...
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+
+        try {
+            $holiday = HolidayRoaster::findOrFail($id);
+            $check['month'] = $holiday->month;
+            $check['year'] = $holiday->year;
+            $check['unit_id'] = $holiday->employee->as_unit_id;
+            if(monthly_activity_close($check) == 1){
+                $data['message'] = date('Y-m', strtotime($holiday->hr_yhp_dates_of_holidays)).' monthly activity close!';
+                DB::rollback();
+                return $data;
+            }
+            $holiday->delete();
+            // 
+            $totalDay = date('t', strtotime($holiday->date));
+            $data = $this->salaryRepository->employeeMonthlySalaryProcess($holiday->employee->as_id, $holiday->month, $holiday->year, $totalDay);
+            DB::commit();
+            toastr()->success('Successfully delete record');
+            return back();
+        } catch (\Exception $e) {
+            DB::rollback();
+            toastr()->error($e->getMessage());
+            return back();
+        }
     }
 }

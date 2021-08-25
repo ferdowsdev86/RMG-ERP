@@ -36,6 +36,14 @@
 			            @endif
 		            </p>
 		            <p class="mb-3 text-center">Date: {{$date}}</p>
+		            <p style="text-align: center">
+		            	@if(isset($request['otnonot']))
+		            		<b>OT Status:</b> @if($request['otnonot'] == 1) OT @else NonOT @endif
+		            	@endif
+		            	@if(isset($request['status']))
+		            		<b>Attendance Status:</b> {{$request['status']}}
+		            	@endif
+		            </p>
 		            <ul class="color-bar">
                         <li><span class="color-label bg-default"></span><span class="lib-label"> Present </span></li>
                         <li><span class="color-label bg-danger"></span><span class="lib-label"> Absent </span></li>

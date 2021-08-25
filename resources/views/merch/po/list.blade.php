@@ -81,7 +81,7 @@
                   <a href="#">Merchandising</a>
               </li>
               <li>
-                  <a href="#">Order</a>
+                  <a href="#">PO</a>
               </li>
               <li class="active">PO List</li>
               <li class="top-nav-btn">

@@ -1,3 +1,8 @@
+### Shift
+Add a new column to hr_shift table 
+```sql
+ALTER TABLE hr_shift ADD hr_default_break_start time DEFAULT null null after hr_shift_break_time
+```
 
 ### End of Job Benefit
 Add a new column to hr_all_given_benefits - Rakib 2021-07-08
@@ -5,7 +10,12 @@ Add a new column to hr_all_given_benefits - Rakib 2021-07-08
 ```sql
 ALTER TABLE hr_all_given_benefits ADD total_amount float DEFAULT 0 null after death_benefits
 ```
-
+### Maternoty Leave
+Add unit_id and employee_history column in hr_maternity_leave table
+```sql
+ALTER TABLE hr_maternity_leave ADD unit_id integer(11) DEFAULT null null after associate_id
+ALTER TABLE hr_maternity_leave ADD employee_history longtext DEFAULT null null after complete_status
+```
 ### Maternity Audit
 Add maternity audit table - Rakib 2021-07-13
 ```sql

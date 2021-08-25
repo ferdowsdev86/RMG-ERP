@@ -244,7 +244,8 @@ $(document).on('focus keyup', '.autocomplete_txt', function () {
                         if (item.item_name !== '') {
                             if (type == 'item') autoTypeShow = item.item_name;
                             return {
-                                label: autoTypeShow + ' - ' + item.item_code,
+                                // label: autoTypeShow + ' - ' + item.item_code,
+                                label: autoTypeShow ,
                                 value: autoTypeShow,
                                 data: item,
                                 supplier: data.supplier

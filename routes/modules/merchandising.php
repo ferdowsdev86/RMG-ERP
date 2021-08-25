@@ -20,6 +20,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	Route::get('/', 'StyleController@showList');
 	Route::get('/create', 'StyleController@showForm');
 	Route::get('/edit/{stl_id}', 'StyleController@editForm');
+	Route::get('get_buyerAgent', 'StyleController@buyerAgent');
 
 
 
@@ -140,7 +141,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
     Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('po', 'POController');
 	Route::get('po-list', 'POController@list');
-	Route::get('po-export/{id}', 'POController@bomSingleView');
+	// Route::get('po-export/{id}', 'POController@bomSingleView');
 	Route::get('po-order', 'POController@orderWise');
 	Route::post('po-process-text', 'POController@process');
 	Route::get('po-size-breakdown', 'POController@sizeBreakdown');
@@ -261,7 +262,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('ajax_save_supplier', 'SupplierController@ajaxSaveSupplier');
 	Route::get('supplier_delete/{sup_id}', 'SupplierController@SupplierDelete');
 	Route::get('supplier_edit/{sup_id}', 'SupplierController@SupplierEdit');
-	Route::post('supplier_update', 'SupplierController@SupplierUpdate');
+	Route::post('supplier_update', 'SupplierController@ajaxUpdateSupplier');
 
 	//Materials item
 	Route::get('item', 'MaterialController@itemForm');
@@ -678,6 +679,7 @@ Route::post('/sample_req_update/{id?}','sampleRequisitionController@splupdate');
 Route::get('/sample_requisition_delete/{id}','sampleRequisitionController@splreqdelete');
 Route::get('/sample_requisition_view/{id}','sampleRequisitionController@splreqview');
 Route::get('/sample_requisition_consumption', 'sampleRequisitionController@consumption');
+Route::post('/spltrackinsert', 'sampleRequisitionController@stltrack');
 
 
 

@@ -51,15 +51,8 @@ class sampleRequisitionController extends Controller
         $data['artical']=collect(DB::Select('call mrf_artical("'.'14'.'")'))->pluck('art_name','id')->toArray();
         $data['sample_man']=DB::table('hr_as_basic_info as spl')
                                       ->select('spl.as_name' ,'spl.associate_id')
-                                      ->whereIn('spl.as_designation_id', array('278',
-                                                                                        '346',
-                                                                                        '347',
-                                                                                        '348',
-                                                                                        '349',
-                                                                                        '359',
-                                                                                        '443',
-                                                                                        '465'))
-                                      ->pluck('as_name','associate_id');
+                                      ->whereIn('spl.as_designation_id', array('278'))
+                                       ->pluck('as_name','associate_id');
 
         $data['artical']=collect(DB::Select('call mrf_artical("'.'14'.'")'))->pluck('art_name','id')->toArray();
 
@@ -198,21 +191,13 @@ class sampleRequisitionController extends Controller
 
                 return DataTables::of($data)
                 ->addIndexColumn()
-                // ->addColumn('action', function($data){
-                //    $return = "<a href=".url('merch/sample/sample_requisition_edit/'.$data->req_id)." class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" title=\"Edit\">
-                //             <i class=\"ace-icon fa fa-edit bigger-120 fa-fw\"></i>
-                //         </a>
-                //         <a href=".url('merch/sample/sample_requisition_view/'.$data->req_id)." class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" title=\"View\">
-                //              <i class=\"ace-icon fa fa-eye bigger-120 fa-fw\"></i>
-                //          </a>
-                //         <a href=".url('merch/sample/sample_requisition_delete/'.$data->req_id)." class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" title=\"Delete\">
-                //              <i class=\"ace-icon fa fa-trash bigger-120 fa-fw\"></i>
-                //          </a>";     
-                //     $return .= "</div>";
-                //     return $return; 
-                //     })
-                // las la-cog icon-action action-icon-group
-                 ->addColumn('action', function ($data) {
+                ->editColumn('style',function($data){
+                    return '<button type="button"  class="splTrack" 
+                    data-spltrackingid="'.$data->req_id.'"
+                    data-spltestsenddt="'.$data->test_send_date.'"
+                    data-splteststatus="'.$data->test_status.'">'.$data->style.'</button>';
+                })
+                ->addColumn('action', function ($data){
                $return=" <center><div class=\"btn-group \">
                
                                 <a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
@@ -245,7 +230,7 @@ class sampleRequisitionController extends Controller
 
 
             })
-                ->rawcolumns(['action'])
+                ->rawcolumns(['action','style'])
                 ->make(true);  
              }   
         } 
@@ -654,4 +639,27 @@ class sampleRequisitionController extends Controller
 
         }
 
+        public function stltrack(Request $request){
+            dd($request->all());
+                try {
+
+           $print=DB::table('mr_sample_requisition')->where(req_id,$request->splid)
+             ->update([
+            'test_send_date'=>$request->testsend,
+            'test_status'=>$request->sqlstatus
+             ]);
+
+           dd($print);
+
+               return 'success';
+                    
+                } catch (Exception $e) {
+                    toastr()->error($e->getMessage());
+                return back();
+                    
+                }
+
+        }
+
 }
+

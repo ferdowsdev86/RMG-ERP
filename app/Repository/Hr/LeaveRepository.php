@@ -122,9 +122,10 @@ class LeaveRepository
                     $processCurrentMonthSalary = true;
                 }
             }
+            //dd($leaveEntry);
 
             // if leave exists => insert
-            $leave = Leave::create($leaveEntry);
+            $leave = Leave::insert($leaveEntry);
 
             if($leave){
                 if(count($leaveAdjustment) > 0){
@@ -154,7 +155,6 @@ class LeaveRepository
             return back()->with('success', 'Leave succesfully entry');
         } catch (\Exception $e) {
             DB::rollback();
-            dd($e);
             $bug = $e->getMessage();
             return back()->withInput()->with('error', $bug);
         }

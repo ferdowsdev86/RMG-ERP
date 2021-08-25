@@ -110,7 +110,12 @@ class SalaryRepository implements SalaryInterface
 
     public function getSalaryByMonth($params)
     {
-        $params['emp_status'] = $params['emp_status']??[1];
+        if(isset($params['emp_status']) && $params['emp_status'][0] == 25){
+            $params['emp_status'] = [2,5];
+        }else{
+            $params['emp_status'] = $params['emp_status']??[1];
+        }
+        
         $yearMonthExp = explode('-', $params['year_month']);
 
         $data = DB::table('hr_monthly_salary')

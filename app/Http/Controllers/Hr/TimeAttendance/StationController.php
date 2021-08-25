@@ -546,7 +546,7 @@ class StationController extends Controller
         if(!empty($input['keyvalue'])){
             
             $queryData = DB::table('hr_as_basic_info AS b')
-            ->select('b.associate_id','b.as_id','b.as_name','b.as_designation_id', 'b.as_unit_id','b.as_line_id', 'b.as_floor_id', 'b.as_floor_id', 'b.as_line_id','f.hr_floor_name', 'l.hr_line_name')
+            ->select('b.associate_id','b.as_id','b.as_name','b.as_designation_id', 'b.as_unit_id','b.as_line_id', 'b.as_floor_id','f.hr_floor_name', 'l.hr_line_name')
             ->where('b.as_status', 1)
             ->when(!empty($input['type']), function ($query) use($input){
                 if($input['type'] == 'associateid'){
@@ -599,7 +599,7 @@ class StationController extends Controller
                 }else{
                     $empLine->exist_id = '';
                     $empLine->unit_id = $emp->as_unit_id;
-                    $empLine->line_id = $emp->as_floor_id;
+                    $empLine->line_id = $emp->as_line_id;
                     $empLine->line_name = $emp->hr_line_name;
                     $empLine->floor_id = $emp->as_floor_id;
                     $empLine->floor_name = $emp->hr_floor_name;
@@ -633,7 +633,7 @@ class StationController extends Controller
             ->orderBy('s.station_id', 'desc')
             ->first();
             $employee = DB::table('hr_as_basic_info AS b')
-                ->select('b.associate_id','b.as_name','b.as_designation_id', 'b.as_unit_id','b.as_line_id', 'b.as_floor_id', 'b.as_floor_id', 'b.as_line_id','f.hr_floor_name', 'l.hr_line_name')
+                ->select('b.associate_id','b.as_name','b.as_designation_id', 'b.as_unit_id','b.as_line_id', 'b.as_floor_id','f.hr_floor_name', 'l.hr_line_name')
                 ->where('b.associate_id', $input['associate'])
                 ->join('hr_floor AS f', 'b.as_floor_id', 'f.hr_floor_id')
                 ->join('hr_line AS l', 'b.as_line_id', 'l.hr_line_id')
@@ -652,7 +652,7 @@ class StationController extends Controller
             }else{
                 $empLine['exist_id'] = '';
                 $empLine['unit_id'] = $employee->as_unit_id;
-                $empLine['line_id'] = $employee->as_floor_id;
+                $empLine['line_id'] = $employee->as_line_id;
                 $empLine['line_name'] = $employee->hr_line_name;
                 $empLine['floor_id'] = $employee->as_floor_id;
                 $empLine['floor_name'] = $employee->hr_floor_name;

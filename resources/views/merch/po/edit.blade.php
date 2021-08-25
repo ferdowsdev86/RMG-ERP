@@ -246,12 +246,12 @@
 {{--                                	</thead>--}}
                                 	<tbody>
                                 		@foreach($getSizeGroup as $size)
-<tr>
-    <th width="10" style="padding: 10px 20px;">{{ $size->mr_product_pallete_name }}</th>
-    <td style="padding: 3px;" class="@if($size->value > 0) highlight @endif">
-        <input type="text" step="any" min="0" name="size_group[{{ $size->id }}]" id="size-{{ $size->mr_product_pallete_name }}" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $size->value }}">
-    </td>
-</tr>
+											<tr>
+												<th width="10" style="padding: 10px 20px;">{{ $size->mr_product_pallete_name }}</th>
+												<td style="padding: 3px;" class="@if($size->value > 0) highlight @endif">
+													<input type="text" step="any" min="0" name="size_group[{{ $size->id }}]" id="size-{{ $size->mr_product_pallete_name }}" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $size->value }}">
+												</td>
+											</tr>
                                 		@endforeach
                                 	</tbody>
                                 </table>

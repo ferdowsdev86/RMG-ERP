@@ -867,7 +867,6 @@ class EmployeeHelper
 
 		    }
 		}catch(\Exception $e){
-			
 			DB::table('error')->insert(['msg'=> 'Partial salary '.$employee->associate_id.' '.$e->getMessage()]);
 			return (object) [
 	        	'status' => 0

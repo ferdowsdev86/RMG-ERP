@@ -139,6 +139,7 @@
                 }
                 data.lineId = data.info.as_line_id??'';
                 data.floorId = data.info.as_floor_id??'';
+                
                 if(Object.keys(data.leaveDate).includes(self.date)){
                     self.attStatus = data.leaveDate[self.date];
                     self.bgColor = 'bg-primary';
@@ -157,11 +158,13 @@
                     self.bgColor = 'bg-success';
                     self.attDisable = true;
                 }else if(Object.keys(data.presentDate).includes(self.date)){
+                    
                     self.attStatus = "Present";
                     self.bgColor = 'bg-default';
                     self.attDisable = false;
                     self.attId = '';
                     if(data.presentDate[self.date].in_time != null && data.presentDate[self.date].in_time != '' && data.presentDate[self.date].remarks != 'DSI'){
+                        
                         self.intime = moment(data.presentDate[self.date].in_time).format('HH:mm:ss');
                         self.attId = data.presentDate[self.date].id;
                     }
@@ -183,7 +186,11 @@
 
                     if(data.presentDate[self.date].line_id != null){
                         data.lineId = data.presentDate[self.date].line_id??'';
-                        data.floorId = data.line[data.lineId].hr_line_floor_id??'';
+                        if(data.lineId !== ''){
+                            data.floorId = data.line[data.lineId].hr_line_floor_id??'';
+                        }else{
+                            data.floorId = '';
+                        }
                     }
                 }else{
                     self.openStatus = 0;
@@ -385,6 +392,7 @@
             }
         },
         mounted(){
+
             this.timeCardPreview();
             $('[data-toggle="tooltip"]').tooltip();
             // $('.intime,.outtime,.friday').datetimepicker({

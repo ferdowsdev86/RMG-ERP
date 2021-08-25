@@ -957,7 +957,7 @@ class JobCardController extends Controller
                 $otHour = 0;
                 if($getAtt != null){
                     $getShift = $this->shiftRepository->getEmployeeShiftByDate($as_info->associate_id, $getAtt->in_date);
-                    $shift = $getShift->time;;
+                    $shift = $getShift->time;
                     
                     
                     if($shift != null){

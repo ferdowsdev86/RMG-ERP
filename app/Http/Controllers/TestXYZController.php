@@ -39,6 +39,11 @@ class TestXYZController extends Controller
     }
     public function rfidUpdate()
     {
+        $queue = (new ProcessAttendanceOuttime('hr_attendance_ceil', 938463, 2))
+                ->delay(Carbon::now()->addSeconds(2));
+                dispatch($queue);
+        return "success";
+
         return $this->empAbsentStart();
         return "";
         $data = array();

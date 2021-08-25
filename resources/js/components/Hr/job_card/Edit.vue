@@ -66,6 +66,21 @@
                                     <select class="form-control capitalize select-search" :id="'shift-'+modalShift.date" v-model="modalShift.shift_code"> 
                                       <option v-bind:value="shift.hr_shift_code" v-for="(shift, key) in jobcard.getShiftData" >{{ shift.hr_shift_start_time }} - {{ shift.hr_shift_end_time }} ({{ shift.hr_shift_name }})</option>
                                     </select>
+
+                                    <!-- <v-select v-model="modalShift.shift_code" :options="jobcard.getShiftData" :id="'shift-'+modalShift.date" placeholder="Type to search..." :reduce="label => label.key">
+                                        
+                                        <template slot="option" slot-scope="option">
+                                            <div class="d-center">
+                                            {{ option.hr_shift_start_time }} - {{ option.hr_shift_end_time }} ({{ option.hr_shift_name }})
+                                            </div>
+                                        </template>
+                                        <template slot="selected-option" slot-scope="option">
+                                            <div class="selected d-center">
+                                            {{ option.hr_shift_start_time }} - {{ option.hr_shift_end_time }} ({{ option.hr_shift_name }})
+                                            </div>
+                                        </template>
+                                    </v-select> -->
+                                    
                                     <label :for="'shift-'+modalShift.date">Shift</label>
                                   </div>
                             </div>
@@ -244,6 +259,7 @@
                 this.modalAbsent = modalAbsent;
             },
             changeSaveShift(){
+                $('.app-loader').show();
                 let self = this;
                 if((self.modalShift.shift_code !== '')){
                     axios.post('/hr/operation/job-card-shift-change', self.modalShift)
@@ -252,6 +268,7 @@
 
                         if(response.data.type === 'success'){
                             // window.reload=response.data.url
+                            $('.app-loader').hide();
                             location.reload();
                         }else{
                             $.notify(response.data.message, response.data.type);

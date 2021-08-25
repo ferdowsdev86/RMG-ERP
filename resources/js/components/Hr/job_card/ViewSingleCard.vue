@@ -90,9 +90,9 @@
                   <i class="ace-icon fa fa-plus bigger-110"></i>
                 </button>
 
-                <button v-if="attDisable === false" class="btn btn-outline-success pull-right btn-sm" type="button" @click="attendanceUndo(date)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Attendance undo">
+                <!-- <button v-if="attDisable === false" class="btn btn-outline-success pull-right btn-sm" type="button" @click="attendanceUndo(date)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Attendance undo">
                   <i class="ace-icon fa fa-undo bigger-110"></i>
-                </button>
+                </button> -->
             </td>
         </tr>
     </tbody>
@@ -146,7 +146,12 @@
                 }else if(Object.keys(data.holidayDate).includes(self.date)){
                     self.attStatus = data.holidayDate[self.date] == null?'Weekend':data.holidayDate[self.date];
                     self.bgColor = 'bg-warning';
-                    self.attDisable = true;
+                    if(Object.keys(data.otDate).includes(self.date)){
+                        self.attStatus = 'OT';
+                        self.attDisable = false;
+                    }else{
+                        self.attDisable = true;
+                    }
                 }else if(Object.keys(data.outsideDate).includes(self.date)){
                     self.attStatus = data.outsideDate[self.date] == 'WFHOME'?'Work From Home':data.outsideDate[self.date];
                     self.bgColor = 'bg-success';

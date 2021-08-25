@@ -9,6 +9,7 @@ use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\Leave;
 use App\Models\Hr\Shift;
 use App\Repository\Hr\EmployeeRepository;
+use Rap2hpoutre\FastExcel\FastExcel;
 use App\Repository\Hr\ShiftRepository;
 use Maatwebsite\Excel\Facades\Excel;
 use Carbon\Carbon;
@@ -176,6 +177,133 @@ class AttendanceRepository
 		
 		return $response;
 
+	}
+
+
+	public function getFloorWiseSummary($request)
+	{
+		$this->setDate($request['report_date']??null);
+		$this->unit   = $request['unit'];
+
+		$date = $this->date;
+		$this->getEmployees($request);
+
+		$untraced = [];
+
+		$allShift = collect($this->employees)
+				->pluck('as_shift_id')
+				->unique()
+				->toArray();
+
+		if($this->date == date('Y-m-d')){
+
+			$runningShift = $this->shiftRepository->getCurrentShift($this->date);
+
+			$runningShift = collect($allShift)
+				->intersect($runningShift)
+				->toArray();
+
+			$untraced = collect($allShift)
+				->diff($runningShift)
+				->unique()
+				->toArray();
+
+		}else{
+			 $runningShift = $allShift;
+		}		
+
+		$att = $this->getEmployeeAttendanceStatus($untraced);
+
+		// get operator
+
+		$operator = $this->getOperator();
+
+		$presentOp = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->count();
+
+		if(isset($request['report_format'])){
+
+			// if status exist filter
+			if(isset($request['status'])){
+				$filterStatus = $request['status'];
+				$att = collect($att)->filter(function($q) use ($filterStatus){
+					return $q->status == $filterStatus;
+				});
+			}
+
+			if(isset($request['export'])){
+				$data['att'] = $att;
+				return  Excel::download(new AttendanceSummaryExport($data, 'employee'), 'attendance-summary-employee-'.$date.'.xlsx');
+			}
+			return view('hr.reports.attendance.employee_view',compact('att','date','request'))->render();
+		}
+
+
+		$att = collect($att)->sortByDesc('as_floor_id')->groupBy('as_floor_id', true);
+
+
+
+		//$attSummary = $this->makeAttSummary($att);
+
+		$attDetails = $this->makeGroupedAttendanceByFloor($att);
+
+		
+		$excel = [];
+
+		$department = department_by_id();
+		$floors = floor_by_id();
+
+		//dd($attDetails, $floors);
+
+		foreach($attDetails as $key => $floor){
+			foreach($floor as $key2 => $dept){
+				$ot = isset($dept[1])?$dept[1]:null;
+				$nonot = isset($dept[0])?$dept[0]:null;
+				$excel[] = [
+					'Department' => $department[$key2]['hr_department_name'],
+					'Date' => $date,
+					'Floor' => isset($floors[$key])?$floors[$key]['hr_floor_name']:'N/A',
+					'OT Employee' => $ot != null?$ot->t:0,
+					'OT Absent' => $ot != null?$ot->a:0,
+					'OT Percent' => $ot != null?$ot->per:0,
+					'NonOT Employee' => $nonot != null?$nonot->t:0,
+					'NonOT Absent' => $nonot != null?$nonot->a:0,
+					'NonOT Percent' => $nonot != null?$nonot->per:0,
+					'Total Employee' => collect($dept)->sum('t'),
+					'Total Absent' => collect($dept)->sum('a'),
+					'Total Percent' => round(collect($dept)->sum('a')/collect($dept)->sum('t')*100, 2)
+				];
+			}
+			
+		}
+		
+
+		return (new FastExcel(collect($excel)))->download('attendance_summary'.$date.'.xlsx');
+	}
+
+
+	protected function makeGroupedAttendanceByFloor($att)
+	{
+		return collect($att)->map(function($floor){
+			  return collect($floor)->groupBy('as_department_id', true)->map(function($ot){
+
+					return collect($ot)->sortBy('as_ot')
+						->groupBy('as_ot', true)
+						->map(function($department){
+							// group by status present, absent, leave, holiday
+							return (object)[
+								't' => collect($department)->count(),
+								'p' => collect($department)->where('status', 'P')->count(),
+								'a' => collect($department)->where('status', 'A')->count(),
+								'h' => collect($department)->where('status', 'H')->count(),
+								'l' => collect($department)->where('status', 'L')->count(),
+								'u' => collect($department)->where('status', 'U')->count(),
+								'per' => round(collect($department)->where('status', 'A')->count()/collect($department)->count()*100, 2)
+							];
+
+						});
+				});
+
+			});
 	}
 
 	protected function getEmployeeAttendanceStatus($untraced = [])

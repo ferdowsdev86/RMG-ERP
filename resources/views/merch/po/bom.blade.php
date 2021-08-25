@@ -194,7 +194,7 @@ class="form-control"
 <option value="" > - Select -</option>
 <option value="Astra" @if($itemBom->thread_brand == 'Astra')selected @endif>Astra</option>
 <option value="Dual Duty" @if($itemBom->thread_brand == 'Dual Duty')selected @endif>Dual Duty</option>
-<option value="Epi" @if($itemBom->thread_brand == 'Epi')selected @endif>Epi</option>
+<option value="Epic" @if($itemBom->thread_brand == 'Epic')selected @endif>Epic</option>
 <option value="PPC" @if($itemBom->thread_brand == 'PPC')selected @endif>PPC</option>
 </select>
 @if ($itemBom->mcat_id==1)
@@ -380,7 +380,7 @@ class="form-control"
 <option value="" > - Select -</option>
 <option value="Astra">Astra</option>
 <option value="Dual Duty">Dual Duty</option>
-<option value="Epi">Epi</option>
+<option value="Epic">Epic</option>
 <option value="PPC">PPC</option>
 </select>
 @if ($itemBom->mcat_id==1)

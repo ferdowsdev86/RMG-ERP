@@ -1,20 +1,52 @@
 @extends('hr.layout')
 @section('title', 'Designation Library')
 @section('main-content')
+@push('css')
+    <style>
+       
+    </style>
+
+@endpush
 <div class="main-content">
     <div class="main-content-inner">
+        
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+
             <ul class="breadcrumb">
-                <li>
-                    <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="#"> Human Resource </a>
-                </li> 
-                <li>
-                    <a href="#"> Setup </a>
-                </li>
-                <li class="active"> Designation </li>
-            </ul><!-- /.breadcrumb --> 
-        </div>
+                <div class="container p-0" style="height: 35px;">
+                    <div class="row p-0">
+                        <div class="col-sm-8" style="border-color: red;">
+                            <ul class="breadcrumb">
+                                <li>
+                                    <i class="ace-icon fa fa-home home-icon"></i>
+                                    <a href="#"> Human Resource </a>
+                                </li> 
+                                <li>
+                                    <a href="#"> Setup </a>
+                                </li>
+                                <li class="active"> Designation </li>
+                            </ul>
+                        </div>
+                        <div class="col-sm-2">
+
+                        </div>
+                        <div class="col-sm-2"  style="padding-right: 10px;padding-top: 5px;">
+
+                            <li class="top-nav-btn" style="text-align: Right">
+                               <a id="" href="{{ url('hr/setup/designation_hierarchy')}}" class="btn-sm btn btn-primary" >
+                                View Hierarchy
+                            </a>
+                        </li>
+                    </div>
+
+                </div>
+            </div>
+        </ul>
+
+
+    </div>
+     
+
         @include('inc/message')
 
         <div class="row">
@@ -40,26 +72,47 @@
                                 <label  for="hr_designation_name_bn" > পদবী (বাংলা) </label>
                             </div>  
 
+
                             <div class="form-group has-required has-float-label">
-                                <input type="text" name="hr_designation_grade" placeholder="Grade" class="form-control" required="required" />
-                                <label  for="hr_designation_grade" > Grade </label>
+                                <input type="text" name="designation_short_name" placeholder="Grade" class="form-control" required="required" />
+                                <label  for="designation_short_name" >Sort Name </label>
                             </div> 
+
+                            
+                            <div class="form-group has-required has-float-label select-search-group">
+                                {{ Form::select('hr_designation_grade',$hr_grade, null, ['placeholder'=>'Select Grade', 'id'=>'hr_designation_grade', 'class'=> 'form-control', 'required'=>'required']) }}  
+                                <label  for="hr_designation_grade">Grade list</label>
+                            </div>
+
+
+                             <div class="form-group has-float-label select-search-group">
+                                            <select name="parent_id" class="form-control capitalize select-search" id="parent_id" required="required">
+                                                <option selected="" value="">Choose...</option>
+                                            </select>
+                                            <label for="parent_id">Parent Id</label>
+                             </div>
+
+
                             <div class="form-group">
                                 <button class="btn btn-success" type="submit">
                                     <i class=" fa fa-check bigger-110"></i> Submit
                                 </button>
-                                
+
                             </div>
                         </form>
                     </div>
                 </div>
+
+
+              
+
             </div>
             <div class="col-sm-8">
                 <div class="panel panel-info">
                     <div class="panel-body">
-                    
-                        
-                        <table id="global-datatable"class="table table-striped table-bordered" style="display: block;width: 100%;">
+
+
+                        <table id="global-datatable1"class="table table-striped table-bordered" style="display: block;width: 100%;">
                             <thead>
                                 <tr>
                                     <th style="width: 20%;">Associate Type</th>
@@ -77,7 +130,7 @@
                                     <td>{{ $designation->hr_designation_name_bn }}</td>
                                     <td>{{ $designation->hr_designation_grade }}</td>
                                     <td>
-                                        <input type='hidden' class="position" name='designation[{{ $designation->hr_designation_id }}]' value='{{ $designation->hr_designation_position }}'>
+                                      {{--   <input type='hidden' class="position" name='designation[{{ $designation->hr_designation_id }}]' value='{{ $designation->hr_designation_position }}'> --}}
                                         <div class="btn-group">
                                             <a type="button" href="{{ url('hr/setup/designation_update/'.$designation->hr_designation_id) }}" class='btn btn-xs btn-primary' data-toggle="tooltip" title="Edit"> <i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                             <a href="{{ url('hr/setup/designation/'.$designation->hr_designation_id) }}" type="button" onclick="return confirm('Are you sure?')" class='btn btn-xs btn-danger' data-toggle="tooltip" title="Delete" onclick="return confirm('Are you sure?')"><i class="ace-icon fa fa-trash bigger-120"></i></a>
@@ -88,45 +141,20 @@
                             </tbody>
                         </table>
                     </div>
-                 </div>
+                </div>
             </div>
         </div><!-- /.page-content -->
     </div>
 </div> 
 @push('js')
+
+
+
 <script type="text/javascript">
-/*$(document).ready(function(){ 
+$('#global-datatable1').DataTable();
 
-    $('#sortable').sortable({
-        stop: function () {
-            var inputs = $('input.position');
-            var nbElems = inputs.length;
-            $('input.position').each(function(id) 
-            { 
-                $(this).val(nbElems - id);
-            });
 
-            $.ajax({
-                url: '{{ url("hr/hierarchy") }}',
-                type: 'post',
-                data: $('#hierarchyFrm').serialize(),
-                success: function(data)
-                {
-                    $(".output").removeClass('hidden').addClass("alert alert-success").html(data);
-                    setTimeout(function(){
-                        $(".output").addClass('hidden').removeClass("alert alert-success").html('');
-                    }, 3000);
-                },
-                error: function(xhr)
-                {
-                    console.log(xhr)
-                }
-            });
-        }
-    });  
- 
 
-});*/
 
 </script>
 @endpush

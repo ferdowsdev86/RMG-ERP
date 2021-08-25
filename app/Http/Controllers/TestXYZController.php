@@ -613,6 +613,83 @@ class TestXYZController extends Controller
         }
         return ($data);
     }
+
+    public function ceilBill(){
+        $date = '2021-07-';
+        $data = [];
+        $insert = [];
+        $getBill = DB::table('hr_bill')
+            ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
+            ->whereBetween('bill_date', ['2021-07-01', '2021-07-18'])
+            ->where('bill_type', 1)
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+        for ($i=01; $i <= 18; $i++) { 
+            $day = date('Y-m-d', strtotime($date.$i));
+            $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+            $getatt = DB::table('hr_attendance_ceil AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location')
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
+            ->join('hr_shift AS s', function($q){
+                $q->on('s.hr_shift_code', 'm.hr_shift_code');
+            })
+            ->where('m.in_date', $day)
+            //->where('m.out_time', '>', $addEndDate.' 00:00:59')
+            //->where('m.out_time', '>', $day.' 22:59:59')
+            ->where('m.out_time', '<', $day.' 20:29:59')
+            //->where('in_time', '<', $day.' 11:00:00')
+            ->where('s.hr_shift_night_flag', 0)
+            ->whereIn('b.as_location', [7])
+            //->whereNotIn('b.as_location', [12,13])
+            ->where('b.as_subsection_id', '!=', 108)
+            // ->whereIn('b.as_designation_id', [436, 432, 225, 354])
+            //->whereIn('s.hr_shift_code', ['C1'])
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+            //return $getatt;
+            foreach ($getatt as $att) {
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
+
+                    //$data[] = $att;
+                    // $insert[] = [
+                    //     'as_id' => $att->as_id,
+                    //     'bill_date' => $att->in_date,
+                    //     'bill_type' => 1,
+                    //     'amount' => 30,
+                    //     'pay_status' => 0
+                    // ];
+                
+                }
+                elseif(isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type == 1){
+                    $data[] = $getBill[$att->in_date.$att->as_id];
+                    // DB::table('hr_bill')
+                    // ->where('bill_date', $att->in_date)
+                    // ->where('as_id', $att->as_id)
+                    // ->delete();
+                    // DB::table('hr_bill')
+                    // ->where('bill_date', $att->in_date)
+                    // ->where('as_id', $att->as_id)
+                    // ->update([
+                    //     'bill_type' => 2,
+                    //     'amount' => 70
+                    // ]);
+                }
+            }
+
+        }
+        return ($data);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        return 'success';
+    }
     public function tiffinBillCheck()
     {
         $date = '2021-04-';
@@ -756,15 +833,26 @@ class TestXYZController extends Controller
     public function billUpdate()
     {
         $getBill = DB::table("hr_bill AS t")
-        ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id')
+        ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_section_id', 'b.as_ot')
         ->leftJoin('hr_as_basic_info AS b', function($q){
             $q->on('b.as_id', 't.as_id');
         })
-        ->where('t.bill_type', 4)
-        ->where('b.as_unit_id', 2)
-        ->where('b.as_location', 7)
-        ->update(['pay_status' => 1, 'pay_date'=>date('Y-m-d')]);
-        return $getBill;
+        ->where('t.bill_type', 1)
+        ->whereBetween('t.bill_date', ['2021-07-01', '2021-07-31'])
+        ->whereIn('b.as_unit_id', [2])
+        //->where('b.as_ot', 1)
+        ->whereIn('b.as_section_id', [127,171])
+        ->whereIn('b.as_designation_id', [255,256, 271, 272, 302, 315, 355, 371])
+        //->whereIn('b.as_section_id', [124,170])
+        //->whereIn('b.as_designation_id', [225,354, 432, 436])
+        //->where('t.pay_status', 1)
+        
+        //->groupBy('as_id', true);
+        ->whereIn('b.as_location', [7])
+        ->where('t.amount', 30)
+        //->get();
+        ->update(['amount' => 40]);
+        return ($getBill);
 
     }
     public function summaryReport()
@@ -3238,93 +3326,7 @@ class TestXYZController extends Controller
 
     public function empAbsentStart()
     {
-        $getData = [
-            '18A102492N',
-            '18C102407N',
-            '18J102462N',
-            '18K102439N',
-            '19B102182N',
-            '19C102285N',
-            '19G102272N',
-            '19K105998N',
-            '19K106027N',
-            '19K106033N',
-            '20G109607N',
-            '20G109619N',
-            '20G109628N',
-            '20G109945N',
-            '20H109668N',
-            '20H109669N',
-            '20H109714N',
-            '20K109747N',
-            '20K109750N',
-            '20K109757N',
-            '20K109763N',
-            '20K109767N',
-            '20K109779N',
-            '20L109583N',
-            '20L109635N',
-            '20L109711N',
-            '20M109603N',
-            '20M109675N',
-            '20M109740N',
-            '20M109802N',
-            '20M109807N',
-            '20M109816N',
-            '20M109829N',
-            '20M109837N',
-            '20M109839N',
-            '20M109844N',
-            '20M109957N',
-            '20M109981N',
-            '21A109588N',
-            '21A109706N',
-            '21A109863N',
-            '21A109871N',
-            '21A109873N',
-            '21A109881N',
-            '21A109889N',
-            '21A109896N',
-            '21A109905N',
-            '21A109906N',
-            '21A109930N',
-            '21B109624N',
-            '21B109748N',
-            '21B110231N',
-            '21B110234N',
-            '21B110445N',
-            '21B110449N',
-            '21C111000N',
-            '21C111007N',
-            '21C111027N',
-            '21C111032N',
-            '21C111052N',
-            '21C111088N',
-            '21C111098N',
-            '21D111210N',
-            '21D111493N',
-            '21D111552N',
-            '21D111559N',
-            '21E111936N',
-            '21E111996N',
-            '21E112271N',
-            '21E112273N',
-            '21E112326N',
-            '21E112338N',
-            '21F112708N',
-            '21F112713N',
-            '21F112727N',
-            '21F112782N',
-            '21F112785N',
-            '21F112795N',
-            '21F112801N',
-            '21F112808N',
-            '21F112809N',
-            '21F112812N',
-            '21F112834N',
-            '21G113802N',
-            '21G113803N'
-        ];
+        $getData = [];
         
         $getAtt = DB::table('hr_attendance_aql AS m')
         ->select('m.*', 'b.associate_id', 'b.as_department_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_oracle_code', 'b.as_name', 'b.as_designation_id')

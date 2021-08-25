@@ -104,8 +104,8 @@
                                 </div>
                                 <div class="row">
                                     <div class="col-sm-12">
-                                        <div class="submit-invoice invoice-save-btn">
-                                            <button type="submit" class="btn btn-outline-success btn-lg text-center"><i class="fa fa-save"></i> Confirm</button>
+                                        <div class="submit-invoice invoice-save-btn pull-right">
+                                            <button type="submit" class="btn btn-success btn-lg text-center"><i class="fa fa-save"></i> Save</button>
                                         </div>
                                     </div>
                                 </div>

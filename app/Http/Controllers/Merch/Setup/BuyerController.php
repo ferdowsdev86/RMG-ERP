@@ -193,6 +193,7 @@ class BuyerController extends Controller
 
     public function ajaxSaveBuyer(Request $request)
     {
+        // dd($request->all());
         $request->validate([
             'march_buyer_name' => 'required',
             'march_buyer_short_name' => 'required',
@@ -218,6 +219,7 @@ class BuyerController extends Controller
 
             $newBuyer = new Buyer();
             $newBuyer->b_name = $buyerName;
+            $newBuyer->local_agent = $this->quoteReplaceHtmlEntry($request->march_buyer_agent);
             $newBuyer->b_shortname = $this->quoteReplaceHtmlEntry($request->march_buyer_short_name);
             $newBuyer->b_country = $request->country;
             $newBuyer->b_address = $this->quoteReplaceHtmlEntry($request->march_buyer_address);

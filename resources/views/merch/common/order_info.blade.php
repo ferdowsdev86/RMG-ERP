@@ -21,7 +21,7 @@
         <div class="panel-body">
           <div class="row">
               <div class="col-sm-12">
-                  {{--<table class="table custom-font-table detailTable" width="50%" cellpadding="0" cellspacing="0" border="0">
+                  <table class="table custom-font-table detailTable" width="50%" cellpadding="0" cellspacing="0" border="0">
                       <tr>
                         <td width="80" class="border-0">Internal Order No :</td>
                         <th id="order_code" class="border-0">{{ (!empty($order->order_code)?$order->order_code:null) }}</th>
@@ -43,9 +43,9 @@
                         <th>{!! $order->style->stl_no??'' !!}</th>
                       </tr>
 
-                  </table>--}}
+                  </table>
 
-                  <table class="table custom-font-table table-striped" width="50%" cellpadding="0" cellspacing="0" border="0">
+                  {{-- <table class="table custom-font-table table-striped" width="50%" cellpadding="0" cellspacing="0" border="0">
                       <thead>
                       <tr>
                           <th>Order No</th>
@@ -69,7 +69,7 @@
                           <td>{{ custom_date_format($order->order_delivery_date) }}</td>
                       </tr>
                       </tbody>
-                  </table>
+                  </table> --}}
               </div>
 
           </div>

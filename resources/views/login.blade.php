@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
       <title>MBM - ERP</title>
-      <!-- Favicon -->
+      <!-- Fav icon -->
       <link rel="shortcut icon" href="{{ asset('images/mbm.ico')}} " />
 
       <!-- Styles -->

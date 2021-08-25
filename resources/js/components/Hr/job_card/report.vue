@@ -99,7 +99,7 @@
                                 </table>
                                 <cardShow v-if="viewtype === 'show'" :params="params" :jobcard="jobcard"></cardShow>
                                 <cardEdit v-if="viewtype === 'edit'" :params="params" :jobcard="jobcard"></cardEdit>
-                                <!-- <router-view :key="$route.path" :params="params" :jobcard="jobcard"></router-view> -->
+                                
                             </div>
                         </div> 
 

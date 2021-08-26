@@ -194,7 +194,7 @@ class CostingController extends Controller
 
 			// dd($styleSpOperation);
 			$groupBom = collect($getBom->toArray())->groupBy('mcat_id',true);
-
+//dd($getBom);
 			$samples = SampleStyle::getStyleIdWiseSampleName($order->mr_style_stl_id);
 		    $operations = OperationCost::getStyleIdWiseOperationCostName($order->mr_style_stl_id);
 		    $machines = StyleSpecialMachine::getStyleIdWiseSpMachineName($order->mr_style_stl_id);

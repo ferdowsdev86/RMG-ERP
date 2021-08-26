@@ -475,7 +475,7 @@ class BOMController extends Controller
 				->get();
 				// dd($excelView);
                
-               // dd($request->export);
+                //dd($data);
                /// For Order download
                 if($request->export=='excel'){
 							$filename = 'Order-Bom';

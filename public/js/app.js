@@ -3187,6 +3187,10 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
     },
     setViewType: function setViewType(viewtype) {
       this.viewtype = viewtype;
+    },
+    setMonthYear: function setMonthYear(monthYear) {
+      this.fields.month_year = monthYear;
+      this.generate();
     }
   },
   mounted: function mounted() {
@@ -3196,6 +3200,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
     }
 
     this.fields.month_year = this.attributes.month_year;
+    this.fields.max_month = this.attributes.max_month;
   }
 });
 
@@ -3395,7 +3400,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
           associate: this.params.associate.associate_id
         }
       }).then(function (response) {
-        console.log(response.data);
+        // console.log(response.data)
         _this.jobcard = response.data;
 
         if (response.data.lock === 1 && _this.viewtype === 'edit') {
@@ -3431,6 +3436,17 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
     reGenerate: function reGenerate() {
       this.loader = true;
       this.jobCardPreview();
+    },
+    changeMonth: function changeMonth(type) {
+      var curMonth = this.jobcard.info.yearMonth;
+
+      if (type === 'next') {
+        curMonth = moment__WEBPACK_IMPORTED_MODULE_0___default()(curMonth).add(1, 'months').format("YYYY-MM");
+      } else {
+        curMonth = moment__WEBPACK_IMPORTED_MODULE_0___default()(curMonth).subtract(1, 'months').format("YYYY-MM");
+      }
+
+      this.$emit('monthYear', curMonth);
     }
   },
   mounted: function mounted() {
@@ -82593,7 +82609,7 @@ var render = function() {
                             id: "month",
                             placeholder: " Month-Year",
                             required: "required",
-                            max: _vm.maxMonth
+                            max: _vm.attributes.max_month
                           },
                           domProps: { value: _vm.fields.month_year },
                           on: {
@@ -82650,7 +82666,7 @@ var render = function() {
         _c("router-view", {
           key: _vm.$route.path,
           attrs: { params: _vm.fields, viewtype: _vm.viewtype },
-          on: { viewtype: _vm.setViewType }
+          on: { viewtype: _vm.setViewType, monthYear: _vm.setMonthYear }
         })
       ],
       1
@@ -82744,11 +82760,53 @@ var render = function() {
                           _vm._v(" "),
                           _vm._m(2),
                           _vm._v(" "),
-                          _c("div", { staticClass: "col-1" }, [
-                            _vm.jobcard.lock === 0 &&
-                            _vm.jobcard.info.as_status === "1"
-                              ? _c("div", { staticClass: "text-right" }, [
-                                  _c(
+                          _c("div", { staticClass: "col-2 pl-0" }, [
+                            _c("div", { staticClass: "text-right" }, [
+                              _c("h4", { staticClass: "inline" }, [
+                                _vm.viewtype === "show"
+                                  ? _c(
+                                      "a",
+                                      {
+                                        staticClass: "btn view prev_btn p-0",
+                                        on: {
+                                          click: function($event) {
+                                            return _vm.changeMonth("prev")
+                                          }
+                                        }
+                                      },
+                                      [
+                                        _c("i", {
+                                          staticClass: "las la-chevron-left"
+                                        })
+                                      ]
+                                    )
+                                  : _vm._e(),
+                                _vm._v(" "),
+                                _vm.viewtype === "show" &&
+                                _vm.params.max_month !==
+                                  _vm.jobcard.info.yearMonth
+                                  ? _c(
+                                      "a",
+                                      {
+                                        staticClass: "btn view next_btn p-0",
+                                        on: {
+                                          click: function($event) {
+                                            return _vm.changeMonth("next")
+                                          }
+                                        }
+                                      },
+                                      [
+                                        _c("i", {
+                                          staticClass: "las la-chevron-right"
+                                        })
+                                      ]
+                                    )
+                                  : _vm._e()
+                              ]),
+                              _vm._v(" "),
+                              _vm.jobcard.lock === 0 &&
+                              _vm.jobcard.info.as_status === "1"
+                                ? _c(
                                     "h4",
                                     {
                                       staticClass:
@@ -82777,14 +82835,7 @@ var render = function() {
                                                 {
                                                   staticClass:
                                                     "btn view list_view no-padding",
-                                                  attrs: {
-                                                    id: "jobcard-edit",
-                                                    "data-toggle": "tooltip",
-                                                    "data-placement": "top",
-                                                    title: "",
-                                                    "data-original-title":
-                                                      "Manual Edit Job Card"
-                                                  },
+                                                  attrs: { id: "jobcard-edit" },
                                                   on: {
                                                     click: function($event) {
                                                       return _vm.generate()
@@ -82824,14 +82875,7 @@ var render = function() {
                                                 {
                                                   staticClass:
                                                     "btn view list_view no-padding",
-                                                  attrs: {
-                                                    id: "jobcard-show",
-                                                    "data-toggle": "tooltip",
-                                                    "data-placement": "top",
-                                                    title: "",
-                                                    "data-original-title":
-                                                      "Job Card"
-                                                  },
+                                                  attrs: { id: "jobcard-show" },
                                                   on: {
                                                     click: function($event) {
                                                       return _vm.generate()
@@ -82851,8 +82895,8 @@ var render = function() {
                                     ],
                                     1
                                   )
-                                ])
-                              : _vm._e()
+                                : _vm._e()
+                            ])
                           ])
                         ])
                       ])
@@ -83172,7 +83216,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "col-10 text-center" }, [
+    return _c("div", { staticClass: "col-9 p-0 text-center" }, [
       _c("ul", { staticClass: "color-bar m-0 p-0" }, [
         _c("li", [
           _c("span", { staticClass: "color-label bg-default" }),

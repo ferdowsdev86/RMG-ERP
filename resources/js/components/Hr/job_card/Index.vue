@@ -35,7 +35,7 @@
                             </div>
                             <div class="col-2">
                                 <div class="form-group has-float-label has-required select-search-group">
-                                    <input type="month" class="form-control" id="month" v-model="fields.month_year" placeholder=" Month-Year" required="required" :max="maxMonth" />
+                                    <input type="month" class="form-control" id="month" v-model="fields.month_year" placeholder=" Month-Year" required="required" :max="attributes.max_month" />
                                     <label  for="month"> Month </label>
                                 </div>
                             </div>
@@ -50,7 +50,7 @@
         </div>
 
         <div class="page-content content-show">
-            <router-view :key="$route.path" :params="fields" :viewtype="viewtype" @viewtype="setViewType"></router-view>
+            <router-view :key="$route.path" :params="fields" :viewtype="viewtype" @viewtype="setViewType" @monthYear="setMonthYear"></router-view>
         </div>
     </div>
 </template>
@@ -159,9 +159,12 @@
                     $('#month').notify('Month is required', 'error');
                 }
             },
-            
             setViewType(viewtype){
                 this.viewtype = viewtype;
+            },
+            setMonthYear(monthYear){
+                this.fields.month_year = monthYear;
+                this.generate();
             }
         },
         mounted(){
@@ -170,6 +173,7 @@
                 this.setAssociate();
             }
             this.fields.month_year = this.attributes.month_year;
+            this.fields.max_month = this.attributes.max_month;
         }
     }
 </script>

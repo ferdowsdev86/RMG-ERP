@@ -79,7 +79,7 @@
                                                     <th width="150">Item Name</th>
                                                     <th width="100">Item Description</th>
                                                     <th width="130">Supplier</th>
-                                                    <th width="130">Article No/<br>Item Code <br><small>(Thread-tex/count)</small> </th>
+                                                    <th width="130">Article No/<br>Item Code <br> </th>
                                                     <th width="80">Color/<br>Shade</th>
                                                     <th width="100">Size/ <br>Width </th>
                                                     <th width="80">Thread <br>Brand</th>

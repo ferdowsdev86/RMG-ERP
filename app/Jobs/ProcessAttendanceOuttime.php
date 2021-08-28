@@ -8,6 +8,8 @@ use App\Models\Employee;
 use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\HrLateCount;
 use App\Models\Hr\Shift;
+use App\Repository\Hr\OvertimeRepository;
+use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Bus\Queueable;
@@ -41,7 +43,7 @@ class ProcessAttendanceOuttime implements ShouldQueue
      *
      * @return void
      */
-    public function handle()
+    public function handle(ShiftRepository $shiftRepository, OvertimeRepository $overtimeRepository)
     {
         $getEmpAtt = DB::table($this->tableName)->where('id', $this->tId)->first();
         $getEmployee = Employee::
@@ -128,7 +130,14 @@ class ProcessAttendanceOuttime implements ShouldQueue
             if(!empty($cOut))
             {  
                 if($getEmployee->as_ot == 1 && $getEmpAtt->remarks != 'DSI' && $getEmpAtt->in_time != null){
-                    $otHour = EmployeeHelper::daliyOTCalculation($getEmpAtt->in_time, $getEmpAtt->out_time, $cShifStart, $cShifEnd, $cBreak, $nightFlag, $getEmployee->associate_id, $getEmployee->shift_roaster_status, $getEmployee->as_unit_id);
+                    // $otHour = EmployeeHelper::daliyOTCalculation($getEmpAtt->in_time, $getEmpAtt->out_time, $cShifStart, $cShifEnd, $cBreak, $nightFlag, $getEmployee->associate_id, $getEmployee->shift_roaster_status, $getEmployee->as_unit_id);
+
+                    $getShift = $shiftRepository->getEmployeeShiftByDate($getEmployee->associate_id, $getEmpAtt->in_date);
+
+                    $punch = (object)$getEmpAtt;
+                    $otHour = $overtimeRepository->calculateOvertime($punch, $getEmployee, $getShift);
+
+
                 }else{
                     $otHour = 0;
                 }

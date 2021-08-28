@@ -81,6 +81,7 @@ class OvertimeRepository
 		}
 		
 		$totalBreak = $this->getExtraBreakMinutes($shift->breaks, $punch, $date);
+
 		$startTime  = $shiftOutTime;
 		$endTime    = $punch->out_time;
 
@@ -89,13 +90,12 @@ class OvertimeRepository
 			// break based on punch time
 			$mainBreak = $this->getBreakForFullDayOt($shift->time->hr_shift_start_time, $punch, $break_properties);
 			$totalBreak += $mainBreak;
-
 			// start time will be in punch
 			$startTime = $punch->in_time;
+			$startTime = $startTime < $shiftIntime?$shiftIntime:$startTime;
+
 		}
-
 		$minutes  = $this->toOtSeconds($startTime, $endTime, $totalBreak);
-
 
 		return $this->toOtHours($minutes);
 	}
@@ -169,6 +169,9 @@ class OvertimeRepository
 	public function getBreakForFullDayOt($shiftStart, $punch, $break)
 	{
 		$date = $punch->in_date;
+		if($break->break_start == null){
+			$break->break_start = Carbon::parse($date.' '.$shiftStart)->addHours(6)->format('H:i:s');
+		}
 		if($shiftStart > $break->break_start){
 			// add one day
 			$date = Carbon::parse($date)->addDay()->toDateString();
@@ -249,9 +252,12 @@ class OvertimeRepository
      * @return int    in minute
      */
 
-	public function toOtSeconds($startTime, $endTime)
+	public function toOtSeconds($startTime, $endTime, $break=null)
 	{
 		$startTime = Carbon::parse($startTime);
+		if($break != null){
+			$startTime = Carbon::parse($startTime)->addMinutes($break);
+		}
 		$endTime   = Carbon::parse($endTime);
 
 		return $endTime->diffInSeconds($startTime);

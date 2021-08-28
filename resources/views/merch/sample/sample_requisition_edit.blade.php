@@ -211,7 +211,7 @@ span.toggle-handle.btn.btn-light {
                     
                     <div class="form-group has-float-label select-search-group has-required">
 
-                      {{ Form::select('Supplier_id',$supplier, $req_data->supplier, ['placeholder'=>'Select Supplier', 'id'=>'supplier_id', 'class'=> 'form-control col-xs-12 ', 'required' => 'required']) }}
+                      {{ Form::select('Supplier_id',$supplier, $req_data->supplier, ['placeholder'=>'Select Supplier', 'id'=>'Supplier_id', 'class'=> 'form-control col-xs-12 ', 'required' => 'required']) }}
 
                       <label for="Supplier_id"> Supplier </label>
                     </div>
@@ -309,6 +309,9 @@ span.toggle-handle.btn.btn-light {
         $("#show_selected_wash_type").html(data);
     });
 
+
+
+
     // Data select wash
 
     $('#washTypeModalId').on('click', function() {
@@ -339,6 +342,34 @@ span.toggle-handle.btn.btn-light {
         console.log(error)
     }
     });
+    });
+
+    // Supplier wise artical select 
+
+     $("#Supplier_id").on("change",function(){
+
+        var sup_id = $(this).val();
+        if(sup_id != ''){
+            $.ajax({
+                url : "{{ url('merch/sample/getArtical') }}",
+                type: 'get',
+                data: {sup_id: sup_id},
+                success: function(data)
+                {
+                    $("#artical_id").empty();
+                    $("#artical_id").append('<option value="">Select Artical</option>');
+                    $.each(JSON.parse(data),function(key, value)
+                    {
+                        $("#artical_id").append($('<option></option>').attr("value", key).text(value));
+                    });
+                },
+                error: function()
+                {
+                }
+            });
+        } else {
+
+        }
     });
     
 

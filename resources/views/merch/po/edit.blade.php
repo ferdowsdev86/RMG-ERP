@@ -218,12 +218,13 @@
 		                	<div class="col">
 		                		<div class="form-group has-float-label has-required mb-0">
                                 	<input type="text" step="any" min="0" name="po_qty" id="quantity" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $po->po_qty }}" required>
+                                    <input type="hidden" id="previous_quantity" value="{{ $po->po_qty }}">
                                     <label  for="quantity">Po Quantity </label>
                                 </div>
 		                	</div>
 		            	</div>
 
-                       
+
 
                         <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
                             <div class="modal-dialog" role="document">
@@ -258,7 +259,7 @@
 								<div class="form-group has-float-label mb-0">
 									<input type="text" step="any" min="0" name="totalqty" id="totalQty" class="form-control action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $totalPoValue??0}}" readonly>
 									<label  for="totalQty"> Total Quantity </label>
-									
+
 								</div>
                             </div>
                         </div>
@@ -277,7 +278,7 @@
 										Click To Show Respective Size
 									</button></div>
                         			<div class="col-sm-2">
-                        				
+
                         			</div>
                         			<div class="col-sm-4">
 
@@ -388,16 +389,25 @@
 	  }
 	  // total quantity check PO quantity
 	  var poQuantity = $("#quantity").val(), totalQuantity = $("#totalQty").val();
-	  if(parseInt(poQuantity) !== parseInt(totalQuantity)){
+	  if(totalQuantity > 0 && (parseInt(poQuantity) !== parseInt(totalQuantity))){
   		isValid = false;
 	    $("#totalQty").notify("The total Quantity of PO Quantity does not match!", 'error');
+          //$("#quantity").notify("The total Quantity of PO Quantity does not match!", 'error');
 	  	$(".app-loader").hide();
 	  	return false;
 	  }
 
 	  // order quantity check total PO quantity
+
+
+
 	  var orderPoQty = $("#total-po-order").val(), totalOrderQty = $("#total-order-qty").val();
-	  if(parseInt(totalOrderQty) < (parseInt(totalQuantity) + parseInt(orderPoQty))){
+
+      var previous_qty = $("#previous_quantity").val();
+      var differencePoQTY = previous_qty - totalQuantity;
+
+	 // if(parseInt(totalOrderQty) < (parseInt(totalQuantity) + parseInt(orderPoQty))){
+	  if(parseInt(totalOrderQty) < parseInt(orderPoQty) - (parseInt(differencePoQTY))){
   		isValid = false;
   		var leftQty = parseInt(totalOrderQty) - parseInt(orderPoQty);
 	    $("#quantity").notify("There are "+leftQty+" order qty", 'error');
@@ -460,6 +470,10 @@
 	    var totalQty = 0;
 
 	    $("#totalQty").val(total);
+
+        if(total > 0){
+            $("#quantity").val(total);
+        }
 
 	});
 	@if(isset($order) && $order != null)

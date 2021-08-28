@@ -512,21 +512,21 @@ $(document).ready(function()
             url : "{{ url('merch/style/fetchwashgroup') }}",
             type: 'post',
             data: {
-             checkedWash: checkedWashList
-         },
-         headers: {
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-        },
-        dataType: 'json',
-        success: function(data)
-        {
-         $('#washTypeModalBody').html(data);
-     },
-     error: function()
-     {
-        alert('failed...');
-    }
-});
+                checkedWash: checkedWashList
+            },
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            dataType: 'json',
+            success: function(data)
+            {
+                $('#washTypeModalBody').html(data);
+            },
+            error: function()
+            {
+                alert('failed...');
+            }
+        });
     });
 
 
@@ -955,6 +955,7 @@ $(document).ready(function()
         smodal.modal('hide');
         $("#show_selected_machines").html(data);
     });
+    
     //Add More  buyer modal
     var data_b = $("#contactPersonData").html();
     $('body').on('click', '.AddBtn_bu', function(){

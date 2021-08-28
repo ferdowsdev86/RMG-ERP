@@ -204,7 +204,7 @@ span.toggle-handle.btn.btn-light {
                     </div>
 
                     <div class="form-group has-float-label select-search-group has-required">
-                      {{ Form::select('artical_id',$artical, null, ['placeholder'=>'Please Select artical', 'id'=>'artical_id', 'required' => 'required']) }}
+                      {{ Form::select('artical_id',$supplier, null, ['placeholder'=>'Please Select artical', 'id'=>'artical_id', 'required' => 'required']) }}
                       <label for="artical_id"> Artical </label>
                     </div>
                     <div class="form-group has-float-label has-required">

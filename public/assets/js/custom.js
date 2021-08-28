@@ -335,6 +335,10 @@ Index Of Script
         jQuery('select').select2({
         });
 
+        jQuery(document).on('select2:open', () => {
+            document.querySelector('.select2-search__field').focus();
+        });
+
         /*---------------------------------------------------------------------
         Search input
         -----------------------------------------------------------------------*/

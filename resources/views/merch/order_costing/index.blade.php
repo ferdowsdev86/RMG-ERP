@@ -146,8 +146,8 @@
 
 
                                                             
-                                                                <td> {{ $itemBom->size }} </td>
-                                                                <td> Thrade </td>
+                                                                <td> {{ $itemBom->size??'' }} </td>
+                                                                <td> {{ $itemBom->thread_brand??'' }}</td>
                                                                 
                                                                 <td>
                                                                     <p class="consumption" data-garments-qty="{{$itemBom->garments_qty}}">
@@ -156,7 +156,7 @@
                                                                 </td>
                                                                 <td><p class="extra">{{ $itemBom->extra_percent }}</p>
                                                                 </td>
-                                                                <td> {{ $itemBom->uom }} </td>
+                                                                <td> {{ $itemBom->uom??'' }} </td>
                                                                 {{--                                                      <td>--}}
                                                                 {{--                                                        <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline ">--}}
                                                                 {{--                                                          <input type="radio" id="FOB-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" name="terms-{{ $itemBom->mcat_id}}{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="custom-control-input bg-primary terms" value="FOB" @if($itemBom->bom_term == 'FOB') checked @endif >--}}

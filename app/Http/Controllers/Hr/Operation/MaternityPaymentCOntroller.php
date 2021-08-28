@@ -579,7 +579,11 @@ class MaternityPaymentController extends Controller
 					
 					
 					$salary_date = Carbon::parse($request->leave_from)->subDays(1);
-					$processPartialSalary = EmployeeHelper::processPartialSalary($employee, $salary_date, 6);
+					$processPartialSalary   = $this->partialSalaryRepository->process(
+	                    $employee, 
+	                    $salary_date, 
+	                    6
+	                );
 
 					$view = $this->maternityRepository->processMaternityPayment($leave, $employee, $request);
 

@@ -90,9 +90,9 @@
                   <i class="ace-icon fa fa-plus bigger-110"></i>
                 </button>
 
-                <!-- <button v-if="attDisable === false" class="btn btn-outline-success pull-right btn-sm" type="button" @click="attendanceUndo(date)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Attendance undo">
+                <button v-if="attDisable === false" class="btn btn-outline-success pull-right btn-sm" type="button" @click="attendanceUndo(date)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Attendance undo">
                   <i class="ace-icon fa fa-undo bigger-110"></i>
-                </button> -->
+                </button>
             </td>
         </tr>
     </tbody>
@@ -147,7 +147,7 @@
                 }else if(Object.keys(data.holidayDate).includes(self.date)){
                     self.attStatus = data.holidayDate[self.date] == null?'Weekend':data.holidayDate[self.date];
                     self.bgColor = 'bg-warning';
-                    if(Object.keys(data.otDate).includes(self.date)){
+                    if(Object.keys(data.otDate).includes(self.date) && self.mode === 'edit'){
                         self.attStatus = 'OT';
                         self.attDisable = false;
                     }else{
@@ -338,7 +338,7 @@
             attendanceUndo(date){
                 let self = this;
                 $('.app-loader').show();
-                axios.post('/hr/operation/attendance-undo', {
+                axios.post('/hr/operation/attendance-undo-history', {
                     date:date,
                     as_id: self.card.info.as_id
                 })
@@ -362,12 +362,13 @@
                 let shiftData = {
                     shift_roaster_associate_id: this.card.info.associate_id,
                     shift_code: this.shift.code,
+                    shift: this.shift.name,
                     date: date,
                     as_unit_id: this.card.info.as_unit_id,
                     as_id: this.card.info.as_id
                 };
+                // console.log(shiftData)
                 this.$emit('modalShift', shiftData);
-                this.$emit('selectedShift', this.shift.code);
                 $("#shiftModal").modal('show')
             },
             extraOTClickEvent(date){

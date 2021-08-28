@@ -1145,6 +1145,7 @@ Route::post('hr/operation/special-ot-save', 'Hr\Operation\JobCardController@otSt
 Route::post('hr/operation/special-ot-update', 'Hr\Operation\JobCardController@spOtUpdate');
 Route::post('hr/operation/job-card-shift-change', 'Hr\Operation\JobCardController@singleShiftChange');
 Route::post('hr/operation/job-card-absent-reason', 'Hr\Operation\JobCardController@absentReason');
+Route::post('hr/operation/attendance-undo-history', 'Hr\Operation\JobCardController@attendanceUndo');
 
 //EMPLOYEE
 Route::get('hr/reports/employee_report', 'Hr\Reports\EmployeeReportController@report');

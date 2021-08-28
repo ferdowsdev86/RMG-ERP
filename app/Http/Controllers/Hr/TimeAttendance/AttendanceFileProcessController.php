@@ -102,7 +102,7 @@ class AttendanceFileProcessController extends Controller
                 $lineData = $value;
                 $rfid="";
                 $checktime = null;
-                if(($unit==1 || $unit==4 || $unit==5 || $unit==9) && !empty($lineData) && (strlen($lineData)>1)){
+                if(($unit==1 || $unit==4 || $unit==5) && !empty($lineData) && (strlen($lineData)>1)){
                     if($input['device'] == 2){
                         $dataExplode = explode(',', $lineData);
                         
@@ -315,7 +315,7 @@ class AttendanceFileProcessController extends Controller
                         }
 
                         //Select table Name as associates Unit ID
-                        if($as_info->as_unit_id ==1 || $as_info->as_unit_id ==4 || $as_info->as_unit_id ==5 || $as_info->as_unit_id ==9){
+                        if($as_info->as_unit_id ==1 || $as_info->as_unit_id ==4 || $as_info->as_unit_id ==5){
                             $tableName="hr_attendance_mbm";
                         }
                         else if($as_info->as_unit_id ==2){
@@ -328,7 +328,7 @@ class AttendanceFileProcessController extends Controller
                             $tableName="hr_attendance_cew";
                         }
                         else{
-                            $tableName="hr_attendance_mbm";
+                            $tableName="hr_attendance";
                         }
                         //get shift Code
                         $shift_code = null;
@@ -340,41 +340,6 @@ class AttendanceFileProcessController extends Controller
                         $day_num = "day_".$day_of_date;
                         $getShift = $this->shiftRepository->getEmployeeShiftByDate($as_info->associate_id, $today);
                         
-                        // $shift= DB::table("hr_shift_roaster")
-                        // ->where('shift_roaster_month', $month)
-                        // ->where('shift_roaster_year', $year)
-                        // ->where("shift_roaster_user_id", $as_info->as_id)
-                        // ->select([
-                        //     $day_num,
-                        //     'hr_shift.*',
-
-                        // ])
-                        // ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
-                        //     $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
-                        //     $q->where('hr_shift.hr_shift_unit_id', $unitId);
-                        // })
-                        // ->orderBy('hr_shift.hr_shift_id', 'desc')
-                        // ->first();
-
-                        // if(!empty($shift) && $shift->$day_num != null){
-                        //     /*$shift_name= $shift->hr_shift_name;
-                        //     $shift_code= $shift->hr_shift_code;
-                        //     $shift_start= $shift->hr_shift_start_time;
-                        //     $shift_end= $shift->hr_shift_end_time;
-                        //     $shift_break= $shift->hr_shift_break_time;
-                        //     $nightFlag = $shift->hr_shift_night_flag;
-                        //     $billEligible = '';*/
-                        // }
-                        // else{
-                        //     $shift = (object) ($as_info->shift);
-                        //     /*$shift_name= $as_info->shift['hr_shift_name'];
-                        //     $shift_code= $as_info->shift['hr_shift_code'];
-                        //     $shift_start= $as_info->shift['hr_shift_start_time'];
-                        //     $shift_end= $as_info->shift['hr_shift_end_time'];
-                        //     $shift_break= $as_info->shift['hr_shift_break_time'];
-                        //     $nightFlag = $as_info->shift['hr_shift_night_flag'];
-                        //     $billEligible = $as_info->shift['bill_eligible'];*/
-                        // }
                         // return $checktime.' '.$shift_code.' '.$shift_start.' '.$shift_end;
                         if($getShift){
 
@@ -917,7 +882,7 @@ class AttendanceFileProcessController extends Controller
     public function unitAbsent(Request $request)
     {
         $input = $request->all();
-        if($input['unit'] ==1 || $input['unit'] ==4 || $input['unit'] ==5 || $input['unit'] ==9){
+        if($input['unit'] ==1 || $input['unit'] ==4 || $input['unit'] ==5){
             $tableName="hr_attendance_mbm";
         }
         else if($input['unit'] ==2){
@@ -929,7 +894,7 @@ class AttendanceFileProcessController extends Controller
         else if($input['unit'] ==8){
             $tableName="hr_attendance_cew";
         }else{
-            $tableName = '';
+            $tableName = 'hr_attendance';
         }
 
         try {

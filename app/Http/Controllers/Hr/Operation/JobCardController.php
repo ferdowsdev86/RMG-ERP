@@ -113,7 +113,7 @@ class JobCardController extends Controller
                     $attendance->delete();
                 }
                 // remove bill
-                $this->billProcess->removeBillAnncement($empData);
+                //$this->billProcess->removeBillAnncement($empData);
                 $status = 0; //absent
             }else{
                 $empIntime = $intime;
@@ -172,7 +172,7 @@ class JobCardController extends Controller
                 }
                 // bill process
                 $employeeValue = array_merge($info, $value);
-                $this->billProcess->makeBillProcess($employeeValue, $shiftBill);
+                //$this->billProcess->makeBillProcess($employeeValue, $shiftBill);
                 // absent delete
                 Absent::where($absentData)->delete();
             }

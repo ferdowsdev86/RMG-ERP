@@ -195,7 +195,7 @@ class sampleRequisitionController extends Controller
                 return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('style',function($data){
-                    return '<button type="button"  class="splTrack btn btn-link" 
+                    return '<button type="button"  class="splTrack btn btn-link btn-primary" 
                     data-spltrackingid="'.$data->req_id.'"
                     data-spltestsenddt="'.$data->test_send_date.'"
                     data-splteststatus="'.$data->test_status.'">'.$data->style.'</button>';

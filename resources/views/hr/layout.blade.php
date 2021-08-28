@@ -85,7 +85,7 @@
                             <ul class="navbar-nav ml-auto navbar-list">
 
                               <li class="nav-item">
-                                 <a class="iq-waves-effect" title="Shortcut Menu" data-original-title="Shortcut Menu" id="apps_modal_btn" data-toggle="modal" data-target="#appsModal"><i class="fa fa-th-large"></i></a>
+                                 {{-- <a class="iq-waves-effect" title="Shortcut Menu" data-original-title="Shortcut Menu" id="apps_modal_btn" data-toggle="modal" data-target="#appsModal"><i class="fa fa-th-large"></i></a> --}}
                               </li>
                             </ul>
                          </div>

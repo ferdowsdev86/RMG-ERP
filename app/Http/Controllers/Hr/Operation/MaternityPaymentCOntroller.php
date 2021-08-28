@@ -579,12 +579,12 @@ class MaternityPaymentController extends Controller
 					
 					
 					$salary_date = Carbon::parse($request->leave_from)->subDays(1);
-					$salary = EmployeeHelper::processPartialSalary($employee, $salary_date, 6);
+					$processPartialSalary = EmployeeHelper::processPartialSalary($employee, $salary_date, 6);
 
 					$view = $this->maternityRepository->processMaternityPayment($leave, $employee, $request);
 
-
-					if($salary != ''){
+					if($processPartialSalary->status == 1){
+						$salary = $processPartialSalary->salary;
 						$view .= view('hr.common.partial_salary_sheet', compact('salary','employee'))->render();
 					}
 

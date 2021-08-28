@@ -5,17 +5,17 @@
 
 	@foreach($leaveDate as $k => $dt)
 		<div class="form-group custom-control custom-checkbox custom-checkbox-color-check mb-1">
-	       <input type="checkbox" name="leave_days[]" class="custom-control-input bg-primary leave-date-item" id="dt-{{$k}}"  value="{{$dt}}" @if($holidays->contains($dt) || $leave->contains($dt)) disabled="disabled" @elseif($present->contains($dt)) @else checked @endif >
+	       <input type="checkbox" name="leave_days[]" class="custom-control-input bg-primary leave-date-item" id="dt-{{$k}}"  value="{{$dt}}" @if(collect($holidays)->contains($dt) || collect($leave)->contains($dt)) disabled="disabled" @elseif(collect($present)->contains($dt)) @else checked @endif >
 	       <label class="custom-control-label" for="dt-{{$k}}">
 	       		<span style="width: 100px;display: inline-block;"> 
 	       			{{$dt}}  {{date('D', strtotime($dt))}} 
 	       		</span>
 
-	       		@if($present->contains($dt)) 
+	       		@if(collect($present)->contains($dt)) 
 	       			- <span class="text-success text-italic"> Present</span>
-	       		@elseif($holidays->contains($dt))
+	       		@elseif(collect($holidays)->contains($dt))
 	       			- <span class="text-danger text-italic"> Holiday</span>
-	       		@elseif($leave->contains($dt))
+	       		@elseif(collect($leave)->contains($dt))
 	       			- <span class="text-warning text-italic"> Leave</span>
 	       		@else
 	       			@php $sel++; @endphp

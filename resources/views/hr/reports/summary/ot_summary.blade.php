@@ -109,48 +109,8 @@
 			</div>
 			<div class="content_list_section" >
 				@if($input['report_format'] == 0)
-					@foreach($getEmployee as $group => $employees)
 					<table class="table table-bordered table-hover table-head table-responsive" border="1">
 						<thead>
-							@if(count($employees) > 0)
-			                <tr class="table-title">
-			                	@php
-									if($format == 'as_line_id'){
-										$head = 'Line';
-										$body = $line[$group]['hr_line_name']??'N/A';
-									}elseif($format == 'as_floor_id'){
-										$head = 'Floor';
-										$body = $floor[$group]['hr_floor_name']??'N/A';
-									}elseif($format == 'as_department_id'){
-										$head = 'Department';
-										$body = $department[$group]['hr_department_name']??'N/A';
-									}elseif($format == 'as_section_id'){
-										$head = 'Section';
-										$body = $section[$group]['hr_section_name']??'N/A';
-									}elseif($format == 'as_subsection_id'){
-										$head = 'Sub Section';
-										$body = $subSection[$group]['hr_subsec_name']??'N/A';
-									}elseif($format == 'as_designation_id'){
-										$head = 'Designation';
-										$body = $designation[$group]['hr_designation_name']??'N/A';
-									}elseif($format == 'as_unit_id'){
-										$head = 'Unit';
-										$body = $unit[$group]['hr_unit_name']??'N/A';
-									}elseif($format == 'ot_hour'){
-										$head = 'OT Hour';
-										
-					                    $otHourBody = numberToTimeClockFormat($group);
-										$body = $otHourBody??'N/A';
-									}else{
-										$head = '';
-									}
-								@endphp
-			                	@if($head != '')
-			                    <th colspan="2">{{ $head }}</th>
-			                    <th colspan="12">{{ $body }}</th>
-			                    @endif
-			                </tr>
-			                @endif
 			                <tr>
 			                    <th style="width:20px;">Sl</th>
 			                    {{-- <th>Photo</th> --}}
@@ -174,8 +134,8 @@
 			             $i = 0; $month = date('Y-m',strtotime($input['from_date'])); 
 			             $totalOt=0; $totalPay = 0;
 			            @endphp
-			            @if(count($employees) > 0)
-			            @foreach($employees as $employee)
+			            @if(count($getEmployee) > 0)
+			            @foreach($getEmployee as $employee)
 			            	@php
 			            		$designationName = $designation[$employee->as_designation_id]['hr_designation_name']??'';
 			            		
@@ -236,7 +196,6 @@
 			            @endif
 			            </tbody>
 					</table>
-					@endforeach
 				@elseif(($input['report_format'] == 1 && $format != null))
 					@php
 						if($format == 'as_unit_id'){

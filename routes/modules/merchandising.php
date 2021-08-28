@@ -680,6 +680,7 @@ Route::get('/sample_requisition_delete/{id}','sampleRequisitionController@splreq
 Route::get('/sample_requisition_view/{id}','sampleRequisitionController@splreqview');
 Route::get('/sample_requisition_consumption', 'sampleRequisitionController@consumption');
 Route::post('/spltrackinsert', 'sampleRequisitionController@stltrack');
+Route::get('/getArtical', 'sampleRequisitionController@getArtical');
 
 
 

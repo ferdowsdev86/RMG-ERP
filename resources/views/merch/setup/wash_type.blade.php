@@ -110,8 +110,9 @@
                                     <td width="20%">
                                         <div class="btn-group">
                                             
-
+                                            <a type="button" class='btn btn-sm btn-primary text-white simple-update' title="Update" data-wash="{{ $wash->wash_name }}" data-id="{{ $wash->id }}" data-buyerid="{{ $wash->id }}" id="sample-click-{{ $wash->id }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                             <a href="{{ url('merch/setup/wash_type_delete/'.$wash->id) }}" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure?')"><i class="fa fa-trash"></i></a>
+                                            <a href="{{ url('merch/setup/wash_type_edit/'.$wash->id) }}" class='btn btn-sm btn-info' "><i class="fa fa-edit"></i></a>
                                         </div>
                                     </td>
                                   </tr>

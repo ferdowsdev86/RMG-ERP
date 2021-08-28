@@ -24,7 +24,7 @@
             
           <!-- -Form 1---------------------->
             <div class="row">
-                <div class="col-sm-8 col-sm-offset-2">
+                <div class="col-sm-12 col-sm-offset-2">
                         <div class="panel panel-info">
                               <div class="panel-heading">
                                     <h6> Wash Type Edit

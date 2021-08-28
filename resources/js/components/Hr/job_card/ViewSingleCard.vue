@@ -139,6 +139,7 @@
                 }
                 data.lineId = data.info.as_line_id??'';
                 data.floorId = data.info.as_floor_id??'';
+                
                 if(Object.keys(data.leaveDate).includes(self.date)){
                     self.attStatus = data.leaveDate[self.date];
                     self.bgColor = 'bg-primary';
@@ -146,17 +147,24 @@
                 }else if(Object.keys(data.holidayDate).includes(self.date)){
                     self.attStatus = data.holidayDate[self.date] == null?'Weekend':data.holidayDate[self.date];
                     self.bgColor = 'bg-warning';
-                    self.attDisable = true;
+                    if(Object.keys(data.otDate).includes(self.date) && self.mode === 'edit'){
+                        self.attStatus = 'OT';
+                        self.attDisable = false;
+                    }else{
+                        self.attDisable = true;
+                    }
                 }else if(Object.keys(data.outsideDate).includes(self.date)){
                     self.attStatus = data.outsideDate[self.date] == 'WFHOME'?'Work From Home':data.outsideDate[self.date];
                     self.bgColor = 'bg-success';
                     self.attDisable = true;
                 }else if(Object.keys(data.presentDate).includes(self.date)){
+                    
                     self.attStatus = "Present";
                     self.bgColor = 'bg-default';
                     self.attDisable = false;
                     self.attId = '';
                     if(data.presentDate[self.date].in_time != null && data.presentDate[self.date].in_time != '' && data.presentDate[self.date].remarks != 'DSI'){
+                        
                         self.intime = moment(data.presentDate[self.date].in_time).format('HH:mm:ss');
                         self.attId = data.presentDate[self.date].id;
                     }
@@ -178,7 +186,11 @@
 
                     if(data.presentDate[self.date].line_id != null){
                         data.lineId = data.presentDate[self.date].line_id??'';
-                        data.floorId = data.line[data.lineId].hr_line_floor_id??'';
+                        if(data.lineId !== ''){
+                            data.floorId = data.line[data.lineId].hr_line_floor_id??'';
+                        }else{
+                            data.floorId = '';
+                        }
                     }
                 }else{
                     self.openStatus = 0;
@@ -326,7 +338,7 @@
             attendanceUndo(date){
                 let self = this;
                 $('.app-loader').show();
-                axios.post('/hr/operation/attendance-undo', {
+                axios.post('/hr/operation/attendance-undo-history', {
                     date:date,
                     as_id: self.card.info.as_id
                 })
@@ -350,12 +362,13 @@
                 let shiftData = {
                     shift_roaster_associate_id: this.card.info.associate_id,
                     shift_code: this.shift.code,
+                    shift: this.shift.name,
                     date: date,
                     as_unit_id: this.card.info.as_unit_id,
                     as_id: this.card.info.as_id
                 };
+                // console.log(shiftData)
                 this.$emit('modalShift', shiftData);
-                this.$emit('selectedShift', this.shift.code);
                 $("#shiftModal").modal('show')
             },
             extraOTClickEvent(date){
@@ -380,6 +393,7 @@
             }
         },
         mounted(){
+
             this.timeCardPreview();
             $('[data-toggle="tooltip"]').tooltip();
             // $('.intime,.outtime,.friday').datetimepicker({

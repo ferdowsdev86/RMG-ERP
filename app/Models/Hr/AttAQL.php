@@ -13,7 +13,7 @@ class AttAQL extends Model
 	protected $table = 'hr_attendance_aql';
     protected $guarded = ['id'];
 
-    protected static $logAttributes = ['in_time', 'out_time', 'late_status', 'ot_hour'];
+    protected static $logAttributes = ['in_time', 'out_time', 'late_status', 'ot_hour', 'hr_shift_code'];
 
     protected static $logName = 'attendance';
 

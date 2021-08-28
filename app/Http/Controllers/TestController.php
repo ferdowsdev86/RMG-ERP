@@ -31,6 +31,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\TestMail;
 use App\Jobs\ProcessAttendanceInOutTime;
+use App\Jobs\ProcessBuyerSalary;
 
 
 class TestController extends Controller
@@ -61,10 +62,34 @@ class TestController extends Controller
 
     public function test()
     {
+        
 
         //return $this->processLeftSalary();
         return '';
         
+    }
+    
+    public function activeMaternity()
+    {
+        // $firstDate = date('Y-m').'-01';
+        $firstDate = '2021-06-10';
+        $today = date('Y-m-d');
+        
+        $leaveEnd = DB::table('hr_maternity_leave')
+            ->where('leave_to','>=',$firstDate)
+            ->where('leave_to','<=',$today)
+            ->get();
+        
+        foreach($leaveEnd as $k => $lv){
+            DB::table('hr_as_basic_info')
+             ->where('associate_id', $lv->associate_id)
+             ->where('as_status', 6)
+             ->update([
+                 'as_status' => 1,
+                 'as_status_date' => \Carbon\Carbon::parse($lv->leave_to)->addDay()->toDateString()
+            ]);
+        }
+        return $leaveEnd;
     }
     
     public function makeholidayE()
@@ -2161,17 +2186,26 @@ class TestController extends Controller
     
     public function processLeftSalary()
     {
-        $data = DB::table('hr_attendance_ceil as a')
+        $data = DB::table('hr_attendance_mbm as a')
         ->select('b.associate_id', DB::raw('max(in_date) as in_date'))
         ->leftJoin('hr_as_basic_info as b','b.as_id','a.as_id')
-        ->where('in_date', '>=', '2021-06-01')
+        ->where('in_date', '>=', '2021-07-01')
+        ->where('in_date', '<=', '2021-07-31')
         ->whereIn('b.as_status',[2,5])
+        ->where('b.as_status_date', '<=', '2021-07-31')
+        //->where('b.associate_id','21D111600N')
         ->groupBy('a.as_id')
         ->pluck('in_date','associate_id');
         
+        /*$data = ['21C700689P' =>  '2021-07-02',
+            '21F112463N' => '2021-07-03',
+            '21F112539N' => '2021-07-03',
+            '21F113532N' => '2021-07-03'
+        ];*/
+        
         $leave = DB::table('hr_leave')
          ->select('leave_ass_id', DB::raw('max(leave_to) as in_date'))
-         ->where('leave_to','>=', '2021-06-01')
+         ->where('leave_to','>=', '2021-07-01')
          ->whereIn('leave_ass_id', collect($data)->keys()->toArray())
          ->groupBy('leave_ass_id')
          ->pluck('leave_ass_id','in_date');
@@ -2185,11 +2219,12 @@ class TestController extends Controller
             ->whereIn('as_id', array_keys($data))
             ->pluck('as_id');
 */
-
+        
         $datas = DB::table('hr_as_basic_info as b')
             ->whereIn('b.associate_id', collect($data)->keys()->toArray())
             ->leftJoin('hr_benefits as ben', 'b.associate_id','ben.ben_as_id')
             ->get();
+            
             
         $ids = collect($datas)->pluck('associate_id');
 
@@ -2215,8 +2250,12 @@ class TestController extends Controller
             
             $h[$v->associate_id] = $dt;
             
+            //return $dt;
+            $pq = \App\Helpers\EmployeeHelper::processPartialSalary($v, $dt ,$v->as_status);
             
-            \App\Helpers\EmployeeHelper::processPartialSalary($v, $dt ,$v->as_status);
+            
+            
+            
 
             if(isset($ben[$v->associate_id])){
                 $ldt = $ben[$v->associate_id]->status_date??$dt;
@@ -2231,7 +2270,7 @@ class TestController extends Controller
                     ->where('as_id', $v->as_id)
                     ->update(['as_status_date' => $ldt]);
 
-               $h[$v->associate_id] = $dt;
+               
                DB::table('hr_all_given_benefits')
                     ->where('associate_id', $v->associate_id)
                     ->update(
@@ -2244,27 +2283,28 @@ class TestController extends Controller
             }
         }
         
-        $p = DB::table('hr_monthly_salary')
+        /*$p = DB::table('hr_monthly_salary')
           ->where('unit_id', 2)
           ->whereIn('emp_status',[2,5])
           ->where('month', '06')
           ->where('year', 2021)
           ->whereNotIn('as_id', collect($data)->keys()->toArray())
-          ->get();
-        return ( $p);
+          ->get();*/
+        return ( $h);
     }
-    
     public function processBuyerLeftSalary()
     {
-        $month = '05'; $table = 'hr_buyer_salary_ceil2';
+        $month = '07'; $table = 'hr_buyer_salary_ceil4'; $attTable = 'hr_buyer_att_ceil4';
+        $unit = 2;
+        
         $datas = DB::table('hr_monthly_salary as s')
             ->select('s.*','b.as_id as ass')
             ->leftJoin('hr_as_basic_info as b', 'b.associate_id','s.as_id')
-            ->where('b.as_unit_id', 2)
+            ->where('b.as_unit_id', $unit)
             ->where('s.month',$month)
-            ->whereIn('s.emp_status',[5])
+            ->whereIn('s.emp_status',[2,5])
             ->whereNull('s.disburse_date')
-            ->where('s.location_id',7)
+            //->where('s.location_id',7)
             ->get();
 
         $as_id = collect($datas)->pluck('ass');
@@ -2274,7 +2314,7 @@ class TestController extends Controller
                     ->select('s.*')
                     ->leftJoin('hr_as_basic_info as b','b.as_id','s.as_id')
                     ->whereIn('s.as_id', $as_id)
-                    ->where('b.as_unit_id', 2)
+                    ->where('b.as_unit_id', $unit)
                     ->where('s.month', $month)
                     ->get()
                     ->keyBy('as_id');
@@ -2314,12 +2354,12 @@ class TestController extends Controller
                             $productionBonus = $getAddDeduct->bonus_add;
                         }
 
-                    $ot = DB::table($table)
+                    $ot = DB::table($attTable)
                             ->where('as_id', $v->ass)
-                            ->where('in_date','>=','2021-05-01')
-                            ->where('in_date','<=','2021-05-31')
+                            ->where('in_date','>=','2021-07-01')
+                            ->where('in_date','<=','2021-07-31')
                             ->sum('ot_hour');
-
+                    $ot_hour = 0;
                     $ot_num_min = min_to_ot();
 
                         if($ot > 0){
@@ -2345,15 +2385,14 @@ class TestController extends Controller
                 'late_count' => $v->late_count,
                 'leave' => $v->leave,
                 'ot_rate' => $v->ot_rate,
-                'stamp' => 10,
+                'stamp' => $v->stamp,
                 'pay_type' => null,
-                'emp_status' => 5,
-                'disburse_date' => null
+                'emp_status' => $v->emp_status
             ];
 
             $attBonus = 0;
             $salary_date = $v->present + $v->holiday + $v->leave + $v->absent;
-            $stamp = 10;
+            $stamp = $v->stamp;
             
 
             $perDayBasic = round(($v->basic / 30),2);
@@ -2365,9 +2404,9 @@ class TestController extends Controller
             // get salary payable calculation
             $salaryPayable = round((($perDayGross*$salary_date) - ($getAbsentDeduct + $deductCost)), 2);
             
-
-            $totalPayable = ceil((float)($salaryPayable + $ot   + $v->production_bonus + $lvadjust - $stamp));
-            
+            $partialAmount = $v->partial_amount;
+            $totalPayable = ceil((float)($salaryPayable + $ot   + $v->production_bonus + $lvadjust - $stamp - $partialAmount));
+            $at['partial_amount'] = $partialAmount;
             $at['total_payable'] = $totalPayable;
             $at['cash_payable'] = $totalPayable;
             $at['bank_payable'] = 0;
@@ -2404,7 +2443,7 @@ class TestController extends Controller
                 $at['ot_hour'] = $ot_hour;
                 $at['attendance_bonus'] = 0;
                 $at['production_bonus'] = $productionBonus;
-                $at['stamp'] = 10;
+                $at['stamp'] = $stamp;
                 $at['salary_payable'] = $salaryPayable;
                 $at['total_payable'] = $totalPayable;
                 $at['cash_payable'] = $totalPayable;
@@ -2427,23 +2466,230 @@ class TestController extends Controller
         }
 
 
-        DB::table($table)
+        $inv = DB::table($table)
+        
             ->whereNotIn('as_id', $as_id)
-            ->where('emp_status', 5)
+            ->whereIn('emp_status', [2,5])
             ->where('month', $month)
-            ->update([
-                'emp_status'=> 2
-            ]);
+            ->pluck('as_id','id');
 
 
-        return 'hi';
+        return $inv;
     }
     
     public function addRocket(){
         
             
         
-        $data = [];     
+        $data = array(
+            '21E000585A' => array('Account' => '019219106163'),
+            '21E000586A' => array('Account' => '019787039837'),
+            '21E111663N' => array('Account' => '017539002933'),
+            '21E111664N' => array('Account' => '017384219679'),
+            '21E111665N' => array('Account' => '017186440103'),
+            '21E111666N' => array('Account' => '017982138004'),
+            '21E111667N' => array('Account' => '017651046260'),
+            '21E111670N' => array('Account' => '017710316687'),
+            '21E111671N' => array('Account' => '019984193194'),
+            '21E111676N' => array('Account' => '019438657870'),
+            '21E111678N' => array('Account' => '018789589019'),
+            '21E111679N' => array('Account' => '013207989732'),
+            '21E111680N' => array('Account' => '019923047331'),
+            '21E111681N' => array('Account' => '016467735451'),
+            '21E111682N' => array('Account' => '019570133213'),
+            '21E111683N' => array('Account' => '017353173197'),
+            '21E111684N' => array('Account' => '016011286803'),
+            '21E111685N' => array('Account' => '019472181280'),
+            '21E111690N' => array('Account' => '017569208792'),
+            '21E111691N' => array('Account' => '019168310666'),
+            '21E111693N' => array('Account' => '019813172105'),
+            '21E111696N' => array('Account' => '019271624257'),
+            '21E111697N' => array('Account' => '019145406483'),
+            '21E111699N' => array('Account' => '017711721384'),
+            '21E111701N' => array('Account' => '017678213276'),
+            '21E111702N' => array('Account' => '017897615663'),
+            '21E111703N' => array('Account' => '019568261031'),
+            '21E111704N' => array('Account' => '016084049007'),
+            '21E111705N' => array('Account' => '019742341167'),
+            '21E111706N' => array('Account' => '014039099751'),
+            '21E111707N' => array('Account' => '013169721847'),
+            '21E111708N' => array('Account' => '017460321049'),
+            '21E111709N' => array('Account' => '017862503165'),
+            '21E111718N' => array('Account' => '013178878857'),
+            '21E111719N' => array('Account' => '014090287199'),
+            '21E111720N' => array('Account' => '015683440698'),
+            '21E111721N' => array('Account' => '017668515369'),
+            '21E111722N' => array('Account' => '019999574589'),
+            '21E111723N' => array('Account' => '018168395284'),
+            '21E111725N' => array('Account' => '014086040113'),
+            '21E111726N' => array('Account' => '017570231550'),
+            '21E111728N' => array('Account' => '013112971044'),
+            '21E111729N' => array('Account' => '017427648185'),
+            '21E111730N' => array('Account' => '019484804890'),
+            '21E111731N' => array('Account' => '017907232774'),
+            '21E111732N' => array('Account' => '017197353813'),
+            '21E111733N' => array('Account' => '013105502197'),
+            '21E111736N' => array('Account' => '017050435372'),
+            '21E111737N' => array('Account' => '017286504319'),
+            '21E111738N' => array('Account' => '019540312984'),
+            '21E111741N' => array('Account' => '017154462599'),
+            '21E111742N' => array('Account' => '017063113858'),
+            '21E111743N' => array('Account' => '017360875191'),
+            '21E111744N' => array('Account' => '018420150465'),
+            '21E111745N' => array('Account' => '017903697559'),
+            '21E111746N' => array('Account' => '017256733691'),
+            '21E111747N' => array('Account' => '017509474885'),
+            '21E111748N' => array('Account' => '017762161596'),
+            '21E111749N' => array('Account' => '019060476307'),
+            '21E111753N' => array('Account' => '013147964260'),
+            '21E111755N' => array('Account' => '019445412098'),
+            '21E111756N' => array('Account' => '017646579449'),
+            '21E111759N' => array('Account' => '013042985794'),
+            '21E111760N' => array('Account' => '019079013869'),
+            '21E111762N' => array('Account' => '013056716225'),
+            '21E111764N' => array('Account' => '019123871868'),
+            '21E111765N' => array('Account' => '019774771344'),
+            '21E111766N' => array('Account' => '019448948500'),
+            '21E111769N' => array('Account' => '019894028875'),
+            '21E111770N' => array('Account' => '017406649966'),
+            '21E111774N' => array('Account' => '017898000586'),
+            '21E111776N' => array('Account' => '013007812383'),
+            '21E111781N' => array('Account' => '019359226182'),
+            '21E111782N' => array('Account' => '019237225165'),
+            '21E111784N' => array('Account' => '013153322469'),
+            '21E111785N' => array('Account' => '017410399908'),
+            '21E111786N' => array('Account' => '019414566023'),
+            '21E111787N' => array('Account' => '013145690221'),
+            '21E111789N' => array('Account' => '017013241656'),
+            '21E111793N' => array('Account' => '019974288682'),
+            '21E111794N' => array('Account' => '016084256380'),
+            '21E111795N' => array('Account' => '017430123593'),
+            '21E111806N' => array('Account' => '019802583776'),
+            '21E111807N' => array('Account' => '016763138787'),
+            '21E111808N' => array('Account' => '013010874159'),
+            '21E111812N' => array('Account' => '019295931097'),
+            '21E111813N' => array('Account' => '019503151281'),
+            '21E111814N' => array('Account' => '017578704412'),
+            '21E111815N' => array('Account' => '017907222043'),
+            '21E111817N' => array('Account' => '016084347722'),
+            '21E111818N' => array('Account' => '016783932478'),
+            '21E111819N' => array('Account' => '013118083410'),
+            '21E111820N' => array('Account' => '018673651026'),
+            '21E111822N' => array('Account' => '017562132859'),
+            '21E111823N' => array('Account' => '013243220663'),
+            '21E111824N' => array('Account' => '017565765283'),
+            '21E111825N' => array('Account' => '018107733368'),
+            '21E111826N' => array('Account' => '019560236545'),
+            '21E111828N' => array('Account' => '017525648565'),
+            '21E111829N' => array('Account' => '016396937114'),
+            '21E111830N' => array('Account' => '014063146427'),
+            '21E111831N' => array('Account' => '013092210988'),
+            '21E111832N' => array('Account' => '019237223934'),
+            '21E111834N' => array('Account' => '017966451168'),
+            '21E111835N' => array('Account' => '017070269601'),
+            '21E111844N' => array('Account' => '017011499738'),
+            '21E111847N' => array('Account' => '017334834711'),
+            '21E111851N' => array('Account' => '019191718125'),
+            '21E111859N' => array('Account' => '017287359594'),
+            '21E111862N' => array('Account' => '017977986929'),
+            '21E111871N' => array('Account' => '013243931692'),
+            '21E111872N' => array('Account' => '017476686122'),
+            '21E111873N' => array('Account' => '019467604394'),
+            '21E111881N' => array('Account' => '017286037193'),
+            '21E111885N' => array('Account' => '017273037512'),
+            '21E111890N' => array('Account' => '017426584166'),
+            '21E111902N' => array('Account' => '017655030862'),
+            '21E111906N' => array('Account' => '016447769662'),
+            '21E111916N' => array('Account' => '018338129338'),
+            '21E111919N' => array('Account' => '018886812473'),
+            '21E111920N' => array('Account' => '017581871822'),
+            '21E111921N' => array('Account' => '019200864941'),
+            '21E111923N' => array('Account' => '019913838988'),
+            '21E111925N' => array('Account' => '019367585730'),
+            '21E111941N' => array('Account' => '017998124423'),
+            '21E111942N' => array('Account' => '013164878570'),
+            '21E111946N' => array('Account' => '013056077245'),
+            '21E111951N' => array('Account' => '019279651252'),
+            '21E111954N' => array('Account' => '014096212694'),
+            '21E111958N' => array('Account' => '018838648496'),
+            '21E111970N' => array('Account' => '019901938922'),
+            '21E111973N' => array('Account' => '013050755111'),
+            '21E111976N' => array('Account' => '019129158517'),
+            '21E111981N' => array('Account' => '019357677709'),
+            '21E111983N' => array('Account' => '019161688041'),
+            '21E111984N' => array('Account' => '019593538236'),
+            '21E111985N' => array('Account' => '019227038161'),
+            '21E111987N' => array('Account' => '017860973701'),
+            '21E111988N' => array('Account' => '017278775660'),
+            '21E111990N' => array('Account' => '019085629708'),
+            '21E111991N' => array('Account' => '018107575842'),
+            '21E111992N' => array('Account' => '019405856749'),
+            '21E111993N' => array('Account' => '017776640106'),
+            '21E112071N' => array('Account' => '014084562332'),
+            '21E112085N' => array('Account' => '017565139094'),
+            '21E112091N' => array('Account' => '017716555368'),
+            '21E112092N' => array('Account' => '019188744553'),
+            '21E112095N' => array('Account' => '017032185839'),
+            '21E112096N' => array('Account' => '017086603086'),
+            '21E112098N' => array('Account' => '017173571233'),
+            '21E112099N' => array('Account' => '019501650685'),
+            '21E112101N' => array('Account' => '017011487032'),
+            '21E112108N' => array('Account' => '019476085783'),
+            '21E112112N' => array('Account' => '013199803318'),
+            '21E112115N' => array('Account' => '019364076294'),
+            '21E112123N' => array('Account' => '019486801551'),
+            '21E112127N' => array('Account' => '019237225354'),
+            '21E112134N' => array('Account' => '017137840757'),
+            '21E112137N' => array('Account' => '017579660591'),
+            '21E112139N' => array('Account' => '016213068001'),
+            '21E112142N' => array('Account' => '017975450280'),
+            '21E112314N' => array('Account' => '019427583169'),
+            '21E112331N' => array('Account' => '019067415079'),
+            '21E112332N' => array('Account' => '019879290184'),
+            '21E112333N' => array('Account' => '017725046963'),
+            '21E501453O' => array('Account' => '018756005677'),
+            '21E501454O' => array('Account' => '018415691644'),
+            '21E501455O' => array('Account' => '017223310820'),
+            '21E501456O' => array('Account' => '019179346532'),
+            '21E501457O' => array('Account' => '016405839874'),
+            '21E501458O' => array('Account' => '019679395633'),
+            '21E501459O' => array('Account' => '015167471951'),
+            '21E501460O' => array('Account' => '017666435966'),
+            '21E501461O' => array('Account' => '017803749105'),
+            '21E501462O' => array('Account' => '019525342388'),
+            '21E501463O' => array('Account' => '017867731954'),
+            '21E501464O' => array('Account' => '018903692535'),
+            '21E501465O' => array('Account' => '016358170175'),
+            '21E501466O' => array('Account' => '017180209602'),
+            '21E501467O' => array('Account' => '019112074324'),
+            '21E501469O' => array('Account' => '017166113949'),
+            '21E501470O' => array('Account' => '017433208686'),
+            '21E501471O' => array('Account' => '018784620439'),
+            '21E501472O' => array('Account' => '017040404530'),
+            '21E501474O' => array('Account' => '018458807671'),
+            '21E501488O' => array('Account' => '019562907585'),
+            '21E501491O' => array('Account' => '017256151519'),
+            '21E501492O' => array('Account' => '017319929393'),
+            '21E501494O' => array('Account' => '016886563442'),
+            '21E501501O' => array('Account' => '019591024613'),
+            '21E501503O' => array('Account' => '018883767162'),
+            '21E501504O' => array('Account' => '017685937574'),
+            '21E501505O' => array('Account' => '017759117620'),
+            '21E501506O' => array('Account' => '017811020135'),
+            '21E501526O' => array('Account' => '019980661460'),
+            '21E700703P' => array('Account' => '017320958655'),
+            '21E700705P' => array('Account' => '017647517405'),
+            '21E700706P' => array('Account' => '017286496745'),
+            '21E700707P' => array('Account' => '019923398131'),
+            '21E700708P' => array('Account' => '019268891868'),
+            '21E700709P' => array('Account' => '017314618428'),
+            '21E700710P' => array('Account' => '017093798010'),
+            '21E111698N' => array('Account' => '019140110997'),
+            '21E111750N' => array('Account' => '018289257094'),
+            '21E111754N' => array('Account' => '017933468722'),
+            '21E111758N' => array('Account' => '017721274269'),
+            '21E111778N' => array('Account' => '017052490555')
+        );     
         
         $emp = DB::table('hr_as_basic_info as b')
                 ->select('b.as_id','b.associate_id','ben.ben_current_salary','b.as_oracle_code')
@@ -2547,10 +2793,10 @@ class TestController extends Controller
     public function gross2pay()
     {
 
-        $date = '2021-06-11';
+        $date = '2021-07-20';
         $month =  date('m', strtotime($date));
         $year  = date('Y', strtotime($date));
-        $gr = 1;
+        $gr = 2;
         $day_count = cal_days_in_month(CAL_GREGORIAN,$month,$year);
         
         $ex = DB::table('hr_salary_adjust_details as d')
@@ -2571,10 +2817,10 @@ class TestController extends Controller
                  //->leftJoin('holiday_roaster as h', 'h.as_id', 'b.associate_id')
                  ->leftJoin('hr_benefits as ben', 'ben.ben_as_id', 'b.associate_id')
                  //->whereIn('b.associate_id',['19C101174N'])
-                 //->where('b.as_subsection_id',108)
+                 ->where('b.as_subsection_id',108)
                  //->where('h.remarks','OT')
-                 ->where('b.as_ot',1)
-                 ->where('b.shift_roaster_status', 0)
+                 //->where('b.as_ot',1)
+                 //->where('b.shift_roaster_status', 0)
                  //->where('b.as_doj','>','2021-05-17')
                  ->whereIn('b.as_unit_id',[1,4,5])
                  ->where('a.in_date', $date)
@@ -2641,17 +2887,443 @@ class TestController extends Controller
 
     }
     
+    public function makeAllDayHoliday()
+    {
+        return [];
+        $first_day = '2021-07-31';
+        $last_day  = '2021-07-31';
+        
+        $month = date('m', strtotime($first_day));
+        
+        /*$emp = DB::table('hr_as_basic_info as b')
+                ->where('b.as_unit_id', 8)
+                ->where('as_shift_id','!=','Night')
+                ->where('as_status', 1)
+                ->get();*/
+                
+        $emp = ['18D700098P',
+'17G700100P',
+'18E700111P',
+'18G700113P',
+'17L700114P',
+'18B700125P',
+'16E700131P',
+'16E700133P',
+'16D700137P',
+'16D700142P',
+'16L700143P',
+'16D700144P',
+'16C700145P',
+'15L700147P',
+'16D700148P',
+'16L700152P',
+'16F700154P',
+'16C700155P',
+'15L700157P',
+'16F700159P',
+'16E700160P',
+'18M700171P',
+'18J700172P',
+'19C700176P',
+'19E700179P',
+'17L700185P',
+'17E700195P',
+'16E065035K',
+'16K065037K',
+'17A065038K',
+'17B065042K',
+'17A000090A',
+'12D000095A',
+'09G000097A',
+'17A000098A',
+'17G000099A',
+'18J101385N',
+'17D101387N',
+'16M101392N',
+'16G101393N',
+'16D101394N',
+'16D101395N',
+'16K101396N',
+'16D101398N',
+'16L101401N',
+'15M101403N',
+'18A500200O',
+'16D101408N',
+'16A101409N',
+'17L500204O',
+'17L500205O',
+'18B500206O',
+'16B500211O',
+'18B500212O',
+'18G500213O',
+'18J500214O',
+'18J500217O',
+'18J500219O',
+'16K500220O',
+'18J500221O',
+'18J500223O',
+'16D500226O',
+'16D500227O',
+'16L500228O',
+'15K101410N',
+'16G500237O',
+'18B101412N',
+'16E500240O',
+'17C101419N',
+'17K101422N',
+'15K101439N',
+'17M101444N',
+'16A101451N',
+'15K101453N',
+'16B101458N',
+'16A101460N',
+'16A101464N',
+'15K101465N',
+'16H101466N',
+'17H075018L',
+'16H075020L',
+'16E075022L',
+'15J075024L',
+'19E101479N',
+'17B101482N',
+'17M101484N',
+'19B101485N',
+'17M101489N',
+'19B101491N',
+'17E101495N',
+'19E101501N',
+'18D101502N',
+'18A101512N',
+'16E101513N',
+'18E101520N',
+'16L101521N',
+'16K101524N',
+'16L101526N',
+'18E101537N',
+'19G700198P',
+'18D101541N',
+'17L101542N',
+'19D700209P',
+'19B700217P',
+'17L700221P',
+'18C700224P',
+'17J700230P',
+'16L700231P',
+'16G700233P',
+'16L700235P',
+'16L700236P',
+'16D700237P',
+'16E700240P',
+'15M700245P',
+'16C700247P',
+'16F700248P',
+'16G700253P',
+'16L700257P',
+'19B700265P',
+'19D700266P',
+'18D700298P',
+'19E700304P',
+'17G700312P',
+'17L700315P',
+'19D700327P',
+'19F700328P',
+'17G700333P',
+'18J700336P',
+'18E065045K',
+'18J700342P',
+'16C065046K',
+'19A000105A',
+'18A065057K',
+'18E065060K',
+'17H065062K',
+'18G000117A',
+'17D065071K',
+'16K065073K',
+'16D000123A',
+'18G065076K',
+'21B700419P',
+'21B000515A',
+'21B109462N',
+'21B000519A',
+'21B700426P',
+'21B700427P',
+'21B700435P',
+'21B109473N',
+'21B700441P',
+'21B109474N',
+'21B700445P',
+'21B109475N',
+'21A109481N',
+'21A700463P',
+'21B700468P',
+'21A700469P',
+'19M700470P',
+'21A109485N',
+'21A700473P',
+'20K075137L',
+'21A501183O',
+'20K109491N',
+'20K700476P',
+'20K700478P',
+'19K109495N',
+'20K700480P',
+'19K700482P',
+'20K700483P',
+'20K700486P',
+'21A501184O',
+'21B700490P',
+'21A700494P',
+'20K700497P',
+'21A700498P',
+'21B700500P',
+'21B700502P',
+'21B109499N',
+'21B109501N',
+'20K700509P',
+'20K109504N',
+'19L109506N',
+'20K109508N',
+'20M065186K',
+'20K000530A',
+'19K700515P',
+'21A109510N',
+'20L109512N',
+'20L700534P',
+'20L700535P',
+'20L700536P',
+'20L700537P',
+'20L700538P',
+'21B109515N',
+'20M501190O',
+'20L000534A',
+'21A000535A',
+'20L700551P',
+'20L700553P',
+'19L700554P',
+'19L700555P',
+'20L109520N',
+'21A700556P',
+'20L700560P',
+'20L000538A',
+'20L700562P',
+'20M109524N',
+'20L109526N',
+'20L700567P',
+'20L109530N',
+'20L700568P',
+'19M700572P',
+'19L700573P',
+'20L501191O',
+'20L700577P',
+'20M700581P',
+'20M501192O',
+'20M700588P',
+'20M700589P',
+'20M109534N',
+'20M109535N',
+'20M000539A',
+'21A700592P',
+'19M700600P',
+'19M700602P',
+'19M700603P',
+'19M700604P',
+'20K700612P',
+'20K700613P',
+'21B700620P',
+'21B700621P',
+'21B700622P',
+'21B700623P',
+'21B700627P',
+'21B700629P',
+'21C700635P',
+'21C700642P',
+'21C700644P',
+'21C700645P',
+'21C700646P',
+'21C700647P',
+'21C700648P',
+'21C110606N',
+'21C700653P',
+'21C700654P',
+'21C700655P',
+'21C700665P',
+'21C501322O',
+'21C700673P',
+'21C501323O',
+'21C700676P',
+'21C700678P',
+'21F700679P',
+'21C110684N',
+'21C700685P',
+'21C700686P',
+'21C110943N',
+'21C110952N',
+'21C111131N',
+'21D501445O',
+'21D111527N',
+'21D111528N',
+'21D111550N',
+'21D111613N',
+'21E112278N',
+'21E112284N',
+'21E112285N',
+'21E112287N',
+'21E112289N',
+'21E112290N',
+'21E112294N',
+'21E112299N',
+'97E112304N',
+'21E112316N',
+'21E065198K',
+'21E112330N',
+'21F112475N',
+'21F112477N',
+'21F112479N',
+'21F112483N',
+'21F112484N',
+'21F112485N',
+'21F112486N',
+'21F112501N',
+'21F112590N',
+'21F112592N',
+'21F112593N',
+'21F112608N',
+'21F112663N',
+'21F112664N',
+'21F112665N',
+'21F065200K',
+'21F000597A',
+'21F112689N',
+'21F112890N',
+'21F112891N',
+'21F112893N',
+'21F112894N',
+'21F112895N',
+'21F112896N',
+'21F112897N',
+'21F113005N',
+'21F113024N',
+'21F065210K',
+'21F113026N',
+'21F113027N',
+'21F113030N',
+'21F113031N',
+'21F501742O',
+'21F113475N',
+'21F113476N',
+'21F113478N',
+'21F065217K',
+'21F065218K',
+'21F113479N',
+'21F113480N',
+'21F113514N',
+'21F065219K',
+'21F113515N',
+'21F113530N',
+'21F113532N',
+'21F113534N',
+'21F113544N',
+'21F113548N',
+'21F113549N',
+'21F113550N',
+'21F113553N',
+'21F113555N',
+'21F113564N',
+'21F113565N',
+'21F113566N',
+'21F113568N',
+'21F113569N',
+'21F000616A',
+'21F113572N',
+'21F113573N',
+'21F113574N',
+'21F113600N',
+'21F113669N',
+'21F113675N',
+'21F000623A',
+'18B000193A',
+'21F113547N',
+'21B113477N',
+'21G113834N',
+'21G065230K',
+'21G065231K',
+'21G113832N',
+'21G113835N',
+'21G113827N',
+'21G113825N',
+'21G113833N',
+'21G113831N',
+'21G113828N',
+'21G113829N'
+];
+        $emp =  DB::table('hr_as_basic_info as b')
+                ->where('b.as_unit_id', 8)
+                ->whereNotIn('associate_id',$emp)
+                ->where('as_status', 1)
+                ->pluck('associate_id')->toArray();
+                return $emp;
+                
+        $exists = DB::table('holiday_roaster')
+            ->select(
+                DB::raw("CONCAT(date,as_id) AS pp"),
+                'remarks'
+            )
+            ->where('month', $month)
+            ->where('year', date('Y'))
+            ->get()
+            ->keyBy('pp');
+        
+        
+            
+        
+        $dates = [];
+        $date = $first_day;
+        while($date <= $last_day){
+            $dates[] = $date;
+            
+            $ins = [];
+            foreach ($emp as $k1 => $h) {
+                if(!isset($exists[$date.$h])){
+
+                    $ins[$date.$h] = array(
+                        'year'  => date('Y'),
+                        'month' => $month,
+                        'as_id' => $h,
+                        'date'  =>  $date,
+                        'remarks'   => 'Holiday',
+                        'comment' => 'Special Leave',
+                        'status' => 1
+                    );
+                    
+                    DB::table('hr_absent')->where('associate_id',$h)->where('date', $date)->delete();
+                }
+                   
+            }
+            //return $ins;
+            DB::table('holiday_roaster')->insertOrIgnore($ins);
+            
+            $date = \Carbon\Carbon::parse($date)->addDay()->toDateString();
+        }
+        
+        return count($ins);
+        
+    }
+    
     public function makeHoliday()
     {
-        $first_day = date('Y-06-01');
-        $day_count = 11;
+        $first_day = date('Y-07-31');
+        $day_count = 31;
         $date_by_day = [];
-        for ($i = 1; $i <= $day_count; $i++) {
-            $date = date('Y/06').'/'.$i;
+        for ($i = 31; $i <= $day_count; $i++) {
+            $date = date('Y/07').'/'.$i;
+            
             $date = date('Y-m-d', strtotime($date));
             $day = date('D', strtotime($date));
             $date_by_day[$day][] = $date;
+            //$date_by_day[] = $date;
         }
+        
+        
         
         $users = DB::table('hr_as_basic_info')
                     ->where('as_unit_id', 8)
@@ -2674,6 +3346,9 @@ class TestController extends Controller
 
         $holidays = collect($holiday)
                         ->groupBy('day');
+       
+                        
+                        
         
 
         $exists = DB::table('holiday_roaster')
@@ -2681,7 +3356,7 @@ class TestController extends Controller
                 DB::raw("CONCAT(date,as_id) AS pp"),
                 'remarks'
             )
-            ->where('month', '06')
+            ->where('month', '07')
             ->where('year', date('Y'))
             ->get()
             ->keyBy('pp');
@@ -2689,13 +3364,15 @@ class TestController extends Controller
         foreach ($holidays as $key => $emp) {
             $ins = [];
             foreach ($emp as $k1 => $h) {
-                if(isset($date_by_day[$key])){    
+                if(isset($date_by_day[$key])){ 
+                    
                     foreach ($date_by_day[$key] as $k => $v) {
+                        
                         if(!isset($exists[$v.$h->associate_id])){
 
                             $ins[$v.$h->associate_id] = array(
                                 'year'  => date('Y'),
-                                'month' => '06',
+                                'month' => '07',
                                 'as_id' => $h->associate_id,
                                 'date'  =>  $v,
                                 'remarks'   => 'Holiday',
@@ -2707,7 +3384,6 @@ class TestController extends Controller
                     }
                 }
             }
-            //return $ins;
             DB::table('holiday_roaster')->insertOrIgnore($ins);
         }
 
@@ -2733,10 +3409,10 @@ class TestController extends Controller
             
             return $errors;
     
-    }
+}
 
-    public function setIncrementMonth()
-    {
+public function setIncrementMonth()
+{
         $data = DB::table('hr_as_basic_info')
             ->select('associate_id','as_doj','as_emp_type_id')
             ->get();

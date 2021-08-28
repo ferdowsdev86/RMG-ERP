@@ -67,7 +67,7 @@
                                                     <th rowspan="2" width="150" class="vertical-align">Item Description</th>
                                                     {{-- <th colspan="2" width="180" class="vertical-align">Specification</th> --}}
                                                     <th rowspan="2" width="130" class="vertical-align">Supplier</th>
-                                                    <th rowspan="2" width="130" class="vertical-align">Article No / <br> Item Code <br> <small>(Thread-tex/count)</small></th>
+                                                    <th rowspan="2" width="130" class="vertical-align">Article No / <br> Item Code <br></th>
                                                     
                                                     <th rowspan="2" width="130" class="vertical-align">Color / <br> Shade</th>
                                                     <th rowspan="2" width="130" class="vertical-align">Size / <br> Width</th>

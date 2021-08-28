@@ -7,12 +7,15 @@ use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\HrAllGivenBenefits;
 use App\Repository\BaseRepository;
 use App\Repository\Hr\JobCardRepository;
+use App\Repository\Hr\PartialSalaryRepository;
 use Carbon\Carbon;
 use DB;
 
 class FinalSettlementRepository extends BaseRepository
 {
-	protected $jobCardRepository;
+    protected $jobCardRepository;
+
+	protected $partialSalaryRepository;
 
 	protected $employee;
 
@@ -29,9 +32,10 @@ class FinalSettlementRepository extends BaseRepository
 	'L16','L17','L18','L19'];
 
 
-    public function __construct(JobCardRepository $jobCardRepository)
+    public function __construct(JobCardRepository $jobCardRepository, PartialSalaryRepository $partialSalaryRepository)
     {
         $this->jobCardRepository = $jobCardRepository;
+        $this->partialSalaryRepository = $partialSalaryRepository;
     }
 
     public function get($input)
@@ -138,8 +142,12 @@ class FinalSettlementRepository extends BaseRepository
 
 	        if($salaryDate != $lastMonthLastDate && $lockActivity == 0){
 
-	    		// neew to check this also
-	    		$partialSalary   = EmployeeHelper::processPartialSalary($employee, $salaryDate, $benefits->benefit_on);
+	    		//neew to check this also
+	    		$partialSalary   = $this->partialSalaryRepository->process(
+                    $employee, 
+                    $salaryDate, 
+                    $benefits->benefit_on
+                );
 
 
 	    		if($partialSalary->status == 0){

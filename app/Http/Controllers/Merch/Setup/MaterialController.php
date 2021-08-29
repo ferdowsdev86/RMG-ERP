@@ -105,7 +105,7 @@ class MaterialController extends Controller
     public function getMaterialSubcategorySuggestion(Request $request)
     {
         $input = $request->all();
-
+       //dd($input);
         $getSubCatName = MrMaterialSubCategory::where('msubcat_name', 'LIKE', '%'.$input['name_startsWith'].'%')
                                                 ->where(function ($query) use ($request){
                                                   if(!is_null($request->mcat_id)){
@@ -121,6 +121,7 @@ class MaterialController extends Controller
                 $data[] = $sub->msubcat_name.'|'.$sub->id;
             }
         }
+        //dd($data);
         return $data;
 
     }
@@ -201,7 +202,7 @@ class MaterialController extends Controller
     }
     public function itemStoreAjax(Request $request)
     {
-        // dd($request->all());
+         //dd($request->all());
       $request->validate([
           'mcat_name' => 'required',
           'item_name' => 'required',
@@ -369,7 +370,7 @@ class MaterialController extends Controller
     }
 
     public function itemUpdate(Request $request){
-
+        //dd($request->all());
         $validator= Validator::make($request->all(),[
             'mcat_name' => 'required',
             'item_name' => 'required|max:45',
@@ -387,37 +388,61 @@ class MaterialController extends Controller
         DB::beginTransaction();
         // return $input;
         try {
-          if($request->msubcat_id == '' || $request->msubcat_id == null){
+          if($request->subcategory_name != null){
             $sub_cat_exists = MrMaterialSubCategory::where('msubcat_name', $request->subcategory_name)
-                                                        ->value('msubcat_id');
-
+                                                    ->value('msubcat_id');
             if(empty($sub_cat_exists) || is_null($sub_cat_exists)){
 
-                $new = new MrMaterialSubCategory();
-                $new->mcat_id      = $request->mcat_name;
-                $new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
-                $new->save();
-                $msub_cat_id = $new->id;
-              }
-              else{
-                $msub_cat_id = $sub_cat_exists;
-              }
-          }
-          else{
-            if($request->choice == 'rename'){
-                MrMaterialSubCategory::where('msubcat_id', $request->msubcat_id)->update([
-                      'msubcat_name' => $request->subcategory_name
-                ]);
+              $new = new MrMaterialSubCategory();
+              $new->mcat_id      = $request->mcat_name;
+              $new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
+              $new->save();
+              $msub_cat_id = $new->id;
 
-                $msub_cat_id = $request->msubcat_id;
-            }else{
-                $new = new MrMaterialSubCategory();
-                $new->mcat_id      = $request->mcat_name;
-                $new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
-                $new->save();
-                $msub_cat_id = $new->id;
+              MrMaterialSubCategory::where('msubcat_id', $msub_cat_id)->update([
+                  'subcat_index' => $msub_cat_id
+              ]);
             }
+            else{
+              // dd("else",$sub_cat_exists);
+              $msub_cat_id = $sub_cat_exists;
+            }
+          }else{
+            $msub_cat_id = null;
           }
+
+
+          // if($request->msubcat_id == '' || $request->msubcat_id == null){
+          //   $sub_cat_exists = MrMaterialSubCategory::where('msubcat_name', $request->subcategory_name)
+          //                                               ->value('msubcat_id');
+
+          //   if(empty($sub_cat_exists) || is_null($sub_cat_exists)){
+
+          //       $new = new MrMaterialSubCategory();
+          //       $new->mcat_id      = $request->mcat_name;
+          //       $new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
+          //       $new->save();
+          //       $msub_cat_id = $new->id;
+          //     }
+          //     else{
+          //       $msub_cat_id = $sub_cat_exists;
+          //     }
+          // }
+          // else{
+          //   if($request->choice == 'rename'){
+          //       MrMaterialSubCategory::where('msubcat_id', $request->msubcat_id)->update([
+          //             'msubcat_name' => $request->subcategory_name
+          //       ]);
+
+          //       $msub_cat_id = $request->msubcat_id;
+          //   }else{
+          //       $new = new MrMaterialSubCategory();
+          //       $new->mcat_id      = $request->mcat_name;
+          //       $new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
+          //       $new->save();
+          //       $msub_cat_id = $new->id;
+          //   }
+          // }
 
           McatItem::where('id', $request->mcat_id)->update([
               'mcat_id'      => $request->mcat_name,

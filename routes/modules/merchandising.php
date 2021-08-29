@@ -293,6 +293,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	// Route::get('composition_edit/{a_id}', 'ArticleController@compositionEdit');
 	// Route::get('construction_edit/{a_id}', 'ArticleController@constructionEdit');
 	Route::post('article_update', 'ArticleController@articleUpdate');
+	Route::post('article_update_ajax', 'ArticleController@updateAjax');
 	Route::get('article_delete/{art_id}', 'ArticleController@articleDelete');
 
 	// operation

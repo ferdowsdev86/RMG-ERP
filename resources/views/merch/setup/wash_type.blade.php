@@ -99,13 +99,13 @@
                             <tbody>
                                 @php $i=0; @endphp
                                 @foreach($washList as $wash)
-                                  <tr id="row-{{ $wash->id }}">
+                                  <tr id="row-{{ $wash->id}}">
                                     <td>{{ ++$i }}</td>
-                                    <td id="wash-name-{{ $wash->id }}">{{ $wash->wash_name }}</td>
-                                    <td id="wash-category-{{ $wash->id }}">{{ $wash->mr_wash_category->category_name }}</td>
-                                    <td id="wash-process-{{ $wash->id }}">{{ $wash->process_time }}</td>
-                                    <td id="wash-chemical-{{ $wash->id }}">{{ $wash->chemical }}</td>
-                                    <td id="wash-consumption-{{ $wash->id }}">{{ $wash->consumption_rate }}</td>
+                                    <td id="wash-name-{{ $wash->id }}">{{ $wash->wash_name?$wash->wash_name:'' }}</td>
+                                    <td id="wash-category-{{ $wash->id }}">{{ $wash->mr_wash_category?$wash->mr_wash_category->category_name:'' }}</td>
+                                    <td id="wash-process-{{ $wash->id }}">{{ $wash->process_time?$wash->process_time:'' }}</td>
+                                    <td id="wash-chemical-{{ $wash->id }}">{{ $wash->chemical?$wash->chemical:'' }}</td>
+                                    <td id="wash-consumption-{{ $wash->id }}">{{ $wash->consumption_rate?$wash->consumption_rate:''}}</td>
                                    
 
                                     <td width="20%">

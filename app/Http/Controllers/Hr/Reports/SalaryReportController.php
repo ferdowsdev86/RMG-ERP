@@ -96,13 +96,16 @@ class SalaryReportController extends Controller
             ->addColumn('hr_line_name', function($data) use ($line){
                 return $line[$data->as_line_id]['hr_line_name']??'';
             })
+            ->addColumn('ot_status', function($data){
+                return $data->ot_status == 1?'OT':'Non-OT';
+            })
             ->addColumn('ot_hour', function($data){
                 return numberToTimeClockFormat($data->ot_hour);
             })
             ->addColumn('total_day', function($data){
                 return ($data->present + $data->holiday + $data->leave);
             })
-            ->rawColumns(['DT_RowIndex', 'pic', 'associate_id', 'as_name', 'hr_designation_name', 'hr_department_name','hr_line_name', 'present', 'absent', 'leave', 'holiday', 'ot_hour', 'total_day'])
+            ->rawColumns(['DT_RowIndex', 'pic', 'associate_id', 'as_name', 'hr_designation_name', 'hr_department_name','hr_line_name', 'ot_status', 'present', 'absent', 'leave', 'holiday', 'ot_hour', 'total_day'])
             ->make(true);
     }
 

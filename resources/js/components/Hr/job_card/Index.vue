@@ -41,7 +41,9 @@
                             </div>
                             <div class="col-6">
                                 <button type="button" class="btn btn-outline-success btn-md" @click="generate()"><i class="fa fa-search"></i> Generate</button>
+                                &nbsp;
                                 
+                                <a @click="reloadPage" data-toggle="tooltip" data-placement="top" title="" data-original-title="Reload Job Card" class="btn btn-outline-primary btn-md"><i class="fa fa-refresh"></i></a>
                             </div>
                         </div>
                     </form>
@@ -165,6 +167,9 @@
             setMonthYear(monthYear){
                 this.fields.month_year = monthYear;
                 this.generate();
+            },
+            reloadPage(){
+                location.reload();
             }
         },
         mounted(){

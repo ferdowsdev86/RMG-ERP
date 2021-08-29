@@ -124,55 +124,63 @@ class MaternityRepository extends BaseRepository
 
 	public function processMaternityPayment($leave, $employee, $request = null)
 	{
-		$salary_history = null;
-		$benefits = $this->getCurrentSalaryStructure($employee);
-		$payment = new MaternityPayment();
-		$payment->hr_maternity_leave_id = $leave->id;
-		$payment->wages_day = 112;
-		$payment->benefits_day = 0;
+		try{
 
-		$payment->salary = json_encode($benefits);
-		
-		// per day gross
-		$payment->per_day_wages = round(($employee->ben_current_salary/30),2);
+			$salary_history = null;
+			$benefits = $this->getCurrentSalaryStructure($employee);
+			$payment = new MaternityPayment();
+			$payment->hr_maternity_leave_id = $leave->id;
+			$payment->wages_day = 112;
+			$payment->benefits_day = 0;
 
-		// calculation for first baby
-		if(($leave->no_of_son + $leave->no_of_daughter) >= 2){
-			$payment->maternity_for_3 = 1;
-			// per day benefits
-			$payment->per_day_benefit = round(($employee->ben_current_salary - $employee->ben_basic)/30,2);
-			$payment->earned_leave = $request->earned_leave;
-			$payment->sick_leave = $request->sick_leave;
+			$payment->salary = json_encode($benefits);
+			
+			// per day gross
+			$payment->per_day_wages = round(($employee->ben_current_salary/30),2);
 
-			$total_leave = $request->earned_leave + $request->sick_leave;
-			$payment->wages_day = $total_leave;
-			$leave_payment = $payment->per_day_wages*$total_leave;
+			// calculation for first baby
+			if(($leave->no_of_son + $leave->no_of_daughter) >= 2){
+				$payment->maternity_for_3 = 1;
+				// per day benefits
+				$payment->per_day_benefit = round(($employee->ben_current_salary - $employee->ben_basic)/30,2);
+				$payment->earned_leave = $request->earned_leave;
+				$payment->sick_leave = $request->sick_leave;
 
-			$payment->benefits_day = 112 - $total_leave;
-			$first_pay_day = 56 - $total_leave;
-			$first_ben_payment = $payment->per_day_benefit*$first_pay_day;
+				$total_leave = $request->earned_leave + $request->sick_leave;
+				$payment->wages_day = $total_leave;
+				$leave_payment = $payment->per_day_wages*$total_leave;
 
-			$payment->first_payment = ceil($leave_payment + $first_ben_payment);
-			$payment->second_payment = ceil($payment->per_day_benefit * 56);
+				$payment->benefits_day = 112 - $total_leave;
+				$first_pay_day = 56 - $total_leave;
+				$first_ben_payment = $payment->per_day_benefit*$first_pay_day;
 
-			// need to update earn leave
-		}else{
-			$salary_history = $this->getLast3MonthSalaryByLeave($leave);
-			$payment->salary_history = json_encode($salary_history);
+				$payment->first_payment = ceil($leave_payment + $first_ben_payment);
+				$payment->second_payment = ceil($payment->per_day_benefit * 56);
 
-			$totalSalary = $salary_history->total;
-			$totalPresent = $totalSalary->present == 0 ? 1: $totalSalary->present; // infinity error
+				// need to update earn leave
+				$payment->save();
+			}else{
+				$salary_history = $this->getLast3MonthSalaryByLeave($leave);
+				$payment->salary_history = json_encode($salary_history);
 
-			// update per day wages
-			$payment->per_day_wages  = round($totalSalary->total_amount / $totalPresent,2);
+				$totalSalary = $salary_history->total;
+				$totalPresent = $totalSalary->present == 0 ? 1: $totalSalary->present; // infinity error
 
-			$payment->first_payment = ceil($payment->per_day_wages * 56);
-			$payment->second_payment = $payment->first_payment;
+				// update per day wages
+				$payment->per_day_wages  = round($totalSalary->total_amount / $totalPresent,2);
+
+				$payment->first_payment = ceil($payment->per_day_wages * 56);
+				$payment->second_payment = $payment->first_payment;
+
+				$payment->save();
+			}
+			//dd($payment);
+			
+
+			return view('hr.operation.maternity.payment_slip', compact('leave','employee','payment','salary_history','benefits'))->render();
+		}catch(\Exception $e){
+			return $e;
 		}
-		
-		$payment->save();
-
-		return view('hr.operation.maternity.payment_slip', compact('leave','employee','payment','salary_history','benefits'))->render();
 
 	}
 

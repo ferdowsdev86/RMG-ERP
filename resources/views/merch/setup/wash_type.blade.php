@@ -99,7 +99,7 @@
                             <tbody>
                                 @php $i=0; @endphp
                                 @foreach($washList as $wash)
-                                  <tr id="row-{{ $wash->id}}">
+                                  <tr id="row-{{ $wash->id?$wash->id:''}}">
                                     <td>{{ ++$i }}</td>
                                     <td id="wash-name-{{ $wash->id }}">{{ $wash->wash_name?$wash->wash_name:'' }}</td>
                                     <td id="wash-category-{{ $wash->id }}">{{ $wash->mr_wash_category?$wash->mr_wash_category->category_name:'' }}</td>
@@ -111,7 +111,7 @@
                                     <td width="20%">
                                         <div class="btn-group">
                                             
-                                            <a type="button" class='btn btn-sm btn-primary text-white wash-update' title="Update" data-wash_category_id = "{{ $wash->mr_wash_category->id }}" data-wash_name="{{ $wash->wash_name }}" data-process_time ="{{ $wash->process_time }}" data-chemical="{{ $wash->chemical }}" data-consumption_rate="{{ $wash->consumption_rate }}" data-id="{{ $wash->id }}" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                            <a type="button" class='btn btn-sm btn-primary text-white wash-update' title="Update" data-wash_category_id = "{{ $wash->mr_wash_category?$wash->mr_wash_category->id:'' }}" data-wash_name="{{ $wash->wash_name }}" data-process_time ="{{ $wash->process_time }}" data-chemical="{{ $wash->chemical }}" data-consumption_rate="{{ $wash->consumption_rate }}" data-id="{{ $wash->id }}" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                             <a href="{{ url('merch/setup/wash_type_delete/'.$wash->id) }}" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure?')"><i class="fa fa-trash"></i></a>
                                             
                                         </div>

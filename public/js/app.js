@@ -2877,21 +2877,35 @@ __webpack_require__.r(__webpack_exports__);
     formSave: function formSave() {
       var _this = this;
 
-      var totalRow = $(".single_date").length - 1;
-
-      if ($(".single_date").length > 0) {
+      if ($('.single_row').length > 0) {
         $('.app-loader').show();
+        var totalRow = $(".single_row").length - 1;
+        $(".single_row").each(function (i, element) {
+          setTimeout(function () {
+            $(element).click();
+
+            if (i === totalRow) {
+              $('.app-loader').hide();
+            }
+          }, i * 300);
+        });
+      } else {
+        var _totalRow = $(".single_date").length - 1;
+
+        if ($(".single_date").length > 0) {
+          $('.app-loader').show();
+        }
+
+        $(".single_date").each(function (i, element) {
+          setTimeout(function () {
+            $(element).click();
+
+            if (i === _totalRow) {
+              _this.salaryProcess();
+            }
+          }, i * 300);
+        });
       }
-
-      $(".single_date").each(function (i, element) {
-        setTimeout(function () {
-          $(element).click();
-
-          if (i === totalRow) {
-            _this.salaryProcess();
-          }
-        }, i * 300);
-      });
     },
     salaryProcess: function salaryProcess() {
       var _this2 = this;
@@ -3097,11 +3111,14 @@ var router = new vue_router__WEBPACK_IMPORTED_MODULE_1__["default"]({
     props: true
   }],
   linkActiveClass: 'active'
-}); // const originalPush = VueRouter.prototype.push
-// // Rewrite the push method on the prototype and handle the error message uniformly
-// VueRouter.prototype.push = function push(location) {
-//   return originalPush.call(this, location).catch(err => err)
-// }
+});
+var originalPush = vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push; // Rewrite the push method on the prototype and handle the error message uniformly
+
+vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function push(location) {
+  return originalPush.call(this, location)["catch"](function (err) {
+    return err;
+  });
+};
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Job-Card",
@@ -3355,11 +3372,14 @@ var router = new vue_router__WEBPACK_IMPORTED_MODULE_1__["default"]({
     props: true
   }] // linkActiveClass:'active'
 
-}); // const originalPush = VueRouter.prototype.push
-// // Rewrite the push method on the prototype and handle the error message uniformly
-// VueRouter.prototype.push = function push(location) {
-//   return originalPush.call(this, location).catch(err => err)
-// }
+});
+var originalPush = vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push; // Rewrite the push method on the prototype and handle the error message uniformly
+
+vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function push(location) {
+  return originalPush.call(this, location)["catch"](function (err) {
+    return err;
+  });
+};
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Job-Card-Report",
@@ -3765,14 +3785,10 @@ __webpack_require__.r(__webpack_exports__);
         }
 
         if (data.presentDate[self.date].line_id != null) {
-          var _data$presentDate$sel;
-
-          data.lineId = (_data$presentDate$sel = data.presentDate[self.date].line_id) !== null && _data$presentDate$sel !== void 0 ? _data$presentDate$sel : '';
+          data.lineId = data.presentDate[self.date] !== undefined ? data.presentDate[self.date].line_id : '';
 
           if (data.lineId !== '') {
-            var _data$line$data$lineI;
-
-            data.floorId = (_data$line$data$lineI = data.line[data.lineId].hr_line_floor_id) !== null && _data$line$data$lineI !== void 0 ? _data$line$data$lineI : '';
+            data.floorId = data.line[data.lineId] !== undefined ? data.line[data.lineId].hr_line_floor_id : '';
           } else {
             data.floorId = '';
           }
@@ -3848,7 +3864,12 @@ __webpack_require__.r(__webpack_exports__);
     },
     singleRow: function singleRow(date) {
       this.saveLoader = true;
-      this.singleSave(date, 'individual');
+
+      if ($('.single_row').length > 1) {
+        this.singleSave(date, '');
+      } else {
+        this.singleSave(date, 'individual');
+      }
     },
     singleSave: function singleSave(date) {
       var _this = this;
@@ -3867,8 +3888,6 @@ __webpack_require__.r(__webpack_exports__);
         type: type
       }).then(function (response) {
         // console.log(response.data)
-        _this.saveLoader = false;
-
         if (response.data.type === 'success') {
           _this.saveMode = false;
 
@@ -3905,6 +3924,8 @@ __webpack_require__.r(__webpack_exports__);
           self.card.info.totalAbsent = response.data.value.absentCount;
           self.card.info.totalPresent = response.data.value.presentCount;
         }
+
+        _this.saveLoader = false;
       })["catch"](function (error) {
         console.log(error);
         self.errors = true;
@@ -83810,7 +83831,7 @@ var render = function() {
               ? _c(
                   "button",
                   {
-                    staticClass: "btn btn-outline-primary btn-sm single_row",
+                    staticClass: "btn btn-outline-primary btn-sm",
                     attrs: {
                       type: "button",
                       "data-toggle": "tooltip",

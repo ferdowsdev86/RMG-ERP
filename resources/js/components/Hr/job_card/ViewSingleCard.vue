@@ -79,7 +79,7 @@
                 <button v-if="saveMode === true && saveLoader === false" class="btn btn-outline-primary btn-sm single_row" type="button" @click="singleRow(date)" :id="'modify-'+date" data-toggle="tooltip" data-placement="top" title="" data-original-title="Save Attendance">
                   <i class="ace-icon fa fa-check bigger-110"></i>
                 </button>
-                <button v-if="saveLoader === true" class="btn btn-outline-primary btn-sm single_row" type="button" data-toggle="tooltip" data-placement="top" title="" data-original-title="Saving Process">
+                <button v-if="saveLoader === true" class="btn btn-outline-primary btn-sm" type="button" data-toggle="tooltip" data-placement="top" title="" data-original-title="Saving Process">
                   <i class="ace-icon fa fa-spin fa-spinner bigger-110"></i>
                 </button>
                 <button v-if="attDisable === false" class="btn btn-outline-success btn-sm single_date" type="button" style="visibility: hidden;width: 1px; padding: 0; margin: 0;" @click="singleSave(date)">
@@ -185,9 +185,9 @@
                     }
 
                     if(data.presentDate[self.date].line_id != null){
-                        data.lineId = data.presentDate[self.date].line_id??'';
+                        data.lineId = data.presentDate[self.date] !== undefined? data.presentDate[self.date].line_id:'';
                         if(data.lineId !== ''){
-                            data.floorId = data.line[data.lineId].hr_line_floor_id??'';
+                            data.floorId = data.line[data.lineId] !== undefined?data.line[data.lineId].hr_line_floor_id:'';
                         }else{
                             data.floorId = '';
                         }
@@ -256,7 +256,11 @@
             },
             singleRow(date){
                 this.saveLoader = true;
-                this.singleSave(date, 'individual');
+                if($('.single_row').length > 1){
+                    this.singleSave(date, '');
+                }else{
+                    this.singleSave(date, 'individual');
+                }
             },
             singleSave(date, type=''){
                 // console.log(date);
@@ -273,7 +277,7 @@
                 })
                 .then(response => {
                     // console.log(response.data)
-                    this.saveLoader = false;
+                    
                     if(response.data.type === 'success'){
                         this.saveMode = false;
                         if(response.data.status !== 0){
@@ -305,6 +309,7 @@
                         self.card.info.totalAbsent = response.data.value.absentCount;
                         self.card.info.totalPresent = response.data.value.presentCount;
                     }
+                    this.saveLoader = false;
                     
                 })
                 .catch(error => {

@@ -3,6 +3,10 @@
                                         <td align="center" colspan="19" style=" font-weight: bold; font-size:15px; border:1px solid black; background:#d9d9d9;"><h4>Order Costing</h4></td>
                                     </tr>
                                     <tr></tr>
+                                    
+                                    {{-- @php
+                                    dd($excelVieworder->hr_unit_name);
+                                    @endphp --}}
                                     <tr>
                                         <th colspan="2" style="font-weight: bold; font-size:11px;border:1px solid black;">Unit</th>
                                         <td align="left" colspan="2" style="font-weight: bold; font-size:11px; border:1px solid black;">{{ (!empty($excelVieworder->hr_unit_name)?$excelVieworder->hr_unit_name:null) }}</td>
@@ -88,6 +92,7 @@
                                         </tr>
                                         </thead>
                                         <tbody>
+                                      
                                         <?php if(count($getBom) == 0){ ?>
                                         <tr>
                                             <td colspan="15"><h4
@@ -96,17 +101,16 @@
                                             </td>
                                         </tr>
                                         <?php }else{ ?>
-                                            @if(isset($excelView))
-                                            @foreach ($excelView as $orderBomItem)
+                                        @foreach ($excelView as $orderBomItem)
+                                               
                                             <tr>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">
                                                     {{$orderBomItem->item_name}}
                                                 </td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->item_description}}</td>
-                                            
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->sup_name}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->art_name}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $getColor[$orderBomItem->clr_id]->text}}</td>
+                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->art_name}}</td> 
+                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ isset($getColor[$orderBomItem->clr_id])?$getColor[$orderBomItem->clr_id]->text:''}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->size}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->thread_brand}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->uom}}</td>
@@ -123,10 +127,9 @@
                                             
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->required_qty}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->totalvalue}}</td> 
+                                                
                                             </tr>
-                                            {{-- @endforeach --}}
                                         @endforeach
-                                        @endif
                                         <?php } ?>
                                         </tbody>
                                     </table>

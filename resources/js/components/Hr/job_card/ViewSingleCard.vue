@@ -145,7 +145,7 @@
                     self.bgColor = 'bg-primary';
                     self.attDisable = true;
                 }else if(Object.keys(data.holidayDate).includes(self.date)){
-                    self.attStatus = data.holidayDate[self.date] == null?'Weekend':data.holidayDate[self.date];
+                    self.attStatus = (data.holidayDate[self.date] == null || data.holidayDate[self.date] == '')?'Weekend':data.holidayDate[self.date];
                     self.bgColor = 'bg-warning';
                     if(Object.keys(data.otDate).includes(self.date) && self.mode === 'edit'){
                         self.attStatus = 'OT';

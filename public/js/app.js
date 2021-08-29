@@ -3354,6 +3354,8 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
 
 
 
@@ -3743,7 +3745,7 @@ __webpack_require__.r(__webpack_exports__);
         self.bgColor = 'bg-primary';
         self.attDisable = true;
       } else if (Object.keys(data.holidayDate).includes(self.date)) {
-        self.attStatus = data.holidayDate[self.date] == null ? 'Weekend' : data.holidayDate[self.date];
+        self.attStatus = data.holidayDate[self.date] == null || data.holidayDate[self.date] == '' ? 'Weekend' : data.holidayDate[self.date];
         self.bgColor = 'bg-warning';
 
         if (Object.keys(data.otDate).includes(self.date) && self.mode === 'edit') {
@@ -82886,51 +82888,56 @@ var render = function() {
                                               )
                                             : _vm._e()
                                         ]
-                                      ),
-                                      _vm._v(" "),
-                                      _c(
-                                        "router-link",
-                                        {
-                                          attrs: {
-                                            to: {
-                                              name: "jobcard",
-                                              params: {
-                                                id:
-                                                  _vm.jobcard.info.associate_id,
-                                                month:
-                                                  _vm.jobcard.info.yearMonth
-                                              }
-                                            }
-                                          }
-                                        },
-                                        [
-                                          _vm.viewtype === "edit"
-                                            ? _c(
-                                                "a",
-                                                {
-                                                  staticClass:
-                                                    "btn view list_view no-padding",
-                                                  attrs: { id: "jobcard-show" },
-                                                  on: {
-                                                    click: function($event) {
-                                                      return _vm.generate()
-                                                    }
-                                                  }
-                                                },
-                                                [
-                                                  _c("i", {
-                                                    staticClass:
-                                                      "fa fa-eye bigger-120"
-                                                  })
-                                                ]
-                                              )
-                                            : _vm._e()
-                                        ]
                                       )
                                     ],
                                     1
                                   )
-                                : _vm._e()
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "h4",
+                                { staticClass: "card-title capitalize inline" },
+                                [
+                                  _c(
+                                    "router-link",
+                                    {
+                                      attrs: {
+                                        to: {
+                                          name: "jobcard",
+                                          params: {
+                                            id: _vm.jobcard.info.associate_id,
+                                            month: _vm.jobcard.info.yearMonth
+                                          }
+                                        }
+                                      }
+                                    },
+                                    [
+                                      _vm.viewtype === "edit"
+                                        ? _c(
+                                            "a",
+                                            {
+                                              staticClass:
+                                                "btn view list_view no-padding",
+                                              attrs: { id: "jobcard-show" },
+                                              on: {
+                                                click: function($event) {
+                                                  return _vm.generate()
+                                                }
+                                              }
+                                            },
+                                            [
+                                              _c("i", {
+                                                staticClass:
+                                                  "fa fa-eye bigger-120"
+                                              })
+                                            ]
+                                          )
+                                        : _vm._e()
+                                    ]
+                                  )
+                                ],
+                                1
+                              )
                             ])
                           ])
                         ])

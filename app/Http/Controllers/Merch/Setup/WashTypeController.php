@@ -11,7 +11,8 @@ class WashTypeController extends Controller
 {
     public function showForm(){
 
-    	$washList= WashType::orderBy('id', "DESC")->get();
+    	$washList= WashType::with('mr_wash_category')->orderBy('id', "DESC")->get();
+    	//$washList= WashType::orderBy('id', "DESC")->get();
         
         $washCategory = WashCategory::pluck('category_name','id')->toArray();
         //dd($washList);

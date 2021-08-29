@@ -325,6 +325,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('wash_type','WashTypeController@saveForm');
 	Route::get('wash_type_edit/{id}','WashTypeController@editForm');
 	Route::post('wash_type_update','WashTypeController@updateForm');
+	Route::post('wash_type_update-ajax','WashTypeController@updateAjax');
 	Route::get('wash_type_delete/{id}','WashTypeController@deleteWash');
 	Route::post('wash_category_add','WashTypeController@saveWashCategory');
 

@@ -571,7 +571,7 @@ class AttendanceRepository
 
 			$filterHolidays = collect($otDays)->diff($present)->toArray();
 
-			$holidays = collect($holidays)->merge($filterHolidays);
+			$holidays = collect($holidays)->merge($filterHolidays)->unique();
 		}
 
 		
@@ -586,7 +586,7 @@ class AttendanceRepository
 			// get general duty
 			$generalDays    = isset($roaster['General'])?$roaster['General']:[];
 			$filterHolidays = collect($globalHolidays)->diff($generalDays)->toArray();
-			$holidays = collect($holidays)->merge($filterHolidays);
+			$holidays = collect($holidays)->merge($filterHolidays)->unique();
 
 		}
 

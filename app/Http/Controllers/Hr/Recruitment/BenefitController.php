@@ -22,11 +22,20 @@ use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\SalaryStructure;
 use App\Models\Hr\Unit;
 use App\Models\Hr\YearlyHolyDay;
+use App\Repository\Hr\AttDataProcessRepository;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Validator,DB, DataTables, ACL,Auth;
 class BenefitController extends Controller
 {
+    protected $attDataProcessRepository;
+
+    public function __construct(AttDataProcessRepository $attDataProcessRepository)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->attDataProcessRepository = $attDataProcessRepository;
+    }
+
     public function benefits(Request $request)
     {
         
@@ -1027,7 +1036,7 @@ class BenefitController extends Controller
                 }
 
                 if($checkHolidayFlag == 0){
-                    $history = EmployeeHelper::attendanceReCalculation($getEmployee->as_id, $date);
+                    $history = $this->attDataProcessRepository->attendanceReCallHistory($getEmployee->as_id, $date);
                     $getStatus = EmployeeHelper::employeeDayStatusCheckActionAbsent($getEmployee->associate_id, $date);
                 }
               }

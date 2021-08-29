@@ -24,10 +24,10 @@ class User extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'name', 'associate_id', 'email', 'password','unit_id', 'unit_permissions', 'buyer_permissions','buyer_template_permission','management_restriction'
+        'name', 'associate_id', 'email', 'password', 'unit_permissions', 'buyer_permissions','buyer_template_permission','management_restriction', 'location_permission', 'created_by'
     ];
 
-    protected static $logAttributes = ['name', 'email', 'password', 'unit_id', 'unit_permissions', 'buyer_permissions', 'buyer_template_permission', 'management_restriction'];
+    protected static $logAttributes = ['name', 'email', 'password', 'unit_permissions', 'buyer_permissions', 'buyer_template_permission', 'management_restriction', 'location_permission'];
 
     protected static $logName = 'user';
     protected static $logOnlyDirty = true;

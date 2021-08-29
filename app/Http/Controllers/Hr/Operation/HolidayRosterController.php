@@ -11,6 +11,7 @@ use App\Models\Hr\EmpType;
 use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\Shift;
 use App\Models\Hr\YearlyHolyDay;
+use App\Repository\Hr\AttDataProcessRepository;
 use App\Repository\Hr\SalaryRepository;
 use Carbon\Carbon;
 use DB,DataTables;
@@ -20,10 +21,13 @@ class HolidayRosterController extends Controller
 {
 
     protected $salaryRepository;
-    public function __construct(SalaryRepository $salaryRepository)
+    protected $attDataProcessRepository;
+
+    public function __construct(SalaryRepository $salaryRepository, AttDataProcessRepository $attDataProcessRepository)
     {
         ini_set('zlib.output_compression', 1);
         $this->salaryRepository = $salaryRepository;
+        $this->attDataProcessRepository = $attDataProcessRepository;
     }
 
 	public function index(Request $request)
@@ -133,6 +137,7 @@ class HolidayRosterController extends Controller
     {
     	$data['type'] = 'error';
     	$input = $request->all();
+
     	DB::beginTransaction();
 	    $results = array();
 	    try {
@@ -251,7 +256,7 @@ class HolidayRosterController extends Controller
 				            	// if type OT then employee attendance OT count change
 					            if($type == 'OT' || $type == 'General'){
 					            	// re check attendance
-              						$history = EmployeeHelper::attendanceReCalculation($getEmployee->as_id, $selectedDate);
+              						$history = $this->attDataProcessRepository->attendanceReCallHistory($getEmployee->as_id, $selectedDate);
 					              	// check exists attendance
 					              	$getStatus = EmployeeHelper::employeeAttendanceOTUpdate($associate_id, $selectedDate);
 					              	$undecr = DB::table('hr_attendance_undeclared')

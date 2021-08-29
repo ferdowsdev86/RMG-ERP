@@ -746,11 +746,12 @@ class AttendanceRepository
      * get today working status 
      *
      * @param  string     $associateId 
+     * @param  int     $rosterStatus 
      * @param  date|null    $date 
      * @return string  ['Leave', 'General', 'Holiday', 'OT']
      */
 
-	public function getTodayEmployeeStatus($associateId, $date = null)
+	public function getTodayEmployeeStatus($associateId, $rosterStatus, $date = null)
 	{
 		$date = ($date == null)?date('Y-m-d'):$date;
 
@@ -766,8 +767,11 @@ class AttendanceRepository
 		}
 
 		// now check for holiday planner
-		return $this->getEmployeeHolidayPlan($associateId, $date);
-
+		if($rosterStatus == 0){
+			return $this->getEmployeeHolidayPlan($associateId, $date);
+		}else{
+			return '';
+		}
 
 	}
 
@@ -799,7 +803,7 @@ class AttendanceRepository
 			->where('b.associate_id', $associateId)
 			->where('p.hr_yhp_dates_of_holidays', $date)
 			->first()->hr_yhp_open_status??null;
-
+		return $plan;
 		if($plan == 1){
 			return 'Holiday';
 		}else if($plan == 2){

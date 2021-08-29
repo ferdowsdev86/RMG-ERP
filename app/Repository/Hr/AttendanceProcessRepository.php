@@ -331,7 +331,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
     {
         $yearMonth = date('Y-m', strtotime($value['year'].'-'.$value['month']));
         $query = DB::table('hr_yearly_holiday_planner')
-        ->select('hr_yhp_open_status', 'hr_yhp_dates_of_holidays', 'hr_yhp_comments')
+        ->select('hr_yhp_open_status', 'hr_yhp_dates_of_holidays', 'hr_yhp_comments', DB::raw("CONCAT(hr_yhp_comments,' ',reference_comment, ' ', reference_date) AS comment"))
             ->where('hr_yhp_unit', $value['as_unit_id'])
             ->where('hr_yhp_dates_of_holidays','>=', $value['firstDayMonth'])
             ->where('hr_yhp_dates_of_holidays','<=', $value['lastDayMonth']);

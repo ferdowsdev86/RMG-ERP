@@ -528,7 +528,7 @@ $(document).ready(function(){
                         });
                         loadEmployeeSearchWise();
                         setTimeout(function(){
-                            window.location.href='{{ url("/hr/operation/holiday-roster") }}';
+                            window.location.href='{{ url("/hr/operation/holiday-roster/create") }}';
                         }, 1000);
                     }
                     

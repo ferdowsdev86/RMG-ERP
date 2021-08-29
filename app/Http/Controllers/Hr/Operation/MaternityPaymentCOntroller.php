@@ -17,6 +17,7 @@ use App\Models\Hr\SalaryAdjustDetails;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Repository\Hr\LeaveRepository;
 use App\Repository\Hr\MaternityRepository;
+use App\Repository\Hr\PartialSalaryRepository;
 use Carbon\Carbon;
 use Collective\Html\HtmlFacade;
 use DB,Response,DataTables,Validator, Cache;
@@ -28,9 +29,12 @@ class MaternityPaymentController extends Controller
 
 	protected $leaveRepository;
 
-	public function __construct(MaternityRepository $maternityRepository, LeaveRepository $leaveRepository)
+	protected $partialSalaryRepository;
+
+	public function __construct(MaternityRepository $maternityRepository, LeaveRepository $leaveRepository, PartialSalaryRepository $partialSalaryRepository)
 	{
 		$this->maternityRepository = $maternityRepository;
+		$this->partialSalaryRepository = $partialSalaryRepository;
 	}
 
 	public function index()

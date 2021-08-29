@@ -433,7 +433,7 @@ class SalaryRepository implements SalaryInterface
     public function employeeMonthlySalaryProcess($asId, $month, $year, $totalDay)
     {
         $data['type'] = 'error';
-        $getEmployee = Employee::where('as_id', $asId)->first(['as_id', 'as_doj', 'as_unit_id', 'associate_id', 'as_status_date', 'as_ot', 'shift_roaster_status', 'as_emp_type_id', 'as_designation_id', 'as_subsection_id', 'as_location', 'as_status', 'as_gender']);
+        $getEmployee = Employee::where('as_id', $asId)->where('as_status', 1)->first(['as_id', 'as_doj', 'as_unit_id', 'associate_id', 'as_status_date', 'as_ot', 'shift_roaster_status', 'as_emp_type_id', 'as_designation_id', 'as_subsection_id', 'as_location', 'as_status', 'as_gender']);
         
         $row['month'] = $month;
         $row['year'] = $year;

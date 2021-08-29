@@ -16,6 +16,7 @@ use App\Models\Hr\Section;
 use App\Models\Hr\Shift;
 use App\Models\Hr\Subsection;
 use App\Models\Hr\Unit;
+use App\Repository\Hr\AttDataProcessRepository;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Validator,DB,ACL,DataTables;
@@ -23,6 +24,13 @@ use Validator,DB,ACL,DataTables;
 
 class ShiftRoasterController extends Controller
 {
+    protected $attDataProcessRepository;
+
+    public function __construct(AttDataProcessRepository $attDataProcessRepository)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->attDataProcessRepository = $attDataProcessRepository;
+    }
 
     public function employeeWiseRosterSave($associate_id, $selectedDates, $type, $comment)
     {
@@ -77,7 +85,7 @@ class ShiftRoasterController extends Controller
               }
 
               // re check attendance
-              $history = EmployeeHelper::attendanceReCalculation($getEmployee->as_id, $selectedDate);
+              $history = $this->attDataProcessRepository->attendanceReCallHistory($getEmployee->as_id, $selectedDate);
 
             }
 

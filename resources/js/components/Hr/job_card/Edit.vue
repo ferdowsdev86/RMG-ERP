@@ -190,18 +190,31 @@
                 }
             },
             formSave(){
-                let totalRow = ($(".single_date").length) - 1;
-                if($(".single_date").length > 0){
+                if($('.single_row').length > 0){
                     $('.app-loader').show();
+                    let totalRow = ($(".single_row").length) - 1;
+                    $(".single_row").each((i, element) => {
+                        setTimeout(() => {
+                            $(element).click()
+                            if(i === totalRow){
+                                $('.app-loader').hide();
+                            }
+                        }, i * 300);
+                    });
+                }else{
+                    let totalRow = ($(".single_date").length) - 1;
+                    if($(".single_date").length > 0){
+                        $('.app-loader').show();
+                    }
+                    $(".single_date").each((i, element) => {
+                        setTimeout(() => {
+                            $(element).click()
+                            if(i === totalRow){
+                                this.salaryProcess()
+                            }
+                        }, i * 300);
+                    });
                 }
-                $(".single_date").each((i, element) => {
-                    setTimeout(() => {
-                        $(element).click()
-                        if(i === totalRow){
-                            this.salaryProcess()
-                        }
-                    }, i * 300);
-                });
             },
             salaryProcess(){
                 setTimeout(() => {

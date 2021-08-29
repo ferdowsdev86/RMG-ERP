@@ -78,11 +78,11 @@
         ],
         linkActiveClass:'active'
     });
-    // const originalPush = VueRouter.prototype.push
-    // // Rewrite the push method on the prototype and handle the error message uniformly
-    // VueRouter.prototype.push = function push(location) {
-    //   return originalPush.call(this, location).catch(err => err)
-    // }
+    const originalPush = VueRouter.prototype.push
+    // Rewrite the push method on the prototype and handle the error message uniformly
+    VueRouter.prototype.push = function push(location) {
+      return originalPush.call(this, location).catch(err => err)
+    }
     export default {
         name: "Job-Card",
         data() {

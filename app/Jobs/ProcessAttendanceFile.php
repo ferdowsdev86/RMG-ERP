@@ -111,7 +111,7 @@ class ProcessAttendanceFile implements ShouldQueue
                 ->delete();
 
                 // bill calculation
-                $billProcess->processBillAnncement((array) $getEmpAtt);
+                //$billProcess->processBillAnncement((array) $getEmpAtt);
             }
         }
     }

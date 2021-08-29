@@ -14,7 +14,7 @@ class WashTypeController extends Controller
     	$washList= WashType::orderBy('id', "DESC")->get();
         
         $washCategory = WashCategory::pluck('category_name','id')->toArray();
-        //dd($washCategory);
+        //dd($washList);
     	return view('merch/setup/wash_type', compact('washList','washCategory'));
     }
     
@@ -86,6 +86,39 @@ class WashTypeController extends Controller
     		return back()
     			->with('success', "Wash Type updated Successfully!");
     	}
+    }
+
+    public function updateAjax(Request $request)
+    {
+        $input = $request->all();
+       //dd($input);
+        $data['type'] = 'error';
+        $input['wash_type_name'] = $this->quoteReplaceHtmlEntry($input['wash_type_name']);
+        $input['updated_by'] = auth()->user()->id;
+        try {
+          $getType = WashType::where('id', $input['wash_type_id'])
+          ->update([
+              'wash_name' => $input['wash_type_name'],
+              'mr_wash_category_id' => $input['wash_category_id'],
+              'process_time' => $input['process_time'],
+              'chemical' => $input['chemical_time'],
+              'consumption_rate' => $input['consumption_time'],
+              'updated_by' =>auth()->user()->id
+        ]);
+
+          $this->logFileWrite("Wash Type Updated",  $input['wash_type_id']);
+          $data['category_name'] = DB::table('mr_wash_category')
+                ->where('id', $input['wash_category_id'])
+                ->pluck('category_name')
+                ->first();
+          $data['type'] = 'success';
+          $data['msg'] = 'Wash Type Successfully updated';
+            
+          return $data;
+        } catch (\Exception $e) {
+          $data['msg'] = $e->getMessage();
+          return $data;
+        }
     }
     public function deleteWash($id){
     	WashType::where('id', $id)->delete();

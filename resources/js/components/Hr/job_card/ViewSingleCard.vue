@@ -45,7 +45,7 @@
                 
                 <span v-if="date == card.info.lastDayMonth && card.info.as_doj | moment('YYYY-MM') == card.yearMonth" style="height: auto;float:right;" class="label label-danger pull-right">Joining</span>
                 
-                <span v-if="Object.keys(card.generalDate).includes(date)" style="height: auto;float:right;" class="label label-warning pull-right">Weekend-General</span>
+                <span v-if="Object.keys(card.generalDate).includes(date)" style="height: auto;float:right;" class="label label-warning pull-right">General</span>
                 
                 <span v-if="ot_day !== 0 && card.info.as_ot === '1'" style="height: auto;float:right;" class="label label-warning pull-right">OT</span>
 

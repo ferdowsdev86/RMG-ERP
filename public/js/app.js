@@ -83679,7 +83679,7 @@ var render = function() {
                   staticClass: "label label-warning pull-right",
                   staticStyle: { height: "auto", float: "right" }
                 },
-                [_vm._v("Weekend-General")]
+                [_vm._v("General")]
               )
             : _vm._e(),
           _vm._v(" "),

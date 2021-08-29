@@ -45,7 +45,7 @@ class AttDataProcessRepository
 			$startDate = date('Y-m-d', strtotime('-1 day', strtotime($punch->punch_time)));
 			$endDate = date('Y-m-d', strtotime('+1 day', strtotime($punch->punch_time)));
 
-			$getLeave = 
+			// $getLeave = 
 			
 			$getHoliday = $this->attendanceRepository->getHolidays($punch->employee, $startDate, $endDate);
 

@@ -10,8 +10,9 @@ use App\Models\Hr\PartialSalary;
 use App\Models\Hr\SalaryAddDeduct;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Repository\Hr\AttendanceProcessRepository;
-use DB;
+use App\Repository\Hr\AttendanceRepository;
 use Carbon\Carbon;
+use DB;
 use Illuminate\Support\Collection;
 
 class PartialSalaryRepository 
@@ -106,10 +107,10 @@ class PartialSalaryRepository
     			->deductPartialAmount()
     			->cookSalary()
     			->proceed();
+
     		DB::commit();
 		}catch(\Exception $e){
 			DB::rollback();
-			dd($e);
 			DB::table('error')->insert(['msg'=> 'Partial salary '.$this->employee->associate_id.' '.$e->getMessage()]);
 			return (object) [
 	        	'status' => 0

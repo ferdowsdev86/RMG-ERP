@@ -286,10 +286,12 @@ class sampleRequisitionController extends Controller
             $data['selectedWahsData'] .= '<tbody>';
 
             foreach ($selectedWashes as $k=>$selW) {
-                $wname=DB::table('mr_wash_type')->select('wash_name')->where('id',$selW)->first();
-                // dd($wname);
+                $wname=DB::table('mr_wash_type')->where('id',$selW)->first()->wash_name??'';
+
+                // $wname=DB::table('mr_wash_type')->where('id',$selW)->pluck('wash_name','id');
+                // dd($wname->wash_name);
             // $tr_end1 = $k+1;
-            $data['selectedWahsData'] .= '<td style="border-bottom: 1px solid lightgray;">'.$wname->wash_name.'</td>';
+            $data['selectedWahsData'] .= '<td style="border-bottom: 1px solid lightgray;">'.($wname).'</td>';
             $data['selectedWahsData'] .= '<input class="washType" type="hidden" name="wash[]" value="'.$selW.'"></input>';
 
             if($tr_end1 == 1 || $tr_end1 == 2 || $tr_end1 == 4) {

@@ -111,7 +111,7 @@ class HolidayRosterController extends Controller
             })
             ->addColumn('action', function ($data) {
                 $button = '<div class="btn-group">';
-                $button .= '<a class="btn btn-sm btn-outline-primary btn-round holiday-edit" data-toggle="tooltip" title="Edit Day" data-id="'.$data->id.'"  data-as_id="'.$data->as_id.'" data-type="'.$data->remarks.'" data-comment="'.$data->comment.'" data-ref-date="'.$data->reference_date.'" data-ref-comment="'.$data->reference_comment.'" data-holiday-type="'.$data->type.'" data-date="'.$data->date.'"><i class="ace-icon fa fa-edit bigger-120"></i></a>
+                $button .= '<a class="btn btn-sm btn-outline-primary btn-round holiday-edit" data-toggle="tooltip" title="Edit Day" data-id="'.$data->id.'"  data-as_id="'.$data->as_id.'" data-type="'.$data->remarks.'" data-comment="'.$data->comment.'" data-ref-date="'.$data->reference_date.'" data-ref-comment="'.$data->reference_comment.'" data-holiday-type="'.$data->type.'" data-date="'.$data->date.'" data-unit="'.$data->as_unit_id.'"><i class="ace-icon fa fa-edit bigger-120"></i></a>
                     &nbsp;';
                 $button .= '<a href='.url("hr/operation/holiday-roster-delete/$data->id").' class="btn btn-sm btn-outline-danger btn-round" onclick=\'return confirm("Are you sure you want to delete this record?");\' data-toggle="tooltip" title="Delete Day"><i class="fa fa-trash-o" aria-hidden="true"></i></a>';
                 
@@ -258,7 +258,6 @@ class HolidayRosterController extends Controller
 					            	// re check attendance
               						$history = $this->attDataProcessRepository->attendanceReCallHistory($getEmployee->as_id, $selectedDate);
 					              	// check exists attendance
-					              	$getStatus = EmployeeHelper::employeeAttendanceOTUpdate($associate_id, $selectedDate);
 					              	$undecr = DB::table('hr_attendance_undeclared')
 						              ->where('as_id', $getEmployee->as_id)
 						              ->where('punch_date', $selectedDate)
@@ -307,34 +306,50 @@ class HolidayRosterController extends Controller
     	DB::beginTransaction();
 	    try {
 	    	$holiday = HolidayRoaster::findOrFail($id);
-	    	return $holiday;
-	    	$getEmployee = Employee::select('as_unit_id')->where('associate_id', $holiday->as_id)->first();
-	    	$yearMonth = date('Y-m', strtotime($input['assignDates']));
+
+	    	$getEmployee = Employee::select('as_unit_id', 'as_id')->where('associate_id', $holiday->as_id)->first();
+	    	$yearMonth = date('Y-m', strtotime($input['date']));
             $lock['month'] = date('m', strtotime($yearMonth));
             $lock['year'] = date('Y', strtotime($yearMonth));
             $lock['unit_id'] = $getEmployee->as_unit_id;
             $lockActivity = monthly_activity_close($lock);
             if($lockActivity == 0){
-            	if($type == 'Substitute-Holiday'){
-		    		$type = 'Holiday';
-		    		$params->comment = 'Substitute';
-		    		if($params->holiday_type == 1){
-		    			$params->holiday_type = 4;
+            	if($input['remarks'] == 'Substitute-Holiday'){
+		    		$input['remarks'] = 'Holiday';
+		    		$input['comment'] = 'Substitute';
+		    		if(isset($input['type']) && $input['type'] == 1){
+		    			$input['type'] = 4;
 		    		}else{
-		    			$params->holiday_type = 3;
+		    			$input['type'] = 3;
 		    		}
 		    	}
-            }
 
-	        
+		    	// date change
+		    	if($input['date'] != $holiday->date){
+		    		// old date attendance re call
+		    		$this->attDataProcessRepository->attendanceReCallHistory($getEmployee->as_id, $holiday->date);
+		    	}
+
+		    	// remark change
+		    	if($input['remarks'] != $holiday->remarks){
+		    		// new date attendance re call
+		    		$this->attDataProcessRepository->attendanceReCallHistory($getEmployee->as_id, $input['date']);
+		    	}
+
+		    	unset($input['_method']);
+		    	$holiday->update($input);
+		    	$message = 'Successfully Updated';
+            }else{
+            	$message = 'Monthly activity lock';
+            }
 
 	        DB::commit();
 	        $data['type'] = 'success';
-	        $data['message'] = $results;
+	        $data['message'] = $message;
 	        return $data;
 	    } catch (Exception $e) {
 	        DB::rollback();
-	        $data['message'][] = $e->getMessage();
+	        $data['message'] = $e->getMessage();
 	        return $data;
 	    }
     }

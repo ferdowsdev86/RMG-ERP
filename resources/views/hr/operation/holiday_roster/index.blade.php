@@ -92,8 +92,8 @@
 </div>
 {{-- edit modal --}}
 <div class="modal fade apps-modal" id="editModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content" style="height:auto;width: 380px;left: 40%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-content" style="height:auto;width: 380px;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 10px; overflow: auto;">
             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
             <div class="content-area p-4">
                 <h4 class="font-weight-bold text-center">Holiday Edit <em id="select-asid"></em> / <em id="select-date"></em></h4>
@@ -103,13 +103,14 @@
                         <div class="col-md-12 ml-auto mr-auto">
                             <p class="font-weight-bold mb-2">  </p>
                             <input type="hidden" id="row-id" value="" name="id">
+                            
                             @method('PUT')
                             <div class="form-group has-float-label">
-                                <input type="date" name="assignDates" id="date" placeholder=" Date" value="" class="form-control"> 
+                                <input type="date" name="date" id="date" placeholder=" Date" value="" class="form-control"> 
                                 <label for="date">Date </label>
                             </div>
                             <div class="form-group has-required has-float-label select-search-group">
-                                <select class="form-control" id="targetType" name="type" required onchange="dayType(this.value)">
+                                <select class="form-control" id="targetType" name="remarks" required onchange="dayType(this.value)">
                                     <option value="">Select Type</option>
                                     <option value="Holiday" >Holiday</option>
                                     <option value="Substitute-Holiday" >Substitute Holiday</option>
@@ -132,7 +133,7 @@
                             </div>
                             
                             <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                <input type="checkbox" name="holiday_type" class="custom-control-input bg-primary" id="customCheck" value="1">
+                                <input type="checkbox" name="type" class="custom-control-input bg-primary" id="customCheck" value="1">
                                 <label class="custom-control-label" for="customCheck"> Festival Holiday</label>
                             </div>
                         </div>
@@ -158,6 +159,7 @@
         $("#comment").val($(this).data('comment'));
         $("#ref_date").val($(this).data('ref-date'));
         $("#reference_comment").val($(this).data('ref-comment'));
+        $("#emp_unit").val($(this).data('unit'));
         if($(this).data('holiday-type') == 2){
             $('#customCheck').prop('checked', true);
         }else{
@@ -165,12 +167,21 @@
         }
         $("#editModal").modal('show');
     });
+    function dayType(val){
+        if(val === 'Substitute-Holiday'){
+            $("#comment").html('Substitute');
+            $("#comment").attr('readonly', true);
+        }else{
+            $("#comment").html('');
+            $("#comment").attr('readonly', false);
+        }
+    }
+
     $(document).ready(function(){ 
         var searchable = [1,2,3,4,5,6,7,8,9,10];
         var selectable = [];
         var dropdownList = {
-            //'1':[@foreach($unit as $u) <?php echo "'$u'," ?> @endforeach],
-            //'4':['Holiday','General','OT']
+            
         };
         var exportColName = ['Sl','Unit', 'Designation', 'Section', 'Sub Section', 'Floor', 'Name', 'ID','Date', 'Day','Day Type', 'Comment'];
         var exportCol = [1,2,3,4,5,6,7,8,9,10, 11,12];
@@ -290,8 +301,10 @@
                     input.setAttribute('style', 'width: 140px; height:25px; border:1px solid whitesmoke;');
 
                     $(input).appendTo($(column.header()).empty())
-                    .on('keyup', function () {
-                        column.search($(this).val(), false, false, true).draw();
+                    .on('keyup', function (e) {
+                        if(e.keyCode == 13){
+                            column.search($(this).val(), false, false, true).draw();
+                        }
                     });
 
                     $('input', this.column(column).header()).on('click', function(e) {
@@ -323,16 +336,6 @@
             }   
         }); 
     });
-
-    function dayType(val){
-        if(val === 'Substitute-Holiday'){
-            $("#comment").html('Substitute');
-            $("#comment").attr('readonly', true);
-        }else{
-            $("#comment").html('');
-            $("#comment").attr('readonly', false);
-        }
-    }
     $(document).on('click', '#formSubmit', function(event) {
         event.preventDefault();
         var id = $("#row-id").val();
@@ -347,13 +350,17 @@
             success: function(response)
             {
                 console.log(response);
-                // if(response.type === 'success'){
-                    
-                // }
+                if(response.type === 'success'){
+                    $('.close').click();
+                    location.reload();
+                }
                 
                 setTimeout(function(){
                     $(".app-loader").hide();
-                }, 300); 
+                }, 300);
+                if(response.message){
+                    $.notify(response.message, response.type);
+                }
             },
             error: function (reject) {
                 $(".app-loader").hide();
@@ -361,6 +368,7 @@
             }
         });
     });
+    
 </script>
 @endpush
 @endsection

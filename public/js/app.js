@@ -2477,11 +2477,14 @@ var router = new vue_router__WEBPACK_IMPORTED_MODULE_1__["default"]({
     props: true
   }] // linkActiveClass:'active'
 
-}); // const originalPush = VueRouter.prototype.push
-// // Rewrite the push method on the prototype and handle the error message uniformly
-// VueRouter.prototype.push = function push(location) {
-//   return originalPush.call(this, location).catch(err => err)
-// }
+});
+var originalPush = vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push; // Rewrite the push method on the prototype and handle the error message uniformly
+
+vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function push(location) {
+  return originalPush.call(this, location)["catch"](function (err) {
+    return err;
+  });
+};
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Cross-Analysis",
@@ -2489,7 +2492,8 @@ var router = new vue_router__WEBPACK_IMPORTED_MODULE_1__["default"]({
     return {
       errors: [],
       fields: {
-        otnonot: ''
+        otnonot: '',
+        category_data: ''
       },
       typeOption: [{
         key: 'as_unit_id',
@@ -2532,8 +2536,8 @@ var router = new vue_router__WEBPACK_IMPORTED_MODULE_1__["default"]({
       var _this = this;
 
       this.loadContent = false;
-      this.loadReport = false; // this.fields.category_data = [];
-
+      this.loadReport = false;
+      this.fields.category_data = [];
       axios.get('/hr/type-wise-data-view', {
         params: {
           type: this.fields.type
@@ -2547,13 +2551,15 @@ var router = new vue_router__WEBPACK_IMPORTED_MODULE_1__["default"]({
         _this.errors = true;
       });
     },
+    nameChange: function nameChange() {
+      this.loadReport = false;
+    },
     generate: function generate() {
       this.loadReport = false;
-      console.log(this.fields);
 
       if (this.fields.month_to !== undefined && this.fields.month_from !== undefined) {
         this.loadReport = true;
-        this.$router.push({
+        this.$router.replace({
           name: 'report',
           query: this.fields
         });
@@ -2642,6 +2648,9 @@ __webpack_require__.r(__webpack_exports__);
     barChart: _BarChart__WEBPACK_IMPORTED_MODULE_1__["default"]
   },
   computed: {},
+  created: function created() {
+    this.reportPreview();
+  },
   methods: {
     reportPreview: function reportPreview() {
       var _this = this;
@@ -81386,6 +81395,7 @@ var render = function() {
                                           return text.id
                                         }
                                       },
+                                      on: { input: _vm.nameChange },
                                       model: {
                                         value: _vm.fields.category_data,
                                         callback: function($$v) {
@@ -81429,6 +81439,7 @@ var render = function() {
                                         staticClass: "form-control",
                                         attrs: { id: "ot-nonot" },
                                         on: {
+                                          input: _vm.nameChange,
                                           change: function($event) {
                                             var $$selectedVal = Array.prototype.filter
                                               .call(
@@ -81511,16 +81522,19 @@ var render = function() {
                                         value: _vm.fields.month_from
                                       },
                                       on: {
-                                        input: function($event) {
-                                          if ($event.target.composing) {
-                                            return
-                                          }
-                                          _vm.$set(
-                                            _vm.fields,
-                                            "month_from",
-                                            $event.target.value
-                                          )
-                                        }
+                                        input: [
+                                          function($event) {
+                                            if ($event.target.composing) {
+                                              return
+                                            }
+                                            _vm.$set(
+                                              _vm.fields,
+                                              "month_from",
+                                              $event.target.value
+                                            )
+                                          },
+                                          _vm.nameChange
+                                        ]
                                       }
                                     }),
                                     _vm._v(" "),
@@ -81560,16 +81574,19 @@ var render = function() {
                                       },
                                       domProps: { value: _vm.fields.month_to },
                                       on: {
-                                        input: function($event) {
-                                          if ($event.target.composing) {
-                                            return
-                                          }
-                                          _vm.$set(
-                                            _vm.fields,
-                                            "month_to",
-                                            $event.target.value
-                                          )
-                                        }
+                                        input: [
+                                          function($event) {
+                                            if ($event.target.composing) {
+                                              return
+                                            }
+                                            _vm.$set(
+                                              _vm.fields,
+                                              "month_to",
+                                              $event.target.value
+                                            )
+                                          },
+                                          _vm.nameChange
+                                        ]
                                       }
                                     }),
                                     _vm._v(" "),
@@ -81721,7 +81738,7 @@ var render = function() {
                           "tbody",
                           _vm._l(groupSalary, function(salary, key) {
                             return _c("tr", [
-                              _c("td", [_vm._v(_vm._s(key))]),
+                              _c("td", [_vm._v(_vm._s(++key))]),
                               _vm._v(" "),
                               _c("td", [
                                 _vm._v(

@@ -92,9 +92,7 @@
                                         </tr>
                                         </thead>
                                         <tbody>
-                                        {{-- @php
-                                        dd($getBom);
-                                        @endphp --}}
+                                      
                                         <?php if(count($getBom) == 0){ ?>
                                         <tr>
                                             <td colspan="15"><h4
@@ -103,20 +101,16 @@
                                             </td>
                                         </tr>
                                         <?php }else{ ?>
-                                            @foreach ($excelView as $orderBomItem)
-                                                {{-- @foreach ($catwise as $styleCatMcat) --}}
-                                       {{--  @php
-                                        dd($orderBomItem);
-                                        @endphp --}}
+                                        @foreach ($excelView as $orderBomItem)
+                                               
                                             <tr>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">
                                                     {{$orderBomItem->item_name}}
                                                 </td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->item_description}}</td>
-                                            
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->sup_name}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->art_name}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $getColor[$orderBomItem->clr_id]->text}}</td>
+                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->art_name}}</td> 
+                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ isset($getColor[$orderBomItem->clr_id])?$getColor[$orderBomItem->clr_id]->text:''}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->size}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->thread_brand}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->uom}}</td>
@@ -133,8 +127,8 @@
                                             
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->required_qty}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->totalvalue}}</td> 
+                                                
                                             </tr>
-                                            {{-- @endforeach --}}
                                         @endforeach
                                         <?php } ?>
                                         </tbody>

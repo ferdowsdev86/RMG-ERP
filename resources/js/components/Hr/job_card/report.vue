@@ -53,6 +53,8 @@
                                           <i class="fa fa-edit bigger-120"></i>
                                         </a>
                                     </router-link>
+                                </h4>
+                                <h4 class="card-title capitalize inline">
                                     <router-link :to="{ name: 'jobcard', params: { id: jobcard.info.associate_id, month:jobcard.info.yearMonth } }">
                                         <a v-if="viewtype === 'edit'" class="btn view list_view no-padding" id="jobcard-show" @click="generate()">
                                           <i class="fa fa-eye bigger-120"></i>

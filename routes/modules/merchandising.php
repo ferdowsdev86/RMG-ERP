@@ -293,6 +293,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	// Route::get('composition_edit/{a_id}', 'ArticleController@compositionEdit');
 	// Route::get('construction_edit/{a_id}', 'ArticleController@constructionEdit');
 	Route::post('article_update', 'ArticleController@articleUpdate');
+	Route::post('article_update_ajax', 'ArticleController@updateAjax');
 	Route::get('article_delete/{art_id}', 'ArticleController@articleDelete');
 
 	// operation
@@ -324,6 +325,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('wash_type','WashTypeController@saveForm');
 	Route::get('wash_type_edit/{id}','WashTypeController@editForm');
 	Route::post('wash_type_update','WashTypeController@updateForm');
+	Route::post('wash_type_update-ajax','WashTypeController@updateAjax');
 	Route::get('wash_type_delete/{id}','WashTypeController@deleteWash');
 	Route::post('wash_category_add','WashTypeController@saveWashCategory');
 

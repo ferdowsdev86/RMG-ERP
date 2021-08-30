@@ -400,7 +400,7 @@
                 if(totalQuantity > 0 && (parseInt(poQuantity) !== parseInt(totalQuantity))){
                     isValid = false;
                     $("#totalQty").notify("The total Quantity of PO Quantity does not match!", 'error');
-                    $("#quantity").notify("The total Quantity of PO Quantity does not match!", 'error');
+                    $("#quantity").notify("The total Quantity of\nPO Quantity\n does not match!", 'error');
                     $(".app-loader").hide();
                     return false;
                 }

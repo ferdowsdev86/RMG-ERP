@@ -1,5 +1,6 @@
-@extends('merch.index')
-@section('content')
+@extends('merch.layout')
+@section('title', 'Wash Type Edit')
+@section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
@@ -12,7 +13,7 @@
                     <a href="#"> Setup </a>
                 </li>
                   
-                <li class="active">Wash Type</li>
+                <li class="active">Wash Type Edit</li>
             </ul><!-- /.breadcrumb --> 
         </div>
 
@@ -23,7 +24,7 @@
             
           <!-- -Form 1---------------------->
             <div class="row">
-                <div class="col-sm-8 col-sm-offset-2">
+                <div class="col-sm-12 col-sm-offset-2">
                         <div class="panel panel-info">
                               <div class="panel-heading">
                                     <h6> Wash Type Edit

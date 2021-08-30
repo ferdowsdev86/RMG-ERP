@@ -830,7 +830,7 @@ class AttendanceRepository
 			->where('b.associate_id', $associateId)
 			->where('p.hr_yhp_dates_of_holidays', $date)
 			->first()->hr_yhp_open_status??null;
-		return $plan;
+
 		if($plan == 1){
 			return 'Holiday';
 		}else if($plan == 2){

@@ -66,7 +66,8 @@ class OvertimeRepository
 				->hr_shift_out_time
 		 */
 		$break_properties  = $this->getBreakProperties($shift, $date, $employee->as_designation_id);
-
+		
+		
 		if($shift->time->hr_shift_night_flag == 1){
 			$dateOut = Carbon::parse($date)->addDay()->toDateString();
 		}
@@ -119,10 +120,11 @@ class OvertimeRepository
 	{
 		$day   = date('D', strtotime($date));
 		$rules = collect($shift->break_rules)->filter(function($q) use ($day, $designationId){
-			$days = explode(",", $q->days);
-			$designations = explode(",", $q->designations);
-			return (empty($days) || in_array($day, $days)) && (empty($designations) || in_array($designationId, $designations));
+			$days = ($q->days)?explode(",", $q->days):[];
+			$designations = ($q->designations)?explode(",", $q->designations):[];
+			return (in_array($day, $days)) && (empty($designations) || in_array($designationId, $designations));
 		})->first();
+
 
 		if($rules){
 			$break = $rules->break_time ;

@@ -44,7 +44,7 @@
                 <li class="top-nav-btn">
                     <a href="{{ url('hr/operation/shift_assign')}}" target="_blank" class="btn btn-warning btn-sm pull-right"> <i class="fa fa-eye"></i> Shift Roster</a>
                     &nbsp;
-                    <a href="{{ url('/hr/reports/holiday-roster')}}" class="btn btn-primary btn-sm pull-right"> <i class="fa fa-list"></i> Holiday Roster</a>
+                    <a href="{{ url('/hr/operation/holiday-roster')}}" class="btn btn-primary btn-sm pull-right"> <i class="fa fa-list"></i> Holiday Roster</a>
                 </li>
             </ul><!-- /.breadcrumb -->
         </div>

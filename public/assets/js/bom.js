@@ -638,12 +638,12 @@ $(document).on('blur','.changesNo',function(){
 */
 
 
-setInterval(function () {
-    /*    var today = new Date();
-        var time = today.getHours() + ":" + today.getMinutes() + ":" + today.getSeconds();
-        console.log('Save: '+ time)*/
-    saveBOM('cost');
-}, 60000);
+// setInterval(function () {
+//         var today = new Date();
+//         var time = today.getHours() + ":" + today.getMinutes() + ":" + today.getSeconds();
+//         console.log('Save: '+ time)
+//     saveBOM('cost');
+// }, 60000);
 
 $(document).ready(function () {
     $(".dependsid").each(function () {

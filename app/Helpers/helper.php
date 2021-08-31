@@ -1333,5 +1333,13 @@ if(!function_exists('unit_authorization_by_id')){
     }
 }
 
+if(!function_exists('bank_routing')){
+    function bank_routing()
+    {
+       return  Cache::remember('bank_routing', Carbon::now()->addHour(12), function () {
+            return DB::table('bank_branch')->get()->keyBy('branch_code')->toArray();
+        });
 
+    }
+}
 

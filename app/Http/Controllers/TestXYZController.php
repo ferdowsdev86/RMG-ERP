@@ -39,12 +39,9 @@ class TestXYZController extends Controller
     }
     public function rfidUpdate()
     {
-        $queue = (new ProcessAttendanceOuttime('hr_attendance_ceil', 938463, 2))
-                ->delay(Carbon::now()->addSeconds(2));
-                dispatch($queue);
-        return "success";
+        
 
-        return $this->empAbsentStart();
+        // return $this->bankRoutingNumer();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -3364,6 +3361,97 @@ class TestXYZController extends Controller
             );
         }
         return (new FastExcel(collect($d)))->download('last present list.xlsx');
+
+    }
+
+    public function bankRoutingNumer()
+    {
+        $getData = array(
+            0 => array('DBBL Branch Code' => '101', 'Branch Name' => 'Local Office', 'Routing Number' => '090273889'),
+            1 => array('DBBL Branch Code' => '102', 'Branch Name' => 'Agrabad Branch', 'Routing Number' => '090150131'),
+            2 => array('DBBL Branch Code' => '103', 'Branch Name' => 'Banani', 'Routing Number' => '090260434'),
+            3 => array('DBBL Branch Code' => '105', 'Branch Name' => 'Motijheel Foreign Exchange Branch', 'Routing Number' => '090274309'),
+            4 => array('DBBL Branch Code' => '106', 'Branch Name' => 'Narayanganj Branch', 'Routing Number' => '090671186'),
+            5 => array('DBBL Branch Code' => '107', 'Branch Name' => 'Kawran Bazar Branch', 'Routing Number' => '090262537'),
+            6 => array('DBBL Branch Code' => '108', 'Branch Name' => 'Shantinagar Branch', 'Routing Number' => '090276349'),
+            7 => array('DBBL Branch Code' => '110', 'Branch Name' => 'Dhanmondi Branch', 'Routing Number' => '090261183'),
+            8 => array('DBBL Branch Code' => '114', 'Branch Name' => 'Mohakhali Branch', 'Routing Number' => '090263194'),
+            9 => array('DBBL Branch Code' => '115', 'Branch Name' => 'Mirpur Branch', 'Routing Number' => '090262982'),
+            10 => array('DBBL Branch Code' => '117', 'Branch Name' => 'Uttara Branch', 'Routing Number' => '090264630'),
+            11 => array('DBBL Branch Code' => '122', 'Branch Name' => 'Dhaka EPZ Branch', 'Routing Number' => '090261091'),
+            12 => array('DBBL Branch Code' => '123', 'Branch Name' => 'Board Bazar Branch', 'Routing Number' => '090330227'),
+            13 => array('DBBL Branch Code' => '125', 'Branch Name' => 'Bogura Branch', 'Routing Number' => '090100378'),
+            14 => array('DBBL Branch Code' => '128', 'Branch Name' => 'Shimrail Branch', 'Routing Number' => '090671573'),
+            15 => array('DBBL Branch Code' => '133', 'Branch Name' => 'Muradpur Branch', 'Routing Number' => '090155323'),
+            16 => array('DBBL Branch Code' => '137', 'Branch Name' => 'Savar Bazar Branch', 'Routing Number' => '090264122'),
+            17 => array('DBBL Branch Code' => '138', 'Branch Name' => 'Gazipur Chowrasta Branch', 'Routing Number' => '090910313'),
+            18 => array('DBBL Branch Code' => '141', 'Branch Name' => 'Cumilla Branch', 'Routing Number' => '090191158'),
+            19 => array('DBBL Branch Code' => '143', 'Branch Name' => 'Kadamtoli Branch', 'Routing Number' => '090153738'),
+            20 => array('DBBL Branch Code' => '147', 'Branch Name' => 'Bashundhara Branch', 'Routing Number' => '090260555'),
+            21 => array('DBBL Branch Code' => '149', 'Branch Name' => 'Manikganj Branch', 'Routing Number' => '090560613'),
+            22 => array('DBBL Branch Code' => '151', 'Branch Name' => 'Konabari Branch', 'Routing Number' => '090330948'),
+            23 => array('DBBL Branch Code' => '156', 'Branch Name' => 'Mymensingh Branch', 'Routing Number' => '090611759'),
+            24 => array('DBBL Branch Code' => '164', 'Branch Name' => 'Mirpur Circle-10 Branch', 'Routing Number' => '090263136'),
+            25 => array('DBBL Branch Code' => '168', 'Branch Name' => 'Kushtia Branch', 'Routing Number' => '090500949'),
+            26 => array('DBBL Branch Code' => '178', 'Branch Name' => 'Rampura Branch', 'Routing Number' => '090275740'),
+            27 => array('DBBL Branch Code' => '179', 'Branch Name' => 'Tongi Branch', 'Routing Number' => '090331639'),
+            28 => array('DBBL Branch Code' => '182', 'Branch Name' => 'Shafipur SME/ Agriculture Branch', 'Routing Number' => '090331468'),
+            29 => array('DBBL Branch Code' => '183', 'Branch Name' => 'Dakshinkhan SME/Agriculture Branch', 'Routing Number' => '090260926'),
+            30 => array('DBBL Branch Code' => '188', 'Branch Name' => 'Chittagong EPZ Branch', 'Routing Number' => '090152005'),
+            31 => array('DBBL Branch Code' => '193', 'Branch Name' => 'Progoti Shoroni Branch', 'Routing Number' => '090263707'),
+            32 => array('DBBL Branch Code' => '194', 'Branch Name' => 'Jhawtala SME/ Agriculture Branch', 'Routing Number' => '090191161'),
+            33 => array('DBBL Branch Code' => '196', 'Branch Name' => 'Tangail Branch', 'Routing Number' => '090932296'),
+            34 => array('DBBL Branch Code' => '199', 'Branch Name' => 'Uttara Sonargaon Janopad Branch', 'Routing Number' => '090264656'),
+            35 => array('DBBL Branch Code' => '200', 'Branch Name' => 'Digpait Branch', 'Routing Number' => '090390625'),
+            36 => array('DBBL Branch Code' => '202', 'Branch Name' => 'Ashkona Branch', 'Routing Number' => '090260205'),
+            37 => array('DBBL Branch Code' => '211', 'Branch Name' => 'Pallabi Branch', 'Routing Number' => '090263581'),
+            38 => array('DBBL Branch Code' => '213', 'Branch Name' => 'Mawna Branch', 'Routing Number' => '090331000'),
+            39 => array('DBBL Branch Code' => '215', 'Branch Name' => 'Mirer Bazar Branch', 'Routing Number' => '090330056'),
+            40 => array('DBBL Branch Code' => '216', 'Branch Name' => 'Ashulia Branch', 'Routing Number' => '090260221'),
+            41 => array('DBBL Branch Code' => '223', 'Branch Name' => 'Aminbazar Branch', 'Routing Number' => '090262058'),
+            42 => array('DBBL Branch Code' => '227', 'Branch Name' => 'Tejgaon Branch', 'Routing Number' => '090264485'),
+            43 => array('DBBL Branch Code' => '228', 'Branch Name' => 'Jhenaidah Branch', 'Routing Number' => '090440641'),
+            44 => array('DBBL Branch Code' => '229', 'Branch Name' => 'Gazipur Branch', 'Routing Number' => '090330522'),
+            45 => array('DBBL Branch Code' => '234', 'Branch Name' => 'Kalampur Branch', 'Routing Number' => '090262445'),
+            46 => array('DBBL Branch Code' => '244', 'Branch Name' => 'Hemayetpur Branch', 'Routing Number' => '090260500'),
+            47 => array('DBBL Branch Code' => '245', 'Branch Name' => 'Zirabo Branch', 'Routing Number' => '090264814'),
+            48 => array('DBBL Branch Code' => '247', 'Branch Name' => 'Kanchpur Branch', 'Routing Number' => '090670129'),
+            49 => array('DBBL Branch Code' => '251', 'Branch Name' => 'Chuadanga Branch', 'Routing Number' => '090180198'),
+            50 => array('DBBL Branch Code' => '253', 'Branch Name' => 'Modonpur Branch', 'Routing Number' => '090670974'),
+            51 => array('DBBL Branch Code' => '256', 'Branch Name' => 'Rajbari Branch', 'Routing Number' => '090820737'),
+            52 => array('DBBL Branch Code' => '258', 'Branch Name' => 'Mohammadpur Branch', 'Routing Number' => '090263286'),
+            53 => array('DBBL Branch Code' => '259', 'Branch Name' => 'Master Bari Branch', 'Routing Number' => '090610150'),
+            54 => array('DBBL Branch Code' => '260', 'Branch Name' => 'Hasnabad Branch', 'Routing Number' => '090272569'),
+            55 => array('DBBL Branch Code' => '263', 'Branch Name' => 'Thakurgaon Branch', 'Routing Number' => '090940970'),
+            56 => array('DBBL Branch Code' => '277', 'Branch Name' => 'Ashulia Bazar Branch', 'Routing Number' => '090260250'),
+            57 => array('DBBL Branch Code' => '280', 'Branch Name' => 'Bagher Bazar Branch', 'Routing Number' => '090330180'),
+            58 => array('DBBL Branch Code' => '293', 'Branch Name' => 'Baraipara Branch', 'Routing Number' => '090260418'),
+            59 => array('DBBL Branch Code' => '297', 'Branch Name' => 'Nayanpur Bazar Branch', 'Routing Number' => '090330298'),
+        );
+        $b = [];
+        foreach($getData as $d){
+            $b = [
+                'bank_id' => 3,
+                'branch_code' => $d['DBBL Branch Code'],
+                'branch_name' => $d['Branch Name'], 
+                'routing_no' => $d['Routing Number']
+            ];
+            // DB::table('bank_branch')->updateOrInsert(
+            //     [
+            //         'bank_id' => 3,
+            //         'branch_code' => $d['DBBL Branch Code']
+            //     ],
+            //     [
+            //         'branch_name' => $d['Branch Name'], 
+            //         'routing_no' => $d['Routing Number']
+            //     ]
+            // );
+
+
+        }
+
+        // DB::table('bank_branch')->insertOrIgnore($b);
+
 
     }
     

@@ -252,15 +252,26 @@
                 <a href="#merch-setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                         class="las la-cog"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
                 <ul id="merch-setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                    @if($user->hasRole('Super Admin'))
-                        <li class="@if($segment2 == 'setup' && $segment3=='sampletype') active @endif">
-                            <a href="{{ url('merch/setup/sampletype') }}"><i class="las la-folder-plus"></i> Sample Type</a>
-                        </li>
-                    @endif
+
 
                     @if($user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='buyer_info') active @endif">
                             <a href="{{ url('merch/setup/buyer_info') }}"><i class="las la-folder-plus"></i> Buyer </a>
+                        </li>
+                    @endif
+
+
+                    @if($user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='brand') active @endif">
+                            <a href="{{ url('merch/setup/Buyer_brand') }}"><i class="las la-folder-plus"></i> Brand</a>
+                        </li>
+                    @endif
+
+
+
+                    @if($user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='sampletype') active @endif">
+                            <a href="{{ url('merch/setup/sampletype') }}"><i class="las la-folder-plus"></i> Sample Type</a>
                         </li>
                     @endif
 

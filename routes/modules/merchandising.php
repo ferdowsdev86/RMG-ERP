@@ -362,7 +362,10 @@ Route::get('merch/dashboard','Merch\DashboardController@index');
 
 
 //Brand
-Route::get('merch/setup/brand', 'Merch\Setup\BuyerController@brand');
+// Route::get('merch/setup/brand', 'Merch\Setup\BuyerController@brand');
+Route::get('merch/setup/Buyer_brand', 'Merch\Setup\BuyerController@Buyer_brand');
+
+Route::post('merch/setup/ajax_save_buyer_brand', 'Merch\Setup\BuyerController@ajaxSaveBuyerBrand');
 //Brand Store
 Route::post('merch/setup/brandstore', 'Merch\Setup\BuyerController@brandStore');
 //Brand Update

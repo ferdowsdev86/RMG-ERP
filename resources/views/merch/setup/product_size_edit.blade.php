@@ -1,6 +1,7 @@
-@extends('merch.index')
-@section('content')
-<div class="main-content">
+@extends('merch.layout')
+@section('title', 'Size Edit')
+@section('main-content')
+
   @push('css')
     <style>
       fieldset.group  {
@@ -73,7 +74,7 @@
             <div class="row">
                   <!-- Display Erro/Success Message -->
 
-                <div class="col-sm-8 col-sm-offset-2">
+                <div class="col-sm-12 col-sm-offset-2">
                   @include('inc/message')
                   <div class="panel panel-success">
                     <div class="panel-heading">
@@ -86,18 +87,18 @@
                         <div class="form-group">
                               <label class="col-sm-3 control-label no-padding-right" for="product_size_group" >Buyer<span style="color: red">&#42;</span> </label>
 
-                              <div class="col-sm-9">
+                              <div class="col-sm-12">
                                   <div class="" >
-                                     {{ Form::select('buyer', $buyer, $Prodsizegroup_up->b_id, ['placeholder'=>'Select Buyer', 'id'=> 'buyer','class'=> 'col-xs-12','data-validation' => 'required']) }}
+                                     {{ Form::select('buyer', $buyer, $Prodsizegroup_up->b_id, ['placeholder'=>'Select Buyer', 'id'=> 'buyer','class'=> 'form-control','data-validation' => 'required']) }}
                                    </div>
                               </div>
                         </div>
                         <div class="form-group">
                               <label class="col-sm-3 control-label no-padding-right" for="product_size_group" >Brand<span style="color: red">&#42;</span> </label>
 
-                              <div class="col-sm-9">
+                              <div class="col-sm-12">
                                   <div class="" >
-                                     <select  name='brand' id='brand' class='col-xs-12'data-validation ='required'>
+                                     <select  name='brand' id='brand' class='form-control' data-validation ='required'>
                                         @foreach($brand as $brId=>$brName)
                                           <option value="{{$brId}}" <?php echo $brId==$Prodsizegroup_up->br_id?'selected="selected"':''; ?>>
                                              {{$brName}}
@@ -110,16 +111,16 @@
 
                         <div class="form-group">
                               <label class="col-sm-3 control-label no-padding-right" for="product_type" >Product Type <span style="color: red">&#42;</span> </label>
-                              <div class="col-sm-9">
+                              <div class="col-sm-12">
 
-                                  {{ Form::select('product_type', $productType, $product_type_id, ['placeholder'=>'Select Product Type','class'=> 'col-xs-12', 'data-validation' => 'required']) }}
+                                  {{ Form::select('product_type', $productType, $product_type_id, ['placeholder'=>'Select Product Type','class'=> 'form-control', 'data-validation' => 'required']) }}
                               </div>
                         </div>
 
                         <div class="form-group">
                               <label class="col-sm-3 control-label no-padding-right" for="gender" >Gender <span style="color: red">&#42;</span> </label>
-                              <div class="col-sm-9">
-                                <select name="gender" class="col-xs-12" data-validation='required'>
+                              <div class="col-sm-12">
+                                <select name="gender" class="form-control" data-validation='required'>
                                   <option>{{$Prodsizegroup_up->size_grp_gender}}</option>
                                    <option value="Men's">Men's</option>
                                    <option value="Ladies">Ladies</option>
@@ -133,18 +134,19 @@
                         </div>
                         <div class="form-group">
                               <label class="col-sm-3 control-label no-padding-right" for="sg_name" >Size Group Name <span style="color: red">&#42;</span> </label>
-                              <div class="col-sm-9">
+                              <div class="col-sm-12">
 
-                                  <input type="text" id="sg_name" name="sg_name" placeholder="Enter Size Group Name" class="col-xs-12" data-validation="required length custom" data-validation-length="1-45"  value="{{$Prodsizegroup_up->size_grp_name}}" />
+                                  <input type="text" id="sg_name" name="sg_name" placeholder="Enter Size Group Name" class="form-control" data-validation="required length custom" data-validation-length="1-45"  value="{{$Prodsizegroup_up->size_grp_name}}" />
 
                               </div>
                         </div>
 
                         <div class="form-group">
                             <label class="col-sm-3 control-label no-padding-right" for="sino" >Sizes<span style="color: red">&#42;</span></label>
-                            <div class="col-sm-9">
-                                <button type="button" class="btn btn-primary btn-xs size-modal" data-toggle="modal" data-target="#sizeModal" style="display: block; width: 100%">Select Size</button>
-                                <div class="col-xs-10" id="show_selected_sizes" style="padding-top: 10px; margin: 0px; padding-left: 0px; padding-right: 0px;">
+                            <div class="col-sm-2">
+                                {{-- <button type="button" class="btn btn-primary btn-xs size-modal" data-toggle="modal" data-target="#sizeModal" style="display: block; width: 100%">Select Size</button> --}}
+                                <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#sizeModal" style="width: 100%">Select Size Group</button>
+                                <div class="" id="show_selected_sizes" style="padding-top: 10px; margin: 0px; padding-left: 0px; padding-right: 0px;">
                                     @foreach($sizeGroups as $sz)
                                         <button type="button" class="btn btn-sm" style="margin:2px; padding:2px;">{{$sz['mr_product_pallete_name']}}</button>
                                         <input type="hidden" name="seleted_sizes[]" value="{{$sz['mr_product_pallete_name']}}"></input>
@@ -167,16 +169,16 @@
 
         </div><!-- /.page-content -->
     </div>
-</div>
+
 
 <!-- Select Size Items  -->
 <div class="modal fade" id="sizeModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
   <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
-      <div class="modal-header bg-primary">
+      <div class="modal-header">
         <h4 class="modal-title">Size Group</h4>
       </div>
-      <div class="modal-body" style="padding:0 15px">
+      <div class="modal-body" style="">
         @foreach($sizeModalData AS $modalData)
         {!! $modalData !!}
         @endforeach
@@ -201,24 +203,42 @@ $(document).ready(function(){
 
 
     //Show Selected Sizes from Modal
-    var modal = $("#sizeModal");
+    // var modal = $("#sizeModal");
+    // $("body").on("click", "#sizeModalDone", function(e) {
+
+    //     var data="";
+    //     //-------- modal actions ------------------
+    //     modal.find('.modal-body input[type=checkbox]').each(function(i,v) {
+    //         if ($(this).prop("checked") == true)
+    //         {
+    //         console.log($(this).next().text());
+    //         data+= '<button type="button" class="btn btn-sm" style="margin:2px; padding:2px;">'+$(this).next().text()+'</button>';
+    //         data+= '<input type="hidden" name="seleted_sizes[]" value="'+$(this).next().text()+'"></input>';
+
+    //         }
+    //     });
+    //     modal.modal('hide');
+    //     $("#show_selected_sizes").html(data);
+    // });
+///
+//Show Selected sizes from modal
+var modal = $("#sizeModal");
     $("body").on("click", "#sizeModalDone", function(e) {
 
-        var data="";
+      var data="";
         //-------- modal actions ------------------
         modal.find('.modal-body input[type=checkbox]').each(function(i,v) {
-            if ($(this).prop("checked") == true)
-            {
+          if ($(this).prop("checked") == true)
+          {
             console.log($(this).next().text());
-            data+= '<button type="button" class="btn btn-sm" style="margin:2px; padding:2px;">'+$(this).next().text()+'</button>';
+            data+= '<button type="button" class="btn btn-sm btn-success" style="margin:2px; padding:2px;">'+$(this).next().text()+'</button>';
             data+= '<input type="hidden" name="seleted_sizes[]" value="'+$(this).next().text()+'"></input>';
 
-            }
+          }
         });
         modal.modal('hide');
         $("#show_selected_sizes").html(data);
-    });
-///
+      });
 
 /// Generate TNA
 

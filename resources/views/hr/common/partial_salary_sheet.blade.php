@@ -170,6 +170,14 @@
                     <td></td>
                     <td style="text-align: right;">{{eng_to_bn(bn_money(number_format(($adjust),2,".","")))}}</td>
                 </tr>
+                @if($salary->partial_amount > 0)
+                <tr>
+                    <td>মজুরী অগ্রিম </td>
+                    <td></td>
+                    <td></td>
+                    <td style="text-align: right;">{{eng_to_bn(bn_money(number_format(($salary->partial_amount),2,".","")))}}</td>
+                </tr>
+                @endif
                 <tr>
                     <td></td>
                     <td>ঘন্টা</td>

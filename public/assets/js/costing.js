@@ -180,12 +180,12 @@ function calculateFOB(){
     }
 });*/
 
-setInterval(function (){
-/*    var today = new Date();
-    var time = today.getHours() + ":" + today.getMinutes() + ":" + today.getSeconds();
-    console.log('Save: '+ time)*/
-    saveCosting('auto');
-}, 60000);
+// setInterval(function (){
+//     var today = new Date();
+//     var time = today.getHours() + ":" + today.getMinutes() + ":" + today.getSeconds();
+//     console.log('Save: '+ time)
+//     saveCosting('auto');
+// }, 60000);
 
 /*$(document).on('keyup', 'input, select', function(e) {
     if (e.which == 39) { // right arrow

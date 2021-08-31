@@ -153,10 +153,13 @@ class OvertimeRepository
      */
 	public function getExtraBreakMinutes($shift, $punch, $date)
 	{
-		
 		$break = 0;
 		// if unit 2 & 3 add 1 hour extra break after shift+break+8 hour
 		if(($shift->time->hr_shift_unit_id == 2 || $shift->time->hr_shift_unit_id == 3) && $punch->out_time ){
+
+			if($shift->time->hr_shift_night_flag == 1){
+				$date = Carbon::parse($date)->addDay()->toDateString();
+			}
 			
 			$time = $date.' '.$shift->time->hr_shift_out_time;
 			$shiftOutTime = Carbon::parse($time)->format('Y-m-d H:i:s');

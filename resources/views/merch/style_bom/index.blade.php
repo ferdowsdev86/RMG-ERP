@@ -401,6 +401,7 @@
           if (isValid){
              $.ajax({
                 type: "POST",
+                dataType: 'json',
                 url: '{{ url("/merch/style/bom-ajax-store") }}',
                 headers: {
                     'X-CSRF-TOKEN': '{{ csrf_token() }}',

@@ -439,9 +439,10 @@ class SalaryRepository implements SalaryInterface
         $row['year'] = $year;
         $row['yearMonth'] = date('Y-m', strtotime($row['year'].'-'.$row['month']));
         $row['totalDay'] = $totalDay;
-        $row['tableName'] = get_att_table($getEmployee->as_unit_id);
+        
         try {
             if($getEmployee != null && date('Y-m', strtotime($getEmployee->as_doj)) <= $row['yearMonth']){
+                $row['tableName'] = get_att_table($getEmployee->as_unit_id);
                 $row['unit_id'] = $getEmployee->as_unit_id;
                 // check lock month
                 $checkLock = monthly_activity_close($row);

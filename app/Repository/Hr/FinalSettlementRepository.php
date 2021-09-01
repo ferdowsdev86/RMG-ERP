@@ -261,7 +261,7 @@ class FinalSettlementRepository extends BaseRepository
             ]);
         //}
 
-        dd($request->associate_id, $status, $request->status_date);
+        
         return $benefits;
     	
     }

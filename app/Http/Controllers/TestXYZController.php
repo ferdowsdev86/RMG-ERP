@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessAttendanceIntime;
 use App\Jobs\ProcessAttendanceOuttime;
+use App\Jobs\ProcessDailyActivity;
 use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
 use App\Models\Hr\AttendanceBonusConfig;
@@ -40,7 +41,11 @@ class TestXYZController extends Controller
     public function rfidUpdate()
     {
         
-
+        // $queue = (new ProcessDailyActivity())
+        //         ->delay(Carbon::now()->addSeconds(2));
+        //         dispatch($queue);
+        // return "success";
+        
         // return $this->bankRoutingNumer();
         return "";
         $data = array();

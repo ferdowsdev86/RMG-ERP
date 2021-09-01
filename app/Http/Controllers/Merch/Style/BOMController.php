@@ -205,6 +205,7 @@ class BOMController extends Controller
 
     public function ajaxStore(Request $request)
     {
+    	// dd($request->all());
     	$input = $request->all();
     	$data['type'] = 'error';
     	$data['value'] = [];

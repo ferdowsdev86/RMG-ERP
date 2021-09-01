@@ -72,7 +72,7 @@ $(document).on('click', '.add-arrows', function () {
             if(catid == 1){
                 html += '<td style="pointer-events:none;"><select readonly  name="threadbrand[]" id="threadbrand_'+catid+'_'+i+'" class="form-control" ><option value=""> - Select - </option> <option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epic">Epic</option><option value="PPC">PPC</option> </select></td>';
             }else{
-            html += '<td><select name="threadbrand[]" id="threadbrand_'+catid+'_'+i+'" class="form-control" ><option value=""> - Select - </option> <option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epic">Epic</option><option value="PPC">PPC</option> </select></td>';
+                html += '<td><select name="threadbrand[]" id="threadbrand_'+catid+'_'+i+'" class="form-control" ><option value=""> - Select - </option> <option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epic">Epic</option><option value="PPC">PPC</option> </select></td>';
             }
             html += '<td><select name="uom[]" id="uom_' + catid + '_' + i + '" class="form-control uomchange" disabled><option value=""> - Select - </option></select><input type="hidden" class="uomname" name="uomname[]" id="uomname_' + catid + '_' + i + '" value=""></td>';
             html += '<td><input type="text" step="any" min="0" value="0" name="consumption[]" id="consumption_' + catid + '_' + i + '" data-category="' + catid + '" class="form-control changesNo action-input consumption" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
@@ -312,7 +312,7 @@ $(document).on('focus keyup', '.autocomplete_txt', function () {
                     data: supplier
                 }).removeAttr('disabled');
                 setTimeout(function () {
-                    saveBOM('added');
+                    // saveBOM('added');
                 }, 500);
                 setTimeout(function () {
                     $('#description_' + item.mcat_id + '_' + id[2]).focus().select();
@@ -342,7 +342,7 @@ $(document).on('click', '.remove-arrows', function () {
     var isGood = confirm('Are you sure you want to remove this row?');
     if (isGood) {
         $(this).parent().parent().parent().parent().parent().remove();
-        saveBOM('remove');
+        // saveBOM('remove');
     }
     // $(this).parent().parent().parent().parent().parent().remove();
 })
@@ -402,7 +402,7 @@ $(function () {
                     // $(this).find("td").eq(2).html(index);
                 }
             });
-            saveBOM('move');
+            // saveBOM('move');
         }
     });
 });
@@ -557,14 +557,14 @@ $(document).on('click', '#itemBtn', function () {
                         // $('#supplier'+cati+'_'+itIndex).select2([{id: response.value.id, text: response.value.sup_name}]).trigger('change');
                         // var mySelect = $('#supplier'+cati+'_'+itIndex).append('<option value="104">Delhi</option>');
                         // mySelect.trigger("change");
-                        saveBOM('save');
+                        // saveBOM('save');
                         setTimeout(function () {
                             window.location.href = response.url;
                         }, 500);
 
                     } else if (clickType === 'article') {
                         $("#articleid_" + cati + '_' + itIndex).val(response.value.id);
-                        saveBOM('save');
+                        // saveBOM('save');
                         setTimeout(function () {
                             window.location.href = response.url;
                         }, 500);
@@ -707,6 +707,7 @@ $(document).on('change', '.depends_on:checkbox', function () {
         // }, 600)
     }
 });
+
 $(document).on('contextmenu', 'input', function (event) {
     return false;
 });

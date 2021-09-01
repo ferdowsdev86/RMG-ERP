@@ -261,8 +261,8 @@ class ProductsizeController extends Controller
         foreach ($sizeTypes as $size1) {
             $dataGroup[$size1->size_type][] = $size1;
         }
-        //$sizeModalData[] = view('merch.setup.psize_edit', compact('dataGroup', 's_id'))->render();
-        $sizeModalData[] = view('merch.setup.psize', compact('dataGroup'))->render();
+        $sizeModalData[] = view('merch.setup.psize_edit', compact('dataGroup', 's_id'))->render();
+       // $sizeModalData[] = view('merch.setup.psize', compact('dataGroup'))->render();
 
         if (Cache::has('size_by_id')) {
             Cache::forget('size_by_id');

@@ -282,7 +282,7 @@ class LeaveRepository
             $balance  = $this->getLeaveBalance($asId);
             
             $availNow = $balance->{$type}->total - $balance->{$type}->enjoyed;
-            $availNow = ($type == 'earned')?($availNow/2):$availNow;
+            //$availNow = ($type == 'earned' )?($availNow/2):$availNow;
             if($day > $availNow){
                 return [
                     'success' => false,

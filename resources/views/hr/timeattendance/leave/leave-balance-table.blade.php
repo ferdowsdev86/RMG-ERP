@@ -88,20 +88,22 @@
         <tr>
             <td class="text-left pl-3 font-weight-bold">
                 Earned <div class="popover-block-container" style="display: inline-block;">
-                      <button tabindex="0" type="button" class="popover-icon" data-popover-content="#unique-id" data-toggle="popover"  data-placement="right" title="click to see Earned leave rule">
+                      {{-- <button tabindex="0" type="button" class="popover-icon" data-popover-content="#unique-id" data-toggle="popover"  data-placement="right" title="click to see Earned leave rule">
                         <i class="fa fa-info-circle text-primary"></i>
                       </button>
                       <div id="unique-id" style="display:none;">
                         <div class="popover-body">
                             <p>A employee can enjoy maximum <b>50%</b> of earned leave.</p>
                         </div>
-                      </div>
+                      </div> --}}
                     </div>
             </td>
             <td>{{$balance->earned->total??0}}</td>
             <td>{{$balance->earned->enjoyed??0}}</td>
             <td>
-                {{round((($balance->earned->total/2) - $balance->earned->enjoyed),2) }}
+                @if(\Carbon\Carbon::parse($employee->as_doj)->age >= 1)
+                {{round((($balance->earned->total) - $balance->earned->enjoyed),2) }}
+                @endif
             </td>
         </tr>
         <tr>

@@ -46,7 +46,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->bankRoutingNumer();
+        return $this->slaryjob();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -2219,96 +2219,172 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId =8253;//15794;//9071; //3762;
+        $asId =16002;//15794;//9071; //3762;
         $year = 2021;
-        $month = '07';
+        $month = '08';
         $totalDay = 31;
         return $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
     }
 
     public function holidayRoasterUpload(){
-        $data = [];
+        $data = '2021-08-15';
 
         $getEmployee = DB::table('hr_as_basic_info')
-        ->where('as_unit_id', 2)
-        ->where('as_location', 7)
+        ->where('as_unit_id', 8)
+        ->where('as_location', 11)
+        ->where('as_subsection_id', '!=', 108)
+        ->where('as_doj', '<', '2021-08-16')
         ->where('as_status', 1)
         ->get()
         ->keyBy('associate_id');
+        //return $getEmployee;
         $a = array();
-        foreach($data as $d){
-            if(isset($getEmployee[$d['associate_id']])){
-                $emp = $getEmployee[$d['associate_id']];
-                $flag = 0;
-                $date = date('Y-m-d', strtotime($d['day']));
-                //$a[] = $date; //$getEmployee[$d['associate_id']];
-                // check att
-
-                $checkAtt = DB::table('hr_attendance_ceil')
-                ->where('as_id', $emp->as_id)
-                ->where('in_date', $date)
-                ->first();
-                if($checkAtt != null){
-                    $flag = 1;
-                    $a[] = 'att '.$emp->associate_id.' - '.$date;
-                }
-
-                // check leave
-                $getLeave = DB::table('hr_leave')
-                ->where('leave_ass_id', $emp->associate_id)
-                ->where('leave_from', '<=', $date)
-                ->where('leave_to', '>=', $date)
-                ->where('leave_status',1)
-                ->first();
-                if($getLeave != null){
-                    $a[] = $flag.'leave- '.$emp->associate_id;
-                }
-                // check holiday
-                $getHoliday = HolidayRoaster::getHolidayYearMonthAsIdDateWise(2021, '05', $emp->associate_id, $date);
-                if($getHoliday != null && $getHoliday->remarks == 'Holiday'){
-                    $flag = 1;
-                    $a[] = $flag.'holiday- '.$emp->associate_id;
-                }else if($getHoliday == null){
-                    if($emp->shift_roaster_status == 0){
-                        $getYearlyHoliday = YearlyHolyDay::getCheckUnitDayWiseHoliday($emp->as_unit_id, $date);
-                         
-                        if($getYearlyHoliday != null && $getYearlyHoliday->hr_yhp_open_status == 0){
-                            $flag = 1;
-                            $a[] = $flag.'holiday roster- '.$emp->associate_id;
+        foreach($getEmployee as $emp){
+            $flag = 0;
+                $date = date('Y-m-d', strtotime($data));
+                if(date('m', strtotime($date)) == '08'){
+                    //$a[] = $date; //$getEmployee[$d['associate_id']];
+                    // check att
+    
+                    $checkAtt = DB::table('hr_attendance_cew')
+                    ->where('as_id', $emp->as_id)
+                    ->where('in_date', $date)
+                    ->first();
+                    if($checkAtt != null){
+                        $flag = 1;
+                        $a[] = 'att '.$emp->associate_id.' - '.$date;
+                    }
+    
+                    // check leave
+                    $getLeave = DB::table('hr_leave')
+                    ->where('leave_ass_id', $emp->associate_id)
+                    ->where('leave_from', '<=', $date)
+                    ->where('leave_to', '>=', $date)
+                    ->where('leave_status',1)
+                    ->first();
+                    if($getLeave != null){
+                        $a[] = $flag.'leave- '.$emp->associate_id;
+                    }
+                    // check holiday
+                    $getHoliday = HolidayRoaster::getHolidayYearMonthAsIdDateWise(2021, '08', $emp->associate_id, $date);
+                    if($getHoliday != null && $getHoliday->remarks == 'Holiday'){
+                        $flag = 1;
+                        $a[] = $flag.'holiday- '.$emp->associate_id;
+                    }else if($getHoliday == null){
+                        if($emp->shift_roaster_status == 0){
+                            $getYearlyHoliday = YearlyHolyDay::getCheckUnitDayWiseHoliday($emp->as_unit_id, $date);
+                             
+                            if($getYearlyHoliday != null && $getYearlyHoliday->hr_yhp_open_status == 0){
+                                $flag = 1;
+                                $a[] = $flag.'holiday roster- '.$emp->associate_id;
+                            }
                         }
                     }
+                    
+                    // insert holiday roaster
+                    if($flag == 0){
+                        DB::table('hr_absent')
+                        ->where('associate_id', $emp->associate_id)
+                        ->where('date', $date)
+                        ->delete();
+                        // salary generate
+                        DB::table('holiday_roaster')
+                        ->insert([
+                            'year' => 2021,
+                            'month' => '08',
+                            'as_id' => $emp->associate_id,
+                            'date' => $date,
+                            'remarks' => 'Holiday',
+                            'comment' => 'National Mourning Day',
+                            'status' => 1
+                        ]);
+    
+                        // salary process
+                        $queue = (new ProcessUnitWiseSalary('hr_attendance_cew', '08', 2021, $emp->as_id, 31))
+                                ->onQueue('salarygenerate')
+                                ->delay(Carbon::now()->addSeconds(2));
+                                dispatch($queue);
+                    }
+                    
                 }
-                
-                // insert holiday roaster
-                if($flag == 0){
-                    DB::table('hr_absent')
-                    ->where('associate_id', $emp->associate_id)
-                    ->where('date', $date)
-                    ->delete();
-                    // salary generate
-                    DB::table('holiday_roaster')
-                    ->insert([
-                        'year' => 2021,
-                        'month' => '05',
-                        'as_id' => $emp->associate_id,
-                        'date' => $date,
-                        'remarks' => 'Holiday',
-                        'comment' => 'Alternative Holiday',
-                        'status' => 1
-                    ]);
-
-                    // salary process
-                    $queue = (new ProcessUnitWiseSalary('hr_attendance_ceil', '05', 2021, $emp->as_id, 31))
-                            ->onQueue('salarygenerate')
-                            ->delay(Carbon::now()->addSeconds(2));
-                            dispatch($queue);
-                }
-
-
-            }
         }
+        // foreach($data as $d){
+        //     if(isset($getEmployee[$d['associate_id']])){
+        //         $emp = $getEmployee[$d['associate_id']];
+        //         $flag = 0;
+        //         $date = date('Y-m-d', strtotime($d));
+        //         if(date('m', strtotime($date)) == '08'){
+        //             //$a[] = $date; //$getEmployee[$d['associate_id']];
+        //             // check att
+    
+        //             $checkAtt = DB::table('hr_attendance_cew')
+        //             ->where('as_id', $emp->as_id)
+        //             ->where('in_date', $date)
+        //             ->first();
+        //             if($checkAtt != null){
+        //                 $flag = 1;
+        //                 $a[] = 'att '.$emp->associate_id.' - '.$date;
+        //             }
+    
+        //             // check leave
+        //             $getLeave = DB::table('hr_leave')
+        //             ->where('leave_ass_id', $emp->associate_id)
+        //             ->where('leave_from', '<=', $date)
+        //             ->where('leave_to', '>=', $date)
+        //             ->where('leave_status',1)
+        //             ->first();
+        //             if($getLeave != null){
+        //                 $a[] = $flag.'leave- '.$emp->associate_id;
+        //             }
+        //             // check holiday
+        //             $getHoliday = HolidayRoaster::getHolidayYearMonthAsIdDateWise(2021, '08', $emp->associate_id, $date);
+        //             if($getHoliday != null && $getHoliday->remarks == 'Holiday'){
+        //                 $flag = 1;
+        //                 $a[] = $flag.'holiday- '.$emp->associate_id;
+        //             }else if($getHoliday == null){
+        //                 if($emp->shift_roaster_status == 0){
+        //                     $getYearlyHoliday = YearlyHolyDay::getCheckUnitDayWiseHoliday($emp->as_unit_id, $date);
+                             
+        //                     if($getYearlyHoliday != null && $getYearlyHoliday->hr_yhp_open_status == 0){
+        //                         $flag = 1;
+        //                         $a[] = $flag.'holiday roster- '.$emp->associate_id;
+        //                     }
+        //                 }
+        //             }
+                    
+        //             // insert holiday roaster
+        //             if($flag == 0){
+        //                 DB::table('hr_absent')
+        //                 ->where('associate_id', $emp->associate_id)
+        //                 ->where('date', $date)
+        //                 ->delete();
+        //                 // salary generate
+        //                 DB::table('holiday_roaster')
+        //                 ->insert([
+        //                     'year' => 2021,
+        //                     'month' => '08',
+        //                     'as_id' => $emp->associate_id,
+        //                     'date' => $date,
+        //                     'remarks' => 'Holiday',
+        //                     'comment' => 'National Mourning Day',
+        //                     'status' => 1
+        //                 ]);
+    
+        //                 // salary process
+        //                 $queue = (new ProcessUnitWiseSalary('hr_attendance_cew', '08', 2021, $emp->as_id, 31))
+        //                         ->onQueue('salarygenerate')
+        //                         ->delay(Carbon::now()->addSeconds(2));
+        //                         dispatch($queue);
+        //             }
+                    
+        //         }
+
+
+        //     }
+        // }
         return $a;
     }
+
     public function checkNoData(){
         $getEmployee = DB::table('hr_as_basic_info')
         ->where('as_unit_id', 8)
@@ -3458,6 +3534,145 @@ class TestXYZController extends Controller
         // DB::table('bank_branch')->insertOrIgnore($b);
 
 
+    }
+
+    public function benefitCheck($value='')
+    {
+        $get = DB::table('hr_benefits as ben')
+        ->join('hr_as_basic_info as b', 'ben.ben_as_id', 'b.associate_id')
+        ->where('b.as_ot', 1)
+        ->whereNotNull('ben.bank_no')
+        ->get();
+        return $get;
+    }
+
+    public function attRemove($value='')
+    {
+        $get = DB::table('hr_attendance_aql AS m')
+        ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
+        ->where('b.as_subsection_id', '!=', 108)
+        ->where('m.in_date', '2021-08-15')
+        ->get();
+        return $get;
+    }
+
+    public function otFastivalPayment()
+    {
+
+        $getAtt = DB::table('hr_attendance_mbm as m')
+        ->select('b.as_id', 'b.as_name', 'b.associate_id', 'b.shift_roaster_status', 'b.as_ot', 'b.as_unit_id', 'm.in_date')
+        ->join('hr_as_basic_info as b', 'm.as_id', 'b.as_id')
+        ->whereIn('b.as_unit_id', [1,4,5])
+        ->where('b.as_status', 1)
+        ->where('b.as_ot', 1)
+        ->get();
+
+        $getEmployee = DB::table('hr_as_basic_info')
+        ->select('as_id', 'as_name', 'associate_id', 'shift_roaster_status', 'as_ot', 'as_unit_id')
+        ->whereIn('as_unit_id', [1,4,5])
+        ->where('as_status', 1)
+        ->where('as_ot', 1)
+        ->get();
+        return $getEmployee;
+
+
+        $date = '2021-07-20';
+        $month =  date('m', strtotime($date));
+        $year  = date('Y', strtotime($date));
+        $gr = 2;
+        $day_count = cal_days_in_month(CAL_GREGORIAN,$month,$year);
+        
+        $ex = DB::table('hr_salary_adjust_details as d')
+                    ->select(DB::raw('concat(m.associate_id,d.date) as d'), 'd.amount')
+                    ->leftJoin('hr_salary_adjust_master as m', 'm.id','d.salary_adjust_master_id')
+                    ->where('m.month', date('n', strtotime($date)))
+                    ->where('d.type', 2)
+                    ->get()
+                    ->pluck('amount','d');
+        
+        
+        $data = DB::table('hr_attendance_mbm as a')
+                 ->select(
+                    'b.as_id','b.associate_id','b.as_unit_id', 
+                    DB::raw('ben.ben_current_salary/'.$day_count.' as gs')
+                )
+                 ->leftJoin('hr_as_basic_info as b', 'b.as_id', 'a.as_id')
+                 //->leftJoin('holiday_roaster as h', 'h.as_id', 'b.associate_id')
+                 ->leftJoin('hr_benefits as ben', 'ben.ben_as_id', 'b.associate_id')
+                 //->whereIn('b.associate_id',['19C101174N'])
+                 ->where('b.as_subsection_id',108)
+                 //->where('h.remarks','OT')
+                 //->where('b.as_ot',1)
+                 //->where('b.shift_roaster_status', 0)
+                 //->where('b.as_doj','>','2021-05-17')
+                 ->whereIn('b.as_unit_id',[1,4,5])
+                 ->where('a.in_date', $date)
+                 //->where('h.date', $date)
+                 ->get();
+                 
+                 
+                 
+        //return count($data); 
+        $chk = [];
+        foreach($data as $d){
+            $tableName = get_att_table($d->as_unit_id);
+            
+            if(isset($ex[$d->associate_id.$date])){
+                
+            }else{
+               $chk[] =  $d->associate_id.$date;
+            
+                $master = SalaryAdjustMaster::firstOrNew([
+                    'associate_id' => $d->associate_id,
+                    'month' => $month,
+                    'year' => $year
+                ]);
+                $master->save();
+
+                $detail = new SalaryAdjustDetails();
+                $detail->salary_adjust_master_id = $master->id;
+                $detail->date                    = $date;
+                $detail->amount                  = round($d->gs * $gr,2);
+                $detail->type                    = 2;
+                $detail->comment                 = '';
+                $detail->save();
+                
+                $queue = (new ProcessUnitWiseSalary($tableName, $month, $year, $d->as_id, $day_count))
+                    ->onQueue('salarygenerate')
+                    ->delay(Carbon::now()->addSeconds(2));
+                    dispatch($queue);
+            }
+        }
+        
+        return $chk;
+    }
+
+    public function getEmployee(Request $request)
+    {
+        
+        try {
+            $query = Employee::select('as_id', 'as_name', 'as_unit_id', 'as_location', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_ot', 'as_status', 'as_oracle_code');
+
+            if(count($request->all()) > 0){
+                foreach ($request->all() as $key => $value) {
+                    $values = explode(',', $value);
+                    $keys = trim($key);
+                    $query->whereIn($keys, $values);
+                }
+            }
+            $getEmployee = $query->get();
+            return response()->json([
+                    'success' => true,
+                    'data' => $getEmployee
+                ], 200);
+            
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            return response()->json([
+                'success' => false,
+                'message' => 'Sorry, '.$bug
+            ], 400);
+        }
     }
     
 }

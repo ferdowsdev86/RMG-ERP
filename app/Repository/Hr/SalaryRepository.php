@@ -9,6 +9,7 @@ use App\Models\Hr\Benefits;
 use App\Models\Hr\HrMonthlySalary;
 use App\Models\Hr\PartialSalary;
 use App\Models\Hr\SalaryAddDeduct;
+use App\Models\Hr\SalaryAdjustDetails;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Repository\Hr\AttendanceProcessRepository;
 use DB;
@@ -460,6 +461,47 @@ class SalaryRepository implements SalaryInterface
                 $startNendInfo = $this->attProcess->getEmployeeMonthStartNEndInfo($row);
 
                 $row = array_merge($row, $startNendInfo);
+                // extra gross payment for Full OT and festival Holiday Attendance and Only OT holder
+                // only MBM, MBM-2, SRT unit 
+                if(in_array($getEmployee->as_unit_id, [1,4,5]) && $getEmployee->as_ot == 1){
+                    $rosterPlanner = $this->attProcess->getEmployeeRosterPlannerDateWithKey($row, [0,1,2]);
+                    $presentOtDate = [];
+                    if(isset($rosterPlanner['presentOt']) && count($rosterPlanner['presentOt']) > 0){
+                        $presentOtDate = array_keys($rosterPlanner['presentOt']);
+                        $oneGross = round($getBenefit->ben_current_salary/date('t', strtotime($row['yearMonth'].'-01')));
+                        $master = SalaryAdjustMaster::firstOrNew([
+                            'associate_id' => $getEmployee->associate_id,
+                            'month' => $month,
+                            'year' => $year
+                        ]);
+                        $master->save();
+                        foreach($rosterPlanner['presentOt'] as $date => $comment){
+                            
+                            SalaryAdjustDetails::updateOrCreate(
+                                [
+                                    'salary_adjust_master_id' => $master->id,
+                                    'date' => $date,
+                                    'type' => 2,
+                                ],
+                                [
+                                    'amount' => $oneGross,
+                                    'comment' => $comment
+                                ]   
+                            );
+
+                        }
+                        
+                    }
+                    // remove another date salary adjust
+                    SalaryAdjustDetails::
+                        join('hr_salary_adjust_master', 'hr_salary_adjust_details.salary_adjust_master_id', 'hr_salary_adjust_master.id')
+                        ->where('hr_salary_adjust_master.month', $month)
+                        ->where('hr_salary_adjust_master.year', $year)
+                        ->where('hr_salary_adjust_details.type', 2)
+                        ->whereNotIn('hr_salary_adjust_details.date', $presentOtDate)
+                        ->delete();
+                }
+                
                 // attendance count like - present, holiday, leave, absent, late etc.
                 $attCount = $this->attProcess->makeEmployeeAttendanceCount($row);
                 $row = array_merge($row, $getBenefit->toArray(), $attCount);

@@ -80,6 +80,8 @@ if(!function_exists('get_att_model')){
         }
         else if($unit==8){
             $modelName= "\App\Models\Hr\AttCEW";
+        }else if($unit==9){
+            $modelName= "\App\Models\Hr\Attendace";
         }
 
         return $modelName;
@@ -1300,7 +1302,8 @@ if(!function_exists('attendance_table')){
             '3'=>'hr_attendance_aql', 
             '4'=>'hr_attendance_mbm',
             '5'=>'hr_attendance_mbm',
-            '8'=>'hr_attendance_cew'
+            '8'=>'hr_attendance_cew',
+            '9'=>'hr_attendance'
         ];
     }
 }

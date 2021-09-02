@@ -323,7 +323,8 @@ class HolidayRosterController extends Controller
 		    			$input['type'] = 3;
 		    		}
 		    	}
-
+		    	unset($input['_method']);
+		    	$holiday->update($input);
 		    	// date change
 		    	if($input['date'] != $holiday->date){
 		    		// old date attendance re call
@@ -336,8 +337,7 @@ class HolidayRosterController extends Controller
 		    		$this->attDataProcessRepository->attendanceReCallHistory($getEmployee->as_id, $input['date']);
 		    	}
 
-		    	unset($input['_method']);
-		    	$holiday->update($input);
+		    	
 		    	$message = 'Successfully Updated';
             }else{
             	$message = 'Monthly activity lock';

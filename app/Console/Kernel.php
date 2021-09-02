@@ -35,7 +35,7 @@ class Kernel extends ConsoleKernel
 
 
         // dispatch daily activity job
-        $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('19:13');;
+        $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('19:13');
     }
 
     /**

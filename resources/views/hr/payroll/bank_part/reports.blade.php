@@ -5,7 +5,7 @@
 			$urldata = http_build_query($input) . "\n";
 		@endphp
 
-		<a href='{{ url("hr/reports/bank-part-salary-report?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 19px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
+		<a href='{{ url("hr/reports/bank-part-salary-report?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 21px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
 		@endif
 		<div id="report_section" class="report_section">
 			@if(!isset($input['export']))
@@ -86,7 +86,13 @@
 				            	</td>
 				            	<td>{{ $unit[$employee->as_unit_id]['hr_unit_short_name']??'' }}</td>
 				            	<td>{{ $location[$employee->as_location]['hr_location_short_name']??'' }}</td>
-				            	<td></td>
+				            	<td>
+				            		@php
+				            			$accNoExplode = explode('.', $employee->bank_no);
+				            			$branchCode = $accNoExplode[0];
+				            		@endphp
+				            		{{ $routing[$branchCode]->routing_no??'' }}
+				            	</td>
 			            	</tr>
 			            @endforeach
 			            	<tr>

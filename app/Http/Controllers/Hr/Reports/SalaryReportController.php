@@ -122,6 +122,7 @@ class SalaryReportController extends Controller
         $result['section']     = section_by_id();
         $result['subSection']  = subSection_by_id();
         $result['area']        = area_by_id();
+        $result['routing']     = bank_routing();
         if(isset($request->export)){
             $filename = 'Salary Report - ';
             $filename .= '.xlsx';

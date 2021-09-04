@@ -1,37 +1,38 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Http\Request;
+use App\Helpers\EmployeeHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Hr\IDGenerator as IDGenerator;
-use App\Jobs\ProcessUnitWiseSalary;
-use App\Jobs\ProcessAttendanceOuttime;
+use App\Jobs\ProcessAttendanceInOutTime;
 use App\Jobs\ProcessAttendanceIntime;
-use App\Helpers\EmployeeHelper;
+use App\Jobs\ProcessAttendanceOuttime;
+use App\Jobs\ProcessBuyerSalary;
+use App\Jobs\ProcessUnitWiseSalary;
+use App\Mail\TestMail;
 use App\Models\Employee;
-use App\Models\Hr\AdvanceInfo;
-use App\Models\Hr\MedicalInfo;
 use App\Models\Hr\Absent;
+use App\Models\Hr\AdvanceInfo;
 use App\Models\Hr\Attendace;
 use App\Models\Hr\AttendaceManual;
 use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\HrLateCount;
-use App\Models\Hr\YearlyHolyDay;
+use App\Models\Hr\HrMonthlySalary;
 use App\Models\Hr\Leave;
+use App\Models\Hr\MedicalInfo;
+use App\Models\Hr\SalaryAddDeduct;
+use App\Models\Hr\SalaryAdjustDetails;
+use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\Shift;
 use App\Models\Hr\Unit;
-use App\Models\Hr\SalaryAddDeduct;
-use App\Models\Hr\HrMonthlySalary;
-use Rap2hpoutre\FastExcel\FastExcel;
-use App\Models\Hr\SalaryAdjustMaster;
-use App\Models\Hr\SalaryAdjustDetails;
+use App\Models\Hr\YearlyHolyDay;
+use App\Repository\Hr\PartialSalaryRepository;
 use Carbon\Carbon;
-use PDF, Validator, Auth, ACL, DB, DataTables, Cache;
+use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Mail;
-use App\Mail\TestMail;
-use App\Jobs\ProcessAttendanceInOutTime;
-use App\Jobs\ProcessBuyerSalary;
+use PDF, Validator, Auth, ACL, DB, DataTables, Cache;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 
 class TestController extends Controller
@@ -44,35 +45,35 @@ class TestController extends Controller
     public $attTable;
     public $salaryTable;
 
+    protected $partialSalaryRepository;
+
+
+
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    /*public function __construct()
+    public function __construct(PartialSalaryRepository $partialSalaryRepository)
     {
-        $this->buyer = DB::table('hr_buyer_template')->where('id',4)->first();
-        $this->month = '01';
-        $this->year  = 2021;
-        $this->asId  = 6800;
-        $this->attTable  = 'hr_buyer_att_'.$this->buyer->table_alias;
-        $this->salaryTable  = 'hr_buyer_salary_'.$this->buyer->table_alias;
-    }*/
+        $this->partialSalaryRepository = $partialSalaryRepository;
+    }
 
 
     public function test()
     {
         
 
-        //return $this->processLeftSalary();
+        return $this->processLeftSalary();
         return '';
         
     }
     
     public function activeMaternity()
     {
+        return '';
         // $firstDate = date('Y-m').'-01';
-        $firstDate = '2021-06-10';
+        $firstDate = '2021-07-31';
         $today = date('Y-m-d');
         
         $leaveEnd = DB::table('hr_maternity_leave')
@@ -343,323 +344,7 @@ class TestController extends Controller
         return 'hi';
     }
 
-    public function processPartialSalary($employee, $salary_date, $status)
-    {
-        $month = date('m', strtotime($salary_date));
-        $year = date('Y', strtotime($salary_date));
-        $total_day = date('d', strtotime($salary_date));
-
-        $yearMonth = $year.'-'.$month;
-        $empdoj = $employee->as_doj;
-        $empdojMonth = date('Y-m', strtotime($employee->as_doj));
-        $empdojDay = date('d', strtotime($employee->as_doj));
-
-        $first_day = Carbon::create($salary_date)->firstOfMonth()->format('Y-m-d');
-        if($empdojMonth ==  $yearMonth){
-            $first_day = $employee->as_doj;
-            $total_day = $total_day - $empdojDay + 1;
-        }
-
-
-
-
-        $table = get_att_table($employee->as_unit_id);
-        $att = DB::table($table)
-                ->select(
-                    DB::raw('COUNT(*) as present'),
-                    DB::raw('SUM(ot_hour) as ot_hour'),
-                    DB::raw('COUNT(CASE WHEN late_status =1 THEN 1 END) AS late')
-                )
-                ->where('as_id',$employee->as_id)
-                ->where('in_date','>=',$first_day)
-                ->where('in_date','<=', $salary_date)
-                ->first();
-
-        $late = $att->late??0;
-        $overtimes = $att->ot_hour??0; 
-        $present = $att->present??0;
-
-        $getSalary = DB::table('hr_monthly_salary')
-                    ->where([
-                        'as_id' => $employee->associate_id,
-                        'month' => $month,
-                        'year' => $year
-                    ])
-                    ->first();
-
-        // check OT roaster employee
-        $rosterOTCount = HolidayRoaster::where('year', $year)
-        ->where('month', $month)
-        ->where('as_id', $employee->associate_id)
-        ->where('date','>=', $first_day)
-        ->where('date','<=', $salary_date)
-        ->where('remarks', 'OT')
-        ->get();
-        $rosterOtData = $rosterOTCount->pluck('date');
-
-        $otDayCount = 0;
-        $totalOt = count($rosterOTCount);
-        // return $rosterOTCount;
-        foreach ($rosterOTCount as $ot) {
-            $checkAtt = DB::table($this->tableName)
-            ->where('as_id', $employee->as_id)
-            ->where('in_date', $ot->date)
-            ->first();
-            if($checkAtt != null){
-                $otDayCount += 1;
-            }
-        }
-
-        if($employee->shift_roaster_status == 1){
-            // check holiday roaster employee
-            $getHoliday = HolidayRoaster::where('year', $year)
-            ->where('month', $month)
-            ->where('as_id', $employee->associate_id)
-            ->where('date','>=', $first_day)
-            ->where('date','<=', $salary_date)
-            ->where('remarks', 'Holiday')
-            ->count();
-            $getHoliday = $getHoliday + ($totalOt - $otDayCount);
-        }else{
-            // check holiday roaster employee
-            $RosterHolidayCount = HolidayRoaster::where('year', $year)
-            ->where('month', $month)
-            ->where('as_id', $employee->associate_id)
-            ->where('date','>=', $first_day)
-            ->where('date','<=', $salary_date)
-            ->where('remarks', 'Holiday')
-            ->count();
-            // check General roaster employee
-            $RosterGeneralCount = HolidayRoaster::where('year', $year)
-            ->where('month', $month)
-            ->where('as_id', $employee->associate_id)
-            ->where('date','>=', $first_day)
-            ->where('date','<=', $salary_date)
-            ->where('remarks', 'General')
-            ->count();
-            
-             // check holiday shift employee
-            
-            if($empdojMonth == $yearMonth){
-                $query = YearlyHolyDay::
-                    where('hr_yhp_unit', $employee->as_unit_id)
-                    ->where('hr_yhp_dates_of_holidays','>=', $first_day)
-                    ->where('hr_yhp_dates_of_holidays','<=', $salary_date)
-                    ->where('hr_yhp_dates_of_holidays','>=', $empdoj)
-                    ->where('hr_yhp_open_status', 0);
-                if(count($rosterOtData) > 0){
-                    $query->whereNotIn('hr_yhp_dates_of_holidays', $rosterOtData);
-                }
-                $shiftHolidayCount = $query->count();
-            }else{
-                $query = YearlyHolyDay::
-                    where('hr_yhp_unit', $employee->as_unit_id)
-                    ->where('hr_yhp_dates_of_holidays','>=', $first_day)
-                    ->where('hr_yhp_dates_of_holidays','<=', $salary_date)
-                    ->where('hr_yhp_open_status', 0);
-                if(count($rosterOtData) > 0){
-                    $query->whereNotIn('hr_yhp_dates_of_holidays', $rosterOtData);
-                }
-                $shiftHolidayCount = $query->count();
-            }
-            $shiftHolidayCount = $shiftHolidayCount + ($totalOt - $otDayCount);
-
-            if($RosterHolidayCount > 0 || $RosterGeneralCount > 0){
-                $getHoliday = ($RosterHolidayCount + $shiftHolidayCount) - $RosterGeneralCount;
-            }else{
-                $getHoliday = $shiftHolidayCount;
-            }
-        }
-        $getHoliday = $getHoliday < 0 ? 0:$getHoliday;
-
-        if($employee->shift_roaster_status == 1){
-            // check holiday roaster employee
-            $getHoliday = HolidayRoaster::where('year', $year)
-            ->where('month', $month)
-            ->where('as_id', $employee->associate_id)
-            ->where('date','>=', $first_day)
-            ->where('date','<=', $salary_date)
-            ->where('remarks', 'Holiday')
-            ->count();
-        }else{
-            // check holiday roaster employee
-            $RosterHolidayCount = HolidayRoaster::where('year', $year)
-            ->where('month', $month)
-            ->where('as_id', $employee->associate_id)
-            ->where('date','>=', $first_day)
-            ->where('date','<=', $salary_date)
-            ->where('remarks', 'Holiday')
-            ->count();
-            // check General roaster employee
-            $RosterGeneralCount = HolidayRoaster::where('year', $year)
-            ->where('month', $month)
-            ->where('as_id', $employee->associate_id)
-            ->where('date','>=', $first_day)
-            ->where('date','<=', $salary_date)
-            ->where('remarks', 'General')
-            ->count();
-             // check holiday shift employee
-            
-            if($empdojMonth == $yearMonth){
-                $shiftHolidayCount = YearlyHolyDay::
-                    where('hr_yhp_unit', $employee->as_unit_id)
-                    ->where('hr_yhp_dates_of_holidays','>=', $first_day)
-                    ->where('hr_yhp_dates_of_holidays','<=', $salary_date)
-                    ->where('hr_yhp_dates_of_holidays','>=', $empdoj)
-                    ->where('hr_yhp_open_status', 0)
-                    ->count();
-            }else{
-                $shiftHolidayCount = YearlyHolyDay::
-                    where('hr_yhp_unit', $employee->as_unit_id)
-                    ->where('hr_yhp_dates_of_holidays','>=', $first_day)
-                    ->where('hr_yhp_dates_of_holidays','<=', $salary_date)
-                    ->where('hr_yhp_open_status', 0)
-                    ->count();
-            }
-            
-            if($RosterHolidayCount > 0 || $RosterGeneralCount > 0){
-                $getHoliday = ($RosterHolidayCount + $shiftHolidayCount) - $RosterGeneralCount;
-            }else{
-                $getHoliday = $shiftHolidayCount;
-            }
-        }
-
-        $getHoliday = $getHoliday < 0 ? 0:$getHoliday;
-
-        
-        // get leave employee wise
-
-        $leaveCount = DB::table('hr_leave')
-        ->select(
-            DB::raw("SUM(DATEDIFF(leave_to, leave_from)+1) AS total")
-        )
-        ->where('leave_ass_id', $employee->associate_id)
-        ->where('leave_from', '>=', $first_day)
-        ->where('leave_to', '<=', $salary_date)
-        ->first()->total??0;
-
-        // get absent employee wise
-        $getAbsent = $total_day - ($present + $getHoliday + $leaveCount);
-        if($getAbsent < 0){
-            $getAbsent = 0;
-        }
-
-        // get salary add deduct id form salary add deduct table
-        $getAddDeduct = SalaryAddDeduct::
-        where('associate_id', $employee->associate_id)
-        ->where('month',  $month)
-        ->where('year',  $year)
-        ->first();
-
-        if($getAddDeduct != null){
-            $deductCost = ($getAddDeduct->advp_deduct + $getAddDeduct->cg_deduct + $getAddDeduct->food_deduct + $getAddDeduct->others_deduct);
-            $deductSalaryAdd = $getAddDeduct->salary_add;
-            $productionBonus = $getAddDeduct->bonus_add;
-            $deductId = $getAddDeduct->id;
-        }else{
-            $deductCost = 0;
-            $deductSalaryAdd = 0;
-            $deductId = null;
-            $productionBonus = 0;
-        }
-
-        $dateCount = cal_days_in_month(CAL_GREGORIAN, $month, $year);
-
-        //get add absent deduct calculation
-        $perDayBasic = round(($employee->ben_basic /  $dateCount),2);
-        $perDayGross = round(($employee->ben_current_salary /  $dateCount),2);
-        $getAbsentDeduct = $getAbsent * $perDayBasic;
-
-        //stamp = 10 by default all employee;
-        
-
-        if($employee->as_ot == 1){
-            $overtime_rate = number_format((($employee->ben_basic/208)*2), 2, ".", "");
-        } else {
-            $overtime_rate = 0;
-        }
-        $overtime_salary = 0;
-        
-
-        $attBonus = 0;
-        $totalLate = $late;
-        $salary_date = $present + $getHoliday + $leaveCount;
-        
-        $salary = [
-            'as_id' => $employee->associate_id,
-            'month' => $month,
-            'year'  => $year,
-            'gross' => $employee->ben_current_salary??0,
-            'basic' => $employee->ben_basic??0,
-            'house' => $employee->ben_house_rent??0,
-            'medical' => $employee->ben_medical??0,
-            'transport' => $employee->ben_transport??0,
-            'food' => $employee->ben_food??0,
-            'late_count' => $late,
-            'present' => $present,
-            'holiday' => $getHoliday,
-            'absent' => $getAbsent,
-            'leave' => $leaveCount,
-            'absent_deduct' => $getAbsentDeduct,
-            'salary_add_deduct_id' => $deductId,
-            'ot_rate' => $overtime_rate,
-            'ot_hour' => $overtimes,
-            'attendance_bonus' => $attBonus,
-            'production_bonus' => $productionBonus,
-            'emp_status' => $status,
-            'stamp' => 0,
-            'pay_status' => 1,
-            'bank_payable' => 0,
-            'tds' => 0
-        ];
-        
-        
-
-        $stamp = 0;
-
-        $salaryAdjust = SalaryAdjustMaster::getCheckEmployeeIdMonthYearWise($employee->associate_id, $month, $year);
-        $leaveAdjust = 0.00;
-        if($salaryAdjust != null){
-            if(isset($salaryAdjust->salary_adjust)){
-                foreach ($salaryAdjust->salary_adjust as $leaveAd) {
-                    $leaveAdjust += $leaveAd->amount;
-                }
-            }
-        }
-
-        $leaveAdjust = ceil((float)$leaveAdjust);
-        
-        // get salary payable calculation
-        $salaryPayable = ceil(((($perDayGross*$total_day) - ($getAbsentDeduct + ($deductCost)))));
-        $ot = ($overtime_rate*$overtimes);
-
-        $totalPayable = ceil((float)($salaryPayable + $ot + $deductSalaryAdd  + $productionBonus + $leaveAdjust));
-        
-        $salary['total_payable'] = $totalPayable;
-        $salary['cash_payable'] = $totalPayable;
-        $salary['salary_payable'] = $salaryPayable;
-        $salary['leave_adjust'] = $leaveAdjust;
-
-
-        $getSalary = HrMonthlySalary::
-                    where('as_id', $employee->associate_id)
-                    ->where('month', $month)
-                    ->where('year', $year)
-                    ->first();
-
-        if($getSalary == null){
-            DB::table('hr_monthly_salary')->insert($salary);
-        }else{
-            DB::table('hr_monthly_salary')->where('id', $getSalary->id)->update($salary);  
-        }
-        $salary['adjust'] = $leaveAdjust - $deductCost + $deductSalaryAdd + $productionBonus;
-        $salary['per_day_basic'] = $perDayBasic;
-        $salary['per_day_gross'] = $perDayGross;
-        $salary['salary_date'] = $total_day;
-        
-
-        return $salary;
-    }
+   
 
 
     public function migrateemployee()
@@ -1482,305 +1167,7 @@ class TestController extends Controller
 
     }
 
-    public function testBuyer()
-    {
-
-        $as_id = 6800;
-        $getEmployee = Employee::where('as_id', $as_id)->first();
-        $yearMonth = $this->year.'-'.$this->month;
-        $start_date = date($yearMonth.'-01');
-        $monthDayCount = cal_days_in_month(CAL_GREGORIAN, $this->month, $this->year);
-        $partial = 0;
-
-            //$getEmployee = Employee::where('as_id', $as_id)->first();
-
-                if($getEmployee != null && date('Y-m', strtotime($getEmployee->as_doj)) <= $yearMonth){
-
-                    $empdoj = $getEmployee->as_doj;
-                    $empdojMonth = date('Y-m', strtotime($getEmployee->as_doj));
-                    
-                    $empdojDay = date('d', strtotime($getEmployee->as_doj));
-
-                    $monthlySalary = DB::table('hr_monthly_salary')
-                                    ->where([
-                                        'as_id' => $getEmployee->associate_id,
-                                        'month' => $this->month,
-                                        'year'  => $this->year
-                                    ])->first();
-
-                    if($monthlySalary){
-                        
-                        if($yearMonth == date('Y-m')){
-                            $maxDay = date('d');
-                            $end_date = date('Y-m-d');
-                            $partial = 1;
-                        }else{
-                            $maxDay = $monthDayCount;
-                            $end_date = date('Y-m-t');
-                            $partial = 0;
-                        }
-
-                        if($getEmployee->as_status_date){
-                            $statusMonth = date('Y-m', strtotime($getEmployee->as_status_date));
-                            if($statusMonth == $yearMonth){
-                                
-                                if(in_array($getEmployee->as_status, [2,3,4,7] )){
-                                    $maxDay = date('d', strtotime($getEmployee->as_status_date));
-                                    $end_date = $getEmployee->as_status_date;
-                                    $partial = 1;
-                                }else if($getEmployee->as_status == 5){
-                                    $salary_date = DB::table('hr_all_given_benefits')
-                                                    ->where('associate_id', $getEmployee->associate_id)
-                                                    ->first()
-                                                    ->salary_date;
-
-                                    if(!$salary_date){
-                                        $salary_date = $getEmployee->as_status_date;
-                                    }
-                                    $maxDay = date('d', strtotime($salary_date));
-                                    $end_date = $salary_date;
-                                    $partial = 1;
-                                }else if($getEmployee->as_status == 1 && $getEmployee->as_status_date != null){
-                                    $maxDay = $maxDay - ((date('d', strtotime($getEmployee->as_status_date))) + 1);
-                                    $start_date = $getEmployee->as_status_date;
-                                    $partial = 1;
-                                }
-                            }
-                        }
-
-                        $att = DB::table($this->attTable)
-                                ->select(
-                                    DB::raw('SUM(ot_hour) as ot'),
-                                    DB::raw('COUNT(*) as days'),
-                                    DB::raw('COUNT(CASE WHEN att_status = "p" THEN 1 END) AS present'),
-                                    DB::raw('COUNT(CASE WHEN att_status = "a" THEN 1 END) AS absent'),
-
-                                    DB::raw('COUNT(CASE WHEN att_status = "l" THEN 1 END) AS leaves'),
-
-                                    DB::raw('COUNT(CASE WHEN att_status = "h" THEN 1 END) AS holiday'),
-                                    DB::raw('COUNT(CASE WHEN late_status =1 THEN 1 END) AS late'),
-                                    DB::raw('COUNT(CASE WHEN remarks ="HD" THEN 1 END) AS halfday')
-                                )
-                                ->where('in_date', '>=', $start_date)
-                                ->where('in_date', '<=', $end_date)
-                                ->where('as_id', $as_id)
-                                ->first();
-
-                        $present = $att->present ?? 0;
-                        $leave = $att->leave ?? 0;
-                        $holiday = $att->holiday ?? 0;
-                        $absent = abs($maxDay - ($present + $leave + $holiday));
-
-                        $ot_hour = 0;
-                        $ot_num_min = min_to_ot();
-
-                        if($att->ot > 0){
-                            $otfm = explode(".", $att->ot);
-
-                            if(isset($otfm[1])){
-                                $ot_min = sprintf("%02d", round((('0.'.$otfm[1]) * 60)));
-                                $ot_hour = $otfm[0] + $ot_num_min[$ot_min];
-                            }else{
-                                $ot_hour = $att->ot;
-                            }
-                        }
-
-                        $adv_deduct = 0;
-                        $cg_deduct = 0;
-                        $food_deduct = 0;
-                        $others_deduct = 0;
-                        $salary_add = 0;
-                        $bonus_add = 0;
-                        $deductCost = 0;
-                        $productionBonus = 0;
-
-                        $getAddDeduct = DB::table('hr_salary_add_deduct')
-                            ->where('associate_id', $getEmployee->associate_id)
-                            ->where('month', '=', $this->month)
-                            ->where('year', '=', $this->year)
-                            ->first();
-
-                        if($getAddDeduct != null){
-                            $adv_deduct = $getAddDeduct->advp_deduct;
-                            $cg_deduct = $getAddDeduct->cg_deduct;
-                            $food_deduct = $getAddDeduct->food_deduct;
-                            $others_deduct = $getAddDeduct->others_deduct;
-                            $salary_add = $getAddDeduct->salary_add;
-
-                            $deductCost = ($advp_deduct + $cg_deduct + $food_deduct + $others_deduct);
-                            $productionBonus = $getAddDeduct->bonus_add;
-                        }
-
-
-                        //get add absent deduct calculation
-                        $perDayBasic = $monthlySalary->basic / 30;
-                        $getAbsentDeduct = (int)($absent * $perDayBasic);
-                        $getHalfDeduct = (int)($att->halfday * ($perDayBasic / 2));
-
-
-                        /*
-                         *get unit wise bonus rules 
-                         *if employee joined this month, employee will get bonus 
-                          only he/she joined at 1
-                        */ 
-                        $attBonus = 0;
-                        if(($empdojMonth == $yearMonth && date('d', strtotime($getEmployee->as_doj)) > 1) || $partial == 1 ){
-                            $attBonus = 0;
-                        }else{
-                            
-                            $getBonusRule = DB::table('hr_attendance_bonus_dynamic')
-                                ->where('unit_id', $monthlySalary->unit_id)
-                                ->first();
-
-                            if($getBonusRule != null){
-                                $lateAllow = $getBonusRule->late_count;
-                                $leaveAllow = $getBonusRule->leave_count;
-                                $absentAllow = $getBonusRule->absent_count;
-                            }else{
-                                $lateAllow = 3;
-                                $leaveAllow = 1;
-                                $absentAllow = 1;
-                            }
-                            
-                            if ($att->late <= $lateAllow && $leave <= $leaveAllow && $absent <= $absentAllow && $getEmployee->as_emp_type_id == 3) {
-
-                                $lastMonth = Carbon::parse($start_date)->subMonth();
-                                $l_month = $lastMonth->copy()->format('n');
-                                $l_year = $lastMonth->copy()->format('Y');
-
-                                $getLastMonthSalary = DB::table($this->salaryTable)
-                                                        ->where('as_id', $as_id)
-                                                        ->where('month', $l_month)
-                                                        ->where('year', $l_year)
-                                                        ->first();
-
-                                if (($getLastMonthSalary != null) && ($getLastMonthSalary->attendance_bonus > 0)) {
-                                    if(isset($getBonusRule->second_month)) {
-                                        $attBonus = $getBonusRule->second_month;
-                                    }
-                                } else {
-                                    if(isset($getBonusRule->first_month)) {
-                                        $attBonus = $getBonusRule->first_month;
-                                    }
-                                }
-                            }
-                        }
-
-                        if($monthlySalary->ot_status == 1){
-                            $overtime_rate = number_format((($monthlySalary->basic/208)*2), 2, ".", "");
-                        } else {
-                            $overtime_rate = 0;
-                        }
-
-                        if(($empdojMonth == $yearMonth && date('d', strtotime($getEmployee->as_doj)) > 1)  || $partial == 1){
-                            $perDayGross   = $monthlySalary->gross/$monthDayCount;
-                            $totalGrossPay = ($perDayGross * $maxDay);
-                            $salaryPayable = $totalGrossPay - ($getAbsentDeduct + $getHalfDeduct + $deductCost + $monthlySalary->stamp);
-                        }else{
-                            $salaryPayable = $monthlySalary->gross - ($getAbsentDeduct + $getHalfDeduct + $deductCost + $monthlySalary->stamp);
-                        }
-
-                        $ot = ((float)($overtime_rate) * ($ot_hour));
-                        
-                        $totalPayable = ceil((float)($salaryPayable + $ot + $salary_add + $bonus_add + $attBonus + $productionBonus + $monthlySalary->leave_adjust));
-
-                        $tds = $monthlySalary->tds??0;
-                        if($monthlySalary->pay_status == 1){
-                            $tds = 0;
-                            $cashPayable = $totalPayable;
-                            $bankPayable = 0; 
-                        }elseif($monthlySalary->pay_status == 2){
-                            $cashPayable = 0;
-                            $bankPayable = $totalPayable;
-                        }else{
-                            if($monthlySalary->bank_payable <= $totalPayable){
-                                $cashPayable = $totalPayable - $monthlySalary->bank_payable;
-                                $bankPayable = $monthlySalary->bank_payable;
-                            }else{
-                                $cashPayable = 0;
-                                $bankPayable = $totalPayable;
-                            }
-                        }
-
-                        if($bankPayable > 0 && $tds > 0 && $bankPayable > $tds){
-                            $bankPayable = $bankPayable - $tds;
-                        }else{
-                            $tds = 0;
-                        }
-
-
-                        $getSalary = DB::table($this->salaryTable)
-                                        ->where([
-                                            'as_id' => $as_id,
-                                            'month' => $this->month,
-                                            'year'  => $this->year
-                                        ])->first();
-
-                        $salary = [
-                            'gross' => $monthlySalary->gross,
-                            'basic' => $monthlySalary->basic,
-                            'house' => $monthlySalary->house,
-                            'medical' => $monthlySalary->medical,
-                            'transport' => $monthlySalary->transport,
-                            'food' => $monthlySalary->food,
-                            'late_count' => $att->late,
-                            'present' => $present,
-                            'holiday' => $holiday,
-                            'absent' => $absent,
-                            'leave' => $leave,
-                            'absent_deduct' => $getAbsentDeduct,
-                            'half_day_deduct' => $getHalfDeduct,
-                            'adv_deduct' => $adv_deduct,
-                            'cg_deduct' => $cg_deduct,
-                            'food_deduct' => $food_deduct,
-                            'others_deduct' => $others_deduct,
-                            'salary_add' => $salary_add,
-                            'bonus_add' => $bonus_add,
-                            'leave_adjust' => $monthlySalary->leave_adjust,
-                            'ot_rate' => $overtime_rate,
-                            'ot_hour' => $ot_hour,
-                            'attendance_bonus' => $attBonus,
-                            'production_bonus' => $productionBonus,
-                            'stamp' => $monthlySalary->stamp,
-                            'total_payable' => $totalPayable,
-                            'cash_payable' => $cashPayable,
-                            'bank_payable' => $bankPayable,
-                            'tds' => $tds,
-                            'pay_status' => $monthlySalary->pay_status,
-                            'pay_type' => $monthlySalary->pay_type,
-                            'emp_status' => $monthlySalary->emp_status,
-                            'ot_status' => $monthlySalary->ot_status,
-                            'designation_id' => $monthlySalary->designation_id,
-                            'subsection_id' => $monthlySalary->sub_section_id,
-                            'location_id' => $monthlySalary->location_id,
-                            'unit_id' => $monthlySalary->unit_id,
-                            'created_by' => auth()->id()
-                        ];
-
-                        dd($salary);
-
-
-
-                        if($getSalary){
-                            DB::table($this->salaryTable)->where('id', $getSalary->id)->update($salary);
-                        }else{
-                            $salary['as_id'] = $getEmployee->as_id;
-                            $salary['month'] = $this->month;
-                            $salary['year']  = $this->year;
-                            DB::table($this->salaryTable)->insert($salary);
-                        }
-                    }else{
-                        DB::table('error')->insert([
-                            'msg' => $as_id.' salary not found'
-                        ]);
-                    }
-
-                }else{
-                    DB::table('error')->insert([
-                        'msg' => $as_id.' out of range'
-                    ]);
-                }
-    }
+    
 
     public function insertRoaster()
     {
@@ -2189,11 +1576,11 @@ class TestController extends Controller
         $data = DB::table('hr_attendance_mbm as a')
         ->select('b.associate_id', DB::raw('max(in_date) as in_date'))
         ->leftJoin('hr_as_basic_info as b','b.as_id','a.as_id')
-        ->where('in_date', '>=', '2021-07-01')
-        ->where('in_date', '<=', '2021-07-31')
+        ->where('in_date', '>=', '2021-08-01')
+        ->where('in_date', '<=', '2021-08-31')
         ->whereIn('b.as_status',[2,5])
-        ->where('b.as_status_date', '<=', '2021-07-31')
-        //->where('b.associate_id','21D111600N')
+        ->where('b.as_status_date', '<=', '2021-08-31')
+        ->where('b.associate_id','21F501709O')
         ->groupBy('a.as_id')
         ->pluck('in_date','associate_id');
         
@@ -2205,7 +1592,7 @@ class TestController extends Controller
         
         $leave = DB::table('hr_leave')
          ->select('leave_ass_id', DB::raw('max(leave_to) as in_date'))
-         ->where('leave_to','>=', '2021-07-01')
+         ->where('leave_to','>=', '2021-08-01')
          ->whereIn('leave_ass_id', collect($data)->keys()->toArray())
          ->groupBy('leave_ass_id')
          ->pluck('leave_ass_id','in_date');
@@ -2220,9 +1607,8 @@ class TestController extends Controller
             ->pluck('as_id');
 */
         
-        $datas = DB::table('hr_as_basic_info as b')
-            ->whereIn('b.associate_id', collect($data)->keys()->toArray())
-            ->leftJoin('hr_benefits as ben', 'b.associate_id','ben.ben_as_id')
+        $datas = Employee::whereIn('associate_id', collect($data)->keys()->toArray())
+            ->leftJoin('hr_benefits as ben', 'hr_as_basic_info.associate_id','ben.ben_as_id')
             ->get();
             
             
@@ -2251,8 +1637,9 @@ class TestController extends Controller
             $h[$v->associate_id] = $dt;
             
             //return $dt;
-            $pq = \App\Helpers\EmployeeHelper::processPartialSalary($v, $dt ,$v->as_status);
+            $pq = $this->partialSalaryRepository->process($v, $dt ,$v->as_status);
             
+            dd($pq);
             
             
             
@@ -2481,7 +1868,7 @@ class TestController extends Controller
         
             
         
-        $data = array();     
+        $data = [];     
         
         $emp = DB::table('hr_as_basic_info as b')
                 ->select('b.as_id','b.associate_id','ben.ben_current_salary','b.as_oracle_code')
@@ -2585,7 +1972,7 @@ class TestController extends Controller
     public function gross2pay()
     {
 
-        $date = '2021-07-20';
+        $date = '2021-08-15';
         $month =  date('m', strtotime($date));
         $year  = date('Y', strtotime($date));
         $gr = 2;
@@ -2609,9 +1996,10 @@ class TestController extends Controller
                  //->leftJoin('holiday_roaster as h', 'h.as_id', 'b.associate_id')
                  ->leftJoin('hr_benefits as ben', 'ben.ben_as_id', 'b.associate_id')
                  //->whereIn('b.associate_id',['19C101174N'])
-                 ->where('b.as_subsection_id',108)
+                 //->where('b.as_subsection_id',108)
                  //->where('h.remarks','OT')
                  //->where('b.as_ot',1)
+                 //->where('b.as_status', 1)
                  //->where('b.shift_roaster_status', 0)
                  //->where('b.as_doj','>','2021-05-17')
                  ->whereIn('b.as_unit_id',[1,4,5])
@@ -2620,37 +2008,37 @@ class TestController extends Controller
                  ->get();
                  
                  
-                 
+        //return $data;
         //return count($data); 
         $chk = [];
         foreach($data as $d){
             $tableName = get_att_table($d->as_unit_id);
             
-            if(isset($ex[$d->associate_id.$date])){
-                
-            }else{
-               $chk[] =  $d->associate_id.$date;
+            $chk[] =  $d->associate_id.$date;
             
-                $master = SalaryAdjustMaster::firstOrNew([
-                    'associate_id' => $d->associate_id,
-                    'month' => $month,
-                    'year' => $year
-                ]);
-                $master->save();
-
-                $detail = new SalaryAdjustDetails();
-                $detail->salary_adjust_master_id = $master->id;
-                $detail->date                    = $date;
-                $detail->amount                  = round($d->gs * $gr,2);
-                $detail->type                    = 2;
-                $detail->comment                 = '';
-                $detail->save();
-                
-                $queue = (new ProcessUnitWiseSalary($tableName, $month, $year, $d->as_id, $day_count))
-                    ->onQueue('salarygenerate')
-                    ->delay(Carbon::now()->addSeconds(2));
-                    dispatch($queue);
-            }
+            $master = SalaryAdjustMaster::firstOrNew([
+                'associate_id' => $d->associate_id,
+                'month' => $month,
+                'year' => $year
+            ]);
+            $master->save();
+            
+            SalaryAdjustDetails::updateOrCreate(
+                [
+                    'salary_adjust_master_id' => $master->id,
+                    'date' => $date,
+                    'type' => 2,
+                ],
+                [
+                    'amount' => round($d->gs * $gr,2),
+                    'comment' => ''
+                ]   
+            );
+            
+            $queue = (new ProcessUnitWiseSalary($tableName, $month, $year, $d->as_id, $day_count))
+                ->onQueue('salarygenerate')
+                ->delay(Carbon::now()->addSeconds(2));
+                dispatch($queue);
         }
         
         return $chk;
@@ -2693,361 +2081,7 @@ class TestController extends Controller
                 ->where('as_status', 1)
                 ->get();*/
                 
-        $emp = ['18D700098P',
-            '17G700100P',
-            '18E700111P',
-            '18G700113P',
-            '17L700114P',
-            '18B700125P',
-            '16E700131P',
-            '16E700133P',
-            '16D700137P',
-            '16D700142P',
-            '16L700143P',
-            '16D700144P',
-            '16C700145P',
-            '15L700147P',
-            '16D700148P',
-            '16L700152P',
-            '16F700154P',
-            '16C700155P',
-            '15L700157P',
-            '16F700159P',
-            '16E700160P',
-            '18M700171P',
-            '18J700172P',
-            '19C700176P',
-            '19E700179P',
-            '17L700185P',
-            '17E700195P',
-            '16E065035K',
-            '16K065037K',
-            '17A065038K',
-            '17B065042K',
-            '17A000090A',
-            '12D000095A',
-            '09G000097A',
-            '17A000098A',
-            '17G000099A',
-            '18J101385N',
-            '17D101387N',
-            '16M101392N',
-            '16G101393N',
-            '16D101394N',
-            '16D101395N',
-            '16K101396N',
-            '16D101398N',
-            '16L101401N',
-            '15M101403N',
-            '18A500200O',
-            '16D101408N',
-            '16A101409N',
-            '17L500204O',
-            '17L500205O',
-            '18B500206O',
-            '16B500211O',
-            '18B500212O',
-            '18G500213O',
-            '18J500214O',
-            '18J500217O',
-            '18J500219O',
-            '16K500220O',
-            '18J500221O',
-            '18J500223O',
-            '16D500226O',
-            '16D500227O',
-            '16L500228O',
-            '15K101410N',
-            '16G500237O',
-            '18B101412N',
-            '16E500240O',
-            '17C101419N',
-            '17K101422N',
-            '15K101439N',
-            '17M101444N',
-            '16A101451N',
-            '15K101453N',
-            '16B101458N',
-            '16A101460N',
-            '16A101464N',
-            '15K101465N',
-            '16H101466N',
-            '17H075018L',
-            '16H075020L',
-            '16E075022L',
-            '15J075024L',
-            '19E101479N',
-            '17B101482N',
-            '17M101484N',
-            '19B101485N',
-            '17M101489N',
-            '19B101491N',
-            '17E101495N',
-            '19E101501N',
-            '18D101502N',
-            '18A101512N',
-            '16E101513N',
-            '18E101520N',
-            '16L101521N',
-            '16K101524N',
-            '16L101526N',
-            '18E101537N',
-            '19G700198P',
-            '18D101541N',
-            '17L101542N',
-            '19D700209P',
-            '19B700217P',
-            '17L700221P',
-            '18C700224P',
-            '17J700230P',
-            '16L700231P',
-            '16G700233P',
-            '16L700235P',
-            '16L700236P',
-            '16D700237P',
-            '16E700240P',
-            '15M700245P',
-            '16C700247P',
-            '16F700248P',
-            '16G700253P',
-            '16L700257P',
-            '19B700265P',
-            '19D700266P',
-            '18D700298P',
-            '19E700304P',
-            '17G700312P',
-            '17L700315P',
-            '19D700327P',
-            '19F700328P',
-            '17G700333P',
-            '18J700336P',
-            '18E065045K',
-            '18J700342P',
-            '16C065046K',
-            '19A000105A',
-            '18A065057K',
-            '18E065060K',
-            '17H065062K',
-            '18G000117A',
-            '17D065071K',
-            '16K065073K',
-            '16D000123A',
-            '18G065076K',
-            '21B700419P',
-            '21B000515A',
-            '21B109462N',
-            '21B000519A',
-            '21B700426P',
-            '21B700427P',
-            '21B700435P',
-            '21B109473N',
-            '21B700441P',
-            '21B109474N',
-            '21B700445P',
-            '21B109475N',
-            '21A109481N',
-            '21A700463P',
-            '21B700468P',
-            '21A700469P',
-            '19M700470P',
-            '21A109485N',
-            '21A700473P',
-            '20K075137L',
-            '21A501183O',
-            '20K109491N',
-            '20K700476P',
-            '20K700478P',
-            '19K109495N',
-            '20K700480P',
-            '19K700482P',
-            '20K700483P',
-            '20K700486P',
-            '21A501184O',
-            '21B700490P',
-            '21A700494P',
-            '20K700497P',
-            '21A700498P',
-            '21B700500P',
-            '21B700502P',
-            '21B109499N',
-            '21B109501N',
-            '20K700509P',
-            '20K109504N',
-            '19L109506N',
-            '20K109508N',
-            '20M065186K',
-            '20K000530A',
-            '19K700515P',
-            '21A109510N',
-            '20L109512N',
-            '20L700534P',
-            '20L700535P',
-            '20L700536P',
-            '20L700537P',
-            '20L700538P',
-            '21B109515N',
-            '20M501190O',
-            '20L000534A',
-            '21A000535A',
-            '20L700551P',
-            '20L700553P',
-            '19L700554P',
-            '19L700555P',
-            '20L109520N',
-            '21A700556P',
-            '20L700560P',
-            '20L000538A',
-            '20L700562P',
-            '20M109524N',
-            '20L109526N',
-            '20L700567P',
-            '20L109530N',
-            '20L700568P',
-            '19M700572P',
-            '19L700573P',
-            '20L501191O',
-            '20L700577P',
-            '20M700581P',
-            '20M501192O',
-            '20M700588P',
-            '20M700589P',
-            '20M109534N',
-            '20M109535N',
-            '20M000539A',
-            '21A700592P',
-            '19M700600P',
-            '19M700602P',
-            '19M700603P',
-            '19M700604P',
-            '20K700612P',
-            '20K700613P',
-            '21B700620P',
-            '21B700621P',
-            '21B700622P',
-            '21B700623P',
-            '21B700627P',
-            '21B700629P',
-            '21C700635P',
-            '21C700642P',
-            '21C700644P',
-            '21C700645P',
-            '21C700646P',
-            '21C700647P',
-            '21C700648P',
-            '21C110606N',
-            '21C700653P',
-            '21C700654P',
-            '21C700655P',
-            '21C700665P',
-            '21C501322O',
-            '21C700673P',
-            '21C501323O',
-            '21C700676P',
-            '21C700678P',
-            '21F700679P',
-            '21C110684N',
-            '21C700685P',
-            '21C700686P',
-            '21C110943N',
-            '21C110952N',
-            '21C111131N',
-            '21D501445O',
-            '21D111527N',
-            '21D111528N',
-            '21D111550N',
-            '21D111613N',
-            '21E112278N',
-            '21E112284N',
-            '21E112285N',
-            '21E112287N',
-            '21E112289N',
-            '21E112290N',
-            '21E112294N',
-            '21E112299N',
-            '97E112304N',
-            '21E112316N',
-            '21E065198K',
-            '21E112330N',
-            '21F112475N',
-            '21F112477N',
-            '21F112479N',
-            '21F112483N',
-            '21F112484N',
-            '21F112485N',
-            '21F112486N',
-            '21F112501N',
-            '21F112590N',
-            '21F112592N',
-            '21F112593N',
-            '21F112608N',
-            '21F112663N',
-            '21F112664N',
-            '21F112665N',
-            '21F065200K',
-            '21F000597A',
-            '21F112689N',
-            '21F112890N',
-            '21F112891N',
-            '21F112893N',
-            '21F112894N',
-            '21F112895N',
-            '21F112896N',
-            '21F112897N',
-            '21F113005N',
-            '21F113024N',
-            '21F065210K',
-            '21F113026N',
-            '21F113027N',
-            '21F113030N',
-            '21F113031N',
-            '21F501742O',
-            '21F113475N',
-            '21F113476N',
-            '21F113478N',
-            '21F065217K',
-            '21F065218K',
-            '21F113479N',
-            '21F113480N',
-            '21F113514N',
-            '21F065219K',
-            '21F113515N',
-            '21F113530N',
-            '21F113532N',
-            '21F113534N',
-            '21F113544N',
-            '21F113548N',
-            '21F113549N',
-            '21F113550N',
-            '21F113553N',
-            '21F113555N',
-            '21F113564N',
-            '21F113565N',
-            '21F113566N',
-            '21F113568N',
-            '21F113569N',
-            '21F000616A',
-            '21F113572N',
-            '21F113573N',
-            '21F113574N',
-            '21F113600N',
-            '21F113669N',
-            '21F113675N',
-            '21F000623A',
-            '18B000193A',
-            '21F113547N',
-            '21B113477N',
-            '21G113834N',
-            '21G065230K',
-            '21G065231K',
-            '21G113832N',
-            '21G113835N',
-            '21G113827N',
-            '21G113825N',
-            '21G113833N',
-            '21G113831N',
-            '21G113828N',
-            '21G113829N'
-            ];
+        $emp = [];
         $emp =  DB::table('hr_as_basic_info as b')
                 ->where('b.as_unit_id', 8)
                 ->whereNotIn('associate_id',$emp)
@@ -3103,11 +2137,11 @@ class TestController extends Controller
     
     public function makeHoliday()
     {
-        $first_day = date('Y-07-31');
-        $day_count = 31;
+        $first_day = date('Y-09-30');
+        $day_count = 30;
         $date_by_day = [];
-        for ($i = 31; $i <= $day_count; $i++) {
-            $date = date('Y/07').'/'.$i;
+        for ($i = 1; $i <= $day_count; $i++) {
+            $date = date('Y/09').'/'.$i;
             
             $date = date('Y-m-d', strtotime($date));
             $day = date('D', strtotime($date));
@@ -3118,8 +2152,8 @@ class TestController extends Controller
         
         
         $users = DB::table('hr_as_basic_info')
-                    ->where('as_unit_id', 8)
-                    ->where('as_doj','>=','2021-06-01')
+                    ->where('as_unit_id', 2)
+                    ->where('as_doj','>=','2021-08-01')
                     ->pluck('associate_id')->toArray();
         /*DB::table('holiday_roaster')
                 ->where('month',04)
@@ -3130,7 +2164,7 @@ class TestController extends Controller
         $holiday = DB::table('hr_roaster_holiday as r')
             ->select('r.*','b.associate_id')
             ->where('b.shift_roaster_status', 1)
-            ->whereIn('b.as_unit_id', [8])
+            ->whereIn('b.as_unit_id', [2])
             ->leftJoin('hr_as_basic_info as b','b.as_id','r.as_id')
             ->get();
 
@@ -3148,7 +2182,7 @@ class TestController extends Controller
                 DB::raw("CONCAT(date,as_id) AS pp"),
                 'remarks'
             )
-            ->where('month', '07')
+            ->where('month', '09')
             ->where('year', date('Y'))
             ->get()
             ->keyBy('pp');
@@ -3164,7 +2198,7 @@ class TestController extends Controller
 
                             $ins[$v.$h->associate_id] = array(
                                 'year'  => date('Y'),
-                                'month' => '07',
+                                'month' => '09',
                                 'as_id' => $h->associate_id,
                                 'date'  =>  $v,
                                 'remarks'   => 'Holiday',
@@ -3201,10 +2235,10 @@ class TestController extends Controller
             
             return $errors;
     
-    }
+}
 
-    public function setIncrementMonth()
-    {
+public function setIncrementMonth()
+{
         $data = DB::table('hr_as_basic_info')
             ->select('associate_id','as_doj','as_emp_type_id')
             ->get();

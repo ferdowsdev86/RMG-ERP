@@ -468,6 +468,7 @@ class SalaryRepository implements SalaryInterface
                     $presentOtDate = [];
                     if(isset($rosterPlanner['presentOt']) && count($rosterPlanner['presentOt']) > 0){
                         $presentOtDate = array_keys($rosterPlanner['presentOt']);
+                        // dd($presentOtDate);
                         $oneGross = round($getBenefit->ben_current_salary/date('t', strtotime($row['yearMonth'].'-01')));
                         $master = SalaryAdjustMaster::firstOrNew([
                             'associate_id' => $getEmployee->associate_id,
@@ -477,29 +478,28 @@ class SalaryRepository implements SalaryInterface
                         $master->save();
                         foreach($rosterPlanner['presentOt'] as $date => $comment){
                             
-                            SalaryAdjustDetails::updateOrCreate(
-                                [
+                            SalaryAdjustDetails::insertOrIgnore([
                                     'salary_adjust_master_id' => $master->id,
                                     'date' => $date,
                                     'type' => 2,
-                                ],
-                                [
                                     'amount' => $oneGross,
                                     'comment' => $comment
-                                ]   
-                            );
+                                  
+                                ]);
 
                         }
                         
                     }
                     // remove another date salary adjust
-                    SalaryAdjustDetails::
-                        join('hr_salary_adjust_master', 'hr_salary_adjust_details.salary_adjust_master_id', 'hr_salary_adjust_master.id')
-                        ->where('hr_salary_adjust_master.month', $month)
-                        ->where('hr_salary_adjust_master.year', $year)
-                        ->where('hr_salary_adjust_details.type', 2)
-                        ->whereNotIn('hr_salary_adjust_details.date', $presentOtDate)
-                        ->delete();
+                    // $d = SalaryAdjustDetails::
+                    //     join('hr_salary_adjust_master', 'hr_salary_adjust_details.salary_adjust_master_id', 'hr_salary_adjust_master.id')
+                    //     ->where('hr_salary_adjust_master.associate_id', $getEmployee->associate_id)
+                    //     ->where('hr_salary_adjust_master.month', $month)
+                    //     ->where('hr_salary_adjust_master.year', $year)
+                    //     ->where('hr_salary_adjust_details.type', 2)
+                    //     ->whereNotIn('hr_salary_adjust_details.date', $presentOtDate)
+                    //     ->get();
+                    // return ($d);
                 }
                 
                 // attendance count like - present, holiday, leave, absent, late etc.

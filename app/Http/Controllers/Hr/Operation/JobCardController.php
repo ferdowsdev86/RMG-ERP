@@ -73,6 +73,10 @@ class JobCardController extends Controller
                 $checkDay = 'OT';
                 $status = 2; //ot
             }
+            if($activity['otPresentDate'] && array_key_exists($date, $activity['otPresentDate'])){
+                $checkDay = 'OT';
+                $status = 2; //ot
+            }
             // in time
             if (strpos($intime, ':') !== false) {
                 list($one,$two,$three) = array_pad(explode(':',$intime),3,0);

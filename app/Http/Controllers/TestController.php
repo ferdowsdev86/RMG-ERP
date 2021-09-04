@@ -64,7 +64,7 @@ class TestController extends Controller
     {
         
 
-        //return $this->processLeftSalary();
+        return $this->gross2pay();
         return '';
         
     }
@@ -2585,7 +2585,7 @@ class TestController extends Controller
     public function gross2pay()
     {
 
-        $date = '2021-07-20';
+        $date = '2021-08-15';
         $month =  date('m', strtotime($date));
         $year  = date('Y', strtotime($date));
         $gr = 2;
@@ -2609,7 +2609,7 @@ class TestController extends Controller
                  //->leftJoin('holiday_roaster as h', 'h.as_id', 'b.associate_id')
                  ->leftJoin('hr_benefits as ben', 'ben.ben_as_id', 'b.associate_id')
                  //->whereIn('b.associate_id',['19C101174N'])
-                 ->where('b.as_subsection_id',108)
+                // ->where('b.as_subsection_id',108)
                  //->where('h.remarks','OT')
                  //->where('b.as_ot',1)
                  //->where('b.shift_roaster_status', 0)

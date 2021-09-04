@@ -238,7 +238,12 @@ class OvertimeRepository
 		$minutes = (isset($minexp[1]) ? $minexp[1] : 0);
 		$hour    = floatval('0.'.$minutes);
 
-		if($hour >= 0.75) $hour = 1;
+		if($hour > 0.16667 && $hour <= 0.75) $hour = $hour;
+	    else if($hour >= 0.75) $hour = 1;
+	    else $hour = 0;
+
+	    
+		// if($hour >= 0.75) $hour = 1;
 	    
 	    if($hour > 0 && $hour < 1){
 	    	$inMin = (int)round($hour*60);

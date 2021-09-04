@@ -76,6 +76,29 @@ class TestXYZController extends Controller
         return $data;
     }
 
+    public function otNewCheck($value='')
+    {
+        $tb = 'hr_attendance_mbm';
+        $get = DB::table($tb)
+        ->where('in_date','>=', '2021-08-01')
+        ->where('in_date','<=', '2021-08-31')
+        ->where('ot_hour', '>', 0)
+        ->get();
+
+        $da = [];
+        foreach($get as $d){
+            $ex = explode('.', $d->ot_hour);
+            if($ex[1] > 0 && $ex[1] < 170){
+                if($v->in_time && $v->out_time){
+                    $queue = (new ProcessAttendanceOuttime($tb, $d->id, 1))
+                        ->delay(Carbon::now()->addSeconds(2));
+                        dispatch($queue);
+                } 
+            }
+        }
+        return $da;
+    }
+
     public function shiftUpdate()
     {
         $data[] = DB::table('hr_as_basic_info')
@@ -3554,6 +3577,12 @@ class TestXYZController extends Controller
         ->where('m.in_date', '2021-08-15')
         ->get();
         return $get;
+    }
+
+    public function salaryRemoveAndStatusChange($value='')
+    {
+        // $getEmployee = DB::table('hr_as_basic_info')
+        // ->where('')
     }
 
     public function otFastivalPayment()

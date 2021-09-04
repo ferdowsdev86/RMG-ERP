@@ -147,7 +147,23 @@ class FileController extends Controller
 		    }else if($input['files'] == 'job_application'){
 		        $view = view('hr.employee.files.job_application', $data)->render();
 		    }else if($input['files'] == 'appointment_letter'){
-		        $view = view('hr.employee.files.appointment_letter_bn', $data)->render();
+		    	// divide into two group
+		    	$bangla = collect($data['employees'])->filter(function($q){
+		    		return $q->as_emp_type_id ==3;
+		    	});
+		    	if(count($bangla) > 0){
+		    		$data['employees'] = $bangla;
+			        $view = view('hr.employee.files.appointment_letter_bn', $data)->render();
+		    	}
+
+		    	$english = collect($data['employees'])->filter(function($q){
+		    		return $q->as_emp_type_id !=3;
+		    	});
+		    	if(count($english) > 0){
+		    		$data['employees'] = $english;
+			        $view .= view('hr.employee.files.appointment_letter_en', $data)->render();
+		    	}
+
 		    }else if($input['files'] == 'nominee'){
 		        $view = view('hr.employee.files.nominee', $data)->render();
 		    }else if($input['files'] == 'background_verification'){
@@ -159,6 +175,7 @@ class FileController extends Controller
 	        ]);
 
         }catch(\Exception $e){
+        	dd($e);
         	return response(['msg' => $e->getMessage()]);
         }
 

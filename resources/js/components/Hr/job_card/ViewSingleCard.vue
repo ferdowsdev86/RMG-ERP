@@ -220,12 +220,21 @@
 
                 // special attendance
                 if(Object.keys(data.specialAttDate).includes(self.date)){
+                    let spInTime = '';
+                    if(data.specialAttDate[self.date].in_time != null){
+                        spInTime = moment(data.specialAttDate[self.date].in_time).format('HH:mm:ss');
+                    }
+                    let spOutTime = '';
+                    if(data.specialAttDate[self.date].out_time != null){
+                        spOutTime = moment(data.specialAttDate[self.date].out_time).format('HH:mm:ss');
+                    }
+                    
                     self.specialAtt = {
                         id: data.specialAttDate[self.date].id,
                         as_id: data.specialAttDate[self.date].as_id,
                         in_date: self.date,
-                        in_time: moment(data.specialAttDate[self.date].in_time).format('HH:mm:ss'),
-                        out_time: moment(data.specialAttDate[self.date].out_time).format('HH:mm:ss'),
+                        in_time: spInTime,
+                        out_time: spOutTime,
                         ot: self.$helpers.numberToTimeClockFormat(data.specialAttDate[self.date].ot_hour),
                         hr_shift_code:data.specialAttDate[self.date].hr_shift_code,
                         editStatus:0

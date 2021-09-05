@@ -64,7 +64,11 @@ class TestController extends Controller
     {
         
 
+<<<<<<< HEAD
+        return $this->gross2pay();
+=======
         return $this->processLeftSalary();
+>>>>>>> 99db56dce0776251f3882d6707539dd9d7ab7bda
         return '';
         
     }
@@ -1996,7 +2000,11 @@ class TestController extends Controller
                  //->leftJoin('holiday_roaster as h', 'h.as_id', 'b.associate_id')
                  ->leftJoin('hr_benefits as ben', 'ben.ben_as_id', 'b.associate_id')
                  //->whereIn('b.associate_id',['19C101174N'])
+<<<<<<< HEAD
+                // ->where('b.as_subsection_id',108)
+=======
                  //->where('b.as_subsection_id',108)
+>>>>>>> 99db56dce0776251f3882d6707539dd9d7ab7bda
                  //->where('h.remarks','OT')
                  //->where('b.as_ot',1)
                  //->where('b.as_status', 1)

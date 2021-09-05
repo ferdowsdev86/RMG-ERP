@@ -1268,7 +1268,7 @@ class IncrementController extends Controller
         foreach ($increment as $key => $v) {
             if(isset($v['status'])){
 
-                if(($v['amount'] > 0 && $request->level == 'level_3') || $request->level != 'level_3' || $v['desgn'] != ''){
+                if(($v['amount'] > 0 && $request->level == 'level_3') || $request->level != 'level_3'){
                     $update[$key]['data'] = array(
                         $request->level.'_approval' => auth()->id(),
                         $request->level.'_amount' => $v['amount'],
@@ -1335,33 +1335,32 @@ class IncrementController extends Controller
         foreach ($increment as $key => $v) {
             $ben = $benefits[$v->associate_id];
             $eligible = date('Y-m-d',strtotime(date('Y').'-'.$ben->month.'-01'));
-            if($v->level_3_amount > 0){
-                $inc = new Increment();
-                $inc->associate_id = $v->associate_id;
-                $inc->current_salary = $v->current_salary;
-                $inc->increment_type = $v->increment_type;
-                $inc->increment_amount = $v->level_3_amount ;
-                $inc->amount_type = 1 ;
-                $inc->eligible_date =  $eligible;
-                $inc->effective_date = $v->effective_date;
-                $inc->applied_date = $v->effective_date;
-                $inc->status = 0 ;
-                $inc->created_by = auth()->id();
+
+            $inc = new Increment();
+            $inc->associate_id = $v->associate_id;
+            $inc->current_salary = $v->current_salary;
+            $inc->increment_type = $v->increment_type;
+            $inc->increment_amount = $v->level_3_amount ;
+            $inc->amount_type = 1 ;
+            $inc->eligible_date =  $eligible;
+            $inc->effective_date = $v->effective_date;
+            $inc->applied_date = $v->effective_date;
+            $inc->status = 0 ;
+            $inc->created_by = auth()->id();
+            $inc->save();
+
+            $amount = $v->current_salary + $v->level_3_amount;
+            
+            if($inc->effective_date <= date('Y-m-d')){
+                $this->reflectBenefit($ben, $amount, $v->associate_id, $inc->effective_date);
+                $inc->status = 1 ;
                 $inc->save();
 
-                $amount = $v->current_salary + $v->level_3_amount;
-                
-                if($inc->effective_date <= date('Y-m-d')){
-                    $this->reflectBenefit($ben, $amount, $v->associate_id, $inc->effective_date);
-                    $inc->status = 1 ;
-                    $inc->save();
-
-                    // reflect arear
-                    if(date('m',strtotime($inc->effective_date)) != date('m')){
-                        $this->reflectArear($v->associate_id,$inc->effective_date,$v->level_3_amount,$ben->as_unit_id);
-                    }
-                    
+                // reflect arear
+                if(date('m',strtotime($inc->effective_date)) != date('m')){
+                    $this->reflectArear($v->associate_id,$inc->effective_date,$v->level_3_amount,$ben->as_unit_id);
                 }
+                
             }
 
             if($v->designation_id){

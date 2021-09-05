@@ -850,5 +850,11 @@ class AttendanceRepository
 
 	}
 
+	public function getEmployeePresntOnFestivalHoliday($associateId, $startDate, $endDate = null)
+	{
+		$employee = get_employee_by_id($associateId);
+		$attTable = get_att_table($employee->as_unit_id);
+	}
+
 
 }

@@ -39,6 +39,8 @@ class PartialSalaryRepository
     	'adjust' => 0
     ];
 
+    protected $status;
+
     protected $dayCount = 0;
 
     protected $structure = [
@@ -95,6 +97,7 @@ class PartialSalaryRepository
     	try{
     		$this->employee = $employee;
     		$this->salaryDate = $salary_date;
+            $this->status = $status;
 
     		// dont break the sequence
     		return $this->initiate()
@@ -141,6 +144,7 @@ class PartialSalaryRepository
         $this->structure['as_id'] = $this->employee->associate_id;
         $this->structure['month'] = $this->month;
         $this->structure['year'] = $this->year;
+        $this->structure['emp_status'] = $this->status;
         
         $this->structure['ot_status'] = $this->employee->as_ot;
         $this->structure['designation_id'] = $this->employee->as_designation_id;

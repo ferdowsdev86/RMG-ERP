@@ -194,7 +194,7 @@ class LeaveRepository
         $year  = date('Y', strtotime($nMonth));
         $days  = ($date == null)?date('d'):date('t',strtotime($nMonth));
 
-        return (new ProcessUnitWiseSalary($table, $month, $year, $as_id, $days))
+        $queue = (new ProcessUnitWiseSalary($table, $month, $year, $as_id, $days))
             ->onQueue('salarygenerate')
             ->delay(Carbon::now()->addSeconds(2));
             dispatch($queue);

@@ -226,8 +226,9 @@
                     }
                     let spOutTime = '';
                     if(data.specialAttDate[self.date].out_time != null){
-                        spInTime = moment(data.specialAttDate[self.date].out_time).format('HH:mm:ss');
+                        spOutTime = moment(data.specialAttDate[self.date].out_time).format('HH:mm:ss');
                     }
+                    
                     self.specialAtt = {
                         id: data.specialAttDate[self.date].id,
                         as_id: data.specialAttDate[self.date].as_id,

@@ -334,8 +334,11 @@ class JobCardController extends Controller
             $dt['ot_hour'] = $otHour;
             $dt['in_time'] = $intime;
             $dt['out_time'] = $outtime;
-            
-            DB::table('hr_att_special')->where('id', $input['id'])->update($dt);
+            if($input['in_time'] == null && $input['out_time'] == null){
+                DB::table('hr_att_special')->where('id', $input['id'])->delete();
+            }else{
+                DB::table('hr_att_special')->where('id', $input['id'])->update($dt);
+            }
             $month = date('m', strtotime($input['in_date']));
             $year = date('Y', strtotime($input['in_date']));
             $totalDay = date('t', strtotime($input['in_date']));

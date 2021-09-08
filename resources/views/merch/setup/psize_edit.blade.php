@@ -44,11 +44,11 @@
                             @endphp
                             
                             <div class="tab-pane fade {{ $count==1?'active show':'' }}" id="ia{{ $count }}" role="tabpanel" aria-labelledby="ia{{ $count }}-tab">
-                                <p><input id="checkbox-{{ $checkKey }}" style="position: relative;top: 3px;" type="checkbox" class="checkBoxGroup checkbox-{{ $checkKey }}" onclick="checkAllGroup('{{ $checkKey }}', this.id)"/> Check All</p>
+                                
                                 <ul class="checkbox">
                                     
                                     <div class="">
-                                        
+                                        <li><input id="checkbox-{{ $checkKey }}" style="position: relative;top: 3px;" type="checkbox" class="checkBoxGroup checkbox-{{ $checkKey }}" onclick="checkAllGroup('{{ $checkKey }}', this.id)"/> Check All</li>
                                         @php $digitCount = 0; @endphp
                                         <div class="row">
                                             

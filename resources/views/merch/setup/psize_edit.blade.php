@@ -28,6 +28,8 @@
                             </li>
                         @endforeach
                         
+                        
+                        
                       </ul>
                    </div>
                 </div>
@@ -38,13 +40,18 @@
                             @php
                                 $new_dxd = [];
                                 $count += 1;
+                                $checkKey = str_replace('/', 'extra', $key);
                             @endphp
+                            
                             <div class="tab-pane fade {{ $count==1?'active show':'' }}" id="ia{{ $count }}" role="tabpanel" aria-labelledby="ia{{ $count }}-tab">
-                                
+                                <p><input id="checkbox-{{ $checkKey }}" style="position: relative;top: 3px;" type="checkbox" class="checkBoxGroup checkbox-{{ $checkKey }}" onclick="checkAllGroup('{{ $checkKey }}', this.id)"/> Check All</p>
                                 <ul class="checkbox">
+                                    
                                     <div class="">
+                                        
                                         @php $digitCount = 0; @endphp
                                         <div class="row">
+                                            
                                         @foreach($dg as $k=>$g)
                                             @php
                                                 if(in_array($key, ['DxD','D/D','D/L','DL'])) {
@@ -64,13 +71,14 @@
                                                         @if($digitCount == 0)
                                                             <div class="col-sm-12 row p-0">
                                                                 <li class="col-sm-2 col-xs-2" style="font-size: 11px; padding-top: 5px; ">{{ $g->size.'-'.(int)($g->size+9) }}</li>
+                                                                
                                                             
                                                             </div>
                                                             
                                                         @endif
                                                         <div class="col-sm-2 col-xs-2" style="background-color: #dbdbdb; padding-right: 0">
                                                            <li class=''>
-                                                            <input type='checkbox' class='group-input-size' name="selected_size[]" id="size_{{ $g->id }}" value="{{ $g->id }}"  {{ in_array($g->id,$s_id)!==false?'checked="checked':'' }}/>
+                                                            <input type='checkbox' class="group-input-size checkbox-sync in-{{ $checkKey }}" name="selected_size[]" id="size_{{ $g->id }}" value="{{ $g->id }}"  {{ in_array($g->size,$s_id)!==false?'checked':'' }}/>
                                                            <label for="size_{{ $g->id }}">{{ $g->size }}</label>
                                                            </li> 
                                                         </div>
@@ -85,13 +93,13 @@
                                                         @endif
                                                     @else
                                                         <li class='col-sm-2 col-xs-2 pr-0'>
-                                                            <input type='checkbox' class='group-input-size' name="selected_size[]" id="size_{{ $g->id }}" value="{{ $g->id }}" {{ in_array($g->id,$s_id)!==false?'checked="checked':'' }} />
+                                                            <input type='checkbox' class="group-input-size checkbox-sync in-{{ $checkKey }}" name="selected_size[]" id="size_{{ $g->id }}" value="{{ $g->id }}" {{ in_array($g->size,$s_id)!==false?'checked':'' }} />
                                                            <label for="size_{{ $g->id }}">{{ $g->size }}</label>
                                                         </li>
                                                     @endif
                                                 @else
                                                     <li class='col-sm-2 col-xs-2 pr-0'>
-                                                        <input type='checkbox' class='group-input-size' name="selected_size[]" id="size_{{ $g->id }}" value="{{ $g->id }}" {{ in_array($g->id,$s_id)!==false?'checked="checked':'' }}/>
+                                                        <input type='checkbox' class="group-input-size checkbox-sync in-{{ $checkKey }}" name="selected_size[]" id="size_{{ $g->id }}" value="{{ $g->id }}" {{ in_array( $g->size ,$s_id)!==false?'checked':'' }}/>
                                                        <label for="size_{{ $g->id }}">{{ $g->size }}</label>
                                                     </li>
                                                 @endif
@@ -120,9 +128,10 @@
                                                     </div>
                                                     <div class="col-sm-10 row col-xs-12">
                                                     @foreach($new_dx as $n_key=>$new_d)
+                                                    
                                                         <li class='col-sm-2 col-xs-2 pr-0' style="font-size: 11px;">
-                                                            <input type='checkbox' class='group-input-size' name="selected_size[]" id="size_{{ $new_d->id }}" value="{{ $new_d->id }}" {{ in_array($g->id,$s_id)!==false?'checked="checked':'' }} style="position: relative !important;"/>
-                                                            <label style="font-size: 11px;" for="size_{{ $new_d->id }}">{{ $new_d->size }}</label>
+                                                            <input type='checkbox' class="group-input-size checkbox-sync in-{{ $checkKey }}" name="selected_size[]" id="size_{{ $new_d->id }}" value="{{ $new_d->id }}" {{ in_array($new_d->size,$s_id)!==false?'checked':'' }} style="position: relative !important;"/>
+                                                            <label style="font-size: 11px;" for="size_{{ $new_d->id }}">{{ $new_d->size }} </label>
                                                         </li>
                                                     @endforeach
                                                     </div>
@@ -142,3 +151,53 @@
         </div>
     </div>
 </div>
+<script>
+    function checkAllGroup(val, id){
+        
+        if($("#"+id).is(':checked')){ 
+            $('.in-'+val).each(function() {
+                $(this).prop("checked", true);
+            });
+        }else{
+            $('.in-'+val).each(function() {
+                $(this).prop("checked", false);
+            });
+        }
+        
+        // if($(val).is(':checked')){
+        //     $('.checkbox-sync').prop("checked", true);
+        // }else{
+        //     $('.checkbox-sync').prop("checked", false);
+        // }
+    }
+    $(document).on('click', 'input:checkbox', function() {
+        var selectedClass = $(this).attr('class');
+        var selectExplode = selectedClass.split(' ');
+
+        var lastSelectClass = selectExplode[selectExplode.length - 1];
+        
+        var allCheck = lastSelectClass.replace("in", "checkbox");
+       
+        if(lastSelectClass !== allCheck){
+            if(!this.checked) {
+                $('#'+allCheck).prop('checked', false);
+            }
+            else {
+                //var numChecked = $('.'+lastSelectClass+'input:checkbox:checked').length;
+                var numChecked = document.querySelectorAll('.'+lastSelectClass+':checked').length;
+                
+                var numTotal = $('.'+lastSelectClass).length;
+                //console.log(numChecked)
+                
+                //console.log(numTotal)
+                if(numTotal == numChecked) {
+                    $('#'+allCheck).prop('checked', true);
+                }
+
+                
+            }
+        }
+        
+        
+    });
+</script>

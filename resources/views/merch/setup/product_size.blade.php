@@ -197,7 +197,7 @@
                       <td>
                         <div class="btn-group">
 
-                          <a type="button" href="{{ url('merch/setup/productsizedit/'.$prod->id) }}"class='btn btn-sm btn-success'><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                          <a type="button" href="{{ url('merch/setup/productsizedit/'.$prod->id) }}"class='btn btn-sm btn-primary'><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                           <a href="{{ url('merch/setup/productsizedelete/'.$prod->id) }}" type="button" class='btn btn-sm btn-danger bigger-120' onclick="return confirm('Are you sure you want to delete this Product Size?');"><i class="fa fa-trash" aria-hidden="true"></i></a>
                         </div>
                       </td>

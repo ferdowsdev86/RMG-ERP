@@ -46,6 +46,9 @@
     </script>
 
     <style>
+        /* .content-page{
+            background: #e0ebeb !important;
+        } */
         @media only screen and (max-width: 990px) {
 
             div#breadcrumbs {
@@ -53,6 +56,7 @@
             }
 
         }
+        
     </style>
 </head>
 <body class="@if(request()->segment(3) =='bom' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='po-bom') sidebar-main-menu @endif">

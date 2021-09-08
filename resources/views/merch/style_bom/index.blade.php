@@ -15,6 +15,7 @@
         .select2 {
             width: 100px !important;
         }
+
     </style>
 @endpush
 <div class="main-content">
@@ -29,26 +30,27 @@
                   <a href="#">Style</a>
               </li>
               <li class="active">Style BOM</li>
+
               <li class="top-nav-btn">
                 <a class="btn btn-sm btn-info hidden-print" href="/merch/style/bom-single-view/{{ $id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                   <i class="fa fa-file-excel-o"></i>
                 </a>
                 <a href='{{ url("merch/style/costing/$style->stl_id")}}' class="btn btn-outline-success btn-sm pull-right"> @if($style->costing_status == 1) <i class="fa fa-edit"></i> Edit Costing @else <i class="fa fa-plus"></i> Add Costing @endif</a>
-                <a href="{{ url('merch/style/style_list')}}" class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> Style List</a> &nbsp;
-                </li>
+                <a href="{{ url('merch/style/style_list')}}" class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> Style List </a> &nbsp;
+              </li>
             </ul><!-- /.breadcrumb -->
+            
+        </div>
+        <div>
+              @include('merch.common.style_info')
         </div>
 
         <div class="page-content">
             <input type="hidden" id="base_url" value="{{ url('/') }}">
             <input type="hidden" id="blade_type" value="style">
             <div class="row">
-              <div class="col-12">
-                <div class="panel panel-success">
-                    <div class="panel-body pb-2">
-                        @include('merch.common.style_info')
-                    </div>
-                </div>
+              <div class="col-md-12 col-sm-6 col-xs-8">
+               
                 <div class="panel panel-info table-list-section" id='styledetail'>
                         <form class="form-horizontal" role="form" method="post" id="bomForm">
                             <input type="hidden" name="stl_id" value="{{ $style->stl_id }}">

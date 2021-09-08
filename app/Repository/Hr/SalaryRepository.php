@@ -469,7 +469,7 @@ class SalaryRepository implements SalaryInterface
                     if(isset($rosterPlanner['presentOt']) && count($rosterPlanner['presentOt']) > 0){
                         $presentOtDate = array_keys($rosterPlanner['presentOt']);
                         // dd($presentOtDate);
-                        $oneGross = round($getBenefit->ben_current_salary/date('t', strtotime($row['yearMonth'].'-01')));
+                        $oneGross = ($getBenefit->ben_current_salary/date('t', strtotime($row['yearMonth'].'-01')));
                         $master = SalaryAdjustMaster::firstOrNew([
                             'associate_id' => $getEmployee->associate_id,
                             'month' => $month,
@@ -482,8 +482,8 @@ class SalaryRepository implements SalaryInterface
                                     'salary_adjust_master_id' => $master->id,
                                     'date' => $date,
                                     'type' => 2,
-                                    'amount' => $oneGross,
-                                    'comment' => $comment
+                                    'amount' => number_format((float)$oneGross, 2, '.', ''),
+                                    'comment' => $comment!='BM'?$comment:''
                                   
                                 ]);
 

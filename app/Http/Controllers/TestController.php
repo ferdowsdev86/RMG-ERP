@@ -63,12 +63,7 @@ class TestController extends Controller
     public function test()
     {
         
-
-<<<<<<< HEAD
-        return $this->gross2pay();
-=======
         return $this->processLeftSalary();
->>>>>>> 99db56dce0776251f3882d6707539dd9d7ab7bda
         return '';
         
     }
@@ -1577,14 +1572,14 @@ class TestController extends Controller
     
     public function processLeftSalary()
     {
-        $data = DB::table('hr_attendance_mbm as a')
+        $data = DB::table('hr_attendance_aql as a')
         ->select('b.associate_id', DB::raw('max(in_date) as in_date'))
         ->leftJoin('hr_as_basic_info as b','b.as_id','a.as_id')
         ->where('in_date', '>=', '2021-08-01')
         ->where('in_date', '<=', '2021-08-31')
         ->whereIn('b.as_status',[2,5])
         ->where('b.as_status_date', '<=', '2021-08-31')
-        ->where('b.associate_id','21F501709O')
+        // ->where('b.associate_id','20M109939N')
         ->groupBy('a.as_id')
         ->pluck('in_date','associate_id');
         
@@ -1609,13 +1604,13 @@ class TestController extends Controller
             ->whereIn('emp_status',[2,5])
             ->whereIn('as_id', array_keys($data))
             ->pluck('as_id');
-*/
+        */
         
         $datas = Employee::whereIn('associate_id', collect($data)->keys()->toArray())
             ->leftJoin('hr_benefits as ben', 'hr_as_basic_info.associate_id','ben.ben_as_id')
             ->get();
             
-            
+          
         $ids = collect($datas)->pluck('associate_id');
 
         $ben = DB::table('hr_all_given_benefits')
@@ -1641,9 +1636,10 @@ class TestController extends Controller
             $h[$v->associate_id] = $dt;
             
             //return $dt;
-            $pq = $this->partialSalaryRepository->process($v, $dt ,$v->as_status);
+            $sp = clone $this->partialSalaryRepository;
+            $pq = $sp->process($v, $dt ,$v->as_status);
             
-            dd($pq);
+            //dd($pq);
             
             
             
@@ -2000,11 +1996,7 @@ class TestController extends Controller
                  //->leftJoin('holiday_roaster as h', 'h.as_id', 'b.associate_id')
                  ->leftJoin('hr_benefits as ben', 'ben.ben_as_id', 'b.associate_id')
                  //->whereIn('b.associate_id',['19C101174N'])
-<<<<<<< HEAD
-                // ->where('b.as_subsection_id',108)
-=======
                  //->where('b.as_subsection_id',108)
->>>>>>> 99db56dce0776251f3882d6707539dd9d7ab7bda
                  //->where('h.remarks','OT')
                  //->where('b.as_ot',1)
                  //->where('b.as_status', 1)

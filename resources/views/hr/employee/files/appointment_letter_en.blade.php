@@ -111,9 +111,15 @@
             <p style="margin-bottom:5px;"><b>5. Confirmation of Appointment:</b>  On successful completion of probationary period, you shall be confirmed in appointment for the said position.</p>
 
             <p style="margin-bottom:5px;"><b>6. Termination of Appointment:</b>  (a) During the probationary period, the appointment may be terminated by either party by giving 14 (Fourteen) days’ notice; (b) After confirmation, the appointment may be terminated by either party (without assigning any reasons, whatsoever), by giving 60 (Sixty) days’ notice or payment in lieu of notice thereof; (c) Without prejudice to any other remedies the Company may have against you, the Company shall have the right at any time to dismiss/terminate this employment forthwith by following due process of law, in case of having violated the Compliance norms provided under the “ZERO TOLERANCE POLICY” of the Company.</p>
+            @php
+                $shiftStart = date('H:i', strtotime($emp->hr_shift_start_time))??'';
+                $shiftEnd = date('H:i', strtotime($emp->hr_shift_end_time))??'';
+                $shiftBreak = $emp->hr_shift_break_time??0;
+                $breakStart = '13:00';
+                $breakEnd = \Carbon\Carbon::parse(date('Y-m-d').' 13:00:00')->addMinutes($shiftBreak)->format('H:i');
+            @endphp
 
-
-            <p style="margin-bottom:5px;"><b>7. Work Schedule:</b> Your work week shall be from Saturday through Thursday from 8:00 am to 6:00 pm with 1.00 hour lunch break from 1:00 pm to 2:00 pm. However, work schedule may vary according to the designated departmental requirements.</p>
+            <p style="margin-bottom:5px;"><b>7. Work Schedule:</b> Your work week shall be from Saturday through Thursday from {{ $shiftStart }} to {{ $shiftEnd }} with {{ $shiftBreak }} minute lunch break from {{ $breakStart }} to {{ $breakEnd }}. However, work schedule may vary according to the designated departmental requirements.</p>
 
             <p style="margin-bottom:5px;"><b>8. Place of Posting:</b> Your place of posting shall be at {{$un['name']}}, {{$un['address']}}, Bangladesh.</p>
 

@@ -21,7 +21,7 @@ use App\Repository\Hr\SalaryRepository;
 use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
-use DB;
+use DB,File;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Spatie\Activitylog\Models\Activity;
@@ -39,7 +39,7 @@ class TestXYZController extends Controller
     }
     public function rfidUpdate()
     {
-        return $this->empAbsentStart();
+        
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')

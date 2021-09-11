@@ -1,6 +1,7 @@
-@extends('merch.index')
-@section('content')
-<div class="main-content">
+@extends('merch.layout')
+@section('title', 'Size Edit')
+@section('main-content')
+
   @push('css')
     <style>
       fieldset.group  {
@@ -63,6 +64,7 @@
                 </li>
 
                 <li class="active">Size Group Update</li>
+                <li class="top-nav-btn"><a class="pull-right healine-panel" href="{{ url('merch/setup/productsize') }}" rel="tooltip" data-tooltip="Product Size List/Create" data-tooltip-location="top"><i class="fa fa-list"></i></a></li>
             </ul><!-- /.breadcrumb -->
         </div>
 
@@ -73,92 +75,86 @@
             <div class="row">
                   <!-- Display Erro/Success Message -->
 
-                <div class="col-sm-8 col-sm-offset-2">
-                  @include('inc/message')
-                  <div class="panel panel-success">
-                    <div class="panel-heading">
-                      <h6>Size Group Edit <a class="pull-right healine-panel" href="{{ url('merch/setup/productsize') }}" rel="tooltip" data-tooltip="Product Size List/Create" data-tooltip-location="top"><i class="fa fa-list"></i></a></h6>
-                    </div>
-                    <div class="panel-body">
-                      <form class="form-horizontal" role="form" method="post" action="{{ url('merch/setup/productsizeupdate')}}" enctype="multipart/form-data">
-                        {{ csrf_field() }}
-
-                        <div class="form-group">
-                              <label class="col-sm-3 control-label no-padding-right" for="product_size_group" >Buyer<span style="color: red">&#42;</span> </label>
-
-                              <div class="col-sm-9">
-                                  <div class="" >
-                                     {{ Form::select('buyer', $buyer, $Prodsizegroup_up->b_id, ['placeholder'=>'Select Buyer', 'id'=> 'buyer','class'=> 'col-xs-12','data-validation' => 'required']) }}
-                                   </div>
-                              </div>
-                        </div>
-                        <div class="form-group">
-                              <label class="col-sm-3 control-label no-padding-right" for="product_size_group" >Brand<span style="color: red">&#42;</span> </label>
-
-                              <div class="col-sm-9">
-                                  <div class="" >
-                                     <select  name='brand' id='brand' class='col-xs-12'data-validation ='required'>
-                                        @foreach($brand as $brId=>$brName)
-                                          <option value="{{$brId}}" <?php echo $brId==$Prodsizegroup_up->br_id?'selected="selected"':''; ?>>
-                                             {{$brName}}
-                                          </option>
+                <div class="col-sm-12 col-sm-offset-2">
+                        <div class="panel panel-success">
+                          <div class="panel-heading">
+                            <h6>Size Group Update</h6>
+                          </div>
+                          <div class="panel-body">
+                            @include('inc/message')
+                            <div class="row">
+                              <div class="offset-sm-2 col-sm-8">
+                                <form class="form-horizontal" role="form" method="post" action="{{ url('merch/setup/productsizeupdate')}}" enctype="multipart/form-data">
+                                    {{ csrf_field() }}
+                                    <div class="row">
+                                      <div class="col-sm-6">
+                                        <div class="form-group has-required has-float-label select-search-group">
+                                          
+                                         
+                                          {{ Form::select('buyer', $buyer, $Prodsizegroup_up->b_id, ['placeholder'=>'Select Buyer', 'id'=> 'buyer','class'=> 'form-control','required']) }}
+                                          <label for="buyer"> Buyer Name  </label>
+                                        </div>
+                                        <div class="form-group has-required has-float-label select-search-group">
+                                          
+                                          {{ Form::select('brand', $brand, $Prodsizegroup_up->br_id, ['placeholder'=>'Select Brand','id'=>'brand','class'=> 'form-control', 'required']) }}
+                                          <label for="brand"> Brand Name  </label>
+                                        </div>
+                                        
+                                        <div class="form-group has-required has-float-label select-search-group">
+                                          <select name="gender" class="form-control" id="gender" required>
+                                            <option>{{$Prodsizegroup_up->size_grp_gender}}</option>
+                                            <option value="Men's">Men's</option>
+                                            <option value="Ladies">Ladies</option>
+                                            <option value="Boys/Girls">Boys/Girls</option>
+                                            <option value="Girls">Girls</option>
+                                            <option value="Women's">Women's</option>
+                                            <option value="Men's & Ladies">Men's & Ladies</option>
+                                            <option value="Baby Boys/Girls">Baby Boys/Girls</option>
+                                          </select>
+                                          <label for="gender"> Gender  </label>
+                                        </div>
+                                        <div class="form-group">
+                                            <button class="btn btn-outline-success" type="submit">
+                                                <i class="fa fa-save"></i> Save
+                                            </button>
+                                        </div>
+                                      </div>
+                                      <div class="col-sm-6">
+                                        <div class="form-group has-required has-float-label select-search-group">
+                                          
+                                          {{ Form::select('product_type', $productType, $product_type_id, ['placeholder'=>'Select Product Type','id'=>'product_type','class'=> 'form-control', 'required']) }}
+                                          
+                                          <label for="product_type"> Product Type  </label>
+                                        </div>
+                                        <div class="form-group has-required has-float-label">
+                                          <input type="text" id="sg_name" name="sg_name" placeholder="Enter Size Group Name " class="form-control" autocomplete="off"  value="{{$Prodsizegroup_up->size_grp_name}}"/>
+                                          <label for="sg_name" > Size Group Name </label>
+                                        </div>
+          
+                                        <div class="form-group has-required has-float-label">
+                                          <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#sizeModal" style="width: 100%">Select Size Group</button>
+                                          
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <div class="row">
+                                      <div id="show_selected_sizes" style="padding-top: 10px; margin: 0px; padding-left: 0px; padding-right: 0px;">
+                                        @foreach($sizeGroups as $sz)
+                                          <button type="button" class="btn btn-sm" style="margin:2px; padding:2px;">{{$sz['mr_product_pallete_name']}}</button>
+                                          <input type="hidden" name="seleted_sizes[]" value="{{$sz['mr_product_pallete_name']}}"></input>
                                         @endforeach
-                                     </select>
-                                   </div>
+                                      </div>
+                                      
+                                    </div>
+                                    <input type="hidden" name="prod_id" value="{{$Prodsizegroup_up->id}}">
+                                </form>
                               </div>
+                            </div>
+                          </div>
                         </div>
-
-                        <div class="form-group">
-                              <label class="col-sm-3 control-label no-padding-right" for="product_type" >Product Type <span style="color: red">&#42;</span> </label>
-                              <div class="col-sm-9">
-
-                                  {{ Form::select('product_type', $productType, $product_type_id, ['placeholder'=>'Select Product Type','class'=> 'col-xs-12', 'data-validation' => 'required']) }}
-                              </div>
-                        </div>
-
-                        <div class="form-group">
-                              <label class="col-sm-3 control-label no-padding-right" for="gender" >Gender <span style="color: red">&#42;</span> </label>
-                              <div class="col-sm-9">
-                                <select name="gender" class="col-xs-12" data-validation='required'>
-                                  <option>{{$Prodsizegroup_up->size_grp_gender}}</option>
-                                   <option value="Men's">Men's</option>
-                                   <option value="Ladies">Ladies</option>
-                                   <option value="Boys/Girls">Boys/Girls</option>
-                                   <option value="Girls">Girls</option>
-                                   <option value="Women's">Women's</option>
-                                   <option value="Men's & Ladies">Men's & Ladies</option>
-                                   <option value="Baby Boys/Girls">Baby Boys/Girls</option>
-                                  </select>
-                              </div>
-                        </div>
-                        <div class="form-group">
-                              <label class="col-sm-3 control-label no-padding-right" for="sg_name" >Size Group Name <span style="color: red">&#42;</span> </label>
-                              <div class="col-sm-9">
-
-                                  <input type="text" id="sg_name" name="sg_name" placeholder="Enter Size Group Name" class="col-xs-12" data-validation="required length custom" data-validation-length="1-45"  value="{{$Prodsizegroup_up->size_grp_name}}" />
-
-                              </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="col-sm-3 control-label no-padding-right" for="sino" >Sizes<span style="color: red">&#42;</span></label>
-                            <div class="col-sm-9">
-                                <button type="button" class="btn btn-primary btn-xs size-modal" data-toggle="modal" data-target="#sizeModal" style="display: block; width: 100%">Select Size</button>
-                                <div class="col-xs-10" id="show_selected_sizes" style="padding-top: 10px; margin: 0px; padding-left: 0px; padding-right: 0px;">
-                                    @foreach($sizeGroups as $sz)
-                                        <button type="button" class="btn btn-sm" style="margin:2px; padding:2px;">{{$sz['mr_product_pallete_name']}}</button>
-                                        <input type="hidden" name="seleted_sizes[]" value="{{$sz['mr_product_pallete_name']}}"></input>
-                                    @endforeach
-                                </div>
-                              </div>
-                        </div>
-
-                        <input type="hidden" name="prod_id" value="{{$Prodsizegroup_up->id}}">
-                        @include('merch.common.update-btn-section')
-                      </form>
+                      
                     </div>
-                  </div>
-                </div>
+
                 <!-- /.col -->
 
             </div><!--- /. Row Form 1---->
@@ -167,16 +163,14 @@
 
         </div><!-- /.page-content -->
     </div>
-</div>
+
 
 <!-- Select Size Items  -->
 <div class="modal fade" id="sizeModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
   <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
-      <div class="modal-header bg-primary">
-        <h4 class="modal-title">Size Group</h4>
-      </div>
-      <div class="modal-body" style="padding:0 15px">
+      
+      <div class="modal-body" style="">
         @foreach($sizeModalData AS $modalData)
         {!! $modalData !!}
         @endforeach
@@ -201,24 +195,42 @@ $(document).ready(function(){
 
 
     //Show Selected Sizes from Modal
-    var modal = $("#sizeModal");
+    // var modal = $("#sizeModal");
+    // $("body").on("click", "#sizeModalDone", function(e) {
+
+    //     var data="";
+    //     //-------- modal actions ------------------
+    //     modal.find('.modal-body input[type=checkbox]').each(function(i,v) {
+    //         if ($(this).prop("checked") == true)
+    //         {
+    //         console.log($(this).next().text());
+    //         data+= '<button type="button" class="btn btn-sm" style="margin:2px; padding:2px;">'+$(this).next().text()+'</button>';
+    //         data+= '<input type="hidden" name="seleted_sizes[]" value="'+$(this).next().text()+'"></input>';
+
+    //         }
+    //     });
+    //     modal.modal('hide');
+    //     $("#show_selected_sizes").html(data);
+    // });
+///
+//Show Selected sizes from modal
+var modal = $("#sizeModal");
     $("body").on("click", "#sizeModalDone", function(e) {
 
-        var data="";
+      var data="";
         //-------- modal actions ------------------
         modal.find('.modal-body input[type=checkbox]').each(function(i,v) {
-            if ($(this).prop("checked") == true)
-            {
+          if ($(this).prop("checked") == true)
+          {
             console.log($(this).next().text());
-            data+= '<button type="button" class="btn btn-sm" style="margin:2px; padding:2px;">'+$(this).next().text()+'</button>';
+            data+= '<button type="button" class="btn btn-sm btn-success" style="margin:2px; padding:2px;">'+$(this).next().text()+'</button>';
             data+= '<input type="hidden" name="seleted_sizes[]" value="'+$(this).next().text()+'"></input>';
 
-            }
+          }
         });
         modal.modal('hide');
         $("#show_selected_sizes").html(data);
-    });
-///
+      });
 
 /// Generate TNA
 

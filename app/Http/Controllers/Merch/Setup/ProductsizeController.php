@@ -213,6 +213,7 @@ class ProductsizeController extends Controller
             ->whereIn('b_id', $b_permissions)
             ->pluck('b_name', 'b_id')
             ->toArray();
+        
         //$brand=Brand::pluck('br_name','br_id');
         $Prodsizegroup = ProductSizeGroup::get(); //for list
         //existing
@@ -227,8 +228,9 @@ class ProductsizeController extends Controller
         $sizeGroup = ProductSize::where('mr_product_size_group_id', $id)->get();
         //dd($sizeGroup);exit;
         $sizeGroups = ProductSize::where('mr_product_size_group_id', $id)->get()->toArray();
-        //dd($sizeGroups);
-        $s_id = array_column($sizeGroups, 'mr_product_pallete_name');
+        $s_id = collect($sizeGroups)->pluck('mr_product_pallete_name', 'mr_product_pallete_name')->toArray();
+        // dd($s_id);
+        // $s_id = array_column($sizeGroups, 'mr_product_pallete_name');
         //dd($s_id);exit;
 
         $checkedSize = ProductSize::where('mr_product_size_group_id', $id)->pluck('mr_product_pallete_name')->toArray();
@@ -261,7 +263,9 @@ class ProductsizeController extends Controller
         foreach ($sizeTypes as $size1) {
             $dataGroup[$size1->size_type][] = $size1;
         }
+        //dd($dataGroup);
         $sizeModalData[] = view('merch.setup.psize_edit', compact('dataGroup', 's_id'))->render();
+       // $sizeModalData[] = view('merch.setup.psize', compact('dataGroup'))->render();
 
         if (Cache::has('size_by_id')) {
             Cache::forget('size_by_id');
@@ -274,6 +278,7 @@ class ProductsizeController extends Controller
     public function productSizeUpdate(Request $request)
     {
 
+        //dd($request->all());
         $validator = Validator::make($request->all(), [
             'buyer' => 'required|max:11',
             'brand' => 'required|max:11',

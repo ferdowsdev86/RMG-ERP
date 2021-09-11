@@ -315,7 +315,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
     public function getEmployeeRosterDateWithKey($value='')
     {
         $rosterStatus = DB::table('holiday_roaster')
-        ->select('remarks','date', 'comment')
+        ->select('remarks','date', 'comment', DB::raw("CONCAT_WS(' ',comment, reference_comment, reference_date) as comment_all"))
         ->where('year', $value['year'])
         ->where('month', $value['month'])
         ->where('as_id', $value['associate_id'])
@@ -323,7 +323,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
         ->where('date','<=', $value['lastDayMonth'])
         ->get();
         return collect($rosterStatus)->groupBy('remarks', true)->map(function($q){
-            return collect($q)->pluck('comment', 'date');
+            return collect($q)->pluck('comment_all', 'date');
         });
     }
 
@@ -331,7 +331,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
     {
         $yearMonth = date('Y-m', strtotime($value['year'].'-'.$value['month']));
         $query = DB::table('hr_yearly_holiday_planner')
-        ->select('hr_yhp_open_status', 'hr_yhp_dates_of_holidays', 'hr_yhp_comments')
+        ->select('hr_yhp_open_status', 'hr_yhp_dates_of_holidays', 'hr_yhp_comments', DB::raw("CONCAT_WS(' ',hr_yhp_comments, reference_comment, reference_date) as comment"))
             ->where('hr_yhp_unit', $value['as_unit_id'])
             ->where('hr_yhp_dates_of_holidays','>=', $value['firstDayMonth'])
             ->where('hr_yhp_dates_of_holidays','<=', $value['lastDayMonth']);
@@ -341,7 +341,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
 
         $plannerStatus = $query->get();
         return collect($plannerStatus)->groupBy('hr_yhp_open_status', true)->map(function($q){
-            return collect($q)->pluck('hr_yhp_comments', 'hr_yhp_dates_of_holidays');
+            return collect($q)->pluck('comment', 'hr_yhp_dates_of_holidays');
         });
     }
 

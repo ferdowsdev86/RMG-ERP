@@ -213,7 +213,7 @@
       let yearMonth = $(this).data('yearmonth');
       $("#modal-title-right").html(' '+name+' Salary Details');
       $('#right_modal_jobcard').modal('show');
-      $("#content-result").html(loaderContent);
+      $("#content-result-jobcard").html(loaderContent);
       $.ajax({
           url: '/hr/operation/unit-wise-salary-sheet',
           type: "GET",
@@ -228,7 +228,7 @@
           success: function(response){
               if(response !== 'error'){
                 setTimeout(function(){
-                  $("#content-result").html(response.view);
+                  $("#content-result-jobcard").html(response.view);
                 }, 1000);
               }else{
                 console.log(response.view);

@@ -61,7 +61,7 @@
                           @if($lockActivity == 0 && $info['as_status'] == 1)
                           <div class="text-right">
                             <h4 class="card-title capitalize inline">
-                            <a href='{{url("hr/timeattendance/attendance_bulk_manual?associate=$associate&month=$yearMonth")}}' class="btn view list_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Manual Edit Job Card">
+                            <a href='{{url("hr/operation/job_card?associate=$associate&month_year=$yearMonth&view=edit")}}' class="btn view list_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Manual Edit Job Card" target="_blank">
                               <i class="fa fa-edit bigger-120"></i>
                             </a>
                             </h4>

@@ -7,12 +7,15 @@ use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\HrAllGivenBenefits;
 use App\Repository\BaseRepository;
 use App\Repository\Hr\JobCardRepository;
+use App\Repository\Hr\PartialSalaryRepository;
 use Carbon\Carbon;
 use DB;
 
 class FinalSettlementRepository extends BaseRepository
 {
-	protected $jobCardRepository;
+    protected $jobCardRepository;
+
+	protected $partialSalaryRepository;
 
 	protected $employee;
 
@@ -29,9 +32,10 @@ class FinalSettlementRepository extends BaseRepository
 	'L16','L17','L18','L19'];
 
 
-    public function __construct(JobCardRepository $jobCardRepository)
+    public function __construct(JobCardRepository $jobCardRepository, PartialSalaryRepository $partialSalaryRepository)
     {
         $this->jobCardRepository = $jobCardRepository;
+        $this->partialSalaryRepository = $partialSalaryRepository;
     }
 
     public function get($input)
@@ -121,7 +125,7 @@ class FinalSettlementRepository extends BaseRepository
     {
     	$employee = get_employee_by_id($request->associate_id);
     	$response = (object)[];
-    	DB::beginTransaction();
+    	//DB::beginTransaction();
     	try{
     		$jobDuration = $this->getJobDuration($employee->as_doj, $request->status_date);
     		$benefits = $this->storeBenefits($employee, $request, $jobDuration);
@@ -138,12 +142,16 @@ class FinalSettlementRepository extends BaseRepository
 
 	        if($salaryDate != $lastMonthLastDate && $lockActivity == 0){
 
-	    		// neew to check this also
-	    		$partialSalary   = EmployeeHelper::processPartialSalary($employee, $salaryDate, $benefits->benefit_on);
+	    		//neew to check this also
+	    		$partialSalary   = $this->partialSalaryRepository->process(
+                    $employee, 
+                    $salaryDate, 
+                    $benefits->benefit_on
+                );
 
 
 	    		if($partialSalary->status == 0){
-	    			DB::rollback();
+	    			//DB::rollback();
 	    			return 'Something went wrong! Please try Again!';
 	    		}
 
@@ -157,7 +165,7 @@ class FinalSettlementRepository extends BaseRepository
 	    	}else{
                 $response->salary = '<div class="text-center alert alert-primary"><p class="iq-alert-text">Salary of this employee already recorded in active salary sheet!</p></div>';
             }
-            DB::commit();
+            //DB::commit();
 
     		return (array) $response;
 	    }catch(\Exception $e){
@@ -244,14 +252,16 @@ class FinalSettlementRepository extends BaseRepository
         $benefits->created_by = auth()->user()->id;
         $benefits->save();
 
-        if($benefits){
-            DB::table('hr_as_basic_info')
+        //if($benefits){
+        $hi =   DB::table('hr_as_basic_info')
             ->where('associate_id', $request->associate_id)
             ->update([
                  'as_status' => $status,  
                  'as_status_date' => $request->status_date 
             ]);
-        }
+        //}
+
+        
         return $benefits;
     	
     }

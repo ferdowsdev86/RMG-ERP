@@ -548,7 +548,7 @@ class AttendanceRepository
 	public function getHolidays($employee, $startDate, $endDate)
 	{
 		// generates params array to fetch holidays
-      $params = $this->makeParams($employee, $startDate, $endDate);
+        $params = $this->makeParams($employee, $startDate, $endDate);
 
 
 		$roaster = $this->getHolidayRoasterByEmployee(
@@ -560,19 +560,6 @@ class AttendanceRepository
 		$holidays = isset($roaster['Holiday'])?$roaster['Holiday']:[];
 		$otDays   = isset($roaster['OT'])?$roaster['OT']:[];
 
-		// if otDays Exist check present
-		if(count($otDays) > 0){
-			$present = $this->getPresentDateByEmployee(
-						$params['as_id'], 
-						$params['as_unit_id'], 
-						$params['start_date'], 
-						$params['end_date']
-					);
-
-			$filterHolidays = collect($otDays)->diff($present)->toArray();
-
-			$holidays = collect($holidays)->merge($filterHolidays);
-		}
 
 		
 		if($params['shift_roaster_status'] == 0){
@@ -585,9 +572,34 @@ class AttendanceRepository
 
 			// get general duty
 			$generalDays    = isset($roaster['General'])?$roaster['General']:[];
-			$filterHolidays = collect($globalHolidays)->diff($generalDays)->toArray();
-			$holidays = collect($holidays)->merge($filterHolidays);
 
+
+			$filterHolidays = collect($globalHolidays)->diff($generalDays)->toArray();
+			$holidays = collect($holidays)->merge($filterHolidays)->unique();
+
+			// get global OT
+			$globalOT = $this->getOtPlannerByUnit(
+								$params['as_unit_id'], 
+								$params['start_date'], 
+								$params['end_date']
+							);
+			$filterOtDays = collect($globalOT)->diff($generalDays)->toArray();
+
+			$otDays = collect($otDays)->merge($filterOtDays);
+			$holidays = collect($holidays)->merge($otDays)->unique();
+			
+		}
+        
+		// if otDays Exist check present
+		if(count($otDays) > 0){
+			$present = $this->getPresentDateByEmployee(
+						$params['as_id'], 
+						$params['as_unit_id'], 
+						$params['start_date'], 
+						$params['end_date']
+					);
+            $holidays = collect($holidays)->diff($present)->unique();
+            return $holidays;
 		}
 
 		return $holidays;
@@ -673,6 +685,21 @@ class AttendanceRepository
 				->pluck('hr_yhp_dates_of_holidays');
 	}
 
+	public function getOtPlannerByUnit($unit_id, $start_date, $end_date = null)
+	{
+		return DB::table('hr_yearly_holiday_planner')
+				->when($end_date != null, function($q) use ($start_date, $end_date) {
+					$q->where('hr_yhp_dates_of_holidays','>=', $start_date)
+					  ->where('hr_yhp_dates_of_holidays','<=', $end_date);
+				})
+				->when($end_date == null, function($q) use ($start_date){
+					$q->where('hr_yhp_dates_of_holidays', $start_date);
+				})
+				->where('hr_yhp_open_status', 2)
+				->where('hr_yhp_unit', $unit_id)
+				->pluck('hr_yhp_dates_of_holidays');
+	}
+
 
 
 
@@ -746,11 +773,12 @@ class AttendanceRepository
      * get today working status 
      *
      * @param  string     $associateId 
+     * @param  int     $rosterStatus 
      * @param  date|null    $date 
      * @return string  ['Leave', 'General', 'Holiday', 'OT']
      */
 
-	public function getTodayEmployeeStatus($associateId, $date = null)
+	public function getTodayEmployeeStatus($associateId, $rosterStatus, $date = null)
 	{
 		$date = ($date == null)?date('Y-m-d'):$date;
 
@@ -766,8 +794,11 @@ class AttendanceRepository
 		}
 
 		// now check for holiday planner
-		return $this->getEmployeeHolidayPlan($associateId, $date);
-
+		if($rosterStatus == 0){
+			return $this->getEmployeeHolidayPlan($associateId, $date);
+		}else{
+			return '';
+		}
 
 	}
 
@@ -817,6 +848,12 @@ class AttendanceRepository
 		   ->where('leave_to','<=', $date)
 			->first();
 
+	}
+
+	public function getEmployeePresntOnFestivalHoliday($associateId, $startDate, $endDate = null)
+	{
+		$employee = get_employee_by_id($associateId);
+		$attTable = get_att_table($employee->as_unit_id);
 	}
 
 

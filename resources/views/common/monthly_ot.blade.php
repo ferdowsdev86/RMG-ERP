@@ -75,10 +75,10 @@
                             <input type="checkbox" class="custom-control-input" id="customCheck-t{{$key}}" value="{{$key}}">
                             <label class="custom-control-label" for="customCheck-t{{$key}}">{{$u}}</label>
                        </div> --}}
-                       <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
+                       {{-- <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
                           <input type="radio" id="customRadio-{{$key}}" name="customRadio-10" class="custom-control-input bg-primary" @if($key == $selectUnit) checked @endif>
                           <label class="custom-control-label" for="customRadio-{{$key}}"> {{$u}} </label>
-                       </div>
+                       </div> --}}
                        @endforeach
                 </div>
                 <div class="col-sm-5 p-0">
@@ -169,7 +169,7 @@
             // content
             var topContainer = chart.chartContainer.createChild(am4core.Container);
             var dateTitle = topContainer.createChild(am4core.Label);
-            dateTitle.text = "January 1st, 2018 -- March 31st, 2018";
+            dateTitle.text = "";
             dateTitle.fontWeight = 600;
             dateTitle.align = "right";
             // Add data

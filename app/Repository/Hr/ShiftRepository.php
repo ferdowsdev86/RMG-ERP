@@ -561,9 +561,7 @@ class ShiftRepository
 			$shiftName = $employee->as_shift_id;
 			if($roaster){
 				$col  = 'day_'.((int) date('d', strtotime($i)));
-				if($roaster->{$col}){
-					$shiftName = $roaster->{$col};
-				}
+				$shiftName = $roaster->{$col}??$shiftName;
 			}
 			$shift = $shifts[$shiftName]??null;
 

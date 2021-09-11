@@ -893,13 +893,20 @@ class BuyerModeController extends Controller
             }else{
                 // make weekend if OT
                 if($ins[$w]['remarks'] == 'OT'){
+                    $ins[$w]['in_time']         = null;
+                    $ins[$w]['out_time']        = null;
+                    $ins[$w]['ot_hour']         = null;
+                    $ins[$w]['late_status']     = null;
                     $ins[$w]['hr_shift_code']   = $emplist[$w]->as_shift_id;
                     $ins[$w]['line_id']         = $emplist[$w]->as_line_id;
                     $ins[$w]['att_status']      = 'h';
                     $ins[$w]['remarks']         = 'Weekend'; 
 
                 }else{
-
+                    $ins[$w]['in_time']         = null;
+                    $ins[$w]['out_time']        = null;
+                    $ins[$w]['ot_hour']         = null;
+                    $ins[$w]['late_status']     = null;
                     // make absent
                     $ins[$w]['hr_shift_code']   = $emplist[$w]->as_shift_id;
                     $ins[$w]['line_id']         = $emplist[$w]->as_line_id;
@@ -985,6 +992,7 @@ class BuyerModeController extends Controller
             $instance = Carbon::parse($year.'-'.$month.'-01');
             $start_date = $instance->copy()->startOfMonth()->toDateString();
             $end_date = $instance->copy()->endOfMonth()->toDateString();
+
             $data = DB::table('hr_buyer_att_'.$buyer->table_alias)
                     ->where('in_date','>=', $start_date)
                     ->where('in_date','<=', $end_date)
@@ -994,7 +1002,7 @@ class BuyerModeController extends Controller
 
 
 
-            $chunked = collect($data)->chunk(50);
+            $chunked = collect($data)->chunk(30);
 
             foreach ($chunked as $key => $insert) {
                 

@@ -140,7 +140,7 @@ class IncrementController extends Controller
 
                     //$button .= "<a type=\"button\" href=".url('hr/payroll/increment_edit/'.$data->id)." class=\"btn btn-sm btn-primary\"><i class=\"fa fa-pencil\"></i></a>";
                     if($data->status == 1){
-                        if($data->as_emp_type_id == 30000){
+                        if($data->as_emp_type_id == 3){
 
                          
 
@@ -157,7 +157,7 @@ class IncrementController extends Controller
 
 
 
-                            $button .="<button type=\"button\" onclick='printLetter(".json_encode($letter).")' class=\"btn btn-sm btn-success\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment Letter Only'>  <i class=\"fa fa-print\"></i></button> 
+                            $button .="<button type=\"button\" onclick='printBnLetter(".json_encode($letter).")' class=\"btn btn-sm btn-success\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment Letter Only'>  <i class=\"fa fa-print\"></i></button> 
                             <button type=\"button\" onclick='printLetterboth_bn(".json_encode($letter).")' class=\"btn btn-sm btn-warning\"><i class=\"fa fa-print\" data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment & Promotion Letter'></i></button>"; 
 
                         }else{
@@ -244,7 +244,7 @@ class IncrementController extends Controller
 
 
                             $button .=" <button type=\"button\" onclick='printEnLetter(".json_encode($letter).")' class=\"btn btn-sm btn-success\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment & Promotion Letter English'><i class=\"fa fa-print\"></i></button> 
-                            <button type=\"button\" onclick='printLetter(".json_encode($letter2).")' class=\"btn btn-sm btn-warning\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment & Promotion Letter Bangla'>  <i class=\"fa fa-print\"></i></button>";
+                            <button type=\"button\" onclick='printBnLetter(".json_encode($letter2).")' class=\"btn btn-sm btn-warning\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment & Promotion Letter Bangla'>  <i class=\"fa fa-print\"></i></button>";
                         }
 
                     }

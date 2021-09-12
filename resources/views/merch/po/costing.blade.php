@@ -43,11 +43,11 @@
             <input type="hidden" id="blade_type" value="po">
             <div class="row">
               <div class="col-12">
-                <div class="panel panel-success">
+               <!--  <div class="panel panel-success">
                     <div class="panel-body pb-2">
                         @include('merch.common.order_po_info')
                     </div>
-                </div>
+                </div> -->
                 <div class="panel panel-info table-list-section">
                         <form class="form-horizontal" role="form" method="post" id="costingForm">
                             <input type="hidden" name="stl_id" value="{{ $order->mr_style_stl_id }}">

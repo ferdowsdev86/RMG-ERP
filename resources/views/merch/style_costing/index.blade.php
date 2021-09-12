@@ -26,6 +26,8 @@
                   <a href="#">Style</a>
               </li>
               <li class="active">Style Costing</li>
+              <li ><span style="display: inline-block; margin-left: 350px"> @include('merch.common.style_info')
+              </span>   </li>
               <li class="top-nav-btn">
                 <a class="btn btn-sm btn-info hidden-print" href="/merch/style/bom-single-view/{{ $id }}?costingExport=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                   <i class="fa fa-file-excel-o"></i>
@@ -45,11 +47,6 @@
             <input type="hidden" id="blade_type" value="style">
             <div class="row">
               <div class="col-12">
-                <div class="panel panel-success">
-                    <div class="panel-body pb-2">
-                        @include('merch.common.style_info')
-                    </div>
-                </div>
                 <div class="panel panel-info table-list-section">
                         <form class="form-horizontal" role="form" method="post" id="costingForm">
                             <input type="hidden" name="stl_id" value="{{ $style->stl_id }}">

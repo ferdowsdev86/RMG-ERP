@@ -37,6 +37,8 @@
                         <a href="#">Order</a>
                     </li>
                     <li class="active">Order BOM</li>
+                    <li ><span style="display: inline-block; margin-left: 350px"> @include('merch.common.order_info')
+                    </span>   </li>
                     <li class="top-nav-btn">
                         <a href='{{ url("merch/order/costing/$order->order_id")}}'
                            class="btn btn-outline-success btn-sm pull-right"> <i class="fa fa-plus"></i> Add Costing</a>
@@ -53,9 +55,7 @@
                         {{-- /merch/sample/sample_requisition_view/{{ $id }}?export=excel --}}
                     </li>
                 </ul><!-- /.breadcrumb -->
-                <div>
-                    @include('merch.common.order_info')
-                </div>
+                
             </div>
 
             <div class="page-content">

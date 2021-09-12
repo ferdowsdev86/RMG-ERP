@@ -112,14 +112,14 @@
                                     {{-- <th>Style Type</th> --}}
                                     <th width="10%">Product Type</th>
                                     <th width="10%">Style Reference 1</th>
-                                    <th width="10%">Season</th>
+                                    <th width="14%">Season</th>
                                     <th width="10%">Buyer</th>
                                     <th width="10%">Brand</th>
                                     <th width="10%">Style Reference 2</th>
                                     <th width="2%">Sewing</th>
                                     <th width="10%">FOB</th>
                                     <th width="10%">Local Agent</th>
-                                    <th width="6%">Action</th>
+                                    <th width="2%">Action</th>
                                   </tr>  
 
                         </table>

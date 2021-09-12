@@ -157,16 +157,16 @@
         	<div class="col-12">
         		<table class="table table-bordered" border="1">
         			<tr>
-        					<th width="30" style="font-weight: bold;background: #c4c7c6">Month-Year</th>
+        					<th width="100" style="font-weight: bold;background: #c4c7c6">Month-Year</th>
         					<th width="120" style="background: #c4c7c6">Reserv-Planed</th>
         					<!-- dynamic buyers -->
         					@foreach($buyers as $k => $buyer)
-        						<th style="font-weight: bold; background: #c4c7c6" >{{ $buyer }}</th>
+        						<th style="font-weight: bold; background: #c4c7c6; width: 64px;text-align:center;" >{{$buyer}}</th>
         					@endforeach
 
-        					<th style="background: #c4c7c6">Total Quantity</th>
-        					<th style="background: #c4c7c6">G.Toal Quantity</th>
-        					<th style="background: #c4c7c6">SAH</th>
+        					<th  style="background: #c4c7c6; width: 75px">Total Quantity</th>
+        					<th  style="background: #c4c7c6; width: 75px;">G.Toal Quantity</th>
+        					<th  style="background: #c4c7c6; width: 75px;">SAH</th>
         			</tr>
 
                            
@@ -183,14 +183,18 @@
     						<td rowspan="3" style="font-weight: bold; ">{{$yearmonth}}</td>
     						<td style="font-weight: bold;"> Reserve :</td>
     						@foreach($buyers as $byr => $buyer)
-        						<td>
-        							
+        						<td style="text-align:center;" >
         							@if(isset($reservation[$buyer]))
         								{{$reservation[$buyer]->total_res_qty}}
         							@endif
         						</td>
         					@endforeach
-    						<td></td>
+                            
+    						<td style="font-weight: bold;color: red; text-align:center;"> 
+                            @if(isset($totalRes[$yearmonth]))
+                            {{$totalRes[$yearmonth]->totalQty??0}}
+                            @endif
+                            </td>
                             <td></td>
                             <td></td>
     						
@@ -201,7 +205,7 @@
                                 $totalTop = 0;
                             @endphp
                             @foreach($buyers as $k => $buyerTop)
-	        					<td>
+	        					<td style="text-align:center;">
         						@foreach($reservation as $byrkey => $byrvalue)
 	        						@if(isset($order[$yermon][$byrkey]['Top']) && $buyerTop == $byrkey) 
                                         @php
@@ -214,10 +218,9 @@
 	        					@endforeach
 	        					</td>
                             @endforeach
-    						<td> {{ $totalTop }} </td>
+    						<td style="font-weight: bold;color: blue; text-align:center;"> {{ $totalTop }} </td>
                             <td> </td>
                             <td> </td>
-    						
     					</tr>
     					<tr>
     						<td style="font-weight: bold;">Place Bottom :</td>
@@ -225,7 +228,7 @@
                                 $totalBottom = 0;
                             @endphp
                             @foreach($buyers as $k => $buyerBottom)
-        						<td>
+        						<td style="text-align:center;">
                                 
     						    @foreach($reservation as $byrkeya => $byrvalue)
         							@if(isset($order[$yermon][$byrkeya]['Bottom']) && $buyerBottom == $byrkeya)
@@ -239,7 +242,7 @@
         					    @endforeach
         						</td>
                             @endforeach
-    						<td> {{ $totalBottom }} </td>
+    						<td style="font-weight: bold;color: blue;text-align:center;"> {{ $totalBottom }} </td>
                             <td></td>
                             <td></td>
                             

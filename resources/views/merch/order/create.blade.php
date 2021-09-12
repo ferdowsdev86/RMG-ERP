@@ -281,7 +281,7 @@
 	        success: function(response)
 	        {
 	          $("#app-loader").hide();
-	          console.log(response)
+	          $.notify(response.message, response.type);
 
 	          if(response.type === 'success'){
 	            setTimeout(function(){

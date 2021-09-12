@@ -24,6 +24,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/styleDataTransfer', 'Merch\Merch_api\merchmodule@styleInfo');
 Route::get('/orderDataTransfer', 'Merch\Merch_api\merchmodule@order');
 Route::get('/poDataTransfer', 'Merch\Merch_api\merchmodule@po');
+Route::get('/buyerDataTransfer', 'Merch\Merch_api\merchmodule@buyer');
+Route::get('/operationDataTransfer', 'Merch\Merch_api\merchmodule@operation');
 
 
 Route::get('get-employees', [TestXYZController::class, 'getEmployee']);

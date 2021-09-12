@@ -77,27 +77,7 @@
                    <a href="{{ url('/') }}">
                    <img src="{{ asset('images/mbm-logo-w.png') }}" class="img-fluid" alt="MBM">
                    </a>
-
-{{--                        <center>
-                            @if(auth()->user()->employee)
-                                <img src='{{ emp_profile_picture(auth()->user()->employee)}}'
-                                     class="img-fluid rounded-circle rounded mr-3"
-                                     alt="{{ auth()->user()->name }}">
-                                --}}{{--                            <img src='{{ url('http://angular-material.fusetheme.com/assets/images/avatars/brian-hughes.jpg')}}' class="img-fluid rounded-circle rounded mr-3"--}}{{--
-                                --}}{{--                                 alt="{{ auth()->user()->name }}">--}}{{--
-                            @else
-                                <img class="img-fluid rounded mr-3" src="{{ asset('assets/images/user/09.jpg') }} ">
-                            @endif
-                            <div class="caption">
-                                <h5 style="color: white !important;"
-                                    class="mb-0 line-height font-weight-bolder">{{ auth()->user()->name }}</h5>
-                                <h6 style="color: white !important;"
-                                    class="mb-0 line-height">{{ auth()->user()->email }}</h6>
-                            </div>
-                        </center>--}}
-
-
-                    <div class="iq-menu-bt-sidebar">
+                   <div class="iq-menu-bt-sidebar">
                         <div class="iq-menu-bt align-self-center">
                             <div class="wrapper-menu ">
                                 <div class="main-circle"><i class="las la-ellipsis-h"></i></div>
@@ -116,107 +96,107 @@
             <!-- Page Content  -->
             <div id="content-page" class="content-page">
                 <!-- TOP Nav Bar -->
-{{--                <div class="iq-top-navbar">--}}
-{{--                   <div class="iq-navbar-custom">--}}
-{{--                      <div class="iq-sidebar-logo">--}}
-{{--                         <div class="top-logo">--}}
-{{--                            <a href="index-2.html" class="logo">--}}
-{{--                            <img src="{{ asset('assets/images/logo.png') }}" class="img-fluid" alt="">--}}
-{{--                            <span>MBM Group</span>--}}
-{{--                            </a>--}}
-{{--                         </div>--}}
-{{--                      </div>--}}
-{{--                      <nav class="navbar navbar-expand-lg navbar-light p-0">--}}
-{{--                         <div class="iq-search-bar">--}}
-{{--                            <form action="#" class="searchbox">--}}
-{{--                               <input type="text" class="text search-input" placeholder="Type here to search...">--}}
-{{--                               <a class="search-link" href="#"><i class="las la-search"></i></a>--}}
-{{--                            </form>--}}
-{{--                         </div>--}}
-{{--                         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">--}}
-{{--                         <i class="las la-ellipsis-h"></i>--}}
-{{--                         </button>--}}
-{{--                         <div class="iq-menu-bt align-self-center">--}}
-{{--                            <div class="wrapper-menu">--}}
-{{--                               <div class="main-circle"><i class="las la-ellipsis-h"></i></div>--}}
-{{--                               <div class="hover-circle"><i class="las la-ellipsis-v"></i></div>--}}
-{{--                            </div>--}}
-{{--                         </div>--}}
+                <div class="iq-top-navbar">
+                   <div class="iq-navbar-custom">
+                      <div class="iq-sidebar-logo">
+                         <div class="top-logo">
+                            <a href="index-2.html" class="logo">
+                            <img src="{{ asset('assets/images/logo.png') }}" class="img-fluid" alt="">
+                            <span>MBM Group</span>
+                            </a>
+                         </div>
+                      </div>
+                      <nav class="navbar navbar-expand-lg navbar-light p-0">
+                         <div class="iq-search-bar">
+                            <form action="#" class="searchbox">
+                               <input type="text" class="text search-input" placeholder="Type here to search...">
+                               <a class="search-link" href="#"><i class="las la-search"></i></a>
+                            </form>
+                         </div>
+                         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                         <i class="las la-ellipsis-h"></i>
+                         </button>
+                         <div class="iq-menu-bt align-self-center">
+                            <div class="wrapper-menu">
+                               <div class="main-circle"><i class="las la-ellipsis-h"></i></div>
+                               <div class="hover-circle"><i class="las la-ellipsis-v"></i></div>
+                            </div>
+                         </div>
 
-{{--                         <div class="nav-item iq-full-screen">--}}
-{{--                            <a href="#" class="iq-waves-effect" id="btnFullscreen"  data-toggle="tooltip" data-placement="right" title="" data-original-title="Window FullScreen" ><i class="las la-expand" style="font-size: 20px; margin-top: 7px;"></i></a>--}}
-{{--                         </div>--}}
-{{--                         <div class="collapse navbar-collapse" id="navbarSupportedContent">--}}
-{{--                            <ul class="navbar-nav ml-auto navbar-list">--}}
+                         <div class="nav-item iq-full-screen">
+                            <a href="#" class="iq-waves-effect" id="btnFullscreen"  data-toggle="tooltip" data-placement="right" title="" data-original-title="Window FullScreen" ><i class="las la-expand" style="font-size: 20px; margin-top: 7px;"></i></a>
+                         </div>
+                         <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                            <ul class="navbar-nav ml-auto navbar-list">
 
-{{--                            </ul>--}}
-{{--                         </div>--}}
+                            </ul>
+                         </div>
 
-{{--                         <ul class="navbar-list">--}}
-{{--                            <li>--}}
-{{--                               <a href="#" class="search-toggle iq-waves-effect d-flex align-items-center">--}}
-{{--                                  @if(auth()->user()->employee)--}}
-{{--                                  <img src='{{ emp_profile_picture(auth()->user()->employee)}}' class="img-fluid rounded mr-3" alt="{{ auth()->user()->name }}" >--}}
-{{--                                  @else--}}
-{{--                                    <img class="img-fluid rounded mr-3" src="{{ asset('assets/images/user/09.jpg') }} ">--}}
-{{--                                  @endif--}}
-{{--                                  <div class="caption">--}}
-{{--                                     <h6 class="mb-0 line-height">{{ auth()->user()->name }}</h6>--}}
-{{--                                     <span class="font-size-12">Available</span>--}}
-{{--                                  </div>--}}
-{{--                               </a>--}}
-{{--                               <div class="iq-sub-dropdown iq-user-dropdown">--}}
-{{--                                  <div class="iq-card shadow-none m-0">--}}
-{{--                                     <div class="iq-card-body p-0 ">--}}
-{{--                                        <div class="bg-primary p-3">--}}
-{{--                                           <h5 class="mb-0 text-white line-height">Hello {{ auth()->user()->name }}</h5>--}}
-{{--                                           <span class="text-white font-size-12">Available</span>--}}
-{{--                                        </div>--}}
-{{--                                        <a href="{{url('profile')}}" class="iq-sub-card iq-bg-primary-hover">--}}
-{{--                                           <div class="media align-items-center">--}}
-{{--                                              <div class="rounded iq-card-icon iq-bg-primary">--}}
-{{--                                                 <i class="f-18 las la-user-tie"></i>--}}
-{{--                                              </div>--}}
-{{--                                              <div class="media-body ml-3">--}}
-{{--                                                 <h6 class="mb-0 ">My Profile</h6>--}}
-{{--                                                 <p class="mb-0 font-size-12">View personal profile details.</p>--}}
-{{--                                              </div>--}}
-{{--                                           </div>--}}
-{{--                                        </a>--}}
+                         <ul class="navbar-list">
+                            <li>
+                               <a href="#" class="search-toggle iq-waves-effect d-flex align-items-center">
+                                  @if(auth()->user()->employee)
+                                  <img src='{{ emp_profile_picture(auth()->user()->employee)}}' class="img-fluid rounded mr-3" alt="{{ auth()->user()->name }}" >
+                                  @else
+                                    <img class="img-fluid rounded mr-3" src="{{ asset('assets/images/user/09.jpg') }} ">
+                                  @endif
+                                  <div class="caption">
+                                     <h6 class="mb-0 line-height">{{ auth()->user()->name }}</h6>
+                                     <span class="font-size-12">Available</span>
+                                  </div>
+                               </a>
+                               <div class="iq-sub-dropdown iq-user-dropdown">
+                                  <div class="iq-card shadow-none m-0">
+                                     <div class="iq-card-body p-0 ">
+                                        <div class="bg-primary p-3">
+                                           <h5 class="mb-0 text-white line-height">Hello {{ auth()->user()->name }}</h5>
+                                           <span class="text-white font-size-12">Available</span>
+                                        </div>
+                                        <a href="{{url('profile')}}" class="iq-sub-card iq-bg-primary-hover">
+                                           <div class="media align-items-center">
+                                              <div class="rounded iq-card-icon iq-bg-primary">
+                                                 <i class="f-18 las la-user-tie"></i>
+                                              </div>
+                                              <div class="media-body ml-3">
+                                                 <h6 class="mb-0 ">My Profile</h6>
+                                                 <p class="mb-0 font-size-12">View personal profile details.</p>
+                                              </div>
+                                           </div>
+                                        </a>
 
-{{--                                        <a href="{{url('user/change-password')}}" class="iq-sub-card iq-bg-primary-hover">--}}
-{{--                                           <div class="media align-items-center">--}}
-{{--                                              <div class="rounded iq-card-icon iq-bg-primary">--}}
-{{--                                                 <i class="f-18 las la-key"></i>--}}
-{{--                                              </div>--}}
-{{--                                              <div class="media-body ml-3">--}}
-{{--                                                 <h6 class="mb-0 ">Account settings</h6>--}}
-{{--                                                 <p class="mb-0 font-size-12">Manage your password.</p>--}}
-{{--                                              </div>--}}
-{{--                                           </div>--}}
-{{--                                        </a>--}}
-{{--                                        <div class="d-inline-block w-100 text-center p-3">--}}
+                                        <a href="{{url('user/change-password')}}" class="iq-sub-card iq-bg-primary-hover">
+                                           <div class="media align-items-center">
+                                              <div class="rounded iq-card-icon iq-bg-primary">
+                                                 <i class="f-18 las la-key"></i>
+                                              </div>
+                                              <div class="media-body ml-3">
+                                                 <h6 class="mb-0 ">Account settings</h6>
+                                                 <p class="mb-0 font-size-12">Manage your password.</p>
+                                              </div>
+                                           </div>
+                                        </a>
+                                        <div class="d-inline-block w-100 text-center p-3">
 
-{{--                                           <a class="bg-primary iq-sign-btn" role="button" href="{{ route('logout') }}"--}}
-{{--                                              onclick="event.preventDefault();--}}
-{{--                                              document.getElementById('logout-form').submit();">--}}
-{{--                                              {{ __('Sign out') }} <i class="ri-login-box-line ml-2"></i>--}}
-{{--                                           </a>--}}
+                                           <a class="bg-primary iq-sign-btn" role="button" href="{{ route('logout') }}"
+                                              onclick="event.preventDefault();
+                                              document.getElementById('logout-form').submit();">
+                                              {{ __('Sign out') }} <i class="ri-login-box-line ml-2"></i>
+                                           </a>
 
-{{--                                           <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">--}}
-{{--                                               @csrf--}}
-{{--                                           </form>--}}
-{{--                                        </div>--}}
-{{--                                     </div>--}}
-{{--                                  </div>--}}
-{{--                               </div>--}}
-{{--                            </li>--}}
-{{--                         </ul>--}}
-{{--                      </nav>--}}
-{{--                   </div>--}}
-{{--                </div>--}}
+                                           <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                                               @csrf
+                                           </form>
+                                        </div>
+                                     </div>
+                                  </div>
+                               </div>
+                            </li>
+                         </ul>
+                      </nav>
+                   </div>
+                </div>
                 {{-- main content --}}
-                  <div id="main-body" style="margin-top: -50px; margin-bottom: 65px;" class="container-fluid">
+                  <div id="main-body" style="margin-top: 0px; margin-bottom: 65px;" class="container-fluid">
                     @yield('main-content')
                   </div>
                 <!-- Footer -->

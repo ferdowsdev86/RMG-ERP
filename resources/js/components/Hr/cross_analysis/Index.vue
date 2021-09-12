@@ -28,13 +28,13 @@
                                     <div class="row" v-if="loadContent">
                                         <div class="col-4 pr-0">
                                             <div class="form-group has-float-label has-required select-search-group" id="load-type-wise-data">
-                                                <v-select v-model="fields.category_data" :options="categoryOption" label="text" :reduce="text => text.id" />
+                                                <v-select v-model="fields.category_data" :options="categoryOption" label="text" :reduce="text => text.id" @input="nameChange" />
                                                 <label  for="data"> Name </label>
                                             </div>
                                         </div>
                                         <div class="col-2 pr-0">
                                             <div class="form-group has-float-label has-required select-search-group">
-                                                <select v-model="fields.otnonot" id="ot-nonot" class="form-control">
+                                                <select v-model="fields.otnonot" id="ot-nonot" class="form-control" @input="nameChange">
                                                     <option value=""> Both </option>
                                                     <option value="1"> OT </option>
                                                     <option value="0"> Non-OT </option>
@@ -44,13 +44,13 @@
                                         </div>
                                         <div class="col-2 pr-0">
                                             <div class="form-group has-float-label has-required select-search-group">
-                                                <input type="month" class="form-control" id="month-from" v-model="fields.month_from" placeholder=" Month-Year" required="required" :max="maxMonth" />
+                                                <input type="month" class="form-control" id="month-from" v-model="fields.month_from" placeholder=" Month-Year" required="required" :max="maxMonth" @input="nameChange" />
                                                 <label  for="month-from"> Month From </label>
                                             </div>
                                         </div>
                                         <div class="col-2 pr-0">
                                             <div class="form-group has-float-label has-required select-search-group">
-                                                <input type="month" class="form-control" id="month-to" v-model="fields.month_to" placeholder=" Month-Year" required="required" :max="maxMonth" />
+                                                <input type="month" class="form-control" id="month-to" v-model="fields.month_to" placeholder=" Month-Year" required="required" :max="maxMonth" @input="nameChange" />
                                                 <label  for="month-to"> Month To </label>
                                             </div>
                                         </div>
@@ -91,18 +91,19 @@
         ],
         // linkActiveClass:'active'
     });
-    // const originalPush = VueRouter.prototype.push
-    // // Rewrite the push method on the prototype and handle the error message uniformly
-    // VueRouter.prototype.push = function push(location) {
-    //   return originalPush.call(this, location).catch(err => err)
-    // }
+    const originalPush = VueRouter.prototype.push
+    // Rewrite the push method on the prototype and handle the error message uniformly
+    VueRouter.prototype.push = function push(location) {
+      return originalPush.call(this, location).catch(err => err)
+    }
     export default {
         name: "Cross-Analysis",
         data() {
             return {
                 errors:[],
                 fields: {
-                    otnonot: ''
+                    otnonot: '',
+                    category_data:''
                 },
                 typeOption:[
                     {
@@ -146,7 +147,7 @@
             typeChange(){
                 this.loadContent = false;
                 this.loadReport = false;
-                // this.fields.category_data = [];
+                this.fields.category_data = [];
                 axios.get('/hr/type-wise-data-view', {
                     params: {
                       type: this.fields.type
@@ -154,6 +155,7 @@
                 })
                 .then(response => {
                     // console.log(this.fields);
+
                     this.categoryOption=response.data;
                     this.loadContent = true;
                 })
@@ -162,12 +164,15 @@
                     this.errors = true
                 })
             },
+            nameChange(){
+                this.loadReport = false;
+            },
             generate(){
                 this.loadReport = false;
-                console.log(this.fields)
+                
                 if(this.fields.month_to !== undefined && this.fields.month_from !== undefined){
-                    this.loadReport = true;
-                    this.$router.push({ name: 'report', query: this.fields });
+                   this.loadReport = true;
+                    this.$router.replace({ name: 'report', query: this.fields }); 
                 }
             },
         },

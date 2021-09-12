@@ -29,7 +29,9 @@
               <li>
                   <a href="#">Style</a>
               </li>
-              <li class="active">Style BOM</li>
+              <li class="active">Style BOM </li> 
+              <li ><span style="display: inline-block; margin-left: 350px"> @include('merch.common.style_info')
+              </span>   </li>
 
               <li class="top-nav-btn">
                 <a class="btn btn-sm btn-info hidden-print" href="/merch/style/bom-single-view/{{ $id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
@@ -41,15 +43,14 @@
             </ul><!-- /.breadcrumb -->
             
         </div>
-        <div>
-              @include('merch.common.style_info')
-        </div>
+             
+       
 
         <div class="page-content">
             <input type="hidden" id="base_url" value="{{ url('/') }}">
             <input type="hidden" id="blade_type" value="style">
             <div class="row">
-              <div class="col-md-12 col-sm-6 col-xs-8">
+              <div class="col-md-12">
                
                 <div class="panel panel-info table-list-section" id='styledetail'>
                         <form class="form-horizontal" role="form" method="post" id="bomForm">

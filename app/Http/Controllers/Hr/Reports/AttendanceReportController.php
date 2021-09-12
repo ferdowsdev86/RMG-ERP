@@ -537,6 +537,7 @@ class AttendanceReportController extends Controller
 
     public function getAttEmployee(Request $request)
     {
+
     	if(isset($request->date)){
             $date = $request->date;
         }else{

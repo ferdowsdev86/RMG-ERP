@@ -8,12 +8,21 @@ use App\Jobs\ProcessAttendanceOuttime;
 use App\Models\Employee;
 use App\Models\Hr\Shift;
 use App\Models\Hr\ShiftRoaster;
+use App\Repository\Hr\AttDataProcessRepository;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
 
 class ShiftRosterController extends Controller
 {
+    protected $attDataProcessRepository;
+
+    public function __construct(AttDataProcessRepository $attDataProcessRepository)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->attDataProcessRepository = $attDataProcessRepository;
+    }
+
     public function assignMulti(Request $request)
     {
     	$input = $request->all();
@@ -66,7 +75,8 @@ class ShiftRosterController extends Controller
                         }
 
                         $date = date('Y-m-d', strtotime($m.'-'.$j));
-                        EmployeeHelper::attendanceReCalculation($emp->as_id, $date);
+                        
+                        $this->attDataProcessRepository->attendanceReCallHistory($emp->as_id, $date);
                         // if($date <= date('Y-m-d')){
                         //     $att = DB::table($att_table)->where('as_id',$emp->as_id)->where('in_date',$date)->whereNotNull('out_time')->whereNotNull('in_time')->where('remarks', '!=', 'DSI')->first();
                         //     if($att){
@@ -131,7 +141,7 @@ class ShiftRosterController extends Controller
                 }
                 log_file_write("Shift Roster Day Wise Updated", $getId);
 
-                $data['value'] = EmployeeHelper::attendanceReCalculation($input['as_id'], $input['date']);
+                $data['value'] = $this->attDataProcessRepository->attendanceReCallHistory($input['as_id'], $input['date']);
             }
             $data['type'] = 'success';
             $data['msg'] = 'Successfully Change Shift';

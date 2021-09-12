@@ -4,13 +4,22 @@ namespace App\Http\Controllers\Hr\Operation;
 
 use App\Helpers\EmployeeHelper;
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessAttendanceFile;
+use App\Jobs\ProcessUnitWiseSalary;
+use App\Models\Employee;
 use App\Models\Hr\Absent;
+use App\Models\Hr\AttendanceHistory;
+use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\HrLateCount;
 use App\Models\Hr\ShiftRoaster;
+use App\Models\Hr\YearlyHolyDay;
+use App\Repository\Hr\AttDataProcessRepository;
+use App\Repository\Hr\AttendanceProcessRepository;
 use App\Repository\Hr\BillAnnounceRepository;
 use App\Repository\Hr\OvertimeRepository;
 use App\Repository\Hr\SalaryRepository;
 use App\Repository\Hr\ShiftRepository;
+use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
 
@@ -20,13 +29,17 @@ class JobCardController extends Controller
     protected $shiftRepository;
     protected $overtimeRepository;
     protected $salaryRepository;
-    public function __construct(BillAnnounceRepository $billProcess, ShiftRepository $shiftRepository, OvertimeRepository $overtimeRepository, SalaryRepository $salaryRepository)
+    protected $attendanceProcessRepository;
+    protected $attDataProcessRepository;
+    public function __construct(BillAnnounceRepository $billProcess, ShiftRepository $shiftRepository, OvertimeRepository $overtimeRepository, SalaryRepository $salaryRepository, AttendanceProcessRepository $attendanceProcessRepository, AttDataProcessRepository $attDataProcessRepository)
     {
         ini_set('zlib.output_compression', 1);
         $this->billProcess = $billProcess;
         $this->shiftRepository = $shiftRepository;
         $this->overtimeRepository = $overtimeRepository;
         $this->salaryRepository = $salaryRepository;
+        $this->attendanceProcessRepository = $attendanceProcessRepository;
+        $this->attDataProcessRepository = $attDataProcessRepository;
     }
     public function singleUpdate(Request $request)
     {
@@ -57,6 +70,10 @@ class JobCardController extends Controller
             $status = 1; //present
             // check OT day
             if($activity['otDate'] && array_key_exists($date, $activity['otDate'])){
+                $checkDay = 'OT';
+                $status = 2; //ot
+            }
+            if($activity['otPresentDate'] && array_key_exists($date, $activity['otPresentDate'])){
                 $checkDay = 'OT';
                 $status = 2; //ot
             }
@@ -100,7 +117,7 @@ class JobCardController extends Controller
                     $attendance->delete();
                 }
                 // remove bill
-                $this->billProcess->removeBillAnncement($empData);
+                //$this->billProcess->removeBillAnncement($empData);
                 $status = 0; //absent
             }else{
                 $empIntime = $intime;
@@ -159,7 +176,7 @@ class JobCardController extends Controller
                 }
                 // bill process
                 $employeeValue = array_merge($info, $value);
-                $this->billProcess->makeBillProcess($employeeValue, $shiftBill);
+                //$this->billProcess->makeBillProcess($employeeValue, $shiftBill);
                 // absent delete
                 Absent::where($absentData)->delete();
             }
@@ -250,8 +267,8 @@ class JobCardController extends Controller
         DB::beginTransaction();
         try {
             $shiftProperty = $this->shiftRepository->getTodaysShiftPropertiesByName($input['as_unit_id'], $input['in_date'], $input['shift']['ot_shift']);
-            $shift = $shiftProperty->time;
 
+            $shift = $shiftProperty->time;
             $dt = array(
                 'in_date' => $input['in_date'],
                 'as_id' => $input['as_id'],
@@ -317,8 +334,11 @@ class JobCardController extends Controller
             $dt['ot_hour'] = $otHour;
             $dt['in_time'] = $intime;
             $dt['out_time'] = $outtime;
-            
-            DB::table('hr_att_special')->where('id', $input['id'])->update($dt);
+            if($input['in_time'] == null && $input['out_time'] == null){
+                DB::table('hr_att_special')->where('id', $input['id'])->delete();
+            }else{
+                DB::table('hr_att_special')->where('id', $input['id'])->update($dt);
+            }
             $month = date('m', strtotime($input['in_date']));
             $year = date('Y', strtotime($input['in_date']));
             $totalDay = date('t', strtotime($input['in_date']));
@@ -361,15 +381,22 @@ class JobCardController extends Controller
 
     public function singleShiftChange(Request $request)
     {
-        $input = $request->all();
-        // return $input;
         $data['type'] = 'error';
+        $input = $request->all();
+        $input['shift'] = (array)$input['shift'];
+        if(count($input['shift']) == 1){
+            $data['message'] = 'No Shift Change!';
+            return $data;
+        }
+        $shiftCode = $input['shift']['hr_shift_code'];
+        
+        DB::beginTransaction();
         try {
             $year = date('Y', strtotime($input['date']));
             $month = date('n', strtotime($input['date']));
             $day= date('j', strtotime($input['date']));
             $day= "day_".$day;
-            $shiftProperty = $this->shiftRepository->getShiftPropertiesByTodaysSingleCode($input['shift_code'], $input['date']);
+            $shiftProperty = $this->shiftRepository->getShiftPropertiesByTodaysSingleCode($shiftCode, $input['date']);
             $shift = $shiftProperty->time;
             if($shift != null){
                 $shiftEndTime = $shift->hr_shift_end_time;
@@ -396,14 +423,18 @@ class JobCardController extends Controller
                         $day => $shift->hr_shift_name
                     ])->shift_roaster_id;
                 }
-                log_file_write("Shift Roster Day Wise Updated", $getId);
+                $data['value'] = $this->attDataProcessRepository->attendanceReCallHistory($input['as_id'], $input['date']);
 
-                $data['value'] = EmployeeHelper::attendanceReCalculation($input['as_id'], $input['date']);
+                if($data['value'] == 'error'){
+                    $data['value'] = [];
+                }
             }
+            DB::commit();
             $data['type'] = 'success';
             $data['msg'] = 'Successfully Change Shift';
             return $data;
         } catch (\Exception $e) {
+            DB::rollback();
             $data['msg'] = $e->getMessage();
             return $data;
         }
@@ -430,6 +461,17 @@ class JobCardController extends Controller
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
             return Response()->json($data);
+        }
+    }
+
+    public function attendanceUndo(Request $request)
+    {
+        $input = $request->all();
+        try {
+            $this->attDataProcessRepository->attendanceReCallHistory($input['as_id'], $input['date']);
+            return 'success';
+        } catch (\Exception $e) {
+            return 'error';
         }
     }
 }

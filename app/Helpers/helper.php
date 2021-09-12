@@ -80,6 +80,8 @@ if(!function_exists('get_att_model')){
         }
         else if($unit==8){
             $modelName= "\App\Models\Hr\AttCEW";
+        }else if($unit==9){
+            $modelName= "\App\Models\Hr\Attendace";
         }
 
         return $modelName;
@@ -1300,7 +1302,8 @@ if(!function_exists('attendance_table')){
             '3'=>'hr_attendance_aql', 
             '4'=>'hr_attendance_mbm',
             '5'=>'hr_attendance_mbm',
-            '8'=>'hr_attendance_cew'
+            '8'=>'hr_attendance_cew',
+            '9'=>'hr_attendance'
         ];
     }
 }
@@ -1333,5 +1336,13 @@ if(!function_exists('unit_authorization_by_id')){
     }
 }
 
+if(!function_exists('bank_routing')){
+    function bank_routing()
+    {
+       return  Cache::remember('bank_routing', Carbon::now()->addHour(12), function () {
+            return DB::table('bank_branch')->get()->keyBy('branch_code')->toArray();
+        });
 
+    }
+}
 

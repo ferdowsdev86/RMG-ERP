@@ -17,6 +17,7 @@ class Kernel extends ConsoleKernel
         // Commands\MySqlBackUp::class,
         // Commands\ImportDataBase::class
         Commands\SampleRequestionExport::class,
+        Commands\Reservation::class,
     ];
 
     /**
@@ -34,10 +35,15 @@ class Kernel extends ConsoleKernel
         // $schedule->command('mysql:backup')->weekly()->runInBackground();
 
 
+
         // // dispatch daily activity job
         // $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('19:13');;
         $schedule->command('samplerequestion:check')
                  ->everyMinute();
+                 
+        $schedule->command('reservation:check')
+                 ->everyMinute();
+
     }
 
     /**

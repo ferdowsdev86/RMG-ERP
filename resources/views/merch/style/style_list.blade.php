@@ -9,7 +9,7 @@
         font-size: 12px;
         font-weight: bold;
     }
-    #example th:nth-child(3) input{
+    /* #example th:nth-child(3) input{
       width: 65px !important;
     }
     #example th:nth-child(5) input{
@@ -36,7 +36,7 @@
 
     #example th:nth-child(11) input{
       width: 70px !important;
-    }
+    } */
     
     .text-warning {
         color: #c49090!important;
@@ -80,7 +80,7 @@
                   <div class="style_section">
 
                     <div class=" table-responsive     worker-list">
-                        <table id="example" class="table table-striped table-bordered table-head" style="display: block;overflow-x: auto;width: 100%;" border="1">
+                        <table id="example" class="table table-striped table-bordered table-head table-responsive" style="display: block;overflow-x: auto;width: 100%;" border="1">
                             <thead>
                                 <tr>
                                     <th width="2%">SL</th>
@@ -91,11 +91,11 @@
                                     <th width="10%">Season</th>
                                     <th width="10%">Buyer</th>
                                     <th width="10%">Brand</th>
-                                    <th width="15%">Style Reference 2</th>
-                                    <th width="6%">Sewing</th>
+                                    <th width="10%">Style Reference 2</th>
+                                    <th width="10%">Sewing</th>
                                     <th width="10%">FOB</th>
                                     <th width="10%">Local Agent</th>
-                                    <th width="2%">Action</th>
+                                    <th width="8%">Action</th>
                                   </tr>  
 
                         </table>

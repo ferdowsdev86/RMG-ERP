@@ -11,7 +11,7 @@ class LoadVsCapacity extends Controller
 
 	public function capacityLoad(){
 
-    $data=DB::table('mr_capacity_reservation as a')
+    $getResvation=DB::table('mr_capacity_reservation as a')
                    ->select('c.hr_unit_short_name','b.b_name','d.prd_type_name','a.res_month','a.res_year',
                    DB::raw('concat(a.res_year,a.res_month) as month_yr'), 'a.res_quantity','a.res_sah','a.res_sewing_smv')
                    ->join('mr_buyer as b','a.b_id','=','b.b_id')
@@ -22,7 +22,9 @@ class LoadVsCapacity extends Controller
                    ->where('c.hr_unit_short_name','MBM')
 				   ->get(); 
 
-    $buyers = collect($data)->pluck('b_name')->unique();
+
+
+    $buyers = collect($getResvation)->pluck('b_name')->unique();
      // dd($buyers); 
 
     $order=DB::table('mr_order_entry as a')
@@ -37,7 +39,7 @@ class LoadVsCapacity extends Controller
                    ->where('a.res_year','2021')*/
                    ->where('c.hr_unit_short_name','MBM')
 				   ->get(); 
-				   
+
 
 	$order = collect($order)->groupBy('month_yr', true)
 	         ->map(function($q){
@@ -55,7 +57,7 @@ class LoadVsCapacity extends Controller
 				   // dd($order);   
 
 	//rganise data
-	$data = collect($data)->groupBy('month_yr', true)
+	$data = collect($getResvation)->groupBy('month_yr', true)
 				->map(function($q){
 					return $q->groupBy('b_name', true)
 						->map(function($buyer){
@@ -65,11 +67,20 @@ class LoadVsCapacity extends Controller
 							];
 						});
 				});
+	// dd($data);
+	$totalRes = collect($getResvation)->groupBy('month_yr', true)
+				->map(function($q){
+					return (object)[
+						// 'month' => $q->month_yr,
+						'totalQty' => round(collect($q)->sum('res_quantity')/1000,2)
+					];
+				});
 
-				// dd($data);
+
+				// dd($totalRes);
 
 
-    return view('merch.report.loadvscapacity',compact('buyers','data','order'));
+    return view('merch.report.loadvscapacity',compact('buyers','data','order','totalRes'));
 
 	}
 	

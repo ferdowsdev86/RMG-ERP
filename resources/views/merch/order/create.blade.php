@@ -116,7 +116,8 @@
 						    <div class="row">
 						    	<div class="col-sm-4">
 						    		<div class="form-group has-required has-float-label select-search-group">
-								      <input type="text" class="form-control" id="unit" placeholder="Unit Name" value="{{ $unitList[$style->unit_id]['hr_unit_name']??'' }}" readonly autocomplete="off" />
+								      {{-- <input type="text" class="form-control" id="unit" placeholder="Unit Name" value="{{ $unitList[$style->unit_id]['hr_unit_name']??'' }}" readonly autocomplete="off" /> --}}
+									  {{ Form::select('hr_unit_id', $unitList, null, ['id'=> 'unit', 'placeholder' => 'Select unit', 'required' => 'required']) }}
 								      <label for="unit" > Unit Name </label>
 								    </div>
 						    	</div>

@@ -13,9 +13,7 @@ use DB, ACL;
 
 class DashboardController extends Controller
 {
-
-
-    
+ 
     /* public function __construct() {
 
        $variable2 = "I am Data 2";

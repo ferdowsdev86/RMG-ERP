@@ -3481,6 +3481,7 @@ class TestXYZController extends Controller
             }
         }
         return 'success';
+        
         $getData = [];
         $getEmployee = DB::table('hr_as_basic_info')
         ->select('as_id', 'associate_id', 'as_designation_id')

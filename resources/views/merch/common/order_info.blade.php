@@ -95,9 +95,9 @@
   </div>
 </div> -->
 
-<button type="button" class="btn btn-sm order-info" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="color: #089baa;font-weight: bold;"> Order Info : </button>
+<button type="button" class="btn btn-sm order-info" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="color: #089baa;font-weight: bold;"> Order Info </button>
 
-<div class="popover bs-popover-right  popover-info-content" role="tooltip" id="popover-" x-placement="right"style="display:none;position: absolute; z-index: 5; left: 7%; width: auto;top: 9.2%;" >
+<div class="popover bs-popover-bottom  popover-info-content" role="tooltip" id="popover-" x-placement="bottom"style="display:none;position: absolute; z-index: 5; left: 18.5%; width: auto;top: 15%;" >
 
     <div class="arrow" style=""></div>
     <h3 class="popover-header"> Order Information </h3>

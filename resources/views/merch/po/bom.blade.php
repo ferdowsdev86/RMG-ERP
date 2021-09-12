@@ -53,11 +53,11 @@
             <input type="hidden" id="blade_type" value="po">
             <div class="row">
               <div class="col-12">
-                <div class="panel panel-success">
+               <!--  <div class="panel panel-success">
                     <div class="panel-body pb-2">
                         @include('merch.common.order_po_info')
                     </div>
-                </div>
+                </div> -->
 
                 <div class="panel panel-info table-list-section" id='podetail'>
                         <form class="form-horizontal" role="form" method="post" id="bomForm">

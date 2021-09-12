@@ -23,7 +23,36 @@ class LoadVsCapacity extends Controller
 				   ->get(); 
 
     $buyers = collect($data)->pluck('b_name')->unique();
-   
+     // dd($buyers); 
+
+    $order=DB::table('mr_order_entry as a')
+                 ->select('c.hr_unit_short_name','b.b_name','d.prd_type_name','a.order_month','a.order_year',
+                   DB::raw('concat(a.order_year,a.order_month) as month_yr'),  'a.order_qty')
+                   // DB::raw('concat(a.order_year,a.order_month) as month_yr'), 'a.order_qty')
+                   ->join('mr_style as x','a.mr_style_stl_id','=','x.stl_id')
+                   ->join('mr_buyer as b','a.mr_buyer_b_id','=','b.b_id')
+                   ->join('hr_unit as c','a.unit_id','=','c.hr_unit_id')
+                   ->join('mr_product_type as d','x.prd_type_id','=','d.prd_type_id')
+                   /*->where('a.res_month','08')
+                   ->where('a.res_year','2021')*/
+                   ->where('c.hr_unit_short_name','MBM')
+				   ->get(); 
+				   
+
+	$order = collect($order)->groupBy('month_yr', true)
+	         ->map(function($q){
+					return $q->groupBy('b_name', true)
+			->map(function($x){
+					return $x->groupBy('prd_type_name', true)	
+						->map(function($buyer){
+							return (object)[
+								'order_qty' => round(collect($buyer)->sum('order_qty')/1000,2)
+							];
+						});
+					});
+				});		   
+
+				   // dd($order);   
 
 	//rganise data
 	$data = collect($data)->groupBy('month_yr', true)
@@ -37,10 +66,10 @@ class LoadVsCapacity extends Controller
 						});
 				});
 
-				//dd($data);
+				// dd($data);
 
 
-    return view('merch.report.loadvscapacity',compact('buyers','data'));
+    return view('merch.report.loadvscapacity',compact('buyers','data','order'));
 
 	}
 	

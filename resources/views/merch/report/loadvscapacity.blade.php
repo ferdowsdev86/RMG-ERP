@@ -107,25 +107,25 @@
                                 }
                               @endphp -->
                                 <div class="row">
-                                    <div class="col-4">
+                                    <div class="col-6">
                                         
                                         <div class="form-group has-float-label select-search-group">
                                             <select name="department" class="form-control capitalize select-search" id="department" disabled>
                                                 <option selected="" value="">Choose...</option>
                                             </select>
-                                            <label for="department">Department</label>
+                                            <label for="department">Reservation Month :</label>
                                         </div>
                                     </div>
-                                    <div class="col-4">
+                                    <div class="col-6">
                                         
                                         <div class="form-group has-float-label select-search-group">
                                             <select name="section" class="form-control capitalize select-search " id="section" disabled>
                                                 <option selected="" value="">Choose...</option>
                                             </select>
-                                            <label for="section">Section</label>
+                                            <label for="section">Reservation Year :</label>
                                         </div>
                                     </div>
-                                    <div class="col-4">    
+                                   <!--  <div class="col-4">    
                                         <div class="form-group has-float-label select-search-group">
                                             <select name="subSection" class="form-control capitalize select-search" id="subSection" disabled>
                                                 <option selected="" value="">Choose...</option> 
@@ -133,13 +133,13 @@
                                             <label for="subSection">Sub Section</label>
                                         </div>
                                         
-                                    </div> 
+                                    </div>  -->
                                     
-                                    <div class="col-3">
+                                  <!--   <div class="col-3">
                                         <div class="form-group">
                                           <button class="btn btn-primary nextBtn btn-lg pull-right" type="submit" ><i class="fa fa-save"></i> Generate</button>
                                         </div>
-                                    </div>   
+                                    </div>   --> 
                                 </div>
                             </div>
                         </div>
@@ -155,65 +155,98 @@
 
         <div class="row">
         	<div class="col-12">
-        		<table border="1">
+        		<table class="table table-bordered" border="1">
         			<tr>
-        					<th>Month-Year</th>
-        					<th>Reserv-Planed</th>
+        					<th width="30" style="font-weight: bold;background: #c4c7c6">Month-Year</th>
+        					<th width="120" style="background: #c4c7c6">Reserv-Planed</th>
         					<!-- dynamic buyers -->
         					@foreach($buyers as $k => $buyer)
-        						<th>{{ $buyer }}</th>
+        						<th style="font-weight: bold; background: #c4c7c6" >{{ $buyer }}</th>
         					@endforeach
 
-        					<th>Total Quantity</th>
-        					<th>G.Toal Quantity</th>
-        					<th>SAH</th>
-        				</tr>
-
-        				<!-- now show monthly amount  -->
-        				@foreach($data as $k => $orders)
-        					<tr>
-        						<td rowspan="3">{{$k}}</td>
-        						<td> Reserve :</td>
-        						@foreach($buyers as $k1 => $buyer)
-	        						<td>
-	        							
-	        							@if(isset($orders[$buyer]))
-	        								{{$orders[$buyer]->total_res_qty}}
-	        							@endif
-	        						</td>
-	        					@endforeach
-        						<td></td>
-        						<td></td>
-        						<td></td>
-        					</tr>
-        					<tr>
-        						<td>Place Top :</td>
-        						@foreach($buyers as $k1 => $buyer)
-	        						<td>
-	        							
-	        							<!-- @if(isset($orders[$buyer]))
-	        								{{$orders[$buyer]->total_res_qty}}
-	        							@endif -->
-	        						</td>
-	        					@endforeach
-        						<td></td>
-        						<td rowspan="2"></td>
-        						<td rowspan="2"></td>
-        					</tr>
-        					<tr>
-        						<td>Place Bottom :</td>
-        						@foreach($buyers as $k1 => $buyer)
-	        						<td>
-	        							
-	        							<!-- @if(isset($orders[$buyer]))
-	        								{{$orders[$buyer]->total_res_qty}}
-	        							@endif -->
-	        						</td>
-	        					@endforeach
-        						<td></td>
-        					</tr>
-        				@endforeach
+        					<th style="background: #c4c7c6">Total Quantity</th>
+        					<th style="background: #c4c7c6">G.Toal Quantity</th>
+        					<th style="background: #c4c7c6">SAH</th>
         			</tr>
+
+                           
+	                <!-- now show monthly amount  -->
+    				@foreach($data as $yearmonth => $reservation)
+                        @php
+                            $yearSp = substr($yearmonth, 0,4);
+                            $monthSp   = substr($yearmonth, 4); 
+                            $monthSingle = (int)$monthSp; 
+                            $yermon = $yearSp.$monthSingle;    
+                        @endphp
+
+    					<tr>
+    						<td rowspan="3" style="font-weight: bold; ">{{$yearmonth}}</td>
+    						<td style="font-weight: bold;"> Reserve :</td>
+    						@foreach($buyers as $byr => $buyer)
+        						<td>
+        							
+        							@if(isset($reservation[$buyer]))
+        								{{$reservation[$buyer]->total_res_qty}}
+        							@endif
+        						</td>
+        					@endforeach
+    						<td></td>
+                            <td></td>
+                            <td></td>
+    						
+    					</tr>
+    					<tr>
+    						<td style="font-weight: bold;">Place Top :</td>
+                            @php
+                                $totalTop = 0;
+                            @endphp
+                            @foreach($buyers as $k => $buyerTop)
+	        					<td>
+        						@foreach($reservation as $byrkey => $byrvalue)
+	        						@if(isset($order[$yermon][$byrkey]['Top']) && $buyerTop == $byrkey) 
+                                        @php
+                                            $topQty = $order[$yermon][$byrkey]['Top']->order_qty??0;
+                                            $totalTop += $topQty;
+                                        @endphp
+                                        {{ $topQty }} 
+
+                                    @endif
+	        					@endforeach
+	        					</td>
+                            @endforeach
+    						<td> {{ $totalTop }} </td>
+                            <td> </td>
+                            <td> </td>
+    						
+    					</tr>
+    					<tr>
+    						<td style="font-weight: bold;">Place Bottom :</td>
+                            @php
+                                $totalBottom = 0;
+                            @endphp
+                            @foreach($buyers as $k => $buyerBottom)
+        						<td>
+                                
+    						    @foreach($reservation as $byrkeya => $byrvalue)
+        							@if(isset($order[$yermon][$byrkeya]['Bottom']) && $buyerBottom == $byrkeya)
+                                        @php
+                                            $bottomQty = $order[$yermon][$byrkeya]['Bottom']->order_qty??0;
+                                            $totalBottom += $bottomQty;
+                                        @endphp
+                                        {{ $bottomQty }}
+
+                                    @endif
+        					    @endforeach
+        						</td>
+                            @endforeach
+    						<td> {{ $totalBottom }} </td>
+                            <td></td>
+                            <td></td>
+                            
+    					</tr>
+                        
+    				@endforeach
+        			
         		</table>
         		
         	</div>

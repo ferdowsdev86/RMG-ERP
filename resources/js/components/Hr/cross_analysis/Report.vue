@@ -26,7 +26,7 @@
 				            </thead>
 				            <tbody>
 				            	<tr v-for="(salary, key) in groupSalary">
-				            		<td>{{ key }}</td>
+				            		<td>{{ ++key }}</td>
 				            		<td>{{ salary.yearmonth | moment('YYYY, MMMM') }}</td>
 				            		<td>{{ salary.joinemp }}</td>
 				            		<td>{{ salary.leftresignemp }}</td>
@@ -63,6 +63,9 @@
         computed:{
 
         },
+        created(){
+        	this.reportPreview();
+        },
         methods:{
             reportPreview(){
                 let data = this.params;
@@ -86,6 +89,7 @@
             }
         },
         mounted(){
+
             this.reportPreview();
         }
     }

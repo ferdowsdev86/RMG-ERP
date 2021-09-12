@@ -36,13 +36,14 @@
                 @php
                     $empBanglaName = $empBangla[$emp->as_id]??'';
                     ++$sl;
+                    
                     $listdeduct = 0;
-                    if(($emp->salary_add_deduct_id != null)){
-                        $adv = $salaryAddDeduct[$emp->as_id]['advp_deduct']??0;
-                        $cg = $salaryAddDeduct[$emp->as_id]['cg_product']??0;
-                        $fd = $salaryAddDeduct[$emp->as_id]['food_deduct']??0;
-                        $other = $salaryAddDeduct[$emp->as_id]['others_deduct']??0;
-
+                    if(($emp->salary_add_deduct_id != null) && isset($salaryAddDeduct[$emp->as_id])){
+                        $adv = $salaryAddDeduct[$emp->as_id]->advp_deduct??0;
+                        $cg = $salaryAddDeduct[$emp->as_id]->cg_product??0;
+                        $fd = $salaryAddDeduct[$emp->as_id]->food_deduct??0;
+                        $other = $salaryAddDeduct[$emp->as_id]->others_deduct??0;
+                        
                         $listdeduct = $adv+$cg+$fd+$other;
                     }
                     $deduct = $emp->absent_deduct+$emp->half_day_deduct+$listdeduct;

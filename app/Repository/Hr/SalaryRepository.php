@@ -9,6 +9,7 @@ use App\Models\Hr\Benefits;
 use App\Models\Hr\HrMonthlySalary;
 use App\Models\Hr\PartialSalary;
 use App\Models\Hr\SalaryAddDeduct;
+use App\Models\Hr\SalaryAdjustDetails;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Repository\Hr\AttendanceProcessRepository;
 use DB;
@@ -433,15 +434,16 @@ class SalaryRepository implements SalaryInterface
     public function employeeMonthlySalaryProcess($asId, $month, $year, $totalDay)
     {
         $data['type'] = 'error';
-        $getEmployee = Employee::where('as_id', $asId)->first(['as_id', 'as_doj', 'as_unit_id', 'associate_id', 'as_status_date', 'as_ot', 'shift_roaster_status', 'as_emp_type_id', 'as_designation_id', 'as_subsection_id', 'as_location', 'as_status', 'as_gender']);
+        $getEmployee = Employee::where('as_id', $asId)->where('as_status', 1)->first(['as_id', 'as_doj', 'as_unit_id', 'associate_id', 'as_status_date', 'as_ot', 'shift_roaster_status', 'as_emp_type_id', 'as_designation_id', 'as_subsection_id', 'as_location', 'as_status', 'as_gender']);
         
         $row['month'] = $month;
         $row['year'] = $year;
         $row['yearMonth'] = date('Y-m', strtotime($row['year'].'-'.$row['month']));
         $row['totalDay'] = $totalDay;
-        $row['tableName'] = get_att_table($getEmployee->as_unit_id);
+        
         try {
             if($getEmployee != null && date('Y-m', strtotime($getEmployee->as_doj)) <= $row['yearMonth']){
+                $row['tableName'] = get_att_table($getEmployee->as_unit_id);
                 $row['unit_id'] = $getEmployee->as_unit_id;
                 // check lock month
                 $checkLock = monthly_activity_close($row);
@@ -459,6 +461,47 @@ class SalaryRepository implements SalaryInterface
                 $startNendInfo = $this->attProcess->getEmployeeMonthStartNEndInfo($row);
 
                 $row = array_merge($row, $startNendInfo);
+                // extra gross payment for Full OT and festival Holiday Attendance and Only OT holder
+                // only MBM, MBM-2, SRT unit 
+                if(in_array($getEmployee->as_unit_id, [1,4,5]) && $getEmployee->as_ot == 1){
+                    $rosterPlanner = $this->attProcess->getEmployeeRosterPlannerDateWithKey($row, [0,1,2]);
+                    $presentOtDate = [];
+                    if(isset($rosterPlanner['presentOt']) && count($rosterPlanner['presentOt']) > 0){
+                        $presentOtDate = array_keys($rosterPlanner['presentOt']);
+                        // dd($presentOtDate);
+                        $oneGross = ($getBenefit->ben_current_salary/date('t', strtotime($row['yearMonth'].'-01')));
+                        $master = SalaryAdjustMaster::firstOrNew([
+                            'associate_id' => $getEmployee->associate_id,
+                            'month' => $month,
+                            'year' => $year
+                        ]);
+                        $master->save();
+                        foreach($rosterPlanner['presentOt'] as $date => $comment){
+                            
+                            SalaryAdjustDetails::insertOrIgnore([
+                                    'salary_adjust_master_id' => $master->id,
+                                    'date' => $date,
+                                    'type' => 2,
+                                    'amount' => number_format((float)$oneGross, 2, '.', ''),
+                                    'comment' => $comment!='BM'?$comment:''
+                                  
+                                ]);
+
+                        }
+                        
+                    }
+                    // remove another date salary adjust
+                    // $d = SalaryAdjustDetails::
+                    //     join('hr_salary_adjust_master', 'hr_salary_adjust_details.salary_adjust_master_id', 'hr_salary_adjust_master.id')
+                    //     ->where('hr_salary_adjust_master.associate_id', $getEmployee->associate_id)
+                    //     ->where('hr_salary_adjust_master.month', $month)
+                    //     ->where('hr_salary_adjust_master.year', $year)
+                    //     ->where('hr_salary_adjust_details.type', 2)
+                    //     ->whereNotIn('hr_salary_adjust_details.date', $presentOtDate)
+                    //     ->get();
+                    // return ($d);
+                }
+                
                 // attendance count like - present, holiday, leave, absent, late etc.
                 $attCount = $this->attProcess->makeEmployeeAttendanceCount($row);
                 $row = array_merge($row, $getBenefit->toArray(), $attCount);

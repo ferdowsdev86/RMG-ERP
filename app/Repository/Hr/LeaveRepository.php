@@ -194,7 +194,7 @@ class LeaveRepository
         $year  = date('Y', strtotime($nMonth));
         $days  = ($date == null)?date('d'):date('t',strtotime($nMonth));
 
-        return (new ProcessUnitWiseSalary($table, $month, $year, $as_id, $days))
+        $queue = (new ProcessUnitWiseSalary($table, $month, $year, $as_id, $days))
             ->onQueue('salarygenerate')
             ->delay(Carbon::now()->addSeconds(2));
             dispatch($queue);
@@ -282,7 +282,7 @@ class LeaveRepository
             $balance  = $this->getLeaveBalance($asId);
             
             $availNow = $balance->{$type}->total - $balance->{$type}->enjoyed;
-            $availNow = ($type == 'earned')?($availNow/2):$availNow;
+            //$availNow = ($type == 'earned' )?($availNow/2):$availNow;
             if($day > $availNow){
                 return [
                     'success' => false,

@@ -336,7 +336,7 @@
                     }
 
                     setTimeout(function() {
-                       window.location.href=base_url+'/hr/reports/line-changes';
+                       window.location.href=base_url+'/hr/operation/line-change';
                     }, 500);
                 }
                 if(flag === 0){

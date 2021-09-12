@@ -46,7 +46,7 @@ class SalarySheetGenerateController extends Controller
             return redirect()->back()->withErrors($validator)->withInput();
         }
         $input = $request->all();
-        if($input['unit'] ==1 || $input['unit']==4 || $input['unit']==5 || $input['unit']==9){
+        if($input['unit'] ==1 || $input['unit']==4 || $input['unit']==5){
             $tableName="hr_attendance_mbm";
         } else if($input['unit'] ==2){
             $tableName="hr_attendance_ceil";
@@ -57,7 +57,7 @@ class SalarySheetGenerateController extends Controller
         } else if($input['unit'] ==8){
             $tableName="hr_attendance_cew";
         } else{
-            $tableName="hr_attendance_mbm";
+            $tableName="hr_attendance";
         }
         $input['employee_status'] = 1;
         $getEmployees = Employee::getEmployeeFilterWise($input)->toArray();

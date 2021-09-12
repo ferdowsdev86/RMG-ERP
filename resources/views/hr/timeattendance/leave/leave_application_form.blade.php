@@ -149,7 +149,11 @@
                             <td>Earn</td>
                             <td>{{$balance->earned->total??0}}</td>
                             <td>{{$balance->earned->enjoyed??0}}</td>
-                            <td>{{round(($balance->earned->total/2) - $balance->earned->enjoyed,2)}}</td>
+                            <td>
+                                @if(\Carbon\Carbon::parse($employee->as_doj)->age >= 1)
+                                {{round((($balance->earned->total) - $balance->earned->enjoyed),2) }}
+                                @endif
+                            </td>
                             <td></td>
                         </tr>
                         <tr>

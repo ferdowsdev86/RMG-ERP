@@ -3,7 +3,7 @@
   $getUnit = unit_by_id();
   $getBuyer = buyer_by_id();
 @endphp
-<div class="">
+<div class="wrapper center-block">
   <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
     <div class="panel panel-default">
       <div class="panel-heading active" role="tab" id="headingOne">

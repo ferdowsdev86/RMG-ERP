@@ -1,5 +1,5 @@
 @extends('merch.layout')
-@section('title', 'Order Details')
+@section('title', 'LoadvsCapacity')
 @section('main-content')
 @push('css')
 <style type="text/css">
@@ -101,10 +101,10 @@
                                 <div class="col-4">
                                     <div class="form-group has-float-label select-search-group has-required">
                                     <select  name="unit" id="product_category" class="form-control"  >  
-                                    <option  selected="" disabled="" value=""> Select Unit </option>
-                                    <option value="MBM">MBM</option>
-                                    <option value="CEIL">CEIL</option>
-                                    <option value="AQL">AQL</option>
+                                    <option  disabled="" selected=""  value=""> Select Unit </option>
+                                    <option value="MBM" @if(Request::get('unit') == 'MBM')selected @endif>MBM</option>
+                                    <option value="CEIL" @if(Request::get('unit') == 'CEIL')selected @endif>CEIL</option>
+                                    <option value="AQL" @if(Request::get('unit') == 'AQL')selected @endif>AQL</option>
                                     </select>
                                     <label for="unit" > Unit </label>
                                     </div>
@@ -142,6 +142,14 @@
 
         <div class="row">
         	<div class="col-12">
+                <div class="panel">
+                    <div class="panel-body" id="PrintArea">
+                 <div class="col-sm-12 text-center page-header" style="margin-bottom: 15px;">
+                                        <h3 style="margin:4px 10px;text-align:center;font-weight:600">{{ $unit->hr_unit_name??'' }}</h3>
+                                        <h5 style="margin:4px 10px;text-align:center;font-weight:600"> Load Vs Capacity </h5>
+                                        <!-- <h5 style="margin:4px 10px;text-align:center;font-weight:600">For The Year : {{ request()->year }}</h5> -->
+                </div>
+
         		<table class="table table-bordered" border="1">
         			<tr>
         					<th width="100" style="font-weight: bold;background: #c4c7c6">Month-Year</th>
@@ -246,6 +254,8 @@
     				@endforeach
         			
         		</table>
+            </div>
+        </div>
         		
         	</div>
         </div>
@@ -255,5 +265,14 @@
     </div> 
 </div>       
 
-
+@push('js')
+    <script>
+        $('#excel').click(function(){
+          var url='data:application/vnd.ms-excel,' + encodeURIComponent($('#PrintArea').html())
+          location.href=url;
+          return false;
+ 
+        });
+    </script>
+@endpush
 @endsection

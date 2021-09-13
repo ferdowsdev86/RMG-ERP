@@ -91,18 +91,6 @@
                       </div>
                     </a>
                   </div>
-               <!--    <div class="col-md-6">
-                    <a href="{{ url('hr/reports/attendance_summary_report') }}">
-                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
-                        <div class="feature-i iq-bg-danger">
-                          <i class="las la-project-diagram"></i>
-                        </div>
-                        <div class="feature-icon">
-                          <h5>Load vs Capacity</h5>
-                        </div>
-                      </div>
-                    </a>
-                  </div> -->
                   @endif
                   @if($user->can('Attendance Report'))
                   <div class="col-md-5 pr-0">
@@ -120,8 +108,26 @@
                   </div>
                   @endif
                    @if($user->can('Attendance Summary Report'))
-                  <div class="col-md-6 pr-0">
-                    <!-- <a href="{{ url('hr/reports/summary') }}"> -->
+
+
+                   <div class="col-md-6 pr-0">
+                    <a href="{{ url('merch/report/order_details') }}">
+                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
+                        <div class="feature-i iq-bg-danger">
+                          <!-- <i class="las la-project-diagram"></i> -->
+                          <i class="lab la-buffer" aria-hidden="true"></i>
+
+                         <!-- <i class="fas fa-warehouse"></i> -->
+                        </div>
+                        <div class="feature-icon">
+                          <h5> Monthly Order Detaild </h5>
+                        </div>
+                      </div>
+                    </a>
+                  </div>
+                  
+                  <!-- <div class="col-md-6 pr-0">
+                    <a href="{{ url('merch/report/order_details') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                         <div class="feature-i iq-bg-warning">
                           <i class="lab la-buffer"></i>
@@ -131,7 +137,7 @@
                         </div>
                       </div>
                     </a>
-                  </div>
+                  </div> -->
                   @endif
                   
                  
@@ -235,10 +241,10 @@
       jQuery("#mbm-monthly-capacity").length && am4core.ready(function() {
         var options = {
               series: [{
-                name: 'Orders ',
+                name: 'Orders (k)',
                 data: @php echo json_encode(array_values($unitWiseOrder[1])); @endphp
               }, {
-                name: 'Capacity ',
+                name: 'Capacity (k) ',
                 data: @php echo json_encode(array_values($unitWiseCapacity[1])); @endphp
               }],
             colors: ['#089bab','#FC9F5B'],

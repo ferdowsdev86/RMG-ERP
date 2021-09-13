@@ -371,7 +371,7 @@
                                         <th width="15%">Buyer Agent</th>
                                         <th width="30%">Address</th>
                                         <th width="20%">Contact Persons</th>
-                                        <th width="10%">Action</th>
+                                        {{-- <th width="10%">Action</th> --}}
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -388,13 +388,13 @@
                                                   {!! implode(', ',$getBuyerContact[$buyer->b_id]) !!}
                                                 @endif
                                             </td>
-                                            <td>
-                                              <div class="btn-group">
+                                            {{-- <td>
+                                              <div class="btn-group"> --}}
                                                 {{-- <a type="button" href="{{ url('merch/setup/buyer_info_edit/'.$buyer->b_id) }}" class='btn btn-sm btn-primary' title="Update"><i class="ace-icon fa fa-pencil bigger-120"></i></a> --}}
                                                 {{-- <a type="button" href="{{ url('merch/setup/buyer_profile/'.$buyer->b_id) }}" class='btn btn-sm btn-info' title="View"><i class="ace-icon fa fa-eye bigger-120"></i></a> --}}
-                                                 <a href="{{ url('merch/setup/buyerdelete/'.$buyer->b_id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Buyer?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a>
-                                              </div>
-                                            </td>
+                                                 {{-- <a href="{{ url('merch/setup/buyerdelete/'.$buyer->b_id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Buyer?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a> --}}
+                                              {{-- </div>
+                                            </td> --}}
                                         </tr>
                                     @endforeach
                                 </tbody>

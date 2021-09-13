@@ -51,7 +51,8 @@ class OrderController extends Controller
             $season = season_by_id();
             $productType = product_type_by_id();
             $brand = brand_by_id();
-            $unitList = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id')->toArray();
+            $unitList = unit_by_id();
+            //$unitList = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id')->toArray();
             $buyerList = buyer_by_id();
             $reservation = Reservation::getReservationForOrder((array)$style);
             // dd($reservation);

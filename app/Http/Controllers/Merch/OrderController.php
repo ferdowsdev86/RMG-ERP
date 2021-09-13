@@ -51,7 +51,8 @@ class OrderController extends Controller
             $season = season_by_id();
             $productType = product_type_by_id();
             $brand = brand_by_id();
-            $unitList = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id')->toArray();
+            $unitList = unit_by_id();
+            //$unitList = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id')->toArray();
             $buyerList = buyer_by_id();
             $reservation = Reservation::getReservationForOrder((array)$style);
             // dd($reservation);
@@ -348,7 +349,7 @@ class OrderController extends Controller
             })
             ->addColumn('se_name', function ($data) use ($getSeason){
                 $seName = $getSeason[$data->style->mr_season_se_id]->se_name??'';
-                return $seName.'-'.date('y', strtotime($data->style->stl_year))??'';
+                return $seName.'-'.$data->style->stl_year??'';
             })
             ->addColumn('stl_no', function ($data){
                 return $data->style->stl_no??'';

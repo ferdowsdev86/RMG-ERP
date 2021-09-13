@@ -9,7 +9,7 @@ use DB;
 class LoadVsCapacity extends Controller
 {
 
-	public function capacityLoad(){
+	public function capacityLoad(Request $request){
 
     $getResvation=DB::table('mr_capacity_reservation as a')
                    ->select('c.hr_unit_short_name','b.b_name','d.prd_type_name','a.res_month','a.res_year',
@@ -17,9 +17,9 @@ class LoadVsCapacity extends Controller
                    ->join('mr_buyer as b','a.b_id','=','b.b_id')
                    ->join('hr_unit as c','a.hr_unit_id','=','c.hr_unit_id')
                    ->join('mr_product_type as d','a.prd_type_id','=','d.prd_type_id')
-                   /*->where('a.res_month','08')
-                   ->where('a.res_year','2021')*/
-                   ->where('c.hr_unit_short_name','MBM')
+                   // ->where('a.res_month','08')
+                   ->where('a.res_year','=',$request->year)
+                   ->where('c.hr_unit_short_name','=',$request->unit)
 				   ->get(); 
 
 
@@ -27,7 +27,7 @@ class LoadVsCapacity extends Controller
     $buyers = collect($getResvation)->pluck('b_name')->unique();
      // dd($buyers); 
 
-    $order=DB::table('mr_order_entry as a')
+    $getOrder=DB::table('mr_order_entry as a')
                  ->select('c.hr_unit_short_name','b.b_name','d.prd_type_name','a.order_month','a.order_year',
                    DB::raw('concat(a.order_year,a.order_month) as month_yr'),  'a.order_qty')
                    // DB::raw('concat(a.order_year,a.order_month) as month_yr'), 'a.order_qty')
@@ -35,13 +35,13 @@ class LoadVsCapacity extends Controller
                    ->join('mr_buyer as b','a.mr_buyer_b_id','=','b.b_id')
                    ->join('hr_unit as c','a.unit_id','=','c.hr_unit_id')
                    ->join('mr_product_type as d','x.prd_type_id','=','d.prd_type_id')
-                   /*->where('a.res_month','08')
-                   ->where('a.res_year','2021')*/
-                   ->where('c.hr_unit_short_name','MBM')
+                   // ->where('a.res_month','08')
+                   ->where('a.order_year','=',$request->year)
+                   ->where('c.hr_unit_short_name','=',$request->unit)
 				   ->get(); 
 
 
-	$order = collect($order)->groupBy('month_yr', true)
+	$order = collect($getOrder)->groupBy('month_yr', true)
 	         ->map(function($q){
 					return $q->groupBy('b_name', true)
 			->map(function($x){
@@ -75,12 +75,32 @@ class LoadVsCapacity extends Controller
 						'totalQty' => round(collect($q)->sum('res_quantity')/1000,2)
 					];
 				});
+	$totalOrder = collect($getOrder)->groupBy('month_yr', true)
+				->map(function($q){
+					return (object)[
+						// 'month' => $q->month_yr,
+						'totalOrderQty' => round(collect($q)->sum('order_qty')/1000,2)
+					];
+				});			
 
 
-				// dd($totalRes);
+				  // dd($request->all());
 
 
-    return view('merch.report.loadvscapacity',compact('buyers','data','order','totalRes'));
+			// if ($request->get('pdf') == true) {     
+   //          $pdf = PDF::loadView('merch.report.loadvscapacity_pdf', [
+   //              'buyers'=> $buyers,
+   //              'data'  => $data,
+   //              'order' => $order,
+   //              'order' => $totalRes,
+   //              'order' => $totalOrder
+   //          ]);
+   //            return $pdf->download('loadvscapacity_Report_'.date('d_F_Y').'.pdf'); 
+   //      } 
+           
+
+
+    return view('merch.report.loadvscapacity',compact('buyers','data','order','totalRes','totalOrder'));
 
 	}
 	

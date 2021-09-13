@@ -30,7 +30,9 @@ class DashboardController extends Controller
        // $permitted_associate = auth()->user()->permitted_associate()->toArray();
        // $permitted_asid      = auth()->user()->permitted_asid()->toArray();
        $monthly_order =DB::table("mr_order_entry as a")
-      ->select('b.b_name as buyer',DB::raw("SUM(a.order_qty) as order_qty ") )
+      ->select('b.b_name as buyer', DB::raw("round(SUM(a.order_qty)/1000,2) as order_qty ")
+        // DB::raw("SUM(a.order_qty) as order_qty ")
+       )
       ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
       // ->orderBy("created_at")
       ->groupBy(DB::raw("a.mr_buyer_b_id"))
@@ -58,11 +60,105 @@ class DashboardController extends Controller
        // $this->salary_data($permitted_associate);
       //return view('merch.dashboard',compact('diff'));
       // return view('merch.dashboard.index')->with('',jason_code($arr));
+
+
+      $arr['monthly_orders'] =DB::table("mr_order_entry as a")
+      // ->select('b.b_name as buyer',DB::raw("SUM(a.order_qty) as order_qty ") )
+      ->select("a.order_month",
+        \DB::raw('(CASE 
+            WHEN a.order_month = "1" THEN "Jan" 
+            WHEN a.order_month = "2" THEN "Feb" 
+            WHEN a.order_month = "3" THEN "Mar" 
+            WHEN a.order_month = "4" THEN "Apr" 
+            WHEN a.order_month = "5" THEN "May" 
+            WHEN a.order_month = "6" THEN "Jun" 
+            WHEN a.order_month = "7" THEN "Jul" 
+            WHEN a.order_month = "8" THEN "Aug" 
+            WHEN a.order_month = "9" THEN "Sep" 
+            WHEN a.order_month = "10" THEN "Oct" 
+            WHEN a.order_month = "11" THEN "Nov" 
+            WHEN a.order_month = "12" THEN "Dec" 
+            ELSE 0 
+            END) AS order_mon'),
+        'order_year','a.unit_id as unit',DB::raw("round(SUM(a.order_qty)/1000,2) as order_qty ") )
+      ->where('a.order_year','=',date('Y'))
+      ->where('a.order_month', '>=', date('m'))
+      ->groupBy(["a.order_month","a.unit_id"])
+      ->get();
+      $arr['unitWiseOrder'] = collect($arr['monthly_orders'])->groupBy('unit', true)
+      ->map(function($q){
+        return collect($q)->pluck('order_qty', 'order_month');
+      })
+      ->toArray();
+
+      // dd($arr['monthly_orders']); 
+
+      $capicity =DB::table("unit_capicity as a") 
+       ->whereIn('unit_id',[1,2,3])
+       ->pluck('prod_capacity','unit_id');
+
+      $monthlyOrder = collect($arr['monthly_orders'])
+      ->groupBy('unit', true)
+      ->map(function($q) use ($capicity){
+        return collect($q)->map(function($p) use ($capicity){
+          if($capicity[$p->unit]){
+            $p->capicity = $capicity[$p->unit];
+          }
+          
+          return $p;
+        });
+      })
+      ->toArray();
+
+      $arr['unitWiseMonth'] = collect($monthlyOrder)->map(function($q){
+        return collect($q)->pluck('order_mon');
+      })->toArray();
+
+      $arr['unitWiseOrder'] = collect($monthlyOrder)->map(function($q){
+        return collect($q)->pluck('order_qty');
+      })->toArray();
+
+      $arr['unitWiseCapacity'] = collect($monthlyOrder)->map(function($q){
+        return collect($q)->pluck('capicity');
+      })->toArray();
+      // dd($arr['unitWiseMonth']);       
       return view('merch.dashboard.index',$arr);
 
       /*in dashboard view
       @extends('merch.index', ['tna_notif' => $diff])*/
     }
+
+    // public function barChart()
+    // {
+       
+    //    $monthly_orders =DB::table("mr_order_entry as a")
+    //   // ->select('b.b_name as buyer',DB::raw("SUM(a.order_qty) as order_qty ") )
+    //   ->select("a.order_month",'order_year','a.unit_id as unit',DB::raw("SUM(a.order_qty) as order_qty ") )
+    //   // ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
+    //   // ->orderBy("created_at")
+    //   ->where('a.order_year','=',date('Y'))
+    //   ->groupBy(DB::raw("a.order_month","order_year","a.unit_id"))
+    //   ->get();
+
+    //    $monthly_capicity =DB::table("unit_capicity as a") 
+    //    ->whereIn('unit_id',[1,2,3])
+    //    ->get();
+
+    //   // return Responce::jasn($arr['monthly_order']);
+
+    //   // dd($monthly_order);
+
+    //   // $chartData="";
+    //   // foreach ($monthly_order as $list ){
+    //   //     $chartData.="['".$list->buyer."', ".$list->order_qty."],";
+    //   // }
+     
+    //   // $arr['chartData']=rtrim($chartData,",");
+      
+    //   return view('merch.dashboard.index',compact('monthly_orders','monthly_capicity'));
+
+      
+    // }
 
     // public function salary_data($per_id)
     // {

@@ -153,7 +153,8 @@
                                                 </div>
 
                                                 <div class="col-sm-3 pl-0">
-                                                    <input type="year" class=" form-control" id="year" name="stl_year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" onClick="this.select()">
+                                                    <input type="year" class=" form-control" id="year" name="stl_year" placeholder="{{ date('Y') }}" required="required" value="{{ date('Y') }}"  autocomplete="off" onClick="this.select()">
+                                                    <label for="year"> Year </label>
                                                 </div>
                                             </div>
                                         </div>

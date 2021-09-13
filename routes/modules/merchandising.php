@@ -7,6 +7,7 @@
 */
 Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 	Route::get('/', 'DashboardController@index');
+	// Route::get('/', 'DashboardController@barChart');
 });
 
 

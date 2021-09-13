@@ -52,6 +52,9 @@
     .feature-effect-box .feature-i i{ font-size: 25px;}
     .feature-effect-box .feature-icon { display: inline-block; }
     .title-box { margin-bottom: 30px;}
+    .position-bottom{
+          inset: auto 0px 0px !important;
+    }
   </style>
 @endpush
 @php $user = auth()->user(); @endphp
@@ -62,7 +65,7 @@
          <div class="iq-card">
           <!-- <div class="iq-card-header d-flex justify-content-between p-0 bg-white"> -->
             <div class="panel-heading d-flex justify-content-between">
-      <!-- <h6>Attendance: {{date('F')}}</h6> -->
+          <!-- <h6>Attendance: {{date('F')}}</h6> -->
             <h4 class="card-title text-primary border-left-heading"> Merchandising Quick Info </h4>
 
             </div>
@@ -130,76 +133,8 @@
                     </a>
                   </div>
                   @endif
-                 <!-- @if($user->can('Attendance Consecutive Report'))
-                  <div class="col-md-4">
-                    <a href="{{ url('hr/reports/attendance-consecutive') }}">
-                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
-                        <div class="feature-i iq-bg-danger">
-                          <i class="las la-project-diagram"></i>
-                        </div>
-                        <div class="feature-icon">
-                          <h5>Consecutive</h5>
-                        </div>
-                      </div>
-                    </a>
-                  </div>
-                  @endif
-                  @if($user->can('Salary Report'))
-                  <div class="col-md-4 pr-0">
-                    <a href="{{ url('hr/reports/salary') }}">
-                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                        <div class="feature-i iq-bg-primary">
-                          <i class="las la-file-invoice-dollar"></i>
-                        </div>
-                        <div class="feature-icon">
-                          <h5>Salary</h5>
-                        </div>
-                      </div>
-                    </a>
-                  </div>
-                  @endif
-                  @if($user->can('Job Card'))
-                  <div class="col-md-4 pr-0">
-                    <a href="{{ url('hr/operation/job_card') }}">
-                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                        <div class="feature-i iq-bg-info">
-                          <i class="las la-id-card"></i>
-                        </div>
-                        <div class="feature-icon">
-                          <h5>Job Card</h5>
-                        </div>
-                      </div>
-                    </a>
-                  </div>
-                  @endif
-                  @if($user->can('Employee List'))
-                  <div class="col-md-4">
-                    <a href="{{ url('hr/employee/list') }}">
-                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                        <div class="feature-i iq-bg-success">
-                          <i class="las la-users"></i>
-                        </div>
-                        <div class="feature-icon">
-                          <h5>Employee</h5>
-                        </div>
-                      </div>
-                    </a>
-                  </div>
-                  @endif
-                  @if($user->can('Attendance Upload'))
-                  <div class="col-md-4">
-                    <a href="{{ url('hr/timeattendance/attendance-upload') }}">
-                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                        <div class="feature-i iq-bg-primary">
-                          <i class="las la-cloud-upload-alt"></i>
-                        </div>
-                        <div class="feature-icon">
-                          <h5>Attendance Upload</h5>
-                        </div>
-                      </div>
-                    </a>
-                  </div>
-                  @endif -->
+                  
+                 
                 </div>
               </div>
             </section>
@@ -217,14 +152,46 @@
 
     </div>
     <div class="panel-body">
-      <!-- <div id="order-chart"></div> -->
-      <!-- <?php echo $chartData?> -->
+      
       <div id="order-chart" style="width: 600px; height: 400px;"></div>
       
     </div>
   </div>
   
 </div>
+
+  <div class="col-lg-4">
+     <div class="panel iq-card-block iq-card-stretch iq-card-height">
+        <div class="panel-heading d-flex justify-content-between">
+              <h6> MBM Monthly Capacity</h6>
+        </div>
+        <div class="iq-card-body">
+           <div id="mbm-monthly-capacity"></div>
+        </div>
+     </div>
+  </div>
+  <div class="col-lg-4">
+     <div class="panel iq-card-block iq-card-stretch iq-card-height">
+        <div class="panel-heading d-flex justify-content-between">
+              <h6> CEIL Monthly Capacity</h6>
+        </div>
+        <div class="iq-card-body">
+           <div id="ceil-monthly-capacity"></div>
+        </div>
+     </div>
+  </div>
+  <div class="col-lg-4">
+     <div class="panel iq-card-block iq-card-stretch iq-card-height">
+        <div class="panel-heading d-flex justify-content-between">
+              <h6> AQL Monthly Capacity</h6>
+        </div>
+        <div class="iq-card-body">
+           <div id="aql-monthly-capacity"></div>
+        </div>
+     </div>
+  </div>
+
+
 
   <!--   <div class="col-lg-4 row m-0 p-0">
          
@@ -263,7 +230,182 @@
         var chart = new google.visualization.PieChart(document.getElementById('order-chart'));
 
         chart.draw(data, options);
-      }   
+      }
+
+      jQuery("#mbm-monthly-capacity").length && am4core.ready(function() {
+        var options = {
+              series: [{
+                name: 'Orders ',
+                data: @php echo json_encode(array_values($unitWiseOrder[1])); @endphp
+              }, {
+                name: 'Capacity ',
+                data: @php echo json_encode(array_values($unitWiseCapacity[1])); @endphp
+              }],
+            colors: ['#089bab','#FC9F5B'],
+              chart: {
+              type: 'bar',
+              height: 350,
+              stacked: true,
+              toolbar: {
+                show: true
+              },
+              zoom: {
+                enabled: true
+              }
+            },
+            responsive: [{
+              breakpoint: 480,
+              options: {
+                legend: {
+                  position: 'bottom',
+                  offsetX: -10,
+                  offsetY: 0
+                }
+              }
+            }],
+            plotOptions: {
+              bar: {
+                horizontal: false,
+              },
+            },
+            xaxis: {
+              categories: @php echo json_encode(array_values($unitWiseMonth[1])); @endphp,
+            },
+            /*yaxis:{
+                labels: {
+                    formatter: function() {
+                        return this.value / 1000 + 'K'; // clean, unformatted number for year
+                    }
+                },
+            },*/
+            legend: {
+              position: 'bottom', 
+              offsetY: 40
+            },
+            fill: {
+              opacity: 1
+            }
+            };
+
+            var chart = new ApexCharts(document.querySelector("#mbm-monthly-capacity"), options);
+            chart.render();
+      })
+      jQuery("#ceil-monthly-capacity").length && am4core.ready(function() {
+        var options = {
+              series: [{
+                name: 'Orders',
+                data: @php echo json_encode(array_values($unitWiseOrder[2])); @endphp
+              }, {
+                name: 'Capacity ',
+                data: @php echo json_encode(array_values($unitWiseCapacity[2])); @endphp
+              }],
+            colors: ['#089bab','#FC9F5B'],
+              chart: {
+              type: 'bar',
+              height: 350,
+              stacked: true,
+              toolbar: {
+                show: true
+              },
+              zoom: {
+                enabled: true
+              }
+            },
+            responsive: [{
+              breakpoint: 480,
+              options: {
+                legend: {
+                  position: 'bottom',
+                  offsetX: -10,
+                  offsetY: 0
+                }
+              }
+            }],
+            plotOptions: {
+              bar: {
+                horizontal: false,
+              },
+            },
+            xaxis: {
+              categories:  @php echo json_encode(array_values($unitWiseMonth[2])); @endphp,
+            },
+            /*yaxis:{
+                labels: {
+                    formatter: function() {
+                        return this.value / 1000 + 'K'; // clean, unformatted number for year
+                    }
+                },
+            },*/
+            legend: {
+              position: 'bottom', 
+              offsetY: 40
+            },
+            fill: {
+              opacity: 1
+            }
+            };
+
+            var chart = new ApexCharts(document.querySelector("#ceil-monthly-capacity"), options);
+            chart.render();
+      })
+      jQuery("#aql-monthly-capacity").length && am4core.ready(function() {
+        var options = {
+              series: [{
+                name: 'Orders ',
+                data: @php echo json_encode(array_values($unitWiseOrder[3])); @endphp
+              }, {
+                name: 'Capacity ',
+                data: @php echo json_encode(array_values($unitWiseCapacity[3])); @endphp
+              }],
+            colors: ['#089bab','#FC9F5B'],
+              chart: {
+              type: 'bar',
+              height: 350,
+              stacked: true,
+              toolbar: {
+                show: true
+              },
+              zoom: {
+                enabled: true
+              }
+            },
+            responsive: [{
+              breakpoint: 480,
+              options: {
+                legend: {
+                  position: 'bottom',
+                  offsetX: -10,
+                  offsetY: 0
+                }
+              }
+            }],
+            plotOptions: {
+              bar: {
+                horizontal: false,
+              },
+            },
+            xaxis: {
+              categories: @php echo json_encode(array_values($unitWiseMonth[3])); @endphp,
+            },
+            /*yaxis:{
+                labels: {
+                    formatter: function() {
+                        return this.value / 1000 + 'K'; // clean, unformatted number for year
+                    }
+                },
+            },*/
+            legend: {
+              position: 'bottom', 
+              offsetY: 40
+            },
+            fill: {
+              opacity: 1
+            }
+            };
+
+            var chart = new ApexCharts(document.querySelector("#aql-monthly-capacity"), options);
+            chart.render();
+      })   
 
       // google.charts.load('current', {'packages':['corechart']});
       // google.charts.setOnLoadCallback(drawChart);

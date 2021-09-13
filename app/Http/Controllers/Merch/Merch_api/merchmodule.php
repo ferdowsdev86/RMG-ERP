@@ -50,7 +50,7 @@ class merchmodule extends Controller
             ->join('mr_buyer as b','a.mr_buyer_b_id','=','b.b_id')
             ->join('hr_unit as c','a.unit_id', '=','c.hr_unit_id')
             ->join('mr_season as d','a.mr_season_se_id','=','d.se_id')
-            ->join('mr_style_operation_n_cost as e','a.stl_id','=','e.mr_style_stl_id')
+            // ->join('mr_style_operation_n_cost as e','a.stl_id','=','e.mr_style_stl_id')
             ->get();
 
             // dd($style);

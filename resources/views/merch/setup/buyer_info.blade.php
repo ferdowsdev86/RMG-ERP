@@ -371,7 +371,7 @@
                                         <th width="15%">Buyer Agent</th>
                                         <th width="30%">Address</th>
                                         <th width="20%">Contact Persons</th>
-                                        <th width="10%">Action</th>
+                                        {{-- <th width="10%">Action</th> --}}
                                     </tr>
                                 </thead>
                                 <tbody>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Merch\Report;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use PDF;
 use DB;
 
 class LoadVsCapacity extends Controller
@@ -11,7 +12,7 @@ class LoadVsCapacity extends Controller
 
 	public function capacityLoad(Request $request){
 
-    $getResvation=DB::table('mr_capacity_reservation as a')
+    	$getResvation=DB::table('mr_capacity_reservation as a')
                    ->select('c.hr_unit_short_name','b.b_name','d.prd_type_name','a.res_month','a.res_year',
                    DB::raw('concat(a.res_year,a.res_month) as month_yr'), 'a.res_quantity','a.res_sah','a.res_sewing_smv')
                    ->join('mr_buyer as b','a.b_id','=','b.b_id')
@@ -22,12 +23,14 @@ class LoadVsCapacity extends Controller
                    ->where('c.hr_unit_short_name','=',$request->unit)
 				   ->get(); 
 
+	 	$unit=DB::table('hr_unit')->where('hr_unit_short_name','=',$request->unit)->first();	   
 
 
-    $buyers = collect($getResvation)->pluck('b_name')->unique();
+
+    	$buyers = collect($getResvation)->pluck('b_name')->unique();
      // dd($buyers); 
 
-    $getOrder=DB::table('mr_order_entry as a')
+    	$getOrder=DB::table('mr_order_entry as a')
                  ->select('c.hr_unit_short_name','b.b_name','d.prd_type_name','a.order_month','a.order_year',
                    DB::raw('concat(a.order_year,a.order_month) as month_yr'),  'a.order_qty')
                    // DB::raw('concat(a.order_year,a.order_month) as month_yr'), 'a.order_qty')
@@ -41,7 +44,7 @@ class LoadVsCapacity extends Controller
 				   ->get(); 
 
 
-	$order = collect($getOrder)->groupBy('month_yr', true)
+		$order = collect($getOrder)->groupBy('month_yr', true)
 	         ->map(function($q){
 					return $q->groupBy('b_name', true)
 			->map(function($x){
@@ -56,8 +59,8 @@ class LoadVsCapacity extends Controller
 
 				   // dd($order);   
 
-	//rganise data
-	$data = collect($getResvation)->groupBy('month_yr', true)
+		//rganise data
+		$data = collect($getResvation)->groupBy('month_yr', true)
 				->map(function($q){
 					return $q->groupBy('b_name', true)
 						->map(function($buyer){
@@ -85,23 +88,55 @@ class LoadVsCapacity extends Controller
 
 
 				  // dd($request->all());
-
-
-			// if ($request->get('pdf') == true) {     
-   //          $pdf = PDF::loadView('merch.report.loadvscapacity_pdf', [
-   //              'buyers'=> $buyers,
-   //              'data'  => $data,
-   //              'order' => $order,
-   //              'order' => $totalRes,
-   //              'order' => $totalOrder
-   //          ]);
-   //            return $pdf->download('loadvscapacity_Report_'.date('d_F_Y').'.pdf'); 
-   //      } 
+			// dd($order);
+			
+			if ($request->get('pdf') == true) { 
+				$pdf = PDF::loadView('merch.report.loadvscapacity_pdf',compact('buyers','data','order','totalRes','totalOrder','unit'));
+	            return $pdf->download('pdfview.pdf'); 
+	        } 
            
 
 
-    return view('merch.report.loadvscapacity',compact('buyers','data','order','totalRes','totalOrder'));
+    return view('merch.report.loadvscapacity',compact('buyers','data','order','totalRes','totalOrder','unit'));
 
+	}
+
+	public function orderDetailsReport(Request $request){
+		$monthlyOrder=DB::table('mr_order_entry as a')
+		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no',
+			'a.pcd','a.order_year',
+		\DB::raw('(CASE 
+            WHEN a.order_month = "1" THEN "Jan" 
+            WHEN a.order_month = "2" THEN "Feb" 
+            WHEN a.order_month = "3" THEN "Mar" 
+            WHEN a.order_month = "4" THEN "Apr" 
+            WHEN a.order_month = "5" THEN "May" 
+            WHEN a.order_month = "6" THEN "Jun" 
+            WHEN a.order_month = "7" THEN "Jul" 
+            WHEN a.order_month = "8" THEN "Aug" 
+            WHEN a.order_month = "9" THEN "Sep" 
+            WHEN a.order_month = "10" THEN "Oct" 
+            WHEN a.order_month = "11" THEN "Nov" 
+            WHEN a.order_month = "12" THEN "Dec" 
+            ELSE 0 
+            END) AS order_mon'),'d.b_name')
+		->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
+		->join('mr_style as c','a.mr_style_stl_id','=','c.stl_id')
+		->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
+		->join('hr_unit as e','a.unit_id','=','e.hr_unit_id')
+		->where('a.order_year','=',$request->year)
+		->where('e.hr_unit_short_name','=',$request->unit)
+		->get();
+
+		$unit=DB::table('hr_unit')->where('hr_unit_short_name','=',$request->unit)->first();
+
+
+		// if ($request->get('pdf') == true) { 
+		// 		$pdf = PDF::loadView('merch.report.orderDetails_pdf',compact('monthlyOrder','unit'));
+	 //            return $pdf->download('pdfview.pdf'); 
+	 //        } 
+		// dd($monthlyOrder);
+		return view('merch.report.orderDetails',compact('monthlyOrder','unit'));
 	}
 	
 }

@@ -93,62 +93,49 @@
         <div class="page-content"> 
             <div class="row">
                 <div class="col-12">
-                    <form class="" role="form" id="activityReport" method="get" action="#"> 
-                        <div class="shift-filter-copy" style="display: none;"></div>
-                        <div class="panel">
-                            <div class="panel-body pb-0">
-                             <!--  @php
-                                $mbmFlag = 0;
-                                $mbmAll = [1,4,5];
-                                $permission = auth()->user()->unit_permissions();
-                                $checkUnit = array_intersect($mbmAll,$permission);
-                                if(count($checkUnit) > 2){
-                                  $mbmFlag = 1;
-                                }
-                              @endphp -->
-                                <div class="row">
-                                    <div class="col-6">
-                                        
-                                        <div class="form-group has-float-label select-search-group">
-                                            <select name="department" class="form-control capitalize select-search" id="department" disabled>
-                                                <option selected="" value="">Choose...</option>
-                                            </select>
-                                            <label for="department">Reservation Month :</label>
-                                        </div>
+                    <form role="form" method="get" action="{{ url('merch/report/loadvscapacity') }}" id="searchform" >
+                    <div class="panel">
+                        
+                        <div class="panel-body">
+                            <div class="row">
+                                <div class="col-4">
+                                    <div class="form-group has-float-label select-search-group has-required">
+                                    <select  name="unit" id="product_category" class="form-control"  >  
+                                    <option  selected="" disabled="" value=""> Select Unit </option>
+                                    <option value="MBM">MBM</option>
+                                    <option value="CEIL">CEIL</option>
+                                    <option value="AQL">AQL</option>
+                                    </select>
+                                    <label for="unit" > Unit </label>
                                     </div>
-                                    <div class="col-6">
+                                </div>
+                                <div class="col-2">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <input type="year" class="report_date form-control" id="year" name="year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" />
                                         
-                                        <div class="form-group has-float-label select-search-group">
-                                            <select name="section" class="form-control capitalize select-search " id="section" disabled>
-                                                <option selected="" value="">Choose...</option>
-                                            </select>
-                                            <label for="section">Reservation Year :</label>
-                                        </div>
+                                        <label  for="year"> Reservation Year </label>
                                     </div>
-                                   <!--  <div class="col-4">    
-                                        <div class="form-group has-float-label select-search-group">
-                                            <select name="subSection" class="form-control capitalize select-search" id="subSection" disabled>
-                                                <option selected="" value="">Choose...</option> 
-                                            </select>
-                                            <label for="subSection">Sub Section</label>
-                                        </div>
+                                </div>
+                                <div class="col-6">
+                                    <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-save"></i> Generate</button>
+                                    <div id="print_pdf" class="custom-control-inline">
+                                         
+                                        <button type="button" onClick="printDiv('PrintArea')" class="inline btn btn-warning btn-sm" title="Print">
+                                            <i class="fa fa-print"></i> 
+                                        </button> 
                                         
-                                    </div>  -->
-                                    
-                                  <!--   <div class="col-3">
-                                        <div class="form-group">
-                                          <button class="btn btn-primary nextBtn btn-lg pull-right" type="submit" ><i class="fa fa-save"></i> Generate</button>
-                                        </div>
-                                    </div>   --> 
+                                        <button type="button" onclick="window.location.href='{{request()->fullUrl()}}&pdf=true'" target="_blank" class="inline btn btn-danger btn-sm" title="PDF">
+                                          <i class="fa fa-file-pdf-o"></i> 
+                                      </button>
+                                        <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
+                                       </button>
+                                       
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="single-employee-search" id="single-employee-search" style="display: none;">
-                          <div class="form-group">
-                            <input type="text" name="employee" class="form-control" placeholder="Search Employee Associate ID..." id="searchEmployee" autocomplete="off">
-                          </div>
-                        </div>
-                    </form>
+                    </div>
+                </form>
                 </div>
             </div>  
         </div> 
@@ -166,7 +153,7 @@
 
         					<th  style="background: #c4c7c6; width: 75px">Total Quantity</th>
         					<th  style="background: #c4c7c6; width: 75px;">G.Toal Quantity</th>
-        					<th  style="background: #c4c7c6; width: 75px;">SAH</th>
+        					<!-- <th  style="background: #c4c7c6; width: 75px;">SAH</th> -->
         			</tr>
 
                            
@@ -196,7 +183,7 @@
                             @endif
                             </td>
                             <td></td>
-                            <td></td>
+                            <!-- <td></td> -->
     						
     					</tr>
     					<tr>
@@ -219,8 +206,12 @@
 	        					</td>
                             @endforeach
     						<td style="font-weight: bold;color: blue; text-align:center;"> {{ $totalTop }} </td>
-                            <td> </td>
-                            <td> </td>
+                            <td rowspan="2" style="font-weight: bold;color: red;text-align:center;" > 
+                                @if(isset($totalOrder[$yermon]))
+                            {{$totalOrder[$yermon]->totalOrderQty??0}}
+                            @endif
+                            </td>
+                            <!-- <td> </td> -->
     					</tr>
     					<tr>
     						<td style="font-weight: bold;">Place Bottom :</td>
@@ -243,8 +234,12 @@
         						</td>
                             @endforeach
     						<td style="font-weight: bold;color: blue;text-align:center;"> {{ $totalBottom }} </td>
-                            <td></td>
-                            <td></td>
+                            <!-- <td style="font-weight: bold;color: blue;text-align:center;"> 
+                            @if(isset($totalOrder[$yermon]))
+                            {{$totalOrder[$yermon]->totalOrderQty??0}}
+                            @endif
+                             </td> -->
+                            <!-- <td></td> -->
                             
     					</tr>
                         

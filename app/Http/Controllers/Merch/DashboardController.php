@@ -30,10 +30,10 @@ class DashboardController extends Controller
        // $permitted_associate = auth()->user()->permitted_associate()->toArray();
        // $permitted_asid      = auth()->user()->permitted_asid()->toArray();
        $monthly_order =DB::table("mr_order_entry as a")
-      ->select('b.b_name as buyer', DB::raw("round(SUM(a.order_qty)/1000,2) as order_qty ")
-        // DB::raw("SUM(a.order_qty) as order_qty ")
-       )
+      ->select('b.b_name as buyer', DB::raw("round(SUM(a.order_qty)/1000,2) as order_qty "))
       ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
+      ->where('a.order_year','=',date('Y'))
+      ->where('a.order_month', '=', date('m'))
       // ->orderBy("created_at")
       ->groupBy(DB::raw("a.mr_buyer_b_id"))
       ->get();

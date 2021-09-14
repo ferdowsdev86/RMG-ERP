@@ -190,7 +190,11 @@
                             {{$totalRes[$yearmonth]->totalQty??0}}
                             @endif
                             </td>
-                            <td></td>
+                            <td style="font-weight: bold;color: red; text-align:center;">
+                            @if(isset($totalRes[$yearmonth]))
+                            {{$totalRes[$yearmonth]->totalQty??0}}
+                            @endif
+                            </td>
                             <!-- <td></td> -->
     						
     					</tr>
@@ -214,7 +218,7 @@
 	        					</td>
                             @endforeach
     						<td style="font-weight: bold;color: blue; text-align:center;"> {{ $totalTop }} </td>
-                            <td rowspan="2" style="font-weight: bold;color: red;text-align:center;" > 
+                            <td rowspan="2" style="font-weight: bold;color: #002bff;text-align:center;" > 
                                 @if(isset($totalOrder[$yermon]))
                             {{$totalOrder[$yermon]->totalOrderQty??0}}
                             @endif

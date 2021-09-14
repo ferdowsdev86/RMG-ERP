@@ -70,7 +70,7 @@
         top: 0;
         right: 0;
     }
-
+    .border-0{border: 0px;}
 </style>
 @endpush
 
@@ -98,7 +98,7 @@
                         
                         <div class="panel-body">
                             <div class="row">
-                                <div class="col-4">
+                                <div class="col-2">
                                     <div class="form-group has-float-label select-search-group has-required">
                                     <select  name="unit" id="product_category" class="form-control"  >  
                                     <option  disabled="" selected="" value=""> Select Unit </option>
@@ -107,6 +107,26 @@
                                     <option value="AQL" @if(Request::get('unit') == 'AQL')selected @endif>AQL</option>
                                     </select>
                                     <label for="unit" > Unit </label>
+                                    </div>
+                                </div>
+                                      <div class="col-2">
+                                    <div class="form-group has-float-label select-search-group has-required">
+                                    <select  name="month" id="product_category" class="form-control"  >  
+                                    <option  selected="" value=""> All </option>
+                                    <option value="1" @if(Request::get('month') == '1')selected @endif>Jan</option>
+                                    <option value="2" @if(Request::get('month') == '2')selected @endif>Feb</option>
+                                    <option value="3" @if(Request::get('month') == '3')selected @endif>Mar</option>
+                                    <option value="4" @if(Request::get('month') == '4')selected @endif>Apr</option>
+                                    <option value="5" @if(Request::get('month') == '5')selected @endif>May</option>
+                                    <option value="6" @if(Request::get('month') == '6')selected @endif>Jun</option>
+                                    <option value="7" @if(Request::get('month') == '7')selected @endif>Jul</option>
+                                    <option value="8" @if(Request::get('month') == '8')selected @endif>Aug</option>
+                                    <option value="9" @if(Request::get('month') == '9')selected @endif>Sep</option>
+                                    <option value="10" @if(Request::get('month') == '10')selected @endif>Oct</option>
+                                    <option value="11" @if(Request::get('month') == '11')selected @endif>Nov</option>
+                                    <option value="12" @if(Request::get('month') == '12')selected @endif>Dec</option>
+                                    </select>
+                                    <label for="month" > Month </label>
                                     </div>
                                 </div>
                                 <div class="col-2">
@@ -124,11 +144,11 @@
                                             <i class="fa fa-print"></i> 
                                         </button> 
                                         
-                                        <!-- <button type="button" onclick="window.location.href='{{request()->fullUrl()}}&pdf=true'" target="_blank" class="inline btn btn-danger btn-sm" title="PDF">
+                                        <button type="button" onclick="window.location.href='{{request()->fullUrl()}}&pdf=true'" target="_blank" class="inline btn btn-danger btn-sm" title="PDF">
                                           <i class="fa fa-file-pdf-o"></i> 
                                       </button>
                                         <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
-                                       </button> -->
+                                       </button>
                                        
                                     </div>
                                 </div>
@@ -140,17 +160,22 @@
             </div>  
         </div> 
 
+
         <div class="row">
         	<div class="col-12">
                 <div class="panel">
                     <div class="panel-body" id="PrintArea">
                  <div class="col-sm-12 text-center page-header" style="margin-bottom: 15px;">
-                                        <h3 style="margin:4px 10px;text-align:center;font-weight:600">{{ $unit->hr_unit_name??'' }}</h3>
-                                        <h5 style="margin:4px 10px;text-align:center;font-weight:600">Order Details</h5>
-                                        <!-- <h5 style="margin:4px 10px;text-align:center;font-weight:600">For The Year : {{ request()->year }}</h5> -->
+                <h3 style="margin:4px 10px;text-align:center;font-weight:600">{{ $unit->hr_unit_name??'' }}</h3>
+                <h5 style="margin:4px 10px;text-align:center;font-weight:600">Order Details</h5>
                 </div>
 
         		<table class="table table-bordered" border="1">
+                    
+                    <tr>
+                        <th colspan="6" class="border-0"></th>
+                        <th colspan="3" class="border-0"><h5><span style="font-weight:600"> Total Order :</span>{{$totalOrder??'' }}</h5></th>
+                    </tr>
                     <tr>
                         <th>Order No </th>
                         <th>Month</th>

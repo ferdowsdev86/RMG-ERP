@@ -2,34 +2,6 @@
 @section('title', 'Merchandising Dashboard')
 @section('main-content')
 
-<!--     <div class="main-content" >
-        <div class="main-content-inner">
-            <div class="col-sm-12">
-                <div class="breadcrumbs ace-save-state" id="breadcrumbs">
-                    <ul class="breadcrumb">
-                        <li>
-                            <i class="ace-icon fa fa-home home-icon"></i>
-                            <a href="#">Merchandising</a>
-                        </li>
-                        
-                        <li class="active">Dashboard</li>
-                    </ul>
-         
-                </div>
-
-                <div class="panel panel-success h-min-400">
-                    <div class="panel-body" style="">
-                        <div class="">
-                            
-                        </div> 
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-   @push('js')
-      
-   @endpush  -->
 
 
    @push('css')
@@ -94,7 +66,7 @@
                   @endif
                   @if($user->can('Attendance Report'))
                   <div class="col-md-5 pr-0">
-                    <!-- <a href="{{ url('hr/reports/daily-attendance-activity') }}"> -->
+                    <a href="{{ url('merch/report/style_report') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                         <div class="feature-i iq-bg-success">
                           <!-- <i class="lar la-chart-bar"></i> -->
@@ -107,6 +79,7 @@
                     </a>
                   </div>
                   @endif
+                  
                    @if($user->can('Attendance Summary Report'))
 
 

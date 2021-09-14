@@ -583,6 +583,7 @@ Route::get('merch/order_bom/item-wise-placement', "Merch\OrderBOM\OrderBomDetail
 Route::get('merch/report/report_view', "Merch\Report\ReportController@getReport");
 Route::get('merch/report/loadvscapacity', "Merch\Report\LoadVsCapacity@capacityLoad");
 Route::get('merch/report/order_details', "Merch\Report\LoadVsCapacity@orderDetailsReport");
+Route::get('merch/report/style_report', "Merch\Report\LoadVsCapacity@styleDetailsReport");
 
 
 //Query

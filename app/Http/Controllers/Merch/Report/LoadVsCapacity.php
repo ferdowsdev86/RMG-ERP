@@ -124,9 +124,52 @@ class LoadVsCapacity extends Controller
 		->join('mr_style as c','a.mr_style_stl_id','=','c.stl_id')
 		->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
 		->join('hr_unit as e','a.unit_id','=','e.hr_unit_id')
+		->when($request->month != null, function($q) use($request){
+                $q->where('a.order_month',$request->month);
+            })
 		->where('a.order_year','=',$request->year)
 		->where('e.hr_unit_short_name','=',$request->unit)
 		->get();
+
+     // dd($monthlyOrder);
+
+		// $totalOrder=DB::table('mr_order_entry as a')
+		// ->select(DB::raw('sum(a.order_qty) as total'))
+		// // ->select('a.order_qty')
+		// ->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
+		// ->join('mr_style as c','a.mr_style_stl_id','=','c.stl_id')
+		// ->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
+		// ->join('hr_unit as e','a.unit_id','=','e.hr_unit_id')
+		// ->when($request->month != null, function($q) use($request){
+  //               $q->where('a.order_month',$request->month);
+  //           })
+		// ->where('a.order_year','=',$request->year)
+		// ->where('e.hr_unit_short_name','=',$request->unit)
+		// ->get();
+
+		  // dd($totalOrder);
+
+    $Ordermap = collect($monthlyOrder)->groupBy('order_year', true)
+				->map(function($q){
+					return (object)[
+						// 'month' => $q->month_yr,
+						'totalOrderQty' => collect($q)->sum('order_qty')
+					];
+				});	
+
+				
+
+
+	$totalOrder=collect($Ordermap)->pluck('totalOrderQty')->first();
+	// dd($totalOrder);
+		// $xyz = array_column($Ordermap->toArray(), 'totalOrderQty');
+		// 		dd($totalOrder);
+
+// ->when($request->as_id != null, function($q) use($request){
+//                 $q->where('associate_id',$request->as_id);
+//             })
+
+
 
 		$unit=DB::table('hr_unit')->where('hr_unit_short_name','=',$request->unit)->first();
 
@@ -136,7 +179,74 @@ class LoadVsCapacity extends Controller
 	 //            return $pdf->download('pdfview.pdf'); 
 	 //        } 
 		// dd($monthlyOrder);
-		return view('merch.report.orderDetails',compact('monthlyOrder','unit'));
+		return view('merch.report.orderDetails',compact('monthlyOrder','unit','totalOrder'));
+	}
+
+	/// style 
+
+	public function styleDetailsReport(Request $request){
+		$monthlyOrder=DB::table('mr_style as a')
+		->select('a.stl_no','a.stl_year','b.se_name','d.b_name','a.gender','f.prd_type_name','g.br_name','h.gmt_name')
+		->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
+		->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
+		->join('hr_unit as e','a.unit_id','=','e.hr_unit_id')
+		->join('mr_product_type as f','a.prd_type_id','=','f.prd_type_id')
+		->join('mr_brand as g','a.mr_buyer_b_id','=','g.br_id')
+		->join('mr_garment_type as h','a.gmt_id','=','h.gmt_id')
+		// ->where('a.order_year','=',$request->year)
+		// ->where('e.hr_unit_short_name','=',$request->unit)
+		->where('stl_status','=',0)
+		->get();
+
+     // dd($monthlyOrder);
+
+		// $totalOrder=DB::table('mr_order_entry as a')
+		// ->select(DB::raw('sum(a.order_qty) as total'))
+		// // ->select('a.order_qty')
+		// ->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
+		// ->join('mr_style as c','a.mr_style_stl_id','=','c.stl_id')
+		// ->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
+		// ->join('hr_unit as e','a.unit_id','=','e.hr_unit_id')
+		// ->when($request->month != null, function($q) use($request){
+  //               $q->where('a.order_month',$request->month);
+  //           })
+		// ->where('a.order_year','=',$request->year)
+		// ->where('e.hr_unit_short_name','=',$request->unit)
+		// ->get();
+
+		  // dd($totalOrder);
+
+ //    $Ordermap = collect($monthlyOrder)->groupBy('stl_year', true)
+	// 			->map(function($q){
+	// 				return (object)[
+	// 					// 'month' => $q->month_yr,
+	// 					'totalOrderQty' => collect($q)->sum('order_qty')
+	// 				];
+	// 			});	
+
+				
+
+
+	// $totalOrder=collect($Ordermap)->pluck('totalOrderQty')->first();
+	// dd($totalOrder);
+		// $xyz = array_column($Ordermap->toArray(), 'totalOrderQty');
+		// 		dd($totalOrder);
+
+// ->when($request->as_id != null, function($q) use($request){
+//                 $q->where('associate_id',$request->as_id);
+//             })
+
+
+
+		$unit=DB::table('hr_unit')->where('hr_unit_short_name','=',$request->unit)->first();
+
+
+		// if ($request->get('pdf') == true) { 
+		// 		$pdf = PDF::loadView('merch.report.orderDetails_pdf',compact('monthlyOrder','unit'));
+	 //            return $pdf->download('pdfview.pdf'); 
+	 //        } 
+		// dd($monthlyOrder);
+		return view('merch/report/styleDetail',compact('monthlyOrder','unit',));
 	}
 	
 }

@@ -186,8 +186,9 @@
                         <th>Product Type</th>
                         <th>Garment Type</th>
                         <th>Season</th>
+                        <th>Smv</th>
                         <th>Year</th>
-                        <th>Genger</th>
+                        <th>Gender</th>
                         <!-- <th>Order Quantity</th> -->
                         <!-- <th>Ex-Factory Date</th> -->
                         <!-- <th>Pcd Date</th> -->
@@ -202,6 +203,7 @@
                             <td> {{$data->prd_type_name}}</td>
                             <td> {{$data->gmt_name}}</td>
                             <td> {{$data->se_name}}</td>
+                            <td> {{$data->stl_smv}}</td>
                             <td> {{$data->stl_year}}</td>
                             <td> {{$data->gender}}</td>
                             

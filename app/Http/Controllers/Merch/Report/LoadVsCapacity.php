@@ -186,7 +186,7 @@ class LoadVsCapacity extends Controller
 
 	public function styleDetailsReport(Request $request){
 		$monthlyOrder=DB::table('mr_style as a')
-		->select('a.stl_no','a.stl_year','b.se_name','d.b_name','a.gender','f.prd_type_name','g.br_name','h.gmt_name')
+		->select('a.stl_no','a.stl_year','b.se_name','d.b_name','a.gender','f.prd_type_name','g.br_name','h.gmt_name','a.stl_smv')
 		->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
 		->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
 		->join('hr_unit as e','a.unit_id','=','e.hr_unit_id')

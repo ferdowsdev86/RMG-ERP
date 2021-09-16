@@ -99,7 +99,7 @@
                          </div>
                       </div>
                    </div>
-                   {{-- <div class="accordion-details"> --}}
+                   <div class="accordion-details">
                       <div class="row1">
                           <div class="col-12">
                             <div class="panel-body pb-0">
@@ -174,8 +174,64 @@
                             </div>
                           </div>
                       </div>
-                   {{-- </div> --}}
+                   </div>
                 </div>
+                <div class="iq-card iq-accordion-block accordion-active">
+                    <div class="active-mat clearfix">
+                       <div class="container-fluid">
+                          <div class="row">
+                             <div class="col-sm-12"><a class="accordion-title"><span class="header-title">  List Of Agents </span> </a></div>
+                          </div>
+                       </div>
+                    </div>
+                    <div class="accordion-details">
+                       <div class="row1">
+                         <div class="col-12">
+                             <div class="panel-body worker-list">
+                               <table id="dataTables" class="table table-striped table-bordered table-head table-responsive" style="display: block;overflow-x: auto;width: 100%;" border="1">
+                                 <thead>
+                                     <tr>
+                                         <th width="1%">SL.</th>
+                                         <th width="10%">Agent Name</th>
+                                         <th width="10%">Buyers</th>
+                                         <th width="10%">Agent Address</th>
+                                         {{-- <th width="15%">Agent Contact</th> --}}
+                                       
+                                         {{-- <th width="10%">Action</th> --}}
+                                     </tr>
+                                 </thead>
+                                 <tbody>
+                                     @php $i=0; @endphp
+                                     @foreach($agents as $agent)
+                                         <tr>
+                                             <td>{{ ++$i }}</td>
+                                             <td>Agent Name</td>
+                                             <td>Buyer</td>
+                                             <td>Agent Address</td>
+                                             
+                                             {{-- <td>
+                                                 @if(isset($getBuyerContact[$buyer->b_id]) && count($getBuyerContact[$buyer->b_id]) > 0)
+                                                   {!! implode(', ',$getBuyerContact[$buyer->b_id]) !!}
+                                                 @endif
+                                             </td> --}}
+                                             {{-- <td>
+                                               <div class="btn-group"> --}}
+                                                 {{-- <a type="button" href="{{ url('merch/setup/buyer_info_edit/'.$buyer->b_id) }}" class='btn btn-sm btn-primary' title="Update"><i class="ace-icon fa fa-pencil bigger-120"></i></a> --}}
+                                                 {{-- <a type="button" href="{{ url('merch/setup/buyer_profile/'.$buyer->b_id) }}" class='btn btn-sm btn-info' title="View"><i class="ace-icon fa fa-eye bigger-120"></i></a> --}}
+                                                  {{-- <a href="{{ url('merch/setup/buyerdelete/'.$buyer->b_id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Buyer?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a> --}}
+                                               {{-- </div>
+                                             </td> --}}
+                                         </tr>
+                                     @endforeach
+                                 </tbody>
+                             </table>
+                           </div>
+                             <!-- PAGE CONTENT ENDS -->
+                         </div>
+                         <!-- /.col -->
+                     </div>
+                    </div>
+                 </div>
                 
                 <!-- Agents -->
             </div>

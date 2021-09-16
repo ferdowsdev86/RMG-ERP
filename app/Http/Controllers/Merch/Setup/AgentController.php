@@ -15,14 +15,15 @@ class AgentController extends Controller
     {
         
         $buyer = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
-        
+        $agents = DB::table('mr_agents')->orderBy('id', 'desc')->get();
+        //dd($agents);
 
 
         if (Cache::has('buyer_by_id')) {
             Cache::forget('buyer_by_id');
         }
 
-        return view('merch/setup/buyer_agents', compact('buyer'));
+        return view('merch/setup/buyer_agents', compact('buyer','agents'));
     }
 
     public function ajaxSaveAgent(Request $request){

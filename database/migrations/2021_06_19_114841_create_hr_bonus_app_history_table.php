@@ -17,10 +17,10 @@ class CreateHrBonusAppHistoryTable extends Migration
         {
             Schema::create('hr_bonus_app_history', function (Blueprint $table) {
                 $table->id();
-                $table->integer('bonus_rule_id')->length(11)->unsigned();
-                $table->tinyInteger('stage', 4);
-                $table->integer('audit_by')->length(11)->unsigned();
-                $table->tinyInteger('status', 4);
+                $table->integer('bonus_rule_id')->unsigned();
+                $table->tinyInteger('stage');
+                $table->integer('audit_by')->unsigned();
+                $table->tinyInteger('status');
                 $table->text('comment')->nullable();
                 $table->timestamps();
                 $table->foreign('bonus_rule_id', 'FK_bonus_rule_id_from_bonus_rule_table')->references('id')->on('hr_bonus_rule');

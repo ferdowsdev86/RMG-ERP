@@ -232,6 +232,11 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('update','BuyerController@buyerUpdateAction');
 	Route::get('buyerdelete/{b_id}', 'BuyerController@buyerDelete');
 
+	//Agent
+	Route::get('agent', 'AgentController@index');
+	Route::post('ajax_save_agent', 'AgentController@ajaxSaveAgent');
+	
+
 	//product Type
 	Route::get("product_type", "ProductTypeController@showForm");
 	Route::post("product_type_store", "ProductTypeController@store");

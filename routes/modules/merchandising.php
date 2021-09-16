@@ -700,6 +700,11 @@ Route::get('/getArtical', 'sampleRequisitionController@getArtical');
 });
 
 
+/// Route get data from API
+
+Route::get('/getorderfromoracle', 'Merch\Merch_api\getMbmOrder@fetchOrder');
+
+
 // Route::get('merch/report/report_view', "Merch\Report\ReportController@getReport");
 
 

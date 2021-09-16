@@ -18,7 +18,7 @@ class CreateMrAgentsTable extends Migration
             Schema::create('mr_agents', function (Blueprint $table) {
                 $table->id();
                 $table->string('agent_name');
-                $table->integer('buyer_id',10);
+                $table->integer('buyer_id');
                 $table->string('agent_address')->nullable();
                 $table->integer('created_by')->nullable();
                 $table->integer('updated_by')->nullable();

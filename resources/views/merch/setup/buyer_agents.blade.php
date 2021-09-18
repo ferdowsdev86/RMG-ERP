@@ -390,7 +390,10 @@
                 // console.log(response);
                 $.notify(response.message, response.type);
                 if(response.type === 'success'){
-                    $(".close").click();
+                    setTimeout(function(){
+                        $(".close").click();
+                        location.reload();
+                    },500);
                 }
             },
             error: function(response)

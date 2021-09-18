@@ -21,6 +21,7 @@ class Kernel extends ConsoleKernel
         Commands\pullMarchData::class,
         Commands\pullstyle::class,
         Commands\pullpo::class,
+        Commands\pullproduction::class,
     ];
 
     /**

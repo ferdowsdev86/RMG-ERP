@@ -63,9 +63,11 @@
                             </tr>
                             @endif
                             <tr>
-                                <th style=" font-weight: bold; font-size:13px;">Sl</th>
+                                <th style=" font-weight: bold; font-size:13px;">SL</th>
+                                <th style=" font-weight: bold; font-size:13px;">Unit</th>
                                 <th style=" font-weight: bold; font-size:13px;">ID</th>
                                 <th style=" font-weight: bold; font-size:13px;">Name</th>
+                                <th style=" font-weight: bold; font-size:13px;">OT/Non-OT</th>
                                 <th style=" font-weight: bold; font-size:13px;">Designation</th>
                                 <th style=" font-weight: bold; font-size:13px;">Department</th>
                                 <th style=" font-weight: bold; font-size:13px;">Section</th>
@@ -87,8 +89,10 @@
                                 @endphp
                                 <tr>
                                     <td>{{ ++$i }}</td>
+                                    <td>{{ $unit[$employee->as_unit_id]['hr_unit_short_name']??'' }}</td>
                                     <td>{{ $employee->associate_id }}</td>
                                     <td>{{ $employee->as_name }}</td>
+                                    <td>{{ $employee->ot_status==1?'OT':'Non-OT' }}</td>
                                     <td>{{ $designationName }}</td>
                                     <td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
                                     <td>{{ $section[$employee->as_section_id]['hr_section_name']??'' }}</td>

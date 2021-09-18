@@ -47,7 +47,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        //return $this->buyerSalaryProcess();
+        return $this->slaryjob();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -2243,7 +2243,7 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId =16002;//15794;//9071; //3762;
+        $asId =2953; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2021;
         $month = '08';
         $totalDay = 31;

@@ -84,7 +84,8 @@ class RecruitController extends Controller
             }
         })
         ->addColumn('action', function ($data) {
-            if($data->worker_doctor_acceptance == 1 && date('d') < 11){
+            $limitDate = date('Y-m-d', strtotime('+8 days', strtotime($data->worker_doj)));
+            if($data->worker_doctor_acceptance == 1 && date('Y-m-d') < $limitDate){
                 $migrate = '<a class="btn btn-success btn-sm" href="'.url('hr/recruitment/worker/migrate/'.$data->worker_id).'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Migrate to Employee"><i class="las la-external-link-alt f-18"></i></a>';
             }else{
                 $migrate = '';

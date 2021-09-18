@@ -464,42 +464,77 @@ class SalaryRepository implements SalaryInterface
                 // extra gross payment for Full OT and festival Holiday Attendance and Only OT holder
                 // only MBM, MBM-2, SRT unit 
                 if(in_array($getEmployee->as_unit_id, [1,4,5]) && $getEmployee->as_ot == 1){
-                    $rosterPlanner = $this->attProcess->getEmployeeRosterPlannerDateWithKey($row, [0,1,2]);
+                    $rosterPlanner = $this->attProcess->getEmployeeRosterPlannerDateWithKey($row, [0,1,2,'festival']);
                     $presentOtDate = [];
-                    if(isset($rosterPlanner['presentOt']) && count($rosterPlanner['presentOt']) > 0){
-                        $presentOtDate = array_keys($rosterPlanner['presentOt']);
-                        // dd($presentOtDate);
-                        $oneGross = ($getBenefit->ben_current_salary/date('t', strtotime($row['yearMonth'].'-01')));
+                    $festivalDate = [];
+                    $master = '';
+
+                    if((isset($rosterPlanner['presentOt']) && count($rosterPlanner['presentOt']) > 0) || (isset($rosterPlanner['festival']) && count($rosterPlanner['festival']) > 0)){
                         $master = SalaryAdjustMaster::firstOrNew([
                             'associate_id' => $getEmployee->associate_id,
                             'month' => $month,
                             'year' => $year
                         ]);
                         $master->save();
-                        foreach($rosterPlanner['presentOt'] as $date => $comment){
-                            
-                            SalaryAdjustDetails::insertOrIgnore([
+
+                        // Full Day OT Present Payment
+                        if(isset($rosterPlanner['presentOt']) && count($rosterPlanner['presentOt']) > 0){
+                            $presentOtDate = array_keys($rosterPlanner['presentOt']);
+                            // dd($presentOtDate);
+                            $oneGross = ($getBenefit->ben_current_salary/date('t', strtotime($row['yearMonth'].'-01')));
+                            foreach($rosterPlanner['presentOt'] as $date => $comment){
+                                
+                                SalaryAdjustDetails::updateOrCreate(
+                                [
                                     'salary_adjust_master_id' => $master->id,
                                     'date' => $date,
                                     'type' => 2,
+                                ],
+                                [
                                     'amount' => number_format((float)$oneGross, 2, '.', ''),
-                                    'comment' => $comment!='BM'?$comment:''
-                                  
+                                    'comment' => ''
                                 ]);
 
+                            }
+                            
                         }
-                        
+
+                        // festival holiday payment
+                        if(isset($rosterPlanner['festival']) && count($rosterPlanner['festival']) > 0){
+                            $festivalDate = $rosterPlanner['festival'];
+                            // dd($presentOtDate);
+                            $twoGross = ($getBenefit->ben_current_salary/date('t', strtotime($row['yearMonth'].'-01')))*2;
+                            foreach($rosterPlanner['festival'] as $fdate){
+                                
+                                SalaryAdjustDetails::updateOrCreate(
+                                [
+                                    'salary_adjust_master_id' => $master->id,
+                                    'date' => $fdate,
+                                    'type' => 2
+                                ],
+                                [
+                                    'amount' => number_format((float)$twoGross, 2, '.', ''),
+                                    'comment' => 'festival'
+                                ]);
+
+                            }
+                        }
                     }
-                    // remove another date salary adjust
-                    // $d = SalaryAdjustDetails::
-                    //     join('hr_salary_adjust_master', 'hr_salary_adjust_details.salary_adjust_master_id', 'hr_salary_adjust_master.id')
-                    //     ->where('hr_salary_adjust_master.associate_id', $getEmployee->associate_id)
-                    //     ->where('hr_salary_adjust_master.month', $month)
-                    //     ->where('hr_salary_adjust_master.year', $year)
-                    //     ->where('hr_salary_adjust_details.type', 2)
-                    //     ->whereNotIn('hr_salary_adjust_details.date', $presentOtDate)
-                    //     ->get();
-                    // return ($d);
+                    
+                    if($master != null){
+                        $typeTwoDateM = array_merge($presentOtDate, $festivalDate);
+                        $typeTwoDate = array_unique($typeTwoDateM);
+                        
+                        //remove another date salary adjust
+                        SalaryAdjustDetails::
+                        join('hr_salary_adjust_master', 'hr_salary_adjust_details.salary_adjust_master_id', 'hr_salary_adjust_master.id')
+                        ->where('hr_salary_adjust_master.associate_id', $getEmployee->associate_id)
+                        ->where('hr_salary_adjust_master.month', $month)
+                        ->where('hr_salary_adjust_master.year', $year)
+                        ->where('hr_salary_adjust_details.type', 2)
+                        ->whereNotIn('hr_salary_adjust_details.date', $typeTwoDate)
+                        ->delete();
+                    }
                 }
                 
                 // attendance count like - present, holiday, leave, absent, late etc.

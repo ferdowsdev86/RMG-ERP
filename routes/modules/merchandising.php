@@ -232,6 +232,11 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('update','BuyerController@buyerUpdateAction');
 	Route::get('buyerdelete/{b_id}', 'BuyerController@buyerDelete');
 
+	//Agent
+	Route::get('agent', 'AgentController@index');
+	Route::post('ajax_save_agent', 'AgentController@ajaxSaveAgent');
+	
+
 	//product Type
 	Route::get("product_type", "ProductTypeController@showForm");
 	Route::post("product_type_store", "ProductTypeController@store");
@@ -698,6 +703,14 @@ Route::get('/getArtical', 'sampleRequisitionController@getArtical');
 
 
 });
+
+
+/// Route get data from API
+
+Route::get('/getorderfromoracle', 'Merch\Merch_api\getMbmOrder@fetchOrder');
+Route::get('/getstylefromoracle', 'Merch\Merch_api\getMbmOrder@fetchstyle');
+Route::get('/getpofromoracle', 'Merch\Merch_api\getMbmOrder@fetchpo');
+Route::get('/getproductionfromoracle', 'Merch\Merch_api\getMbmOrder@fetchproduction');
 
 
 // Route::get('merch/report/report_view', "Merch\Report\ReportController@getReport");

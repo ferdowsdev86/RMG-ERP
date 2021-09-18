@@ -104,7 +104,7 @@ class LoadVsCapacity extends Controller
 	public function orderDetailsReport(Request $request){
 		$monthlyOrder=DB::table('mr_order_entry as a')
 		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no',
-			'a.pcd','a.order_year',
+			'a.pcd','a.order_year','a.order_id','c.stl_id',
 		\DB::raw('(CASE 
             WHEN a.order_month = "1" THEN "Jan" 
             WHEN a.order_month = "2" THEN "Feb" 
@@ -131,23 +131,42 @@ class LoadVsCapacity extends Controller
 		->where('e.hr_unit_short_name','=',$request->unit)
 		->get();
 
-     // dd($monthlyOrder);
+		// dd($monthlyOrder);
 
-		// $totalOrder=DB::table('mr_order_entry as a')
-		// ->select(DB::raw('sum(a.order_qty) as total'))
-		// // ->select('a.order_qty')
-		// ->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
-		// ->join('mr_style as c','a.mr_style_stl_id','=','c.stl_id')
-		// ->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
-		// ->join('hr_unit as e','a.unit_id','=','e.hr_unit_id')
-		// ->when($request->month != null, function($q) use($request){
-  //               $q->where('a.order_month',$request->month);
-  //           })
-		// ->where('a.order_year','=',$request->year)
-		// ->where('e.hr_unit_short_name','=',$request->unit)
-		// ->get();
+		$orderStlId = collect($monthlyOrder)->pluck('stl_id','order_id')->toArray();
 
-		  // dd($totalOrder);
+		// dd(array_column($orderStlId, column_key));
+
+		$styleFob=DB::table('mr_stl_bom_other_costing')->select('mr_style_stl_id','cm as styleCM','agent_fob as styleFob')
+		->whereIn('mr_style_stl_id',array_values($orderStlId))->get()->keyBy('mr_style_stl_id');
+
+		// dd($styleFob);
+
+		$orderFob=DB::table('mr_order_bom_other_costing')->select('mr_style_stl_id','cm as orderCM','agent_fob as orderFob')
+		->whereIn('mr_order_entry_order_id',array_keys($orderStlId))->get()->keyBy('mr_style_stl_id');
+
+		$washCost=DB::table('mr_style_operation_n_cost')
+		->select('mr_style_stl_id','opr_type','mr_operation_opr_id','unit_price')
+		->whereIn('mr_style_stl_id',array_values($orderStlId))
+		->where('mr_operation_opr_id',9)
+		->get()->keyBy('mr_style_stl_id');
+  // dd($washCost);
+
+		// select mr_style_stl_id,opr_type,mr_operation_opr_id,unit_price  from mr_style_operation_n_cost where mr_style_stl_id=35 and mr_operation_opr_id=9
+
+		// dd($orderFob);
+
+		$monthlyOrder = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob,$washCost){
+			$q->styleCM = $styleFob[$q->stl_id]->styleCM??0;
+			$q->styleFob = $styleFob[$q->stl_id]->styleFob??0;
+			$q->orderCM = $orderFob[$q->stl_id]->orderCM??0;
+			$q->orderFob = $orderFob[$q->stl_id]->orderFob??0;
+			$q->stylewashcm = $washCost[$q->stl_id]->unit_price??0;
+			return $q;
+		});
+
+		// dd($monthlyOrder);
+		
 
     $Ordermap = collect($monthlyOrder)->groupBy('order_year', true)
 				->map(function($q){
@@ -161,25 +180,10 @@ class LoadVsCapacity extends Controller
 
 
 	$totalOrder=collect($Ordermap)->pluck('totalOrderQty')->first();
-	// dd($totalOrder);
-		// $xyz = array_column($Ordermap->toArray(), 'totalOrderQty');
-		// 		dd($totalOrder);
-
-// ->when($request->as_id != null, function($q) use($request){
-//                 $q->where('associate_id',$request->as_id);
-//             })
-
-
 
 		$unit=DB::table('hr_unit')->where('hr_unit_short_name','=',$request->unit)->first();
 
-
-		// if ($request->get('pdf') == true) { 
-		// 		$pdf = PDF::loadView('merch.report.orderDetails_pdf',compact('monthlyOrder','unit'));
-	 //            return $pdf->download('pdfview.pdf'); 
-	 //        } 
-		// dd($monthlyOrder);
-		return view('merch.report.orderDetails',compact('monthlyOrder','unit','totalOrder'));
+		return view('merch.report.orderDetails',compact('monthlyOrder','unit','totalOrder','styleFob','orderFob'));
 	}
 
 	/// style 

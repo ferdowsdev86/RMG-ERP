@@ -186,6 +186,9 @@
                         <th>Order Quantity</th>
                         <th>Ex-Factory Date</th>
                         <th>Pcd Date</th>
+                        <th>CM</th>
+                        <th>Wash CM</th>
+                        <th>Total FOB</th>
                     </tr>    
                     <tbody>
 
@@ -200,6 +203,9 @@
                             <td> {{$data->order_qty}}</td>
                             <td> {{$data->order_delivery_date}}</td>
                             <td> {{$data->pcd}}</td>
+                            <td> {{$data->styleCM}}</td>
+                            <td> {{$data->stylewashcm}}</td>
+                            <td> {{$data->styleFob}}</td>
                         </tr>
                     @endforeach    
                     </tbody>

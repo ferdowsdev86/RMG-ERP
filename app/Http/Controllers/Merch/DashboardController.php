@@ -27,6 +27,7 @@ class DashboardController extends Controller
 
     public function index()
     {
+        
        // $permitted_associate = auth()->user()->permitted_associate()->toArray();
        // $permitted_asid      = auth()->user()->permitted_asid()->toArray();
        $monthly_order =DB::table("mr_order_entry as a")

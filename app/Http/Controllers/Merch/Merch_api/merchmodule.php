@@ -46,7 +46,7 @@ class merchmodule extends Controller
     public function styleInfo(){
 
          $style=DB::table('mr_style as a')
-            ->select('a.stl_id','a.stl_no','a.stl_product_name','a.mr_buyer_b_id' ,'a.stl_description' ,'a.stl_smv','a.gender' ,'a.mr_brand_br_id','d.se_name','c.hr_unit_short_name','b.b_shortname','a.created_at','a.updated_at')
+            ->select('a.stl_id','a.stl_no','stl_description','a.stl_product_name','a.mr_buyer_b_id' ,'a.stl_description' ,'a.stl_smv','a.gender' ,'a.mr_brand_br_id','d.se_name','c.hr_unit_short_name','b.b_shortname','a.created_at','a.updated_at')
             ->join('mr_buyer as b','a.mr_buyer_b_id','=','b.b_id')
             ->join('hr_unit as c','a.unit_id', '=','c.hr_unit_id')
             ->join('mr_season as d','a.mr_season_se_id','=','d.se_id')

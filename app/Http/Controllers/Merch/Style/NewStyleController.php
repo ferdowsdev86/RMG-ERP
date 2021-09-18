@@ -458,7 +458,7 @@ class NewStyleController extends Controller
 
       //$data->mr_sample_style   = $request->mr_sample_style;
 
-      //dd($data);
+      // dd($data);
 
       if ($data->save()) {
         $stl_id = $data->id;

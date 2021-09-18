@@ -18,6 +18,9 @@ class Kernel extends ConsoleKernel
         // Commands\ImportDataBase::class
         Commands\SampleRequestionExport::class,
         Commands\Reservation::class,
+        Commands\pullMarchData::class,
+        Commands\pullstyle::class,
+        Commands\pullpo::class,
     ];
 
     /**
@@ -43,6 +46,18 @@ class Kernel extends ConsoleKernel
                  
         $schedule->command('reservation:check')
                  ->everyMinute();
+
+        $schedule->command('order:import')
+                 ->everyMinute(); 
+
+        $schedule->command('style:import')
+                 ->everyMinute();
+
+        $schedule->command('po:import')
+                 ->everyMinute(); 
+
+        $schedule->command('production:import')
+                 ->everyMinute();                         
 
     }
 

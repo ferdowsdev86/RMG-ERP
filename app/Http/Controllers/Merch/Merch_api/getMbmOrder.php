@@ -3,30 +3,36 @@
 namespace App\Http\Controllers\Merch\Merch_api;
 // use App\Http\Controllers\Merch\Merch_api\Http;
 use App\Http\Controllers\Controller;
+use App\Repository\Merch\PullMerchRepository;
 use Illuminate\Http\Request;
-use Http;
+use Http, DB;
 
 class getMbmOrder extends Controller
 {
+	protected $pullMerch;
+
+	public function __construct(PullMerchRepository $pullMerch)
+    {
+        $this->pullMerch = $pullMerch;
+    }
+
     public function fetchOrder()
     {
+    	return $this->pullMerch->fetchOrder();
+    }
 
-        $response = Http::get('http://192.168.13.93:8080/ords/orcls/merchandising/order', [
-            'apiKey' => 'YOUR_API_KEY_HERE',
-            'limit' => 10,
-        ]);
-        $mbmOrder = json_decode($response->body());
+     public function fetchStyle()
+    {
+    	return $this->pullMerch->fetchStyle();
+    }
 
-        // dd($mbmOrder);
-        foreach($mbmOrder as $mbmOrder){
-                $question = new Question;
-                $question->question = $quiz->question;
-                $question->answer_a = $quiz->answers->answer_a;
-                $question->answer_b = $quiz->answers->answer_b;
-                $question->answer_c = $quiz->answers->answer_c;
-                $question->answer_d = $quiz->answers->answer_d;
-                $question->save();
-        }
-        return "DONE";
+     public function fetchPo()
+    {
+    	return $this->pullMerch->fetchPo();
+    }
+
+     public function fetchproduction()
+    {
+    	return $this->pullMerch->fetchproduction();
     }
 }

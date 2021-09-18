@@ -23,8 +23,8 @@ class CreateHrBonusAppHistoryTable extends Migration
                 $table->tinyInteger('status');
                 $table->text('comment')->nullable();
                 $table->timestamps();
-                $table->foreign('bonus_rule_id', 'FK_bonus_rule_id_from_bonus_rule_table')->references('id')->on('hr_bonus_rule');
-                $table->foreign('audit_by', 'FK_audit_by_from_users_table')->references('id')->on('users');
+                // $table->foreign('bonus_rule_id', 'FK_bonus_rule_id_from_bonus_rule_table')->references('id')->on('hr_bonus_rule');
+                // $table->foreign('audit_by', 'FK_audit_by_from_users_table')->references('id')->on('users');
             });
         }
     }

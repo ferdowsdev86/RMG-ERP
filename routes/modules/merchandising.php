@@ -235,6 +235,8 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	//Agent
 	Route::get('agent', 'AgentController@index');
 	Route::post('ajax_save_agent', 'AgentController@ajaxSaveAgent');
+	Route::get('agent_edit/{id}', 'AgentController@edit');
+	Route::post('agent_update', 'AgentController@update');
 	
 
 	//product Type

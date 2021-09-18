@@ -197,7 +197,7 @@
                                          <th width="10%">Agent Address</th>
                                          {{-- <th width="15%">Agent Contact</th> --}}
                                        
-                                         {{-- <th width="10%">Action</th> --}}
+                                         <th width="1%">Action</th>
                                      </tr>
                                  </thead>
                                  <tbody>
@@ -229,13 +229,14 @@
                                                    {!! implode(', ',$getBuyerContact[$buyer->b_id]) !!}
                                                  @endif
                                              </td> --}}
-                                             {{-- <td>
-                                               <div class="btn-group"> --}}
-                                                 {{-- <a type="button" href="{{ url('merch/setup/buyer_info_edit/'.$buyer->b_id) }}" class='btn btn-sm btn-primary' title="Update"><i class="ace-icon fa fa-pencil bigger-120"></i></a> --}}
+                                             <td>
+                                               <div class="btn-group">
+                                                 <a type="button" class="btn btn-sm btn-primary generate-drawer text-white" title="Update" data-url="{{ url('merch/setup/agent_edit/'.$agent->id) }}" data-headline="{{ $agent->agent_name }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                                 
                                                  {{-- <a type="button" href="{{ url('merch/setup/buyer_profile/'.$buyer->b_id) }}" class='btn btn-sm btn-info' title="View"><i class="ace-icon fa fa-eye bigger-120"></i></a> --}}
                                                   {{-- <a href="{{ url('merch/setup/buyerdelete/'.$buyer->b_id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Buyer?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a> --}}
-                                               {{-- </div>
-                                             </td> --}}
+                                               </div>
+                                             </td>
                                          </tr>
                                      @endforeach
                                  </tbody>
@@ -252,7 +253,7 @@
             </div>
        </div>
     </div>
-    {{-- <div class="modal right fade" id="right_modal_lg" tabindex="-1" role="dialog" aria-labelledby="right_modal_lg">
+    <div class="modal right fade" id="right_modal_lg" tabindex="-1" role="dialog" aria-labelledby="right_modal_lg">
         <div class="modal-dialog modal-lg right-modal-width" role="document" > 
             <div class="modal-content">
                 <div class="modal-header">
@@ -273,7 +274,7 @@
           
             </div>
         </div>
-    </div> --}}
+    </div>
     
 
     @push('js')
@@ -348,7 +349,7 @@
 
         $(document).on('click','.generate-drawer', function(){
             var url = $(this).data('url'),
-                headline = $(this).data('headline')+' Item Edit';
+                headline = $(this).data('headline')+' Agent Edit';
             $("#modal-title-right-extra").html(headline);
             $('#right_modal_lg').modal('show');
             $("#content-result-extra").html(loaderContent);
@@ -361,7 +362,7 @@
                     if(response !== 'error'){
                         setTimeout(function(){
                             $("#content-result-extra").html(response);
-                            $('#uom-edit').select2({
+                            $('#b_id_edit').select2({
                                 dropdownParent: $('#right_modal_lg')
                             });
                         }, 1000);
@@ -373,6 +374,35 @@
             });
 
         });
+
+        $(document).on('click','#buyerAgentEdit', function(){
+            $('.app-loader').hide();
+            var form = $("#agentFormEdit").serialize();
+            $.ajax({
+                url: '{{ url("/merch/setup/agent_update") }}',
+                type: "POST",
+                headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            },
+            data: form,
+            success: function(response)
+            {
+                // console.log(response);
+                $.notify(response.message, response.type);
+                if(response.type === 'success'){
+                    $(".close").click();
+                }
+            },
+            error: function(response)
+            {
+                $.notify(response, 'error');
+            }
+                
+            });
+
+        });
+
+
 
         $('body').on('click', '.RemoveBtn_bu', function(){
             $(this).parent().parent().remove();

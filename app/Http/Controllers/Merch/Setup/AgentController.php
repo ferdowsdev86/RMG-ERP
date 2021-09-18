@@ -17,7 +17,8 @@ class AgentController extends Controller
         $buyer = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
         $agents = DB::table('mr_agents')->orderBy('id', 'desc')->get();
         //dd($agents);
-
+        $bagents = collect($agents)->pluck('buyer_id');
+//dd($bagents);
 
         if (Cache::has('buyer_by_id')) {
             Cache::forget('buyer_by_id');

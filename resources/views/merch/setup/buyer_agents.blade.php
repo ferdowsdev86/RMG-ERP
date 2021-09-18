@@ -203,11 +203,26 @@
                                  <tbody>
                                      @php $i=0; @endphp
                                      @foreach($agents as $agent)
+                                     @php
+                                       
+                                    $strToArray = explode(",",$agent->buyer_id);
+                                    
+                                    
+                                     @endphp
                                          <tr>
                                              <td>{{ ++$i }}</td>
-                                             <td>Agent Name</td>
-                                             <td>Buyer</td>
-                                             <td>Agent Address</td>
+                                             <td>{{ $agent->agent_name }}</td>
+                                             <td>
+                                                @php $i=1; @endphp 
+                                                @foreach($strToArray as $b)
+                                                    
+                                                    {{ $buyer[$b]??'' }} 
+                                                    @if(count($strToArray) != $i) , @endif
+                                                    @php $i++; @endphp
+                                                @endforeach
+                                             </td>
+                                             <td>{{ $agent->agent_address }}</td>
+                                             
                                              
                                              {{-- <td>
                                                  @if(isset($getBuyerContact[$buyer->b_id]) && count($getBuyerContact[$buyer->b_id]) > 0)

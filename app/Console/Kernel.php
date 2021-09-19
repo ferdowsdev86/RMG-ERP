@@ -21,7 +21,6 @@ class Kernel extends ConsoleKernel
         Commands\pullMarchData::class,
         Commands\pullstyle::class,
         Commands\pullpo::class,
-        Commands\pullproduction::class,
     ];
 
     /**
@@ -39,13 +38,9 @@ class Kernel extends ConsoleKernel
         // $schedule->command('mysql:backup')->weekly()->runInBackground();
 
 
-
         // // dispatch daily activity job
         // $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('19:13');;
         $schedule->command('samplerequestion:check')
-                 ->everyMinute();
-                 
-        $schedule->command('reservation:check')
                  ->everyMinute();
 
         $schedule->command('order:import')

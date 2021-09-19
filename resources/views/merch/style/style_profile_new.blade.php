@@ -485,7 +485,7 @@
                                                                     <div class="carousel-inner" role="listbox">
                                                                         <div class="carousel-item active">
                                                                             <div class="d-flex justify-content-center w-100 h-100">
-                                                                                <img width="60%" class="d-block img-fluid" src="{{ asset(!empty($style->stl_img_link)?$style->stl_img_link:'assets/images/avatars/profile-pic.jpg') }}" alt="No Image">
+                                                                                <img class="d-block img-fluid align-middle slide-image" src="{{ asset(!empty($style->stl_img_link)?$style->stl_img_link:'assets/images/avatars/profile-pic.jpg') }}" alt="No Image">
                                                                             </div>  
                                                                         </div>
                                                                     </div>
@@ -523,16 +523,16 @@
                                                             <div class="widget-body" style="border-radius:0;">
                                                                 
                                                                 <table
-                                                                    class="table custom-font-table"
-                                                                    width="50%" cellpadding="0"
+                                                                    class="table table-responsive custom-font-table"
+                                                                    width="100%" cellpadding="0"
                                                                     cellspacing="0" border="0">
                                                                     <tr>
-                                                                        <th>Production Type</th>
-                                                                        <td>{{-- (!empty($style->stl_type)?($style->stl_type=='Development'?'Development':'Bulk'):null) --}}</td>
-                                                                        <th>Style Reference 1</th>
-                                                                        <td>{{ (!empty($style->stl_no)?$style->stl_no:null) }}</td>
-                                                                        <th>Operation</th>
-                                                                        <td>{{ (!empty($operations->name)?$operations->name:null) }}</td>
+                                                                        <th width="10%">Production Type</th>
+                                                                        <td width="10%">{{-- (!empty($style->stl_type)?($style->stl_type=='Development'?'Development':'Bulk'):null) --}}</td>
+                                                                        <th width="10%">Style Reference 1</th>
+                                                                        <td width="10%">{{ (!empty($style->stl_no)?$style->stl_no:null) }}</td>
+                                                                        <th width="10%">Operation</th>
+                                                                        <td width="10%">{{ (!empty($operations->name)?$operations->name:null) }}</td>
                                                                     </tr>
                                                                     <tr>
                                                                         <th>Buyer</th>
@@ -596,21 +596,21 @@
                                                     <div class="panel-collapse multi-collapse in collapse show"
                                                          id="basicInfo" aria-expanded="true" style="">
                                                         <div class="panel-body table-responsive">
-                                                            <div class="profile-user-info">
+                                                            <div class="">
                                                                 <div class="widget-body">
                                                                     <div class="row" id="">
-                                                                        <div class="col-sm-12">
+                                                                        <div class="col-md-12">
                                                                             <table
-                                                                                class="table custom-font-table"
-                                                                                width="50%" cellpadding="0"
+                                                                                class="table table-responsive custom-font-table"
+                                                                                width="100%" cellpadding="0"
                                                                                 cellspacing="0" border="0">
                                                                                 <tr>
-                                                                                    <th>Production Type</th>
-                                                                                    <td>{{-- (!empty($style->stl_type)?($style->stl_type=='Development'?'Development':'Bulk'):null) --}}</td>
-                                                                                    <th>Style Reference 1</th>
-                                                                                    <td>{{ (!empty($style->stl_no)?$style->stl_no:null) }}</td>
-                                                                                    <th>Operation</th>
-                                                                                    <td>{{ (!empty($operations->name)?$operations->name:null) }}</td>
+                                                                                    <th width="15%">Production Type</th>
+                                                                                    <td width="15%">{{-- (!empty($style->stl_type)?($style->stl_type=='Development'?'Development':'Bulk'):null) --}}</td>
+                                                                                    <th width="15%">Style Reference 1</th>
+                                                                                    <td width="15%">{{ (!empty($style->stl_no)?$style->stl_no:null) }}</td>
+                                                                                    <th width="15%">Operation</th>
+                                                                                    <td width="15%">{{ (!empty($operations->name)?$operations->name:null) }}</td>
                                                                                 </tr>
                                                                                 <tr>
                                                                                     <th>Buyer</th>
@@ -634,28 +634,28 @@
                                                                 </div>
                                                                 <br>
                                                                 <br>
-                                                                <div class="widget-body" id="">
+                                                                <div class="widget-body" id="" width="100%">
                                                                     <table id="bomItemTable"
-                                                                           class="custom-font-table table table-bordered">
+                                                                           class="custom-font-table table table-bordered table-responsive" width="100%">
                                                                            <thead>
                                                                         <tr>
-                                                                            <th>Main Category</th>
-                                                                            <th>Item</th>
+                                                                            <th width="10%">Main Category</th>
+                                                                            <th width="10%">Item</th>
                                                                           
-                                                                            <th>Item Description</th>
-                                                                            <th >Supplier</th>
-                                                                            <th width="100">Article No / Item Code</th>
-                                                                            <th >Color/Shade</th>
-                                                                            <th>Size/Width</th>
+                                                                            <th width="10%">Item Description</th>
+                                                                            <th width="10%">Supplier</th>
+                                                                            <th width="10%">Article No / Item Code</th>
+                                                                            <th width="10%">Color/Shade</th>
+                                                                            <th width="5%">Size/Width</th>
                                                                             
                                                                             
-                                                                            <th >Thread Brand</th>
+                                                                            <th width="10%">Thread Brand</th>
                                                                            
-                                                                            <th >UoM</th>
-                                                                            <th>Consumption</th>
-                                                                            <th>Extra (%)</th>
-                                                                            <th>Extra Qty</th>
-                                                                            <th>Per Unit Consumption</th>
+                                                                            <th width="5%">UoM</th>
+                                                                            <th width="5%">Consumption</th>
+                                                                            <th width="5%">Extra (%)</th>
+                                                                            <th width="5%">Extra Qty</th>
+                                                                            <th width="5%">Per Unit Consumption</th>
                                                                         </tr>
                                                                         </thead>
                                                                         <tbody>
@@ -724,34 +724,34 @@
                                                     <div class="panel-collapse collapse multi-collapse"
                                                          id="advanceInfo" >
                                                         <div id="costing" class="panel-body table-responsive">
-                                                            <div class="profile-user-info">
-                                                                <div class="widget-body" id="" >
+                                                            <div class="">
+                                                                <div class="widget-body" id="" width="100%">
                                                                     <table id="bomCostingTable"
-                                                                           class="custom-font-table table table-bordered">
+                                                                           class="custom-font-table table table-bordered table-responsive" width="100%">
                                                                         <thead>
                                                                         <tr>
-                                                                            <th>Main Category</th>
-                                                                            <th>Item</th>
+                                                                            <th width="10%">Main Category</th>
+                                                                            <th width="10%">Item</th>
                                                                             
-                                                                            <th>Item Description</th>
-                                                                            <th>Supplier</th>
-                                                                            <th width="130">Article No/ Item Code</th>
-                                                                            <th width="130">Color/ Shade</th>
-                                                                            <th>Size / Width</th>
-                                                                            <th >Thread Brand</th>
+                                                                            <th width="10%">Item Description</th>
+                                                                            <th width="10%">Supplier</th>
+                                                                            <th width="10%">Article No/ Item Code</th>
+                                                                            <th width="10%">Color/ Shade</th>
+                                                                            <th width="10%">Size / Width</th>
+                                                                            <th width="10%">Thread Brand</th>
                                                                         
-                                                                            <th>Composition</th>
-                                                                            <th>Construction</th>
+                                                                            <th width="10%">Composition</th>
+                                                                            <th width="10%">Construction</th>
                                                                             
-                                                                            <th>Consumption</th>
-                                                                            <th>Extra (%)</th>
-                                                                            <th>UoM</th>
-                                                                            <th>Terms</th>
-                                                                            <th>FOB</th>
-                                                                            <th>L/C</th>
-                                                                            <th>Freight</th>
-                                                                            <th>Unit Price</th>
-                                                                            <th>Total Price</th>
+                                                                            <th width="10%">Consumption</th>
+                                                                            <th width="10%">Extra (%)</th>
+                                                                            <th width="10%">UoM</th>
+                                                                            <th width="10%">Terms</th>
+                                                                            <th width="10%">FOB</th>
+                                                                            <th width="10%">L/C</th>
+                                                                            <th width="10%">Freight</th>
+                                                                            <th width="10%">Unit Price</th>
+                                                                            <th width="10%">Total Price</th>
                                                                         </tr>
                                                                         </thead>
                                                                         <tbody>

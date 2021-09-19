@@ -63,7 +63,8 @@ class TestController extends Controller
     public function test()
     {
         
-        return $this->processLeftSalary();
+
+        return $this->processBuyerLeftSalary();
         return '';
         
     }
@@ -1572,22 +1573,24 @@ class TestController extends Controller
     
     public function processLeftSalary()
     {
-        $data = DB::table('hr_attendance_aql as a')
+        $data = DB::table('hr_attendance_ceil as a')
         ->select('b.associate_id', DB::raw('max(in_date) as in_date'))
         ->leftJoin('hr_as_basic_info as b','b.as_id','a.as_id')
         ->where('in_date', '>=', '2021-04-01')
         ->where('in_date', '<=', '2021-04-30')
         ->whereIn('b.as_status',[2,5])
         ->where('b.as_status_date', '<=', '2021-08-31')
+<<<<<<< HEAD
         ->where('b.associate_id','21C501366O')
+=======
+        ->where('b.associate_id','18J500500O')
+>>>>>>> d6bd396e249fce23868310013776f5acd487c390
         ->groupBy('a.as_id')
         ->pluck('in_date','associate_id');
         
-        /*$data = ['21C700689P' =>  '2021-07-02',
-            '21F112463N' => '2021-07-03',
-            '21F112539N' => '2021-07-03',
-            '21F113532N' => '2021-07-03'
-        ];*/
+        //return $data;
+        $data = ['18J500500O' =>  '2021-08-13',
+        ];
         
         $leave = DB::table('hr_leave')
          ->select('leave_ass_id', DB::raw('max(leave_to) as in_date'))
@@ -1610,7 +1613,7 @@ class TestController extends Controller
             ->leftJoin('hr_benefits as ben', 'hr_as_basic_info.associate_id','ben.ben_as_id')
             ->get();
             
-          
+            
         $ids = collect($datas)->pluck('associate_id');
 
         $ben = DB::table('hr_all_given_benefits')
@@ -1633,12 +1636,12 @@ class TestController extends Controller
                 $dt = $this->isGlobalHoliday($v->as_unit_id, $dt);
             }
             
-            $h[$v->associate_id] = $dt;
+           
             
             //return $dt;
             $sp = clone $this->partialSalaryRepository;
             $pq = $sp->process($v, $dt ,$v->as_status);
-            
+             $h[$v->associate_id] = $pq->status.'-'.$dt;
             //dd($pq);
             
             
@@ -1679,11 +1682,14 @@ class TestController extends Controller
           ->get();*/
         return ( $h);
     }
+    
     public function processBuyerLeftSalary()
     {
-        $month = '07'; $table = 'hr_buyer_salary_ceil4'; $attTable = 'hr_buyer_att_ceil4';
+        $month = '08'; $table = 'hr_buyer_salary_ceil2'; $attTable = 'hr_buyer_att_ceil2';
         $unit = 2;
-        
+        $monthStart = '2021-08-01';
+        $monthEnd = '2021-08-31';
+        $dayCount = 31;
         $datas = DB::table('hr_monthly_salary as s')
             ->select('s.*','b.as_id as ass')
             ->leftJoin('hr_as_basic_info as b', 'b.associate_id','s.as_id')
@@ -1691,7 +1697,7 @@ class TestController extends Controller
             ->where('s.month',$month)
             ->whereIn('s.emp_status',[2,5])
             ->whereNull('s.disburse_date')
-            //->where('s.location_id',7)
+            ->where('s.location_id',7)
             ->get();
 
         $as_id = collect($datas)->pluck('ass');
@@ -1743,8 +1749,8 @@ class TestController extends Controller
 
                     $ot = DB::table($attTable)
                             ->where('as_id', $v->ass)
-                            ->where('in_date','>=','2021-07-01')
-                            ->where('in_date','<=','2021-07-31')
+                            ->where('in_date','>=',$monthStart)
+                            ->where('in_date','<=',$monthEnd)
                             ->sum('ot_hour');
                     $ot_hour = 0;
                     $ot_num_min = min_to_ot();
@@ -1783,8 +1789,8 @@ class TestController extends Controller
             
 
             $perDayBasic = round(($v->basic / 30),2);
-            $perDayGross = round(($v->gross /  31),2);
-            $getAbsentDeduct = $v->absent * $perDayBasic;
+            $perDayGross = round(($v->gross /  $dayCount),2);
+            $getAbsentDeduct = (int)($v->absent * $perDayBasic);
 
             
             
@@ -2022,7 +2028,7 @@ class TestController extends Controller
                 'year' => $year
             ]);
             $master->save();
-            
+            $gor = $d->gs * $gr;
             SalaryAdjustDetails::updateOrCreate(
                 [
                     'salary_adjust_master_id' => $master->id,
@@ -2030,7 +2036,7 @@ class TestController extends Controller
                     'type' => 2,
                 ],
                 [
-                    'amount' => round($d->gs * $gr,2),
+                    'amount' => number_format((float)$gor, 2, '.', ''),
                     'comment' => ''
                 ]   
             );

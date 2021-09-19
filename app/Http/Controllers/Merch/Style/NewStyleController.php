@@ -458,7 +458,7 @@ class NewStyleController extends Controller
 
       //$data->mr_sample_style   = $request->mr_sample_style;
 
-      //dd($data);
+      // dd($data);
 
       if ($data->save()) {
         $stl_id = $data->id;
@@ -617,8 +617,8 @@ class NewStyleController extends Controller
             return $getProductType[$data->prd_type_id]->prd_type_name??'';
         })
         ->editColumn('se_name', function ($data) use ($getSeason) {
-            // return $getSeason[$data->mr_season_se_id]->se_name.'-'.date('y', strtotime($data->stl_year))??'';
-            return $getSeason[$data->mr_season_se_id]->se_name??'';
+            return $getSeason[$data->mr_season_se_id]->se_name.'-'.$data->stl_year??'';
+            // return $getSeason[$data->mr_season_se_id]->se_name??'';
         })
         ->editColumn('agent_fob', function ($data) use ($styleFOB) {
             return $styleFOB[$data->stl_id]??0;

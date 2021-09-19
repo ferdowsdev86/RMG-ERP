@@ -9,7 +9,7 @@
         font-size: 12px;
         font-weight: bold;
     }
-    #example th:nth-child(3) input{
+    /* #example th:nth-child(3) input{
       width: 65px !important;
     }
     #example th:nth-child(5) input{
@@ -36,7 +36,31 @@
 
     #example th:nth-child(11) input{
       width: 70px !important;
+    } */
+
+    
+    #example th:nth-child(3) input{
+      width: 90% !important;
     }
+    #example th:nth-child(5) input{
+      width: 90% !important;
+    }
+    #example th:nth-child(4) input{
+      width: 90% !important;
+    } 
+    #example th:nth-child(6) select{
+      width: 90% !important;
+    }
+    #example th:nth-child(7) input{
+      width: 90% !important;
+    }
+    #example th:nth-child(8) input{
+      width: 90% !important;
+    }
+    #example th:nth-child(9) input{
+      width: 80% !important;
+    }
+    
     
     .text-warning {
         color: #c49090!important;
@@ -79,23 +103,23 @@
                 <div class="panel-body">
                   <div class="style_section">
 
-                    <div class=" table-responsive     worker-list">
-                        <table id="example" class="table table-striped table-bordered table-head table-responsive" style="display: block;overflow-x: auto;width: 100%;" border="1">
+                    <div class="worker-list">
+                        <table id="example" class="table table-striped table-bordered table-head" style="display: block;overflow-x: auto;width: 100%;" border="1">
                             <thead>
                                 <tr>
-                                    <th width: 2%;>SL</th>
-                                    <th width: 10%;>Image</th>
+                                    <th width="2%">SL</th>
+                                    <th width="10%">Image</th>
                                     {{-- <th>Style Type</th> --}}
-                                    <th width: 10%;>Product Type</th>
-                                    <th width: 10%;>Style Reference 1</th>
-                                    <th width: 10%;>Season</th>
-                                    <th width: 10%;>Buyer</th>
-                                    <th width: 10%;>Brand</th>
-                                    <th width: 10%;>Style Reference 2</th>
-                                    <th width: 10%;>Sewing</th>
-                                    <th width: 10%;>FOB</th>
-                                    <th width: 10%;>Local Agent</th>
-                                    <th width: 8%;>Action</th>
+                                    <th width="10%">Product Type</th>
+                                    <th width="10%">Style Reference 1</th>
+                                    <th width="14%">Season</th>
+                                    <th width="10%">Buyer</th>
+                                    <th width="10%">Brand</th>
+                                    <th width="10%">Style Reference 2</th>
+                                    <th width="2%">Sewing</th>
+                                    <th width="10%">FOB</th>
+                                    <th width="10%">Local Agent</th>
+                                    <th width="2%">Action</th>
                                   </tr>  
 
                         </table>
@@ -157,23 +181,23 @@ $(document).ready(function(){
                   "action": allExport,
                   messageTop: ''
               }, 
-              {
-                  extend: 'excel', 
-                  className: 'btn btn-sm btn-warning',
-                  title: 'Style list',
-                  header: true,
-                  footer: false,
-                  exportOptions: {
-                      columns: exportCol,
-                      format: {
-                          header: function ( data, columnIdx ) {
-                              return exportColName[columnIdx];
-                          }
-                      }
-                  },
-                  "action": allExport,
-                  messageTop: ''
-              }, 
+            //   {
+            //       extend: 'excel', 
+            //       className: 'btn btn-sm btn-warning',
+            //       title: 'Style list',
+            //       header: true,
+            //       footer: false,
+            //       exportOptions: {
+            //           columns: exportCol,
+            //           format: {
+            //               header: function ( data, columnIdx ) {
+            //                   return exportColName[columnIdx];
+            //               }
+            //           }
+            //       },
+            //       "action": allExport,
+            //       messageTop: ''
+            //   }, 
               {
                   extend: 'pdf', 
                   className: 'btn btn-sm btn-primary', 

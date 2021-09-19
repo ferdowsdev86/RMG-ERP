@@ -153,7 +153,8 @@
                                                 </div>
 
                                                 <div class="col-sm-3 pl-0">
-                                                    <input type="year" class=" form-control" id="year" name="stl_year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" onClick="this.select()">
+                                                    <input type="year" class=" form-control" id="year" name="stl_year" placeholder="{{ date('Y') }}" required="required" value="{{ date('Y') }}"  autocomplete="off" onClick="this.select()">
+                                                    <label for="year"> Year </label>
                                                 </div>
                                             </div>
                                         </div>
@@ -195,8 +196,8 @@
 
 
                                         <div class="form-group has-float-label ">
-                                            <textarea name="stl_description" id="stl_description" placeholder="Enter Remarks"  class="form-control" ></textarea>
-                                            <label for="stl_description" > Remarks</label>
+                                            <textarea name="stl_description" id="stl_description" placeholder="Enter Style Description"  class="form-control" ></textarea>
+                                            <label for="stl_description" > Description</label>
                                         </div>
 
                                         <div class="form-group has-float-label select-search-group">

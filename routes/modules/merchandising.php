@@ -7,6 +7,7 @@
 */
 Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 	Route::get('/', 'DashboardController@index');
+	// Route::get('/', 'DashboardController@barChart');
 });
 
 
@@ -230,6 +231,11 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('buyer_info_edit/{b_id}', 'BuyerController@buyerUpdate');
 	Route::post('update','BuyerController@buyerUpdateAction');
 	Route::get('buyerdelete/{b_id}', 'BuyerController@buyerDelete');
+
+	//Agent
+	Route::get('agent', 'AgentController@index');
+	Route::post('ajax_save_agent', 'AgentController@ajaxSaveAgent');
+	
 
 	//product Type
 	Route::get("product_type", "ProductTypeController@showForm");
@@ -580,6 +586,9 @@ Route::get('merch/order_bom/item-wise-placement', "Merch\OrderBOM\OrderBomDetail
 
 //MERCHANDISING reporting
 Route::get('merch/report/report_view', "Merch\Report\ReportController@getReport");
+Route::get('merch/report/loadvscapacity', "Merch\Report\LoadVsCapacity@capacityLoad");
+Route::get('merch/report/order_details', "Merch\Report\LoadVsCapacity@orderDetailsReport");
+Route::get('merch/report/style_report', "Merch\Report\LoadVsCapacity@styleDetailsReport");
 
 
 //Query
@@ -694,6 +703,14 @@ Route::get('/getArtical', 'sampleRequisitionController@getArtical');
 
 
 });
+
+
+/// Route get data from API
+
+Route::get('/getorderfromoracle', 'Merch\Merch_api\getMbmOrder@fetchOrder');
+Route::get('/getstylefromoracle', 'Merch\Merch_api\getMbmOrder@fetchstyle');
+Route::get('/getpofromoracle', 'Merch\Merch_api\getMbmOrder@fetchpo');
+Route::get('/getproductionfromoracle', 'Merch\Merch_api\getMbmOrder@fetchproduction');
 
 
 // Route::get('merch/report/report_view', "Merch\Report\ReportController@getReport");

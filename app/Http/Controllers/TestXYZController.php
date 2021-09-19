@@ -23,7 +23,9 @@ use App\Repository\Hr\SalaryRepository;
 use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
+
 use DB, File;
+
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Spatie\Activitylog\Models\Activity;
@@ -42,12 +44,18 @@ class TestXYZController extends Controller
     public function rfidUpdate()
     {
         
+
         // $queue = (new ProcessDailyActivity())
         //         ->delay(Carbon::now()->addSeconds(2));
         //         dispatch($queue);
         // return "success";
         
+<<<<<<< HEAD
         return $this->slaryjob();
+=======
+        // return $this->extraGrossAmount();
+
+>>>>>>> d6bd396e249fce23868310013776f5acd487c390
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -3234,6 +3242,7 @@ class TestXYZController extends Controller
             }
         }
         return 'success';
+        
         $getData = [];
         $getEmployee = DB::table('hr_as_basic_info')
         ->select('as_id', 'associate_id', 'as_designation_id')

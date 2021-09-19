@@ -2,7 +2,6 @@
 
 namespace App\Console;
 
-use App\Jobs\ProcessDailyActivity;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -14,9 +13,14 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
-        Commands\DailyAttCheck::class,
-        Commands\MySqlBackUp::class,
-        Commands\ImportDataBase::class
+        // Commands\DailyAttCheck::class,
+        // Commands\MySqlBackUp::class,
+        // Commands\ImportDataBase::class
+        Commands\SampleRequestionExport::class,
+        Commands\Reservation::class,
+        Commands\pullMarchData::class,
+        Commands\pullstyle::class,
+        Commands\pullpo::class,
     ];
 
     /**
@@ -28,14 +32,29 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // $schedule->command('inspire')->hourly();
-        $schedule->command('attendance:check')
-                 ->everyMinute()->runInBackground();
+        // $schedule->command('attendance:check')
+        //          ->everyMinute()->runInBackground();
 
-        $schedule->command('mysql:backup')->weekly()->runInBackground();
+        // $schedule->command('mysql:backup')->weekly()->runInBackground();
 
 
-        // dispatch daily activity job
-        $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('19:13');
+        // // dispatch daily activity job
+        // $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('19:13');;
+        $schedule->command('samplerequestion:check')
+                 ->everyMinute();
+
+        $schedule->command('order:import')
+                 ->everyMinute(); 
+
+        $schedule->command('style:import')
+                 ->everyMinute();
+
+        $schedule->command('po:import')
+                 ->everyMinute(); 
+
+        $schedule->command('production:import')
+                 ->everyMinute();                         
+
     }
 
     /**

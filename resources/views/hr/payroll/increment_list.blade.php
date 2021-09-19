@@ -106,7 +106,7 @@
 @push('js')
 <script type="text/javascript"> 
   
-function printLetter(letter2)
+function printBnLetter(letter2)
 { 
     if (letter2.type==='single'){
             $('#bn_letter_name').text(letter2.name);

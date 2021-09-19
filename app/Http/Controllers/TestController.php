@@ -1580,11 +1580,7 @@ class TestController extends Controller
         ->where('in_date', '<=', '2021-04-30')
         ->whereIn('b.as_status',[2,5])
         ->where('b.as_status_date', '<=', '2021-08-31')
-<<<<<<< HEAD
         ->where('b.associate_id','21C501366O')
-=======
-        ->where('b.associate_id','18J500500O')
->>>>>>> d6bd396e249fce23868310013776f5acd487c390
         ->groupBy('a.as_id')
         ->pluck('in_date','associate_id');
         

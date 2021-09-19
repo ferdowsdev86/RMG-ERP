@@ -50,12 +50,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-<<<<<<< HEAD
         return $this->slaryjob();
-=======
-        // return $this->extraGrossAmount();
-
->>>>>>> d6bd396e249fce23868310013776f5acd487c390
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')

@@ -79,6 +79,10 @@ class BuyerJobCardController extends Controller
         	$attdata = [];
 
         	$plusend = Carbon::parse($end_date)->addDay()->toDateString();
+            if(date('Y-m', strtotime($start_date)) == date('Y-m')){
+                $plusend = Carbon::now()->addDay()->toDateString();
+            }
+            
         	$period = new \DatePeriod(
     		     new \DateTime($start_date),
     		     new \DateInterval('P1D'),

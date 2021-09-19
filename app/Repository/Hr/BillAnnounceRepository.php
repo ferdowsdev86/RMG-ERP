@@ -331,27 +331,30 @@ class BillAnnounceRepository
         // get benefit
         $getBenefit = Benefits::getBenefitDataByFields(['ben_current_salary', 'bank_name', 'bank_no', 'ben_bank_amount', 'ben_cash_amount']);
         return collect($dataRow)->map(function($q) use ($employee, $getBenefit) {
-            $emp = $employee[$q->as_id];
-            $benefit = $getBenefit[$emp->associate_id]??'';
-            $q->as_department_id = $emp->as_department_id??'';
-            $q->as_designation_id = $emp->as_designation_id??'';
-            $q->as_section_id = $emp->as_section_id??'';
-            $q->as_subsection_id = $emp->as_subsection_id??'';
-            $q->as_line_id = $emp->as_line_id??'';
-            $q->as_floor_id = $emp->as_floor_id??'';
-            $q->as_location = $emp->as_location??'';
-            $q->associate_id = $emp->associate_id??'';
-            $q->as_name = $emp->as_name??'';
-            $q->as_unit_id = $emp->as_unit_id??'';
-            $q->ot_status = $emp->as_ot??'';
-            $q->emp_status = $emp->as_status??'';
-            $q->gross = $benefit->ben_current_salary??0;
-            $q->cash_payable = $benefit->ben_cash_amount??0;
-            $q->bank_payable = $benefit->ben_bank_amount??0;
-            $q->bank_no = $benefit->bank_no??0;
-            $q->bank_name = $benefit->bank_name??'';
+            $emp = $employee[$q->as_id]??'';
+            if($emp != ''){
+                $benefit = $getBenefit[$emp->associate_id]??'';
+                $q->as_department_id = $emp->as_department_id??'';
+                $q->as_designation_id = $emp->as_designation_id??'';
+                $q->as_section_id = $emp->as_section_id??'';
+                $q->as_subsection_id = $emp->as_subsection_id??'';
+                $q->as_line_id = $emp->as_line_id??'';
+                $q->as_floor_id = $emp->as_floor_id??'';
+                $q->as_location = $emp->as_location??'';
+                $q->associate_id = $emp->associate_id??'';
+                $q->as_name = $emp->as_name??'';
+                $q->as_unit_id = $emp->as_unit_id??'';
+                $q->ot_status = $emp->as_ot??'';
+                $q->emp_status = $emp->as_status??'';
+                $q->gross = $benefit->ben_current_salary??0;
+                $q->cash_payable = $benefit->ben_cash_amount??0;
+                $q->bank_payable = $benefit->ben_bank_amount??0;
+                $q->bank_no = $benefit->bank_no??0;
+                $q->bank_name = $benefit->bank_name??'';
+                
+                return $q;
+            }
             
-            return $q;
         });
     }
 

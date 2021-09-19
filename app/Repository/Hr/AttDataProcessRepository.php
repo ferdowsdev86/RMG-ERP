@@ -423,7 +423,7 @@ class AttDataProcessRepository
                         // $shift_end_end= $shift_end_begin+68399; // 18 hour 59 minute 59 second
                         $shiftDiffNew = strtotime($shift_out_time_new) - strtotime($shift_in_time_new); //total shift time
                         $totalShiftDiffNew = $shiftDiffNew + ($shift_break_time*60) + 7500; // 7500 = 2:05 extra allow time 
-                        $otAllow = 86400 - $totalShiftDiffNew; //86400 = 24 hour
+                        $otAllow = 90000 - $totalShiftDiffNew; //86400 = 25 hour
                         // $otAllow = 46000 - ($shift_break_time*60);// 13- hour 00 minute 00 second
                         $shift_end_end_new = $shift_out_time_new->copy()->addSeconds($otAllow);
                         if($checkHolidayFlag == 1){

@@ -72,6 +72,7 @@
                                 <th style=" font-weight: bold; font-size:13px;">Other Part</th>
                                 <th style=" font-weight: bold; font-size:13px;">Present</th>
                                 <th style=" font-weight: bold; font-size:13px;">Absent</th>
+                                <th style=" font-weight: bold; font-size:13px;">Salary/Wages</th>
                                 <th style=" font-weight: bold; font-size:13px;">OT Hour</th>
                                 <th style=" font-weight: bold; font-size:13px;">OT Amount</th>
                                 
@@ -123,6 +124,7 @@
                                     <td>{{ ($employee->medical + $employee->transport + $employee->food) }}</td>
                                     <td>{{ $employee->present }}</td>
                                     <td>{{ $employee->absent }}</td>
+                                    <td>{{ $employee->salary_payable }}</td>
                                     <td><b>{{ number_format($otHour,2) }}</b></td>
                                     <td><b>{{ $otAmount }}</b></td>
                                     
@@ -190,6 +192,7 @@
                                     <td>{{ ($employee->medical + $employee->transport + $employee->food) }}</td>
                                     <td>{{ $employee->present }}</td>
                                     <td>{{ $employee->absent }}</td>
+                                    <td>{{ $employee->salary_payable }}</td>
                                     <td><b>{{ number_format($otHour,2) }}</b></td>
                                     <td><b>{{ $otAmount }}</b></td>
                                     
@@ -243,11 +246,11 @@
                         @else
                             <tr>
                                 @if($input['pay_status'] == 'cash')
-                                <td colspan="17" class="text-center">No Employee Found!</td>
+                                <td colspan="18" class="text-center">No Employee Found!</td>
                                 @elseif($input['pay_status'] != 'cash' && $input['pay_status'] != 'all')
-                                <td colspan="17" class="text-center">No Employee Found!</td>
+                                <td colspan="18" class="text-center">No Employee Found!</td>
                                 @else
-                                <td colspan="17" class="text-center">No Employee Found!</td>
+                                <td colspan="18" class="text-center">No Employee Found!</td>
                                 @endif
                             </tr>
                         @endif

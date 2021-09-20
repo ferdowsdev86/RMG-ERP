@@ -367,7 +367,7 @@ class HolidayRosterController extends Controller
 	        foreach ($request->assigned as $associate_id) {
 
 	          	if($assignDates != ''){
-	            	$value = $this->employeeWiseRosterSave($associate_id, $assignDates, $request->type, $request->comment);
+	            	$value = $this->employeeWiseRosterSave($associate_id, $request);
 	            	$results = array_merge($results, $value);
 	          	}
 

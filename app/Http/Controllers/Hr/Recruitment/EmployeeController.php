@@ -316,29 +316,25 @@ class EmployeeController extends Controller
     
     public function incompleteEmployee()
     {
-        $reportCount = employee_count();
-
-        $employeeTypes = EmpType::where('hr_emp_type_status', '1')->distinct()->orderBy('hr_emp_type_name', 'ASC')->pluck('hr_emp_type_name');
-        $empTypes = EmpType::where('hr_emp_type_status', '1')
-                            ->pluck('hr_emp_type_name', 'emp_type_id');
-        $unitList  = Unit::where('hr_unit_status', '1')
-            ->distinct()
-            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-            ->orderBy('hr_unit_short_name', 'ASC')
-            ->pluck('hr_unit_short_name');
-        $allUnit= Unit::whereIn('hr_unit_id', auth()->user()->unit_permissions())
-                        ->pluck('hr_unit_name', 'hr_unit_id');
-        $floorList = Floor::where('hr_floor_status', '1')->distinct()->orderBy('hr_floor_name', 'ASC')->pluck('hr_floor_name');
-        $lineList  = Line::where('hr_line_status', '1')->distinct()->orderBy('hr_line_name', 'ASC')->pluck('hr_line_name');
+        // $reportCount = employee_count();
+        $getEmpType =  EmpType::where('hr_emp_type_status', '1')->distinct()->orderBy('hr_emp_type_name', 'ASC')->get();
+        $employeeTypes = collect($getEmpType)->pluck('hr_emp_type_name');
+        $empTypes = collect($getEmpType)->pluck('hr_emp_type_name', 'emp_type_id');
+        $unit = unit_authorization_by_id();
+        $unitList  = collect($unit)->pluck('hr_unit_short_name');
+        $allUnit= collect($unit)->pluck('hr_unit_name', 'hr_unit_id');
+        
+        $floorList = collect(floor_by_id())->where('hr_floor_status', '1')->pluck('hr_floor_name');
+        $lineList  = collect(line_by_id())->where('hr_line_status', '1')->pluck('hr_line_name');
         $shiftList  = Shift::where('hr_shift_status', '1')->distinct()->orderBy('hr_shift_name', 'ASC')->pluck('hr_shift_name');
-        $areaList  = Area::where('hr_area_status', '1')->distinct()->orderBy('hr_area_name', 'ASC')->pluck('hr_area_name');
-        $departmentList  = Department::where('hr_department_status', '1')->distinct()->orderBy('hr_department_name', 'ASC')->pluck('hr_department_name');
-        $designationList  = Designation::where('hr_designation_status', '1')->distinct()->orderBy('hr_designation_name', 'ASC')->pluck('hr_designation_name');
-        $sectionList  = Section::where('hr_section_status', '1')->distinct()->orderBy('hr_section_name', 'ASC')->pluck('hr_section_name');
+        $areaList  = collect(area_by_id())->pluck('hr_area_name');
+        $departmentList  = collect(department_by_id())->pluck('hr_department_name');
+        
+        $designationList = collect(designation_by_id())->where('hr_designation_status', '1')->pluck('hr_designation_name');
+        $sectionList  = collect(section_by_id())->pluck('hr_section_name');
         $educationList  = EducationLevel::pluck('education_level_title');
 
         return view('hr.recruitment.employee_incomplete', compact(
-            'reportCount',
             'employeeTypes',
             'unitList',
             'floorList',
@@ -396,6 +392,9 @@ class EmployeeController extends Controller
                 }
                 if($request->emp_type != ""){
                     $query->where('b.as_emp_type_id', '=', $request->emp_type);
+                }
+                if($request->unit != ""){
+                    $query->where('b.as_unit_id', '=', $request->unit);
                 }
             })
             ->where(function ($query) {

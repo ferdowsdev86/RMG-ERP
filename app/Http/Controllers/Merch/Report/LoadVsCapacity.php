@@ -102,6 +102,8 @@ class LoadVsCapacity extends Controller
 	}
 
 	public function orderDetailsReport(Request $request){
+          // dd($request->all());
+
 		$monthlyOrder=DB::table('mr_order_entry as a')
 		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no',
 			'a.pcd','a.order_year','a.order_id','c.stl_id',
@@ -132,6 +134,24 @@ class LoadVsCapacity extends Controller
 		->get();
 
 		// dd($monthlyOrder);
+
+		//  $MonthlyOracleOrders=DB::table('mbm_orders as a')
+  //        ->select('a.byr','a.br1 as buyer,a.gdes as description','a.mbm_order','a.ssn','a.gdd as ex_factory','a.qty','a.fno','a.mon','a.yr','a.pcd','a.fob','a.erp_id')
+  //        ->when(substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3) != null, function($q) use($request){
+  //               $q->where('a.mon',substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3));
+  //           })
+  //       // ->where('a.mon','=',substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3))
+		// ->where('a.yr','=',substr($request->year,2,2))
+		// ->where('a.company','=',$request->unit)
+		//  ->get();
+
+		//   $result = array_merge($monthlyOrder+$MonthlyOracleOrders);
+  //        dd($result);
+		// $ff=substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3);
+		// $ff=substr($request->year,2,2);
+
+		 // dd($MonthlyOracleOrders);
+		  // dd($ff);
 
 		$orderStlId = collect($monthlyOrder)->pluck('stl_id','order_id')->toArray();
 
@@ -201,6 +221,12 @@ class LoadVsCapacity extends Controller
 		// ->where('e.hr_unit_short_name','=',$request->unit)
 		->where('stl_status','=',0)
 		->get();
+
+
+   
+
+    // dd($MonthlyOracleOrders);
+
 
      // dd($monthlyOrder);
 

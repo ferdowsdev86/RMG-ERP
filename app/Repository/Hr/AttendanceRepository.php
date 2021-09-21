@@ -262,15 +262,13 @@ class AttendanceRepository
 			$ot = isset($attDetails[1])?$attDetails[1]:null;
 			$nonot = isset($attDetails[0])?$attDetails[0]:null;
 			$excel[] = [
-				
 				'Date' => $date,
-				
 				'OT Employee' => $ot != null?$ot->t:0,
 				'OT Absent' => $ot != null?$ot->a:0,
-				'OT Percent' => $ot != null?$ot->per:0,
+				'OT Percent' => $ot != null?$ot->a_per:0,
 				'NonOT Employee' => $nonot != null?$nonot->t:0,
 				'NonOT Absent' => $nonot != null?$nonot->a:0,
-				'NonOT Percent' => $nonot != null?$nonot->per:0,
+				'NonOT Percent' => $nonot != null?$nonot->a_per:0,
 				'Total Employee' => collect($attDetails)->sum('t'),
 				'Total Absent' => collect($attDetails)->sum('a'),
 				'Total Percent' => round(collect($attDetails)->sum('a')/collect($attDetails)->sum('t')*100, 2)
@@ -422,7 +420,8 @@ class AttendanceRepository
 						'h' => collect($q)->where('status', 'H')->count(),
 						'l' => collect($q)->where('status', 'L')->count(),
 						'u' => collect($q)->where('status', 'U')->count(),
-						'per' => round(collect($q)->where('status', 'A')->count()/collect($q)->count()*100, 2)
+						'a_per' => round(collect($q)->where('status', 'A')->count()/collect($q)->count()*100, 2)
+						'p_per' => round(collect($q)->where('status', 'P')->count()/collect($q)->count()*100, 2)
 					];
 
 				});

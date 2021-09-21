@@ -3,13 +3,20 @@
 namespace App\Http\Controllers\Hr\Buyer;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
-
 use DB;
+use Illuminate\Http\Request;
 
 class BuyerJobCardController extends Controller
 {
+    protected $shiftRepository;
+    
+    public function __construct(ShiftRepository $shiftRepository)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->shiftRepository = $shiftRepository;
+    }
     public function index(Request $request)
     {
         if(isset($request->associate)){
@@ -112,9 +119,10 @@ class BuyerJobCardController extends Controller
     				
     			}
     		}
+            $getShift = $this->shiftRepository->getMonthlyShiftPropertiesByEmployee($associate, date('Y-m', strtotime($month)));
             
         	$jobcardview =  view('hr.buyer.front.buyer_job_card', 
-        		compact('attdata', 'employee', 'month', 'att', 'unit','department','designation','section','subsection','associate','sum','line','floor')
+        		compact('attdata', 'employee', 'month', 'att', 'unit','department','designation','section','subsection','associate','sum','line','floor', 'getShift')
         	)->render();
         }else{
             $jobcardview = '';

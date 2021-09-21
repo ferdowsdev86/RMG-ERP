@@ -182,8 +182,8 @@
                             }
 
                         @endphp
-                        <td>{{$line_name}}</td>
                         <td>{{$floor_name}}</td>
+                        <td>{{$line_name}}</td>
                         <td style="text-align: center;">
                             @if(isset($val->in_time) && $val->in_time) 
                                 {{date('H:i', strtotime($val->in_time))}} 

@@ -235,6 +235,8 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	//Agent
 	Route::get('agent', 'AgentController@index');
 	Route::post('ajax_save_agent', 'AgentController@ajaxSaveAgent');
+	Route::get('agent_edit/{id}', 'AgentController@edit');
+	Route::post('agent_update', 'AgentController@update');
 	
 
 	//product Type
@@ -591,6 +593,7 @@ Route::get('merch/report/loadvscapacity', "Merch\Report\LoadVsCapacity@capacityL
 Route::get('merch/report/order_details', "Merch\Report\LoadVsCapacity@orderDetailsReport");
 Route::get('merch/report/style_report', "Merch\Report\LoadVsCapacity@styleDetailsReport");
 Route::get('merch/report/production_status', "Merch\Report\productionUpdateControllar@productionUpdate");
+Route::get('merch/report/order_po_details', "Merch\Report\LoadVsCapacity@orderPoDetailsReport");
 
 
 //Query

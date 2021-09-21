@@ -114,11 +114,17 @@
 
                                         </div>
                                         
-                                        <div class="form-group has-float-label select-search-group  ">
+                                        {{-- <div class="form-group has-float-label select-search-group  ">
                                              <input type="text" id="localAgent" name="localAgent" value="" readonly="readonly" class="form-control">
 
                                             <label for="mr_brand_br_id" >Local Agent </label>
-                                        </div>
+                                        </div> --}}
+
+                                        <div class="form-group has-float-label select-search-group  ">
+                                            {{ Form::select('agent_id', $agents,null, ['placeholder'=>'Select Agents', 'class'=> 'col-xs-12 form-control', 'id'=>"agent_id", 'required' => 'required']) }}
+
+                                           <label for="agent_id" >Local Agent </label>
+                                       </div>
 
                                          <div class="form-group has-float-label select-search-group has-required">
 

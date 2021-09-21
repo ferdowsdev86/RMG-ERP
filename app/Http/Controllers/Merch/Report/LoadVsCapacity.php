@@ -278,5 +278,116 @@ class LoadVsCapacity extends Controller
 		// dd($monthlyOrder);
 		return view('merch/report/styleDetail',compact('monthlyOrder','unit',));
 	}
+
+	public function orderPoDetailsReport(Request $request)
+	{
+		$monthlyOrder=DB::table('mr_order_entry as a')
+		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no',
+			'a.pcd','a.order_year','a.order_id','c.stl_id',
+		\DB::raw('(CASE 
+            WHEN a.order_month = "1" THEN "Jan" 
+            WHEN a.order_month = "2" THEN "Feb" 
+            WHEN a.order_month = "3" THEN "Mar" 
+            WHEN a.order_month = "4" THEN "Apr" 
+            WHEN a.order_month = "5" THEN "May" 
+            WHEN a.order_month = "6" THEN "Jun" 
+            WHEN a.order_month = "7" THEN "Jul" 
+            WHEN a.order_month = "8" THEN "Aug" 
+            WHEN a.order_month = "9" THEN "Sep" 
+            WHEN a.order_month = "10" THEN "Oct" 
+            WHEN a.order_month = "11" THEN "Nov" 
+            WHEN a.order_month = "12" THEN "Dec" 
+            ELSE 0 
+            END) AS order_mon'),'d.b_name')
+		->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
+		->join('mr_style as c','a.mr_style_stl_id','=','c.stl_id')
+		->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
+		->join('hr_unit as e','a.unit_id','=','e.hr_unit_id')
+		->when($request->month != null, function($q) use($request){
+                $q->where('a.order_month',$request->month);
+            })
+		->where('a.order_year','=',$request->year)
+		->where('e.hr_unit_short_name','=',$request->unit)
+		->get();
+
+		$orderId = collect($monthlyOrder)->pluck('order_id');
+
+		$orderStlId = collect($monthlyOrder)->pluck('stl_id','order_id')->toArray();
+
+		// dd($orderId);
+
+		$styleFob=DB::table('mr_stl_bom_other_costing')->select('mr_style_stl_id','cm as styleCM','agent_fob as styleFob')
+		->whereIn('mr_style_stl_id',array_values($orderStlId))->get()->keyBy('mr_style_stl_id');
+
+		// dd($styleFob);
+
+		$orderFob=DB::table('mr_order_bom_other_costing')->select('mr_style_stl_id','cm as orderCM','agent_fob as orderFob')
+		->whereIn('mr_order_entry_order_id',array_keys($orderStlId))->get()->keyBy('mr_style_stl_id');
+// dd($styleFob);
+		$washCost=DB::table('mr_style_operation_n_cost')
+		->select('mr_style_stl_id','opr_type','mr_operation_opr_id','unit_price')
+		->whereIn('mr_style_stl_id',array_values($orderStlId))
+		->where('mr_operation_opr_id',9)
+		->get()->keyBy('mr_style_stl_id');
+  // dd($washCost);
+			$poList = DB::table('mr_purchase_order')
+			->select('mr_order_entry_order_id','po_no','po_qty','po_ex_fty')
+			->whereIn('mr_order_entry_order_id', $orderId)
+			->get()
+			->groupBy('mr_order_entry_order_id', true);
+			$totalPo = DB::table('mr_purchase_order as a')
+			->select(DB::raw('sum(a.po_qty) as totalpo'))
+			->leftJoin('mr_order_entry as b',' b.order_id','a.mr_order_entry_order_id')
+			->groupBy('a.mr_order_entry_order_id')
+			;
+
+			// $totalPo = DB::raw("SELECT  a.mr_order_entry_order_id, a.po_no, a.po_qty, b.order_id ,sum(a.po_qty) as totalpo 
+			// FROM office_master.mr_purchase_order as a
+			// left join office_master.mr_order_entry as b on b.order_id = a.mr_order_entry_order_id 
+			// group by a.mr_order_entry_order_id");
+
+			
+
+
+
+			
+			 //$collectionPo = collect($totalPo)->where('mr_order_entry_order_id','=','order_id')->sum('po_qty');
+			
+
+		// select mr_style_stl_id,opr_type,mr_operation_opr_id,unit_price  from mr_style_operation_n_cost where mr_style_stl_id=35 and mr_operation_opr_id=9
+//   dd($totalPo);
+		
+		
+		$monthlyOrder = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob,$washCost, $poList,$totalPo){
+			$q->styleCM = $styleFob[$q->stl_id]->styleCM??0;
+			$q->styleFob = $styleFob[$q->stl_id]->styleFob??0;
+			$q->orderCM = $orderFob[$q->stl_id]->orderCM??0;
+			$q->orderFob = $orderFob[$q->stl_id]->orderFob??0;
+			$q->stylewashcm = $washCost[$q->stl_id]->unit_price??0;
+			$q->poList = $poList[$q->order_id]??[];
+			$q->totalPo = $totalPo??0;
+			return $q;
+		});
+
+		 //dd($monthlyOrder);
+		
+
+    $Ordermap = collect($monthlyOrder)->groupBy('order_year', true)
+				->map(function($q){
+					return (object)[
+						// 'month' => $q->month_yr,
+						'totalOrderQty' => collect($q)->sum('order_qty')
+					];
+				});	
+
+				
+
+
+	$totalOrder=collect($Ordermap)->pluck('totalOrderQty')->first();
+
+		$unit=DB::table('hr_unit')->where('hr_unit_short_name','=',$request->unit)->first();
+
+		return view('merch.report.orderPoDetails',compact('monthlyOrder','unit','totalOrder','styleFob','orderFob'));
+	}
 	
 }

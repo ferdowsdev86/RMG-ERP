@@ -8,7 +8,7 @@
     }
     .view:hover, .view:hover{
       color: #ccc !important;
-      
+
     }
     .grid_view{
 
@@ -87,20 +87,20 @@
                 </li>
                 <li class="active"> Order & Po Details </li>
             </ul><!-- /.breadcrumb -->
- 
+
         </div>
-        
-        <div class="page-content"> 
+
+        <div class="page-content">
             <div class="row">
                 <div class="col-12">
                     <form role="form" method="get" action="{{ url('merch/report/order_po_details') }}" id="searchform" >
                     <div class="panel">
-                        
+
                         <div class="panel-body">
                             <div class="row">
                                 <div class="col-2">
                                     <div class="form-group has-float-label select-search-group has-required">
-                                    <select  name="unit" id="product_category" class="form-control"  >  
+                                    <select  name="unit" id="product_category" class="form-control"  >
                                     <option  disabled="" selected="" value=""> Select Unit </option>
                                     <option value="MBM" @if(Request::get('unit') == 'MBM')selected @endif>MBM</option>
                                     <option value="CEIL" @if(Request::get('unit') == 'CEIL')selected @endif>CEIL</option>
@@ -111,7 +111,7 @@
                                 </div>
                                       <div class="col-2">
                                     <div class="form-group has-float-label select-search-group has-required">
-                                    <select  name="month" id="product_category" class="form-control"  >  
+                                    <select  name="month" id="product_category" class="form-control"  >
                                     <option  selected="" value=""> All </option>
                                     <option value="1" @if(Request::get('month') == '1')selected @endif>Jan</option>
                                     <option value="2" @if(Request::get('month') == '2')selected @endif>Feb</option>
@@ -132,24 +132,24 @@
                                 <div class="col-2">
                                     <div class="form-group has-float-label has-required select-search-group">
                                         <input type="year" class="report_date form-control" id="year" name="year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" />
-                                        
+
                                         <label  for="year"> Order Year </label>
                                     </div>
                                 </div>
                                 <div class="col-6">
                                     <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-save"></i> Generate</button>
                                     <div id="print_pdf" class="custom-control-inline">
-                                         
+
                                         <button type="button" onClick="printDiv('PrintArea')" class="inline btn btn-warning btn-sm" title="Print">
-                                            <i class="fa fa-print"></i> 
-                                        </button> 
-                                        
+                                            <i class="fa fa-print"></i>
+                                        </button>
+
                                         <button type="button" onclick="window.location.href='{{request()->fullUrl()}}&pdf=true'" target="_blank" class="inline btn btn-danger btn-sm" title="PDF">
-                                          <i class="fa fa-file-pdf-o"></i> 
+                                          <i class="fa fa-file-pdf-o"></i>
                                       </button>
                                         <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
                                        </button>
-                                       
+
                                     </div>
                                 </div>
                             </div>
@@ -157,8 +157,8 @@
                     </div>
                 </form>
                 </div>
-            </div>  
-        </div> 
+            </div>
+        </div>
 
 
         <div class="row">
@@ -171,7 +171,7 @@
                 </div>
 
         		<table class="table table-bordered" border="1">
-                    
+
                     <tr>
                         <th colspan="13" class="border-0"></th>
                         <th colspan="2" class="border-0"><h5><span style="font-weight:600"> Total Order :</span>{{$totalOrder??'' }}</h5></th>
@@ -192,18 +192,21 @@
                         <th>Po Number</th>
                         <th>Po Ex-Factory Date</th>
                         <th>Po Quantity</th>
-                        {{-- <th>Total Po</th> --}}
+
+                        <th>Total Po</th>
                     </tr>    
+
+
                     <tbody>
 
                     @foreach($monthlyOrder as $data)
                      @php
+
                      
-                     $rowNumber =count($data->poList)==0?1:count($data->poList)+1;
-                     
+                      $rowNumber =count($data->poList)==0?1:count($data->poList)+1;
+
                      @endphp
-                        
-                        @if(count($data->poList) > 0)
+
                         <tr>
                             <td rowspan="{{ $rowNumber }}"> {{$data->order_code}}</td>
                             <td rowspan="{{ $rowNumber }}"> {{$data->order_mon}}</td>
@@ -217,82 +220,62 @@
                             <td rowspan="{{ $rowNumber }}"> {{$data->styleCM}}</td>
                             <td rowspan="{{ $rowNumber }}"> {{$data->stylewashcm}}</td>
                             <td rowspan="{{ $rowNumber }}"> {{$data->styleFob}}</td>
+
+                            @if(count($data->poList) == 0)
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                            @endif
+                            
                             
                             
                         </tr>
-                        @php $totalPoQty = 0;  @endphp
-                        
-                            @foreach ($data->poList as $key => $po)
 
-                            @php  $totalPoQty += $po->po_qty;
-                            
-                            @endphp
-                            
-                            
+                        @if(count($data->poList) > 0)
+                            @foreach ($data->poList as $po)
+
+
                             <tr>
                                 <td>{{ $po->po_no }}</td>
                                 <td>{{ $po->po_ex_fty }}</td>
                                 <td>{{ $po->po_qty }}</td>
-{{--                                 
+
+                                
                                 @if ($loop->first )
                                 
                              
-                                <td rowspan="{{ $rowNumber-1 }}">@if($loop->first)@continue @else{{ $totalPoQty }}@endif </td> --}}
+                                <td rowspan="{{ $rowNumber-1 }}"> {{ $data->totalPo }}</td>
                                
                                 
-                                {{-- <td rowspan="{{ $rowNumber-1 }}">{{ $data->totalPo }} </td> --}}
-                                {{-- @endif --}}
                                 
+                                @endif
+                                
+
                             </tr>
-                           
-                            
-                           
+
+
+
                             @endforeach
-                            {{-- <tr><td rowspan="{{ $rowNumber }}">{{ $totalPoQty }} </td></tr> --}}
-                           
-                            {{-- <tr><td rowspan="{{ $rowNumber-1 }}">dfdf</td></tr> --}}
-                            
-                        @else
-                        
-                            <tr>
-                                <td> {{$data->order_code}}</td>
-                                <td> {{$data->order_mon}}</td>
-                                <td> {{$data->order_year}}</td>
-                                <td> {{$data->b_name}}</td>
-                                <td> {{$data->stl_no}}</td>
-                                <td> {{$data->se_name}}</td>
-                                <td> {{$data->order_qty}}</td>
-                                <td> {{$data->order_delivery_date}}</td>
-                                <td> {{$data->pcd}}</td>
-                                <td> {{$data->styleCM}}</td>
-                                <td> {{$data->stylewashcm}}</td>
-                                <td> {{$data->styleFob}}</td>
-                                <td>0</td>
-                                <td>0</td>
-                                <td>0</td>
-                                {{-- <td>0</td> --}}
-                                
-                                
-                            </tr>
-                            
-                            
-                        
+
                         @endif
+                        
                     @endforeach    
                     
+
                     </tbody>
-        			
+
         		</table>
             </div>
         </div>
-        		
+
         	</div>
         </div>
 
-                      	
 
-    </div> 
-</div>       
+
+    </div>
+</div>
 
 @push('js')
     <script>
@@ -300,7 +283,7 @@
           var url='data:application/vnd.ms-excel,' + encodeURIComponent($('#PrintArea').html())
           location.href=url;
           return false;
- 
+
         });
     </script>
 @endpush

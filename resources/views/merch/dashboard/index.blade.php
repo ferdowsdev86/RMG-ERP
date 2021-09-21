@@ -98,6 +98,40 @@
                       </div>
                     </a>
                   </div>
+
+                   <div class="col-md-6 pr-0">
+                    <a href="{{ url('merch/report/production_status') }}">
+                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
+                        <div class="feature-i iq-bg-success">
+                          <!-- <i class="las la-project-diagram"></i> -->
+                          <!-- <i class="lab la-buffer" aria-hidden="true"></i> -->
+                          <i class="fa fa-industry" aria-hidden="true"></i>
+
+                         <!-- <i class="fas fa-warehouse"></i> -->
+                        </div>
+                        <div class="feature-icon">
+                          <h5> Production Status </h5>
+                        </div>
+                      </div>
+                    </a>
+                  </div>
+
+
+                  <div class="col-md-6 pr-0">
+                    <a href="{{ url('merch/report/order_po_details') }}">
+                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
+                        <div class="feature-i iq-bg-danger">
+                          <!-- <i class="las la-project-diagram"></i> -->
+                          <i class="lab la-buffer" aria-hidden="true"></i>
+
+                         <!-- <i class="fas fa-warehouse"></i> -->
+                        </div>
+                        <div class="feature-icon">
+                          <h5> Monthly Order & Po Detaild </h5>
+                        </div>
+                      </div>
+                    </a>
+                  </div>
                   
                   <!-- <div class="col-md-6 pr-0">
                     <a href="{{ url('merch/report/order_details') }}">

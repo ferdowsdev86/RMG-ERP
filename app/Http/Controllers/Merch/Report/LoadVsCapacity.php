@@ -102,9 +102,11 @@ class LoadVsCapacity extends Controller
 	}
 
 	public function orderDetailsReport(Request $request){
+          // dd($request->all());
+
 		$monthlyOrder=DB::table('mr_order_entry as a')
 		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no',
-			'a.pcd','a.order_year','a.order_id','c.stl_id',
+			'a.pcd','a.order_year',
 		\DB::raw('(CASE 
             WHEN a.order_month = "1" THEN "Jan" 
             WHEN a.order_month = "2" THEN "Feb" 
@@ -119,7 +121,7 @@ class LoadVsCapacity extends Controller
             WHEN a.order_month = "11" THEN "Nov" 
             WHEN a.order_month = "12" THEN "Dec" 
             ELSE 0 
-            END) AS order_mon'),'d.b_name')
+            END) AS order_mon'),'d.b_name','a.order_id','c.stl_id')
 		->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
 		->join('mr_style as c','a.mr_style_stl_id','=','c.stl_id')
 		->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
@@ -131,7 +133,25 @@ class LoadVsCapacity extends Controller
 		->where('e.hr_unit_short_name','=',$request->unit)
 		->get();
 
+		// ,'a.order_id','c.stl_id'
+
 		// dd($monthlyOrder);
+
+		$MonthlyOracleOrders=DB::table('mbm_orders as a')
+         ->select('a.mbm_order as order_code','a.qty as order_qty','a.gdd as order_delivery_date','a.ssn as se_name','a.br1 as stl_no','a.pcd','a.yr as order_year','a.mon as order_mon','a.byr as b_name',
+         DB::raw('null as order_id'),DB::raw('null as stl_id'))
+         ->when(substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3) != null, function($q) use($request){
+                $q->where('a.mon',substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3));
+            })
+		->where('a.yr','=',substr($request->year,2,2))
+		->where('a.company','=',$request->unit)
+		 ->get();
+
+		 // ,'a.gdes as description','a.fno','a.fob','a.erp_id'
+
+	$monthlyOrder = array_merge($monthlyOrder->toArray(), $MonthlyOracleOrders->toArray());
+
+	// dd($MonthlyOracleOrders);
 
 		$orderStlId = collect($monthlyOrder)->pluck('stl_id','order_id')->toArray();
 
@@ -165,7 +185,7 @@ class LoadVsCapacity extends Controller
 			return $q;
 		});
 
-		// dd($monthlyOrder);
+		 // dd($monthlyOrder);
 		
 
     $Ordermap = collect($monthlyOrder)->groupBy('order_year', true)
@@ -201,6 +221,12 @@ class LoadVsCapacity extends Controller
 		// ->where('e.hr_unit_short_name','=',$request->unit)
 		->where('stl_status','=',0)
 		->get();
+
+
+   
+
+    // dd($MonthlyOracleOrders);
+
 
      // dd($monthlyOrder);
 
@@ -309,11 +335,11 @@ class LoadVsCapacity extends Controller
 			->whereIn('mr_order_entry_order_id', $orderId)
 			->get()
 			->groupBy('mr_order_entry_order_id', true);
-			$totalPo = DB::table('mr_purchase_order as a')
-			->select(DB::raw('sum(a.po_qty) as totalpo'))
-			->leftJoin('mr_order_entry as b',' b.order_id','a.mr_order_entry_order_id')
-			->groupBy('a.mr_order_entry_order_id')
-			;
+			// $totalPo = DB::table('mr_purchase_order as a')
+			// ->select(DB::raw('sum(a.po_qty) as totalpo'))
+			// ->leftJoin('mr_order_entry as b',' b.order_id','a.mr_order_entry_order_id')
+			// ->groupBy('a.mr_order_entry_order_id')
+			// ;
 
 			// $totalPo = DB::raw("SELECT  a.mr_order_entry_order_id, a.po_no, a.po_qty, b.order_id ,sum(a.po_qty) as totalpo 
 			// FROM office_master.mr_purchase_order as a
@@ -321,7 +347,7 @@ class LoadVsCapacity extends Controller
 			// group by a.mr_order_entry_order_id");
 
 			
-
+			
 
 
 			
@@ -332,18 +358,23 @@ class LoadVsCapacity extends Controller
 //   dd($totalPo);
 		
 		
-		$monthlyOrder = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob,$washCost, $poList,$totalPo){
+		$monthlyOrder = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob,$washCost, $poList){
 			$q->styleCM = $styleFob[$q->stl_id]->styleCM??0;
 			$q->styleFob = $styleFob[$q->stl_id]->styleFob??0;
 			$q->orderCM = $orderFob[$q->stl_id]->orderCM??0;
 			$q->orderFob = $orderFob[$q->stl_id]->orderFob??0;
 			$q->stylewashcm = $washCost[$q->stl_id]->unit_price??0;
 			$q->poList = $poList[$q->order_id]??[];
-			$q->totalPo = $totalPo??0;
+			if(isset($poList[$q->order_id])){
+				$q->totalPo = collect($poList[$q->order_id])->sum('po_qty')??0;
+			}else{
+				$q->totalPo = 0;
+			}
+			
 			return $q;
 		});
 
-		 //dd($monthlyOrder);
+		//  dd($monthlyOrder);
 		
 
     $Ordermap = collect($monthlyOrder)->groupBy('order_year', true)

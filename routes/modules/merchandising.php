@@ -235,6 +235,8 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	//Agent
 	Route::get('agent', 'AgentController@index');
 	Route::post('ajax_save_agent', 'AgentController@ajaxSaveAgent');
+	Route::get('agent_edit/{id}', 'AgentController@edit');
+	Route::post('agent_update', 'AgentController@update');
 	
 
 	//product Type
@@ -585,10 +587,13 @@ Route::get('merch/order_bom/item-wise-size-group', "Merch\OrderBOM\OrderBomDetai
 Route::get('merch/order_bom/item-wise-placement', "Merch\OrderBOM\OrderBomDetailsController@itemWisePlacement");
 
 //MERCHANDISING reporting
+
 Route::get('merch/report/report_view', "Merch\Report\ReportController@getReport");
 Route::get('merch/report/loadvscapacity', "Merch\Report\LoadVsCapacity@capacityLoad");
 Route::get('merch/report/order_details', "Merch\Report\LoadVsCapacity@orderDetailsReport");
 Route::get('merch/report/style_report', "Merch\Report\LoadVsCapacity@styleDetailsReport");
+Route::get('merch/report/production_status', "Merch\Report\productionUpdateControllar@productionUpdate");
+Route::get('merch/report/order_po_details', "Merch\Report\LoadVsCapacity@orderPoDetailsReport");
 
 
 //Query

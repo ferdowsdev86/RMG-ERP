@@ -260,9 +260,15 @@
                         </li>
                     @endif
 
+                    @if($user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='agent') active @endif">
+                            <a href="{{ url('merch/setup/agent') }}"><i class="las la-folder-plus"></i> Buyer Agent</a>
+                        </li>
+                    @endif
+
 
                     @if($user->hasRole('Super Admin'))
-                        <li class="@if($segment2 == 'setup' && $segment3=='brand') active @endif">
+                        <li class="@if($segment2 == 'setup' && $segment3=='Buyer_brand') active @endif">
                             <a href="{{ url('merch/setup/Buyer_brand') }}"><i class="las la-folder-plus"></i> Brand</a>
                         </li>
                     @endif

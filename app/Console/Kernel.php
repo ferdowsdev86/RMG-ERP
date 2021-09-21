@@ -21,7 +21,9 @@ class Kernel extends ConsoleKernel
         Commands\pullMarchData::class,
         Commands\pullstyle::class,
         Commands\pullpo::class,
-    ];
+        Commands\pullproduction::class,
+ ];
+
 
     /**
      * Define the application's command schedule.
@@ -44,16 +46,18 @@ class Kernel extends ConsoleKernel
                  ->everyMinute();
 
         $schedule->command('order:import')
-                 ->everyMinute(); 
+                  ->everyMinute();
+                 // ->hourly();
 
         $schedule->command('style:import')
                  ->everyMinute();
 
         $schedule->command('po:import')
-                 ->everyMinute(); 
+                 ->everyMinute();
 
         $schedule->command('production:import')
-                 ->everyMinute();                         
+                  ->everyMinute();
+                 // ->twiceDaily(10, 15);                       
 
     }
 

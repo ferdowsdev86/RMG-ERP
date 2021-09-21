@@ -3600,4 +3600,5 @@ class TestXYZController extends Controller
         ->delay(Carbon::now()->addSeconds(2));
         dispatch($queue);
     }
+
 }

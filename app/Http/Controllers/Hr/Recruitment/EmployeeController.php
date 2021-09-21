@@ -1745,9 +1745,7 @@ class EmployeeController extends Controller
         #-----------------------------------------------------------#
 
         $employeeTypes  = EmpType::where('hr_emp_type_status', '1')->pluck('hr_emp_type_name', 'emp_type_id');
-        $unitList  = Unit::where('hr_unit_status', '1')
-            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-            ->pluck('hr_unit_short_name', 'hr_unit_id');
+        $unitList  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
 
         return view('hr/recruitment/idcard', compact(
             'employeeTypes',
@@ -1847,7 +1845,7 @@ class EmployeeController extends Controller
     {
         //ACL::check(["permission" => "hr_time_id_card"]);
         #-----------------------------------------------------------#
-
+        $input = $request->all();
         if (!is_array($request->associate_id) || sizeof($request->associate_id) == 0)
             return response()->json(['idcard'=>'<div class="alert alert-danger">Please Select Associate ID</div>', 'printbutton'=>'']);
 
@@ -1899,8 +1897,8 @@ class EmployeeController extends Controller
         $type = $request->type;
         $districts = DB::table('hr_dist')->pluck('dis_name_bn','dis_id');
         $upzillas = DB::table('hr_upazilla')->pluck('upa_name_bn','upa_id');
-
-        $data['idcard'] = view('hr.common.idcard_view', compact('employees','type','districts','upzillas'))->render();
+        
+        $data['idcard'] = view('hr.common.idcard_view', compact('employees','type','districts','upzillas', 'input'))->render();
        
 
         $data['printbutton'] = "";

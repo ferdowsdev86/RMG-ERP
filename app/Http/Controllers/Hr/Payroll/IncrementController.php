@@ -1442,13 +1442,19 @@ class IncrementController extends Controller
 
         $checkLastLock = monthly_activity_close($checkL);
         $arearMonths = ($checkLastLock == 1)?$arearMonths:($arearMonths - 1);
-
+        if($checkLastLock == 0){
+            $month = $checkL['month'];
+            $year = $checkL['year'];
+        }else{
+            $month = date('m');
+            $year = date('Y');
+        }
 
        if($arearMonths > 0){
             $master = SalaryAdjustMaster::firstOrNew([
                 'associate_id' => $as_id,
-                'month' => date('m'),
-                'year' => date('Y')
+                'month' => $month,
+                'year' => $year
             ]);
             $master->save();
 

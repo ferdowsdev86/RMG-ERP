@@ -100,6 +100,7 @@
                     <th width="20%">Attendance Status</th>
                     <th width="10%">Floor</th>
                     <th width="10%">Line</th>
+                    <th width="10%">Shift</th>
                     <th width="10%">In Time</th>
                     <th width="10%">Out Time</th>
                     <th width="10%">OT Hour</th>
@@ -182,8 +183,15 @@
                             }
 
                         @endphp
-                        <td>{{$line_name}}</td>
                         <td>{{$floor_name}}</td>
+                        <td>{{$line_name}}</td>
+                        <td>
+                            @php
+                                $start = date('H:i', strtotime($getShift[$key]->time->hr_shift_start_time));
+                                $end = date('H:i', strtotime($getShift[$key]->time->hr_shift_end_time));
+                                echo $start.' - '.$end;
+                            @endphp
+                        </td>
                         <td style="text-align: center;">
                             @if(isset($val->in_time) && $val->in_time) 
                                 {{date('H:i', strtotime($val->in_time))}} 
@@ -234,6 +242,7 @@
                         <td></td>
                         <td></td>
                         <td></td>
+                        <td></td>
                         <td>
                             @if($employee->as_ot==1)
                                 0:00
@@ -253,6 +262,7 @@
                 <tr>
                     <th style="text-align:right">Total present</th>
                     <th>{{$sum['p']}}</th>
+                    <th></th>
                     <th></th>
                     <th></th>
                     <th></th>

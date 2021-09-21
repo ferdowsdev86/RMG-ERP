@@ -50,7 +50,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->slaryjob();
+        return $this->otIncreNonOtEmp();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -3599,5 +3599,34 @@ class TestXYZController extends Controller
         ->onQueue('buyersalary')
         ->delay(Carbon::now()->addSeconds(2));
         dispatch($queue);
+    }
+    public function otIncreNonOtEmp($value='')
+    {
+        $getEmployee = DB::table('hr_monthly_salary')
+        ->select('as_id', 'month', 'ot_status', DB::raw("CONCAT_WS('-', year, month) as month_year"))
+        ->whereIn('unit_id', [1,4,5])
+        ->get()
+        ->groupBy('as_id', true);
+        $excel = [];
+        // dd($getEmployee);
+        $data = [];
+        foreach ($getEmployee as $key => $value) {
+            $otStatus = collect($value)->pluck('ot_status', 'month_year')->toArray();
+            // dd(($otStatus));
+            if(count(array_unique($otStatus)) > 1) {
+                // dd(array_unique($otStatus));
+                $data[$key] = $value;
+                foreach (array_unique($otStatus) as $k => $v) {
+                    if($v == 0){
+                        $excel[] = [
+                            'associate' => $key,
+                            'year month' => date('Y-m', strtotime($k))
+                        ];
+                    }
+                }
+            }
+        }
+        // dd($excel);
+        return (new FastExcel(collect($excel)))->download('ot-to-nonot.xlsx');
     }
 }

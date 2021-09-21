@@ -179,7 +179,107 @@ class AttendanceRepository
 
 	}
 
+	public function getAbsentismSummer($request)
+	{
+		// hr/reports/get_att_summary_report?report_date=2021-09-21&shift%5B%5D=Day&shift%5B%5D=Day%20Early%2007%3A30&shift%5B%5D=Day%20Head%20Office&shift%5B%5D=GENEARL(CLEANER)&shift%5B%5D=GENEARL(CLESNER)&shift%5B%5D=General&shift%5B%5D=MBM%20Morning%20Shift%20(COOK)6&shift%5B%5D=MORNING%20SHIFT%20(COOK)6&shift%5B%5D=Mid%20Day&shift%5B%5D=Night&shift%5B%5D=SECURITY%20DAY%20Shift%20-2&shift%5B%5D=Security%20Night%20shift&unit%5B%5D=2&location%5B%5D=7&area=&department=&section=&subSection=&floor_id=&line_id=&designation=&_token=Y2R45f3uy0nguMdhvrhWar28crdPKdYKaOK8TNgv&absentism=1
+		$monthYear = '2021-03-';
+		$totalDay  = date('t', strtotime($monthYear.'01'));
+		$excel = [];
+		for ($i=1; $i <= $totalDay; $i++) { 
+			$d = $monthYear.$i;
+			$this->setDate($d??null);
+			$this->unit   = $request['unit'];
 
+			$date = $this->date;
+			$this->getEmployees($request);
+
+			$untraced = [];
+
+			$allShift = collect($this->employees)
+					->pluck('as_shift_id')
+					->unique()
+					->toArray();
+
+			if($this->date == date('Y-m-d')){
+
+				$runningShift = $this->shiftRepository->getCurrentShift($this->date);
+
+				$runningShift = collect($allShift)
+					->intersect($runningShift)
+					->toArray();
+
+				$untraced = collect($allShift)
+					->diff($runningShift)
+					->unique()
+					->toArray();
+
+			}else{
+				 $runningShift = $allShift;
+			}		
+
+			$att = $this->getEmployeeAttendanceStatus($untraced);
+
+			// get operator
+
+			$operator = $this->getOperator();
+
+			$presentOp = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->count();
+
+			if(isset($request['report_format'])){
+
+				// if status exist filter
+				if(isset($request['status'])){
+					$filterStatus = $request['status'];
+					$att = collect($att)->filter(function($q) use ($filterStatus){
+						return $q->status == $filterStatus;
+					});
+				}
+
+				if(isset($request['export'])){
+					$data['att'] = $att;
+					return  Excel::download(new AttendanceSummaryExport($data, 'employee'), 'attendance-summary-employee-'.$date.'.xlsx');
+				}
+				return view('hr.reports.attendance.employee_view',compact('att','date','request'))->render();
+			}
+
+
+			$att = collect($att);
+
+
+
+			//$attSummary = $this->makeAttSummary($att);
+
+			$attDetails = $this->makeGroupedAttendanceByDate($att);
+
+			// dd($attDetails);
+			
+
+			$department = department_by_id();
+			$floors = floor_by_id();
+
+			//dd($attDetails, $floors);
+
+			$ot = isset($attDetails[1])?$attDetails[1]:null;
+			$nonot = isset($attDetails[0])?$attDetails[0]:null;
+			$excel[] = [
+				'Date' => $date,
+				'OT Employee' => $ot != null?$ot->t:0,
+				'OT Absent' => $ot != null?$ot->a:0,
+				'OT Percent' => $ot != null?$ot->a_per:0,
+				'NonOT Employee' => $nonot != null?$nonot->t:0,
+				'NonOT Absent' => $nonot != null?$nonot->a:0,
+				'NonOT Percent' => $nonot != null?$nonot->a_per:0,
+				'Total Employee' => collect($attDetails)->sum('t'),
+				'Total Absent' => collect($attDetails)->sum('a'),
+				'Total Percent' => round(collect($attDetails)->sum('a')/collect($attDetails)->sum('t')*100, 2)
+			];
+				
+			
+		}
+		
+
+		return (new FastExcel(collect($excel)))->download('attendance_summary('.$monthYear.').xlsx');
+	}
 	public function getFloorWiseSummary($request)
 	{
 		$this->setDate($request['report_date']??null);
@@ -304,6 +404,27 @@ class AttendanceRepository
 				});
 
 			});
+	}
+
+	protected function makeGroupedAttendanceByDate($att)
+	{
+		
+			return collect($att)
+				->groupBy('as_ot', true)
+				->map(function($q){
+					// group by status present, absent, leave, holiday
+					return (object)[
+						't' => collect($q)->count(),
+						'p' => collect($q)->where('status', 'P')->count(),
+						'a' => collect($q)->where('status', 'A')->count(),
+						'h' => collect($q)->where('status', 'H')->count(),
+						'l' => collect($q)->where('status', 'L')->count(),
+						'u' => collect($q)->where('status', 'U')->count(),
+						'a_per' => round(collect($q)->where('status', 'A')->count()/collect($q)->count()*100, 2)
+						'p_per' => round(collect($q)->where('status', 'P')->count()/collect($q)->count()*100, 2)
+					];
+
+				});
 	}
 
 	protected function getEmployeeAttendanceStatus($untraced = [])

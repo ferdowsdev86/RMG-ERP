@@ -192,18 +192,19 @@
                         <th>Po Number</th>
                         <th>Po Ex-Factory Date</th>
                         <th>Po Quantity</th>
-                        {{-- <th>Total Po</th> --}}
+                        <th>Total Po</th>
                     </tr>    
                     <tbody>
 
                     @foreach($monthlyOrder as $data)
                      @php
                      
-                     $rowNumber =count($data->poList)==0?1:count($data->poList)+1;
+                      $rowNumber =count($data->poList)==0?1:count($data->poList)+1;
+                     //$rowNumber =1;
                      
                      @endphp
                         
-                        @if(count($data->poList) > 0)
+                        {{-- @if(count($data->poList) > 0) --}}
                         <tr>
                             <td rowspan="{{ $rowNumber }}"> {{$data->order_code}}</td>
                             <td rowspan="{{ $rowNumber }}"> {{$data->order_mon}}</td>
@@ -217,42 +218,41 @@
                             <td rowspan="{{ $rowNumber }}"> {{$data->styleCM}}</td>
                             <td rowspan="{{ $rowNumber }}"> {{$data->stylewashcm}}</td>
                             <td rowspan="{{ $rowNumber }}"> {{$data->styleFob}}</td>
+                            @if(count($data->poList) == 0)
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                            @endif
+                            
                             
                             
                         </tr>
-                        @php $totalPoQty = 0;  @endphp
-                        
-                            @foreach ($data->poList as $key => $po)
 
-                            @php  $totalPoQty += $po->po_qty;
-                            
-                            @endphp
-                            
-                            
+                        @if(count($data->poList) > 0)
+                            @foreach ($data->poList as $po)
+
                             <tr>
                                 <td>{{ $po->po_no }}</td>
                                 <td>{{ $po->po_ex_fty }}</td>
                                 <td>{{ $po->po_qty }}</td>
-{{--                                 
+                                
                                 @if ($loop->first )
                                 
                              
-                                <td rowspan="{{ $rowNumber-1 }}">@if($loop->first)@continue @else{{ $totalPoQty }}@endif </td> --}}
+                                <td rowspan="{{ $rowNumber-1 }}"> {{ $data->totalPo }}</td>
                                
                                 
-                                {{-- <td rowspan="{{ $rowNumber-1 }}">{{ $data->totalPo }} </td> --}}
-                                {{-- @endif --}}
+                                
+                                @endif
                                 
                             </tr>
                            
                             
                            
                             @endforeach
-                            {{-- <tr><td rowspan="{{ $rowNumber }}">{{ $totalPoQty }} </td></tr> --}}
-                           
-                            {{-- <tr><td rowspan="{{ $rowNumber-1 }}">dfdf</td></tr> --}}
                             
-                        @else
+                        {{-- @else
                         
                             <tr>
                                 <td> {{$data->order_code}}</td>
@@ -270,14 +270,15 @@
                                 <td>0</td>
                                 <td>0</td>
                                 <td>0</td>
-                                {{-- <td>0</td> --}}
+                                <td>0</td>
                                 
                                 
-                            </tr>
+                            </tr> --}}
                             
                             
                         
                         @endif
+                        
                     @endforeach    
                     
                     </tbody>

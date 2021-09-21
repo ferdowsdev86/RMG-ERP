@@ -28,11 +28,12 @@ class PullMerchRepository
         ]);
         $mbmOrder = json_decode($response->body());
 
-          // dd($mbmOrder->items);
+        $getOrders = DB::table('mbm_orders')->select('mbm_order')->get()->keyBy('mbm_order');
+          // dd($getOrders);
         $insert = [];
         foreach($mbmOrder->items as $mbmOrder){
             // $insert[] = $mbmOrder;
-            $insert[] = [
+            $data = [
                 'byr' => $mbmOrder->byr,
                 'br1' => $mbmOrder->br1,
                 'br2' => $mbmOrder->br2,
@@ -46,12 +47,24 @@ class PullMerchRepository
                 'order_type' => $mbmOrder->order_type,
                 'o_status' => $mbmOrder->o_status,
                 // 'ur_march' => $mbmOrder->ur_march
-                'company' => $mbmOrder->company,
+                'company' => $mbmOrder->company=='CEG'?'CEIL':$mbmOrder->company,
                 'erp_id' => $mbmOrder->erp_id,
                 'auto_code' => $mbmOrder->auto_code
             ];
+           $insert[] = $data;
+
+            // if(isset($getOrders[$mbmOrder->mbm_order])){
+            //     // update
+            //     DB::table('mbm_orders')->where('mbm_order', $mbmOrder->mbm_order)->update($data);
+            // }else{
+            //     // insert
+            //     $insert[] = $data;
+            // }
+            
+
+            
         }
-         // return $insert;
+        // return $insert;
         if(count($insert)>0){
             $chunk = collect($insert)->chunk(200);
             // return $chunk[0];
@@ -69,13 +82,15 @@ class PullMerchRepository
             'apiKey' => 'YOUR_API_KEY_HERE',
             // 'limit' => 10,
         ]);
-        $style = json_decode($response->body());
+        $style= json_decode($response->body());
+
+        $getstyle=DB::table('style_informations')->select('auto_code')->get()->keyBy('auto_code');
 
           // dd($mbmOrder->items);
         $insert = [];
         foreach($style->items as $style){
             // $insert[] = $mbmOrder;
-            $insert[] = [
+            $data = [
                 'byr' => $style->byr,
                 'byr_style' => $style->byr_style,
                 'stl_dsc' => $style->stl_dsc,
@@ -92,6 +107,12 @@ class PullMerchRepository
                 'final' => $style->final,
                 'erp_id' => $style->erp_id
             ];
+
+        if (isset($getstyle[$style->auto_code])){
+            DB::table('style_informations')->where('auto_code',$style->auto_code)->update($data);
+        }else{
+            $insert []=$data;
+        }  
         }
          // return $insert;
         if(count($insert)>0){
@@ -113,11 +134,14 @@ class PullMerchRepository
         ]);
         $po = json_decode($response->body());
 
+        $getpo=DB::table('order_po_infos')->select('po_code')->get()->keyBy('po_code');
+
+
           // dd($mbmOrder->items);
         $insert = [];
         foreach($po->items as $po){
             // $insert[] = $po;
-            $insert[] = [
+            $data = [
                 'mbm_order' => $po->mbm_order,
                 'po_code' => $po->po_code,
                 'po_nbr' => $po->po_nbr,
@@ -129,6 +153,12 @@ class PullMerchRepository
                 'yr' => $po->yr,
                 'po_fob' => $po->po_fob
             ];
+
+         if (isset($getpo[$po->po_code])){
+            DB::table('order_po_infos')->where('po_code',$po->po_code)->update($data);
+        }else{
+            $insert []=$data;
+        }      
         }
          // return $insert;
         if(count($insert)>0){
@@ -150,13 +180,13 @@ class PullMerchRepository
             // 'limit' => 10,
         ]);
         $production = json_decode($response->body());
-
+        $getproduction=DB::table('production_infos')->select('color_id')->get()->keyBy('color_id');
           // dd($production->items);
         $insert = [];
         foreach($production->items as $production){
             // $insert[] = $po;
-            $insert[] = [
-                'unit' => $production->unit,
+            $data = [
+                'unit' =>$production->unit=='CEG'?'CEIL':$production->unit,
                 'buyer' => $production->buyer,
                 'style' => $production->style,
                 'item' => $production->item,
@@ -164,6 +194,8 @@ class PullMerchRepository
                 'po_qty' => $production->po_qty,
                 'del_date' => $production->del_date,
                 'mbm_order' => $production->mbm_order,
+                'po_code' => $production->po_code,
+                'color_id' => $production->color_id,
                 'color' => $production->color,
                 'col_qty' => $production->col_qty,
                 'day_cut' => $production->day_cut,
@@ -173,11 +205,19 @@ class PullMerchRepository
                 'wash_send' => $production->wash_send,
                 'wash_received' => $production->wash_received,
                 'fns_input' => $production->fns_input,
-                'fns_output' => $production->fns_output
-                
+                'fns_output' => $production->fns_output    
             ];
+            
+           
+            if (isset($getproduction[$production->color_id])){
+                DB::table('production_infos')->where('color_id',$production->color_id)->update($data);
+            }else{
+                $insert []=$data;
+            }
         }
-         // return $insert;
+        // return $insert;
+        // dd($insert);
+
         if(count($insert)>0){
             $chunk = collect($insert)->chunk(200);
             // return $chunk[0];

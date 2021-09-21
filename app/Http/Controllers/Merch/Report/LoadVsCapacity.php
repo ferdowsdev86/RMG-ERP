@@ -106,7 +106,7 @@ class LoadVsCapacity extends Controller
 
 		$monthlyOrder=DB::table('mr_order_entry as a')
 		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no',
-			'a.pcd','a.order_year','a.order_id','c.stl_id',
+			'a.pcd','a.order_year',
 		\DB::raw('(CASE 
             WHEN a.order_month = "1" THEN "Jan" 
             WHEN a.order_month = "2" THEN "Feb" 
@@ -121,7 +121,7 @@ class LoadVsCapacity extends Controller
             WHEN a.order_month = "11" THEN "Nov" 
             WHEN a.order_month = "12" THEN "Dec" 
             ELSE 0 
-            END) AS order_mon'),'d.b_name')
+            END) AS order_mon'),'d.b_name','a.order_id','c.stl_id')
 		->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
 		->join('mr_style as c','a.mr_style_stl_id','=','c.stl_id')
 		->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
@@ -133,25 +133,25 @@ class LoadVsCapacity extends Controller
 		->where('e.hr_unit_short_name','=',$request->unit)
 		->get();
 
+		// ,'a.order_id','c.stl_id'
+
 		// dd($monthlyOrder);
 
-		//  $MonthlyOracleOrders=DB::table('mbm_orders as a')
-  //        ->select('a.byr','a.br1 as buyer,a.gdes as description','a.mbm_order','a.ssn','a.gdd as ex_factory','a.qty','a.fno','a.mon','a.yr','a.pcd','a.fob','a.erp_id')
-  //        ->when(substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3) != null, function($q) use($request){
-  //               $q->where('a.mon',substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3));
-  //           })
-  //       // ->where('a.mon','=',substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3))
-		// ->where('a.yr','=',substr($request->year,2,2))
-		// ->where('a.company','=',$request->unit)
-		//  ->get();
+		$MonthlyOracleOrders=DB::table('mbm_orders as a')
+         ->select('a.mbm_order as order_code','a.qty as order_qty','a.gdd as order_delivery_date','a.ssn as se_name','a.br1 as stl_no','a.pcd','a.yr as order_year','a.mon as order_mon','a.byr as b_name',
+         DB::raw('null as order_id'),DB::raw('null as stl_id'))
+         ->when(substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3) != null, function($q) use($request){
+                $q->where('a.mon',substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3));
+            })
+		->where('a.yr','=',substr($request->year,2,2))
+		->where('a.company','=',$request->unit)
+		 ->get();
 
-		//   $result = array_merge($monthlyOrder+$MonthlyOracleOrders);
-  //        dd($result);
-		// $ff=substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3);
-		// $ff=substr($request->year,2,2);
+		 // ,'a.gdes as description','a.fno','a.fob','a.erp_id'
 
-		 // dd($MonthlyOracleOrders);
-		  // dd($ff);
+	$monthlyOrder = array_merge($monthlyOrder->toArray(), $MonthlyOracleOrders->toArray());
+
+	// dd($MonthlyOracleOrders);
 
 		$orderStlId = collect($monthlyOrder)->pluck('stl_id','order_id')->toArray();
 
@@ -185,7 +185,7 @@ class LoadVsCapacity extends Controller
 			return $q;
 		});
 
-		// dd($monthlyOrder);
+		 // dd($monthlyOrder);
 		
 
     $Ordermap = collect($monthlyOrder)->groupBy('order_year', true)

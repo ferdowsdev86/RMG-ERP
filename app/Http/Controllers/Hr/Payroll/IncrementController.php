@@ -725,7 +725,7 @@ class IncrementController extends Controller
             ->select('associate_id', 'effective_date','increment_amount')
             ->whereIn('associate_id', $final_as_id)
             ->where('status', 1)
-            ->orderBy('effective_date','ASC')
+            ->orderBy('effective_date','DESC')
             ->get();
 
        $last_increment = collect($last_increment)
@@ -1106,7 +1106,7 @@ class IncrementController extends Controller
             ->select('associate_id', 'effective_date','increment_amount')
             ->whereIn('associate_id', $final_as_id)
             ->where('status', 1)
-            ->orderBy('effective_date','ASC')
+            ->orderBy('effective_date','DESC')
             ->get();
 
        $last_increment = collect($last_increment)
@@ -1225,7 +1225,7 @@ class IncrementController extends Controller
             ->select('associate_id', 'effective_date','increment_amount')
             ->whereIn('associate_id', $final_as_id)
             ->where('status', 1)
-            ->orderBy('effective_date','ASC')
+            ->orderBy('effective_date','DESC')
             ->get();
 
        $last_increment = collect($last_increment)

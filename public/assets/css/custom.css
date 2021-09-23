@@ -29,6 +29,11 @@ p.search-title{
 .pricing-box:hover{
     cursor: pointer;
 }
+.iq-timeline li {
+    width: 100%;
+    height: auto;
+    clear: both;
+}
 .cursor-pointer{
     cursor: pointer;
 }

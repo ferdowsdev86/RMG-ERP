@@ -371,6 +371,7 @@ class BuyerController extends Controller
     public function buyerUpdateAction(Request $request)
     {
 
+        // dd($request->all());
         $validator = Validator::make($request->all(), [
             'march_buyer_name' => 'required|max:50',
             'march_buyer_short_name' => 'required|max:50',
@@ -447,76 +448,13 @@ class BuyerController extends Controller
                 ]);
             }
 
-            if (!empty($request->buyer_id)) {
-                foreach ($request->sample_name as $sampleName) {
-                    if (!empty($sampleName)) {
-                        try {
-                            DB::table("mr_sample_type")->insert([
-                                "sample_name" => $this->quoteReplaceHtmlEntry($sampleName),
-                                "b_id" => $request->buyer_id,
-                            ]);
-
-                        } catch (\Exception $e) {
-                            return back()
-                                ->withInput()
-                                ->with('error', "Sample Type Already Exists! Please Try Again Using New Sample Name.");
-                        }
-
-                    }
-                }
-
-            }
+            
 
 
-            //Update product size group
-            if (!empty($request->buyer_id) && !empty($request->product_type) && !empty($request->gender) && !empty($request->sg_name)) {
-                $productType = DB::table('mr_product_type')->pluck('prd_type_name', 'prd_type_id');
-                $mr_product_size_group_id = DB::table("mr_product_size_group")->insertGetId([
-                    "size_grp_product_type" => $productType[$request->product_type],
-                    "size_grp_gender" => $request->gender,
-                    "size_grp_name" => $request->sg_name,
-                    "b_id" => $request->buyer_id,
-                ]);
+            
 
-                if (!empty($mr_product_size_group_id)) {
-                    foreach ($request->seleted_sizes as $size) {
-                        DB::table("mr_product_size")->insert([
-                            "mr_product_size_group_id" => $mr_product_size_group_id,
-                            "mr_product_pallete_name" => $size,
-                        ]);
-                    }
-                }
-
-            }
-
-            //add brand and brand info
-            if (!empty($request->buyer_id) && !empty($request->march_brand_name2) && !empty($request->march_brand_short_name2) && !empty($request->br_country)) {
-                $brandid = DB::table("mr_brand")->insertGetId([
-                    "br_name" => $request->march_brand_name2,
-                    "br_shortname" => $request->march_brand_short_name2,
-                    "br_country" => $request->br_country,
-                    "b_id" => $request->buyer_id,
-                ]);
-                if (!empty($brandid)) {
-                    foreach ($request->march_brand_contact as $brcontract) {
-                        DB::table("mr_brand_contact")->insert([
-                            "brcontact_person" => $brcontract,
-                            "br_id" => $brandid,
-                        ]);
-                    }
-                }
-
-            }
-            //add season info
-            if (!empty($request->buyer_id) && !empty($request->se_name) && !empty($request->se_mm_start) && !empty($request->se_mm_end)) {
-                $brandid = DB::table("mr_season")->insert([
-                    "se_name" => $this->quoteReplaceHtmlEntry($request->se_name),
-                    "se_start" => date('Y-m-d', strtotime($request->se_mm_start)),
-                    "se_end" => date('Y-m-d', strtotime($request->se_mm_end)),
-                    "b_id" => $request->buyer_id,
-                ]);
-
-            }
+            
+            
 
             $this->logFileWrite("Buyer Updated", $request->buyer_id);
 

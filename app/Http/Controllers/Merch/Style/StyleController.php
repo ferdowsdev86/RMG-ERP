@@ -81,6 +81,7 @@ class StyleController extends Controller
       $buyer            = Buyer::pluck('b_name', 'b_id');
       $sizegroupList    = ProductSizeGroup::pluck('size_grp_name','id');
       $wash             = WashType::pluck('wash_name','id');
+      $agents = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
 
       $style = DB::table('mr_style AS s')
                 ->select("s.*","b.b_name","b.b_id","p.*")
@@ -334,6 +335,7 @@ class StyleController extends Controller
     $style_id = $id;
     return view('merch/style/style-edit', compact(
       'buyerList',
+      'agents',
       'country',
       'productType',
       'operationList',

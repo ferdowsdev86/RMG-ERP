@@ -585,6 +585,7 @@ class NewStyleController extends Controller
     $getSeason = season_by_id();
     $getBrand = brand_by_id();
     $getProductType = product_type_by_id();
+    $getAgents = agents_by_id();
 
     $data = Style::getStyleInfo(["stl_id", "stl_type", "prd_type_id", "stl_img_link", "mr_buyer_b_id", "mr_brand_br_id", "prd_type_id", "stl_no", "stl_product_name", "stl_smv", "mr_season_se_id", 'stl_year', 'bom_status', 'costing_status','local_agent']);
     $stlIds = collect($data)->pluck('stl_id');
@@ -623,6 +624,9 @@ class NewStyleController extends Controller
         ->editColumn('agent_fob', function ($data) use ($styleFOB) {
             return $styleFOB[$data->stl_id]??0;
         })
+        ->editColumn('agent_name', function ($data) use ($getAgents) {
+          return $getAgents[$data->local_agent]->agent_name??'';
+      })
 
         ->editColumn('action', function ($data) use ($styleOrder) {
           $return = "<center><div class=\"btn-group \">

@@ -1049,7 +1049,7 @@ class NewStyleController extends Controller
   # Update Style data
   public function styleUpdate(Request $request)
   {
-    // dd($request->all());
+    //  dd($request->all());
     $request->merge([
       'mr_buyer_b_id' => $request->b_id,
       'mr_season_se_id' => $request->se_id,
@@ -1154,7 +1154,7 @@ class NewStyleController extends Controller
       $style_record = Style::where('stl_id', $request->style_id)->update([
         'stl_type'         => $stl_type,
         'mr_buyer_b_id'    => $request->b_id,
-        'local_agent'    => $request->localAgent,
+        'local_agent'    => $request->agent_id,
         'prd_type_id'      => $request->prd_type_id,
         'stl_product_name' => $this->quoteReplaceHtmlEntry($request->stl_product_name),
         'stl_smv'          => $this->quoteReplaceHtmlEntry($request->stl_smv),

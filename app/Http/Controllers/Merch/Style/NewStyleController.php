@@ -441,7 +441,7 @@ class NewStyleController extends Controller
       $data->stl_type         = $stl_type;
       $data->unit_id          = auth()->user()->unit_permissions()[0];
       $data->mr_buyer_b_id    = $request->b_id;
-      $data->local_agent    = $request->localAgent;
+      $data->local_agent    = $request->agent_id;
       $data->prd_type_id      = $request->prd_type_id;
       $data->stl_product_name = $this->quoteReplaceHtmlEntry($request->stl_product_name);
       $data->stl_smv          = $this->quoteReplaceHtmlEntry($request->stl_smv);

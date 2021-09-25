@@ -210,8 +210,8 @@
 
 
                                         <div class="form-group has-float-label ">
-                                            <textarea name="stl_description" id="stl_description" placeholder="Enter Remarks"  class="form-control" >{!! $style->stl_description !!}</textarea>
-                                            <label for="stl_description" > Remarks</label>
+                                            <textarea style="height: 130px;" name="stl_description" id="stl_description" placeholder="Enter Remarks"  class="form-control" >{!! $style->stl_description !!}</textarea>
+                                            <label for="stl_description" > Description</label>
                                         </div>
 
                                         <div class="form-group has-float-label select-search-group">

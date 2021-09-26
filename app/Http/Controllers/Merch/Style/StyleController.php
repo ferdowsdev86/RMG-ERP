@@ -46,7 +46,7 @@ class StyleController extends Controller
       $data['country']      = collect(country_by_id())->pluck('cnt_name','cnt_name');
       $data['brand']        = collect(brand_by_id())->pluck('br_name', 'br_id');
       $data['sampleType']   = collect(sample_type_by_id())->pluck('sample_name','sample_id');
-      $data['local_agent']   = collect(sample_type_by_id())->pluck('local_agent','b_id');
+      // $data['local_agent']   = collect(sample_type_by_id())->pluck('local_agent','b_id');
       $data['agents'] = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
 
       return view('merch/style/style-create', $data);
@@ -81,6 +81,7 @@ class StyleController extends Controller
       $buyer            = Buyer::pluck('b_name', 'b_id');
       $sizegroupList    = ProductSizeGroup::pluck('size_grp_name','id');
       $wash             = WashType::pluck('wash_name','id');
+      $agents = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
 
       $style = DB::table('mr_style AS s')
                 ->select("s.*","b.b_name","b.b_id","p.*")
@@ -334,6 +335,7 @@ class StyleController extends Controller
     $style_id = $id;
     return view('merch/style/style-edit', compact(
       'buyerList',
+      'agents',
       'country',
       'productType',
       'operationList',

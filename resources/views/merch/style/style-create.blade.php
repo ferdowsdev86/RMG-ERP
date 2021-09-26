@@ -121,7 +121,7 @@
                                         </div> --}}
 
                                         <div class="form-group has-float-label select-search-group  ">
-                                            {{ Form::select('agent_id', $agents,null, ['placeholder'=>'Select Agents', 'class'=> 'col-xs-12 form-control', 'id'=>"agent_id", 'required' => 'required']) }}
+                                            {{ Form::select('agent_id', $agents,null, ['placeholder'=>'Select Agents', 'class'=> 'col-xs-12 form-control', 'id'=>"agent_id"]) }}
 
                                            <label for="agent_id" >Local Agent </label>
                                        </div>

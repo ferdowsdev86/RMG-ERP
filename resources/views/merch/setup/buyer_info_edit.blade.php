@@ -110,7 +110,7 @@
                               <form class="form-horizontal" role="form" method="post" action="{{ url('merch/setup/update') }}" enctype="multipart/form-data">
                                     {{ csrf_field() }} 
                                     <div class="row">
-                                        <div class="col-6">
+                                        <div class="col-12">
                                             <div class="row">
                                                 <div class="col-6">
                                                   <div class="form-group has-float-label has-required">
@@ -127,14 +127,14 @@
                                                   @if(count($buyerBrands) > 0 )
                                                   @foreach($buyerBrands AS $brand)
                                                   <div class="row">
-                                                    <div class="col-10 pr-0">
+                                                    <div class="col-11 pr-0">
                                                       <div class="form-group has-required has-float-label">
                                                         <input type="text" id="brand_name" name="brand_name[]" placeholder="Enter Brand Name" value="{{ $brand->br_name??'' }}" class="form-control" autocomplete="off" required />
                                                         
                                                         <label for="brand_name" > Brand Name @if($count==1) Brand Name <span style="color: red">&#42;</span> @endif </label>
                                                       </div>
                                                     </div>
-                                                    <div class="col-2">
+                                                    <div class="col-1">
                                                       @if($count==1)
                                                       <button type="button" class="btn btn-xs btn-outline-success AddBtnBrand_bu">+</button>
                                                       @else
@@ -149,14 +149,14 @@
                                                   <div id="addBrand"></div>
                                                 @else
                                                 <div class="row">
-                                                  <div class="col-10 pr-0">
+                                                  <div class="col-11 pr-0">
                                                     <div class="form-group has-required has-float-label">
                                                       <input type="text" id="brand_name" name="brand_name[]" placeholder="Enter Brand Name" value="" class="form-control" autocomplete="off" required />
                                                       
                                                       <label for="brand_name" > Brand Name </label>
                                                     </div>
                                                   </div>
-                                                  <div class="col-2">
+                                                  <div class="col-1">
                                                     <button type="button" class="btn btn-xs btn-outline-success AddBtnBrand_bu">+</button>
                                                   </div>
                                                 </div>
@@ -172,10 +172,10 @@
                                                 </div>
                                                 <div class="col-6">
 
-                                                  <div class="form-group has-float-label ">
+                                                  {{-- <div class="form-group has-float-label ">
                                                       <input type="text" class=" form-control" id="march_buyer_agent" name="march_buyer_agent" placeholder="Enter Buyer Agent" value="{{ $buyer->local_agent??'' }}" autocomplete="off"  />
                                                     <label for="march_buyer_agent">Buyer Agent</label>
-                                                  </div>
+                                                  </div> --}}
 
                                                     <div class="form-group has-float-label has-required select-search-group">
                                                     {{ Form::select('country', $country, $buyer->b_country??'', ['placeholder'=>'Select Country Name','id'=>'country_id','class'=> 'form-control filter', 'required']) }}
@@ -192,13 +192,13 @@
                                                   @if(count($buyer_contact) > 0 )
                                                     @foreach($buyer_contact as $contact)
                                                   <div class="row">
-                                                    <div class="col-10 pr-0">
+                                                    <div class="col-11 pr-0">
                                                       <div class="form-group has-required has-float-label">
                                                         <input type="text" id="contact0" name="march_buyer_contact[]" placeholder="Enter Contact Person (Name, Cell No, Email)" class="form-control" value="{{ $contact->bcontact_person }}" autocomplete="off" required />
                                                         <label for="march_buyer_contact" > Contact Person </label>
                                                       </div>
                                                     </div>
-                                                    <div class="col-2">
+                                                    <div class="col-1">
                                                       @if($count==1)
                                                       <button type="button" class="btn btn-xs btn-outline-success AddContactBtn_bu">+</button>
                                                       @else
@@ -211,13 +211,13 @@
                                                     <div id="contactPersonData"></div>
                                                     @else
                                                     <div class="row">
-                                                      <div class="col-10 pr-0">
+                                                      <div class="col-11 pr-0">
                                                         <div class="form-group has-required has-float-label">
                                                           <input type="text" id="contact0" name="march_buyer_contact[]" placeholder="Enter Contact Person (Name, Cell No, Email)" class="form-control" value="" autocomplete="off" required />
                                                           <label for="march_buyer_contact" > Contact Person </label>
                                                         </div>
                                                       </div>
-                                                      <div class="col-2">
+                                                      <div class="col-1">
                                                         
                                                         <button type="button" class="btn btn-xs btn-outline-success AddContactBtn_bu">+</button>
                                                        
@@ -233,7 +233,7 @@
                                             </div>
                                         </div>
                                         
-                                        <div class="col-sm-6">
+                                        {{-- <div class="col-sm-6">
                                           <div class="row">
                                             <div class="col-sm-3 col-xs-3">
                                                 <button type="button" class="btn btn-success btn-sm" rel="tooltip" data-tooltip="Add Sample" data-tooltip-location="top"  data-toggle="modal" data-target="#sampleTypeModal" > <i class="fa fa-plus"></i> Sample <i class="glyphicon glyphicon-plus"></i> &nbsp; &nbsp; &nbsp; </button>
@@ -338,12 +338,12 @@
                                             </div>
                                             
                                           </div>
-                                        </div>
+                                        </div> --}}
                                           
                                     </div>
                                     {{Form::hidden('buyer_id', $value=$buyer->b_id)}}
                                     <!-- Add Sample Type  Modal-->
-                                    <div class="modal fade" id="sampleTypeModal" tabindex="-1" role="dialog" aria-labelledby="sampleTypeTitle" aria-hidden="true" style="display: none;">
+                                    {{-- <div class="modal fade" id="sampleTypeModal" tabindex="-1" role="dialog" aria-labelledby="sampleTypeTitle" aria-hidden="true" style="display: none;">
                                         <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered" role="document">
                                             <div class="modal-content">
                                                 <div class="modal-header">
@@ -374,10 +374,10 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </div> --}}
 
                                     <!-- Add product size modal  -->
-                                    <div class="modal fade" id="addProductSizeModal" tabindex="-1" role="dialog" aria-labelledby="addProductSizeTitle" aria-hidden="true" style="display: none;">
+                                    {{-- <div class="modal fade" id="addProductSizeModal" tabindex="-1" role="dialog" aria-labelledby="addProductSizeTitle" aria-hidden="true" style="display: none;">
                                         <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered" role="document">
                                             <div class="modal-content">
                                                 <div class="modal-header">
@@ -426,10 +426,10 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </div> --}}
 
                                     <!-- Select Size Items Modal -->
-                                    <div class="modal fade" id="sizeModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabelTitle" aria-hidden="true" style="display: none;">
+                                    {{-- <div class="modal fade" id="sizeModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabelTitle" aria-hidden="true" style="display: none;">
                                         <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg" role="document">
                                         <div class="modal-content">
                                           
@@ -450,10 +450,10 @@
                                           </div>
                                         </div>
                                       </div>
-                                    </div>
+                                    </div> --}}
 
                                     <!-- Add Season Modal-->
-                                    <div class="modal fade" id="addSeasonModal" tabindex="-1" role="dialog" aria-labelledby="addSeasonModalTitle" aria-hidden="true" style="display: none;">
+                                    {{-- <div class="modal fade" id="addSeasonModal" tabindex="-1" role="dialog" aria-labelledby="addSeasonModalTitle" aria-hidden="true" style="display: none;">
                                         <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered" role="document">
                                             <div class="modal-content">
                                                 <div class="modal-header">
@@ -485,7 +485,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </div> --}}
                                    <!--  <div class="row">
                                         <div class="col">
                                             <div class="form-group">
@@ -528,9 +528,9 @@
             //Add More Buyer Contact Person
             var co=1;
             $(".AddContactBtn_bu").on('click',function(){
-              cohtml = '<div class="row"><div class="col-10 pr-0"><div class="form-group has-float-label">';
+              cohtml = '<div class="row"><div class="col-11 pr-0"><div class="form-group has-float-label">';
               cohtml += '<input type="text" id="contact'+co+'" name="march_buyer_contact[]" placeholder="Enter Contact Person (Name, Cell No, Email)" class="form-control march_buyer_contact"/>';
-              cohtml += '<label for="contact'+co+'"> Contact Person </label></div></div><div class="col-2">';
+              cohtml += '<label for="contact'+co+'"> Contact Person </label></div></div><div class="col-1">';
               cohtml += '<button type="button" class="btn btn-xs btn-outline-danger RemoveBtn_bu">-</button></div></div>';
               
               $('#contactPersonData').append(cohtml);
@@ -555,10 +555,10 @@
             //Add more Brand Name
             var ba=1;
             $(".AddBtnBrand_bu").on('click',function(){
-              bahtml = '<div class="row"><div class="col-10 pr-0"><div class="form-group has-required has-float-label">';
+              bahtml = '<div class="row"><div class="col-11 pr-0"><div class="form-group has-required has-float-label">';
               bahtml += '<input type="text" id="brand'+ba+'" name="brand_name[]" placeholder="Enter Brand name" class="form-control brand_name"/>';
               bahtml += '<label for="brand'+ba+'"> Brand name </label>';
-              bahtml += '</div></div><div class="col-2">';
+              bahtml += '</div></div><div class="col-1">';
               bahtml += '<button type="button" class="btn btn-xs btn-outline-danger RemoveBtn_bu">-</button></div></div>';
               
               $('#addBrand').append(bahtml);

@@ -13,3 +13,5 @@ yarn-error.log
 /.idea
 /app/Http/Controllers/riadTestController.php
 /public/assets/log.txt
+/public/assets/files/techpack
+/public/assets/files/style

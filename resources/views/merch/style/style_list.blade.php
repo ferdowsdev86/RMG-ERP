@@ -245,7 +245,7 @@ $(document).ready(function(){
                 {data: 'stl_product_name',  name: 'stl_product_name'},
                 {data: 'stl_smv', name: 'stl_smv'},
                 {data: 'agent_fob', name: 'agent_fob'},
-                {data: 'local_agent', name: 'local_agent'},
+                {data: 'agent_name', name: 'agent_name'},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
 

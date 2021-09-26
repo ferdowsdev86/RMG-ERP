@@ -59,6 +59,7 @@ class Reservation extends Model
 
      public static function getReservationForOrderEntyr($value)
     {
+        // dd($value);
         return Reservation::where('b_id', $value['mr_buyer_b_id'])
         ->where('hr_unit_id', $value['unit_id'])
         ->where('prd_type_id', $value['prd_type_id'])

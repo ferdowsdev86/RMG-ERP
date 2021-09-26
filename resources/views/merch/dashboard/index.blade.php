@@ -83,7 +83,7 @@
                    @if($user->can('Attendance Summary Report'))
 
 
-                   <div class="col-md-6 pr-0">
+                  <div class="col-md-6 pr-0">
                     <a href="{{ url('merch/report/order_details') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
                         <div class="feature-i iq-bg-danger">

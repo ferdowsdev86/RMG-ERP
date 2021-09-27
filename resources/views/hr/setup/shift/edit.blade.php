@@ -178,6 +178,7 @@
                                                             </div>
                                                             
                                                         </div>
+                                                        
                                                         <div class="col-sm-12">
                                                             @if(count($shift->current_break_rules ) > 0)
                                                                 <b>Custom Rules</b>
@@ -222,6 +223,14 @@
                                                     {{ Form::select('ot_shift', $ot_shift, null , ['id'=>'ot_shift', 'class'=> 'form-control','placeholder'=>'Select OT Shift']) }} 
                                                     <label  for="ot_shift"> Include OT Shift  </label>
                                                 </div>
+
+                                                <div class="form-group has-required has-float-label">
+                                                    <input type="number" name="intime_range" id="intime_range" class="form-control" value="{{ $shift->intime_range ?? '4' }}" required="required" min="1" placeholder="In-time max allow hour" onClick="this.select();" />
+                                                    
+                                                    <label for="intime_range">In-time maximum hours</label>
+                                                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Shift start time to In time maximum allowed hours" class="btn btn-sm pl-0 pr-0" style="position: absolute; top: 2px; right: 0;"><i class="fa fa-info-circle" style="font-size: 22px;"></i></a>
+                                                </div>
+                                                       
                                             </div>
                                         </div>
                                         <div class="form-group">

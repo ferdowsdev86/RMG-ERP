@@ -50,7 +50,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->otIncreNonOtEmp();
+        return $this->incentiveBonusAql();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -2610,7 +2610,9 @@ class TestXYZController extends Controller
     }
     public function incentiveBonusAql($value='')
     {
-        $getData = array();
+        $getData = array(
+            0 => array('ID' => '1309', 'amount' => '40'),
+        );
         $d = [];
         $ud = [];
         foreach($getData as $data){
@@ -2622,8 +2624,9 @@ class TestXYZController extends Controller
                 $query->where('as_oracle_code', 'LIKE', '%'.$data['ID'].'%');
             }
             $employee = $query->first();
-            $date = '2021-06-15';
-            $line = 'A02';
+            dd($employee);
+            $date = '2021-08-11';
+            $line = 'A07';
             if($employee != '' && $employee->as_id != '' && $data['amount'] != ''){
                 $d[] = [
                     'as_id' => $employee->as_id,

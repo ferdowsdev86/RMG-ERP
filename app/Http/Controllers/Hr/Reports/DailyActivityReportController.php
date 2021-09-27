@@ -699,6 +699,33 @@ class DailyActivityReportController extends Controller
                 }
             }
 
+            if(isset($input['export']) && $input['report_type'] == 'employee'){
+
+                $dataRe['uniqueGroups'] = $uniqueGroups;
+                $dataRe['format'] = $format;
+                $dataRe['getEmployee'] = $getEmployee;
+                $dataRe['input'] = $input;
+                $dataRe['totalEmployees'] = $totalEmployees;
+                $dataRe['unit'] = $unit;
+                $dataRe['location'] = $location;
+                $dataRe['line'] = $line;
+                $dataRe['floor'] = $floor;
+                $dataRe['department'] = $department;
+                $dataRe['designation'] = $designation;
+                $dataRe['line'] = $line;
+                $dataRe['floor'] = $floor;
+                $dataRe['area'] = $area;
+                $dataRe['uniqueGroupEmp'] = $uniqueGroupEmp;
+                $dataRe['subSection'] = $subSection;
+                $dataRe['section'] = $section;
+
+                
+                $filename = 'Employee report - '.$request['date'];
+                $filename .= '.xlsx';
+                return Excel::download(new DailyReportExport($dataRe, 'employee'), $filename);
+                
+            }
+
             if ($input['report_type'] == 'ot') {
                 return view('hr.reports.daily_activity.attendance.ot_report', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees', 'totalValue', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'uniqueGroupEmp'));
             } elseif ($input['report_type'] == 'in_out_missing' || $input['report_type'] == 'in_missing' || $input['report_type'] == 'out_missing') {

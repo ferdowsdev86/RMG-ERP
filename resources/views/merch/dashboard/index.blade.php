@@ -250,11 +250,14 @@
               series: [{
                 name: 'Orders (k)',
                 data: @php echo json_encode(array_values($unitWiseOrder[1])); @endphp
+              },{
+                name: 'Reservation (k) ',
+                data: @php echo json_encode(array_values($unitWiseReservation[1])); @endphp
               }, {
                 name: 'Capacity (k) ',
                 data: @php echo json_encode(array_values($unitWiseCapacity[1])); @endphp
               }],
-            colors: ['#089bab','#FC9F5B'],
+            colors: ['#089bab','#43cc0b','#FC9F5B'],
               chart: {
               type: 'bar',
               height: 350,
@@ -308,11 +311,14 @@
               series: [{
                 name: 'Orders',
                 data: @php echo json_encode(array_values($unitWiseOrder[2])); @endphp
-              }, {
+              },{
+                name: 'Reservation (k) ',
+                data: @php echo json_encode(array_values($unitWiseReservation[2])); @endphp
+              },{
                 name: 'Capacity ',
                 data: @php echo json_encode(array_values($unitWiseCapacity[2])); @endphp
               }],
-            colors: ['#089bab','#FC9F5B'],
+          colors: ['#089bab','#43cc0b','#FC9F5B'],
               chart: {
               type: 'bar',
               height: 350,
@@ -366,11 +372,14 @@
               series: [{
                 name: 'Orders ',
                 data: @php echo json_encode(array_values($unitWiseOrder[3])); @endphp
+              },{
+                name: 'Reservation (k) ',
+                data: @php echo json_encode(array_values($unitWiseReservation[3])); @endphp
               }, {
                 name: 'Capacity ',
                 data: @php echo json_encode(array_values($unitWiseCapacity[3])); @endphp
               }],
-            colors: ['#089bab','#FC9F5B'],
+            colors: ['#089bab','#43cc0b','#FC9F5B'],
               chart: {
               type: 'bar',
               height: 350,

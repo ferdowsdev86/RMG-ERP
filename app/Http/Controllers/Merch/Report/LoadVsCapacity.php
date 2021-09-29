@@ -24,7 +24,7 @@ class LoadVsCapacity extends Controller
 				   ->get(); 
 
 	 	$unit=DB::table('hr_unit')->where('hr_unit_short_name','=',$request->unit)->first();	   
-
+        
 
 
     	$buyers = collect($getResvation)->pluck('b_name')->unique();
@@ -33,6 +33,8 @@ class LoadVsCapacity extends Controller
     	$getOrder=DB::table('mr_order_entry as a')
                  ->select('c.hr_unit_short_name','b.b_name','d.prd_type_name','a.order_month','a.order_year',
                    DB::raw('concat(a.order_year,a.order_month) as month_yr'),  'a.order_qty')
+                 ->selectRaw('CAST(x.stl_smv AS int) AS stl_smv')
+                   // ,  DB::raw('CAST(x.stl_smv AS int ) as stl_smv' ))
                    // DB::raw('concat(a.order_year,a.order_month) as month_yr'), 'a.order_qty')
                    ->join('mr_style as x','a.mr_style_stl_id','=','x.stl_id')
                    ->join('mr_buyer as b','a.mr_buyer_b_id','=','b.b_id')
@@ -43,6 +45,8 @@ class LoadVsCapacity extends Controller
                    ->where('c.hr_unit_short_name','=',$request->unit)
 				   ->get(); 
 
+
+        // dd($getOrder) ; 
 
 		$order = collect($getOrder)->groupBy('month_yr', true)
 	         ->map(function($q){
@@ -66,7 +70,7 @@ class LoadVsCapacity extends Controller
 						->map(function($buyer){
 							return (object)[
 								'total_res_qty' => round(collect($buyer)->sum('res_quantity')/1000,2),
-								'res_sah' => collect($buyer)->sum('res_sah')
+								'res_sah' => round(collect($buyer)->sum('res_sah')/1000,2)
 							];
 						});
 				});
@@ -78,17 +82,22 @@ class LoadVsCapacity extends Controller
 						'totalQty' => round(collect($q)->sum('res_quantity')/1000,2)
 					];
 				});
+
 	$totalOrder = collect($getOrder)->groupBy('month_yr', true)
 				->map(function($q){
+					$totalOrderSmv = $q->sum(function ($s) {
+                        return ($s->order_qty * $s->stl_smv)/1000;
+                    });
 					return (object)[
 						// 'month' => $q->month_yr,
-						'totalOrderQty' => round(collect($q)->sum('order_qty')/1000,2)
+						'totalOrderQty' => round(collect($q)->sum('order_qty')/1000,2),
+						'totalOrderSah' => round($totalOrderSmv,2)
 					];
 				});			
 
 
 				  // dd($request->all());
-			// dd($order);
+			// dd($totalOrder);
 			
 			if ($request->get('pdf') == true) { 
 				$pdf = PDF::loadView('merch.report.loadvscapacity_pdf',compact('buyers','data','order','totalRes','totalOrder','unit'));
@@ -105,7 +114,7 @@ class LoadVsCapacity extends Controller
           // dd($request->all());
 
 		$monthlyOrder=DB::table('mr_order_entry as a')
-		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no',
+		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no', 'c.stl_smv',
 			'a.pcd','a.order_year',
 		\DB::raw('(CASE 
             WHEN a.order_month = "1" THEN "Jan" 
@@ -121,7 +130,8 @@ class LoadVsCapacity extends Controller
             WHEN a.order_month = "11" THEN "Nov" 
             WHEN a.order_month = "12" THEN "Dec" 
             ELSE 0 
-            END) AS order_mon'),'d.b_name','a.order_id','c.stl_id')
+            END) AS order_mon'),'d.b_name','a.order_id','c.stl_id',
+	    DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'))
 		->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
 		->join('mr_style as c','a.mr_style_stl_id','=','c.stl_id')
 		->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
@@ -138,8 +148,9 @@ class LoadVsCapacity extends Controller
 		// dd($monthlyOrder);
 
 		$MonthlyOracleOrders=DB::table('mbm_orders as a')
-         ->select('a.mbm_order as order_code','a.qty as order_qty','a.gdd as order_delivery_date','a.ssn as se_name','a.br1 as stl_no','a.pcd','a.yr as order_year','a.mon as order_mon','a.byr as b_name',
-         DB::raw('null as order_id'),DB::raw('null as stl_id'))
+         ->select('a.mbm_order as order_code','a.qty as order_qty','a.gdd as order_delivery_date','a.ssn as se_name','a.br1 as stl_no',DB::raw('0 as stl_smv'),'a.pcd','a.yr as order_year','a.mon as order_mon','a.byr as b_name',
+         DB::raw('null as order_id'),DB::raw('null as stl_id'),
+         DB::raw('round((a.qty*0)/60) as sah'))
          ->when(substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3) != null, function($q) use($request){
                 $q->where('a.mon',substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3));
             })
@@ -151,7 +162,7 @@ class LoadVsCapacity extends Controller
 
 	$monthlyOrder = array_merge($monthlyOrder->toArray(), $MonthlyOracleOrders->toArray());
 
-	// dd($MonthlyOracleOrders);
+	// dd($monthlyOrder);
 
 		$orderStlId = collect($monthlyOrder)->pluck('stl_id','order_id')->toArray();
 

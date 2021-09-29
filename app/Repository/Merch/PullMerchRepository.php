@@ -205,7 +205,10 @@ class PullMerchRepository
                 'wash_send' => $production->wash_send,
                 'wash_received' => $production->wash_received,
                 'fns_input' => $production->fns_input,
-                'fns_output' => $production->fns_output    
+                'fns_output' => $production->fns_output,
+                'pack_qty' => $production->pack_qty,
+                'ship_qty' => $production->ship_qty
+
             ];
             
            
@@ -233,3 +236,4 @@ class PullMerchRepository
 
 
 }
+

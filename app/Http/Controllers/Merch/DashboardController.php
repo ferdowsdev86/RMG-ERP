@@ -86,6 +86,7 @@ class DashboardController extends Controller
       ->where('a.order_month', '>=', date('m'))
       ->groupBy(["a.order_month","a.unit_id"])
       ->get();
+
       $arr['unitWiseOrder'] = collect($arr['monthly_orders'])->groupBy('unit', true)
       ->map(function($q){
         return collect($q)->pluck('order_qty', 'order_month');
@@ -98,14 +99,51 @@ class DashboardController extends Controller
        ->whereIn('unit_id',[1,2,3])
        ->pluck('prod_capacity','unit_id');
 
+       $reservation =DB::table("mr_capacity_reservation as a")
+       ->select('hr_unit_id',
+        DB::raw("round(res_quantity/1000,2) as res_quantity"),
+        DB::raw('CAST(res_month AS INT) AS res_month'))
+       ->where('res_year','=',date('Y')) 
+       ->where('res_month', '>=', date('m'))
+       ->whereIn('hr_unit_id',[1,2,3])
+       ->orderBy('res_month', 'asc')
+       ->get();
+
+
+       // ->groupBy('res_month', true);
+        // dd($reservation);
+
+       $res = collect($reservation)
+          ->groupBy('hr_unit_id', true)->map(function($u){
+            return collect($u)->groupBy('res_month', true)
+            ->map(function($q){
+              return collect($q)->sum('res_quantity');
+            });
+          })->toArray();
+
+        // $arr['reservation'] = collect($reservation)
+        //   ->groupBy('hr_unit_id', true)->map(function($u){
+        //     return collect($u)->groupBy('res_month', true)
+        //     ->map(function($q){
+        //       return collect($q)->sum('res_quantity');
+        //     });
+        //   })->toArray();
+
+      // dd($res);
+
+
       $monthlyOrder = collect($arr['monthly_orders'])
       ->groupBy('unit', true)
-      ->map(function($q) use ($capicity){
-        return collect($q)->map(function($p) use ($capicity){
+      ->map(function($q) use ($capicity, $res){
+        return collect($q)->map(function($p) use ($capicity, $res){
           if($capicity[$p->unit]){
             $p->capicity = $capicity[$p->unit];
           }
-          
+          $resQty = 0;
+          if(isset($res[$p->unit]) && isset($res[$p->unit][$p->order_month])){
+            $resQty = $res[$p->unit][$p->order_month]??0;
+          }
+          $p->reservation = (string)$resQty;
           return $p;
         });
       })
@@ -122,7 +160,13 @@ class DashboardController extends Controller
       $arr['unitWiseCapacity'] = collect($monthlyOrder)->map(function($q){
         return collect($q)->pluck('capicity');
       })->toArray();
-      // dd($arr['unitWiseMonth']);       
+
+      $arr['unitWiseReservation'] = collect($monthlyOrder)->map(function($q){
+        return collect($q)->pluck('reservation');
+      })->toArray();
+
+       // dd( $arr['unitWiseMonth'],$arr['unitWiseCapacity'],$arr['unitWiseOrder'],$arr['unitWiseReservation']);   
+
       return view('merch.dashboard.index',$arr);
 
       /*in dashboard view

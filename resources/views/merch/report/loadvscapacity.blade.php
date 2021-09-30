@@ -159,9 +159,10 @@
         						<th style="font-weight: bold; background: #c4c7c6; width: 64px;text-align:center;" >{{$buyer}}</th>
         					@endforeach
 
-        					<th  style="background: #c4c7c6; width: 75px">Total Quantity</th>
-        					<th  style="background: #c4c7c6; width: 75px;">G.Toal Quantity</th>
-        					<!-- <th  style="background: #c4c7c6; width: 75px;">SAH</th> -->
+        				<th  style="background: #c4c7c6; width: 75px">Total Quantity</th>
+        				<th  style="background: #c4c7c6; width: 75px;">G.Toal Quantity</th>
+                        <th  style="background: #c4c7c6; width: 75px; text-align: center;">Total SAH</th>
+        				<!-- <th  style="background: #c4c7c6; width: 75px;">SAH</th> -->
         			</tr>
 
                            
@@ -195,7 +196,11 @@
                             {{$totalRes[$yearmonth]->totalQty??0}}
                             @endif
                             </td>
-                            <!-- <td></td> -->
+                            <td style="font-weight: bold;color: red; text-align:center;"> 
+                               @if(isset($reservation[$buyer]))
+                                        {{$reservation[$buyer]->res_sah}}
+                                @endif
+                            </td>
     						
     					</tr>
     					<tr>
@@ -219,8 +224,13 @@
                             @endforeach
     						<td style="font-weight: bold;color: blue; text-align:center;"> {{ $totalTop }} </td>
                             <td rowspan="2" style="font-weight: bold;color: #002bff;text-align:center;" > 
-                                @if(isset($totalOrder[$yermon]))
+                            @if(isset($totalOrder[$yermon]))
                             {{$totalOrder[$yermon]->totalOrderQty??0}}
+                            @endif
+                            </td>
+                              <td rowspan="2" style="font-weight: bold;color: #002bff;text-align:center;" > 
+                            @if(isset($totalOrder[$yermon]))
+                            {{$totalOrder[$yermon]->totalOrderSah??0}}
                             @endif
                             </td>
                             <!-- <td> </td> -->
@@ -246,11 +256,11 @@
         						</td>
                             @endforeach
     						<td style="font-weight: bold;color: blue;text-align:center;"> {{ $totalBottom }} </td>
-                            <!-- <td style="font-weight: bold;color: blue;text-align:center;"> 
-                            @if(isset($totalOrder[$yermon]))
-                            {{$totalOrder[$yermon]->totalOrderQty??0}}
+                            <!-- <td rowspan="2" style="font-weight: bold;color: #002bff;text-align:center;" > 
+                                @if(isset($totalOrder[$yermon]))
+                            {{$totalOrder[$yermon]->totalOrderSah??0}}
                             @endif
-                             </td> -->
+                            </td> -->
                             <!-- <td></td> -->
                             
     					</tr>

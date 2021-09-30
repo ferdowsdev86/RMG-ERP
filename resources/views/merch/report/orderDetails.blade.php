@@ -103,7 +103,7 @@
                                     <select  name="unit" id="product_category" class="form-control"  >  
                                     <option  disabled="" selected="" value=""> Select Unit </option>
                                     <option value="MBM" @if(Request::get('unit') == 'MBM')selected @endif>MBM</option>
-                                    <option value="CEIL" @if(Request::get('unit') == 'CEIL')selected @endif>CEIL</option>
+                                <option value="CEIL" @if(Request::get('unit') == 'CEIL')selected @endif>CEIL</option>
                                     <option value="AQL" @if(Request::get('unit') == 'AQL')selected @endif>AQL</option>
                                     </select>
                                     <label for="unit" > Unit </label>
@@ -184,11 +184,13 @@
                         <th>Style</th>
                         <th>Season</th>
                         <th>Order Quantity</th>
-                        <th>Ex-Factory Date</th>
                         <th>Pcd Date</th>
+                        <th>Ex-Factory Date</th>
+                        <th>Smv</th>
                         <th>CM</th>
                         <th>Wash CM</th>
                         <th>Total FOB</th>
+                        <th>Sah</th>
                     </tr>    
                     <tbody>
 
@@ -201,11 +203,13 @@
                             <td> {{$data->stl_no}}</td>
                             <td> {{$data->se_name}}</td>
                             <td> {{$data->order_qty}}</td>
-                            <td> {{$data->order_delivery_date}}</td>
                             <td> {{$data->pcd}}</td>
+                            <td> {{$data->order_delivery_date}}</td>
+                            <td> {{$data->stl_smv}}</td>
                             <td> {{$data->styleCM}}</td>
                             <td> {{$data->stylewashcm}}</td>
                             <td> {{$data->styleFob}}</td>
+                            <td> {{$data->sah}}</td>
                         </tr>
                     @endforeach    
                     </tbody>

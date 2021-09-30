@@ -93,13 +93,13 @@
                          <!-- <i class="fas fa-warehouse"></i> -->
                         </div>
                         <div class="feature-icon">
-                          <h5> Monthly Order Detaild </h5>
+                          <h5> Monthly Order Details </h5>
                         </div>
                       </div>
                     </a>
                   </div>
 
-                   <div class="col-md-6 pr-0">
+                   <div class="col-md-5 pr-0">
                     <a href="{{ url('merch/report/production_status') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
                         <div class="feature-i iq-bg-success">
@@ -127,7 +127,7 @@
                          <!-- <i class="fas fa-warehouse"></i> -->
                         </div>
                         <div class="feature-icon">
-                          <h5> Monthly Order & Po Detaild </h5>
+                          <h5> Monthly Order & Po Details </h5>
                         </div>
                       </div>
                     </a>

@@ -185,7 +185,11 @@ class AttendanceRepository
 		$monthYear = '2021-03-';
 		$totalDay  = date('t', strtotime($monthYear.'01'));
 		$excel = [];
-		for ($i=1; $i <= $totalDay; $i++) { 
+		$designation = designation_by_id();
+		$department = department_by_id();
+		$floors = floor_by_id();
+		$section = section_by_id();
+		for ($i=21; $i <= $totalDay; $i++) { 
 			$d = $monthYear.$i;
 			$this->setDate($d??null);
 			$this->unit   = $request['unit'];
@@ -245,40 +249,55 @@ class AttendanceRepository
 
 			$att = collect($att);
 
-
+			// dd($att[1]);
 
 			//$attSummary = $this->makeAttSummary($att);
-
-			$attDetails = $this->makeGroupedAttendanceByDate($att);
-
-			// dd($attDetails);
+			$attchunk = collect($att)->chunk(200);
+			// dd($attchunk[0]);
+			
+			foreach($attchunk as $a){
+				foreach($a as $e){
+					$excel[] = [
+						'Date' => $date,
+						'Associate Id' => $e->associate_id,
+						'Oracle Id' => $e->as_oracle_code,
+						'OT Status' => $e->as_ot==1?'OT':'Non-OT',
+						'Day Status' => $e->status,
+						'Designation Name' => $designation[$e->as_designation_id]['hr_designation_name']??'',
+						'Department Name' => $department[$e->as_department_id]['hr_department_name']??'',
+						'Section Name' => $section[$e->as_section_id]['hr_section_name']??''
+					];
+				}
+			}
+			
+			// $attDetails = $this->makeGroupedAttendanceByDate($att);
+			// dd($attDetails[0]);
 			
 
-			$department = department_by_id();
-			$floors = floor_by_id();
+			
 
 			//dd($attDetails, $floors);
 
-			$ot = isset($attDetails[1])?$attDetails[1]:null;
-			$nonot = isset($attDetails[0])?$attDetails[0]:null;
-			$excel[] = [
-				'Date' => $date,
-				'OT Employee' => $ot != null?$ot->t:0,
-				'OT Absent' => $ot != null?$ot->a:0,
-				'OT Percent' => $ot != null?$ot->a_per:0,
-				'NonOT Employee' => $nonot != null?$nonot->t:0,
-				'NonOT Absent' => $nonot != null?$nonot->a:0,
-				'NonOT Percent' => $nonot != null?$nonot->a_per:0,
-				'Total Employee' => collect($attDetails)->sum('t'),
-				'Total Absent' => collect($attDetails)->sum('a'),
-				'Total Percent' => round(collect($attDetails)->sum('a')/collect($attDetails)->sum('t')*100, 2)
-			];
+			// $ot = isset($attDetails[1])?$attDetails[1]:null;
+			// $nonot = isset($attDetails[0])?$attDetails[0]:null;
+			// $excel[] = [
+			// 	'Date' => $date,
+			// 	'OT Employee' => $ot != null?$ot->t:0,
+			// 	'OT Absent' => $ot != null?$ot->a:0,
+			// 	'OT Percent' => $ot != null?$ot->a_per:0,
+			// 	'NonOT Employee' => $nonot != null?$nonot->t:0,
+			// 	'NonOT Absent' => $nonot != null?$nonot->a:0,
+			// 	'NonOT Percent' => $nonot != null?$nonot->a_per:0,
+			// 	'Total Employee' => collect($attDetails)->sum('t'),
+			// 	'Total Absent' => collect($attDetails)->sum('a'),
+			// 	'Total Percent' => round(collect($attDetails)->sum('a')/collect($attDetails)->sum('t')*100, 2)
+			// ];
 				
 			
 		}
 		
 
-		return (new FastExcel(collect($excel)))->download('attendance_summary('.$monthYear.').xlsx');
+		return (new FastExcel(collect($excel)))->download('attendance_report('.$monthYear.').xlsx');
 	}
 	public function getFloorWiseSummary($request)
 	{

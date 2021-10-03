@@ -656,7 +656,7 @@ Route::group(['middleware' => 'permission:Employee List'], function(){
 	Route::get('hr/recruitment/employee/incomplete_employee_data', 'Hr\Recruitment\EmployeeController@getIncompleteData');
 
 	Route::get('hr/recruitment/employee/employee_list_details', 'Hr\Recruitment\EmployeeController@showListDetails');
-	Route::get('hr/recruitment/employee/employee_data', 'Hr\Recruitment\EmployeeController@getData');
+	Route::post('hr/recruitment/employee/employee_data', 'Hr\Recruitment\EmployeeController@getData');
 	Route::get('hr/recruitment/employee/dropdown_data', 'Hr\Recruitment\EmployeeController@getDropdownData');
 });
 //Route::post('hr/recruitment/employee/employee_data', 'Hr\Recruitment\EmployeeController@getData');

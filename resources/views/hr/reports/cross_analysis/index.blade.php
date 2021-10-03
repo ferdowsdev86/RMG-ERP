@@ -1,5 +1,5 @@
 @extends('hr.layout')
-@section('title', 'Attendance')
+@section('title', 'Cross Analysis')
 
 @section('main-content')
 @push('css')
@@ -35,7 +35,7 @@
     }
     .select2-container .select2-selection--single, .month-report { height: 30px !important;}
     .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 30px !important;}
-    
+    .apexcharts-toolbar{display: none !important;}
   </style>
 @endpush
 <div class="main-content">
@@ -49,7 +49,7 @@
                 <li>
                     <a href="#">Reports</a>
                 </li>
-                <li class="active"> Salary Info</li>
+                <li class="active"> Cross Analysis</li>
             </ul>
         </div>
         <div class="page-content"> 
@@ -91,7 +91,7 @@
                                             }
                                           ?>
                                           
-                                          {{ Form::select('report_group', $type, 'as_section_id', ['class'=>'form-control capitalize', 'id'=>'reportGroupHead']) }}
+                                          {{ Form::select('report_group', $type, 'as_unit_id', ['class'=>'form-control capitalize', 'id'=>'reportGroupHead']) }}
                                           <label for="reportGroupHead">Report Format</label>
                                       </div>
                                     </div>
@@ -107,8 +107,8 @@
                                       <a class="btn view grid_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Summary Report View" id="1">
                                         <i class="las la-th-large"></i>
                                       </a>
-                                      <a class="btn view list_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Details Report View" id="0">
-                                        <i class="las la-list-ul"></i>
+                                      <a class="btn view list_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Graph Report View" id="0">
+                                        <i class="las la-chart-bar"></i>
                                       </a>
                                       
                                     </div>
@@ -159,6 +159,7 @@
 
 @push('js')
 <script src="{{ asset('assets/js/moment.min.js')}}"></script>
+<script src="{{ asset('assets/js/apexcharts.js') }}"></script>
 <script type="text/javascript">
   @if(Request::get('unit')) 
     advFilter();

@@ -198,6 +198,7 @@ class DailyActivityReportController extends Controller
             $employee = Employee::getEmployeeAssociateIdWise($input['as_id']);
             // get yearly report
             $getData = HrMonthlySalary::getYearlyActivityMonthWise($input['as_id'], $year);
+            
             return view('hr.reports.yearly_activity.employee_activity_result', compact('getData', 'employee', 'year'));
         } catch (\Exception $e) {
             return 'error';

@@ -1943,5 +1943,10 @@ where b.order_id = a.order_id
 		}
 	}
 
+	public function bookingReport()
+	{
+		return view("merch.order_booking.order_po_booking.order_po_booking_report");
+	}
+
 
 }

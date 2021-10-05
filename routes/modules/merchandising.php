@@ -556,6 +556,7 @@ Route::get("merch/order_po_booking/getPoOrderListData", "Merch\OrderBooking\Orde
 Route::get("merch/order_po_booking/edit/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@poBookingEdit");
 Route::get("merch/order_po_booking/confirm/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@confirm");
 Route::post("merch/order_po_booking/confirm_store/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@confirmStore");
+Route::get("merch/order_po_booking/booking_report", "Merch\OrderBooking\OrderPoBookingController@bookingReport");
 
 Route::get('merch/order_profile','Merch\OrderProfile\ProfileController@index');
 // Route::get('merch/orders/order_profile_data','Merch\OrderProfile\ProfileController@orderProfileData');

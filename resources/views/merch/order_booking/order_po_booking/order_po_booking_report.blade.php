@@ -93,6 +93,10 @@
     .pl-custom1{
         padding-left: 25px;
     }
+    .pl-custom2{
+        padding-top: 7px !important;
+        padding-bottom: 6px !important;
+    }
    
 
 </style>
@@ -132,22 +136,22 @@
                                     <div class="col-sm-5">
                                         <table class="table table-bordered">
                                             <tr>
-                                                <td class="font-bold">To:</td>
+                                                <td class="font-bold pl-custom2">To:</td>
                                                 <td>Square denims ltd</td>
                                                 
                                             </tr>
                                             <tr>
-                                                <td class="font-bold">Attn:</td>
+                                                <td class="font-bold pl-custom2">Attn:</td>
                                                 <td>Naim</td>
                                                 
                                             </tr>
                                             <tr>
-                                                <td class="font-bold">From:</td>
+                                                <td class="font-bold pl-custom2">From:</td>
                                                 <td>Riyad</td>
                                                 
                                             </tr>
                                             <tr>
-                                                <td class="font-bold">Buyer:</td>
+                                                <td class="font-bold pl-custom2">Buyer:</td>
                                                 <td>H&M</td>
                                                 
                                             </tr>

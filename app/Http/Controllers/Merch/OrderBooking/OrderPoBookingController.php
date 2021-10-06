@@ -431,7 +431,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 
             toastr()->success('Successfully Saved');
 
-           return redirect('merch/order_po_booking');
+		   return redirect('merch/order_po_booking/booking_report/'.$bookingID);
 		} catch(\Exception $e) {
 			$bug = $e->getMessage();
 			return $bug;
@@ -1679,7 +1679,7 @@ $bookrequired = DB::table('mr_order_entry as a')
                                   
                                 </a>
                             
-                                <a href=".url('merch/order_po_booking/booking_report/')." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+                                <a href=".url('merch/order_po_booking/booking_report/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
                                 <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
                                   
                                 </a>
@@ -2036,9 +2036,57 @@ $bookrequired = DB::table('mr_order_entry as a')
 		}
 	}
 
-	public function bookingReport()
+	public function bookingReport($booking_id)
 	{
-		return view("merch.order_booking.order_po_booking.order_po_booking_report");
+	
+
+     $bookingDetails = DB::table('mr_booking as a')
+	 ->select([
+		'a.mr_booking_id',
+		'a.booking_qty',
+		'a.size',
+		'a.value',
+		'k.hr_unit_name',
+		'k.hr_unit_address',
+		'k.hr_unit_telephone',
+		'c.stl_no',
+		'd.sup_name',
+		'mscpi.scp_details',
+		'f.b_name',
+		'b.order_code',
+		'g.item_name',
+		'c.stl_description',
+		'i.construction',
+		'j.clr_name',
+		'h.bom_term',
+		'h.bom_term',
+		'h.uom',
+		'h.pertotal as unit_price'
+
+	])
+    ->leftJoin('mr_order_entry as b', 'a.order_id','b.order_id')
+    ->leftJoin('mr_style as c', 'b.mr_style_stl_id','c.stl_id')
+    ->leftJoin('mr_supplier as d', 'a.mr_supplier_sup_id','d.sup_id')
+    ->leftJoin('mr_sup_contact_person_info as mscpi', 'd.sup_id','mscpi.sup_id')
+	->leftJoin('mr_buyer as f', 'b.mr_buyer_b_id','f.b_id')
+	->leftJoin('mr_cat_item as g', 'a.mr_cat_item_id','g.id')
+	->leftJoin('mr_order_bom_costing_booking as h', 'a.mr_order_bom_costing_booking_id','h.id')
+	->leftJoin('mr_article as i', 'mr_article_id','i.id')
+	->leftJoin('mr_material_color as j', 'a.mr_material_color_id','j.clr_id')
+	->leftJoin('hr_unit as k', 'b.unit_id','k.hr_unit_id')
+
+    ->where('a.mr_booking_id',$booking_id)
+   
+    ->get();
+
+	
+// left join mr_order_bom_costing_booking as z on a.mr_order_bom_costing_booking_id = z.id
+// left join mr_article as x on x.id=z.mr_article_id
+
+
+// dd($bookingDetails);
+
+		return view("merch.order_booking.order_po_booking.order_po_booking_report",compact('bookingDetails'));
 	}
 
 

@@ -74,7 +74,7 @@
         font-weight: 600;
         font-size: 12px;
     }
-    .font-bold1{
+    .font-bold{
         font-weight: 600;
         font-size: 12px;
     }
@@ -83,9 +83,7 @@
         font-size: 12px;
         color: red;
     }
-    .table th{
-        text-align: center;
-    }
+    
     .pl-custom{
         padding-left: 50px;
 
@@ -97,6 +95,32 @@
         padding-top: 7px !important;
         padding-bottom: 6px !important;
     }
+
+   
+
+    @media print {
+                
+                
+                /*div1 */
+                
+                div,p,td,span,strong,th,b{line-height: 120%;padding: 0;margin: 0;font-size: 12px;}
+                p{padding: 0;margin: 0;}
+                @import url(https://fonts.googleapis.com/css?family=Poppins:200,200i,300,400,500,600,700,800,900&amp;display=swap);
+                body {font-family: Poppins,sans-serif;}
+                .table{width: 100%;}a{text-decoration: none !important;}
+                .table-bordered {border-collapse: collapse;}
+                .table-bordered th,.table-bordered td {border: 1px solid #777 !important;padding:5px;}
+                .no-border td, .no-border th{border:0 !important;vertical-align: top;}
+                .print-padding-fix{
+                    padding-left: 10px;
+                    width: 18%;
+                    
+                }
+                .breadcrumbs,footer{
+                    display: none;
+                }
+            }
+    
    
 
 </style>
@@ -114,6 +138,16 @@
                     <a href="#"> Order Booking </a>
                 </li>
                 <li class="active"> Booking Report </li>
+                <li class="top-nav-btn">
+                    
+                    <button type="button" onclick="printDivStyleProfile()" class="inline btn btn-warning btn-sm" title="Print">
+                        <i class="fa fa-print"></i> 
+                    </button> 
+                    
+                    {{-- <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
+                   </button> --}}
+                </li>
+                
             </ul><!-- /.breadcrumb -->
  
         </div>
@@ -123,9 +157,9 @@
                     <div class="panel-body" id="PrintArea">
                         <div class="row">
                             <div class="col-sm-12 text-center page-header" style="margin-bottom: 15px;">
-                                <h1 style="margin:4px 10px;text-align:center;font-weight:600">Cutting Edge Industries Ltd</h1>
-                                <h6 style="margin:4px 10px;text-align:center;font-weight:600"> 1612, Dakhin Salna, Salna Bazar, Gazipur Sadar, Gazipur. </h6>                    
-                                <h6 style="margin:4px 10px;text-align:center;font-weight:600"> Fax # : (8802) 8013515; Email: support@mbmdhaka.com.com ; Tel : (8802) 8011737 , 8011157  </h6>                    
+                                <h1 style="margin:4px 10px;text-align:center;font-weight:600">{{ $bookingDetails[0]->hr_unit_name??'' }}</h1>
+                                <h6 style="margin:4px 10px;text-align:center;font-weight:600"> {{ $bookingDetails[0]->hr_unit_address??'' }} </h6>                    
+                                <h6 style="margin:4px 10px;text-align:center;font-weight:600">  Email: support@mbmdhaka.com.com ; Tel : {{ $bookingDetails[0]->hr_unit_telephone??'' }} </h6>                    
                             </div>
                         </div>
                         <br>
@@ -137,22 +171,22 @@
                                         <table class="table table-bordered">
                                             <tr>
                                                 <td class="font-bold pl-custom2">To:</td>
-                                                <td>Square denims ltd</td>
+                                                <td>{{ $bookingDetails[0]->sup_name??'' }}</td>
                                                 
                                             </tr>
                                             <tr>
                                                 <td class="font-bold pl-custom2">Attn:</td>
-                                                <td>Naim</td>
+                                                <td>{{ $bookingDetails[0]->scp_details??'' }}</td>
                                                 
                                             </tr>
                                             <tr>
                                                 <td class="font-bold pl-custom2">From:</td>
-                                                <td>Riyad</td>
+                                                <td>{{ Auth::user()->name }}</td>
                                                 
                                             </tr>
                                             <tr>
                                                 <td class="font-bold pl-custom2">Buyer:</td>
-                                                <td>H&M</td>
+                                                <td>{{ $bookingDetails[0]->b_name??'' }}</td>
                                                 
                                             </tr>
                                             
@@ -165,26 +199,26 @@
                                             <tr>
                                                
                                                 <td class="font-bold">Date:</td>
-                                                <td>12-12-12</td>
+                                                <td>{{ date('d-M-y') }}</td>
                                             </tr>
                                             <tr>
                                                 
                                                 <td class="font-bold">Order No:</td>
-                                                <td>123434</td>
+                                                <td>{{ $bookingDetails[0]->order_code??'' }}</td>
                                             </tr>
                                             <tr>
                                                 
                                                 <td class="font-bold">Ref No:</td>
-                                                <td>1232342</td>
+                                                <td>{{ $bookingDetails[0]->mr_booking_id??'' }}</td>
                                             </tr>
                                             <tr>
                                                 
                                                 <td class="font-bold">Style Ref:</td>
-                                                <td>Style 1</td>
+                                                <td>{{ $bookingDetails[0]->stl_no??'' }}</td>
                                             </tr>
                                             <tr>
                                                 <td class="font-bold">Wash:</td>
-                                                <td colspan="3">Bleach,Bleach</td>
+                                                <td colspan="3">Whisker,Rinse,Stone,sand</td>
                                             </tr>
                                         </table>
                                     </div>
@@ -199,48 +233,50 @@
                         <div class="row">
                             <div class="col-sm-12">
                                 <table class="table table-bordered" border="1">
-                                    <tr class="table-info">
+                                    <tr class="table-info text-center">
                                         <th width="10" style="font-weight: bold; ">SL</th>
-                                        <th width="100" style=" font-weight: bold;">Fabric Description</th>
+                                        <th width="100" style="font-weight: bold; ">Item</th>
+                                        <th width="100" style=" font-weight: bold;">Description</th>
                                         <th  style="width: 75px">Construction</th>
                                         <th  style="width: 75px;">Cuttable Width<br> (Inch)</th>
                                         <th  style="width: 75px; text-align: center;">GMT Color Code</th>
-                                        <th  style="width: 75px; text-align: center;">Booking qty<br> (in Yds)</th>
+                                        <th  style="width: 75px; text-align: center;">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
                                         <th  style="width: 75px; text-align: center;">Price/Unit<br> (in $)</th>
                                         <th  style="width: 75px; text-align: center;">Total Price<br> (in $)</th>
-                                        <th  style="width: 75px; text-align: center;">Trade</th>
+                                        <th  style="width: 75px; text-align: center;">Trade Term</th>
                                         <th  style="width: 75px; text-align: center;">Remarks</th>
                                     </tr>
-                                    <tr>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                        <td>Value</td>
-                                    </tr>
-                                    <tr class="table-warning">
-                                        <td colspan="5">Total</td>
-                                        <td>Total</td>
-                                        <td></td>
-                                        <td>Total</td>
-                                        <td colspan="2"></td>
+                                    @php
+                                        $i =1;
+                                        $totalBooking =0;
+                                        $totalPrice =0;
+                                    @endphp
+                                    @foreach ($bookingDetails as $booking )
+                                    @php
+                                        $totalBooking +=$booking->booking_qty;
+                                        $totalPrice +=$booking->value;
+                                    @endphp
+                                        <tr class="text-center">
+                                            <td>{{ $i++ }}</td>
+                                            <td>{{ $booking->item_name??'' }}</td>
+                                            <td>{{ $booking->stl_description??'' }}</td>
+                                            <td>{{ $booking->construction??'' }}</td>
+                                            <td>{{ $booking->size??'' }}</td>
+                                            <td>{{ $booking->clr_name??'' }}</td>
+                                            <td>{{ $booking->booking_qty??'' }}</td>
+                                            <td>{{ $booking->unit_price??'' }}</td>
+                                            <td>{{ $booking->value??'' }}</td>
+                                            <td>{{ $booking->bom_term??'' }}</td>
+                                            <td>Remarks</td>
+                                           
+                                        </tr>
+                                    @endforeach
+                                    <tr class="table-warning font-bold" >
+                                        <td colspan="6" style="border: 2px solid #fff6a1;">Total</td>
+                                        <td style="border: 2px solid #fff6a1;">{{ $totalBooking }}</td>
+                                        <td style="border: 2px solid #fff6a1;"></td>
+                                        <td style="border: 2px solid #fff6a1;text-align:right;">{{ $totalPrice }}</td>
+                                        <td colspan="2" style="border: 2px solid #fff6a1;"></td>
                                     </tr>
                                 </table>
                             </div>
@@ -256,75 +292,75 @@
                             <div class="col-sm-12 pl-custom">
                                 <table>
                                     <tr>
-                                        <td class="font-bold1">1</td>
-                                        <td class="font-bold1">Delivery Date:</td>
-                                        <td class="font-bold1">Start 6-Apr'19 start and complete 17-Apr.</td>
+                                        <td class="font-bold">1</td>
+                                        <td class="font-bold print-padding-fix">Delivery Date:</td>
+                                        <td class="font-bold">Start 6-Apr'19 start and complete 17-Apr.</td>
                                     </tr>
                                     <tr>
-                                        <td class="font-bold1">2</td>
-                                        <td class="font-bold1">Mode of shipment:</td>
+                                        <td class="font-bold">2</td>
+                                        <td class="font-bold print-padding-fix">Mode of shipment:</td>
                                         <td>By Road/Truck.</td>
                                     </tr>
                                     <tr>
-                                        <td class="font-bold1">3</td>
-                                        <td class="font-bold1">Order reference:</td>
+                                        <td class="font-bold">3</td>
+                                        <td class="font-bold print-padding-fix">Order reference:</td>
                                         <td>Must mention Buyer/Order No./Style # in all correspondence documents like Proforma Invoice/Commercial Invoice etc.</td>
                                     </tr>
                                     <tr>
-                                        <td class="font-bold1">4</td>
-                                        <td class="font-bold1">Payment term:</td>
+                                        <td class="font-bold">4</td>
+                                        <td class="font-bold print-padding-fix">Payment term:</td>
                                         <td>By 120 days sight L/C.</td>
                                     </tr>
                                     <tr>
-                                        <td class="font-bold1">5</td>
-                                        <td class="font-bold1">Partial Shipment :</td>
+                                        <td class="font-bold">5</td>
+                                        <td class="font-bold print-padding-fix">Partial Shipment :</td>
                                         <td>Allow.</td>
                                     </tr>
                                     <tr>
-                                        <td class="font-bold1">6</td>
-                                        <td class="font-bold1">Short  / Excess Delivery:</td>
+                                        <td class="font-bold">6</td>
+                                        <td class="font-bold print-padding-fix">Short  / Excess Delivery:</td>
                                         <td>No Short and Excess Shipment Allow.</td>
                                     </tr>
                                     <tr>
-                                        <td class="font-bold1">7</td>
-                                        <td class="font-bold1">P/I  to be issued to:</td>
+                                        <td class="font-bold">7</td>
+                                        <td class="font-bold print-padding-fix">P/I  to be issued to:</td>
                                         <td>Factory name and address as mentioned above.</td>
                                     </tr>
                                     <tr>
-                                        <td class="font-bold1">8</td>
-                                        <td class="font-bold1">Quality standard:</td>
+                                        <td class="font-bold">8</td>
+                                        <td class="font-bold print-padding-fix">Quality standard:</td>
                                         <td class="font-style">As per buyer's requirement/ Standard.</td>
                                     </tr>
                                     <tr>
-                                        <td class="font-bold1">9</td>
-                                        <td class="font-bold1">Test report:</td>
+                                        <td class="font-bold">9</td>
+                                        <td class="font-bold print-padding-fix">Test report:</td>
                                         <td class="font-style">Before Bulk Shipment as per H & M Test requirement Must have to sent all pass test report  from buyer's nominated lab.</td>
                                     </tr>
                                     <tr>
-                                        <td class="font-bold1">10</td>
-                                        <td class="font-bold1">&nbsp;Sample:</td>
+                                        <td class="font-bold">10</td>
+                                        <td class="font-bold print-padding-fix">&nbsp;Sample:</td>
                                         <td class="font-style">Need PP Sample 30 yds on 24-Mar.</td>
                                     </tr>
                                     <tr>
-                                        <td class="font-bold1">11</td>
-                                        <td class="font-bold1">&nbsp;Shipping advise:</td>
+                                        <td class="font-bold">11</td>
+                                        <td class="font-bold print-padding-fix">&nbsp;Shipping advise:</td>
                                         <td>Provide shipping advice containing shipped quantity break down/vessel details/B/L#/Container# /carton number							
                                             Very next day of the shipment (In case AIR SHIPMENT should send earlier).</td>
                                     </tr>
                                     <tr>
-                                        <td class="font-bold1">12</td>
-                                        <td class="font-bold1">&nbsp;Shipping doxs:</td>
+                                        <td class="font-bold">12</td>
+                                        <td class="font-bold print-padding-fix">&nbsp;Shipping doxs:</td>
                                         <td>Besides of L/C terms, please send invoice/packing list/bill of lading by e-mail attachement by next day of the							
                                             shipment effected.</td>
                                     </tr>
                                     <tr>
-                                        <td class="font-bold1">13</td>
-                                        <td class="font-bold1">&nbsp;Inspection Report:</td>
+                                        <td class="font-bold">13</td>
+                                        <td class="font-bold print-padding-fix">&nbsp;Inspection Report:</td>
                                         <td class="font-style">Supplier must have to provide 100% Fabrics inspection report and Guarantee letter.</td>
                                     </tr>
                                     <tr>
-                                        <td class="font-bold1">14</td>
-                                        <td class="font-bold1">&nbsp;Responsibility:</td>
+                                        <td class="font-bold">14</td>
+                                        <td class="font-bold print-padding-fix">&nbsp;Responsibility:</td>
                                         <td>Supplier will be fully responsible if we found any quality issues during garment production.</td>
                                     </tr>
                                     
@@ -336,7 +372,7 @@
                         <br>
                         <div class="row">
                             <div class="col-sm-12">
-                                <h5> <span class="font-bold">Authorized Signature</span><br> Riyad</h5>
+                                <h5> <span class="font-bold">Authorized Signature</span><br> {{ Auth::user()->name }}</h5>
                             </div>
                         </div>
                         

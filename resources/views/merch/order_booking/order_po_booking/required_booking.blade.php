@@ -1,4 +1,6 @@
 
+
+
 <table class="table table-bordered">
   
   <tbody>
@@ -6,9 +8,9 @@
     <tr>
       <td>{{ $booking->order_code }}</td>
       <td>{{ $booking->sup_name }} ( {{ $booking->item_name }})</td>
-      <td>{{ $booking->req_qty }}</td>
-      <td> </td>
-      <td> </td>
+      <td class="bg-primary" style="text-align: center; color: black;"> <b>{{ $booking->req_qty }}</b></td>
+      <td class="bg-success" style="text-align: center; color: black;"><b>{{ $booking->totalBook }}</b></td>
+      <td class="bg-info" style="text-align: center; color: black;"><b> {{ $booking->percentage.'%' }}</b></td>
       <td>{{ $booking->order_delivery_date }}</td>
       <td>
         <input type="checkbox" class="supplier_order_checkbox" id="bookid_{{ $booking->unit_id }}_{{$booking->mr_buyer_b_id}}_{{$booking->order_id}}_{{ $booking->mr_material_category_mcat_id }}_{{ $booking->mr_cat_item_id }}" 

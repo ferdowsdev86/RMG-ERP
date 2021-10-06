@@ -137,7 +137,7 @@
 	                                    <th class="sticky-th">Supplier/Item</th>
 	                                    <th class="sticky-th">Required Quantity</th>
 	                                    <th class="sticky-th">Booking Quantity</th>
-	                                    <th class="sticky-th">Percentage</th>
+	                                    <th class="sticky-th">Percentage %</th>
 	                                    <th class="sticky-th">Delivery Date</th>
 	                                    <th class="sticky-th"></th>
 	                                </tr>

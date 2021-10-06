@@ -307,6 +307,68 @@
             chart.render();
       })
 
+       jQuery("#ceil-monthly-capacity").length && am4core.ready(function() {
+        var options = {
+              series: [{
+                name: 'Orders ',
+                data: @php echo json_encode(array_values($unitWiseOrder[3])); @endphp
+              },{
+                name: 'Reservation (k) ',
+                data: @php echo json_encode(array_values($unitWiseReservation[3])); @endphp
+              }, {
+                name: 'Capacity ',
+                data: @php echo json_encode(array_values($unitWiseCapacity[3])); @endphp
+              }],
+            colors: ['#089bab','#43cc0b','#FC9F5B'],
+              chart: {
+              type: 'bar',
+              height: 350,
+              stacked: true,
+              toolbar: {
+                show: true
+              },
+              zoom: {
+                enabled: true
+              }
+            },
+            responsive: [{
+              breakpoint: 480,
+              options: {
+                legend: {
+                  position: 'bottom',
+                  offsetX: -10,
+                  offsetY: 0
+                }
+              }
+            }],
+            plotOptions: {
+              bar: {
+                horizontal: false,
+              },
+            },
+            xaxis: {
+              categories: @php echo json_encode(array_values($unitWiseMonth[3])); @endphp,
+            },
+            /*yaxis:{
+                labels: {
+                    formatter: function() {
+                        return this.value / 1000 + 'K'; // clean, unformatted number for year
+                    }
+                },
+            },*/
+            legend: {
+              position: 'bottom', 
+              offsetY: 40
+            },
+            fill: {
+              opacity: 1
+            }
+            };
+
+            var chart = new ApexCharts(document.querySelector("#ceil-monthly-capacity"), options);
+            chart.render();
+      })  
+
        
      
       jQuery("#aql-monthly-capacity").length && am4core.ready(function() {

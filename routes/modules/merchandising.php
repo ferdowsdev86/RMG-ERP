@@ -544,10 +544,18 @@ Route::post("merch/order_booking/{id}/create", "Merch\OrderBooking\OrderBookingC
 Route::get("merch/order_booking/{id}/edit", "Merch\OrderBooking\OrderBookingController@editForm");
 
 
+
 #-------------------------------------------------------------#
 Route::get("merch/order_po_booking", "Merch\OrderBooking\OrderPoBookingController@showList");
 Route::get("merch/order_po_booking/getSupOrderList", "Merch\OrderBooking\OrderPoBookingController@getSupOrderList");
 Route::get("merch/order_po_booking/showForm", "Merch\OrderBooking\OrderPoBookingController@showForm");
+#---------------------------#
+Route::get('merch/buyer-supplier/{id}', "Merch\OrderBooking\OrderPoBookingController@getSupplier");
+
+Route::get("merch/order_po_booking/getPoOrderItem2", "Merch\OrderBooking\OrderPoBookingController@getPoOrderItem2");
+
+#---------------------------#
+
 Route::get("merch/order_po_booking/getPoOrderItem", "Merch\OrderBooking\OrderPoBookingController@getPoOrderItem");
 Route::post("merch/order_po_booking/store", "Merch\OrderBooking\OrderPoBookingController@store");
 Route::post("merch/order_po_booking/update", "Merch\OrderBooking\OrderPoBookingController@update");

@@ -1,0 +1,26 @@
+
+<table class="table table-bordered">
+  
+  <tbody>
+  	@foreach($bookrequired as $booking)
+    <tr>
+      <td>{{ $booking->order_code }}</td>
+      <td>{{ $booking->sup_name }} ( {{ $booking->item_name }})</td>
+      <td>{{ $booking->req_qty }}</td>
+      <td> </td>
+      <td> </td>
+      <td>{{ $booking->order_delivery_date }}</td>
+      <td>
+        <input type="checkbox" class="supplier_order_checkbox" id="bookid_{{ $booking->unit_id }}_{{$booking->mr_buyer_b_id}}_{{$booking->order_id}}_{{ $booking->mr_material_category_mcat_id }}_{{ $booking->mr_cat_item_id }}" 
+         data-oid="{{$booking->order_id}}" data-supid="{{ $booking->mr_supplier_sup_id }}"  data-buyer="{{$booking->mr_buyer_b_id}}" data-uid="{{ $booking->unit_id }}" data-maincat="{{ $booking->mr_material_category_mcat_id }}"
+         data-item="{{ $booking->mr_cat_item_id }}" data-order="{{$orderId}}">
+                  
+      </td>
+
+      
+    </tr>
+    @endforeach
+
+ 
+  </tbody>
+</table>

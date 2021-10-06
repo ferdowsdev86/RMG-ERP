@@ -23,14 +23,14 @@ class OrderBomCostingBooking extends Model
     {
         return $this->belongsTo(Article::class, 'mr_article_id', 'id');
     }
-    public function construction()
-    {
-        return $this->belongsTo(Construction::class, 'mr_construction_id', 'id');
-    }
-    public function composition()
-    {
-        return $this->belongsTo(Composition::class, 'mr_composition_id', 'id');
-    }
+    // public function construction()
+    // {
+    //     return $this->belongsTo(Construction::class, 'mr_construction_id', 'id');
+    // }
+    // public function composition()
+    // {
+    //     return $this->belongsTo(Composition::class, 'mr_composition_id', 'id');
+    // }
 
     public function supplier()
     {

@@ -1679,7 +1679,7 @@ $bookrequired = DB::table('mr_order_entry as a')
                                   
                                 </a>
                             
-                                <a href=".url('merch/sample/sample_requisition_view/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+                                <a href=".url('merch/order_po_booking/booking_report/')." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
                                 <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
                                   
                                 </a>

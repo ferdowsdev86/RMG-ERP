@@ -2050,6 +2050,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 		'k.hr_unit_address',
 		'k.hr_unit_telephone',
 		'c.stl_no',
+		'c.stl_id',
 		'd.sup_name',
 		'mscpi.scp_details',
 		'f.b_name',
@@ -2078,15 +2079,21 @@ $bookrequired = DB::table('mr_order_entry as a')
     ->where('a.mr_booking_id',$booking_id)
    
     ->get();
+	$styleId = $bookingDetails[0]->stl_id;
 
-	
-// left join mr_order_bom_costing_booking as z on a.mr_order_bom_costing_booking_id = z.id
-// left join mr_article as x on x.id=z.mr_article_id
+	$styleWash = DB::table('mr_stl_wash_type as a')
+	->select([
+	   'b.wash_name'
+
+   ])
+   ->leftJoin('mr_wash_type as b', 'b.id','a.mr_wash_type_id')
+   ->where('a.mr_style_stl_id',$styleId)
+  
+   ->get()->pluck('wash_name')->toArray();
+   $styleWash = implode(',', $styleWash);
 
 
-// dd($bookingDetails);
-
-		return view("merch.order_booking.order_po_booking.order_po_booking_report",compact('bookingDetails'));
+		return view("merch.order_booking.order_po_booking.order_po_booking_report",compact('bookingDetails','styleWash'));
 	}
 
 

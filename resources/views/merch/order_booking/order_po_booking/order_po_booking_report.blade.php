@@ -139,11 +139,12 @@
                 </li>
                 <li class="active"> Booking Report </li>
                 <li class="top-nav-btn">
-                    
+                    <button type="button" onclick="location.href='/merch/order_po_booking';" class="inline btn btn-primary btn-sm" title="Booking List">
+                        <i class="fa fa-list"></i> 
+                    </button> 
                     <button type="button" onclick="printDivStyleProfile()" class="inline btn btn-warning btn-sm" title="Print">
                         <i class="fa fa-print"></i> 
                     </button> 
-                    
                     {{-- <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
                    </button> --}}
                 </li>
@@ -218,7 +219,7 @@
                                             </tr>
                                             <tr>
                                                 <td class="font-bold">Wash:</td>
-                                                <td colspan="3">Whisker,Rinse,Stone,sand</td>
+                                                <td colspan="3">{{ $styleWash }}</td>
                                             </tr>
                                         </table>
                                     </div>
@@ -278,13 +279,20 @@
                                         <td style="border: 2px solid #fff6a1;text-align:right;">{{ $totalPrice }}</td>
                                         <td colspan="2" style="border: 2px solid #fff6a1;"></td>
                                     </tr>
+                                    
                                 </table>
                             </div>
                         </div>
                         <br>
                         <div class="row">
                             <div class="col-sm-12">
-                                <h5 class="font-bold">Amount In Words:</h5>
+                                <table>
+                                    <tr>
+                                        <td class="font-bold">Amount In Words:</td>
+                                        <td >{{ convert_number_to_words($totalPrice) }}</td>
+                                    </tr>
+                                </table>
+                                {{-- <h5 class="font-bold">Amount In Words: </h5> --}}
                             </div>
                         </div>
                         <br>

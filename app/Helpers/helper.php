@@ -291,6 +291,7 @@ if(!function_exists('convert_number_to_words')){
         $separator   = ', ';
         $negative    = 'negative ';
         $decimal     = ' point ';
+        $cents     = ' cent';
         $dictionary  = array(
             0                   => 'zero',
             1                   => 'one',
@@ -378,19 +379,43 @@ if(!function_exists('convert_number_to_words')){
                 $remainder = $number % $baseUnit;
                 $string = convert_number_to_words($numBaseUnits) . ' ' . $dictionary[$baseUnit];
                 if ($remainder) {
-                    $string .= $remainder < 100 ? $conjunction : $separator;
+                   // $string .= $remainder < 100 ? $conjunction : $separator;
+                    $string .= $separator;
                     $string .= convert_number_to_words($remainder);
                 }
                 break;
         }
     
         if (null !== $fraction && is_numeric($fraction)) {
-            $string .= $decimal;
-            $words = array();
-            foreach (str_split((string) $fraction) as $number) {
-                $words[] = $dictionary[$number];
+            // $string .= $decimal;
+            $string .= $conjunction;
+            // $words = array();
+            // foreach (str_split((string) $fraction) as $number) {
+            //     $words[] = $dictionary[$number];
+            // }
+
+            switch (true) {
+                case $fraction < 21:
+                    $string .= $dictionary[$fraction];
+                    break;
+                case $fraction < 100:
+                    $tens   = ((int) ($fraction / 10)) * 10;
+                    $units  = $fraction % 10;
+                    $string .= $dictionary[$tens];
+                    if ($units) {
+                        $string .= $hyphen . $dictionary[$units];
+                    }
+                    break;
+                
             }
-            $string .= implode(' ', $words);
+
+            // $string .= implode(' ', $words);
+            if($fraction <10){
+                $string .=$cents;
+            }else{
+                $string .=$cents.'s';
+            }
+             
         }
     
         return $string;

@@ -103,7 +103,8 @@
                 
                 /*div1 */
                 
-                div,p,td,span,strong,th,b{line-height: 120%;padding: 0;margin: 0;font-size: 12px;}
+                div,p,td,span,strong,th,b{line-height: 120%;padding: 0;margin: 0;font-size: 13px !important;color: black !important;}
+                h1,h2,h3,h4,h5,h6{color: black !important;}
                 p{padding: 0;margin: 0;}
                 @import url(https://fonts.googleapis.com/css?family=Poppins:200,200i,300,400,500,600,700,800,900&amp;display=swap);
                 body {font-family: Poppins,sans-serif;}
@@ -256,6 +257,7 @@
                                     @php
                                         $totalBooking +=$booking->booking_qty;
                                         $totalPrice +=$booking->value;
+                                        
                                     @endphp
                                         <tr class="text-center">
                                             <td>{{ $i++ }}</td>
@@ -276,7 +278,7 @@
                                         <td colspan="6" style="border: 2px solid #fff6a1;">Total</td>
                                         <td style="border: 2px solid #fff6a1;">{{ $totalBooking }}</td>
                                         <td style="border: 2px solid #fff6a1;"></td>
-                                        <td style="border: 2px solid #fff6a1;text-align:right;">{{ $totalPrice }}</td>
+                                        <td style="border: 2px solid #fff6a1;text-align:right;">{{ round($totalPrice, 2) }}</td>
                                         <td colspan="2" style="border: 2px solid #fff6a1;"></td>
                                     </tr>
                                     
@@ -289,7 +291,7 @@
                                 <table>
                                     <tr>
                                         <td class="font-bold">Amount In Words:</td>
-                                        <td >{{ convert_number_to_words($totalPrice) }}</td>
+                                        <td >{{ convert_number_to_words(round($totalPrice, 2)) }}</td>
                                     </tr>
                                 </table>
                                 {{-- <h5 class="font-bold">Amount In Words: </h5> --}}

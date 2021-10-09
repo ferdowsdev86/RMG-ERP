@@ -198,6 +198,7 @@ class DailyActivityReportController extends Controller
             $employee = Employee::getEmployeeAssociateIdWise($input['as_id']);
             // get yearly report
             $getData = HrMonthlySalary::getYearlyActivityMonthWise($input['as_id'], $year);
+            
             return view('hr.reports.yearly_activity.employee_activity_result', compact('getData', 'employee', 'year'));
         } catch (\Exception $e) {
             return 'error';
@@ -697,6 +698,33 @@ class DailyActivityReportController extends Controller
                 } else {
                     $uniqueGroupEmp = collect($getEmployee)->groupBy($request['report_group'], true);
                 }
+            }
+
+            if(isset($input['export']) && $input['report_type'] == 'employee'){
+
+                $dataRe['uniqueGroups'] = $uniqueGroups;
+                $dataRe['format'] = $format;
+                $dataRe['getEmployee'] = $getEmployee;
+                $dataRe['input'] = $input;
+                $dataRe['totalEmployees'] = $totalEmployees;
+                $dataRe['unit'] = $unit;
+                $dataRe['location'] = $location;
+                $dataRe['line'] = $line;
+                $dataRe['floor'] = $floor;
+                $dataRe['department'] = $department;
+                $dataRe['designation'] = $designation;
+                $dataRe['line'] = $line;
+                $dataRe['floor'] = $floor;
+                $dataRe['area'] = $area;
+                $dataRe['uniqueGroupEmp'] = $uniqueGroupEmp;
+                $dataRe['subSection'] = $subSection;
+                $dataRe['section'] = $section;
+
+                
+                $filename = 'Employee report - '.$request['date'];
+                $filename .= '.xlsx';
+                return Excel::download(new DailyReportExport($dataRe, 'employee'), $filename);
+                
             }
 
             if ($input['report_type'] == 'ot') {

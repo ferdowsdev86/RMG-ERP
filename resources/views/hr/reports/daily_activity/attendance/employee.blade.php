@@ -7,6 +7,9 @@
 				$jsonUrl = json_encode($urldata);
 			@endphp
 			
+			@if(!isset($input['export']))
+			<a href='{{ url("hr/reports/daily-attendance-activity-report?$urldata")}}&export=excel' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 15px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
+			@endif
 			<div class="top_summery_section">
 				@if($input['report_format'] == 0 || ($input['report_format'] == 1 && $format != null))
 				<div class="page-header">
@@ -73,7 +76,7 @@
 		        </div>
 		        @else
 		        <div class="page-header-summery">
-        			<h2>Employeee  Summary Report </h2>
+        			<h2>Employee Summary Report </h2>
         			@if(isset($input['unit']))
         			<h4>Unit: {{ $unit[$input['unit']]['hr_unit_name'] }}</h4>
         			@endif

@@ -11,7 +11,7 @@ class ShiftHistory extends Model
 	protected $primaryKey = 'id';
     protected $guarded = [];
 
-    protected $appends = ['hr_shift_out_time','has_default_value', 'hr_shift_night_flag'];
+    protected $appends = ['hr_shift_out_time','has_default_value', 'hr_shift_night_flag', 'intime_range'];
 
     protected $dates = [
         'created_at', 'updated_at'

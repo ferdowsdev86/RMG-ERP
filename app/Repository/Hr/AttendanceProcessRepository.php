@@ -424,11 +424,11 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
         $row['otCount'] = ($value['as_ot']==1)?($data->ot??0):0;
         if($value['as_ot']==1){
             // check if Friday has extra OT
-            if($value['shift_roaster_status'] == 1 ){
+            //if($value['shift_roaster_status'] == 1 ){
                 $fridayOt = collect($this->getEmployeeSpecialInfo($value))->sum('ot_hour');
 
                 $row['otCount'] = $row['otCount'] + $fridayOt;
-            }
+            //}
 
             $diffExplode = explode('.', $row['otCount']);
             $minutes = (isset($diffExplode[1]) ? $diffExplode[1] : 0);

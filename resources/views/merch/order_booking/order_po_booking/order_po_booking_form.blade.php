@@ -51,6 +51,9 @@
             </ul><!-- /.breadcrumb -->
         </div>
 
+     <div class="page-content">
+                {{-- <input type="hidden" id="base_url" value="{{ url('/') }}"> --}}
+
         @include('inc/message')
         <form class="form-horizontal" role="form" id="orderPoBookingForm" method="post" action="{{ url('merch/order_po_booking/store') }}">
         	@csrf
@@ -86,7 +89,7 @@
 		                        	<option value="{{ $key}}">{{ $buyerList}}</option>
 			                        @endforeach
 			                        </select>
-			                        <label for="area">Buyer</label>
+			                        <label for="buyer_id">Buyer</label>
 			                    </div>    
 
 
@@ -137,7 +140,7 @@
 	                                    <th class="sticky-th">Supplier/Item</th>
 	                                    <th class="sticky-th">Required Quantity</th>
 	                                    <th class="sticky-th">Booking Quantity</th>
-	                                    <th class="sticky-th">Percentage</th>
+	                                    <th class="sticky-th">Percentage %</th>
 	                                    <th class="sticky-th">Delivery Date</th>
 	                                    <th class="sticky-th"></th>
 	                                </tr>
@@ -178,8 +181,11 @@
 										<th>Size</th>
 										<th>Gmt Qty</th>
 										<th>Req Qty</th>
+										<th>Currency</th>
+										<th>Booking <br>Qty</th>
+										<th>Booking <br>Unit Price</th>
 										<th>Total Value</th>
-										 <th>Booking Qty</th>
+										 
 									</tr>
 	                            </thead>
 	                            <tbody id="supplier_order_item_list"></tbody>
@@ -195,11 +201,16 @@
 	        </div>
 
         </form>
-
+     </div>
     </div>
 </div>
 
 @push('js')
+
+    <script src="{{ asset('assets/js/jquery-ui.js')}}"></script>
+
+    <script src="{{ asset('assets/js/costing.js')}}"></script>
+    
 	<script type="text/javascript">
 
 	// $(document).ready(function(){
@@ -470,6 +481,8 @@
                
             }
          }
+
+         // Total price 
 
 	</script>
 @endpush

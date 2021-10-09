@@ -147,13 +147,15 @@ order by  a.order_code*/
 
 // dd($unitId,$buyerId,$supId) ;
     // return $buyerId;
+
 $bookrequired = DB::table('mr_order_entry as a')
     ->select('a.unit_id',
     	     'a.mr_buyer_b_id',
-    	     'b.mr_material_category_mcat_id',
-    	     'b.mr_cat_item_id',
     	     'b.mr_supplier_sup_id',
     	     'a.order_id',
+    	      'b.id as mr_order_bom_costing_booking_id',
+    	     'b.mr_material_category_mcat_id',
+    	     'b.mr_cat_item_id',
     	     'a.order_code',
     	     'c.sup_name',
     	     'd.item_name',
@@ -177,6 +179,42 @@ $bookrequired = DB::table('mr_order_entry as a')
     ->get();
 
     // dd($bookrequired);
+
+    $booked=DB::table('mr_booking as a')
+            ->select('b.unit_id','b.mr_buyer_b_id','a.mr_supplier_sup_id','a.order_id','a.mr_order_bom_costing_booking_id',
+            	'a.mr_cat_item_mcat_id','a.mr_cat_item_id',
+            	DB::raw('sum(booking_qty) as total_booked'))
+            ->leftjoin('mr_order_entry as b','a.order_id','b.order_id')
+            ->groupBy(['b.unit_id','b.mr_buyer_b_id','a.mr_supplier_sup_id','a.order_id','a.mr_order_bom_costing_booking_id',
+            	'a.mr_cat_item_mcat_id','a.mr_cat_item_id'])
+             ->get()
+             ->toArray();
+
+    foreach ($bookrequired as $key => $b) {
+     	foreach ($booked as $key1 => $bs) {
+     		 // dd($b,$bs);
+     		if($b->mr_supplier_sup_id == $bs->mr_supplier_sup_id 
+     			&& $b->mr_cat_item_id == $bs->mr_cat_item_id
+     			&& $b->unit_id == $bs->unit_id
+     			&& $b->mr_buyer_b_id == $bs->mr_buyer_b_id
+     			&& $b->order_id == $bs->order_id
+				&& $b->mr_order_bom_costing_booking_id == $bs->mr_order_bom_costing_booking_id
+     			&& $b->mr_material_category_mcat_id == $bs->mr_cat_item_mcat_id
+     		  ){
+
+     			$b->totalBook = $bs->total_booked;
+     			$b->percentage = round(($bs->total_booked*100)/$b->req_qty,2);
+     			break;
+     		}else{
+     			$b->totalBook = 0;
+     			$b->percentage = 0;
+     		}
+     	}
+     }         
+
+
+   
+       // dd($bookrequired,$booked);
 
 
 
@@ -235,6 +273,7 @@ $bookrequired = DB::table('mr_order_entry as a')
     	'b.mr_cat_item_id',
     	'a.mr_buyer_b_id',
     	'b.order_id',
+    	'f.id as art_id',
     	'b.mr_supplier_sup_id',
     	'a.order_id',
     	'a.order_code',
@@ -398,6 +437,8 @@ $bookrequired = DB::table('mr_order_entry as a')
 
 	public function store(Request $request)
 	{
+
+		// dd($request->all());
 		try{
 			$randOrder = rand(0,10000);
 			 for ($i=0; $i<count($request->itemid); $i++) {
@@ -410,21 +451,26 @@ $bookrequired = DB::table('mr_order_entry as a')
                 }
 
                 $insert= DB::table('mr_booking')
-					->insert([
-					'mr_booking_id' =>$bookingID,
-					'mr_order_bom_costing_booking_id' => $bomId,
-					'mr_cat_item_id' => $itemid,
-					'mr_cat_item_mcat_id' => $request->maincatid[$i],
-					'mr_material_color_id' => $request->color[$i],
-					'size' => $request->size[$i],
-					'qty'=>$request->gmtqty[$i],
-					'req_qty'=>$request->req_qty[$i],
-					'booking_qty' => $request->bookqty[$i],
-					'value' => $request->total_Price[$i],
-					'mr_supplier_sup_id' => $request->mr_supplier_sup_id,
-					'delivery_date' => $request->delivery_date,
-					'order_id' => $request->orderid[$i]
-					]);
+				->insert([
+				'mr_booking_id' =>$bookingID,
+				'mr_order_bom_costing_booking_id' => $bomId,
+				'mr_cat_item_id' => $itemid,
+				'mr_cat_item_mcat_id' => $request->maincatid[$i],
+				'mr_material_color_id' => $request->color[$i],
+				'size' => $request->size[$i],
+				'qty'=>$request->gmtqty[$i],
+				'req_qty'=>$request->req_qty[$i],
+				'booking_qty' => $request->bookqty[$i],
+				'booking_value' => $request->booking_total_Price[$i],
+				'mr_supplier_sup_id' => $request->mr_supplier_sup_id,
+				'delivery_date' => $request->delivery_date,
+				'order_id' => $request->orderid[$i],
+				'booking_unit_price'=>$request->bookunitprice[$i],
+				'currency'=>$request->currency[$i],
+				'art_id'=>$request->aritcal_id[$i],
+				'created_by'=>auth()->user()->associate_id,
+
+				]);
 				
  			}
 

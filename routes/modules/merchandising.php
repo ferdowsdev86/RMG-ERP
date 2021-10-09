@@ -17,7 +17,7 @@ Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 * Style
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(){
+    Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(){
 	Route::get('/', 'StyleController@showList');
 	Route::get('/create', 'StyleController@showForm');
 	Route::get('/edit/{stl_id}', 'StyleController@editForm');
@@ -515,8 +515,13 @@ Route::post('merch/time_action/tna_generate_store', 'Merch\TimeAction\TnaOrderCo
 //Proforma Invoice
 Route::get('merch/proforma_invoice/', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
 Route::get('merch/proforma_invoice/form', 'Merch\ProformaInvoice\ProformaInvoiceController@showForm');
-Route::get('merch/proforma_invoice/getbookinglist', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingList');
-Route::get('merch/proforma_invoice/getbookingitem', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingItem');
+// Route::get('merch/proforma_invoice/getbookinglist', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingList');
+/// invoice ////
+Route::get('merch/proforma_invoice/getbookinglist', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingItemwise');
+
+///////
+
+Route::get('merch/proforma_invoice/getBookingItemPi', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingItemPi');
 Route::get('merch/proforma_invoice/edit/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@edit');
 Route::get('merch/proforma_invoice/delete/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@delete');
 Route::get('merch/proforma_invoice/view/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@view');

@@ -250,4 +250,19 @@ $(document).on('click', '.ok-cal', function(event) {
     $("#cal-input").val('');
 });
 
+$(document).on('change keyup blur', '.changesNoBook', function(event) {
+    
+    var index = $(this).parent().parent();
+    var bookqty = index.find(".bookqty").val();
+    var bookunitprice = index.find(".bookunitprice").val();
+    bookqty = (isNaN(bookqty) || bookqty == '')?'0':bookqty;
+    bookunitprice = (isNaN(bookunitprice) || bookunitprice == '')?'0':bookunitprice;
+
+    var total_value=parseFloat(parseFloat(bookqty)+parseFloat(bookunitprice)).toFixed(2);
+    
+    $(this).parent().parent().find(".booking_total_Price").val(total_value);
+    // console.log(bookunitprice);
+
+});
+
 

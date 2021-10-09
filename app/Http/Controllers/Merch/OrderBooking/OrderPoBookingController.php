@@ -273,6 +273,7 @@ $bookrequired = DB::table('mr_order_entry as a')
     	'b.mr_cat_item_id',
     	'a.mr_buyer_b_id',
     	'b.order_id',
+    	'f.id as art_id',
     	'b.mr_supplier_sup_id',
     	'a.order_id',
     	'a.order_code',
@@ -436,6 +437,8 @@ $bookrequired = DB::table('mr_order_entry as a')
 
 	public function store(Request $request)
 	{
+
+		// dd($request->all());
 		try{
 			$randOrder = rand(0,10000);
 			 for ($i=0; $i<count($request->itemid); $i++) {
@@ -448,21 +451,26 @@ $bookrequired = DB::table('mr_order_entry as a')
                 }
 
                 $insert= DB::table('mr_booking')
-					->insert([
-					'mr_booking_id' =>$bookingID,
-					'mr_order_bom_costing_booking_id' => $bomId,
-					'mr_cat_item_id' => $itemid,
-					'mr_cat_item_mcat_id' => $request->maincatid[$i],
-					'mr_material_color_id' => $request->color[$i],
-					'size' => $request->size[$i],
-					'qty'=>$request->gmtqty[$i],
-					'req_qty'=>$request->req_qty[$i],
-					'booking_qty' => $request->bookqty[$i],
-					'value' => $request->total_Price[$i],
-					'mr_supplier_sup_id' => $request->mr_supplier_sup_id,
-					'delivery_date' => $request->delivery_date,
-					'order_id' => $request->orderid[$i]
-					]);
+				->insert([
+				'mr_booking_id' =>$bookingID,
+				'mr_order_bom_costing_booking_id' => $bomId,
+				'mr_cat_item_id' => $itemid,
+				'mr_cat_item_mcat_id' => $request->maincatid[$i],
+				'mr_material_color_id' => $request->color[$i],
+				'size' => $request->size[$i],
+				'qty'=>$request->gmtqty[$i],
+				'req_qty'=>$request->req_qty[$i],
+				'booking_qty' => $request->bookqty[$i],
+				'booking_value' => $request->booking_total_Price[$i],
+				'mr_supplier_sup_id' => $request->mr_supplier_sup_id,
+				'delivery_date' => $request->delivery_date,
+				'order_id' => $request->orderid[$i],
+				'booking_unit_price'=>$request->bookunitprice[$i],
+				'currency'=>$request->currency[$i],
+				'art_id'=>$request->aritcal_id[$i],
+				'created_by'=>auth()->user()->associate_id,
+
+				]);
 				
  			}
 

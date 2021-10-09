@@ -28,6 +28,14 @@
         font-size: 12px;
         font-weight: bold;
     }
+    .dropdown-menu{
+      min-width: 60px !important;
+    }
+
+    .dropdown-toggle::after{
+      display: none;
+      content: "none";
+    }
 </style>
 @endpush
 <div class="main-content">

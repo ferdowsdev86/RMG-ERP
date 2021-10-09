@@ -256,7 +256,7 @@
                                     @foreach ($bookingDetails as $booking )
                                     @php
                                         $totalBooking +=$booking->booking_qty;
-                                        $totalPrice +=$booking->value;
+                                        $totalPrice +=$booking->booking_value;
                                         
                                     @endphp
                                         <tr class="text-center">

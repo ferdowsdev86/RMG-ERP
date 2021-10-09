@@ -2091,7 +2091,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 		'a.mr_booking_id',
 		'a.booking_qty',
 		'a.size',
-		'a.value',
+		'a.booking_value',
 		'k.hr_unit_name',
 		'k.hr_unit_address',
 		'k.hr_unit_telephone',

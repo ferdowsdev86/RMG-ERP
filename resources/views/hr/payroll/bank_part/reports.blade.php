@@ -63,6 +63,7 @@
 		                    <th class="capitalize">{{ $input['pay_status']}} Account No.</th>
 		                    <th>Unit</th>
 		                    <th>Location</th>
+		                    <th>Department</th>
 		                    <th>Routing Number</th>
 		                </tr>
 		            </thead>
@@ -86,6 +87,7 @@
 				            	</td>
 				            	<td>{{ $unit[$employee->as_unit_id]['hr_unit_short_name']??'' }}</td>
 				            	<td>{{ $location[$employee->as_location]['hr_location_short_name']??'' }}</td>
+				            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
 				            	<td>
 				            		@php
 				            			$accNoExplode = explode('.', $employee->bank_no);
@@ -100,11 +102,11 @@
 
 			            		<td style="text-align:right;"><b>{{ ($salarySum) }}</b></td>
 			            		<td style="text-align:right;"><b>{{ ($tds) }}</b></td>
-			            		<td colspan="4"> &nbsp;</td>
+			            		<td colspan="5"> &nbsp;</td>
 			            	</tr>
 		            @else
 			            <tr>
-			            	<td colspan="10" class="text-center">No Employee Found!</td>
+			            	<td colspan="11" class="text-center">No Employee Found!</td>
 			            </tr>
 		            @endif
 		            </tbody>

@@ -534,6 +534,7 @@ class SalaryRepository implements SalaryInterface
                         }
                         
                         if($master != null){
+                            
                             $typeTwoDateM = array_merge($presentOtDate, $festivalDate);
                             $typeTwoDate = array_unique($typeTwoDateM);
                             
@@ -545,6 +546,14 @@ class SalaryRepository implements SalaryInterface
                             ->where('hr_salary_adjust_master.year', $year)
                             ->where('hr_salary_adjust_details.type', 2)
                             ->whereNotIn('hr_salary_adjust_details.date', $typeTwoDate)
+                            ->delete();
+                        }else{
+                            SalaryAdjustDetails::
+                            join('hr_salary_adjust_master', 'hr_salary_adjust_details.salary_adjust_master_id', 'hr_salary_adjust_master.id')
+                            ->where('hr_salary_adjust_master.associate_id', $getEmployee->associate_id)
+                            ->where('hr_salary_adjust_master.month', $month)
+                            ->where('hr_salary_adjust_master.year', $year)
+                            ->where('hr_salary_adjust_details.type', 2)
                             ->delete();
                         } 
                     }else{    

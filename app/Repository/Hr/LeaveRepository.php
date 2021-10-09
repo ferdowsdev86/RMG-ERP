@@ -103,7 +103,8 @@ class LeaveRepository
                     'leave_to'     => $dt,
                     'leave_status' => 1,
                     'leave_applied_date' => $request->leave_applied_date??date('Y-m-d'),
-                    'leave_comment'=> $request->leave_comment??''
+                    'leave_comment'=> $request->leave_comment??'',
+                    'created_by' => auth()->user()->id
                 ];
 
                 // check leave is previous month
@@ -152,7 +153,7 @@ class LeaveRepository
             }
 
             DB::commit();
-            return back()->with('success', 'Leave succesfully entry');
+            return back()->with('success', 'Leave successfully entry');
         } catch (\Exception $e) {
             DB::rollback();
             $bug = $e->getMessage();

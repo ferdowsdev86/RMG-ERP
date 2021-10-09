@@ -154,7 +154,7 @@
   </div>
 @endsection
   {{--  --}}
-@include('common.right-modal')
+@include('hr.common.right-modal')
 @include('common.right-navbar')
 
 @push('js')

@@ -53,7 +53,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->specialOTCheck();
+        return $this->unitTransfer();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -2249,7 +2249,7 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId =20589; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $asId =19663; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2021;
         $month = '09';
         $totalDay = 23;
@@ -2455,27 +2455,82 @@ class TestXYZController extends Controller
     }
 
     public function unitTransfer(){
-        $getData = array();
-
-        foreach($getData as $data){
-            $associate = $data[0];
-            $floor = $data[1];
-            $line = $data[2];
+        $getData = array(
+            '21A109009N' => array('Line' => '26'),
+            '21C110484N' => array('Line' => '22'),
+            '21C110591N' => array('Line' => '26'),
+            '21C110593N' => array('Line' => '24'),
+            '21C111147N' => array('Line' => '24'),
+            '21D111208N' => array('Line' => '22'),
+            '21D111312N' => array('Line' => '22'),
+            '21E111697N' => array('Line' => '23'),
+            '21E111728N' => array('Line' => '23'),
+            '21E111782N' => array('Line' => '21'),
+            '21E111881N' => array('Line' => '23'),
+            '21F112965N' => array('Line' => '24'),
+            '21F113239N' => array('Line' => '26'),
+            '21F113392N' => array('Line' => '26'),
+            '21F113429N' => array('Line' => '24'),
+            '21F113433N' => array('Line' => '21'),
+            '21H113937N' => array('Line' => '24'),
+            '21H114130N' => array('Line' => '24'),
+            '18J100517N' => array('Line' => '26'),
+            '20K106799N' => array('Line' => '21'),
+            '20K106850N' => array('Line' => '23'),
+            '19F100717N' => array('Line' => '26'),
+            '19M106576N' => array('Line' => '24'),
+            '19F101187N' => array('Line' => '26'),
+            '89M100566N' => array('Line' => '24'),
+            '20M108385N' => array('Line' => '26'),
+            '20M108397N' => array('Line' => '21'),
+            '19J101231N' => array('Line' => '26'),
+            '20M108626N' => array('Line' => '21'),
+            '20M108737N' => array('Line' => '26'),
+            '20M108785N' => array('Line' => '23'),
+            '16H100390N' => array('Line' => '26'),
+            '09F100490N' => array('Line' => '22'),
+            '09M100971N' => array('Line' => '22'),
+            '19C101126N' => array('Line' => '23'),
+            '03F100574N' => array('Line' => '22'),
+            '15C100478N' => array('Line' => '26'),
+            '13B100847N' => array('Line' => '22'),
+            '10F100582N' => array('Line' => '24'),
+            '96K101310N' => array('Line' => '26'),
+            '18G100078N' => array('Line' => '22'),
+            '19F100274N' => array('Line' => '23'),
+            '19F100260N' => array('Line' => '23'),
+            '12L100199N' => array('Line' => '24'),
+            '20L108010N' => array('Line' => '26'),
+            '16D100153N' => array('Line' => '26'),
+            '16J100887N' => array('Line' => '26'),
+            '16J100095N' => array('Line' => '21'),
+            '17A101036N' => array('Line' => '21'),
+            '21B109347N' => array('Line' => '25'),
+            '12L101037N' => array('Line' => '24'),
+            '18A100820N' => array('Line' => '23'),
+            '06C100151N' => array('Line' => '21'),
+        );
+        $unit = 5;
+        $location = 10;
+        $da = [];
+        foreach($getData as $key=> $data){
+            $associate = $key;
+            $line = $data['Line'];
             // get Floor
             $getfloor = '';
-            if($floor != '' && $floor != null){
-                $getfloor = DB::table('hr_floor')
-                ->where('hr_floor_unit_id', 1)
-                ->where('hr_floor_name', $floor)
-                ->pluck('hr_floor_id')
-                ->first();
-            }
+            // if($floor != '' && $floor != null){
+            //     $getfloor = DB::table('hr_floor')
+            //     ->where('hr_floor_unit_id', 1)
+            //     ->where('hr_floor_name', $floor)
+            //     ->pluck('hr_floor_id')
+            //     ->first();
+            // }
 
             // get Line
             $getline = '';
             if($line != '' && $line != null){
                 $getline = DB::table('hr_line')
-                ->where('hr_line_unit_id', 1)
+                ->where('hr_line_unit_id', $unit)
                 ->where('hr_line_name', $line)
                 ->first();
                 if($getline != null){
@@ -2483,19 +2538,23 @@ class TestXYZController extends Controller
                     $getline = $getline->hr_line_id;
                 }
             }
-            
-            $d = [
-                'as_unit_id' => 1,
-                'as_location' => 6,
-                'as_floor_id' => $getfloor,
-                'as_line_id' => $getline
-            ];
+            if($getfloor != '' && $getline != ''){
+                $d = [
+                    'as_unit_id' => $unit,
+                    'as_location' => $location,
+                    'as_floor_id' => $getfloor,
+                    'as_line_id' => $getline
+                ];
 
-            DB::table('hr_as_basic_info')
-            ->where('associate_id', $associate)
-            ->update($d);
+                DB::table('hr_as_basic_info')
+                ->where('associate_id', $associate)
+                ->update($d);
+            }else{
+                $da[] = $key;
+            }
+            
         }
-        return 'success';
+        return $da;
     }
 
     public function attendanceEmployeeList()
@@ -3774,7 +3833,7 @@ class TestXYZController extends Controller
         ->select('m.associate_id', 'b.as_status', 'm.month', 'm.year', 'd.date', 'd.amount', 'b.as_unit_id')
         ->join('hr_as_basic_info AS b', 'm.associate_id', 'b.associate_id')
         ->join('hr_salary_adjust_details AS d', 'm.id', 'd.salary_adjust_master_id')
-        ->where('m.month', '08')
+        ->where('m.month', '09')
         ->where('m.year', '2021')
         ->whereIn('b.as_unit_id', [1,4,5])
         ->get();
@@ -4044,5 +4103,30 @@ class TestXYZController extends Controller
         }
 
         return "success";
+    }
+
+    public function exlkd($value='')
+    {
+        $data = [];
+        $getEmployee = DB::table('hr_as_basic_info')
+        ->select('associate_id', 'as_id')
+        ->whereIn('as_unit_id', [1,4,5])
+        ->where('as_status', 1)
+        ->get()
+        ->keyBy('associate_id');
+        $d = [];
+        foreach ($data as $key => $value) {
+            $emp = $getEmployee[$key];
+            $att = DB::table('hr_attendance_mbm')
+            ->where('as_id', $emp->as_id)
+            ->where('in_date', $value['Date'])
+            ->first();
+
+            if($att == null){
+                $d[] = $key;
+            }
+        }
+        return $d;
+
     }
 }

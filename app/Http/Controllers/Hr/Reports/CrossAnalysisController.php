@@ -105,7 +105,7 @@ class CrossAnalysisController extends Controller
             $data['section'] = section_by_id();
             $data['subSection'] = subSection_by_id();
             $data['designation'] = designation_by_id();
-            
+            $data['input'] = $input; 
             // benefit
             
             $getBenefit = DB::table('hr_benefits')
@@ -119,7 +119,7 @@ class CrossAnalysisController extends Controller
                 $selectMonth = $exYearMonth[1];
 
                 $queryEmpData = DB::table('hr_as_basic_info')
-                    ->select('associate_id', 'as_doj', 'as_name', 'as_pic', 'as_status', 'as_status_date', 'as_unit_id', 'as_section_id', 'as_subsection_id', 'as_designation_id', 'as_department_id', 'as_location', 'as_area_id', 'as_ot');
+                    ->select('associate_id', 'as_doj', 'as_name', 'as_pic', 'as_status', 'as_status_date', 'as_unit_id', 'as_section_id', 'as_subsection_id', 'as_designation_id', 'as_department_id', 'as_location', 'as_area_id', 'as_ot', 'as_gender');
                 if($input['selec_type'] == 'join'){
                     $queryEmpData->where(DB::raw('DATE_FORMAT(as_doj, "%Y-%m")'), $input['selec_month'])
                         ->where($input['report_group'], $input['selected']);
@@ -176,11 +176,22 @@ class CrossAnalysisController extends Controller
                             $q->as_pic = $getEmpDe->as_pic;
                             $q->as_status = $getEmpDe->as_status;
                             $q->as_status_date = $getEmpDe->as_status_date;
+                            $q->as_gender = $getEmpDe->as_gender;
                         }
                         return $q;
                     });
                 }
-                $getDataInfo = collect($getDataInfo)->groupBy('as_unit_id', true);
+
+                $data['getDataInfo'] = collect($getDataInfo)->groupBy('as_unit_id', true);
+
+                $data['unitSum'] = collect($data['getDataInfo'])->map(function($q){
+                    return (object)[
+                        'salary' => $q->sum('gross'),
+                        'emp' => $q->count()
+                    ];
+                });
+                
+                return view('hr.reports.cross_analysis.layer_list_report', $data)->render();
                 
             }
             
@@ -272,7 +283,7 @@ class CrossAnalysisController extends Controller
                     });
                 });
             
-            $data['input'] = $input; 
+            
             $data['format'] = $input['report_group'];     
             $data['type'] = 'success';
             return view('hr.reports.cross_analysis.report', $data);

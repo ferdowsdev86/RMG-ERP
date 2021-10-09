@@ -346,9 +346,9 @@
     	var input = $("#filterForm").serialize() + '&' + $("#formReport").serialize();
     	var pareUrl = input+part;
     	console.log(pareUrl);
-    	$("#modal-title-right-group").html(' '+body+' Cross Analysis Details');
-    	$('#right_modal_lg-group').modal('show');
-    	$("#content-result-group").html(loaderContent);
+    	$("#modal-title-common").html(' '+body+' Cross Analysis Details');
+    	$('#right_modal_common').modal('show');
+    	$("#content-result-common").html(loaderContent);
     	$.ajax({
           url: mainurl+pareUrl,
           data: {
@@ -359,14 +359,14 @@
 	        //   'X-CSRF-TOKEN': '{{ csrf_token() }}',
 	        // },
           success: function(response){
-          	console.log(response);
-              // if(response !== 'error'){
-              // 	setTimeout(function(){
-              // 		$("#content-result-group").html(response);
-              // 	}, 1000);
-              // }else{
-              // 	console.log(response);
-              // }
+          	// console.log(response);
+              if(response !== 'error'){
+              	setTimeout(function(){
+              		$("#content-result-common").html(response);
+              	}, 1000);
+              }else{
+              	console.log(response);
+              }
           }
       });
 
@@ -482,3 +482,4 @@
     @endforeach
     @endif
 </script>
+

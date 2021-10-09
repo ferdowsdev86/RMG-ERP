@@ -122,7 +122,7 @@
 
 
                                     <div class="form-group has-float-label select-search-group has-required">
-                                            {{ Form::select('buyer', $buyer,$input['buyer']??null, ['placeholder'=>'Select Buyer', 'class'=> 'col-xs-12 form-control', 'id'=>"b_id", 'required' => 'required']) }}
+                                            {{ Form::select('buyer', $buyer,$input['buyer']??null, ['placeholder'=>'Select Buyer', 'class'=> 'col-xs-12 form-control', 'id'=>"b_id"]) }}
                                             <label for="b_id" >Buyer </label>
 
                                     </div>
@@ -213,6 +213,8 @@
                             <th>Total Wash Send</th>
                             <th>Total Wash Receive</th>
                             <th>Total Finishing</th>
+                            <th>Total Packing</th>
+                            <th>Total Ship</th>
                         </tr>
                     </thead>    
                     <tbody>
@@ -231,6 +233,8 @@
                             <td> {{$data->wash_send}}</td>
                             <td> {{$data->wash_received}}</td>
                             <td> {{$data->fns_output}}</td>
+                            <td> {{$data->pack_qty}}</td>
+                            <td> {{$data->ship_qty}}</td>
                         </tr>
                     @endforeach    
                     </tbody>
@@ -242,7 +246,7 @@
         	</div>
         </div>
 
-                      	
+                  	
 
     </div> 
 </div>       
@@ -258,3 +262,5 @@
     </script>
 @endpush
 @endsection
+
+

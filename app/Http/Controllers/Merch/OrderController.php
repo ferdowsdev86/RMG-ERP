@@ -51,8 +51,8 @@ class OrderController extends Controller
             $season = season_by_id();
             $productType = product_type_by_id();
             $brand = brand_by_id();
-            $unitList = unit_by_id();
-            //$unitList = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id')->toArray();
+            //$unitList = unit_by_id();
+            $unitList = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id')->toArray();
             $buyerList = buyer_by_id();
             $reservation = Reservation::getReservationForOrder((array)$style);
             // dd($reservation);
@@ -426,12 +426,15 @@ class OrderController extends Controller
 
      public function monthReservatiionCheck(Request $request)
     {
-          // dd($request->all());
-          $style_info = Style::getStyleIdWiseStyleInfo($request->stl_id, ['stl_id', 'stl_no', 'prd_type_id', 'mr_season_se_id', 'stl_year', 'mr_brand_br_id', 'mr_buyer_b_id', 'unit_id', 'stl_product_name']);
+           //dd($request->all());
+        //   $style_info = Style::getStyleIdWiseStyleInfo($request->stl_id, ['stl_id', 'stl_no', 'prd_type_id', 'mr_season_se_id', 'stl_year', 'mr_brand_br_id', 'mr_buyer_b_id', 'unit_id', 'stl_product_name']);
+          $style_info = Style::getStyleIdWiseStyleInfo($request->stl_id, ['stl_id', 'stl_no', 'prd_type_id', 'mr_season_se_id', 'stl_year', 'mr_brand_br_id', 'mr_buyer_b_id', 'stl_product_name']);
           $style_info->mnthyr=$request->mnthyr;
+          $style_info->unit_id=$request->unit;
            // dd($style_info);
 
           $reservation = Reservation::getReservationForOrderEntyr((array)$style_info);
+          //dd($reservation );
            if($reservation!=null){
               $order = OrderEntry::getResIdWiseOrder($reservation->id);
               $orderQty = $order->sum??0;

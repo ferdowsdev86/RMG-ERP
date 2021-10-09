@@ -15,9 +15,16 @@ class productionUpdateControllar extends Controller
 
 
     	// $prodUpdate=DB::table('production_infos')->first();
+
     	$prodUpdate=DB::table('production_infos as a')
                 ->select('a.mbm_order','a.unit','a.buyer', 'a.style','a.item','a.po','a.del_date' ,'a.po_qty', 
-                	DB::raw('SUM(a.day_cut) as total_cut'),DB::raw('SUM(a.sew_output) as total_sew'),DB::raw('SUM(a.wash_send) as wash_send'),DB::raw('SUM(a.wash_received) as wash_received'),DB::raw('SUM(a.fns_output) as fns_output'))
+                	DB::raw('SUM(a.day_cut) as total_cut'),
+                	DB::raw('SUM(a.sew_output) as total_sew'),
+                	DB::raw('SUM(a.wash_send) as wash_send'),
+                	DB::raw('SUM(a.wash_received) as wash_received'),
+                    DB::raw('SUM(a.fns_output) as fns_output'),
+                    DB::raw('SUM(a.pack_qty) as pack_qty'),
+                    DB::raw('SUM(a.ship_qty) as ship_qty'))
                 ->groupBy(['a.mbm_order','a.unit','a.buyer', 'a.style','a.item','a.po','a.del_date' ,'a.po_qty'])
                 // ->where(DB::raw("(DATE_FORMAT(a.del_date,'%F'))"), "=",8)
                 ->where(DB::raw("(DATE_FORMAT(a.del_date,'%Y'))"),'=',$request->year)

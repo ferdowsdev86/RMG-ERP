@@ -223,7 +223,8 @@ class CostingController extends Controller
 
     	$input = $request->all();
     	$data['type'] = 'error';
-    	 //return $input;
+    	 // return $input;
+    	// dd($input);
     	DB::beginTransaction();
     	try {
     		// BOM costing update
@@ -241,7 +242,8 @@ class CostingController extends Controller
             			'precost_fob' => $input['precost_fob'][$i],
             			'precost_lc' => $input['precost_lc'][$i],
             			'precost_freight' => $input['precost_freight'][$i],
-            			'precost_unit_price' => $input['precost_unit_price'][$i]
+            			'precost_unit_price' => $input['precost_unit_price'][$i],
+            			'pertotal' => $input['pertotal'][$i]
             		];
 
             		$updateCosting[] =

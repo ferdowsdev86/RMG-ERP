@@ -306,19 +306,20 @@
             var chart = new ApexCharts(document.querySelector("#mbm-monthly-capacity"), options);
             chart.render();
       })
-      jQuery("#ceil-monthly-capacity").length && am4core.ready(function() {
+
+       jQuery("#ceil-monthly-capacity").length && am4core.ready(function() {
         var options = {
               series: [{
-                name: 'Orders',
-                data: @php echo json_encode(array_values($unitWiseOrder[2])); @endphp
+                name: 'Orders ',
+                data: @php echo json_encode(array_values($unitWiseOrder[3])); @endphp
               },{
                 name: 'Reservation (k) ',
-                data: @php echo json_encode(array_values($unitWiseReservation[2])); @endphp
-              },{
+                data: @php echo json_encode(array_values($unitWiseReservation[3])); @endphp
+              }, {
                 name: 'Capacity ',
-                data: @php echo json_encode(array_values($unitWiseCapacity[2])); @endphp
+                data: @php echo json_encode(array_values($unitWiseCapacity[3])); @endphp
               }],
-          colors: ['#089bab','#43cc0b','#FC9F5B'],
+            colors: ['#089bab','#43cc0b','#FC9F5B'],
               chart: {
               type: 'bar',
               height: 350,
@@ -346,7 +347,7 @@
               },
             },
             xaxis: {
-              categories:  @php echo json_encode(array_values($unitWiseMonth[2])); @endphp,
+              categories: @php echo json_encode(array_values($unitWiseMonth[3])); @endphp,
             },
             /*yaxis:{
                 labels: {
@@ -366,7 +367,10 @@
 
             var chart = new ApexCharts(document.querySelector("#ceil-monthly-capacity"), options);
             chart.render();
-      })
+      })  
+
+       
+     
       jQuery("#aql-monthly-capacity").length && am4core.ready(function() {
         var options = {
               series: [{

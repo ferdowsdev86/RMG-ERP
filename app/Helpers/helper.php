@@ -7,6 +7,7 @@ use App\Models\Hr\BonusType;
 use App\Models\Hr\Department;
 use App\Models\Hr\Designation;
 use App\Models\Hr\EarnedLeave;
+use App\Models\Hr\EmpType;
 use App\Models\Hr\Floor;
 use App\Models\Hr\HrMonthlySalary;
 use App\Models\Hr\Leave;
@@ -1277,6 +1278,15 @@ if(!function_exists('bill_type_by_id')){
     }
 }
 
+if(!function_exists('emp_type_by_id')){
+    function emp_type_by_id()
+    {
+        return  Cache::remember('emp_type_by_id', Carbon::now()->addHour(24), function () {
+            return EmpType::get()->keyBy('emp_type_id')->toArray();
+        });
+    }
+}
+
 
 if(!function_exists('cached_shift_code')){
     function cached_shift_code()
@@ -1343,6 +1353,16 @@ if(!function_exists('bank_routing')){
             return DB::table('bank_branch')->get()->keyBy('branch_code')->toArray();
         });
 
+    }
+}
+
+if(!function_exists('module_name')){
+    function module_name()
+    {
+        return [
+            'HR'=>'HR',
+            'Merchandising'=>'Merchandising'
+        ];
     }
 }
 

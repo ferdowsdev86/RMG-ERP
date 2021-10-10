@@ -1717,3 +1717,6 @@ Route::post('hr/audit/action/end-of-job', 'Audit\Hr\EndOfJobAuditController@acti
 Route::get('hr/preview/maternity-benefits/{id}', 'Hr\Operation\MaternityPaymentController@previewBenefits');
 Route::get('hr/preview/end-of-job-benefits/{id}', 'Hr\Payroll\BenefitsCalculationController@previewBenefits');
 Route::get('hr/preview/partial-salary', 'Hr\Reports\SalaryReportController@previewSalary');
+
+// approval process
+Route::resource('hr/administrator/approval-process', 'ApprovalProcessController');

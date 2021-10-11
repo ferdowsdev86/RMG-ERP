@@ -292,6 +292,7 @@ if(!function_exists('convert_number_to_words')){
         $negative    = 'negative ';
         $decimal     = ' point ';
         $cents     = ' cent';
+        $currency    = ' dollar';
         $dictionary  = array(
             0                   => 'zero',
             1                   => 'one',
@@ -364,6 +365,7 @@ if(!function_exists('convert_number_to_words')){
                 if ($units) {
                     $string .= $hyphen . $dictionary[$units];
                 }
+                $string .= $currency;
                 break;
             case $number < 1000:
                 $hundreds  = $number / 100;

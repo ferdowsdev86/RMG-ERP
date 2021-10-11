@@ -15,17 +15,13 @@
                   </h6>
             </div>
             <div class="panel-body"> 
-               <table id="process" class="table table-hover table-borderd ">
+               <table id="process" class="table table-striped table-bordered table-head w-100">
                   <thead>
                      <tr>
                         <th>SL</th>
                         <th>Module</th>
                         <th>Process Name</th>
-                        <th>Label Serial</th>
                         <th>Label Name</th>
-                        <th>Min Designation</th>
-                        <th>Max Designation</th>
-                        <th>Status</th>
                         <th>Action</th>
                      </tr>
                   </thead>
@@ -55,88 +51,82 @@
     <script src="{{ asset('assets/js/jquery-ui.js')}}"></script>
    <script src="{{ asset('plugins/DataTables/datatables.min.js') }}"></script>
    <script type="text/javascript">
-   // $(document).ready(function(){ 
-   //    var searchable = [0,1,2];
-   //     $('#users').DataTable({
-   //         order: [], //reset auto order
-   //         processing: true,
-   //         responsive: true,
-   //         serverSide: true,
-   //         pagingType: "full_numbers", 
-   //         ajax: {
-   //             url: '{!! url("hr/adminstrator/user/list") !!}',
-   //             type: "POST",
-   //             headers: {
-   //                   'X-CSRF-TOKEN': '{{ csrf_token() }}'
-   //             } 
-   //         }, 
-   //         dom: "lBftrip",
-   //         buttons: [   
-   //             {
-   //                 extend: 'csv', 
-   //                 className: 'btn-sm btn-success',
-   //                 exportOptions: {
-   //                     columns: ':visible'
-   //                 },
-   //                 title: 'MBM ERP user List'
-   //             }, 
-   //             {
-   //                 extend: 'excel', 
-   //                 className: 'btn-sm btn-warning',
-   //                 exportOptions: {
-   //                     columns: ':visible'
-   //                 },
-   //                 title: 'MBM ERP user List'
-   //             }, 
-   //             {
-   //                 extend: 'pdf', 
-   //                 className: 'btn-sm btn-primary', 
-   //                 exportOptions: {
-   //                     columns: ':visible'
-   //                 },
-   //                 title: 'MBM ERP user List'
-   //             }, 
-   //             {
-   //                 extend: 'print', 
-   //                 className: 'btn-sm btn-default',
-   //                 exportOptions: {
-   //                     columns: ':visible'
-   //                 },
-   //                 title: 'MBM ERP user List' 
-   //             } 
-   //         ], 
-   //         columns: [  
-   //             {data: 'associate_id', name: 'associate_id'}, 
-   //             {data: 'name', name: 'name'}, 
-   //             {data: 'email',  name: 'email'}, 
-   //             /*{data: 'units', name: 'units'}, */ 
-   //             {data: 'roles', name: 'roles'}, 
-   //             /*{data: 'buyer', name: 'buyer'},  
-   //             {data: 'management', name: 'management'},  */
-   //             {data: 'action', name: 'action', orderable: false, searchable: false}
-   //         ], 
-   //          initComplete: function () {   
-   //          var api =  this.api();
+   $(document).ready(function(){ 
+      var searchable = [1,2];
+       $('#process').DataTable({
+           order: [], //reset auto order
+           processing: true,
+           responsive: true,
+           serverSide: true,
+           pagingType: "full_numbers", 
+           ajax: {
+               url: '{!! url("hr/administrator/approval-process-list") !!}',
+               type: "GET", 
+           }, 
+           dom: "lBftrip",
+           buttons: [   
+               {
+                   extend: 'csv', 
+                   className: 'btn-sm btn-success',
+                   exportOptions: {
+                       columns: ':visible'
+                   },
+                   title: 'Approval List'
+               }, 
+               {
+                   extend: 'excel', 
+                   className: 'btn-sm btn-warning',
+                   exportOptions: {
+                       columns: ':visible'
+                   },
+                   title: 'Approval List'
+               }, 
+               {
+                   extend: 'pdf', 
+                   className: 'btn-sm btn-primary', 
+                   exportOptions: {
+                       columns: ':visible'
+                   },
+                   title: 'Approval List'
+               }, 
+               {
+                   extend: 'print', 
+                   className: 'btn-sm btn-default',
+                   exportOptions: {
+                       columns: ':visible'
+                   },
+                   title: 'Approval List' 
+               } 
+           ], 
+           columns: [
+               {data: 'DT_RowIndex', name: 'DT_RowIndex'},  
+               {data: 'module', name: 'module'}, 
+               {data: 'name', name: 'name'}, 
+               {data: 'labelname',  name: 'labelname'}, 
+               {data: 'action', name: 'action', orderable: false, searchable: false}
+           ], 
+            initComplete: function () {   
+            var api =  this.api();
 
-   //          // Apply the search 
-   //          api.columns(searchable).every(function () {
-   //              var column = this; 
-   //              var input = document.createElement("input"); 
-   //              input.setAttribute('placeholder', $(column.header()).text());
-   //              input.setAttribute('style', 'width: 120px; height:25px; border:1px solid whitesmoke;');
+            // Apply the search 
+            api.columns(searchable).every(function () {
+                var column = this; 
+                var input = document.createElement("input"); 
+                input.setAttribute('placeholder', $(column.header()).text());
+                input.setAttribute('style', 'width: 120px; height:25px; border:1px solid whitesmoke;');
 
-   //              $(input).appendTo($(column.header()).empty())
-   //              .on('keyup', function () {
-   //                  column.search($(this).val(), false, false, true).draw();
-   //              });
+                $(input).appendTo($(column.header()).empty())
+                .on('keyup', function () {
+                    column.search($(this).val(), false, false, true).draw();
+                });
 
-   //              $('input', this.column(column).header()).on('click', function(e) {
-   //                  e.stopPropagation();
-   //              });
-   //          });
-   //       } 
-   //     }); 
-   // }); 
+                $('input', this.column(column).header()).on('click', function(e) {
+                    e.stopPropagation();
+                });
+            });
+         } 
+       }); 
+   }); 
    let designation = @json($designation);
    let emp_type = @json($emp_type);
    </script>

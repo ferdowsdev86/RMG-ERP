@@ -21,7 +21,7 @@ class CreateApprovalProcessTable extends Migration
             $table->integer('updated_by')->nullable();
             $table->timestamps();
             $table->softDeletes();
-            $table->unique('name', 'module');
+            $table->unique(['name', 'module']);
         });
     }
 

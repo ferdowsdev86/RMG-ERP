@@ -8,9 +8,15 @@
 				    <input type="hidden" name="_token" value="{{ csrf_token() }}" />
 				    <div class="row">
 		                <div class="col-md-12 ml-auto mr-auto">
-		                    
+		                    @php
+		                    	if(isset($process) && $process != null){
+		                    		$readonly = 'readonly';
+		                    	}else{
+		                    		$readonly = '';
+		                    	}
+		                    @endphp
 		                    <div class="form-group has-float-label has-required select-search-group">
-		                       {{ Form::select('module', module_name(),'HR', ['id'=>'module', 'class'=> 'form-control select-search no-select', 'data-validation'=>'required', 'placeholder'=>'Choose Module']) }}
+		                       {{ Form::select('module', module_name(),$process->module??'HR', ['id'=>'module', 'class'=> 'form-control select-search no-select', 'data-validation'=>'required', 'placeholder'=>'Choose Module', $readonly]) }}
 		                        <label for="module">Module</label> 
 		                    </div>
 		                </div>
@@ -18,7 +24,7 @@
 		                <div class="col-md-12 ml-auto mr-auto">
 		                    
 		                    <div class="form-group has-float-label has-required">
-		                        <input type="text" name="name" id="process-name" class="form-control" placeholder="Enter process name"  required="required" autocomplete="off">
+		                        <input type="text" name="name" id="process-name" class="form-control" placeholder="Enter process name" value="{{ $process->name??''}}" required="required" autocomplete="off" {{ $readonly }}>
 		                        <label for="process-name">Process Name</label> 
 		                    </div>
 		                </div>

@@ -84,6 +84,9 @@ $(document).on('click', '.action-btn', function() {
     var url = '';
     if(type === 'Approval Process Create'){
       url = '/hr/administrator/approval-process/create';
+    }else if(type === 'Approval Process Edit'){
+        var id = $(this).data('id');
+        url = '/hr/administrator/approval-process/'+id+'/edit';
     }
     $.ajax({
         type: "GET",
@@ -143,10 +146,15 @@ function changeSaveApproval() {
                 success: function(response)
                 {
                     console.log(response);
-                    if(response.type === 'success'){
-                    
-                    }
                     $(".app-loader").hide();
+
+                    $.each( response.message, function( index, value ){
+                      $.notify(value, response.type);
+                    });
+                    if(response.type === 'success'){
+                        $('.close').click();
+                    }
+                    
                 },
                 error: function (reject) {
                   $(".app-loader").hide();

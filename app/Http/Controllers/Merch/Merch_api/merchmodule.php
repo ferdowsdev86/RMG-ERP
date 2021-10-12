@@ -117,5 +117,25 @@ class merchmodule extends Controller
 
     }
 
+
+
+     public function reservation(){
+            $reservation=DB::table('mr_capacity_reservation  as a')
+            ->select('a.b_id','b.b_name' ,'c.prd_type_name' ,'a.res_month' ,'a.res_year' ,'a.res_sewing_smv' ,'a.res_sah' ,'a.res_quantity'
+            )
+            ->leftJoin('mr_buyer as b','a.b_id','=','b.b_id')
+            ->leftJoin('mr_product_type as c','a.prd_type_id','=','c.prd_type_id')
+            ->get();
+
+            // dd($reservation);
+            return Response()->json([
+                'success'=> true,
+                'data'=>$reservation
+            ]);
+
+    }
+
+    
+
   
 }

@@ -114,7 +114,8 @@ function changeCost(thisvalue, type) {
         var precost_req_qty =parseFloat((parseFloat(consumption) + parseFloat(comsumptionPer)) * parseFloat(garments_qty)).toFixed(4);
        
         // var precost_req_qty = (parseFloat(consumption)) .toFixed(4);
-        var total_value = parseFloat(parseFloat(totalpercost)*parseFloat(precost_req_qty)).toFixed(4);
+        // var total_value = parseFloat(parseFloat(totalpercost)*parseFloat(precost_req_qty)).toFixed(4);
+        var total_value = parseFloat(parseFloat(unitprice)*parseFloat(precost_req_qty)).toFixed(4);
         index.find(".totalperqty").html(precost_req_qty);
         index.find(".totalpervalue").html(total_value);
     }

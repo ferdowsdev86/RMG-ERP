@@ -138,6 +138,7 @@
                                 </div>
                                 <div class="col-6">
                                     <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-save"></i> Generate</button>
+                                    
                                     <div id="print_pdf" class="custom-control-inline">
                                          
                                         <button type="button" onClick="printDiv('PrintArea')" class="inline btn btn-warning btn-sm" title="Print">

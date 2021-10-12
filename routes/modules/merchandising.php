@@ -337,6 +337,11 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('wash_type_delete/{id}','WashTypeController@deleteWash');
 	Route::post('wash_category_add','WashTypeController@saveWashCategory');
 
+	//Booking Terms
+	Route::get('booking_terms','MrBookingTermsController@index');
+	Route::post('bookingTermsStore', 'MrBookingTermsController@bookingTermsStore');
+
+
 	// TNA Library
 	Route::get('tna_library', 'TimeActionController@timeActionForm');
 	Route::post('tna_library_store', 'TimeActionController@libraryStore');

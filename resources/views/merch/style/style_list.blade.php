@@ -136,14 +136,14 @@
 <script type="text/javascript">
 
 $(document).ready(function(){ 
-    var searchable = [2,3,4,6,7,8];
-    var selectable = [5];
+    var searchable = [2,3,4,5,6,7,8];
+    // var selectable = [5];
     var exportColName = ['Image','Product Type','Style Reference 1', 'Season', 'Buyer','Brand','Style Reference 2'];
-    var dropdownList = {
+    // var dropdownList = {
 
-        '5' :[@foreach($buyerList as $e) <?php echo "\"$e\"," ?> @endforeach],
-        //'5' :[@foreach($seasonList as $e) <?php echo "\"$e\"," ?> @endforeach]
-    };
+    //     '5' :[@foreach($buyerList as $e) <?php echo "\"$e\"," ?> @endforeach],
+    //     //'5' :[@foreach($seasonList as $e) <?php echo "\"$e\"," ?> @endforeach]
+    // };
     var exportCol = [0,1,2,3,4,5,6,7,8];
     var dt = $('#example').DataTable({
         responsive: true,
@@ -268,26 +268,27 @@ $(document).ready(function(){
                         e.stopPropagation();
                     });
                 });
-                api.columns(selectable).every( function (i, x) {
-                    var column = this;
+                // api.columns(selectable).every( function (i, x) {
+                //     var column = this;
 
-                    var select = $('<select style="width: 140px; height:25px; border:1px solid whitesmoke; font-size: 12px; font-weight:bold;"><option value="">'+$(column.header()).text()+'</option></select>')
-                        .appendTo($(column.header()).empty())
-                        .on('change', function(e){
-                            var val = $.fn.dataTable.util.escapeRegex(
-                                $(this).val()
-                            );
+                //     var select = $('<select style="width: 140px; height:25px; border:1px solid whitesmoke; font-size: 12px; font-weight:bold;"><option value="">'+$(column.header()).text()+'</option></select>')
+                //         .appendTo($(column.header()).empty())
+                //         .on('change', function(e){
+                //             var val = $.fn.dataTable.util.escapeRegex(
+                //                 $(this).val()
+                //             );
                             
-                            column.search(val ? '^'+val+'$' : '', true, false ).draw();
-                            column.search(val ? val.toUpperCase().replace("'S","").replace( /&/g, '&amp;' ): '', true, false ).draw();
-                            e.stopPropagation();
-                        });
+                //             //column.search(val ? '^'+val+'$' : '', true, true ).draw();
+                //             column.search(val ? ('^'+val.replace("'S","").replace( /&/g, '&amp;' )+'$'): '', true, true ).draw();
 
-                    $.each(dropdownList[i], function(j, v) {
-                        select.append('<option value="'+v+'">'+v+'</option>')
-                    });
-                // }, 1000);
-                });
+				        //             e.stopPropagation();
+                //         });
+
+                //     $.each(dropdownList[i], function(j, v) {
+                //         select.append('<option value="'+v+'">'+v+'</option>')
+                //     });
+                // // }, 1000);
+                // });
              }
        }); 
 

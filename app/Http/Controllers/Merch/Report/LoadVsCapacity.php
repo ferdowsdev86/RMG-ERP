@@ -111,7 +111,7 @@ class LoadVsCapacity extends Controller
 	}
 
 	public function orderDetailsReport(Request $request){
-          // dd($request->all());
+          dd($request->all());
 
 		$monthlyOrder=DB::table('mr_order_entry as a')
 		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no', 'c.stl_smv',

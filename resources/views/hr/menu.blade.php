@@ -429,7 +429,11 @@
             {{-- <li><a href="{{ url('hr/reports/group_attendance') }}"><i class="las la-fingerprint"></i>Group Attendance</a></li> --}}
             @if($user->can('Salary Report') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'monthly-attendance-activity') active @endif"><a href="{{ url('hr/reports/monthly-attendance-activity') }}"><i class="las la-fingerprint"></i>Monthly Attendance</a></li>
-            <li class="@if($segment3 == 'monthly-salary') active @endif"><a href="{{ url('hr/reports/salary') }}"><i class="las la-fingerprint"></i>Monthly Salary</a></li>
+            <li class="@if($segment3 == 'salary') active @endif"><a href="{{ url('hr/reports/salary') }}"><i class="las la-fingerprint"></i>Monthly Salary</a></li>
+            
+            @endif
+            @if(in_array($user->id, [12,40,84,127, 53,41]))
+            <li class="@if($segment3 == 'salary-summary') active @endif"><a href="{{ url('hr/reports/salary-summary') }}"><i class="las la-dollar-sign"></i>Salary Summary</a></li>
             @endif
             @if($user->can('Bill Announcement') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'bill-announcement') active @endif"><a href="{{ url('hr/reports/bill-announcement') }}"><i class="las la-file-alt"></i>Bill </a></li>

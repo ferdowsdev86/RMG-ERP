@@ -27,8 +27,13 @@ class SalaryRepository implements SalaryInterface
     public function getSalaryReport($input, $data)
     {
         $result['summary']      = $this->makeSummarySalary($data);
-        $list = collect($data)
-            ->groupBy($input['report_group'],true);
+        if(isset($input['salary_report_type']) && $input['report_group'] == 'as_unit_id' && $input['report_format'] == 0){
+            $list = collect($data)->groupBy('ot_status',true);;
+        }else{
+            $list = collect($data)
+                ->groupBy($input['report_group'],true);
+        }
+        
         if(!empty($input['selected'])){
             $input['report_format'] = 0;
         }
@@ -51,6 +56,7 @@ class SalaryRepository implements SalaryInterface
                 $sum->tds           = $q->sum('tds');
                 $sum->advanceAmount = $q->sum('partial_amount');
                 $sum->salaryPayable = $q->sum('salary_payable');
+                $sum->grossPayable = $q->sum('gross');
                 $sum->totalPayable  = $q->sum('total_payable');
                 $sum->foodAmount    = $q->sum('food_deduct');
                 return $sum;
@@ -96,6 +102,7 @@ class SalaryRepository implements SalaryInterface
             $q->as_designation_id = $q->designation_id;
             $q->food_deduct = $getFoodDeduct[$q->as_id]??0;
             $q->serial = $q->as_oracle_sl.$q->temp_id;
+            $q->service_length = Carbon::createFromFormat('Y-m-d', $q->as_doj)->diff(Carbon::now())->format('%y');
             unset($q->unit_id, $q->location_id, $q->sub_section_id, $q->designation_id);
             return $q;
         });
@@ -137,6 +144,7 @@ class SalaryRepository implements SalaryInterface
                 return $query->whereNull('disburse_date');
             }
         })
+        ->orderBy('gross', 'desc')
         ->get();
         $benefit = $this->getBenefitData(['bank_no']);
         return collect($data)->map(function($q) use ($benefit){
@@ -164,6 +172,7 @@ class SalaryRepository implements SalaryInterface
         $sum->totalNonot       = $data->where('ot_status', 0)->count();
         $sum->totalNonotAmount = $data->where('ot_status', 0)->sum('total_payable');
         $sum->totalOtHour      = $data->where('ot_status', 1)->sum('ot_hour');
+        $sum->totalGrossPay    = $data->sum('gross');
         $sum->totalSalary      = $data->sum('total_payable');
         $sum->tSalaryPayable   = $data->sum('salary_payable');
         $sum->totalCashSalary  = $data->sum('cash_payable');

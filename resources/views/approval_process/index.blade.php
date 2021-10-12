@@ -3,6 +3,11 @@
 @push('css')
   <link rel="stylesheet" href="{{ asset('plugins/DataTables/datatables.css')}}">
   <link href="{{ asset('assets/css/jquery-ui.min.css') }}" rel="stylesheet">
+  <style>
+     .iq-card-body {
+         padding: 10px;
+      }
+  </style>
 @endpush
 @section('main-content')
    <div class="row">

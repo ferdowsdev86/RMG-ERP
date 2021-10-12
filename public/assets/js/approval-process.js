@@ -25,11 +25,17 @@ $(document).on('click', '.add-arrows', function () {
             html +='<option value="'+index+'">'+value+'</option>';
         });  
         html += '</select></td>';
-        html += '<td><div class="row"><div class="col pr-0">';
+        html += '<td><div class="iq-card-body"><div class="custom-control custom-radio custom-radio-color-checked inline"><input type="radio" id="active_'+ i + '" name="status'+ i + '[]" class="custom-control-input bg-success" checked value="1"><label class="custom-control-label" for="active_'+ i + '"> Active </label></div>&nbsp;<div class="custom-control custom-radio custom-radio-color-checked inline"><input type="radio" id="inactive_'+ i + '" name="status'+ i + '[]" class="custom-control-input bg-danger" value="0"><label class="custom-control-label" for="inactive_'+ i + '"> Inactive </label></div></div></td>';
+        html += '<td><div class="access_label">';
         $.each( emp_type, function( index, value ){
-            html +='<div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline inline"><input type="checkbox" name="emp_type'+i+'[]" class="custom-control-input bg-primary" value="'+index+'" id="label'+i+'-'+index+'"><label class="custom-control-label" for="label'+i+'-'+index+'"> '+value+' </label></div>';
+            html +='<div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline"><input type="checkbox" name="access_emp_type'+i+'[]" class="custom-control-input bg-primary" value="'+index+'" id="accesslabel'+i+'-'+index+'" checked><label class="custom-control-label" for="accesslabel'+i+'-'+index+'"> '+value+' </label></div>';
         });                          
-        html += '</div></div></td>';
+        html += '</div></td>';
+        html += '<td><div class="final_label">';
+        $.each( emp_type, function( index, value ){
+            html +='<div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline"><input type="checkbox" name="approval_emp_type'+i+'[]" class="custom-control-input bg-primary" value="'+index+'" id="label'+i+'-'+index+'"><label class="custom-control-label" for="label'+i+'-'+index+'"> '+value+' </label></div>';
+        });                          
+        html += '</div></td>';
         html += '</tr>';
         $(this).parent().parent().parent().parent().parent().after(html);
         // $('#').append(html);
@@ -154,6 +160,73 @@ function changeSaveApproval() {
                     if(response.type === 'success'){
                         $('.close').click();
                     }
+                    
+                },
+                error: function (reject) {
+                  $(".app-loader").hide();
+                  // console.log(reject);
+                  if( reject.status === 400) {
+                      var data = $.parseJSON(reject.responseText);
+                       $.notify(data.message, data.type);
+                  }else if(reject.status === 422){
+                    var data = $.parseJSON(reject.responseText);
+                    var errors = data.errors;
+                    // console.log(errors);
+                    for (var key in errors) {
+                      var value = errors[key];
+                      $.notify(value[0], 'error');
+                    }
+
+                  }
+                }
+            });
+        }else{
+          $(".app-loader").hide();
+          $.notify("Some field are required", 'error');
+        }
+    }else{
+        $.notify('No Label Found!', 'error');
+        $(".app-loader").hide();
+    }
+};
+
+function changeUpdateApproval() {
+    var curStep = $("#itemForm"),
+      curInputs = curStep.find("input[type='text'],input[type='hidden'],input[type='number'],input[type='checkbox'],input[type='radio'],textarea,select"),
+      isValid = true;
+    $(".form-group").removeClass("has-error");
+    for (var i = 0; i < curInputs.length; i++) {
+       if (!curInputs[i].validity.valid) {
+          isValid = false;
+          $(curInputs[i]).closest(".form-group").addClass("has-error");
+       }
+    }
+    var flag = 0;
+    $('.labelname').each(function(i, obj) {
+      if($(this).val().length > 0){
+        flag = 1;
+        return;
+      }
+    });
+    if(flag === 1){
+        var form = $("#itemForm");
+        if (isValid){
+            $.ajax({
+                type: "POST",
+                dataType: 'json',
+                url: rootUrl+'/hr/administrator/approval-process',
+                data: form.serialize(), // serializes the form's elements.
+                success: function(response)
+                {
+                    console.log(response);
+                    $(".app-loader").hide();
+
+                    // $.each( response.message, function( index, value ){
+                    //   $.notify(value, response.type);
+                    // });
+                    // if(response.type === 'success'){
+                    //     $('.close').click();
+                    // }
                     
                 },
                 error: function (reject) {

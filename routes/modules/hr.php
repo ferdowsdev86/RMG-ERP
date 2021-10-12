@@ -1174,6 +1174,10 @@ Route::post('hr/reports/save_salary_sheet_unit_wise_data', 'Hr\Reports\SalaryShe
 Route::get('hr/reports/salary', 'Hr\Reports\SalaryReportController@index');
 Route::get('hr/reports/salary-report', 'Hr\Reports\SalaryReportController@report');
 
+// salary summery
+Route::get('hr/reports/salary-summary', 'Hr\Reports\SalaryReportController@summeryIndex');
+Route::get('hr/reports/salary-summary-report', 'Hr\Reports\SalaryReportController@summeryReport');
+
 // salary data-table
 Route::get('hr/reports/monthly-attendance-activity-data', 'Hr\Reports\SalaryReportController@salaryDataTable');
 

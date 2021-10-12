@@ -20,7 +20,8 @@ class CreateApprovalProcessDetailsTable extends Migration
             $table->integer('serial');
             $table->tinyInteger('status')->default('1');
             // $table->tinyInteger('flag');
-            $table->string('emp_type')->nullable();
+            $table->string('access_emp_type')->nullable();
+            $table->string('approval_emp_type')->nullable();
             $table->integer('min_designation')->nullable();
             $table->integer('max_designation')->nullable();
             $table->integer('created_by')->nullable();

@@ -84,7 +84,7 @@ class ApprovalProcessController extends Controller
         }
         
         $input = $request->all();
-        
+        // return $input;
         DB::beginTransaction();
         try {
             
@@ -110,9 +110,11 @@ class ApprovalProcessController extends Controller
                         'approval_id' => $process->id,
                         'label_name'  => $input['label_name'][$i],
                         'serial' => $serial,
-                        'emp_type' => isset($input['emp_type'.$i])?implode(",", $input['emp_type'.$i]):'',
+                        'access_emp_type' => isset($input['access_emp_type'.$i])?implode(",", $input['access_emp_type'.$i]):'',
+                        'approval_emp_type' => isset($input['approval_emp_type'.$i])?implode(",", $input['approval_emp_type'.$i]):'',
                         'min_designation' => $input['min_designation'][$i],
                         'max_designation' => $input['max_designation'][$i],
+                        'status' => $input['status'][$i],
                         'created_by' => auth()->user()->id
                     ]);
 

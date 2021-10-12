@@ -243,4 +243,34 @@ class SalaryReportController extends Controller
         }
         return view('hr.reports.salary.report', $result)->render();
     }
+
+    // summery
+    public function summeryIndex(Request $request)
+    {
+        $yearMonth = $request->year_month??date('Y-m');
+        if(date('d') < 10){
+            $yearMonth = date('Y-m', strtotime('-1 month'));
+        }
+        $data['yearMonth'] = $yearMonth;
+        $data['months'] = monthly_navbar($data['yearMonth']);
+        $data['salaryMax'] = Benefits::getSalaryRangeMax();
+        return view('hr.reports.salary_summery.index', $data);
+    }
+
+    public function summeryReport(Request $request)
+    {
+        $getSalary = $this->salary->getSalaryByMonth($request);
+        if(count($getSalary) > 0){
+            $getEmployee = collect($this->employee->getEmployeeByAssociateId(['associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact']))->keyBy('associate_id');
+            $dataRow = $this->salary->getSalaryByFilter($request, $getSalary, $getEmployee);
+            $getSalary = $this->employee->getEmployeeByFilterAll($request, $dataRow);
+        }
+        $result = $this->salary->getSalaryReport($request, $getSalary);
+        if(isset($request->export)){
+            $filename = 'Salary Report - ';
+            $filename .= '.xlsx';
+            return Excel::download(new SalarySheetExport($result, 'summery_report'), $filename);
+        }
+        return view('hr.reports.salary_summery.report', $result)->render();
+    }
 }

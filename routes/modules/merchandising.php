@@ -339,7 +339,9 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 
 	//Booking Terms
 	Route::get('booking_terms','MrBookingTermsController@index');
-	Route::post('bookingTermsStore', 'MrBookingTermsController@bookingTermsStore');
+	Route::post('booking_terms_store', 'MrBookingTermsController@bookingTermsStore');
+	Route::get('booking_terms_edit/{id}', 'MrBookingTermsController@bookingTermsEdit');
+	Route::post('booking_terms_update', 'MrBookingTermsController@bookingTermsUpdate');
 
 
 	// TNA Library

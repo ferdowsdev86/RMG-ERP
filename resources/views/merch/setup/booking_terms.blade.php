@@ -21,10 +21,10 @@
                 
                 <div class="panel panel-info">
                     <div class="panel-heading">
-                        <h6>Sample Type</h6>
+                        <h6>Booking Terms</h6>
                     </div>
                     <div class="panel-body">
-                        <form class="form-horizontal" role="form" method="post" action="{{ url('merch/setup/bookingTermsStore')}}" enctype="multipart/form-data">
+                        <form class="form-horizontal" role="form" method="post" action="{{ url('merch/setup/booking_terms_store')}}" enctype="multipart/form-data">
                             @csrf
                             <div class="form-group has-required has-float-label select-search-group">
                                 
@@ -65,7 +65,7 @@
                                 <button type="button" class="btn btn-sm btn-outline-success AddBtn_bu form">+</button>
                               </div>
                             </div>
-                            <div id="addSample"></div>
+                            <div id="addTerms"></div>
                             
                             <div class="form-group">
                                 <button class="btn btn-outline-success" type="submit">
@@ -88,47 +88,47 @@
                                 </tr>
                             </thead>
                             <tbody>
-                              {{-- @php $i=0; @endphp
-                                @foreach($sample as $type)
-                                  <tr id="row-{{ $type->sample_id }}">
+                              @php $i=0; @endphp
+                                @foreach($supplier as $key => $sup)
+                                  <tr id="row-{{ $key }}">
                                     <td>{{ ++$i }}</td>
-                                    <td id="sample-buyer-{{ $type->sample_id }}">{!! $type->b_name !!}</td>
-                                    <td id="sample-name-{{ $type->sample_id }}">{{ $type->sample_name }}</td>
+                                    <td id="sup-name-{{ $key }}">{{ $sup }}</td>
 
                                     <td width="20%">
                                         <div class="btn-group">
-                                            <a type="button" class='btn btn-sm btn-primary text-white simple-update' title="Update" data-simple="{{ $type->sample_name }}" data-id="{{ $type->sample_id }}" data-buyerid="{{ $type->b_id }}" id="sample-click-{{ $type->sample_id }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                            <a href="{{ url('merch/setup/sampletypedelete/'.$type->sample_id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Sample Type?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a>
+                                            {{-- <a type="button" class='btn btn-sm btn-primary text-white simple-update' title="Update" data-supllier="{{ $sup }}" data-id="{{ $key }}"  id="sample-click-{{ $key }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a> --}}
+                                            <a type="button" class="btn btn-sm btn-primary generate-drawer text-white" title="Update" data-url="{{ url('merch/setup/booking_terms_edit/'.$key) }}" data-headline="Edit terms For {{ $sup }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                            <a href="{{ url('#') }}" type="button" class='btn btn-sm btn-success'  title="View"><i class="ace-icon fa fa-eye bigger-120"></i></a>
                                         </div>
                                     </td>
                                   </tr>
-                                @endforeach --}}
+                                @endforeach
                             </tbody>
                         </table>
 
                     </div>
-                    {{-- <div class="popover bs-popover-left content-section-popover popover-left" id="content-section-popover" role="tooltip" id="popover" x-placement="left" style="display:none;position:absolute;z-index:1; width: 100%;">
-                        <div class="arrow" style="top: 37px;"></div>
-                        <h3 class="popover-header"><span id="popover-header"></span>  <i class="fa fa-close popover-close"></i></h3>
-                        <div class="popover-body">
-                            <br>
-                            <div class="form-group has-float-label has-required select-search-group">
-                              {{ Form::select('buyer_id', $buyer, null, ['placeholder'=>'Select Buyer','id'=>'buyerEdit','class'=> 'form-control', 'required']) }}
-                              <label for="buyerEdit">Buyer</label>
-                            </div>
-                            <input type="hidden" id="sampleid" value="">
-                            <div class="form-group has-required has-float-label">
-                              <input type="text" id="sample" name="sample_name" placeholder="Enter Sample Type" class="form-control" autocomplete="off" />
-                              <label for="sample" > Sample Type </label>
-                              <div class="msg" style="color: red"></div>
-                            </div>
-                        </div>
-                        <div class="popover-footer">
+                    <div class="modal right fade" id="right_modal_lg" tabindex="-1" role="dialog" aria-labelledby="right_modal_lg">
+                      <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+                          <div class="modal-content">
+                              <div class="modal-header">
+                                  <a class="view " data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+                                      <i class="las la-chevron-left"></i>
+                                  </a>
+                                  <h5 class="modal-title right-modal-title text-center" id="modal-title-right-extra"> &nbsp; </h5>
+                                  <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                      <span aria-hidden="true">&times;</span>
+                                  </button>
+                              </div>
+                              <div class="modal-body">
+                                  
+                                  <div class="modal-content-result-extra" id="content-result-extra">
                             
-                            <button type="button" class="btn btn-outline-success btn-sm sample-change-btn" data-status="2" style="font-size: 13px; margin-left: 7px; margin-bottom: 8px;"><i class="fa fa-save"></i> Save</button>
-                            <button type="button" class="btn btn-outline-danger btn-sm sample-close-btn" data-status="2" style="font-size: 13px; margin-left: 7px; margin-bottom: 8px;"><i class="fa fa-close"></i> Cancel</button>
-                        </div>
-                    </div> --}}
+                                  </div>
+                              </div>
+                        
+                          </div>
+                      </div>
+                  </div>
                 </div>
             </div>
         </div><!-- /.page-content -->
@@ -174,14 +174,44 @@ $(".AddBtn_bu").on('click',function(){
   
 
 
-  $('#addSample').append(html);
-  $('#sample'+i).focus();
+  $('#addTerms').append(html);
+  
   i++;
 });
 
 $('body').on('click', '.RemoveBtn_bu', function(){
     $(this).parent().parent().remove();
 });
+
+
+
+$(document).on('click','.generate-drawer', function(){
+            var url = $(this).data('url'),
+                headline = $(this).data('headline');
+            $("#modal-title-right-extra").html(headline);
+            $('#right_modal_lg').modal('show');
+            $("#content-result-extra").html(loaderContent);
+            
+            $.ajax({
+                url: url,
+                type: "GET",
+                success: function(response){
+                    // console.log(response);
+                    if(response !== 'error'){
+                        setTimeout(function(){
+                            $("#content-result-extra").html(response);
+                            $('#b_id_edit').select2({
+                                dropdownParent: $('#right_modal_lg')
+                            });
+                        }, 1000);
+                    }else{
+                        console.log(response);
+                    }
+                }
+                
+            });
+
+        });
 $(document).on("click", ".simple-update", function(e) {
 
   var top = e.pageY-165;

@@ -13,6 +13,8 @@ class MrBookingTerms extends Model
         'created_at', 'updated_at'
     ];
 
+	protected $fillable = ['term_title','term_details'];
+
     public static function checkExistTermsTitle($data)
     {
     	return DB::table("mr_buyer")

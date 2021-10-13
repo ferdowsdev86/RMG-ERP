@@ -135,8 +135,15 @@ class merchmodule extends Controller
             $reservation=DB::table('mr_capacity_reservation  as a')
             ->select('d.hr_unit_short_name','a.b_id','b.b_name' ,'c.prd_type_name' ,'a.res_month' ,'a.res_year' ,'a.res_sewing_smv' ,'a.res_sah' ,
                 'a.res_quantity',
-                'e.order_qty',
-                DB::raw('(a.res_quantity-e.order_qty) as reservation')
+                DB::raw('case 
+                    when e.order_qty is null then 0
+                    else e.order_qty 
+                    end as order_qty'),
+                DB::raw('a.res_quantity-(
+                    case 
+                    when e.order_qty is null then 0
+                    else e.order_qty 
+                    end) as reservation')
             )
             ->leftJoin('mr_buyer as b','a.b_id','=','b.b_id')
             ->leftJoin('mr_product_type as c','a.prd_type_id','=','c.prd_type_id')
@@ -149,7 +156,7 @@ class merchmodule extends Controller
                     ->on('a.res_month', '=', 'e.order_month')
                     ->on('a.res_year', '=', 'e.order_year');
             })
-            ->where('a.res_year',2022)
+            ->where('a.res_year','>=',2022)
             ->get();
 
             // $top =DB::table('v_monthly_jorder')

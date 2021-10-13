@@ -28,6 +28,14 @@
         font-size: 12px;
         font-weight: bold;
     }
+    .dropdown-menu{
+      min-width: 60px !important;
+    }
+
+    .dropdown-toggle::after{
+      display: none;
+      content: "none";
+    }
 </style>
 @endpush
 <div class="main-content">
@@ -54,15 +62,17 @@
                     <table id="dataTables" class="table table-striped table-bordered table-responsive" style="display: block; white-space: nowrap; overflow-x: auto; width: 100%;">
                         <thead>
                             <tr class="warning">
-                                <th width="5%">Sl</th>
-                                <th width="10%">Booking Reference</th>
-                                <th>Buyer</th>
-                                <th>Supplier</th>
-                                <th>Unit</th>
-                                {{-- <th>Order & PO</th> --}}
-                                <th>Booking Quantity</th>
-                                <th>Delivery Date</th>
-                                <th>Action</th>
+                            <th width="5%">Sl</th>
+                            <th width="10%">Booking Reference</th>
+                            <th>Buyer</th>
+                            <th>Supplier</th>
+                            <!-- <th>Unit</th> -->
+                            <th>Order & PO</th>
+                            <th>Item</th>
+                            <th>Required Quantity</th>
+                            <th>Booking Quantity</th>
+                            <th>Delivery Date</th>
+                            <th>Action</th>
                             </tr>
                         </thead>
 
@@ -144,13 +154,15 @@ $(document).ready(function() {
         ],
         columns: [
             { data: 'DT_RowIndex', name: 'DT_RowIndex' },
-            { data: 'booking_ref_no', name: 'booking_ref_no' },
-            { data: 'buyer', name: 'buyer' },
-            { data: 'supplier', name: 'supplier' },
-            { data: 'unit', name: 'unit' },
-            // { data: 'orderPo', name: 'orderPo' },
-            { data: 'bookingQty', name: 'bookingQty' },
-            { data: 'deliveryDate', name: 'deliveryDate' },
+            { data: 'mr_booking_id', name: 'mr_booking_id' },
+            { data: 'b_name', name: 'b_name' },
+            { data: 'sup_name', name: 'sup_name' },
+            { data: 'order_code', name: 'order_code' },
+            // { data: 'unit', name: 'unit' },
+            { data: 'item_name', name: 'item_name' },
+            { data: 'req_qty', name: 'req_qty' },
+            { data: 'booking_qty', name: 'booking_qty' },
+            { data: 'order_delivery_date', name: 'order_delivery_date' },
             { data: 'action', name: 'action', orderable: false, searchable: false }
         ],
         initComplete: function () {

@@ -11,6 +11,7 @@ use App\Models\Hr\ShiftHistory;
 use App\Models\Hr\Unit;
 use Awobaz\Compoships\Compoships;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 use Carbon\Carbon;
 
 class Shift extends Model
@@ -24,7 +25,12 @@ class Shift extends Model
 
     protected $appends = ['hr_shift_out_time','default_shift_time'];
 
-    use Compoships;
+    protected static $logAttributes = ['hr_shift_name', 'hr_shift_code', 'hr_shift_start_time', 'hr_shift_end_time', 'hr_shift_break_time', 'hr_shift_status', 'hr_shift_night_flag', 'hr_shift_default', 'bill_eligible', 'ot_status', 'ot_shift', 'intime_range'];
+
+    protected static $logName = 'shift';
+    protected static $logOnlyDirty = true;
+
+    use Compoships, LogsActivity;
 
     public function getHrShiftOutTimeAttribute()
     {
@@ -46,6 +52,7 @@ class Shift extends Model
                 "hr_shift_out_time" => $this->hr_shift_out_time,
                 "hr_shift_night_flag" => $this->hr_shift_night_flag,
                 "hr_shift_unit_id" => $this->hr_shift_unit_id,
+                "intime_range" => $this->intime_range,
                 "start_date" => null,
                 "end_date" => null,
                 "has_default_value" => false

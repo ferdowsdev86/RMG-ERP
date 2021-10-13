@@ -14,12 +14,21 @@ use App\Models\Hr\LeaveApproval;
 use App\Models\Hr\SalaryAdjustDetails;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\Unit;
+use App\Repository\Hr\AttDataProcessRepository;
 use Carbon\Carbon;
 use DB,DataTables, ACL, Validator, Auth, stdClass,DateTime, DatePeriod, DateInterval;
 use Illuminate\Http\Request;
 
 class AllLeavesController extends Controller
 {
+    protected $attDataProcessRepository;
+
+    public function __construct(AttDataProcessRepository $attDataProcessRepository)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->attDataProcessRepository = $attDataProcessRepository;
+    }
+
    public function allLeaves(Request $request)
    {
         $unit = Unit::pluck('hr_unit_short_name');
@@ -123,7 +132,7 @@ class AllLeavesController extends Controller
             ->make(true);
    }
 
-// dd(count($previous_leaves));
+    // dd(count($previous_leaves));
 
    public function leaveView($id)
    {
@@ -504,7 +513,7 @@ class AllLeavesController extends Controller
           
             if(count($dates) > 0){
               foreach ($dates as $key => $date) {
-                $history = EmployeeHelper::attendanceReCalculation($getEmployee->as_id, $date);
+                $history = $this->attDataProcessRepository->attendanceReCallHistory($getEmployee->as_id, $date);
               }
             }
 

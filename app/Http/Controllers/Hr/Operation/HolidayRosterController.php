@@ -11,12 +11,25 @@ use App\Models\Hr\EmpType;
 use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\Shift;
 use App\Models\Hr\YearlyHolyDay;
+use App\Repository\Hr\AttDataProcessRepository;
+use App\Repository\Hr\SalaryRepository;
 use Carbon\Carbon;
 use DB,DataTables;
 use Illuminate\Http\Request;
 
 class HolidayRosterController extends Controller
 {
+
+    protected $salaryRepository;
+    protected $attDataProcessRepository;
+
+    public function __construct(SalaryRepository $salaryRepository, AttDataProcessRepository $attDataProcessRepository)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->salaryRepository = $salaryRepository;
+        $this->attDataProcessRepository = $attDataProcessRepository;
+    }
+
 	public function index(Request $request)
 	{
 		$months = [];
@@ -96,17 +109,16 @@ class HolidayRosterController extends Controller
             ->editColumn('day', function($data){
                 return date('D', strtotime($data->date));
             })
-            // ->addColumn('action', function ($data) {
-            // 	return '';
-            //     $button = '<div class="btn-group">';
-            //     $button .= '<a href='.url("hr/operation/holiday-planner/$data->id/edit").' class="btn btn-sm btn-outline-primary btn-round" data-toggle="tooltip" title="Edit Day"><i class="ace-icon fa fa-edit bigger-120"></i></a>
-            //         &nbsp;';
-            //     $button .= '<a href='.url("hr/operation/holiday-planner-delete/$data->id").' class="btn btn-sm btn-outline-danger btn-round" onclick=\'return confirm("Are you sure you want to delete this record?");\' data-toggle="tooltip" title="Delete Day"><i class="fa fa-trash-o" aria-hidden="true"></i></a>';
+            ->addColumn('action', function ($data) {
+                $button = '<div class="btn-group">';
+                $button .= '<a class="btn btn-sm btn-outline-primary btn-round holiday-edit" data-toggle="tooltip" title="Edit Day" data-id="'.$data->id.'"  data-as_id="'.$data->as_id.'" data-type="'.$data->remarks.'" data-comment="'.$data->comment.'" data-ref-date="'.$data->reference_date.'" data-ref-comment="'.$data->reference_comment.'" data-holiday-type="'.$data->type.'" data-date="'.$data->date.'" data-unit="'.$data->as_unit_id.'"><i class="ace-icon fa fa-edit bigger-120"></i></a>
+                    &nbsp;';
+                $button .= '<a href='.url("hr/operation/holiday-roster-delete/$data->id").' class="btn btn-sm btn-outline-danger btn-round" onclick=\'return confirm("Are you sure you want to delete this record?");\' data-toggle="tooltip" title="Delete Day"><i class="fa fa-trash-o" aria-hidden="true"></i></a>';
                 
-            //     $button .= '</div>';
-            //     return $button;
-            // })
-            ->rawColumns(['hr_unit_name','hr_designation_name', 'hr_section_name','date','hr_subsec_name', 'hr_floor_name', 'as_name', 'emp_id', 'date', 'day', 'comment', 'remarks'])
+                $button .= '</div>';
+                return $button;
+            })
+            ->rawColumns(['hr_unit_name','hr_designation_name', 'hr_section_name','date','hr_subsec_name', 'hr_floor_name', 'as_name', 'emp_id', 'date', 'day', 'comment', 'remarks', 'action'])
             ->make(true);
     }
 
@@ -125,6 +137,7 @@ class HolidayRosterController extends Controller
     {
     	$data['type'] = 'error';
     	$input = $request->all();
+
     	DB::beginTransaction();
 	    $results = array();
 	    try {
@@ -243,9 +256,8 @@ class HolidayRosterController extends Controller
 				            	// if type OT then employee attendance OT count change
 					            if($type == 'OT' || $type == 'General'){
 					            	// re check attendance
-              						$history = EmployeeHelper::attendanceReCalculation($getEmployee->as_id, $selectedDate);
+              						$history = $this->attDataProcessRepository->attendanceReCallHistory($getEmployee->as_id, $selectedDate);
 					              	// check exists attendance
-					              	$getStatus = EmployeeHelper::employeeAttendanceOTUpdate($associate_id, $selectedDate);
 					              	$undecr = DB::table('hr_attendance_undeclared')
 						              ->where('as_id', $getEmployee->as_id)
 						              ->where('punch_date', $selectedDate)
@@ -286,6 +298,62 @@ class HolidayRosterController extends Controller
 
     }
 
+    public function update(Request $request, $id)
+    {
+    	$data['type'] = 'error';
+    	$input = $request->all();
+
+    	DB::beginTransaction();
+	    try {
+	    	$holiday = HolidayRoaster::findOrFail($id);
+
+	    	$getEmployee = Employee::select('as_unit_id', 'as_id')->where('associate_id', $holiday->as_id)->first();
+	    	$yearMonth = date('Y-m', strtotime($input['date']));
+            $lock['month'] = date('m', strtotime($yearMonth));
+            $lock['year'] = date('Y', strtotime($yearMonth));
+            $lock['unit_id'] = $getEmployee->as_unit_id;
+            $lockActivity = monthly_activity_close($lock);
+            if($lockActivity == 0){
+            	if($input['remarks'] == 'Substitute-Holiday'){
+		    		$input['remarks'] = 'Holiday';
+		    		$input['comment'] = 'Substitute';
+		    		if(isset($input['type']) && $input['type'] == 1){
+		    			$input['type'] = 4;
+		    		}else{
+		    			$input['type'] = 3;
+		    		}
+		    	}
+		    	unset($input['_method']);
+		    	$holiday->update($input);
+		    	// date change
+		    	if($input['date'] != $holiday->date){
+		    		// old date attendance re call
+		    		$this->attDataProcessRepository->attendanceReCallHistory($getEmployee->as_id, $holiday->date);
+		    	}
+
+		    	// remark change
+		    	if($input['remarks'] != $holiday->remarks){
+		    		// new date attendance re call
+		    		$this->attDataProcessRepository->attendanceReCallHistory($getEmployee->as_id, $input['date']);
+		    	}
+
+		    	
+		    	$message = 'Successfully Updated';
+            }else{
+            	$message = 'Monthly activity lock';
+            }
+
+	        DB::commit();
+	        $data['type'] = 'success';
+	        $data['message'] = $message;
+	        return $data;
+	    } catch (Exception $e) {
+	        DB::rollback();
+	        $data['message'] = $e->getMessage();
+	        return $data;
+	    }
+    }
+
     public function undecrlarEmployee(Request $request)
     {
     	$data['type'] = 'error';
@@ -299,7 +367,7 @@ class HolidayRosterController extends Controller
 	        foreach ($request->assigned as $associate_id) {
 
 	          	if($assignDates != ''){
-	            	$value = $this->employeeWiseRosterSave($associate_id, $assignDates, $request->type, $request->comment);
+	            	$value = $this->employeeWiseRosterSave($associate_id, $request);
 	            	$results = array_merge($results, $value);
 	          	}
 
@@ -319,5 +387,40 @@ class HolidayRosterController extends Controller
     public function rosterSave($value='')
     {
     	// code...
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+
+        try {
+            $holiday = HolidayRoaster::findOrFail($id);
+            $check['month'] = $holiday->month;
+            $check['year'] = $holiday->year;
+            $check['unit_id'] = $holiday->employee->as_unit_id;
+            if(monthly_activity_close($check) == 1){
+                $data['message'] = date('Y-m', strtotime($holiday->hr_yhp_dates_of_holidays)).' monthly activity close!';
+                DB::rollback();
+                return $data;
+            }
+            $holiday->delete();
+            // 
+            $totalDay = date('t', strtotime($holiday->date));
+            $data = $this->salaryRepository->employeeMonthlySalaryProcess($holiday->employee->as_id, $holiday->month, $holiday->year, $totalDay);
+            DB::commit();
+            toastr()->success('Successfully delete record');
+            return back();
+        } catch (\Exception $e) {
+            DB::rollback();
+            toastr()->error($e->getMessage());
+            return back();
+        }
     }
 }

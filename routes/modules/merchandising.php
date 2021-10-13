@@ -7,6 +7,7 @@
 */
 Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 	Route::get('/', 'DashboardController@index');
+	// Route::get('/', 'DashboardController@barChart');
 });
 
 
@@ -16,10 +17,11 @@ Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 * Style
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(){
+    Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(){
 	Route::get('/', 'StyleController@showList');
 	Route::get('/create', 'StyleController@showForm');
 	Route::get('/edit/{stl_id}', 'StyleController@editForm');
+	Route::get('get_buyerAgent', 'StyleController@buyerAgent');
 
 
 
@@ -140,7 +142,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
     Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('po', 'POController');
 	Route::get('po-list', 'POController@list');
-	Route::get('po-export/{id}', 'POController@bomSingleView');
+	// Route::get('po-export/{id}', 'POController@bomSingleView');
 	Route::get('po-order', 'POController@orderWise');
 	Route::post('po-process-text', 'POController@process');
 	Route::get('po-size-breakdown', 'POController@sizeBreakdown');
@@ -230,6 +232,13 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('update','BuyerController@buyerUpdateAction');
 	Route::get('buyerdelete/{b_id}', 'BuyerController@buyerDelete');
 
+	//Agent
+	Route::get('agent', 'AgentController@index');
+	Route::post('ajax_save_agent', 'AgentController@ajaxSaveAgent');
+	Route::get('agent_edit/{id}', 'AgentController@edit');
+	Route::post('agent_update', 'AgentController@update');
+	
+
 	//product Type
 	Route::get("product_type", "ProductTypeController@showForm");
 	Route::post("product_type_store", "ProductTypeController@store");
@@ -261,7 +270,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('ajax_save_supplier', 'SupplierController@ajaxSaveSupplier');
 	Route::get('supplier_delete/{sup_id}', 'SupplierController@SupplierDelete');
 	Route::get('supplier_edit/{sup_id}', 'SupplierController@SupplierEdit');
-	Route::post('supplier_update', 'SupplierController@SupplierUpdate');
+	Route::post('supplier_update', 'SupplierController@ajaxUpdateSupplier');
 
 	//Materials item
 	Route::get('item', 'MaterialController@itemForm');
@@ -292,6 +301,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	// Route::get('composition_edit/{a_id}', 'ArticleController@compositionEdit');
 	// Route::get('construction_edit/{a_id}', 'ArticleController@constructionEdit');
 	Route::post('article_update', 'ArticleController@articleUpdate');
+	Route::post('article_update_ajax', 'ArticleController@updateAjax');
 	Route::get('article_delete/{art_id}', 'ArticleController@articleDelete');
 
 	// operation
@@ -323,6 +333,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('wash_type','WashTypeController@saveForm');
 	Route::get('wash_type_edit/{id}','WashTypeController@editForm');
 	Route::post('wash_type_update','WashTypeController@updateForm');
+	Route::post('wash_type_update-ajax','WashTypeController@updateAjax');
 	Route::get('wash_type_delete/{id}','WashTypeController@deleteWash');
 	Route::post('wash_category_add','WashTypeController@saveWashCategory');
 
@@ -359,7 +370,10 @@ Route::get('merch/dashboard','Merch\DashboardController@index');
 
 
 //Brand
-Route::get('merch/setup/brand', 'Merch\Setup\BuyerController@brand');
+// Route::get('merch/setup/brand', 'Merch\Setup\BuyerController@brand');
+Route::get('merch/setup/Buyer_brand', 'Merch\Setup\BuyerController@Buyer_brand');
+
+Route::post('merch/setup/ajax_save_buyer_brand', 'Merch\Setup\BuyerController@ajaxSaveBuyerBrand');
 //Brand Store
 Route::post('merch/setup/brandstore', 'Merch\Setup\BuyerController@brandStore');
 //Brand Update
@@ -501,8 +515,13 @@ Route::post('merch/time_action/tna_generate_store', 'Merch\TimeAction\TnaOrderCo
 //Proforma Invoice
 Route::get('merch/proforma_invoice/', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
 Route::get('merch/proforma_invoice/form', 'Merch\ProformaInvoice\ProformaInvoiceController@showForm');
-Route::get('merch/proforma_invoice/getbookinglist', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingList');
-Route::get('merch/proforma_invoice/getbookingitem', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingItem');
+// Route::get('merch/proforma_invoice/getbookinglist', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingList');
+/// invoice ////
+Route::get('merch/proforma_invoice/getbookinglist', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingItemwise');
+
+///////
+
+Route::get('merch/proforma_invoice/getBookingItemPi', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingItemPi');
 Route::get('merch/proforma_invoice/edit/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@edit');
 Route::get('merch/proforma_invoice/delete/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@delete');
 Route::get('merch/proforma_invoice/view/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@view');
@@ -530,10 +549,18 @@ Route::post("merch/order_booking/{id}/create", "Merch\OrderBooking\OrderBookingC
 Route::get("merch/order_booking/{id}/edit", "Merch\OrderBooking\OrderBookingController@editForm");
 
 
+
 #-------------------------------------------------------------#
 Route::get("merch/order_po_booking", "Merch\OrderBooking\OrderPoBookingController@showList");
 Route::get("merch/order_po_booking/getSupOrderList", "Merch\OrderBooking\OrderPoBookingController@getSupOrderList");
 Route::get("merch/order_po_booking/showForm", "Merch\OrderBooking\OrderPoBookingController@showForm");
+#---------------------------#
+Route::get('merch/buyer-supplier/{id}', "Merch\OrderBooking\OrderPoBookingController@getSupplier");
+
+Route::get("merch/order_po_booking/getPoOrderItem2", "Merch\OrderBooking\OrderPoBookingController@getPoOrderItem2");
+
+#---------------------------#
+
 Route::get("merch/order_po_booking/getPoOrderItem", "Merch\OrderBooking\OrderPoBookingController@getPoOrderItem");
 Route::post("merch/order_po_booking/store", "Merch\OrderBooking\OrderPoBookingController@store");
 Route::post("merch/order_po_booking/update", "Merch\OrderBooking\OrderPoBookingController@update");
@@ -542,6 +569,7 @@ Route::get("merch/order_po_booking/getPoOrderListData", "Merch\OrderBooking\Orde
 Route::get("merch/order_po_booking/edit/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@poBookingEdit");
 Route::get("merch/order_po_booking/confirm/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@confirm");
 Route::post("merch/order_po_booking/confirm_store/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@confirmStore");
+Route::get("merch/order_po_booking/booking_report/{bookingId}", "Merch\OrderBooking\OrderPoBookingController@bookingReport");
 
 Route::get('merch/order_profile','Merch\OrderProfile\ProfileController@index');
 // Route::get('merch/orders/order_profile_data','Merch\OrderProfile\ProfileController@orderProfileData');
@@ -573,7 +601,13 @@ Route::get('merch/order_bom/item-wise-size-group', "Merch\OrderBOM\OrderBomDetai
 Route::get('merch/order_bom/item-wise-placement', "Merch\OrderBOM\OrderBomDetailsController@itemWisePlacement");
 
 //MERCHANDISING reporting
+
 Route::get('merch/report/report_view', "Merch\Report\ReportController@getReport");
+Route::get('merch/report/loadvscapacity', "Merch\Report\LoadVsCapacity@capacityLoad");
+Route::get('merch/report/order_details', "Merch\Report\LoadVsCapacity@orderDetailsReport");
+Route::get('merch/report/style_report', "Merch\Report\LoadVsCapacity@styleDetailsReport");
+Route::get('merch/report/production_status', "Merch\Report\productionUpdateControllar@productionUpdate");
+Route::get('merch/report/order_po_details', "Merch\Report\LoadVsCapacity@orderPoDetailsReport");
 
 
 //Query
@@ -678,6 +712,8 @@ Route::post('/sample_req_update/{id?}','sampleRequisitionController@splupdate');
 Route::get('/sample_requisition_delete/{id}','sampleRequisitionController@splreqdelete');
 Route::get('/sample_requisition_view/{id}','sampleRequisitionController@splreqview');
 Route::get('/sample_requisition_consumption', 'sampleRequisitionController@consumption');
+Route::post('/spltrackinsert', 'sampleRequisitionController@stltrack');
+Route::get('/getArtical', 'sampleRequisitionController@getArtical');
 
 
 
@@ -686,6 +722,14 @@ Route::get('/sample_requisition_consumption', 'sampleRequisitionController@consu
 
 
 });
+
+
+/// Route get data from API
+
+Route::get('/getorderfromoracle', 'Merch\Merch_api\getMbmOrder@fetchOrder');
+Route::get('/getstylefromoracle', 'Merch\Merch_api\getMbmOrder@fetchstyle');
+Route::get('/getpofromoracle', 'Merch\Merch_api\getMbmOrder@fetchpo');
+Route::get('/getproductionfromoracle', 'Merch\Merch_api\getMbmOrder@fetchproduction');
 
 
 // Route::get('merch/report/report_view', "Merch\Report\ReportController@getReport");

@@ -339,7 +339,7 @@ class NewStyleController extends Controller
   # store Style data
   public function store(Request $request)
   {
-    //dd($request->all());
+    // dd($request->all());
 
     $request->merge([
       'mr_buyer_b_id' => $request->b_id,
@@ -441,6 +441,7 @@ class NewStyleController extends Controller
       $data->stl_type         = $stl_type;
       $data->unit_id          = auth()->user()->unit_permissions()[0];
       $data->mr_buyer_b_id    = $request->b_id;
+      $data->local_agent    = $request->agent_id;
       $data->prd_type_id      = $request->prd_type_id;
       $data->stl_product_name = $this->quoteReplaceHtmlEntry($request->stl_product_name);
       $data->stl_smv          = $this->quoteReplaceHtmlEntry($request->stl_smv);
@@ -457,7 +458,7 @@ class NewStyleController extends Controller
 
       //$data->mr_sample_style   = $request->mr_sample_style;
 
-      //dd($data);
+      // dd($data);
 
       if ($data->save()) {
         $stl_id = $data->id;
@@ -584,8 +585,9 @@ class NewStyleController extends Controller
     $getSeason = season_by_id();
     $getBrand = brand_by_id();
     $getProductType = product_type_by_id();
+    $getAgents = agents_by_id();
 
-    $data = Style::getStyleInfo(["stl_id", "stl_type", "prd_type_id", "stl_img_link", "mr_buyer_b_id", "mr_brand_br_id", "prd_type_id", "stl_no", "stl_product_name", "stl_smv", "mr_season_se_id", 'stl_year', 'bom_status', 'costing_status']);
+    $data = Style::getStyleInfo(["stl_id", "stl_type", "prd_type_id", "stl_img_link", "mr_buyer_b_id", "mr_brand_br_id", "prd_type_id", "stl_no", "stl_product_name", "stl_smv", "mr_season_se_id", 'stl_year', 'bom_status', 'costing_status','local_agent']);
     $stlIds = collect($data)->pluck('stl_id');
     $styleFOB = DB::table('mr_stl_bom_other_costing')
     ->whereIn('mr_style_stl_id', $stlIds)
@@ -593,6 +595,8 @@ class NewStyleController extends Controller
     $styleOrder = DB::table('mr_order_entry')
     ->whereIn('mr_style_stl_id', $stlIds)
     ->pluck('order_id', 'mr_style_stl_id');
+
+    // dd($getSeason);
     return DataTables::of($data)
         ->addIndexColumn()
         ->editColumn('stl_img_link', function ($data) {
@@ -600,10 +604,10 @@ class NewStyleController extends Controller
           return '<img src="'.asset($imageUrl).'" width="30" height="40">';
         })
 
-        // ->editColumn('stl_type', function ($data) {
-        //   $clas = ($data->stl_type == 'Bulk')?'text-primary':'text-warning';
-        //   return '<span class="'.$clas.'">'.$data->stl_type.'</span>';
-        // })
+        // // ->editColumn('stl_type', function ($data) {
+        // //   $clas = ($data->stl_type == 'Bulk')?'text-primary':'text-warning';
+        // //   return '<span class="'.$clas.'">'.$data->stl_type.'</span>';
+        // // })
         ->editColumn('b_name', function ($data) use ($getBuyer) {
             return $getBuyer[$data->mr_buyer_b_id]->b_name??'';
         })
@@ -614,62 +618,15 @@ class NewStyleController extends Controller
             return $getProductType[$data->prd_type_id]->prd_type_name??'';
         })
         ->editColumn('se_name', function ($data) use ($getSeason) {
-            return $getSeason[$data->mr_season_se_id]->se_name.'-'.date('y', strtotime($data->stl_year))??'';
+            return $getSeason[$data->mr_season_se_id]->se_name.'-'.$data->stl_year??'';
+            // return $getSeason[$data->mr_season_se_id]->se_name??'';
         })
         ->editColumn('agent_fob', function ($data) use ($styleFOB) {
             return $styleFOB[$data->stl_id]??0;
         })
-        // ->editColumn('action', function ($data) use ($styleOrder) {
-        //     $return = '<div class="btn-group" >';
-        //     if(isset($styleOrder[$data->stl_id])){
-        //       $return .= "<a class=\"btn btn-sm btn-primary text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'>
-        //             <i class=\"ace-icon fa fa-copy bigger-120\"></i>
-        //       </a>";
-        //       //View
-        //       $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Style">
-        //       <i class="las la-eye"></i>
-        //   </a>';
-        //     }else{
-        //       $return .= "<a href=".url('merch/style/edit/'.$data->stl_id)." class=\"btn btn-sm btn-primary\" data-toggle=\"tooltip\" title=\"Edit Style\">
-        //             <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-        //       </a>";
-        //     }
-        //     if(!isset($styleOrder[$data->stl_id])){
-        //       // BOM
-        //       $bomStatus = ($data->bom_status == 1)?'Edit Style BOM':'Create Style BOM';
-        //       $bomClass = ($data->bom_status == 1)?'btn-primary':'btn-warning';
-        //       $return .= '<a href="'.url('merch/style/bom/'.$data->stl_id).'" class="btn btn-sm text-white '.$bomClass.'" data-toggle="tooltip" title="'.$bomStatus.'">
-        //           <i class="las la-clipboard-list"></i>
-        //       </a>';
-
-        //       //View
-        //         $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Style">
-        //           <i class="las la-eye"></i>
-        //       </a>';
-
-        //       // Costing
-        //       $costingStatus = ($data->bom_status == 1)?'Edit Style Costing':'Create Style Costing';
-        //       $costingClass = ($data->costing_status == 1)?'btn-primary':'btn-warning';
-        //       $return .= '<a href="'.url('merch/style/costing/'.$data->stl_id).'" class="btn btn-sm text-white '.$costingClass.'" data-toggle="tooltip" title="'.$costingStatus.'">
-        //           <i class="las la-file-invoice-dollar"></i>
-        //       </a>';
-        //     }
-        //       // process to order
-        //       if($data->bom_status == 1 && $data->costing_status == 1){
-        //         $return .= '<a href="'.url('merch/orders/create?stl_id='.$data->stl_id).'" class="btn btn-sm btn-success" data-toggle="tooltip" title="Process To Order">
-        //             <i class="ace-icon fa fa-cart-plus"></i>
-        //         </a>';
-        //       }
-
-        //       //Bom
-        //       $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="btn btn-sm text-white btn-info" data-toggle="tooltip" title="View Bom">
-        //       <i class="las la-eye"></i>
-        //   </a>';
-        //     $return .= "</div>";
-
-
-        //     return $return;
-        // })
+        ->editColumn('agent_name', function ($data) use ($getAgents) {
+          return $getAgents[$data->local_agent]->agent_name??'';
+      })
 
         ->editColumn('action', function ($data) use ($styleOrder) {
           $return = "<center><div class=\"btn-group \">
@@ -728,6 +685,8 @@ class NewStyleController extends Controller
       })
 
         ->rawColumns(['stl_img_link','se_name','b_name','stl_no','action'])
+        // ->rawColumns(['stl_img_link','b_name','stl_no','action'])
+        // ->rawColumns(['action'])
         ->make(true);
   }
 
@@ -1090,7 +1049,7 @@ class NewStyleController extends Controller
   # Update Style data
   public function styleUpdate(Request $request)
   {
-    // dd($request->all());
+    //  dd($request->all());
     $request->merge([
       'mr_buyer_b_id' => $request->b_id,
       'mr_season_se_id' => $request->se_id,
@@ -1189,12 +1148,13 @@ class NewStyleController extends Controller
         $techpackimage = $dir.$fileFullName;
         }
 
-
+     // dd($request->localAgent);
 
       // Style Data Update
       $style_record = Style::where('stl_id', $request->style_id)->update([
         'stl_type'         => $stl_type,
         'mr_buyer_b_id'    => $request->b_id,
+        'local_agent'    => $request->agent_id,
         'prd_type_id'      => $request->prd_type_id,
         'stl_product_name' => $this->quoteReplaceHtmlEntry($request->stl_product_name),
         'stl_smv'          => $this->quoteReplaceHtmlEntry($request->stl_smv),
@@ -1346,7 +1306,9 @@ class NewStyleController extends Controller
       $this->logFileWrite("Style and Style related data Updated", $request->style_id );
       toastr()->success('Style Update Successfuly');
       DB::commit();
-      return back()->with('success', 'Updated Successful.');
+      // return back()->with('success', 'Updated Successful.');
+      return redirect('merch/style/style_list/')
+        ->with('success', 'Updated Successful.');
       // return back()->with('success', 'Updated Successful.');
     } catch (\Exception $e) {
       DB::rollback();
@@ -2482,7 +2444,7 @@ class NewStyleController extends Controller
   # store New copy data
   public function storeNewCopy(Request $request)
   {
-    //dd($request->all());exit;
+    // dd($request->all());exit;
     $request->merge([
       'mr_buyer_b_id' => $request->b_id,
       'mr_season_se_id' => $request->se_id,
@@ -2559,6 +2521,7 @@ class NewStyleController extends Controller
       $data->stl_year         = $request->stl_year;
       $data->stl_type         = $request->stl_order_type;
       $data->mr_buyer_b_id    = $request->b_id;
+      $data->local_agent    = $request->agent_id;
       $data->prd_type_id      = $request->prd_type_id;
       $data->stl_product_name = $this->quoteReplaceHtmlEntry($request->stl_product_name);
       $data->stl_smv          = $this->quoteReplaceHtmlEntry($request->stl_smv);
@@ -2843,6 +2806,7 @@ class NewStyleController extends Controller
     $buyer            = Buyer::pluck('b_name', 'b_id');
     $brand            = Brand::pluck('br_name', 'br_id');
     $wash             = WashType::pluck('wash_name','id');
+    $agents           = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
     
     $machineList      = special_machine_by_id();
     $spSelectedMachine = DB::table('mr_style_sp_machine')
@@ -3108,6 +3072,7 @@ class NewStyleController extends Controller
     $style_id = $id;
     return view('merch/style/style_new_copy_form', compact(
       'stylelist',
+      'agents',
       'buyerList',
       'country',
       'productTypeList',

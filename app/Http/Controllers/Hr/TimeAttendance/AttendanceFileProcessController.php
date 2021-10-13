@@ -102,10 +102,10 @@ class AttendanceFileProcessController extends Controller
                 $lineData = $value;
                 $rfid="";
                 $checktime = null;
-                if(($unit==1 || $unit==4 || $unit==5 || $unit==9) && !empty($lineData) && (strlen($lineData)>1)){
+                if(($unit==1 || $unit==4 || $unit==5) && !empty($lineData) && (strlen($lineData)>1)){
                     if($input['device'] == 2){
                         $dataExplode = explode(',', $lineData);
-                        return $dataExplode;
+                        
                         if(count($dataExplode) < 4){
                             $msg[] = " Punch Problem!";
                             continue;
@@ -315,7 +315,7 @@ class AttendanceFileProcessController extends Controller
                         }
 
                         //Select table Name as associates Unit ID
-                        if($as_info->as_unit_id ==1 || $as_info->as_unit_id ==4 || $as_info->as_unit_id ==5 || $as_info->as_unit_id ==9){
+                        if($as_info->as_unit_id ==1 || $as_info->as_unit_id ==4 || $as_info->as_unit_id ==5){
                             $tableName="hr_attendance_mbm";
                         }
                         else if($as_info->as_unit_id ==2){
@@ -328,7 +328,7 @@ class AttendanceFileProcessController extends Controller
                             $tableName="hr_attendance_cew";
                         }
                         else{
-                            $tableName="hr_attendance_mbm";
+                            $tableName="hr_attendance";
                         }
                         //get shift Code
                         $shift_code = null;
@@ -340,41 +340,6 @@ class AttendanceFileProcessController extends Controller
                         $day_num = "day_".$day_of_date;
                         $getShift = $this->shiftRepository->getEmployeeShiftByDate($as_info->associate_id, $today);
                         
-                        // $shift= DB::table("hr_shift_roaster")
-                        // ->where('shift_roaster_month', $month)
-                        // ->where('shift_roaster_year', $year)
-                        // ->where("shift_roaster_user_id", $as_info->as_id)
-                        // ->select([
-                        //     $day_num,
-                        //     'hr_shift.*',
-
-                        // ])
-                        // ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
-                        //     $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
-                        //     $q->where('hr_shift.hr_shift_unit_id', $unitId);
-                        // })
-                        // ->orderBy('hr_shift.hr_shift_id', 'desc')
-                        // ->first();
-
-                        // if(!empty($shift) && $shift->$day_num != null){
-                        //     /*$shift_name= $shift->hr_shift_name;
-                        //     $shift_code= $shift->hr_shift_code;
-                        //     $shift_start= $shift->hr_shift_start_time;
-                        //     $shift_end= $shift->hr_shift_end_time;
-                        //     $shift_break= $shift->hr_shift_break_time;
-                        //     $nightFlag = $shift->hr_shift_night_flag;
-                        //     $billEligible = '';*/
-                        // }
-                        // else{
-                        //     $shift = (object) ($as_info->shift);
-                        //     /*$shift_name= $as_info->shift['hr_shift_name'];
-                        //     $shift_code= $as_info->shift['hr_shift_code'];
-                        //     $shift_start= $as_info->shift['hr_shift_start_time'];
-                        //     $shift_end= $as_info->shift['hr_shift_end_time'];
-                        //     $shift_break= $as_info->shift['hr_shift_break_time'];
-                        //     $nightFlag = $as_info->shift['hr_shift_night_flag'];
-                        //     $billEligible = $as_info->shift['bill_eligible'];*/
-                        // }
                         // return $checktime.' '.$shift_code.' '.$shift_start.' '.$shift_end;
                         if($getShift){
 
@@ -428,7 +393,12 @@ class AttendanceFileProcessController extends Controller
             $shift_end_time     = $shift->hr_shift_end_time;
             $shift_break_time   = $shift->hr_shift_break_time;
             $shift_night_flag   = $shift->hr_shift_night_flag;
+            $intimeRange        = (int)$shift->intime_range??4;
             $billEligible       = '';
+
+            if($intimeRange < 1){
+                $intimeRange = 4;
+            }
             //
             $queueName = 'default';
             if($unit == 2){
@@ -436,8 +406,6 @@ class AttendanceFileProcessController extends Controller
             }
             $data = [];
             $punch_date = date('Y-m-d', strtotime($checktime));
-
-
 
             $shift_start = $punch_date." ".$shift_start_time;
             $shift_end = $punch_date." ".$shift_end_time;
@@ -448,11 +416,9 @@ class AttendanceFileProcessController extends Controller
                 $shift_out_time = $shift_out_time->copy()->addDays(1);
             }
 
-
-
             //shift start range
             $shift_start_begin = $shift_in_time->copy()->subHours(2); // 2 hour
-            $shift_start_end = $shift_in_time->copy()->addHours(4); //4 hour
+            $shift_start_end = $shift_in_time->copy()->addHours($intimeRange);
             //shift end rage
             $shift_end_begin = $shift_start_end->copy()->addSeconds(1); // after 4 hour
             // $shift_end_end= $shift_out_time+28800; // 8 hour OT calculate in previous system
@@ -467,7 +433,6 @@ class AttendanceFileProcessController extends Controller
  
             //check time
             $check_time = Carbon::createFromFormat('Y-m-d H:i:s', $checktime);
-
 
             //get existing punch
             $last_punch= DB::table($tableName)
@@ -501,7 +466,6 @@ class AttendanceFileProcessController extends Controller
 
                 }
             }
-
 
             if($shift_start_begin <= $check_time && $check_time <= $shift_start_end  && $checkHolidayFlag == 0 && $checkLeaveFlag == 0){
                 // $checkInTimeFlag = 0;
@@ -539,8 +503,7 @@ class AttendanceFileProcessController extends Controller
                 }
 
             }
-                
-                
+                    
             else if(($shift_end_begin <= $check_time) && ($check_time <= $shift_end_end)  && $checkHolidayFlag == 0 && $checkLeaveFlag == 0){
 
                 if(!empty($last_punch)){
@@ -677,6 +640,11 @@ class AttendanceFileProcessController extends Controller
                 $shift_night_flag= $shift->hr_shift_night_flag;
                 $shift_break_time = $shift->hr_shift_break_time;
                 $billEligible = '';
+                $intimeRange = (int)$shift->intime_range??4;
+                $billEligible  = '';
+                if($intimeRange < 1){
+                    $intimeRange = 4;
+                }
 
                 $shift_start = $punch_date." ".$shift_start_time;
                 $shift_end = $punch_date." ".$shift_end_time;
@@ -692,13 +660,13 @@ class AttendanceFileProcessController extends Controller
 
                 //shift start range
                 $shift_start_begin_new = $shift_in_time_new->copy()->subHours(2); // 2 hour
-                $shift_start_end_new = $shift_in_time_new->copy()->addHours(4); //4 hour
+                $shift_start_end_new = $shift_in_time_new->copy()->addHours($intimeRange);
                 //shift end rage
                 $shift_end_begin_new = $shift_start_end_new->copy()->addSeconds(1); // after 4 hour
                 // $shift_end_end= $shift_out_time_new+28800; // 8 hour OT calculate in previous system
                 // $shift_end_end= $shift_end_begin+68399; // 18 hour 59 minute 59 second
                 $shiftDiffNew = strtotime($shift_out_time_new) - strtotime($shift_in_time_new); //total shift time
-                $totalShiftDiffNew = $shiftDiffNew + ($shift_break_time*60) + 7500; // 7500 = 2:05 extra allow time 
+                $totalShiftDiffNew = $shiftDiffNew + ($shift_break_time*60); // allow time 
                 $otAllow = 86400 - $totalShiftDiffNew; //86400 = 24 hour
                 // $otAllow = 46000 - ($shift_break_time*60);// 13- hour 00 minute 00 second
                 $shift_end_end_new = $shift_out_time_new->copy()->addSeconds($otAllow);
@@ -917,7 +885,7 @@ class AttendanceFileProcessController extends Controller
     public function unitAbsent(Request $request)
     {
         $input = $request->all();
-        if($input['unit'] ==1 || $input['unit'] ==4 || $input['unit'] ==5 || $input['unit'] ==9){
+        if($input['unit'] ==1 || $input['unit'] ==4 || $input['unit'] ==5){
             $tableName="hr_attendance_mbm";
         }
         else if($input['unit'] ==2){
@@ -929,7 +897,7 @@ class AttendanceFileProcessController extends Controller
         else if($input['unit'] ==8){
             $tableName="hr_attendance_cew";
         }else{
-            $tableName = '';
+            $tableName = 'hr_attendance';
         }
 
         try {

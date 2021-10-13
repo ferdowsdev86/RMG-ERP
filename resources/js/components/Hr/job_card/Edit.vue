@@ -63,9 +63,17 @@
                             <div class="col-md-12 ml-auto mr-auto">
                                 <p class="font-weight-bold mb-2">  </p>
                                 <div class="form-group has-float-label has-required select-search-group">
-                                    <select class="form-control capitalize select-search" :id="'shift-'+modalShift.date" v-model="modalShift.shift_code"> 
-                                      <option v-bind:value="shift.hr_shift_code" v-for="(shift, key) in jobcard.getShiftData" >{{ shift.hr_shift_start_time }} - {{ shift.hr_shift_end_time }} ({{ shift.hr_shift_name }})</option>
-                                    </select>
+                                    <v-select v-model="modalShift.shift" :options="jobcard.getShiftData" label="hr_shift_start_time">
+                                        <template  slot="option" slot-scope="option">
+                                          <div style="display: flex; align-items: baseline">
+                                            <p>{{ option.hr_shift_name }}</p>
+                                            <em style="margin-left: 0.5rem;color:#000;font-weight:blod"
+                                              >{{ option.hr_shift_start_time }} - {{ option.hr_shift_end_time }}</em
+                                            >
+                                          </div>
+                                        </template>
+                                      </v-select>
+                                    
                                     <label :for="'shift-'+modalShift.date">Shift</label>
                                   </div>
                             </div>
@@ -182,18 +190,31 @@
                 }
             },
             formSave(){
-                let totalRow = ($(".single_date").length) - 1;
-                if($(".single_date").length > 0){
+                if($('.single_row').length > 0){
                     $('.app-loader').show();
+                    let totalRow = ($(".single_row").length) - 1;
+                    $(".single_row").each((i, element) => {
+                        setTimeout(() => {
+                            $(element).click()
+                            if(i === totalRow){
+                                $('.app-loader').hide();
+                            }
+                        }, i * 300);
+                    });
+                }else{
+                    let totalRow = ($(".single_date").length) - 1;
+                    if($(".single_date").length > 0){
+                        $('.app-loader').show();
+                    }
+                    $(".single_date").each((i, element) => {
+                        setTimeout(() => {
+                            $(element).click()
+                            if(i === totalRow){
+                                this.salaryProcess()
+                            }
+                        }, i * 300);
+                    });
                 }
-                $(".single_date").each((i, element) => {
-                    setTimeout(() => {
-                        $(element).click()
-                        if(i === totalRow){
-                            this.salaryProcess()
-                        }
-                    }, i * 300);
-                });
             },
             salaryProcess(){
                 setTimeout(() => {
@@ -244,27 +265,22 @@
                 this.modalAbsent = modalAbsent;
             },
             changeSaveShift(){
+                $('.app-loader').show();
                 let self = this;
-                if((self.modalShift.shift_code !== '')){
-                    axios.post('/hr/operation/job-card-shift-change', self.modalShift)
-                    .then(response => {
-                        console.log(response.data);
-
-                        if(response.data.type === 'success'){
-                            // window.reload=response.data.url
-                            location.reload();
-                        }else{
-                            $.notify(response.data.message, response.data.type);
-                        }
-                        
-                    })
-                    .catch(error => {
-                        console.log(error)
-                        self.errors = true;
-                    })
-                }else{
-                    $.notify('Something wrong, please try again', 'error');
-                }
+                axios.post('/hr/operation/job-card-shift-change', self.modalShift)
+                .then(response => {
+                    console.log(response.data);
+                    if(response.data.type === 'success'){
+                        location.reload();
+                    }else{
+                        $.notify(response.data.message, response.data.type);
+                    }
+                    $('.app-loader').hide();
+                })
+                .catch(error => {
+                    console.log(error)
+                    self.errors = true;
+                })
             },
             saveExtraOT(){
                 let self = this;

@@ -109,7 +109,7 @@
                                             
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->sup_name}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->art_name}}</td>
-                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->clr_id}}</td>
+                                                <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ isset($getColor[$orderBomItem->clr_id])?$getColor[$orderBomItem->clr_id]->text:''}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->size}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->thread_brand}}</td>
                                                 <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $orderBomItem->uom}}</td>

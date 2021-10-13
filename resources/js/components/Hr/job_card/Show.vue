@@ -19,7 +19,10 @@
             <template v-if="jobcard.info.totalDay === 0">
                 <tbody>
                     <tr>
-                        <td colspan="8" class="text-center">No Record Found!</td>
+                        <td colspan="8" class="text-center">
+                            <span v-if="jobcard.info.as_status !== '1' && jobcard.info.as_status !== '6'">This employee has {{ jobcard.as_status_name }} on {{ jobcard.info.as_status_date | moment('DD-MMMM-YYYY') }}</span>
+                            <span v-else>No Record Found!</span>
+                        </td>
                     </tr>
                 </tbody>
             </template>

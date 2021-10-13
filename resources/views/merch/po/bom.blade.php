@@ -53,11 +53,11 @@
             <input type="hidden" id="blade_type" value="po">
             <div class="row">
               <div class="col-12">
-                <div class="panel panel-success">
+               <!--  <div class="panel panel-success">
                     <div class="panel-body pb-2">
                         @include('merch.common.order_po_info')
                     </div>
-                </div>
+                </div> -->
 
                 <div class="panel panel-info table-list-section" id='podetail'>
                         <form class="form-horizontal" role="form" method="post" id="bomForm">
@@ -79,7 +79,7 @@
                                                     <th width="150">Item Name</th>
                                                     <th width="100">Item Description</th>
                                                     <th width="130">Supplier</th>
-                                                    <th width="130">Article No/<br>Item Code <br><small>(Thread-tex/count)</small> </th>
+                                                    <th width="130">Article No/<br>Item Code <br> </th>
                                                     <th width="80">Color/<br>Shade</th>
                                                     <th width="100">Size/ <br>Width </th>
                                                     <th width="80">Thread <br>Brand</th>
@@ -142,12 +142,12 @@
                                                                     </select>
 
                                                                 </div>
-                                                                <div class="col-3 pl-0 pr-0 pt-2">
+                                                                {{-- <div class="col-3 pl-0 pr-0 pt-2">
                                                                     <a class="btn btn-xs btn-primary text-white addSupplier add-new" data-type="supplier" id="addsupplier_{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" data-catid="{{ $itemBom->mcat_id }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Supplier">
                                                                         <i class="fa fa-plus"></i>
                                                                     </a>
 
-                                                                </div>
+                                                                </div> --}}
                                                             </div>
                                                         </td>
                                                         <td>
@@ -194,7 +194,7 @@ class="form-control"
 <option value="" > - Select -</option>
 <option value="Astra" @if($itemBom->thread_brand == 'Astra')selected @endif>Astra</option>
 <option value="Dual Duty" @if($itemBom->thread_brand == 'Dual Duty')selected @endif>Dual Duty</option>
-<option value="Epi" @if($itemBom->thread_brand == 'Epi')selected @endif>Epi</option>
+<option value="Epic" @if($itemBom->thread_brand == 'Epic')selected @endif>Epic</option>
 <option value="PPC" @if($itemBom->thread_brand == 'PPC')selected @endif>PPC</option>
 </select>
 @if ($itemBom->mcat_id==1)
@@ -340,12 +340,12 @@ class="form-control"
                                                                 </select>
 
                                                             </div>
-                                                            <div class="col-3 pl-0 pr-0 pt-2">
+                                                            {{-- <div class="col-3 pl-0 pr-0 pt-2">
                                                                 <a class="btn btn-xs btn-primary text-white addSupplier add-new" data-type="supplier" id="addsupplier_{{ $itemCat->mcat_id}}_1" data-catid="{{ $itemCat->mcat_id }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Supplier">
                                                                     <i class="fa fa-plus"></i>
                                                                 </a>
 
-                                                            </div>
+                                                            </div> --}}
                                                         </div>
                                                     </td>
                                                     <td>
@@ -380,7 +380,7 @@ class="form-control"
 <option value="" > - Select -</option>
 <option value="Astra">Astra</option>
 <option value="Dual Duty">Dual Duty</option>
-<option value="Epi">Epi</option>
+<option value="Epic">Epic</option>
 <option value="PPC">PPC</option>
 </select>
 @if ($itemBom->mcat_id==1)

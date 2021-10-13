@@ -45,23 +45,19 @@ class sampleRequisitionController extends Controller
         $data['brand']        = collect(brand_by_id())->pluck('br_name', 'br_id');
         $data['sampleType']   = collect(sample_type_by_id())->pluck('sample_name','sample_id');
 
-        $data['style']=collect(DB::Select('call mrf_style("'.'41'.'")'))->pluck('stl_no','stl_id')->toArray();
-        $data['season']=collect(DB::Select('call mrf_season("'.'41'.'")'))->pluck('se_name','se_id')->toArray();
+        // $data['style']=collect(DB::Select('call mrf_style("'.'41'.'")'))->pluck('stl_no','stl_id')->toArray();
+        $data['style']=DB::table('mr_style')->pluck('stl_no','stl_id')->toArray();
+        // $data['season']=collect(DB::Select('call mrf_season("'.'41'.'")'))->pluck('se_name','se_id')->toArray();
+        $data['season']=DB::table('mr_season')->pluck('se_name','se_id')->toArray();
         $data['supplier']=collect(DB::Select('call mrf_supplier'))->pluck('sup_name','sup_id')->toArray();
-        $data['artical']=collect(DB::Select('call mrf_artical("'.'14'.'")'))->pluck('art_name','id')->toArray();
+        // $data['artical']=collect(DB::Select('call mrf_artical("'.'14'.'")'))->pluck('art_name','id')->toArray();
+        $data['artical']=DB::table('mr_article')->pluck('art_name','id')->toArray();
         $data['sample_man']=DB::table('hr_as_basic_info as spl')
                                       ->select('spl.as_name' ,'spl.associate_id')
-                                      ->whereIn('spl.as_designation_id', array('278',
-                                                                                        '346',
-                                                                                        '347',
-                                                                                        '348',
-                                                                                        '349',
-                                                                                        '359',
-                                                                                        '443',
-                                                                                        '465'))
-                                      ->pluck('as_name','associate_id');
+                                      ->whereIn('spl.as_section_id', array('181','131','173'))
+                                       ->pluck('as_name','associate_id');
 
-        $data['artical']=collect(DB::Select('call mrf_artical("'.'14'.'")'))->pluck('art_name','id')->toArray();
+        // $data['artical']=collect(DB::Select('call mrf_artical("'.'14'.'")'))->pluck('art_name','id')->toArray();
 
         return view('merch/sample/sample_requisition',$data);
 
@@ -195,24 +191,16 @@ class sampleRequisitionController extends Controller
         if($request->ajax())
             {
                 $data=DB::select('select buyer,style ,prd_type_name product,gmt_name garment_description ,color,sample_name,quantity,requisition_date,send_date sample_delevary_date,req_id,test_send_date,test_status from v_style_requisition');
-
+               // dd($data);
                 return DataTables::of($data)
                 ->addIndexColumn()
-                // ->addColumn('action', function($data){
-                //    $return = "<a href=".url('merch/sample/sample_requisition_edit/'.$data->req_id)." class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" title=\"Edit\">
-                //             <i class=\"ace-icon fa fa-edit bigger-120 fa-fw\"></i>
-                //         </a>
-                //         <a href=".url('merch/sample/sample_requisition_view/'.$data->req_id)." class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" title=\"View\">
-                //              <i class=\"ace-icon fa fa-eye bigger-120 fa-fw\"></i>
-                //          </a>
-                //         <a href=".url('merch/sample/sample_requisition_delete/'.$data->req_id)." class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" title=\"Delete\">
-                //              <i class=\"ace-icon fa fa-trash bigger-120 fa-fw\"></i>
-                //          </a>";     
-                //     $return .= "</div>";
-                //     return $return; 
-                //     })
-                // las la-cog icon-action action-icon-group
-                 ->addColumn('action', function ($data) {
+                ->editColumn('style',function($data){
+                    return '<button type="button"  class="splTrack btn btn-link btn-primary" 
+                    data-spltrackingid="'.$data->req_id.'"
+                    data-spltestsenddt="'.$data->test_send_date.'"
+                    data-splteststatus="'.$data->test_status.'">'.$data->style.'</button>';
+                })
+                ->addColumn('action', function ($data){
                $return=" <center><div class=\"btn-group \">
                
                                 <a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
@@ -224,17 +212,17 @@ class sampleRequisitionController extends Controller
                             
                                   
                                 <a href=".url('merch/sample/sample_requisition_edit/'.$data->req_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
-                                <i class=\"ace-icon fa fa-pencil icon-color-edit\"></i>
+                                <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
                                   
                                 </a>
                             
                                 <a href=".url('merch/sample/sample_requisition_view/'.$data->req_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
-                                <i class=\"ace-icon fa fa-eye icon-color-bom\"></i>
+                                <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
                                   
                                 </a>
 
                                 <a href=".url('merch/sample/sample_requisition_delete/'.$data->req_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
-                                <i class=\"ace-icon fa fa-trash icon-color-costing\"></i>
+                                <center><i class=\"ace-icon fa fa-trash icon-color-costing\"></i></center>
                                   
                                 </a>
 
@@ -245,7 +233,7 @@ class sampleRequisitionController extends Controller
 
 
             })
-                ->rawcolumns(['action'])
+                ->rawcolumns(['action','style'])
                 ->make(true);  
              }   
         } 
@@ -271,7 +259,10 @@ class sampleRequisitionController extends Controller
         // dd($data['style']);
         $data['season']=collect(DB::Select('call mrf_season("'.$req->buyer.'")'))->pluck('se_name','se_id')->toArray();
         $data['supplier']=collect(DB::Select('call mrf_supplier'))->pluck('sup_name','sup_id')->toArray();
-        $data['artical']=collect(DB::Select('call mrf_artical("'.$req->supplier.'")'))->pluck('art_name','id')->toArray();
+
+        // $data['artical']=collect(DB::Select('call mrf_artical("'.$req->supplier.'")'))->pluck('art_name','id')->toArray();
+        $data['artical']=DB::table('mr_article')->pluck('art_name','id')->toArray();
+        // dd($artical);
         $data['sample_man']=DB::table('hr_as_basic_info as spl')
                                       ->select('spl.as_name' ,'spl.associate_id')
                                       ->whereIn('spl.as_designation_id', array('278',
@@ -295,10 +286,12 @@ class sampleRequisitionController extends Controller
             $data['selectedWahsData'] .= '<tbody>';
 
             foreach ($selectedWashes as $k=>$selW) {
-                $wname=DB::table('mr_wash_type')->select('wash_name')->where('id',$selW)->first();
-                // dd($wname);
+                $wname=DB::table('mr_wash_type')->where('id',$selW)->first()->wash_name??'';
+
+                // $wname=DB::table('mr_wash_type')->where('id',$selW)->pluck('wash_name','id');
+                // dd($wname->wash_name);
             // $tr_end1 = $k+1;
-            $data['selectedWahsData'] .= '<td style="border-bottom: 1px solid lightgray;">'.$wname->wash_name.'</td>';
+            $data['selectedWahsData'] .= '<td style="border-bottom: 1px solid lightgray;">'.($wname).'</td>';
             $data['selectedWahsData'] .= '<input class="washType" type="hidden" name="wash[]" value="'.$selW.'"></input>';
 
             if($tr_end1 == 1 || $tr_end1 == 2 || $tr_end1 == 4) {
@@ -654,4 +647,39 @@ class sampleRequisitionController extends Controller
 
         }
 
+        public function stltrack(Request $request){
+            // dd($request->all());
+            DB::beginTransaction();
+                try {
+
+           $print=DB::table('mr_sample_requisition')->where('req_id',$request->splid)
+             ->update([
+            'test_send_date'=>$request->testsend,
+            'test_status'=>$request->sqlstatus
+             ]);
+              DB::commit();
+              // toastr()->success('Sample  Updated Successfully!!');
+              // return back();
+             // DB::commit();
+
+           // dd($print);
+
+                return 'success';
+                    
+                } catch (Exception $e) {
+                    // return($e);
+                    toastr()->error($e->getMessage());
+                return back();
+                    
+                }
+
+        }
+
+        public function getArtical(Request $request){
+            $artical=collect(DB::Select('call mrf_artical("'.$request->sup_id.'")'))->pluck('art_name','id')->toArray();
+
+            return json_encode($artical);
+        }
+
 }
+

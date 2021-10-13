@@ -24,17 +24,7 @@
                                     </h4>
                                 </div>
                             </div>
-                            <div class="col-10 text-center">
-                              <!-- <h4 class="card-title capitalize inline">
-                                <a class="btn view prev_btn" v-if="viewtype === 'show'">
-                                  <i class="las la-chevron-left"></i>
-                                </a>
-                                
-                                <b class="f-16" id="result-head">{{ jobcard.info.yearMonth | moment("MMMM, Y") }} </b>
-                                <a class="btn view next_btn" v-if="viewtype === 'show'" >
-                                  <i class="las la-chevron-right"></i>
-                                </a> 
-                              </h4> -->
+                            <div class="col-9 p-0 text-center">
                                 <ul class="color-bar m-0 p-0">
                                     <li><span class="color-label bg-default"></span><span class="lib-label"> Present </span></li>
                                     <li><span class="color-label bg-danger"></span><span class="lib-label"> Absent </span></li>
@@ -43,21 +33,33 @@
                                     <li><span class="color-label bg-success"></span><span class="lib-label"> Outside</span></li>
                                     <li><span class="color-label bg-dark"></span><span class="lib-label"> Extra OT</span></li>
                                 </ul>
+                                 
                             </div>
-                            <div class="col-1">
-                              <div class="text-right" v-if="jobcard.lock === 0 && jobcard.info.as_status === '1'">
-                                <h4 class="card-title capitalize inline">
+                            
+                            <div class="col-2 pl-0">
+                              <div class="text-right" >
+                                <h4 class="inline">
+                                    <a class="btn view prev_btn p-0" v-if="viewtype === 'show'" @click="changeMonth('prev')" >
+                                      <i class="las la-chevron-left"></i>
+                                    </a>
+                                    
+                                    <a class="btn view next_btn p-0" v-if="viewtype === 'show' && params.max_month !== jobcard.info.yearMonth" @click="changeMonth('next')" >
+                                      <i class="las la-chevron-right"></i>
+                                    </a>
+                                </h4>
+                                <h4 class="card-title capitalize inline" v-if="jobcard.lock === 0 && jobcard.info.as_status === '1'">
                                     <router-link :to="{ name: 'job-card-edit', params: { id: jobcard.info.associate_id, month:jobcard.info.yearMonth } }">
-                                        <a v-if="viewtype === 'show'" class="btn view list_view no-padding" id="jobcard-edit" data-toggle="tooltip" data-placement="top" title="" data-original-title="Manual Edit Job Card" @click="generate()">
+                                        <a v-if="viewtype === 'show'" class="btn view list_view no-padding" id="jobcard-edit" @click="generate()">
                                           <i class="fa fa-edit bigger-120"></i>
                                         </a>
                                     </router-link>
+                                </h4>
+                                <h4 class="card-title capitalize inline">
                                     <router-link :to="{ name: 'jobcard', params: { id: jobcard.info.associate_id, month:jobcard.info.yearMonth } }">
-                                        <a v-if="viewtype === 'edit'" class="btn view list_view no-padding" id="jobcard-show" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card" @click="generate()">
+                                        <a v-if="viewtype === 'edit'" class="btn view list_view no-padding" id="jobcard-show" @click="generate()">
                                           <i class="fa fa-eye bigger-120"></i>
                                         </a>
                                     </router-link>
-                                    
                                 </h4>
                               </div>
                               
@@ -99,7 +101,7 @@
                                 </table>
                                 <cardShow v-if="viewtype === 'show'" :params="params" :jobcard="jobcard"></cardShow>
                                 <cardEdit v-if="viewtype === 'edit'" :params="params" :jobcard="jobcard"></cardEdit>
-                                <!-- <router-view :key="$route.path" :params="params" :jobcard="jobcard"></router-view> -->
+                                
                             </div>
                         </div> 
 
@@ -204,6 +206,15 @@
                 this.loader = true;
                 this.jobCardPreview()
             },
+            changeMonth(type){
+                let curMonth = this.jobcard.info.yearMonth;
+                if(type === 'next'){
+                    curMonth = moment(curMonth).add(1, 'months').format("YYYY-MM");
+                }else{
+                    curMonth = moment(curMonth).subtract(1, 'months').format("YYYY-MM");
+                }
+                this.$emit('monthYear', curMonth);
+            }
         },
         mounted(){
           this.loader = true;

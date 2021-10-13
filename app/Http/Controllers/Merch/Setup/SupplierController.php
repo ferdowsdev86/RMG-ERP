@@ -43,6 +43,7 @@ class SupplierController extends Controller
                 ->leftJoin('mr_country AS c', 's.cnt_id', 'c.cnt_id')
                 ->orderBy('sup_id', 'DESC')
                 ->get();
+                //dd($data);
         $supContactPerson= DB::table('mr_sup_contact_person_info')
             ->get()->toArray();
         $getContactPerson = collect($supContactPerson)->groupBy('sup_id',true)->map(function($row) {
@@ -77,8 +78,8 @@ class SupplierController extends Controller
 
         ->addColumn('action', function ($data) {
 
-            // return '<div class="btn-group"><a type="button" class="btn btn-sm btn-primary generate-drawer text-white" title="Update" data-url="'.url('merch/setup/supplier_edit_ajax/'.$data->sup_id).'" data-headline="'.$data->sup_name.'"><i class="ace-icon fa fa-pencil bigger-120"></i></a><a href="'.url('merch/setup/supplier_delete/'.$data->sup_id).'" type="button" class="btn btn-sm btn-danger" onclick=\'return confirm("Are you sure you want to delete this supplier?");\' title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a></div>';
-            return '<div class="btn-group"><a href="'.url('merch/setup/supplier_delete/'.$data->sup_id).'" type="button" class="btn btn-sm btn-danger" onclick=\'return confirm("Are you sure you want to delete this supplier?");\' title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a></div>';
+            return '<div class="btn-group"><a type="button" class="btn btn-sm btn-primary generate-drawer text-white" title="Update" data-url="'.url('merch/setup/supplier_edit/'.$data->sup_id).'" data-headline="'.$data->sup_name.'"><i class="ace-icon fa fa-pencil bigger-120"></i></a><a href="'.url('merch/setup/supplier_delete/'.$data->sup_id).'" type="button" class="btn btn-sm btn-danger" onclick=\'return confirm("Are you sure you want to delete this supplier?");\' title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a></div>';
+            // return '<div class="btn-group"><a href="'.url('merch/setup/supplier_delete/'.$data->sup_id).'" type="button" class="btn btn-sm btn-danger" onclick=\'return confirm("Are you sure you want to delete this supplier?");\' title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a></div>';
         })
         ->rawColumns(['DT_RowIndex', 'supplier_name', 'sup_type', 'item_type','sup_address', 'contact_person','action'])
         ->make(true);
@@ -247,10 +248,8 @@ class SupplierController extends Controller
         $supplier= Supplier::where('sup_id', $id)->first();
         $sup_contact= SupplierContact::where('sup_id', $id)->get();
         $sup_category = DB::table("mr_supplier_item_type")
-                     ->join('mr_material_category','mr_supplier_item_type.mcat_id','=','mr_material_category.mcat_id')
                      ->where('mr_supplier_sup_id',$id)
-                     ->get();
-        //dd($items);exit;
+                     ->pluck('mcat_id')->toArray();
 
         $unit_id = DB::table('users')
             ->select('hr_as_basic_info.as_unit_id')
@@ -259,74 +258,156 @@ class SupplierController extends Controller
             ->get();
 
         $buttons = $this->approvalButtons($id);
-        //dd($buttons);exit;
+        //dd($sup_contact);exit;
 
 
         // BOM Items
-        $items = DB::table("mr_material_category")
+        $itemList = DB::table("mr_material_category")
                 ->get();
-
+                
         $supplier_name = DB::table("mr_supplier_item_type")
             ->get();
 
-        $check = [];
-        foreach ($supplier_name as $sn)
-        {
-            $check[$sn->mr_supplier_sup_id][] = $sn->mcat_id;
-        }
+        // $check = [];
+        // foreach ($supplier_name as $sn)
+        // {
+        //     $check[$sn->mr_supplier_sup_id][] = $sn->mcat_id;
+        // }
 
         //dd($check);exit;
 
-        // BOM Items
-        $items = DB::table("mr_material_category")
-            ->get();
+        
 
-        $itemList = "";
-        //Loop  for category list
-        foreach ($items as $cat)
-        {
+        // $itemList = "";
+        // //Loop  for category list
+        // foreach ($items as $cat)
+        // {
 
-            //dd($items);exit;
+        //     //dd($items);exit;
 
-           // $itemList .= "<div class=\"col-sm-4\">";
+        //    // $itemList .= "<div class=\"col-sm-4\">";
 
 
-            //$mcatList = array_column($check[$id], 'mcat_id');
-            // $itemList .= "<div class=\"col-sm-4\">
-            //     <h4>$cat->mcat_name</h4>";
-            $itemList .= "<div class=\"col-sm-4\">";
+        //     //$mcatList = array_column($check[$id], 'mcat_id');
+        //     // $itemList .= "<div class=\"col-sm-4\">
+        //     //     <h4>$cat->mcat_name</h4>";
+        //     $itemList .= "<div class=\"col-sm-4\">";
 
-            //Query  for category item list
-            // $subItem = DB::table("mr_cat_item")
-            //     ->where("mcat_id", $cat->mcat_id)
-            //     ->get();
+        //     //Query  for category item list
+        //     // $subItem = DB::table("mr_cat_item")
+        //     //     ->where("mcat_id", $cat->mcat_id)
+        //     //     ->get();
 
-            $name = strtolower(str_replace(" ", "_", $cat->mcat_name));
+        //     $name = strtolower(str_replace(" ", "_", $cat->mcat_name));
 
-            $sl = 1;
-            $itemList .= "<ul class=\"list-unstyled\" style=\"padding-top: 15px;\">";
+        //     $sl = 1;
+        //     $itemList .= "<ul class=\"list-unstyled\" style=\"padding-top: 15px;\">";
 
 
-            // check mcat_id exist
-            if(isset($check[$id])) {
-                $checked = in_array($cat->mcat_id, $check[$id]) !== false? 'checked':'';
-            } else {
-                $checked = '';
-            }
-            $itemList .= "<li>
-                <label>
-                    <input name=\"selected_item[]\" type=\"checkbox\" value=\" $cat->mcat_id \" $checked class=\"ace checkbox-input\">
-                               <span class=\"lbl\" style=\"font-size: 14px;\">$cat->mcat_name</span>
-                          </label>
+        //     // check mcat_id exist
+        //     if(isset($check[$id])) {
+        //         $checked = in_array($cat->mcat_id, $check[$id]) !== false? 'checked':'';
+        //     } else {
+        //         $checked = '';
+        //     }
+        //     $itemList .= "<li>
+        //         <label>
+        //             <input name=\"selected_item[]\" type=\"checkbox\" value=\" $cat->mcat_id \" $checked class=\"ace checkbox-input\">
+        //                        <span class=\"lbl\" style=\"font-size: 14px;\">$cat->mcat_name</span>
+        //                   </label>
 
-                 </li>";
+        //          </li>";
 
-            $itemList .= "</ul>";
-            $itemList .= "</div>";
+        //     $itemList .= "</ul>";
+        //     $itemList .= "</div>";
+        // }
+
+
+        return view('merch/setup/supplier_edit_drawer', compact('sup_category','unit_id','supplier', 'sup_contact', 'countryList','buttons','itemList'));
+    }
+
+    public function ajaxUpdateSupplier(Request $request){
+
+        $request->validate([
+            'sup_name'    => 'required',
+            'cnt_id'      => 'required',
+            'sup_address' => 'required',
+            'sup_type'    => 'required'
+        ]);
+        
+//dd($request->all());
+        DB::beginTransaction();
+        try {
+            Supplier::where('sup_id', $request->sup_id)
+                ->update([
+                    'cnt_id' => $request->cnt_id,
+                    
+                    'sup_name' => $this->quoteReplaceHtmlEntry($request->sup_name),
+                    'sup_address' => $this->quoteReplaceHtmlEntry($request->sup_address),
+                    'sup_type' => $request->sup_type
+                    
+                ]);
+
+
+                
+
+                
+                if(count($request->scp_details) > 0){
+                    for($i=0; $i<sizeof($request->scp_details); $i++){
+                        if($request->scp_id[$i] != null){
+                            SupplierContact::where('sup_id',$request->sup_id)
+                            ->where('scp_id', $request->scp_id[$i])
+                            ->update([
+                                'sup_id' => $request->sup_id,
+                                'scp_details' => $request->scp_details[$i],
+                            ]);
+                        }else{
+                            SupplierContact::insert([
+                                'sup_id' => $request->sup_id,
+                                'scp_details' => $request->scp_details[$i],
+                            ]);
+                        }
+                        
+                    }
+                }
+                
+                $item_count = SupplierItemType::get()->count();
+                if ($item_count>0){
+                    SupplierItemType::where('mr_supplier_sup_id', $request->sup_id)
+                        ->delete();
+                        if(count($request->items) > 0){
+                            for($i=0; $i<sizeof($request->items); $i++){
+                                SupplierItemType::insert([
+                                    'mr_supplier_sup_id' => $request->sup_id,
+                                    'mcat_id' => $request->items[$i],
+                                ]);
+                            }
+                        }
+                }else{
+                    if(count($request->items) > 0){
+                        for($i=0; $i<sizeof($request->items); $i++){
+                            SupplierItemType::insert([
+                                'mr_supplier_sup_id' => $request->sup_id,
+                                'mcat_id' => $request->items[$i],
+                            ]);
+                        }
+                    }
+                }
+                $this->logFileWrite("Supplier Updated", $request->sup_id);
+                if (Cache::has('supplier_by_id')){
+                    Cache::forget('supplier_by_id');
+                }
+
+                DB::commit();
+                toastr()->success('Supplier  Updated Successfully!!');
+                return back();
+        } catch (\Exception $e) {
+            DB::rollback();
+            $bug = $e->getMessage();
+            
+    		toastr()->error($bug);
+    		return back();
         }
-
-
-        return view('merch/setup/supplier_edit', compact('sup_category','unit_id','supplier', 'sup_contact', 'countryList','buttons','itemList'));
     }
 
     public function approvalButtons($id = null)
@@ -427,7 +508,7 @@ class SupplierController extends Controller
 
 				if (!$checkAppReq)
 				{
-					$new_submit_to = $levelHierarchy->level_1;
+					$new_submit_to = $levelHierarchy->level_1??'';
 					$buttons .= "
 						<div class=\"col-sm-4\">
 							<input type=\"hidden\" name=\"level\" value=\"1\"/>

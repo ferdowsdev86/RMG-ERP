@@ -80,8 +80,8 @@
                               $yearMonth = $input['month_year']; 
                           @endphp
                           <div class="col-3">
-                            <a href='{{ url("hr/payroll/monthly-salary-adjustment?month_year=$yearMonth")}}' class="btn btn-sm btn-success view next_btn pull-right" data-toggle="tooltip" data-placement="top" title="" data-original-title="Salary Adjustment" >
-                                <i class="las la-chevron-right"></i> Salary Adjust
+                            <a href='{{ url("hr/payroll/monthly-salary-adjustment?month_year=$yearMonth")}}' class="btn btn-sm btn-success pull-right" data-toggle="tooltip" data-placement="top" title="" data-original-title="Salary Adjustment" >
+                                <i class="las la-plus"></i> Salary Adjust
                               </a>
                           </div>
                         </div>

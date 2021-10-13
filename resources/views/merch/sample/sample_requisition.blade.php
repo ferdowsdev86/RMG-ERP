@@ -198,15 +198,16 @@ span.toggle-handle.btn.btn-light {
 
                     <div class="form-group has-float-label select-search-group has-required">
 
-                      {{ Form::select('Supplier_id',$supplier, null, ['placeholder'=>'Select Supplier', 'id'=>'supplier_id', 'class'=> 'form-control col-xs-12 ', 'required' => 'required']) }}
+                      {{ Form::select('Supplier_id',$supplier, null, ['placeholder'=>'Select Supplier', 'id'=>'Supplier_id', 'class'=> 'form-control col-xs-12 ', 'required' => 'required']) }}
 
                       <label for="Supplier_id"> Supplier </label>
                     </div>
 
                     <div class="form-group has-float-label select-search-group has-required">
-                      {{ Form::select('artical_id',$artical, null, ['placeholder'=>'Please Select artical', 'id'=>'artical_id', 'required' => 'required']) }}
+                      {{ Form::select('artical_id',$supplier, null, ['placeholder'=>'Please Select artical', 'id'=>'artical_id', 'required' => 'required']) }}
                       <label for="artical_id"> Artical </label>
                     </div>
+
                     <div class="form-group has-float-label has-required">
                       <input type="text" id="color" name="color" placeholder="Enter Value" class=" form-control" autocomplete="off" required="number" required-allowing="float"/>
                       <label for="color" > Color </label>
@@ -363,15 +364,12 @@ span.toggle-handle.btn.btn-light {
 
     // Consumption
 
-    $(document).ready(function()
+$(document).ready(function()
 {  
    
     $('#dataTables').DataTable({
             pagingType: "full_numbers" ,
     });
-
-
-        
 
     //Composition search 
     $("body").on('change', ".styles", function(){
@@ -392,7 +390,7 @@ span.toggle-handle.btn.btn-light {
               $("#smv").val(data.stl_smv).change();
               $("input[name=color]").val(data.color);
               $("input[name=size]").val(data.size);
-              $("#supplier_id").val(data.supplier).change();
+              $("#Supplier_id").val(data.supplier).change();
               $("#artical_id").val(data.artical).change();
               $("#artical_id").val(data.artical).change();
               $("#mr_sample_style").val(data.sample_id).change();
@@ -449,6 +447,34 @@ span.toggle-handle.btn.btn-light {
                 console.log(xhr);
             }
         });        
+    });
+
+    // Supplier wise artical select 
+
+     $("#Supplier_id").on("change",function(){
+
+        var sup_id = $(this).val();
+        if(sup_id != ''){
+            $.ajax({
+                url : "{{ url('merch/sample/getArtical') }}",
+                type: 'get',
+                data: {sup_id: sup_id},
+                success: function(data)
+                {
+                    $("#artical_id").empty();
+                    $("#artical_id").append('<option value="">Select Artical</option>');
+                    $.each(JSON.parse(data),function(key, value)
+                    {
+                        $("#artical_id").append($('<option></option>').attr("value", key).text(value));
+                    });
+                },
+                error: function()
+                {
+                }
+            });
+        } else {
+
+        }
     });
 
 });

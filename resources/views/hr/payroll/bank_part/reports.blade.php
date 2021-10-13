@@ -1,12 +1,14 @@
 <div class="panel">
 	<div class="panel-body">
+		@if(!isset($input['export']))
 		@php
 			$urldata = http_build_query($input) . "\n";
 		@endphp
 
-		<a href='{{ url("hr/reports/monthly-salary-bank-report?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 19px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
-
+		<a href='{{ url("hr/reports/bank-part-salary-report?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 21px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
+		@endif
 		<div id="report_section" class="report_section">
+			@if(!isset($input['export']))
 			<style type="text/css">
 				@media print {
 
@@ -36,12 +38,8 @@
               .f-14 th, .f-14 td, .f-14 td b{
                 font-size: 14px !important;
               }
-                      </style>
-			@php
-				$unit = unit_by_id();
-				$location = location_by_id();
-			@endphp
-
+      </style>
+      @endif
 			<div class="top_summery_section">
 				<div class="page-header">
 		            <h2 style="margin:4px 10px; font-weight: bold; text-align: center;">Salary Report - {{ $input['pay_status']}} </h2>
@@ -56,7 +54,7 @@
 				<table class="table table-bordered table-hover table-head" style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
 					<thead>
 		                <tr>
-		                    <th>Sl</th>
+		                    <th>SL</th>
 		                    <th>Oracle ID</th>
 		                    <th>Associate ID</th>
 		                    <th>Name</th>
@@ -65,6 +63,8 @@
 		                    <th class="capitalize">{{ $input['pay_status']}} Account No.</th>
 		                    <th>Unit</th>
 		                    <th>Location</th>
+		                    <th>Department</th>
+		                    <th>Routing Number</th>
 		                </tr>
 		            </thead>
 		            <tbody>
@@ -74,7 +74,7 @@
 			            	<tr>
 			            		<td>{{ ++$i }}</td>
 				            	<td>{{ $employee->as_oracle_code }}</td>
-				            	<td>{{ $employee->associate_id }}</td>
+				            	<td>{{ $employee->as_id }}</td>
 				            	<td> <b>{{ $employee->as_name }}</b> </td>
 				            	<td style="text-align:right;">{{ $employee->bank_payable }}</td>
 					            <td style="text-align:right;">{{ $employee->tds }}</td>
@@ -85,8 +85,16 @@
 				            			$tds = $tds + $employee->tds;
 				            		@endphp
 				            	</td>
-				            	<td>{{ $unit[$employee->unit_id]['hr_unit_short_name']??'' }}</td>
-				            	<td>{{ $location[$employee->location_id]['hr_location_short_name']??'' }}</td>
+				            	<td>{{ $unit[$employee->as_unit_id]['hr_unit_short_name']??'' }}</td>
+				            	<td>{{ $location[$employee->as_location]['hr_location_short_name']??'' }}</td>
+				            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
+				            	<td>
+				            		@php
+				            			$accNoExplode = explode('.', $employee->bank_no);
+				            			$branchCode = $accNoExplode[0];
+				            		@endphp
+				            		{{ $routing[$branchCode]->routing_no??'' }}
+				            	</td>
 			            	</tr>
 			            @endforeach
 			            	<tr>
@@ -94,25 +102,17 @@
 
 			            		<td style="text-align:right;"><b>{{ ($salarySum) }}</b></td>
 			            		<td style="text-align:right;"><b>{{ ($tds) }}</b></td>
-			            		<td colspan="3"> &nbsp;</td>
+			            		<td colspan="5"> &nbsp;</td>
 			            	</tr>
 		            @else
 			            <tr>
-			            	<td colspan="9" class="text-center">No Employee Found!</td>
+			            	<td colspan="11" class="text-center">No Employee Found!</td>
 			            </tr>
 		            @endif
 		            </tbody>
-
-
 				</table>
 
 			</div>
 		</div>
 	</div>
 </div>
-
-
-<script type="text/javascript">
-
-
-</script>

@@ -74,7 +74,7 @@
                                                   <input type="text" name="designation[]" id="designation_1" class="form-control" autofocus="autofocus" autocomplete="off" readonly>
                                                 </td>
                                                 <td>
-                                                    <input type="date" name="start_date[]" id="startdate_1" class="form-control start-date" required="required" value="">
+                                                    <input type="date" name="start_date[]" id="startdate_1" class="form-control start-date" required="required" value="{{ date('Y-m-d')}}">
                                                 </td>
                                                 <td>
                                                     <select name="unit[]" id="unit_1" class="unit form-control">
@@ -336,7 +336,7 @@
                     }
 
                     setTimeout(function() {
-                       window.location.href=base_url+'/hr/reports/line-changes';
+                       window.location.href=base_url+'/hr/operation/line-change';
                     }, 500);
                 }
                 if(flag === 0){

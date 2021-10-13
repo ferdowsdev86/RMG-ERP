@@ -103,7 +103,8 @@ class LeaveRepository
                     'leave_to'     => $dt,
                     'leave_status' => 1,
                     'leave_applied_date' => $request->leave_applied_date??date('Y-m-d'),
-                    'leave_comment'=> $request->leave_comment??''
+                    'leave_comment'=> $request->leave_comment??'',
+                    'created_by' => auth()->user()->id
                 ];
 
                 // check leave is previous month
@@ -122,6 +123,7 @@ class LeaveRepository
                     $processCurrentMonthSalary = true;
                 }
             }
+            //dd($leaveEntry);
 
             // if leave exists => insert
             $leave = Leave::insert($leaveEntry);
@@ -151,10 +153,9 @@ class LeaveRepository
             }
 
             DB::commit();
-            return back()->with('success', 'Leave succesfully entry');
+            return back()->with('success', 'Leave successfully entry');
         } catch (\Exception $e) {
             DB::rollback();
-            dd($e);
             $bug = $e->getMessage();
             return back()->withInput()->with('error', $bug);
         }
@@ -194,7 +195,7 @@ class LeaveRepository
         $year  = date('Y', strtotime($nMonth));
         $days  = ($date == null)?date('d'):date('t',strtotime($nMonth));
 
-        return (new ProcessUnitWiseSalary($table, $month, $year, $as_id, $days))
+        $queue = (new ProcessUnitWiseSalary($table, $month, $year, $as_id, $days))
             ->onQueue('salarygenerate')
             ->delay(Carbon::now()->addSeconds(2));
             dispatch($queue);
@@ -282,7 +283,7 @@ class LeaveRepository
             $balance  = $this->getLeaveBalance($asId);
             
             $availNow = $balance->{$type}->total - $balance->{$type}->enjoyed;
-            $availNow = ($type == 'earned')?($availNow/2):$availNow;
+            //$availNow = ($type == 'earned' )?($availNow/2):$availNow;
             if($day > $availNow){
                 return [
                     'success' => false,
@@ -329,7 +330,7 @@ class LeaveRepository
             $bl->special          = $enjoyed->special;
         }
 
-        if($earned){
+        if(count($earned)>0){
             $bl->earned->total   = $earned->first()->total; 
             $bl->earned->enjoyed = $earned->first()->enjoyed; 
         }

@@ -261,3 +261,12 @@ if(!function_exists('style_picture')){
         return $image;
     }
 }
+
+if(!function_exists('agents_by_id')){
+    function agents_by_id(){
+        return Cache::remember('agents_by_id', Carbon::now()->addHour(12), function(){
+            return DB::table('mr_agents')
+            ->get()->keyBy('id')->toArray();
+        });
+    }
+}

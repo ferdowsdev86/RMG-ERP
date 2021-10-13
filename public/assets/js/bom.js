@@ -23,14 +23,15 @@ $(document).on('click', '.add-arrows', function () {
             }
             html += '<input type="text" data-category="' + catid + '" data-type="item" name="item[]" id="item_' + catid + '_' + i + '" class="form-control autocomplete_txt items_' + catid + '" autocomplete="off" onClick="this.select()"></td>';
             html += '<td><input type="text" data-type="description" name="description[]" id="description_' + catid + '_' + i + '" class="form-control" autocomplete="off"></td>';
-            html += '<td><input type="hidden" name="supplierid[]" id="supplierid_' + catid + '_' + i + '"><div class="row m-0"><div class="col-9 p-0"><select name="supplier[]" id="supplier_' + catid + '_' + i + '" data-category="' + catid + '" class="form-control supplier" disabled><option value=""> - Select - </option></select></div><div class="col-3 pl-0 pr-0 pt-2"><a class="btn btn-xs btn-primary text-white addSupplier" id="addsupplier_' + catid + '_' + i + '" data-category="' + catid + '" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Supplier"><i class="fa fa-plus"></i></a></div></div></td>';
-            html += '<td><div class="row m-0"><div class="col-9 p-0"><select name="article[]" id="article_' + catid + '_' + i + '" class="form-control articlechange" disabled><option value=""> - Select - </option></select><input type="hidden" class="articleid" name="articleid[]" id="articleid_' + catid + '_' + i + '" value=""></div><div class="col-3 pl-0 pr-0 pt-2"><a class="btn btn-xs btn-primary text-white" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Article"><i class="fa fa-plus"></i></a></div></div></td>';
+            html += '<td><input type="hidden" name="supplierid[]" id="supplierid_' + catid + '_' + i + '"><div class="row m-0"><div class="col-9 p-0"><select name="supplier[]" id="supplier_' + catid + '_' + i + '" data-category="' + catid + '" class="form-control supplier" disabled><option value=""> - Select - </option></select></div></div></td>';
+            
+            html += '<td><div class="row m-0"><div class="col-9 p-0"><select name="article[]" id="article_' + catid + '_' + i + '" class="form-control articlechange" disabled><option value=""> - Select - </option></select><input type="hidden" class="articleid" name="articleid[]" id="articleid_' + catid + '_' + i + '" value=""></div><div class="col-3 pl-0 pr-0 pt-2"><a class="btn btn-xs btn-primary text-white add-new"  data-type="article" id="addarticle_' + catid + '_' + i + '" data-catid="' + catid + '" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Article"><i class="fa fa-plus"></i></a></div></div></td>';
             html += '<td><select name="color[]" id="color_' + catid + '_' + i + '" class="form-control" data-toggle="tooltip" data-placement="top" title="" data-original-title="this.value"><option value=""> - Select - </option></select></td>';
             html += '<td><input type="text" name="size_width[]" id="sizewidth_' + catid + '_' + i + '" class="form-control" autocomplete="off" ></td>';
             if (catid == 1) {
-                html += '<td style="pointer-events:none;"><select readonly  name="threadbrand[]" id="threadbrand_' + catid + '_' + i + '" class="form-control" ><option value=""> - Select - </option> <option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epi">Epi</option><option value="PPC">PPC</option> </select></td>';
+                html += '<td style="pointer-events:none;"><select readonly  name="threadbrand[]" id="threadbrand_' + catid + '_' + i + '" class="form-control" ><option value=""> - Select - </option> <option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epic">Epic</option><option value="PPC">PPC</option> </select></td>';
             } else {
-                html += '<td><select name="threadbrand[]" id="threadbrand_' + catid + '_' + i + '" class="form-control" ><option value=""> - Select - </option> <option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epi">Epi</option><option value="PPC">PPC</option> </select></td>';
+                html += '<td><select name="threadbrand[]" id="threadbrand_' + catid + '_' + i + '" class="form-control" ><option value=""> - Select - </option> <option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epic">Epic</option><option value="PPC">PPC</option> </select></td>';
             }
             // @if($itemBom->mcat_id==1) disabled @else name="threadbrand[]" @endif
             if ($("#blade_type").val() === 'order' || $("#blade_type").val() === 'po') {
@@ -71,7 +72,7 @@ $(document).on('click', '.add-arrows', function () {
             if(catid == 1){
                 html += '<td style="pointer-events:none;"><select readonly  name="threadbrand[]" id="threadbrand_'+catid+'_'+i+'" class="form-control" ><option value=""> - Select - </option> <option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epic">Epic</option><option value="PPC">PPC</option> </select></td>';
             }else{
-            html += '<td><select name="threadbrand[]" id="threadbrand_'+catid+'_'+i+'" class="form-control" ><option value=""> - Select - </option> <option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epic">Epic</option><option value="PPC">PPC</option> </select></td>';
+                html += '<td><select name="threadbrand[]" id="threadbrand_'+catid+'_'+i+'" class="form-control" ><option value=""> - Select - </option> <option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epic">Epic</option><option value="PPC">PPC</option> </select></td>';
             }
             html += '<td><select name="uom[]" id="uom_' + catid + '_' + i + '" class="form-control uomchange" disabled><option value=""> - Select - </option></select><input type="hidden" class="uomname" name="uomname[]" id="uomname_' + catid + '_' + i + '" value=""></td>';
             html += '<td><input type="text" step="any" min="0" value="0" name="consumption[]" id="consumption_' + catid + '_' + i + '" data-category="' + catid + '" class="form-control changesNo action-input consumption" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
@@ -107,14 +108,14 @@ $(document).on('click', '.add-arrows', function () {
             }
             html += '<input type="text" data-category="' + catid + '" data-type="item" name="item[]" id="item_' + catid + '_' + i + '" class="form-control autocomplete_txt items_' + catid + '" autocomplete="off" onClick="this.select()"></td>';
             html += '<td><input type="text" data-type="description" name="description[]" id="description_' + catid + '_' + i + '" class="form-control" autocomplete="off"></td>';
-            html += '<td><input type="hidden" name="supplierid[]" id="supplierid_' + catid + '_' + i + '"><div class="row m-0"><div class="col-9 p-0"><select name="supplier[]" id="supplier_' + catid + '_' + i + '" data-category="' + catid + '" class="form-control supplier" disabled><option value=""> - Select - </option></select></div><div class="col-3 pl-0 pr-0 pt-2"><a class="btn btn-xs btn-primary text-white addSupplier" id="addsupplier_' + catid + '_' + i + '" data-category="' + catid + '" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Supplier"><i class="fa fa-plus"></i></a></div></div></td>';
-            html += '<td><div class="row m-0"><div class="col-9 p-0"><select name="article[]" id="article_' + catid + '_' + i + '" class="form-control articlechange" disabled><option value=""> - Select - </option></select><input type="hidden" class="articleid" name="articleid[]" id="articleid_' + catid + '_' + i + '" value=""></div><div class="col-3 pl-0 pr-0 pt-2"><a class="btn btn-xs btn-primary text-white" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Article"><i class="fa fa-plus"></i></a></div></div></td>';
+            html += '<td><input type="hidden" name="supplierid[]" id="supplierid_' + catid + '_' + i + '"><div class="row m-0"><div class="col-9 p-0"><select name="supplier[]" id="supplier_' + catid + '_' + i + '" data-category="' + catid + '" class="form-control supplier" disabled><option value=""> - Select - </option></select></div></div></td>';
+            html += '<td><div class="row m-0"><div class="col-9 p-0"><select name="article[]" id="article_' + catid + '_' + i + '" class="form-control articlechange" disabled><option value=""> - Select - </option></select><input type="hidden" class="articleid" name="articleid[]" id="articleid_' + catid + '_' + i + '" value=""></div><div class="col-3 pl-0 pr-0 pt-2"><a class="btn btn-xs btn-primary text-white add-new"  data-type="article" id="addarticle_' + catid + '_' + i + '" data-catid="' + catid + '" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add New Article"><i class="fa fa-plus"></i></a></div></div></td>';
             html += '<td><select name="color[]" id="color_' + catid + '_' + i + '" class="form-control" data-toggle="tooltip" data-placement="top" title="" data-original-title="this.value"><option value=""> - Select - </option></select></td>';
             html += '<td><input type="text" name="size_width[]" id="sizewidth_' + catid + '_' + i + '" class="form-control" autocomplete="off" ></td>';
             if ($("#blade_type").val() === 'order' && catid == 1) {
-                html += '<td><select type="text" name="thread_brand[]" disabled id="thread_brand_' + catid + '_' + i + '" class="form-control" autocomplete="off" ><option value="" > - Select -</option><option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epi">Epi</option><option value="PPC">PPC</option></select></td>';
+                html += '<td><select type="text" name="thread_brand[]" disabled id="thread_brand_' + catid + '_' + i + '" class="form-control" autocomplete="off" ><option value="" > - Select -</option><option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epic">Epic</option><option value="PPC">PPC</option></select></td>';
             } else {
-                html += '<td><select type="text" name="thread_brand[]" id="thread_brand_' + catid + '_' + i + '" class="form-control" autocomplete="off" ><option value="" > - Select -</option><option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epi">Epi</option><option value="PPC">PPC</option></select></td>';
+                html += '<td><select type="text" name="thread_brand[]" id="thread_brand_' + catid + '_' + i + '" class="form-control" autocomplete="off" ><option value="" > - Select -</option><option value="Astra">Astra</option><option value="Dual Duty">Dual Duty</option><option value="Epic">Epic</option><option value="PPC">PPC</option></select></td>';
             }
             if ($("#blade_type").val() === 'order' || $("#blade_type").val() === 'po') {
                 html += '<td><input type="hidden" class="dependsid" name="depends_on[]" id="dependson_' + catid + '_' + i + '" value="0"><div class="custom-control custom-checkbox custom-control-inline"><input type="checkbox" class="custom-control-input" id="dependenciescolor_' + catid + '_' + i + '"><label class="custom-control-label" for="dependenciescolor_' + catid + '_' + i + '">Color</label></div><div class="custom-control custom-checkbox custom-control-inline"><input type="checkbox" class="custom-control-input" id="dependenciessize_' + catid + '_' + i + '"><label class="custom-control-label" for="dependenciessize_' + catid + '_' + i + '">Size</label></div></td>';
@@ -244,7 +245,8 @@ $(document).on('focus keyup', '.autocomplete_txt', function () {
                         if (item.item_name !== '') {
                             if (type == 'item') autoTypeShow = item.item_name;
                             return {
-                                label: autoTypeShow + ' - ' + item.item_code,
+                                // label: autoTypeShow + ' - ' + item.item_code,
+                                label: autoTypeShow ,
                                 value: autoTypeShow,
                                 data: item,
                                 supplier: data.supplier
@@ -310,7 +312,7 @@ $(document).on('focus keyup', '.autocomplete_txt', function () {
                     data: supplier
                 }).removeAttr('disabled');
                 setTimeout(function () {
-                    saveBOM('added');
+                    // saveBOM('added');
                 }, 500);
                 setTimeout(function () {
                     $('#description_' + item.mcat_id + '_' + id[2]).focus().select();
@@ -340,7 +342,7 @@ $(document).on('click', '.remove-arrows', function () {
     var isGood = confirm('Are you sure you want to remove this row?');
     if (isGood) {
         $(this).parent().parent().parent().parent().parent().remove();
-        saveBOM('remove');
+        // saveBOM('remove');
     }
     // $(this).parent().parent().parent().parent().parent().remove();
 })
@@ -400,7 +402,7 @@ $(function () {
                     // $(this).find("td").eq(2).html(index);
                 }
             });
-            saveBOM('move');
+            // saveBOM('move');
         }
     });
 });
@@ -555,14 +557,14 @@ $(document).on('click', '#itemBtn', function () {
                         // $('#supplier'+cati+'_'+itIndex).select2([{id: response.value.id, text: response.value.sup_name}]).trigger('change');
                         // var mySelect = $('#supplier'+cati+'_'+itIndex).append('<option value="104">Delhi</option>');
                         // mySelect.trigger("change");
-                        saveBOM('save');
+                        // saveBOM('save');
                         setTimeout(function () {
                             window.location.href = response.url;
                         }, 500);
 
                     } else if (clickType === 'article') {
                         $("#articleid_" + cati + '_' + itIndex).val(response.value.id);
-                        saveBOM('save');
+                        // saveBOM('save');
                         setTimeout(function () {
                             window.location.href = response.url;
                         }, 500);
@@ -636,12 +638,12 @@ $(document).on('blur','.changesNo',function(){
 */
 
 
-setInterval(function () {
-    /*    var today = new Date();
-        var time = today.getHours() + ":" + today.getMinutes() + ":" + today.getSeconds();
-        console.log('Save: '+ time)*/
-    saveBOM('cost');
-}, 60000);
+// setInterval(function () {
+//         var today = new Date();
+//         var time = today.getHours() + ":" + today.getMinutes() + ":" + today.getSeconds();
+//         console.log('Save: '+ time)
+//     saveBOM('cost');
+// }, 60000);
 
 $(document).ready(function () {
     $(".dependsid").each(function () {
@@ -705,6 +707,7 @@ $(document).on('change', '.depends_on:checkbox', function () {
         // }, 600)
     }
 });
+
 $(document).on('contextmenu', 'input', function (event) {
     return false;
 });

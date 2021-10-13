@@ -339,8 +339,8 @@ class HolidayPlannerController extends Controller
             return back();
         } catch (\Exception $e) {
             DB::rollback();
-            $data['message'] = $e->getMessage();
-            return $data;
+            toastr()->error($e->getMessage());
+            return back();
         }
     }
 

@@ -54,37 +54,30 @@ class UserController extends Controller
             'role'    => 'required'
         ]);
 
-        if ($validator->fails()){
-            return redirect()->back()->withErrors($validator)->withInput();
-        }else{
-
-            $unit_permissions = implode(",", $request->input("unit_permissions"));
-            $location_permission = implode(",", $request->input("location_permission"));
-            $buyer_permission = null;
+        $input = $request->all();
+        DB::beginTransaction();
+        try {
+            $input['unit_permissions'] = implode(",", $request->input("unit_permissions"));
+            $input['location_permission'] = implode(",", $request->input("location_permission"));
+            $input['buyer_permissions'] = null;
             if($request->input("buyer_permissions")){
-                $buyer_permission = implode(",", $request->input("buyer_permissions"));
+                $input['buyer_permissions'] = implode(",", $request->input("buyer_permissions"));
 
             }
+            $input['created_by'] = auth()->user()->id;
 
-            $user = new User();
-            $user->name = $request->name;
-            $user->associate_id = $request->associate_id??'';
-            $user->email = $request->email;
-            $user->password = Hash::make('123456');
-            $user->unit_permissions = $unit_permissions;
-            $user->location_permission = $location_permission;
-            $user->buyer_permissions = $buyer_permission;
-            $user->created_by = auth()->user()->id??'';
-
-            $user->save();
-
+            $user = User::create($input);
+            // roles assign
             $roles = $request->input('role') ? [$request->input('role')] : [];
             $user->assignRole($roles);
 
-            // create log file
-            log_file_write("User Created", $user->id);
+            DB::commit();
             toastr()->success('User created successfully');
             return redirect('hr/adminstrator/user/edit/'.$user->id);
+        } catch (\Exception $e) {
+            DB::rollback();
+            toastr()->error($e->getMessage());
+            return back();
         }
     }
 
@@ -365,35 +358,34 @@ class UserController extends Controller
     public function update(Request $request, $id)
     {
         try{
-
+            $input = $request->all();
             $user = User::findOrFail($id);
             if(isset($request->name)){
-                $user->name = $request->name;
+                $input['name'] = $request->name;
             }
             if(isset($request->unit_permissions)){
-                $user->unit_permissions = $request->unit_permissions?(implode(",", $request->unit_permissions)):null;
+                $input['unit_permissions'] = $request->unit_permissions?(implode(",", $request->unit_permissions)):null;
             }
             if(isset($request->location_permission)){
-                $user->location_permission = $request->location_permission?(implode(",", $request->location_permission)):null;
+                $input['location_permission'] = $request->location_permission?(implode(",", $request->location_permission)):null;
             }
             if(isset($request->buyer_permissions)){
-                $user->buyer_permissions = $request->buyer_permissions?(implode(",", $request->buyer_permissions)):null;
+                $input['buyer_permissions'] = $request->buyer_permissions?(implode(",", $request->buyer_permissions)):null;
             }
 
             // change password
             if(isset($request->password)){
-                $user->password = Hash::make($request->password);
-                log_file_write("User password changed", $user->id);
+                $input['password'] = Hash::make($request->password);
             }
-            $user->save();
+
+            $user->update($input);
+
             if(isset($request->role)){
                 $roles = $request->input('role') ? [$request->input('role')] : [];
                 $user->syncRoles($roles);
             }
 
-            // create log file
-            log_file_write("User information updated", $user->id);
-            toastr()->success('User information updated succesfully.');
+            toastr()->success('User information updated successfully.');
             return redirect()->back();
         }catch( \Exception $e){
             toastr()->error($e->getMessage());
@@ -412,8 +404,6 @@ class UserController extends Controller
         $user = User::findOrFail($id);
 
         if ($user->delete()){
-
-            log_file_write("User Deleted", $id );
             return redirect()->back()
                 ->with("success", "Delete Successful!");
         }else{
@@ -525,10 +515,8 @@ class UserController extends Controller
         }
         else
         {
-            $user = User::find(auth()->id());
-            $user->password = Hash::make($request->password);
-            $user->save();
-
+            $user = User::findOrFail(auth()->id());
+            $user->update(['password'=>Hash::make($request->password)]);
             Auth::guard()->login($user);
 
             return redirect()->back()
@@ -552,11 +540,7 @@ class UserController extends Controller
         else
         {
             $user = User::findOrFail($id);
-            $user->password = Hash::make($request->password);
-            $user->save();
-
-            //Auth::guard()->login($user);
-            log_file_write($user->associate_id."'s password changed by ".auth()->user()->associate_id, $user->id );
+            $user->update(['password'=>Hash::make($request->password)]);
 
             return redirect()->back()
                 ->with('success', 'users password have been changed')
@@ -604,7 +588,7 @@ class UserController extends Controller
             $data = Employee::select("associate_id", DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS user_name'))
                 ->whereIn('as_unit_id', auth()->user()->unit_permissions())
                 ->whereIn('as_location', auth()->user()->location_permissions())
-                ->whereIn('as_status', [1,6])
+                // ->whereIn('as_status', [1,6])
                 ->where(function($q) use($search) {
                     $q->where("associate_id", "LIKE" , "%{$search}%");
                     $q->orWhere("as_name", "LIKE" , "%{$search}%");

@@ -193,6 +193,7 @@ class BuyerController extends Controller
 
     public function ajaxSaveBuyer(Request $request)
     {
+        // dd($request->all());
         $request->validate([
             'march_buyer_name' => 'required',
             'march_buyer_short_name' => 'required',
@@ -218,6 +219,7 @@ class BuyerController extends Controller
 
             $newBuyer = new Buyer();
             $newBuyer->b_name = $buyerName;
+            $newBuyer->local_agent = $this->quoteReplaceHtmlEntry($request->march_buyer_agent);
             $newBuyer->b_shortname = $this->quoteReplaceHtmlEntry($request->march_buyer_short_name);
             $newBuyer->b_country = $request->country;
             $newBuyer->b_address = $this->quoteReplaceHtmlEntry($request->march_buyer_address);
@@ -369,6 +371,7 @@ class BuyerController extends Controller
     public function buyerUpdateAction(Request $request)
     {
 
+        // dd($request->all());
         $validator = Validator::make($request->all(), [
             'march_buyer_name' => 'required|max:50',
             'march_buyer_short_name' => 'required|max:50',
@@ -445,76 +448,13 @@ class BuyerController extends Controller
                 ]);
             }
 
-            if (!empty($request->buyer_id)) {
-                foreach ($request->sample_name as $sampleName) {
-                    if (!empty($sampleName)) {
-                        try {
-                            DB::table("mr_sample_type")->insert([
-                                "sample_name" => $this->quoteReplaceHtmlEntry($sampleName),
-                                "b_id" => $request->buyer_id,
-                            ]);
-
-                        } catch (\Exception $e) {
-                            return back()
-                                ->withInput()
-                                ->with('error', "Sample Type Already Exists! Please Try Again Using New Sample Name.");
-                        }
-
-                    }
-                }
-
-            }
+            
 
 
-            //Update product size group
-            if (!empty($request->buyer_id) && !empty($request->product_type) && !empty($request->gender) && !empty($request->sg_name)) {
-                $productType = DB::table('mr_product_type')->pluck('prd_type_name', 'prd_type_id');
-                $mr_product_size_group_id = DB::table("mr_product_size_group")->insertGetId([
-                    "size_grp_product_type" => $productType[$request->product_type],
-                    "size_grp_gender" => $request->gender,
-                    "size_grp_name" => $request->sg_name,
-                    "b_id" => $request->buyer_id,
-                ]);
+            
 
-                if (!empty($mr_product_size_group_id)) {
-                    foreach ($request->seleted_sizes as $size) {
-                        DB::table("mr_product_size")->insert([
-                            "mr_product_size_group_id" => $mr_product_size_group_id,
-                            "mr_product_pallete_name" => $size,
-                        ]);
-                    }
-                }
-
-            }
-
-            //add brand and brand info
-            if (!empty($request->buyer_id) && !empty($request->march_brand_name2) && !empty($request->march_brand_short_name2) && !empty($request->br_country)) {
-                $brandid = DB::table("mr_brand")->insertGetId([
-                    "br_name" => $request->march_brand_name2,
-                    "br_shortname" => $request->march_brand_short_name2,
-                    "br_country" => $request->br_country,
-                    "b_id" => $request->buyer_id,
-                ]);
-                if (!empty($brandid)) {
-                    foreach ($request->march_brand_contact as $brcontract) {
-                        DB::table("mr_brand_contact")->insert([
-                            "brcontact_person" => $brcontract,
-                            "br_id" => $brandid,
-                        ]);
-                    }
-                }
-
-            }
-            //add season info
-            if (!empty($request->buyer_id) && !empty($request->se_name) && !empty($request->se_mm_start) && !empty($request->se_mm_end)) {
-                $brandid = DB::table("mr_season")->insert([
-                    "se_name" => $this->quoteReplaceHtmlEntry($request->se_name),
-                    "se_start" => date('Y-m-d', strtotime($request->se_mm_start)),
-                    "se_end" => date('Y-m-d', strtotime($request->se_mm_end)),
-                    "b_id" => $request->buyer_id,
-                ]);
-
-            }
+            
+            
 
             $this->logFileWrite("Buyer Updated", $request->buyer_id);
 
@@ -596,25 +536,27 @@ class BuyerController extends Controller
 
         $country = Country::pluck('cnt_name', 'cnt_name');
 
+        // dd($brands);
+
         return view('merch/setup/brand', compact('buyers', 'brands', 'country'));
 
     }
 
     public function brandStore(Request $request)
     {
-
-        $validator = Validator::make($request->all(), [
-            'march_buyer_name2' => 'required|max:11',
-            'march_brand_name2' => 'required|max:50',
-            'march_brand_short_name2' => 'required|max:50',
-            'march_brand_contact' => 'required|max:128',
-            'country' => 'required|max:128'
-        ]);
-        if ($validator->fails()) {
-            return back()
-                ->withInput()
-                ->with('error', "Incorrect Input!");
-        } else {
+      // dd($request->all());
+        // $validator = Validator::make($request->all(), [
+        //     'march_buyer_name2' => 'required|max:11',
+        //     'march_brand_name2' => 'required|max:50',
+        //     'march_brand_short_name2' => 'required|max:50',
+        //     'march_brand_contact' => 'required|max:128',
+        //     'country' => 'required|max:128'
+        // ]);
+        // if ($validator->fails()) {
+        //     return back()
+        //         ->withInput()
+        //         ->with('error', "Incorrect Input!");
+        // } else {
             $newBrand = new Brand();
             $newBrand->b_id = $request->march_buyer_name2;
             $newBrand->br_name = $request->march_brand_name2;
@@ -640,7 +582,7 @@ class BuyerController extends Controller
 
             return back()
                 ->with('success', "Brand Saved Successfully !!!");
-        }
+        // }
 
     }
 
@@ -768,5 +710,116 @@ class BuyerController extends Controller
             ->where('mr_buyer_b_id', $buyer_id)
             ->get();
         return view('merch/setup/buyerProfile', compact('buyerInfo', 'sampleType', 'prodsizegroup', 'brands', 'seasons', 'orders', 'styles'));
+    }
+
+    /// Buyer Brand info
+
+    public function Buyer_brand()
+    {
+        // $brand = Brand::pluck('br_name', 'br_id');
+        $brand = DB::table('mr_brand')->select('mr_brand.br_id','mr_buyer.b_name','mr_brand.br_name','mr_buyer.b_country')
+        ->leftJoin('mr_buyer','mr_buyer.b_id','=','mr_brand.b_id')
+        ->orderBy('br_id', 'desc')->get();
+         // dd($brand);
+
+        // $buyers = DB::table('mr_buyer')->orderBy('b_id', 'desc')->get();
+        $buyers = DB::table('mr_buyer')->pluck('b_name','b_id');
+        // dd($buyers);
+        $productType = DB::table('mr_product_type')->pluck('prd_type_name', 'prd_type_id');
+        $getContact = DB::table('mr_buyer_contact AS bc')
+            ->get()->toArray();
+        $getBuyerContact = collect($getContact)->groupBy('b_id', true)->map(function ($row) {
+            return collect($row)->pluck('bcontact_person')->toArray();
+        });
+
+        $country = Country::pluck('cnt_name', 'cnt_name');
+
+        $sizeModalData = array();
+
+
+        $sizeTypes = DB::table('mr_prdz_size_pallete')
+            ->orderBy('size', 'ASC')
+            ->get();
+
+        $digit = [];
+        foreach ($sizeTypes as $k => $sizeT) {
+            if ($sizeT->size_type == 'Digit') {
+                $digit[$k] = $sizeT;
+                unset($sizeTypes[$k]);
+            }
+        }
+        usort($digit, function ($a, $b) {
+            return $a->size - $b->size;
+        });
+        foreach ($digit as $k => $dig) {
+            $sizeTypes[] = $dig;
+        }
+
+        foreach ($sizeTypes as $size1) {
+            $dataGroup[$size1->size_type][] = $size1;
+        }
+
+        $sizeModalData[] = view('merch.setup.psize', compact('dataGroup'))->render();
+
+
+        if (Cache::has('buyer_by_id')) {
+            Cache::forget('buyer_by_id');
+        }
+
+        return view('merch/setup/buyer_brand', compact('buyers', 'country', 'sizeModalData', 'brand', 'productType', 'getBuyerContact'));
+    }
+
+    public function ajaxSaveBuyerBrand(Request $request)
+    {
+        // dd($request->all());
+        // $request->validate([
+        //     'march_buyer_name' => 'required',
+        //     'march_buyer_short_name' => 'required',
+        //     'country' => 'required',
+        //     'march_buyer_address' => 'required',
+        //     'march_buyer_contact' => 'required'
+        // ]);
+        $data = array();
+        $data['type'] = 'error';
+        $input = $request->all();
+        // check existing buyer
+        $input['march_buyer_name'] = $this->quoteReplaceHtmlEntry($request->march_buyer_name);
+        // $buyer = Buyer::checkExistBuyer($input);
+
+        // if ($buyer != null) {
+        //     $data['message'] = ' This Buyer already exists';
+        //     return response()->json($data);
+        // }
+        // return $input;
+        DB::beginTransaction();
+        try {
+            $buyerName = $this->quoteReplaceHtmlEntry($request->march_buyer_name);
+
+            $newBuyer = new Brand();
+            $newBuyer->b_id = $buyerName;
+            // $newBuyer->local_agent = $this->quoteReplaceHtmlEntry($request->march_buyer_agent);
+            $newBuyer->br_name = $this->quoteReplaceHtmlEntry($request->brand_name);
+            // $newBuyer->br_country = $request->country;
+            // $newBuyer->b_address = $this->quoteReplaceHtmlEntry($request->march_buyer_address);
+            //$newBuyer->created_by = auth()->user()->id;
+            $newBuyer->save();
+        // $this->logFileWrite("Buyer Added", $last_id); //log entry
+        //     $data['type'] = 'success';
+        //     $data['message'] = "Buyer successfully done.";
+        //     $data['url'] = url()->previous();
+            DB::commit();
+
+            // if (Cache::has('buyer_by_id')) {
+            //     Cache::forget('buyer_by_id');
+            // }
+
+            return response()->json($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $bug = $e->getMessage();
+            $data['message'] = $bug;
+            return response()->json($data);
+        }
+
     }
 }

@@ -3,13 +3,20 @@
 namespace App\Http\Controllers\Hr\Buyer;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
-
 use DB;
+use Illuminate\Http\Request;
 
 class BuyerJobCardController extends Controller
 {
+    protected $shiftRepository;
+    
+    public function __construct(ShiftRepository $shiftRepository)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->shiftRepository = $shiftRepository;
+    }
     public function index(Request $request)
     {
         if(isset($request->associate)){
@@ -27,7 +34,6 @@ class BuyerJobCardController extends Controller
 
         	$employee = DB::table('hr_as_basic_info')
         				->where('associate_id', $associate)->first();
-
 
         	// get job card start and end date
         	$instance = Carbon::parse($month.'-01');
@@ -80,6 +86,10 @@ class BuyerJobCardController extends Controller
         	$attdata = [];
 
         	$plusend = Carbon::parse($end_date)->addDay()->toDateString();
+            if(date('Y-m', strtotime($start_date)) == date('Y-m')){
+                $plusend = Carbon::now()->addDay()->toDateString();
+            }
+            
         	$period = new \DatePeriod(
     		     new \DateTime($start_date),
     		     new \DateInterval('P1D'),
@@ -99,13 +109,20 @@ class BuyerJobCardController extends Controller
                     $sum['ot'] += $at->ot_hour;
 
     			}else{
-    				$attdata[$dt->format('Y-m-d')] = '';
-                    $sum['a']++;
+                    if(in_array($employee->as_status,[0,2,3,4,5]) != false && $employee->as_status_date == $dt->format('Y-m-d')) { 
+
+                        $attdata[$dt->format('Y-m-d')] = 'Not Active';
+                    }else{
+                        $attdata[$dt->format('Y-m-d')] = '';
+                        $sum['a']++;
+                    }
+    				
     			}
     		}
-
+            $getShift = $this->shiftRepository->getMonthlyShiftPropertiesByEmployee($associate, date('Y-m', strtotime($month)));
+            
         	$jobcardview =  view('hr.buyer.front.buyer_job_card', 
-        		compact('attdata', 'employee', 'month', 'att', 'unit','department','designation','section','subsection','associate','sum','line','floor')
+        		compact('attdata', 'employee', 'month', 'att', 'unit','department','designation','section','subsection','associate','sum','line','floor', 'getShift')
         	)->render();
         }else{
             $jobcardview = '';

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Merch\Setup;
 
+use App\Models\Merch\GarmentsType;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\ArticleConstructionDimension;
@@ -321,6 +322,75 @@ class ArticleController extends Controller
       ->with('success', "Updated successfully!!");
     }
   }
+
+
+    public function updateAjax(Request $request)
+    {
+        //$input = $request->all();
+       //dd($input);
+        $data['type'] = 'error';
+        $input['art_name'] = $this->quoteReplaceHtmlEntry($request->articleName);
+        $input['mr_supplier_sup_id'] = $this->quoteReplaceHtmlEntry($request->supplierId);
+        $composition = $this->quoteReplaceHtmlEntry($request->compName);
+        $construction = $this->quoteReplaceHtmlEntry($request->constructionName);
+        $input['updated_by'] = auth()->user()->id;
+
+      //  dd($input);
+
+        try {
+
+            $articleList= DB::table('mr_article AS a')
+                ->select(
+                    'a.*',
+                    DB::raw('CONCAT_WS(" - ", s.sup_name, c.cnt_name) AS sup_name'),
+                    'con.construction_name',
+                    'com.comp_name'
+                )
+                ->leftJoin('mr_supplier AS s','s.sup_id', '=', 'a.mr_supplier_sup_id')
+                ->leftJoin('mr_composition AS com', 'com.mr_article_id', 'a.id')
+                ->leftJoin('mr_construction AS con', 'con.mr_article_id', 'a.id')
+                ->leftJoin('mr_country AS c', 'c.cnt_id', 's.cnt_id')
+                ->get();
+
+
+            $article_update= Article::where('id', $request->articleId)
+                ->update($input);
+            $composition_update = Composition::where('mr_article_id', $request->articleId)->update(['comp_name' => $composition]);
+            $construction = Construction::where('mr_article_id',  $request->articleId)->update(['construction_name' => $construction]);
+/*            $data['prd_type_name'] = DB::table('mr_product_type')
+                ->where('prd_type_id', $input['prd_id'])
+                ->pluck('prd_type_name')
+                ->first();*/
+
+            $data['articleList']= DB::table('mr_article AS a')
+                ->select(
+                    'a.*',
+                    DB::raw('CONCAT_WS(" - ", s.sup_name, c.cnt_name) AS sup_name'),
+                    'con.construction_name',
+                    'com.comp_name'
+                )
+                ->leftJoin('mr_supplier AS s','s.sup_id', '=', 'a.mr_supplier_sup_id')
+                ->leftJoin('mr_composition AS com', 'com.mr_article_id', 'a.id')
+                ->leftJoin('mr_construction AS con', 'con.mr_article_id', 'a.id')
+                ->leftJoin('mr_country AS c', 'c.cnt_id', 's.cnt_id')
+                ->where('a.id', $request->articleId)
+                ->first();
+
+            //dd($data);
+
+
+            $this->logFileWrite("Article Updated", $request->articleId);
+            $data['type'] = 'success';
+            $data['msg'] = 'Article Successfully updated';
+            if (Cache::has('article_by_id')){
+                Cache::forget('article_by_id');
+            }
+            return $data;
+        } catch (\Exception $e) {
+            $data['msg'] = $e->getMessage();
+            return $data;
+        }
+    }
 
   public function getSizeByItem(Request $request){
           #-----------------------------------------------------------#

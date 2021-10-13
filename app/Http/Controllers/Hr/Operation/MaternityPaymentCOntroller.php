@@ -17,6 +17,7 @@ use App\Models\Hr\SalaryAdjustDetails;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Repository\Hr\LeaveRepository;
 use App\Repository\Hr\MaternityRepository;
+use App\Repository\Hr\PartialSalaryRepository;
 use Carbon\Carbon;
 use Collective\Html\HtmlFacade;
 use DB,Response,DataTables,Validator, Cache;
@@ -28,9 +29,12 @@ class MaternityPaymentController extends Controller
 
 	protected $leaveRepository;
 
-	public function __construct(MaternityRepository $maternityRepository, LeaveRepository $leaveRepository)
+	protected $partialSalaryRepository;
+
+	public function __construct(MaternityRepository $maternityRepository, LeaveRepository $leaveRepository, PartialSalaryRepository $partialSalaryRepository)
 	{
 		$this->maternityRepository = $maternityRepository;
+		$this->partialSalaryRepository = $partialSalaryRepository;
 	}
 
 	public function index()
@@ -526,9 +530,10 @@ class MaternityPaymentController extends Controller
 				$leave->status = 'Approved';
 				$leave->unit_id = $employee->as_unit_id;
 				$leave->employee_history = json_encode($employeeHistory);
+				$leave->save();
 				
 
-				if($leave->save()){
+				if($leave){
 					# update employee status
 					DB::table('hr_as_basic_info')
 		            ->where('associate_id', $leave->associate_id)
@@ -579,22 +584,28 @@ class MaternityPaymentController extends Controller
 					
 					
 					$salary_date = Carbon::parse($request->leave_from)->subDays(1);
-					$salary = EmployeeHelper::processPartialSalary($employee, $salary_date, 6);
-
+					
 					$view = $this->maternityRepository->processMaternityPayment($leave, $employee, $request);
 
+					DB::commit();
 
-					if($salary != ''){
+					$processPartialSalary   = $this->partialSalaryRepository->process(
+	                    $employee, 
+	                    $salary_date, 
+	                    6
+	                );
+					if($processPartialSalary->status == 1){
+						$salary = $processPartialSalary->salary;
 						$view .= view('hr.common.partial_salary_sheet', compact('salary','employee'))->render();
 					}
 
-
-
 				}
-				DB::commit();
+				
 			}
 			return response(['view' => $view]);
 		}catch(\Exception $e){
+			DB::rollback();
+			dd($e);
 			return response(['view' => $e->getMessage()]);
 		}
 	}

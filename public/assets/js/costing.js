@@ -114,7 +114,8 @@ function changeCost(thisvalue, type) {
         var precost_req_qty =parseFloat((parseFloat(consumption) + parseFloat(comsumptionPer)) * parseFloat(garments_qty)).toFixed(4);
        
         // var precost_req_qty = (parseFloat(consumption)) .toFixed(4);
-        var total_value = parseFloat(parseFloat(totalpercost)*parseFloat(precost_req_qty)).toFixed(4);
+        // var total_value = parseFloat(parseFloat(totalpercost)*parseFloat(precost_req_qty)).toFixed(4);
+        var total_value = parseFloat(parseFloat(unitprice)*parseFloat(precost_req_qty)).toFixed(4);
         index.find(".totalperqty").html(precost_req_qty);
         index.find(".totalpervalue").html(total_value);
     }
@@ -180,12 +181,12 @@ function calculateFOB(){
     }
 });*/
 
-setInterval(function (){
-/*    var today = new Date();
-    var time = today.getHours() + ":" + today.getMinutes() + ":" + today.getSeconds();
-    console.log('Save: '+ time)*/
-    saveCosting('auto');
-}, 60000);
+// setInterval(function (){
+//     var today = new Date();
+//     var time = today.getHours() + ":" + today.getMinutes() + ":" + today.getSeconds();
+//     console.log('Save: '+ time)
+//     saveCosting('auto');
+// }, 60000);
 
 /*$(document).on('keyup', 'input, select', function(e) {
     if (e.which == 39) { // right arrow
@@ -248,6 +249,21 @@ $(document).on('click', '.ok-cal', function(event) {
     $('#'+selectedid).val(inputval);
     changeCost($('#'+selectedid), 'input');
     $("#cal-input").val('');
+});
+
+$(document).on('change keyup blur', '.changesNoBook', function(event) {
+    
+    var index = $(this).parent().parent();
+    var bookqty = index.find(".bookqty").val();
+    var bookunitprice = index.find(".bookunitprice").val();
+    bookqty = (isNaN(bookqty) || bookqty == '')?'0':bookqty;
+    bookunitprice = (isNaN(bookunitprice) || bookunitprice == '')?'0':bookunitprice;
+
+    var total_value=parseFloat(parseFloat(bookqty)+parseFloat(bookunitprice)).toFixed(2);
+    
+    $(this).parent().parent().find(".booking_total_Price").val(total_value);
+    // console.log(bookunitprice);
+
 });
 
 

@@ -56,8 +56,8 @@ class OvertimeRepository
 		 * check employee working status for today 
 		 * output: Leave/General/Holiday/OT
 		 */
-		$otCheck = $this->attendanceRepository->getTodayEmployeeStatus($employee->associate_id, $date);
-
+		$otCheck = $this->attendanceRepository->getTodayEmployeeStatus($employee->associate_id,$employee->shift_roaster_status, $date);
+		
 		/* 
 		 * Get default break properties
 		 * Object
@@ -66,7 +66,8 @@ class OvertimeRepository
 				->hr_shift_out_time
 		 */
 		$break_properties  = $this->getBreakProperties($shift, $date, $employee->as_designation_id);
-
+		
+		
 		if($shift->time->hr_shift_night_flag == 1){
 			$dateOut = Carbon::parse($date)->addDay()->toDateString();
 		}
@@ -80,7 +81,9 @@ class OvertimeRepository
 			return 0;
 		}
 		
-		$totalBreak = $this->getExtraBreakMinutes($shift->breaks, $punch, $date);
+		// add custom break 1 hour 
+		$totalBreak = $this->getExtraBreakMinutes($shift, $punch, $date);
+
 		$startTime  = $shiftOutTime;
 		$endTime    = $punch->out_time;
 
@@ -89,14 +92,15 @@ class OvertimeRepository
 			// break based on punch time
 			$mainBreak = $this->getBreakForFullDayOt($shift->time->hr_shift_start_time, $punch, $break_properties);
 			$totalBreak += $mainBreak;
-
 			// start time will be in punch
 			$startTime = $punch->in_time;
-		}
+			$startTime = $startTime < $shiftIntime?$shiftIntime:$startTime;
 
+		}
 		$minutes  = $this->toOtSeconds($startTime, $endTime, $totalBreak);
 
 
+		// please add default break also, if you want to pass break data
 		return $this->toOtHours($minutes);
 	}
 
@@ -116,10 +120,11 @@ class OvertimeRepository
 	{
 		$day   = date('D', strtotime($date));
 		$rules = collect($shift->break_rules)->filter(function($q) use ($day, $designationId){
-			$days = explode(",", $q->days);
-			$designations = explode(",", $q->designations);
-			return (empty($days) || in_array($day, $days)) && (empty($designations) || in_array($designationId, $designations));
+			$days = ($q->days)?explode(",", $q->days):[];
+			$designations = ($q->designations)?explode(",", $q->designations):[];
+			return (in_array($day, $days)) && (empty($designations) || in_array($designationId, $designations));
 		})->first();
+
 
 		if($rules){
 			$break = $rules->break_time ;
@@ -146,15 +151,33 @@ class OvertimeRepository
      * @param  datetime $outPunch | break properties
      * @return int              | total break in minutes
      */
-	public function getExtraBreakMinutes($breaks, $punch, $date)
+	public function getExtraBreakMinutes($shift, $punch, $date)
 	{
-		/*$break = 0;
-		if($breaks){
+		$break = 0;
+		// if unit 2 & 3 add 1 hour extra break after shift+break+8 hour
+		if(($shift->time->hr_shift_unit_id == 2 || $shift->time->hr_shift_unit_id == 3) && $punch->out_time ){
 
-		}else{
-			return 0;
-		}*/
-		return 0;
+			if($shift->time->hr_shift_night_flag == 1){
+				$date = Carbon::parse($date)->addDay()->toDateString();
+			}
+			
+			$time = $date.' '.$shift->time->hr_shift_out_time;
+			$shiftOutTime = Carbon::parse($time)->format('Y-m-d H:i:s');
+
+			// Extra break properties
+			$shiftBreakStart = Carbon::parse($shiftOutTime)->addHours(8)->format('Y-m-d H:i:s');
+			//breakMinute 60
+			$shiftBreakEnd = Carbon::parse($shiftBreakStart)->addMinutes(60)->format('Y-m-d H:i:s');
+			// now check if $punch outtime crossed the shift break
+
+			
+			if($punch->out_time > $shiftBreakStart){
+
+				$break = $punch->out_time > $shiftBreakEnd ? 60: $this->toOtMinutes($punch->out_time, $shiftBreakStart);
+			}
+
+		}
+		return $break;
 	}
 
 	/**
@@ -169,6 +192,9 @@ class OvertimeRepository
 	public function getBreakForFullDayOt($shiftStart, $punch, $break)
 	{
 		$date = $punch->in_date;
+		if($break->break_start == null){
+			$break->break_start = Carbon::parse($date.' '.$shiftStart)->addHours(6)->format('H:i:s');
+		}
 		if($shiftStart > $break->break_start){
 			// add one day
 			$date = Carbon::parse($date)->addDay()->toDateString();
@@ -212,7 +238,12 @@ class OvertimeRepository
 		$minutes = (isset($minexp[1]) ? $minexp[1] : 0);
 		$hour    = floatval('0.'.$minutes);
 
-		if($hour >= 0.75) $hour = 1;
+		if($hour > 0.16667 && $hour <= 0.75) $hour = $hour;
+	    else if($hour >= 0.75) $hour = 1;
+	    else $hour = 0;
+
+	    
+		// if($hour >= 0.75) $hour = 1;
 	    
 	    if($hour > 0 && $hour < 1){
 	    	$inMin = (int)round($hour*60);
@@ -249,9 +280,12 @@ class OvertimeRepository
      * @return int    in minute
      */
 
-	public function toOtSeconds($startTime, $endTime)
+	public function toOtSeconds($startTime, $endTime, $break=null)
 	{
 		$startTime = Carbon::parse($startTime);
+		if($break != null){
+			$startTime = Carbon::parse($startTime)->addMinutes($break);
+		}
 		$endTime   = Carbon::parse($endTime);
 
 		return $endTime->diffInSeconds($startTime);

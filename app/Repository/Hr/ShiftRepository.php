@@ -561,9 +561,7 @@ class ShiftRepository
 			$shiftName = $employee->as_shift_id;
 			if($roaster){
 				$col  = 'day_'.((int) date('d', strtotime($i)));
-				if($roaster->{$col}){
-					$shiftName = $roaster->{$col};
-				}
+				$shiftName = $roaster->{$col}??$shiftName;
 			}
 			$shift = $shifts[$shiftName]??null;
 
@@ -794,7 +792,7 @@ class ShiftRepository
 					'end_date' => $lastDate
 				]);
 
-			// attatch new bill shift
+			// attached new bill shift
 			$attach = $reqBills->diff($bills);
 			if(count($attach) > 0){
 				$this->attachBill($attach, $shift->hr_shift_id);
@@ -841,6 +839,7 @@ class ShiftRepository
         $shift->hr_shift_default = $request->hr_shift_default??0;
         $shift->ot_status = $request->ot_status??0;
         $shift->ot_shift = $request->ot_shift??null;
+        $shift->intime_range = $request->intime_range??4;
         $shift->created_by = auth()->id();
         $shift->save();
 

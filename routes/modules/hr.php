@@ -383,6 +383,7 @@ Route::post('hr/operation/single-date-shift-change', 'Hr\Operation\ShiftRosterCo
 // holiday roster 
 Route::resource('hr/operation/holiday-roster', 'Hr\Operation\HolidayRosterController')->middleware(['permission:Holiday Roster']);
 Route::get('hr/operation/holiday-roster-list', 'Hr\Operation\HolidayRosterController@list')->middleware(['permission:Holiday Roster']);
+Route::get('hr/operation/holiday-roster-delete/{id}', 'Hr\Operation\HolidayRosterController@destroy')->middleware(['permission:Holiday Roster']);
 // shift Roaster
 
 Route::get('hr/reports/holiday-roster', 'Hr\ShiftRoaster\ShiftRoasterController@viewRoaster')->middleware(['permission:Holiday Roster']);
@@ -503,6 +504,7 @@ Route::get('hr/reports/bonus-report', 'Hr\Reports\BonusSheetController@report');
 // cross analysis
 Route::get('hr/reports/employee-cross-analysis', 'Hr\Reports\CrossAnalysisController@index');
 Route::get('hr/reports/employee-cross-analysis-report', 'Hr\Reports\CrossAnalysisController@report');
+Route::get('hr/reports/employee-cross-analysis-filter-report', 'Hr\Reports\CrossAnalysisController@filterReport');
 
 Route::get('hr/search-type', 'Hr\Search\SearchController@type');
 Route::get('hr/type-wise-data-view', 'Hr\Search\SearchController@view');
@@ -654,7 +656,7 @@ Route::group(['middleware' => 'permission:Employee List'], function(){
 	Route::get('hr/recruitment/employee/incomplete_employee_data', 'Hr\Recruitment\EmployeeController@getIncompleteData');
 
 	Route::get('hr/recruitment/employee/employee_list_details', 'Hr\Recruitment\EmployeeController@showListDetails');
-	Route::get('hr/recruitment/employee/employee_data', 'Hr\Recruitment\EmployeeController@getData');
+	Route::post('hr/recruitment/employee/employee_data', 'Hr\Recruitment\EmployeeController@getData');
 	Route::get('hr/recruitment/employee/dropdown_data', 'Hr\Recruitment\EmployeeController@getDropdownData');
 });
 //Route::post('hr/recruitment/employee/employee_data', 'Hr\Recruitment\EmployeeController@getData');
@@ -1144,6 +1146,7 @@ Route::post('hr/operation/special-ot-save', 'Hr\Operation\JobCardController@otSt
 Route::post('hr/operation/special-ot-update', 'Hr\Operation\JobCardController@spOtUpdate');
 Route::post('hr/operation/job-card-shift-change', 'Hr\Operation\JobCardController@singleShiftChange');
 Route::post('hr/operation/job-card-absent-reason', 'Hr\Operation\JobCardController@absentReason');
+Route::post('hr/operation/attendance-undo-history', 'Hr\Operation\JobCardController@attendanceUndo');
 
 //EMPLOYEE
 Route::get('hr/reports/employee_report', 'Hr\Reports\EmployeeReportController@report');
@@ -1176,6 +1179,10 @@ Route::get('hr/reports/monthly-attendance-activity-data', 'Hr\Reports\SalaryRepo
 
 // salary disburse
 Route::get('hr/operation/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@disburseSheet');
+
+// salary bank sheet
+Route::get('hr/reports/bank-part-salary-report', 'Hr\Reports\SalaryReportController@bankSheetReport');
+
 
 // bill announce
 Route::get('hr/reports/bill-announcement', 'Hr\Reports\BillReportController@index');

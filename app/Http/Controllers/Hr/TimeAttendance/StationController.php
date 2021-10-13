@@ -546,7 +546,7 @@ class StationController extends Controller
         if(!empty($input['keyvalue'])){
             
             $queryData = DB::table('hr_as_basic_info AS b')
-            ->select('b.associate_id','b.as_id','b.as_name','b.as_designation_id', 'b.as_unit_id','b.as_line_id', 'b.as_floor_id', 'b.as_floor_id', 'b.as_line_id','f.hr_floor_name', 'l.hr_line_name')
+            ->select('b.associate_id','b.as_id','b.as_name','b.as_designation_id', 'b.as_unit_id','b.as_line_id', 'b.as_floor_id','f.hr_floor_name', 'l.hr_line_name')
             ->where('b.as_status', 1)
             ->when(!empty($input['type']), function ($query) use($input){
                 if($input['type'] == 'associateid'){
@@ -599,7 +599,7 @@ class StationController extends Controller
                 }else{
                     $empLine->exist_id = '';
                     $empLine->unit_id = $emp->as_unit_id;
-                    $empLine->line_id = $emp->as_floor_id;
+                    $empLine->line_id = $emp->as_line_id;
                     $empLine->line_name = $emp->hr_line_name;
                     $empLine->floor_id = $emp->as_floor_id;
                     $empLine->floor_name = $emp->hr_floor_name;
@@ -633,7 +633,7 @@ class StationController extends Controller
             ->orderBy('s.station_id', 'desc')
             ->first();
             $employee = DB::table('hr_as_basic_info AS b')
-                ->select('b.associate_id','b.as_name','b.as_designation_id', 'b.as_unit_id','b.as_line_id', 'b.as_floor_id', 'b.as_floor_id', 'b.as_line_id','f.hr_floor_name', 'l.hr_line_name')
+                ->select('b.associate_id','b.as_name','b.as_designation_id', 'b.as_unit_id','b.as_line_id', 'b.as_floor_id','f.hr_floor_name', 'l.hr_line_name')
                 ->where('b.associate_id', $input['associate'])
                 ->join('hr_floor AS f', 'b.as_floor_id', 'f.hr_floor_id')
                 ->join('hr_line AS l', 'b.as_line_id', 'l.hr_line_id')
@@ -652,7 +652,7 @@ class StationController extends Controller
             }else{
                 $empLine['exist_id'] = '';
                 $empLine['unit_id'] = $employee->as_unit_id;
-                $empLine['line_id'] = $employee->as_floor_id;
+                $empLine['line_id'] = $employee->as_line_id;
                 $empLine['line_name'] = $employee->hr_line_name;
                 $empLine['floor_id'] = $employee->as_floor_id;
                 $empLine['floor_name'] = $employee->hr_floor_name;
@@ -716,32 +716,47 @@ class StationController extends Controller
 
                     if($stationId != null){
                         $station = Station::where('station_id', $stationId)->first();
+                        // return $station;
                         if($station != null){
                             $checkStation = Station::where('associate_id', $value['associate_id'])->where('changed_line', $value['changed_line'])->where('start_date', $value['start_date'])->where('end_date', $value['end_date'])->first();
+                            
                             if($checkStation != null){
                                 $data['message'][] = $value['associate_id'].' is already assigned.';
                                 continue;
                             }
-                            if($station->end_date == '' && strtotime(date('Y-m-d', strtotime($station->start_date))) < strtotime(date('Y-m-d', strtotime($value['start_date'])))){
 
+                            if($station->end_date == '' && strtotime(date('Y-m-d', strtotime($station->start_date))) < strtotime(date('Y-m-d', strtotime($value['start_date'])))){
+                                
                                 $previousDate = date('Y-m-d', strtotime('-1 day', strtotime($value['start_date'])));
                                 Station::where('station_id', $station->station_id)->update([
                                     'end_date' => $previousDate
                                 ]);
                                 $newIn = 1;
                             }else{
+                                
                                 $checkNull = Station::where('station_id', $station->station_id)->whereNull('end_date')->first();
-
+                                
                                 if($checkNull != null){
-                                    $att = DB::table($table)
-                                    ->where('as_id', $as_id)
-                                    ->where('in_date','>', $value['end_date'])
-                                    ->update(['line_id' => $defaultLine]);
+                                    if($value['end_date'] == ''){
+                                        $att = DB::table($table)
+                                        ->where('as_id', $as_id)
+                                        ->where('in_date','>=', date('Y-m-d', strtotime($value['start_date'])))
+                                        ->update(['line_id' => $defaultLine]);
+                                    }else{
+                                        $att = DB::table($table)
+                                        ->where('as_id', $as_id)
+                                        ->where('in_date','>=', date('Y-m-d', strtotime($value['start_date'])))
+                                        ->where('in_date','<=', date('Y-m-d', strtotime($value['end_date'])))
+                                        ->update(['line_id' => $defaultLine]);
+                                    }
+                                    
                                 }
 
                                 $value['updated_by'] = auth()->user()->id;
+                                
                                 $getStation = Station::where('station_id', $station->station_id)->update($value);
                                 $flag = 1;
+                                
                             }
                             
                         }

@@ -225,7 +225,6 @@ $(document).ready(function()
                 sel_type.val('').trigger('change')
             }else if(type != 'special'){
                 bl = balance[type].total - balance[type].enjoyed;
-                bl = type == 'earned'? bl/2:bl;
                 if(bl < 1){
                     $(this).notify('This employee has no available '+type+' leave','error');
                     resetForm()
@@ -280,7 +279,6 @@ $(document).ready(function()
     {
         if(type != 'special'){
             bl = balance[type].total - balance[type].enjoyed;
-            bl = type == 'earned'? bl/2:bl;
             if(bl < days){
                 return 'This employee has available '+bl+' days of '+type+' leave!';
             }

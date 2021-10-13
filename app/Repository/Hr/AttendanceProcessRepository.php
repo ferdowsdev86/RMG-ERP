@@ -243,9 +243,35 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
 
     public function getEmployeeRosterPlannerDateWithKey($value, $parameter)
     {
-        $rosterDate = $this->getEmployeeRosterDateWithKey($value);
-        $plannerDate = ($value['shift_roaster_status']==0)?$this->getEmployeePlannerDateWithKey($value):[];
+        // roster section
+        $getRosterData = $this->getEmployeeRosterDateWithKey($value);
+        $rosterDate = collect($getRosterData)->groupBy('remarks', true)->map(function($q){
+            return collect($q)->pluck('comment_all', 'date');
+        });
+        // planner section
+        $getPlannerData = ($value['shift_roaster_status']==0)?$this->getEmployeePlannerDateWithKey($value):[];
+        $plannerDate = [];
+        if(count($getPlannerData) > 0){
+            $plannerDate = collect($getPlannerData)->groupBy('hr_yhp_open_status', true)->map(function($q){
+                return collect($q)->pluck('comment', 'hr_yhp_dates_of_holidays');
+            });
+        }
+        // if exists festival
+        if(in_array('festival', $parameter)){
+            $festivalRoster = collect($getRosterData)->whereIn('type', [2,4])->pluck('date');
+            $festivalPlanner = collect($getPlannerData)->where('holiday_type', [2])->pluck('hr_yhp_dates_of_holidays');
+            $festivalPlannerDiff = array_diff($festivalPlanner->toArray(), $festivalRoster->toArray());
+            $festivalDate = array_merge($festivalRoster->toArray(), $festivalPlannerDiff);
 
+            if(count($festivalDate) > 0){
+                $festivalDate = DB::table($value['tableName'])
+                ->where('as_id', $value['as_id'])
+                ->whereIn('in_date', $festivalDate)
+                ->pluck('in_date')
+                ->toArray();
+            }
+            $result['festival'] = $festivalDate;
+        }
         // Planner List
         $plannerHoliday = isset($plannerDate[0])?$plannerDate[0]->toArray():[];
         $plannerGeneral = isset($plannerDate[1])?$plannerDate[1]->toArray():[];
@@ -314,24 +340,22 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
 
     public function getEmployeeRosterDateWithKey($value='')
     {
-        $rosterStatus = DB::table('holiday_roaster')
-        ->select('remarks','date', 'comment')
+        return DB::table('holiday_roaster')
+        ->select('remarks','date', 'comment', DB::raw("CONCAT_WS(' ',comment, reference_comment, reference_date) as comment_all"), 'type')
         ->where('year', $value['year'])
         ->where('month', $value['month'])
         ->where('as_id', $value['associate_id'])
         ->where('date','>=', $value['firstDayMonth'])
         ->where('date','<=', $value['lastDayMonth'])
         ->get();
-        return collect($rosterStatus)->groupBy('remarks', true)->map(function($q){
-            return collect($q)->pluck('comment', 'date');
-        });
+        
     }
 
     public function getEmployeePlannerDateWithKey($value='')
     {
         $yearMonth = date('Y-m', strtotime($value['year'].'-'.$value['month']));
         $query = DB::table('hr_yearly_holiday_planner')
-        ->select('hr_yhp_open_status', 'hr_yhp_dates_of_holidays', 'hr_yhp_comments')
+        ->select('hr_yhp_open_status', 'hr_yhp_dates_of_holidays', 'hr_yhp_comments', DB::raw("CONCAT_WS(' ',hr_yhp_comments, reference_comment, reference_date) as comment"), 'holiday_type')
             ->where('hr_yhp_unit', $value['as_unit_id'])
             ->where('hr_yhp_dates_of_holidays','>=', $value['firstDayMonth'])
             ->where('hr_yhp_dates_of_holidays','<=', $value['lastDayMonth']);
@@ -340,9 +364,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
             }
 
         $plannerStatus = $query->get();
-        return collect($plannerStatus)->groupBy('hr_yhp_open_status', true)->map(function($q){
-            return collect($q)->pluck('hr_yhp_comments', 'hr_yhp_dates_of_holidays');
-        });
+        return $plannerStatus;
     }
 
     public function getEmployeeLeaveCount($value='')
@@ -402,11 +424,11 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
         $row['otCount'] = ($value['as_ot']==1)?($data->ot??0):0;
         if($value['as_ot']==1){
             // check if Friday has extra OT
-            if($value['shift_roaster_status'] == 1 ){
+            //if($value['shift_roaster_status'] == 1 ){
                 $fridayOt = collect($this->getEmployeeSpecialInfo($value))->sum('ot_hour');
 
                 $row['otCount'] = $row['otCount'] + $fridayOt;
-            }
+            //}
 
             $diffExplode = explode('.', $row['otCount']);
             $minutes = (isset($diffExplode[1]) ? $diffExplode[1] : 0);
@@ -440,6 +462,10 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
             $totalDay = $totalDay - ((int) $empdojDay-1);
             $firstDateMonth = date('Y-m-d', strtotime($value['as_doj']));
         }elseif($empdojMonth > $value['yearMonth']){
+            $firstDateMonth = '0000-00-00';
+            $lastDateMonth = '0000-00-00';
+            $totalDay = 0;
+        }elseif($value['as_status'] != 1 && $value['as_status'] != 6 && $value['yearMonth'] > date('Y-m', strtotime($value['as_status_date']))){
             $firstDateMonth = '0000-00-00';
             $lastDateMonth = '0000-00-00';
             $totalDay = 0;
@@ -567,5 +593,12 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
         ->where('date','<=', $value['lastDayMonth'])
         ->orderBy('date')
         ->pluck('comment', 'date');
+    }
+
+    public function getEmployeePresntOnFestivalHoliday($associateId, $startDate, $endDate = null)
+    {
+        $employee = get_employee_by_id($associateId);
+        $attTable = get_att_table($employee->as_unit_id);
+        return $attTable;
     }
 }

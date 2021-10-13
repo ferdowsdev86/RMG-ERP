@@ -126,6 +126,19 @@
                                             <label for="b_id" >Buyer </label>
 
                                         </div>
+
+                                         {{-- <div class="form-group has-float-label select-search-group  ">
+                                             <input type="text" id="localAgent" name="localAgent" 
+                                             value="{{$style->local_agent}}" 
+                                             readonly="readonly" class="form-control">
+
+                                            <label for="mr_brand_br_id" >Local Agent </label>
+                                        </div> --}}
+                                        <div class="form-group has-float-label select-search-group  ">
+                                            {{ Form::select('agent_id', $agents,$style->local_agent, ['placeholder'=>'Select Agents', 'class'=> 'col-xs-12 form-control', 'id'=>"agent_id"]) }}
+
+                                           <label for="agent_id" >Local Agent </label>
+                                       </div>
                                         <div class="form-group has-float-label select-search-group has-required">
 
                                             {{ Form::select('mr_brand_br_id', $brand, $style->mr_brand_br_id, ['id'=> 'mr_brand_br_id', 'placeholder' => 'Select Brand', 'required' => 'required']) }}
@@ -197,8 +210,8 @@
 
 
                                         <div class="form-group has-float-label ">
-                                            <textarea name="stl_description" id="stl_description" placeholder="Enter Remarks"  class="form-control" >{!! $style->stl_description !!}</textarea>
-                                            <label for="stl_description" > Remarks</label>
+                                            <textarea style="height: 130px;" name="stl_description" id="stl_description" placeholder="Enter Remarks"  class="form-control" >{!! $style->stl_description !!}</textarea>
+                                            <label for="stl_description" > Description</label>
                                         </div>
 
                                         <div class="form-group has-float-label select-search-group">
@@ -563,6 +576,30 @@ $(document).on('focus','.autocomplete_pla',function(){
     });
 
 });
+
+/// buyer agent select
+
+         $("#b_id").on("change",function(){
+
+        var b_id = $(this).val();
+        if(b_id != ''){
+            $.ajax({
+                url : "{{ url('merch/style/get_buyerAgent') }}",
+                type: 'get',
+                data: {b_id: b_id},
+                success: function(data)
+                {
+
+                  $("#localAgent").val(data);
+                },
+                error: function()
+                {
+                }
+            });
+        } else {
+
+        }
+    });
 
 
 // var selected_sizes = new Array();

@@ -118,6 +118,8 @@ class BOMController extends Controller
 				return back();
 			}
 
+			$getBuyer = buyer_by_id();
+
 			$uom = uom_by_id();
 			$uom = collect($uom)->pluck('measurement_name','id');
 			$getStyleBom = DB::table('mr_stl_bom_n_costing AS b')
@@ -193,7 +195,7 @@ class BOMController extends Controller
 		    $getColor = DB::table("mr_material_color")->select('clr_id AS id', 'clr_name AS text')->get();
 		    $itemCategory = item_category_by_id();
 
-		    return view('merch.style_bom.index', compact('id','style', 'uomList', 'samples', 'operations', 'machines', 'getColor', 'itemCategory', 'uom', 'groupStyleBom', 'getArticle', 'getSupplier', 'getItems'));
+		    return view('merch.style_bom.index', compact('id','getBuyer','style', 'uomList', 'samples', 'operations', 'machines', 'getColor', 'itemCategory', 'uom', 'groupStyleBom', 'getArticle', 'getSupplier', 'getItems'));
 		} catch (\Exception $e) {
 			$bug = $e->getMessage();
 		    toastr()->error($bug);
@@ -203,6 +205,7 @@ class BOMController extends Controller
 
     public function ajaxStore(Request $request)
     {
+    	// dd($request->all());
     	$input = $request->all();
     	$data['type'] = 'error';
     	$data['value'] = [];
@@ -226,9 +229,9 @@ class BOMController extends Controller
             			'mr_style_stl_id' => $input['stl_id'],
             			'mr_material_category_mcat_id' => $input['itemcatid'][$i],
             			'mr_cat_item_id' => $itemId,
-            			'item_description' => $input['description'][$i],
+            			'item_description' => preg_replace('/[^A-Za-z0-9\-]/', '', $input['description'][$i]),
             			'clr_id' => $input['color'][$i],
-            			'size' => $input['size_width'][$i],
+            			'size' => preg_replace('/[^A-Za-z0-9\-]/', '', $input['size_width'][$i]),
             			'mr_supplier_sup_id' => $input['supplierid'][$i],
             			'mr_article_id' => $input['articleid'][$i],
 						'thread_brand'=>$input['threadbrand'][$i],

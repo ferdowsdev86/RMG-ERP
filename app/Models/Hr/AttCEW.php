@@ -15,7 +15,7 @@ class AttCEW extends Model
 	protected $primaryKey = 'id';
     protected $guarded = [];
 
-    protected static $logAttributes = ['in_time', 'out_time', 'late_status', 'ot_hour'];
+    protected static $logAttributes = ['in_time', 'out_time', 'late_status', 'ot_hour', 'hr_shift_code'];
 
     protected static $logName = 'attendance';
     

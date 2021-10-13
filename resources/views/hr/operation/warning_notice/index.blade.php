@@ -296,9 +296,9 @@
             <div class="panel">
                 <div class="panel-heading report-print-section hide">
                     <h6 class="">
-                        <button type="button" onClick="printDiv('result-data')" class="btn btn-success" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="fa fa-print"></i>
+                        <button type="button" onClick="printLetter('result-data')" class="btn btn-success" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="fa fa-print"></i>
                         </button>
-                        <button type="button" onClick="printDiv('result-data-cover',11)" class="btn btn-info" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Envelope"><i class="las la-envelope"></i>
+                        <button type="button" onClick="printLetter('result-data-cover',11)" class="btn btn-info" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Envelope"><i class="las la-envelope"></i>
                         </button>
                     </h6>
                 </div>
@@ -310,7 +310,7 @@
 
                             </style>
                             <div class="step_one" id="step_one" style="display: none">
-                                <div class="stepLetter" id="letter" style="font-size: 12px;">
+                                <div class="stepLetter" id="letter" style="font-size: 12px;padding:60pt 36pt">
                                     <style type="text/css">p{margin: 0;}</style>
                                     <p>
                                     <center><h3 class="underline" style="font-size:16px;">“রেজিস্ট্রি ডাক যোগে প্রেরিত”</h3></center>
@@ -369,7 +369,7 @@
                                 </div>
                             </div>
                             <div class="step_two" id="step_two" style="display: none">
-                                <div class="stepLetter" id="letter" style="font-size: 12px;">
+                                <div class="stepLetter" id="letter" style="font-size: 12px;padding:60pt 36pt">
                                     <p>
                                     <center><h3 class="underline" style="font-size:16px;">“রেজিস্ট্রি ডাক যোগে প্রেরিত”</h3></center>
                                     <p>তারিখ :&nbsp; <b id="secondIssueDate">@if($notice != null){{ eng_to_bn(date('d-m-Y', strtotime($notice->second_step_date))) }} @endif</b> ইং</p>
@@ -427,7 +427,7 @@
                                 </div>
                             </div>
                             <div class="step_three" id="step_three" style="display: none">
-                                <div class="stepLetter" id="letter" style="font-size: 12px;">
+                                <div class="stepLetter" id="letter" style="font-size: 12px;padding:60pt 36pt">
                                     <p>
                                     <center><h3 class="underline" style="font-size:16px;">“রেজিস্ট্রি ডাক যোগে প্রেরিত”</h3></center>
                                     <p>তারিখ :&nbsp; <b id="thirdIssueDate"></b> ইং</p>
@@ -533,7 +533,6 @@
 </div>
 @push('js')
 <script type="text/javascript">
-    
     function stepOne() {
         let issueDate = $('#first_step_date').val();
         let startDate = $('#absent_start_date').val();

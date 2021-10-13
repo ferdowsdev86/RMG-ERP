@@ -9,7 +9,7 @@
         font-size: 12px;
         font-weight: bold;
     }
-    #example th:nth-child(3) input{
+    /* #example th:nth-child(3) input{
       width: 65px !important;
     }
     #example th:nth-child(5) input{
@@ -36,7 +36,31 @@
 
     #example th:nth-child(11) input{
       width: 70px !important;
+    } */
+
+    
+    #example th:nth-child(3) input{
+      width: 90% !important;
     }
+    #example th:nth-child(5) input{
+      width: 90% !important;
+    }
+    #example th:nth-child(4) input{
+      width: 90% !important;
+    } 
+    #example th:nth-child(6) select{
+      width: 90% !important;
+    }
+    #example th:nth-child(7) input{
+      width: 90% !important;
+    }
+    #example th:nth-child(8) input{
+      width: 90% !important;
+    }
+    #example th:nth-child(9) input{
+      width: 80% !important;
+    }
+    
     
     .text-warning {
         color: #c49090!important;
@@ -73,27 +97,30 @@
                   </ul><!-- /.breadcrumb -->
        
               </div>
+              
               <div class="panel">
 
                 <div class="panel-body">
                   <div class="style_section">
-                    <div class="col table-responsive worker-list">
-                        <table id="example" class="table table-striped table-bordered table-head table-responsive" style="display: block;overflow-x: auto;width: 100%;" border="1">
+
+                    <div class="worker-list">
+                        <table id="example" class="table table-striped table-bordered table-head" style="display: block;overflow-x: auto;width: 100%;" border="1">
                             <thead>
                                 <tr>
-                                    <th width: 2%;>SL</th>
-                                    <th width: 10%;>Image</th>
+                                    <th width="2%">SL</th>
+                                    <th width="10%">Image</th>
                                     {{-- <th>Style Type</th> --}}
-                                    <th width: 10%;>Product Type</th>
-                                    <th width: 10%;>Style Reference 1</th>
-                                    <th width: 10%;>Season</th>
-                                    <th width: 10%;>Buyer</th>
-                                    <th width: 10%;>Brand</th>
-                                    <th width: 10%;>Style Reference 2</th>
-                                    <th width: 10%;>Sewing</th>
-                                    <th width: 10%;>FOB</th>
-                                    <th width: 8%;>Action</th>
-                            </thead>
+                                    <th width="10%">Product Type</th>
+                                    <th width="10%">Style Reference 1</th>
+                                    <th width="14%">Season</th>
+                                    <th width="10%">Buyer</th>
+                                    <th width="10%">Brand</th>
+                                    <th width="10%">Style Reference 2</th>
+                                    <th width="2%">Sewing</th>
+                                    <th width="10%">FOB</th>
+                                    <th width="10%">Local Agent</th>
+                                    <th width="2%">Action</th>
+                                  </tr>  
 
                         </table>
                     </div><!-- /.col -->
@@ -109,14 +136,14 @@
 <script type="text/javascript">
 
 $(document).ready(function(){ 
-    var searchable = [2,3,4,6,7,8];
-    var selectable = [5];
+    var searchable = [2,3,4,5,6,7,8];
+    // var selectable = [5];
     var exportColName = ['Image','Product Type','Style Reference 1', 'Season', 'Buyer','Brand','Style Reference 2'];
-    var dropdownList = {
+    // var dropdownList = {
 
-        '5' :[@foreach($buyerList as $e) <?php echo "\"$e\"," ?> @endforeach],
-        //'5' :[@foreach($seasonList as $e) <?php echo "\"$e\"," ?> @endforeach]
-    };
+    //     '5' :[@foreach($buyerList as $e) <?php echo "\"$e\"," ?> @endforeach],
+    //     //'5' :[@foreach($seasonList as $e) <?php echo "\"$e\"," ?> @endforeach]
+    // };
     var exportCol = [0,1,2,3,4,5,6,7,8];
     var dt = $('#example').DataTable({
         responsive: true,
@@ -154,23 +181,23 @@ $(document).ready(function(){
                   "action": allExport,
                   messageTop: ''
               }, 
-              {
-                  extend: 'excel', 
-                  className: 'btn btn-sm btn-warning',
-                  title: 'Style list',
-                  header: true,
-                  footer: false,
-                  exportOptions: {
-                      columns: exportCol,
-                      format: {
-                          header: function ( data, columnIdx ) {
-                              return exportColName[columnIdx];
-                          }
-                      }
-                  },
-                  "action": allExport,
-                  messageTop: ''
-              }, 
+            //   {
+            //       extend: 'excel', 
+            //       className: 'btn btn-sm btn-warning',
+            //       title: 'Style list',
+            //       header: true,
+            //       footer: false,
+            //       exportOptions: {
+            //           columns: exportCol,
+            //           format: {
+            //               header: function ( data, columnIdx ) {
+            //                   return exportColName[columnIdx];
+            //               }
+            //           }
+            //       },
+            //       "action": allExport,
+            //       messageTop: ''
+            //   }, 
               {
                   extend: 'pdf', 
                   className: 'btn btn-sm btn-primary', 
@@ -209,7 +236,7 @@ $(document).ready(function(){
           columns: [  
                 { data: 'DT_RowIndex', name: 'DT_RowIndex' },
                 {data: 'stl_img_link', name: 'stl_img_link'},
-                // {data: 'stl_type',  name: 'stl_type'},
+                // {data: 'stl_type',  name: 'stl_type'},se_name
                 {data: 'prd_type_name',  name: 'prd_type_name'},
                 {data: 'stl_no', name: 'stl_no'},
                 {data: 'se_name', name: 'se_name'},
@@ -218,6 +245,7 @@ $(document).ready(function(){
                 {data: 'stl_product_name',  name: 'stl_product_name'},
                 {data: 'stl_smv', name: 'stl_smv'},
                 {data: 'agent_fob', name: 'agent_fob'},
+                {data: 'agent_name', name: 'agent_name'},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
 
@@ -240,26 +268,27 @@ $(document).ready(function(){
                         e.stopPropagation();
                     });
                 });
-                api.columns(selectable).every( function (i, x) {
-                    var column = this;
+                // api.columns(selectable).every( function (i, x) {
+                //     var column = this;
 
-                    var select = $('<select style="width: 140px; height:25px; border:1px solid whitesmoke; font-size: 12px; font-weight:bold;"><option value="">'+$(column.header()).text()+'</option></select>')
-                        .appendTo($(column.header()).empty())
-                        .on('change', function(e){
-                            var val = $.fn.dataTable.util.escapeRegex(
-                                $(this).val()
-                            );
+                //     var select = $('<select style="width: 140px; height:25px; border:1px solid whitesmoke; font-size: 12px; font-weight:bold;"><option value="">'+$(column.header()).text()+'</option></select>')
+                //         .appendTo($(column.header()).empty())
+                //         .on('change', function(e){
+                //             var val = $.fn.dataTable.util.escapeRegex(
+                //                 $(this).val()
+                //             );
                             
-                            column.search(val ? '^'+val+'$' : '', true, false ).draw();
-                            column.search(val ? val.toUpperCase().replace("'S","").replace( /&/g, '&amp;' ): '', true, false ).draw();
-                            e.stopPropagation();
-                        });
+                //             //column.search(val ? '^'+val+'$' : '', true, true ).draw();
+                //             column.search(val ? ('^'+val.replace("'S","").replace( /&/g, '&amp;' )+'$'): '', true, true ).draw();
 
-                    $.each(dropdownList[i], function(j, v) {
-                        select.append('<option value="'+v+'">'+v+'</option>')
-                    });
-                // }, 1000);
-                });
+				        //             e.stopPropagation();
+                //         });
+
+                //     $.each(dropdownList[i], function(j, v) {
+                //         select.append('<option value="'+v+'">'+v+'</option>')
+                //     });
+                // // }, 1000);
+                // });
              }
        }); 
 

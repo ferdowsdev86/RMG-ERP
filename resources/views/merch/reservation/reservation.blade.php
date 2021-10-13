@@ -102,6 +102,7 @@
             if(res_sewing_smv == null) res_sewing_smv=0;
             if(res_quantity == null) res_quantity=0;
             var sah= ((res_sewing_smv*res_quantity)/60).toFixed(2);
+            // var sah= (1).toFixed(2);
             $("#res_sah").val(sah);
         });
     });

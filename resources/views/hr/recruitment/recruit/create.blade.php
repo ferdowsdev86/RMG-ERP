@@ -126,27 +126,28 @@
                                                  <strong>{{ $message }}</strong>
                                              </span>
                                            @enderror
-                                           <div class="form-group has-float-label has-required select-search-group">
-                                              <select name="worker_area_id" class="form-control capitalize select-search @error('worker_area_id') is-invalid @enderror" id="area" required="" onchange="areaWiseDepartment(this.value)">
-                                                 <option selected="" disabled="" value="">Choose...</option>
-                                                 @foreach($getArea as $area)
-                                                 <option value="{{ $area->hr_area_id }}">{{ $area->hr_area_name }}</option>
-                                                 @endforeach
-                                              </select>
-                                              <label for="area">Area</label>
-                                           </div>
+     <div class="form-group has-float-label has-required select-search-group">
+        <select name="worker_area_id" class="form-control capitalize select-search @error('worker_area_id') is-invalid @enderror" id="area" required="" 
+        onchange="areaWiseDepartment(this.value)">
+           <option selected="" disabled="" value="">Choose...</option>
+           @foreach($getArea as $area)
+           <option value="{{ $area->hr_area_id }}">{{ $area->hr_area_name }}</option>
+           @endforeach
+        </select>
+        <label for="area">Area</label>
+     </div>
                                            @error('worker_area_id')
                                              <span class="invalid-feedback" role="alert">
                                                  <strong>{{ $message }}</strong>
                                              </span>
                                            @enderror
-                                           <div class="form-group has-float-label has-required select-search-group">
-                                              <select name="worker_department_id" class="form-control capitalize select-search @error('worker_department_id') is-invalid @enderror" id="department" required="" disabled onchange="departmentWiseSection(this.value)">
-                                                 <option selected="" disabled="" value="">Choose...</option>
-                                                 
-                                              </select>
-                                              <label for="department">Department</label>
-                                           </div>
+     <div class="form-group has-float-label has-required select-search-group">
+        <select name="worker_department_id" class="form-control capitalize select-search @error('worker_department_id') is-invalid @enderror" id="department" required="" disabled onchange="departmentWiseSection(this.value)">
+           <option selected="" disabled="" value="">Choose...</option>
+           
+        </select>
+        <label for="department">Department</label>
+     </div>
                                            @error('worker_department_id')
                                              <span class="invalid-feedback" role="alert">
                                                  <strong>{{ $message }}</strong>

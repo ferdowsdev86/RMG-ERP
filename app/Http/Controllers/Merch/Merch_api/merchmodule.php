@@ -117,16 +117,43 @@ class merchmodule extends Controller
 
     }
 
-
+  // SELECT a.b_id ,hu.hr_unit_short_name ,b.b_name ,c.prd_type_name ,a.res_month ,a.res_year ,a.res_sewing_smv ,a.res_sah ,a.res_quantity 
+  // from  mr_capacity_reservation a,mr_buyer b,mr_product_type c,hr_unit hu ,v_monthly_jorder d
+  // where  a.prd_type_id=c.prd_type_id
+  // and a.b_id=b.b_id 
+  // and a.res_month=08 
+  // and a.res_year =2021  
+  // and a.hr_unit_id=1
+  // and a.hr_unit_id =hu.hr_unit_id 
+  // and a.b_id=d.mr_buyer_b_id
+  // and a.prd_type_id =d.prd_type_id
+  // and a.hr_unit_id =d.unit_id
+  // and a.res_month=d.order_month
+  // and a.res_year =order_year
 
      public function reservation(){
             $reservation=DB::table('mr_capacity_reservation  as a')
-            ->select('d.hr_unit_short_name','a.b_id','b.b_name' ,'c.prd_type_name' ,'a.res_month' ,'a.res_year' ,'a.res_sewing_smv' ,'a.res_sah' ,'a.res_quantity'
+            ->select('d.hr_unit_short_name','a.b_id','b.b_name' ,'c.prd_type_name' ,'a.res_month' ,'a.res_year' ,'a.res_sewing_smv' ,'a.res_sah' ,
+                'a.res_quantity',
+                'e.order_qty',
+                DB::raw('(a.res_quantity-e.order_qty) as reservation')
             )
             ->leftJoin('mr_buyer as b','a.b_id','=','b.b_id')
             ->leftJoin('mr_product_type as c','a.prd_type_id','=','c.prd_type_id')
             ->leftJoin('hr_unit as d','a.hr_unit_id','=','d.hr_unit_id')
+            ->leftJoin('v_monthly_jorder as e', function($join)
+            {
+               $join->on('a.b_id', '=', 'e.mr_buyer_b_id')
+                    ->on('a.prd_type_id', '=', 'e.prd_type_id')
+                    ->on('a.hr_unit_id', '=', 'e.unit_id')
+                    ->on('a.res_month', '=', 'e.order_month')
+                    ->on('a.res_year', '=', 'e.order_year');
+            })
+            ->where('a.res_year',2022)
             ->get();
+
+            // $top =DB::table('v_monthly_jorder')
+            //       ->where('order_month',8)->get();
 
             // dd($reservation);
             return Response()->json([

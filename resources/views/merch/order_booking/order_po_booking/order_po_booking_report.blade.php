@@ -70,18 +70,25 @@
         top: 0;
         right: 0;
     }
+    
     .font-bold{
         font-weight: 600;
         font-size: 12px;
     }
-    .font-bold{
-        font-weight: 600;
-        font-size: 12px;
-    }
-    .font-style{
+    .font-style-red{
         font-weight: 600;
         font-size: 12px;
         color: red;
+    }
+
+    .font-style-bold{
+        font-weight: 600;
+        font-size: 12px;
+        
+    }
+
+    .font-style-regular{
+        font-size: 12px;
     }
     
     .pl-custom{
@@ -89,6 +96,7 @@
 
     }
     .pl-custom1{
+        
         width: 18%;
     }
     .pl-custom2{
@@ -302,85 +310,43 @@
                         </div>
                         <br>
                         <div class="row">
-                            <div class="col-sm-12 pl-custom">
-                                <table>
-                                    <tr>
-                                        <td class="font-bold">1</td>
-                                        <td class="font-bold print-padding-fix pl-custom1">Delivery Date:</td>
-                                        <td class="font-bold">Start 6-Apr'19 start and complete 17-Apr.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">2</td>
-                                        <td class="font-bold print-padding-fix pl-custom1">Mode of shipment:</td>
-                                        <td>By Road/Truck.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">3</td>
-                                        <td class="font-bold print-padding-fix pl-custom1">Order reference:</td>
-                                        <td>Must mention Buyer/Order No./Style # in all correspondence documents like Proforma Invoice/Commercial Invoice etc.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">4</td>
-                                        <td class="font-bold print-padding-fix pl-custom1">Payment term:</td>
-                                        <td>By 120 days sight L/C.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">5</td>
-                                        <td class="font-bold print-padding-fix pl-custom1">Partial Shipment :</td>
-                                        <td>Allow.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">6</td>
-                                        <td class="font-bold print-padding-fix pl-custom1">Short  / Excess Delivery:</td>
-                                        <td>No Short and Excess Shipment Allow.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">7</td>
-                                        <td class="font-bold print-padding-fix pl-custom1">P/I  to be issued to:</td>
-                                        <td>Factory name and address as mentioned above.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">8</td>
-                                        <td class="font-bold print-padding-fix pl-custom1">Quality standard:</td>
-                                        <td class="font-style">As per buyer's requirement/ Standard.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">9</td>
-                                        <td class="font-bold print-padding-fix pl-custom1">Test report:</td>
-                                        <td class="font-style">Before Bulk Shipment as per H & M Test requirement Must have to sent all pass test report  from buyer's nominated lab.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">10</td>
-                                        <td class="font-bold print-padding-fix pl-custom1">&nbsp;Sample:</td>
-                                        <td class="font-style">Need PP Sample 30 yds on 24-Mar.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">11</td>
-                                        <td class="font-bold print-padding-fix pl-custom1">&nbsp;Shipping advise:</td>
-                                        <td>Provide shipping advice containing shipped quantity break down/vessel details/B/L#/Container# /carton number							
-                                            Very next day of the shipment (In case AIR SHIPMENT should send earlier).</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">12</td>
-                                        <td class="font-bold print-padding-fix pl-custom1">&nbsp;Shipping doxs:</td>
-                                        <td>Besides of L/C terms, please send invoice/packing list/bill of lading by e-mail attachement by next day of the							
-                                            shipment effected.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">13</td>
-                                        <td class="font-bold print-padding-fix pl-custom1">&nbsp;Inspection Report:</td>
-                                        <td class="font-style">Supplier must have to provide 100% Fabrics inspection report and Guarantee letter.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">14</td>
-                                        <td class="font-bold print-padding-fix pl-custom1">&nbsp;Responsibility:</td>
-                                        <td>Supplier will be fully responsible if we found any quality issues during garment production.</td>
-                                    </tr>
+                            @if(count($bookingTerms) >0)
+                                <div class="col-sm-12 pl-custom"> 
+                                @php
+                                    $i=1;
+                                @endphp
+                                    <table>
+                                        
+                                            @foreach ($bookingTerms as $term )
+                                                    <tr>
+                                                        <td class="font-bold">{{ $i++ }}</td>
+                                                        <td class="font-bold print-padding-fix pl-custom1">{{ $term->term_title }}:</td>
+                                                        <td  @if ($term->status == 2)
+                                                            class="font-style-red"
+                                                            @elseif($term->status == 1)
+                                                            class="font-style-bold"
+                                                            @else
+                                                            class="font-style-regular"
+                                                        @endif >{{ $term->term_details }}.</td>
+                                                    </tr>
+                                                
+                                            @endforeach
+
+                                    </table>
                                     
-                                </table>
-                                
-                                
-                            </div>
+                                    
+                                </div>
+                            @else
+                                <div class="col-sm-12">
+                                    <table>
+                                        <tr>
+                                            <td class="font-style-red" style="font-size: 14px !important;">
+                                                No boking terms added for supplier {{ strtoupper($bookingDetails[0]->sup_name)??'' }}. To add booking terms; browse setup->Booking Terms.
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            @endif
                         </div>
                         <br>
                         <div class="row">

@@ -17,7 +17,7 @@ class CreateMrBookingTermsTable extends Migration
             $table->id();
             $table->integer('supplier_id');
             $table->string('term_title');
-            $table->string('term_details');
+            $table->text('term_details');
             $table->integer('status');
             $table->integer('created_by');
             $table->integer('updated_by');

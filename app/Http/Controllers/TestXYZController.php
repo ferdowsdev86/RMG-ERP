@@ -53,7 +53,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->unitTransfer();
+        return $this->designationGradeOnUpdate();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -4128,5 +4128,146 @@ class TestXYZController extends Controller
         }
         return $d;
 
+    }
+
+    public function designationGradeOnUpdate($value='')
+    {
+        
+        $getData = array(
+            204 => array('hr_grade_id' => '12'),
+            206 => array('hr_grade_id' => '8'),
+            196 => array('hr_grade_id' => '19'),
+            211 => array('hr_grade_id' => '16'),
+            218 => array('hr_grade_id' => '18'),
+            454 => array('hr_grade_id' => '17'),
+            229 => array('hr_grade_id' => '13'),
+            230 => array('hr_grade_id' => '9'),
+            242 => array('hr_grade_id' => '6'),
+            407 => array('hr_grade_id' => '14'),
+            198 => array('hr_grade_id' => '3'),
+            264 => array('hr_grade_id' => '3'),
+            458 => array('hr_grade_id' => '3'),
+            389 => array('hr_grade_id' => '2'),
+            289 => array('hr_grade_id' => '10'),
+            416 => array('hr_grade_id' => '1'),
+            294 => array('hr_grade_id' => '1'),
+            296 => array('hr_grade_id' => '1'),
+            370 => array('hr_grade_id' => '7'),
+            397 => array('hr_grade_id' => '15'),
+            356 => array('hr_grade_id' => '11'),
+            418 => array('hr_grade_id' => '7'),
+            380 => array('hr_grade_id' => '7'),
+            419 => array('hr_grade_id' => '6'),
+            214 => array('hr_grade_id' => '32'),
+            231 => array('hr_grade_id' => '1'),
+            460 => array('hr_grade_id' => '1'),
+            297 => array('hr_grade_id' => '6'),
+            326 => array('hr_grade_id' => '1'),
+            328 => array('hr_grade_id' => '1'),
+            201 => array('hr_grade_id' => '36'),
+            400 => array('hr_grade_id' => '33'),
+            425 => array('hr_grade_id' => '33'),
+            426 => array('hr_grade_id' => '36'),
+            473 => array('hr_grade_id' => '33'),
+            480 => array('hr_grade_id' => '33'),
+            413 => array('hr_grade_id' => '32'),
+            485 => array('hr_grade_id' => '33'),
+            213 => array('hr_grade_id' => '33'),
+            216 => array('hr_grade_id' => '33'),
+            222 => array('hr_grade_id' => '33'),
+            428 => array('hr_grade_id' => '33'),
+            225 => array('hr_grade_id' => '33'),
+            429 => array('hr_grade_id' => '33'),
+            493 => array('hr_grade_id' => '31'),
+            247 => array('hr_grade_id' => '33'),
+            472 => array('hr_grade_id' => '32'),
+            248 => array('hr_grade_id' => '33'),
+            254 => array('hr_grade_id' => '33'),
+            255 => array('hr_grade_id' => '33'),
+            430 => array('hr_grade_id' => '33'),
+            259 => array('hr_grade_id' => '34'),
+            432 => array('hr_grade_id' => '34'),
+            422 => array('hr_grade_id' => '34'),
+            270 => array('hr_grade_id' => '34'),
+            257 => array('hr_grade_id' => '34'),
+            271 => array('hr_grade_id' => '34'),
+            263 => array('hr_grade_id' => '34'),
+            481 => array('hr_grade_id' => '34'),
+            434 => array('hr_grade_id' => '34'),
+            398 => array('hr_grade_id' => '34'),
+            273 => array('hr_grade_id' => '34'),
+            276 => array('hr_grade_id' => '34'),
+            278 => array('hr_grade_id' => '34'),
+            265 => array('hr_grade_id' => '34'),
+            494 => array('hr_grade_id' => '34'),
+            433 => array('hr_grade_id' => '34'),
+            462 => array('hr_grade_id' => '34'),
+            285 => array('hr_grade_id' => '36'),
+            288 => array('hr_grade_id' => '33'),
+            491 => array('hr_grade_id' => '33'),
+            476 => array('hr_grade_id' => '33'),
+            490 => array('hr_grade_id' => '32'),
+            298 => array('hr_grade_id' => '33'),
+            465 => array('hr_grade_id' => '35'),
+            300 => array('hr_grade_id' => '35'),
+            436 => array('hr_grade_id' => '35'),
+            459 => array('hr_grade_id' => '33'),
+            303 => array('hr_grade_id' => '35'),
+            314 => array('hr_grade_id' => '35'),
+            315 => array('hr_grade_id' => '35'),
+            316 => array('hr_grade_id' => '35'),
+            482 => array('hr_grade_id' => '35'),
+            401 => array('hr_grade_id' => '35'),
+            317 => array('hr_grade_id' => '35'),
+            414 => array('hr_grade_id' => '35'),
+            318 => array('hr_grade_id' => '35'),
+            415 => array('hr_grade_id' => '35'),
+            319 => array('hr_grade_id' => '35'),
+            320 => array('hr_grade_id' => '35'),
+            406 => array('hr_grade_id' => '35'),
+            321 => array('hr_grade_id' => '35'),
+            453 => array('hr_grade_id' => '35'),
+            322 => array('hr_grade_id' => '35'),
+            309 => array('hr_grade_id' => '35'),
+            440 => array('hr_grade_id' => '33'),
+            329 => array('hr_grade_id' => '32'),
+            333 => array('hr_grade_id' => '33'),
+            334 => array('hr_grade_id' => '33'),
+            337 => array('hr_grade_id' => '33'),
+            403 => array('hr_grade_id' => '32'),
+            343 => array('hr_grade_id' => '33'),
+            492 => array('hr_grade_id' => '33'),
+            349 => array('hr_grade_id' => '33'),
+            483 => array('hr_grade_id' => '33'),
+            350 => array('hr_grade_id' => '32'),
+            354 => array('hr_grade_id' => '32'),
+            355 => array('hr_grade_id' => '32'),
+            374 => array('hr_grade_id' => '32'),
+            358 => array('hr_grade_id' => '32'),
+            359 => array('hr_grade_id' => '32'),
+            474 => array('hr_grade_id' => '32'),
+            367 => array('hr_grade_id' => '33'),
+            445 => array('hr_grade_id' => '31'),
+            388 => array('hr_grade_id' => '33'),
+            464 => array('hr_grade_id' => '33')
+        );
+        
+        //$getDesignation = designation_by_id();
+        $d = [];
+        foreach($getData as $key=>$desg){
+            
+            $designation = DB::table('hr_designation')
+            ->where('hr_designation_id', $key)
+            ->first();
+            if($designation != null){
+                DB::table('hr_designation')
+                ->where('hr_designation_id', $key)
+                ->update(['grade_id' => $desg['hr_grade_id']]);
+            }else{
+                $d[] = $key;
+            }
+        }
+        
+        return $d;
     }
 }

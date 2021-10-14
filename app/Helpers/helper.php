@@ -977,6 +977,16 @@ if(!function_exists('designation_by_id')){
     }
 }
 
+if(!function_exists('designation_grade_by_id')){
+    function designation_grade_by_id()
+    {
+        return  Cache::remember('grade_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('hr_grade')->orderBy('grade_sequence', 'asc')->get()->keyBy('id')->toArray();
+        });
+
+    }
+}
+
 if(!function_exists('shortdesignation_by_id')){
     function shortdesignation_by_id()
     {

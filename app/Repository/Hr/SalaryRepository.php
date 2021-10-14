@@ -27,7 +27,7 @@ class SalaryRepository implements SalaryInterface
     public function getSalaryReport($input, $data)
     {
         $result['summary']      = $this->makeSummarySalary($data);
-        if(isset($input['salary_report_type']) && $input['report_group'] == 'as_unit_id' && $input['report_format'] == 0){
+        if(isset($input['salary_report_type']) && $input['salary_report_type'] == 'all' && $input['report_format'] == 0){
             $list = collect($data)->groupBy('ot_status',true);;
         }else{
             $list = collect($data)
@@ -83,8 +83,20 @@ class SalaryRepository implements SalaryInterface
         
         $subSection = subSection_by_id();
         $getFoodDeduct = $this->getFoodDeductList($input['year_month']);
-        
-        return collect($dataRow)->map(function($q) use ($subSection, $employee, $getFoodDeduct) {
+        $getGrade = designation_grade_by_id();
+        $getDesignation = designation_by_id();
+
+        return collect($dataRow)->map(function($q) use ($subSection, $employee, $getFoodDeduct, $getGrade, $getDesignation) {
+            $designationGrade = $getDesignation[$q->designation_id]['grade_id']??'';
+
+            if($designationGrade == ''){
+                $gradeSequence = 0;
+                $gradeName = $getDesignation[$q->designation_id]['hr_designation_grade']??'';
+            }else{
+                $gradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
+                $gradeName = $getGrade[$designationGrade]->grade_name??'';
+            }
+
             $q->as_section_id = $subSection[$q->sub_section_id]['hr_subsec_section_id']??'';
             $q->as_department_id = $subSection[$q->sub_section_id]['hr_subsec_department_id']??'';
             $q->as_area_id = $subSection[$q->sub_section_id]['hr_subsec_area_id']??'';
@@ -103,9 +115,14 @@ class SalaryRepository implements SalaryInterface
             $q->food_deduct = $getFoodDeduct[$q->as_id]??0;
             $q->serial = $q->as_oracle_sl.$q->temp_id;
             $q->service_length = Carbon::createFromFormat('Y-m-d', $q->as_doj)->diff(Carbon::now())->format('%y');
+
+            $q->grade_sequence = $gradeSequence;
+            $q->grade_name = $gradeName;
             unset($q->unit_id, $q->location_id, $q->sub_section_id, $q->designation_id);
             return $q;
         });
+
+        // return collect($getSalary)->sortByDesc('grade_sequence');
     }
 
     protected function getFoodDeductList($yearMonth)

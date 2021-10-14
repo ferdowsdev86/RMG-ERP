@@ -105,7 +105,7 @@ class ApprovalProcessController extends Controller
             $serial = 1;
             for ($i=0; $i < $totalRow; $i++) { 
                 if($input['label_name'][$i] != ''){
-                    $serial++;
+                    
                     ApprovalProcessDetails::create([
                         'approval_id' => $process->id,
                         'label_name'  => $input['label_name'][$i],
@@ -114,7 +114,7 @@ class ApprovalProcessController extends Controller
                         'approval_emp_type' => isset($input['approval_emp_type'.$i])?implode(",", $input['approval_emp_type'.$i]):'',
                         'min_designation' => $input['min_designation'][$i],
                         'max_designation' => $input['max_designation'][$i],
-                        'status' => $input['status'][$i],
+                        'status' => $input['status'.$i],
                         'created_by' => auth()->user()->id
                     ]);
 
@@ -131,6 +131,7 @@ class ApprovalProcessController extends Controller
                         'groups' => 'Approval Process'
 
                     ]);
+                    $serial++;
                 }
             }
             

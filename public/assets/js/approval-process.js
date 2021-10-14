@@ -25,7 +25,7 @@ $(document).on('click', '.add-arrows', function () {
             html +='<option value="'+index+'">'+value+'</option>';
         });  
         html += '</select></td>';
-        html += '<td><div class="iq-card-body"><div class="custom-control custom-radio custom-radio-color-checked inline"><input type="radio" id="active_'+ i + '" name="status'+ i + '[]" class="custom-control-input bg-success" checked value="1"><label class="custom-control-label" for="active_'+ i + '"> Active </label></div>&nbsp;<div class="custom-control custom-radio custom-radio-color-checked inline"><input type="radio" id="inactive_'+ i + '" name="status'+ i + '[]" class="custom-control-input bg-danger" value="0"><label class="custom-control-label" for="inactive_'+ i + '"> Inactive </label></div></div></td>';
+        html += '<td><div class="iq-card-body"><div class="custom-control custom-radio custom-radio-color-checked inline"><input type="radio" id="active_'+ i + '" name="status'+ i + '" class="custom-control-input bg-success" checked value="1"><label class="custom-control-label" for="active_'+ i + '"> Active </label></div>&nbsp;<div class="custom-control custom-radio custom-radio-color-checked inline"><input type="radio" id="inactive_'+ i + '" name="status'+ i + '" class="custom-control-input bg-danger" value="0"><label class="custom-control-label" for="inactive_'+ i + '"> Inactive </label></div></div></td>';
         html += '<td><div class="access_label">';
         $.each( emp_type, function( index, value ){
             html +='<div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline"><input type="checkbox" name="access_emp_type'+i+'[]" class="custom-control-input bg-primary" value="'+index+'" id="accesslabel'+i+'-'+index+'" checked><label class="custom-control-label" for="accesslabel'+i+'-'+index+'"> '+value+' </label></div>';
@@ -159,6 +159,7 @@ function changeSaveApproval() {
                     });
                     if(response.type === 'success'){
                         $('.close').click();
+                        window.location.reload();
                     }
                     
                 },

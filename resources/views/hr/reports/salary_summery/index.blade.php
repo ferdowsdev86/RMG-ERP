@@ -78,7 +78,7 @@
                               </div>
 
                               <input type="hidden" id="reportFormat" name="report_format" value="1">
-                              <input type="hidden" id="reportFormat" name="salary_report_type" value="summery">
+                              <input type="hidden" id="salaryReportType" name="salary_report_type" value="summery">
                               <div style="width: 40%; float: left">
                                 <div class="row">
                                   <div class="col-3 p-0">
@@ -93,9 +93,9 @@
                                       <div class="form-group has-float-label select-search-group mb-0">
                                           <?php
                                             
-                                            $type = ['as_unit_id'=>'Unit','as_location'=>'Location','as_department_id'=>'Department','as_designation_id'=>'Designation','as_section_id'=>'Section','as_subsection_id'=>'Sub Section'];
+                                            $type = ['as_unit_id'=>'Unit','as_designation_id'=>'Designation','as_location'=>'Location','as_department_id'=>'Department','as_section_id'=>'Section','as_subsection_id'=>'Sub Section'];
                                             if(auth()->user()->hasRole('Super Admin')){
-                                              $selectGroup = 'as_unit_id';
+                                              $selectGroup = 'as_designation_id';
                                             }else{
                                               $selectGroup = 'as_department_id';
                                             }
@@ -211,6 +211,38 @@
   </div>
   <hr class="mt-2">
   <div class="form-group mb-2">
+    <label for="" class="m-0 fwb">Designation Grade</label>
+    <hr class="mt-2">
+    <div class="row">
+      <div class="col-6 pr-0">
+        <div class="form-group has-float-label select-search-group">
+          <select name="from_grade" class="form-control capitalize select-search" id="from_grade" >
+              <option selected="" value="">Choose</option>
+              @foreach(designation_grade_by_id() as $key => $grade)
+              <option value="{{ $grade->grade_sequence }}">{{ $grade->grade_name }}</option>
+              @endforeach
+          </select>
+          <label for="from_grade">Grade From</label>
+        </div>
+      </div>
+      <div class="col-1 p-0" style="line-height: 35px;">
+        <div class="c1DHiF text-center">-</div>
+      </div>
+      <div class="col-5 pl-0">
+        <div class="form-group has-float-label select-search-group">
+          <select name="to_grade" class="form-control capitalize select-search" id="to_grade" >
+              <option selected="" value="">Choose</option>
+              @foreach(designation_grade_by_id() as $key => $grade)
+              <option value="{{ $grade->grade_sequence }}">{{ $grade->grade_name }}</option>
+              @endforeach
+          </select>
+          <label for="to_grade">Grade To</label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <hr class="mt-2">
+  <div class="form-group mb-2">
     <label for="" class="m-0 fwb">DOJ Length</label>
     <hr class="mt-2">
     <div class="row">
@@ -279,7 +311,13 @@
           }
       });
   });
-  
+  $(document).on('change', '#reportGroupHead', function(){
+    // if($(this).val() === 'all'){
+    //   $("#salaryReportType").val('all');
+    // }else{
+    //   $("#salaryReportType").val('summery');
+    // }
+  });
 </script>
 @endpush
 @endsection

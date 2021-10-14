@@ -82,29 +82,37 @@
                           <td>
                           	<div class="iq-card-body">
 		                          <div class="custom-control custom-radio custom-radio-color-checked inline">
-		                              <input type="radio" id="active_{{$rowNo}}" name="old_status{{$rowNo}}[]" class="custom-control-input bg-success" @if($p->status == '1') checked @endif>
+		                              <input type="radio" id="active_{{$rowNo}}" name="old_status{{$rowNo}}" class="custom-control-input bg-success" @if($p->status == '1') checked @endif>
 		                              <label class="custom-control-label" for="active_{{$rowNo}}"> Active </label>
 		                          </div>
 		                          &nbsp;
 		                          <div class="custom-control custom-radio custom-radio-color-checked inline">
-		                              <input type="radio" id="inactive_{{$rowNo}}" name="old_status{{$rowNo}}[]" class="custom-control-input bg-danger" @if($p->status == '0') checked @endif>
+		                              <input type="radio" id="inactive_{{$rowNo}}" name="old_status{{$rowNo}}" class="custom-control-input bg-danger" @if($p->status == '0') checked @endif>
 		                              <label class="custom-control-label" for="inactive_{{$rowNo}}"> Inactive </label>
 		                          </div>
 		                           
 		                        </div>
                           </td>
+                          
                           <td>
-                          	<div class="row">
-              
-						                  <div class="col">
-						                    @foreach($emp_type as $key=>$emp)
-						                    <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline inline">
-						                      <input type="checkbox" name="old_emp_type{{ $rowNo }}[]" class="custom-control-input bg-primary" value="{{ $key }}" id="label{{ $rowNo }}-{{$key}}">
-						                      <label class="custom-control-label" for="label{{ $rowNo }}-{{$key}}"> {{ $emp }} </label>
-						                    </div>
-						                    @endforeach
-						                  </div>
-						                
+                          	<div class="access_label">
+					                    @foreach($emp_type as $key=>$emp)
+					                    <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+					                    	
+					                      <input type="checkbox" name="old_access_emp_type{{ $rowNo }}[]" class="custom-control-input bg-primary" value="{{ $key }}" id="accesslabel{{ $rowNo }}-{{$key}}" checked>
+					                      <label class="custom-control-label" for="accesslabel{{ $rowNo }}-{{$key}}"> {{ $emp }} </label>
+					                    </div>
+					                    @endforeach
+						              	</div>
+                          </td>
+                          <td>
+                          	<div class="final_label">
+					                    @foreach($emp_type as $key=>$emp)
+					                    <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+					                      <input type="checkbox" name="old_approval_emp_type{{ $rowNo }}[]" class="custom-control-input bg-primary" value="{{ $key }}" id="label{{ $rowNo }}-{{$key}}">
+					                      <label class="custom-control-label" for="label{{ $rowNo }}-{{$key}}"> {{ $emp }} </label>
+					                    </div>
+					                    @endforeach
 						              	</div>
                           </td>
                         </tr>
@@ -139,12 +147,12 @@
                           <td>
                           	<div class="iq-card-body">
 		                          <div class="custom-control custom-radio custom-radio-color-checked inline">
-		                              <input type="radio" id="active_0" name="status[]" class="custom-control-input bg-success" checked value="1">
+		                              <input type="radio" id="active_0" name="status0" class="custom-control-input bg-success" checked value="1">
 		                              <label class="custom-control-label" for="active_0"> Active </label>
 		                          </div>
 		                          &nbsp;
 		                          <div class="custom-control custom-radio custom-radio-color-checked inline">
-		                              <input type="radio" id="inactive_0" name="status[]" class="custom-control-input bg-danger" value="0">
+		                              <input type="radio" id="inactive_0" name="status0" class="custom-control-input bg-danger" value="0">
 		                              <label class="custom-control-label" for="inactive_0"> Inactive </label>
 		                          </div>
 		                           

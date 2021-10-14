@@ -2086,6 +2086,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 		$bookingDetails = DB::table('mr_booking as a')
 		->select([
 			'a.mr_booking_id',
+			'a.created_by',
 			'a.booking_qty',
 			'a.size',
 			'a.booking_value',
@@ -2143,9 +2144,18 @@ $bookrequired = DB::table('mr_order_entry as a')
 		])
 		->where('supplier_id',$supplier_id)
 		->get();
-		// dd($bookingTerms);
 
-		return view("merch.order_booking.order_po_booking.order_po_booking_report",compact('bookingDetails','styleWash','bookingTerms'));
+		$findUser =  DB::table('users as a')
+		->select([
+			'a.name'
+		])
+		->where('a.id',$bookingDetails[0]->created_by)
+	
+		->get();
+		$userName = $findUser[0]->name; 
+		//   dd($userName);
+
+		return view("merch.order_booking.order_po_booking.order_po_booking_report",compact('bookingDetails','styleWash','bookingTerms','userName'));
 	}
 
 

@@ -191,7 +191,7 @@
                                             </tr>
                                             <tr>
                                                 <td class="font-bold pl-custom2">From:</td>
-                                                <td>{{ Auth::user()->name }}</td>
+                                                <td>{{ $userName }}</td>
                                                 
                                             </tr>
                                             <tr>
@@ -351,7 +351,7 @@
                         <br>
                         <div class="row">
                             <div class="col-sm-12">
-                                <h5> <span class="font-bold">Authorized Signature</span><br> {{ Auth::user()->name }}</h5>
+                                <h5> <span class="font-bold">Authorized Signature</span><br> {{ $userName }}</h5>
                             </div>
                         </div>
                         

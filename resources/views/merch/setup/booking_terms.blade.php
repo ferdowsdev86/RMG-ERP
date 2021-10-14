@@ -84,7 +84,7 @@
                                 <tr>
                                     <th>Sl.</th>
                                     <th>Terms For Supplier</th>
-                                    <th>Action</th>
+                                    <th width="1%">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -94,11 +94,11 @@
                                     <td>{{ ++$i }}</td>
                                     <td id="sup-name-{{ $key }}">{{ $sup }}</td>
 
-                                    <td width="20%">
+                                    <td>
                                         <div class="btn-group">
                                             {{-- <a type="button" class='btn btn-sm btn-primary text-white simple-update' title="Update" data-supllier="{{ $sup }}" data-id="{{ $key }}"  id="sample-click-{{ $key }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a> --}}
                                             <a type="button" class="btn btn-sm btn-primary generate-drawer text-white" title="Update" data-url="{{ url('merch/setup/booking_terms_edit/'.$key) }}" data-headline="Edit terms For {{ $sup }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                            <a href="{{ url('#') }}" type="button" class='btn btn-sm btn-success'  title="View"><i class="ace-icon fa fa-eye bigger-120"></i></a>
+                                            {{-- <a href="{{ url('#') }}" type="button" class='btn btn-sm btn-success'  title="View"><i class="ace-icon fa fa-eye bigger-120"></i></a> --}}
                                         </div>
                                     </td>
                                   </tr>

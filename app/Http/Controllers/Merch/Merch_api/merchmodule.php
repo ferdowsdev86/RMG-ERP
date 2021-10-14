@@ -63,7 +63,7 @@ class merchmodule extends Controller
     public function order(){
           $order=DB::table('mr_style as a')
             ->select('a.stl_id','a.stl_no','a.stl_product_name','a.mr_buyer_b_id' ,'a.stl_description' ,'a.stl_smv','a.gender' ,'e.br_name','d.se_name','c.hr_unit_short_name','f.order_code','f.order_qty',
-            	'f.order_month','f.order_year','f.order_delivery_date','f.order_id','f.pcd','f.created_at','f.updated_at')
+            	'f.order_month','f.order_year','f.order_delivery_date','f.order_id','f.pcd','f.created_at','f.updated_at','f.res_id')
             ->join('mr_buyer as b','a.mr_buyer_b_id','=','b.b_id')
             ->join('mr_season as d','a.mr_season_se_id','=','d.se_id')
             ->join('mr_brand as e','a.mr_brand_br_id','=','e.br_id')
@@ -116,6 +116,62 @@ class merchmodule extends Controller
             ]);
 
     }
+
+  // SELECT a.b_id ,hu.hr_unit_short_name ,b.b_name ,c.prd_type_name ,a.res_month ,a.res_year ,a.res_sewing_smv ,a.res_sah ,a.res_quantity 
+  // from  mr_capacity_reservation a,mr_buyer b,mr_product_type c,hr_unit hu ,v_monthly_jorder d
+  // where  a.prd_type_id=c.prd_type_id
+  // and a.b_id=b.b_id 
+  // and a.res_month=08 
+  // and a.res_year =2021  
+  // and a.hr_unit_id=1
+  // and a.hr_unit_id =hu.hr_unit_id 
+  // and a.b_id=d.mr_buyer_b_id
+  // and a.prd_type_id =d.prd_type_id
+  // and a.hr_unit_id =d.unit_id
+  // and a.res_month=d.order_month
+  // and a.res_year =order_year
+
+     public function reservation(){
+            $reservation=DB::table('mr_capacity_reservation  as a')
+            ->select( 'a.id as res_id','d.hr_unit_short_name','a.b_id','b.b_name' ,'c.prd_type_name' ,'a.res_month' ,'a.res_year' ,'a.res_sewing_smv' ,'a.res_sah' ,
+                'a.res_quantity',
+                DB::raw('case 
+                    when e.order_qty is null then 0
+                    else e.order_qty 
+                    end as order_qty'),
+                DB::raw('a.res_quantity-(
+                    case 
+                    when e.order_qty is null then 0
+                    else e.order_qty 
+                    end) as reservation')
+            )
+            ->leftJoin('mr_buyer as b','a.b_id','=','b.b_id')
+            ->leftJoin('mr_product_type as c','a.prd_type_id','=','c.prd_type_id')
+            ->leftJoin('hr_unit as d','a.hr_unit_id','=','d.hr_unit_id')
+            ->leftJoin('v_monthly_jorder as e', function($join)
+            {
+               $join->on('a.b_id', '=', 'e.mr_buyer_b_id')
+                    ->on('a.prd_type_id', '=', 'e.prd_type_id')
+                    ->on('a.id', '=', 'e.res_id')
+                    ->on('a.hr_unit_id', '=', 'e.unit_id')
+                    ->on('a.res_month', '=', 'e.order_month')
+                    ->on('a.res_year', '=', 'e.order_year');
+            })
+            ->where('a.res_year','>=',2021)
+            ->get();
+
+            // $top =DB::table('v_monthly_jorder')
+            //       ->where('order_month',8)->get();
+
+            // dd($reservation);
+            return Response()->json([
+                'success'=> true,
+                'data'=>$reservation
+            ]);
+
+    }
+
+    
 
   
 }

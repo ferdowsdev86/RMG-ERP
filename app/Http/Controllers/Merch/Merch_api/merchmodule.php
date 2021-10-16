@@ -157,7 +157,7 @@ class merchmodule extends Controller
                     ->on('a.res_month', '=', 'e.order_month')
                     ->on('a.res_year', '=', 'e.order_year');
             })
-            ->where('a.res_year','>=',2021)
+            ->where('a.res_year','>=',2022)
             ->get();
 
             // $top =DB::table('v_monthly_jorder')

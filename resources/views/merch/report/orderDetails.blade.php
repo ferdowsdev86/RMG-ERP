@@ -70,6 +70,12 @@
         top: 0;
         right: 0;
     }
+    .ferdows-merch{
+            width: 130px;
+            float: left;
+            margin-right: 25px;
+    }
+
     .border-0{border: 0px;}
 </style>
 @endpush
@@ -98,20 +104,53 @@
                         
                         <div class="panel-body">
                             <div class="row">
-                                <div class="col-2">
-                                    <div class="form-group has-float-label select-search-group has-required">
-                                    <select  name="unit" id="product_category" class="form-control"  >  
-                                    <option  disabled="" selected="" value=""> Select Unit </option>
-                                    <option value="MBM" @if(Request::get('unit') == 'MBM')selected @endif>MBM</option>
-                                <option value="CEIL" @if(Request::get('unit') == 'CEIL')selected @endif>CEIL</option>
-                                    <option value="AQL" @if(Request::get('unit') == 'AQL')selected @endif>AQL</option>
-                                    </select>
-                                    <label for="unit" > Unit </label>
+                            <div class="col-8">    
+                                {{-- <div class="col-2"> --}}
+                                    <div  class="form-group has-float-label select-search-group has-required ferdows-merch">
+                                        <select  name="unit" id="unit" class="form-control"  >  
+                                        <option selected="" value=""> Select Unit </option>
+                                        <option value="MBM" @if(Request::get('unit') == 'MBM')selected @endif>MBM</option>
+                                        <option value="CEIL" @if(Request::get('unit') == 'CEIL')selected @endif>CEIL</option>
+                                        <option value="AQL" @if(Request::get('unit') == 'AQL')selected @endif>AQL</option>
+                                        </select>
+                                        <label for="unit" > Unit </label>
                                     </div>
-                                </div>
-                                      <div class="col-2">
-                                    <div class="form-group has-float-label select-search-group has-required">
-                                    <select  name="month" id="product_category" class="form-control"  >  
+                                {{-- </div> --}}
+                                 {{-- <div class="col-2"> --}}
+                                    <div  class="form-group has-float-label select-search-group has-required ferdows-merch">
+                                    {{-- <select  name="unit" id="product_category" class="form-control"  >  
+                                    <option  disabled="" selected="" value=""> Select Buyer </option>
+                                    <option value="MBM" @if(Request::get('unit') == 'MBM')selected @endif>MBM</option>
+                                    <option value="CEIL" @if(Request::get('unit') == 'CEIL')selected @endif>CEIL</option>
+                                    <option value="AQL" @if(Request::get('unit') == 'AQL')selected @endif>AQL</option>
+                                    </select> --}}
+                                    {{-- <div class="form-group has-required has-float-label select-search-group"> --}}
+
+                                   {{--  <?php
+                                    foreach ($buyer as $key => $value)
+                                    {
+                                        $b_code=$key;
+                                    }
+                                    ?>    --}} 
+                                  {{Form::select('buyer_id', $buyer,$input['buyer_id']??null, [ 'id' => 'buyer', 'placeholder' => 'Select Buyer', 'class' => "form-control",'selected'])}}
+                                    <label for="buyer" > Buyer </label>
+                                    </div>
+                                {{-- </div> --}}
+                                 {{-- <div class="col-2"> --}}
+                                    <div  class="form-group has-float-label select-search-group has-required ferdows-merch">
+                                    {{-- <select  name="unit" id="product_category" class="form-control"  >  
+                                    <option  disabled="" selected="" value=""> Select Style </option>
+                                    <option value="MBM" @if(Request::get('unit') == 'MBM')selected @endif>MBM</option>
+                                    <option value="CEIL" @if(Request::get('unit') == 'CEIL')selected @endif>CEIL</option>
+                                    <option value="AQL" @if(Request::get('unit') == 'AQL')selected @endif>AQL</option>
+                                    </select>  , 'required'--}}
+                                     {{Form::select('style_id', $style, $input['style_id']??null, [ 'id' => 'style', 'placeholder' => 'Select Style', 'class' => 'form-control'])}}
+                                    <label for="style" > Style </label>
+                                    </div>
+                                {{-- </div> --}}
+                                {{-- <div class="col-2"> --}}
+                                    <div  class="form-group has-float-label select-search-group has-required ferdows-merch">
+                                    <select  name="month" id="month" class="form-control"  >  
                                     <option  selected="" value=""> All </option>
                                     <option value="1" @if(Request::get('month') == '1')selected @endif>Jan</option>
                                     <option value="2" @if(Request::get('month') == '2')selected @endif>Feb</option>
@@ -128,15 +167,21 @@
                                     </select>
                                     <label for="month" > Month </label>
                                     </div>
-                                </div>
-                                <div class="col-2">
-                                    <div class="form-group has-float-label has-required select-search-group">
-                                        <input type="year" class="report_date form-control" id="year" name="year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" />
-                                        
+                                {{-- </div> --}}
+                                {{-- <div class="col-2"> --}}
+                                    <div   class="form-group has-float-label select-search-group has-required ferdows-merch">
+                                        {{-- <input type="year" class="report_date form-control" id="year" name="year" placeholder="Y" required="required" value="{{ Request::get('year')??date('Y')}}" autocomplete="off" /> --}}
+                                        <select  name="year" id="year" class="form-control"  >  
+                                        <option selected="" value=""> Select Year </option>
+                                        <option value="2021" @if(Request::get('year') == '2021')selected @endif>2021</option>
+                                        <option value="2022" @if(Request::get('year') == '2022')selected @endif>2022</option>
+                                        <option value="2023" @if(Request::get('year') == '2023')selected @endif>2023</option>
+                                        </select>
                                         <label  for="year"> Order Year </label>
                                     </div>
-                                </div>
-                                <div class="col-6">
+                               {{--  </div> --}}
+                            </div>
+                                <div class="col-4">
                                     <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-save"></i> Generate</button>
                                     
                                     <div id="print_pdf" class="custom-control-inline">

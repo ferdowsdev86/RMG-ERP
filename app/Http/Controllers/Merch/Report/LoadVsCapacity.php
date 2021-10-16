@@ -244,7 +244,7 @@ class LoadVsCapacity extends Controller
 		->select('a.stl_no','a.stl_year','b.se_name','d.b_name','a.gender','f.prd_type_name','g.br_name','h.gmt_name','a.stl_smv')
 		->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
 		->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
-		->join('hr_unit as e','a.unit_id','=','e.hr_unit_id')
+		// ->join('hr_unit as e','a.unit_id','=','e.hr_unit_id')
 		->join('mr_product_type as f','a.prd_type_id','=','f.prd_type_id')
 		->join('mr_brand as g','a.mr_buyer_b_id','=','g.br_id')
 		->join('mr_garment_type as h','a.gmt_id','=','h.gmt_id')

@@ -99,7 +99,7 @@ class AgentController extends Controller
                 ->where('id',$id)
                 ->first();
         $agent_buyer = explode(",",$agents->buyer_id);
-        //dd($agent_buyer);
+        // dd($buyer);
         return view('merch/setup/buyer_agents_edit_drawer',compact('buyer','agents','agent_buyer'));
 
     }

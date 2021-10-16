@@ -21,16 +21,18 @@ class PullMerchRepository
 
    public function fetchOrder()
     {
-
         $response = Http::get('http://182.160.113.114:8080/ords/orcls/merchandising/order', [
             'apiKey' => 'YOUR_API_KEY_HERE',
             // 'limit' => 10,
         ]);
+
         $mbmOrder = json_decode($response->body());
 
         $getOrders = DB::table('mbm_orders')->select('mbm_order')->get()->keyBy('mbm_order');
           // dd($getOrders);
+
         $insert = [];
+
         foreach($mbmOrder->items as $mbmOrder){
             // $insert[] = $mbmOrder;
             $data = [
@@ -49,7 +51,8 @@ class PullMerchRepository
                 // 'ur_march' => $mbmOrder->ur_march
                 'company' => $mbmOrder->company=='CEG'?'CEIL':$mbmOrder->company,
                 'erp_id' => $mbmOrder->erp_id,
-                'auto_code' => $mbmOrder->auto_code
+                'auto_code' => $mbmOrder->auto_code,
+                'mbm_byrID'=>$mbmOrder->erp_byr
             ];
            $insert[] = $data;
 

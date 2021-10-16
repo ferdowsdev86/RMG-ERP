@@ -112,6 +112,7 @@ class LoadVsCapacity extends Controller
 
 	public function orderDetailsReport(Request $request){
           // dd($request->all());
+		$input= $request->all();
 
 		$monthlyOrder=DB::table('mr_order_entry as a')
 		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no', 'c.stl_smv',
@@ -139,26 +140,40 @@ class LoadVsCapacity extends Controller
 		->when($request->month != null, function($q) use($request){
                 $q->where('a.order_month',$request->month);
             })
+		->when($request->buyer_id != null, function($q) use($request){
+                $q->where('a.mr_buyer_b_id',$request->buyer_id);
+            })
+		->when($request->style_id != null, function($q) use($request){
+                $q->where('a.mr_style_stl_id',$request->style_id);
+            })
 		->where('a.order_year','=',$request->year)
 		->where('e.hr_unit_short_name','=',$request->unit)
 		->get();
 
 		// ,'a.order_id','c.stl_id'
 
-		// dd($monthlyOrder);
+		  // dd($request->all(),$monthlyOrder);
 
 		$MonthlyOracleOrders=DB::table('mbm_orders as a')
-         ->select('a.mbm_order as order_code','a.qty as order_qty','a.gdd as order_delivery_date','a.ssn as se_name','a.br1 as stl_no',DB::raw('0 as stl_smv'),'a.pcd','a.yr as order_year','a.mon as order_mon','a.byr as b_name',
+         ->select('a.company','a.mbm_order as order_code','a.qty as order_qty','a.gdd as order_delivery_date','a.ssn as se_name','a.br1 as stl_no',DB::raw('0 as stl_smv'),'a.pcd','a.yr as order_year','a.mon as order_mon','a.byr as b_name',
          DB::raw('null as order_id'),DB::raw('null as stl_id'),
          DB::raw('round((a.qty*0)/60) as sah'))
+         ->join('mr_buyer as b','a.mbm_byrID','=','b.b_id')
          ->when(substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3) != null, function($q) use($request){
                 $q->where('a.mon',substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3));
             })
+         ->when($request->buyer_id != null, function($q) use($request){
+                $q->where('a.mbm_byrID',$request->buyer_id);
+            })
+		// ->when($request->style_id != null, function($q) use($request){
+  //               $q->where('a.mr_style_stl_id',$request->style_id);
+  //           })
 		->where('a.yr','=',substr($request->year,2,2))
 		->where('a.company','=',$request->unit)
 		 ->get();
 
 		 // ,'a.gdes as description','a.fno','a.fob','a.erp_id'
+    // dd($request->all(),$MonthlyOracleOrders);
 
 	$monthlyOrder = array_merge($monthlyOrder->toArray(), $MonthlyOracleOrders->toArray());
 
@@ -208,13 +223,18 @@ class LoadVsCapacity extends Controller
 				});	
 
 				
-
+ 
 
 	$totalOrder=collect($Ordermap)->pluck('totalOrderQty')->first();
 
 		$unit=DB::table('hr_unit')->where('hr_unit_short_name','=',$request->unit)->first();
 
-		return view('merch.report.orderDetails',compact('monthlyOrder','unit','totalOrder','styleFob','orderFob'));
+		$buyer=DB::table('mr_buyer')->pluck('b_name','b_id');
+		$style=DB::table('mr_style')->pluck('stl_no','stl_id');
+
+		// dd($style);
+
+		return view('merch.report.orderDetails',compact('monthlyOrder','unit','totalOrder','styleFob','orderFob','buyer','style', 'input'));
 	}
 
 	/// style 
@@ -233,7 +253,7 @@ class LoadVsCapacity extends Controller
 		->where('stl_status','=',0)
 		->get();
 
-
+ // dd($monthlyOrder);
    
 
     // dd($MonthlyOracleOrders);
@@ -280,6 +300,8 @@ class LoadVsCapacity extends Controller
 
 
 		$unit=DB::table('hr_unit')->where('hr_unit_short_name','=',$request->unit)->first();
+		$buyer=DB::table('mr_buyer')->pluck('b_name','b_id');
+		$style=DB::table('mr_style')->pluck('stl_no','stl_id');
 
 
 		// if ($request->get('pdf') == true) { 
@@ -287,7 +309,7 @@ class LoadVsCapacity extends Controller
 	 //            return $pdf->download('pdfview.pdf'); 
 	 //        } 
 		// dd($monthlyOrder);
-		return view('merch/report/styleDetail',compact('monthlyOrder','unit',));
+		return view('merch/report/styleDetail',compact('monthlyOrder','unit','buyer','style'));
 	}
 
 	public function orderPoDetailsReport(Request $request)

@@ -281,11 +281,18 @@
                                            
                                         </tr>
                                     @endforeach
+                                    @php
+                                    if($currency == 'USD' || $currency == 'GBP' || $currency == 'EUR'){
+                                        $totalPriceF = $cuSymbol.' '.round($totalPrice, 2);
+                                    }else{
+                                        $totalPriceF = round($totalPrice, 2).' '.$cuSymbol;
+                                    }
+                                    @endphp
                                     <tr class="table-warning font-bold text-center" >
                                         <td colspan="6" style="border: 2px solid #fff6a1;">Total</td>
                                         <td style="border: 2px solid #fff6a1;">{{ $totalBooking }}</td>
                                         <td style="border: 2px solid #fff6a1;"></td>
-                                        <td style="border: 2px solid #fff6a1;text-align:right;">{{ $currency??'' }} {{ round($totalPrice, 2) }}</td>
+                                        <td style="border: 2px solid #fff6a1;">{{ $totalPriceF }}</td>
                                         <td colspan="2" style="border: 2px solid #fff6a1;"></td>
                                     </tr>
                                     

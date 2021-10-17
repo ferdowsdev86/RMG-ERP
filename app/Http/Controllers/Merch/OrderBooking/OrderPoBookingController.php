@@ -2173,15 +2173,19 @@ $bookrequired = DB::table('mr_order_entry as a')
 		switch ($currency) {
 			case "USD":
 			$currency_1 = ' dollar';
+			$cuSymbol = '$';
 			break;
 			case "GBP":
 				$currency_1 = ' pound';
+				$cuSymbol = '£';
 			break;
 			case "EUR":
 				$currency_1 = ' euro';
+				$cuSymbol = '€';
 			break;
 			case "TK":
 				$currency_1 = ' taka';
+				$cuSymbol = '৳';
 				break;
 			}
 		$words = convert_number_to_words(round($totalPrice, 2),$currency);
@@ -2198,7 +2202,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 
 		//    dd($bookingDetails);
 
-		return view("merch.order_booking.order_po_booking.order_po_booking_report",compact('bookingDetails','styleWash','bookingTerms','userName','amountInWords','totalBooking','totalPrice','currency'));
+		return view("merch.order_booking.order_po_booking.order_po_booking_report",compact('bookingDetails','styleWash','bookingTerms','userName','amountInWords','totalBooking','totalPrice','currency','cuSymbol'));
 	}
 
 

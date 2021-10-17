@@ -31,8 +31,8 @@ class ProformaInvoiceController extends Controller
 	public function showList()
 	{
 		try {
-			$hi ='';
-			return view("merch.proforma_invoice.pi_list", compact('hi'));
+			
+			return view("merch.proforma_invoice.pi_list");
 		}catch(\Exception $e) {
 			return $e->getMessage();
 		}
@@ -105,18 +105,36 @@ class ProformaInvoiceController extends Controller
 					return $poText;
 				})
 				->addColumn('action', function($data){
-					$action_buttons= "<div class=\"btn-group\">
-					<a href=".url('merch/proforma_invoice/edit/'.$data->id)." class=\"btn btn-xs btn-success\" data-toggle=\"tooltip\" title=\"Edit\">
-					<i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-					</a>
-					<a href=".url('merch/proforma_invoice/view/'.$data->id)." class=\"btn btn-xs btn-warning\" data-toggle=\"tooltip\" title=\"View\">
-					<i class=\"ace-icon fa fa-eye bigger-120\"></i>
-					</a>
-					<a href=".url('merch/proforma_invoice/delete/'.$data->id)." onclick=\"return confirm('Are you sure you want to delete this PI')\" class=\"btn btn-xs btn-danger\" data-toggle=\"tooltip\" title=\"View\">
-					<i class=\"ace-icon fa fa-trash bigger-120\"></i>
-					</a> ";
-					$action_buttons.= "</div>";
+					$action_buttons=" <center><div class=\"btn-group \">
+					   
+										<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
+										<i class=\"las la-cog icon-action action-icon-group\"></i>  
+										</a>
+		
+									   
+									<div class=\"dropdown-menu \">
+									
+										  
+										<a href=".url('merch/proforma_invoice/edit/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+										<center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
+										  
+										</a>
+									
+										<a href=".url('merch/proforma_invoice/view/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+										<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
+										  
+										</a>
+		
+										<a href=".url('merch/proforma_invoice/delete/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
+										<center><i class=\"ace-icon fa fa-trash icon-color-costing\"></i></center>
+										  
+										</a>
+		
+									</div>
+								   
+								</div></center>";
 					return $action_buttons;
+
 				})
 				->rawColumns(['action','supplier','booking'])
 				->toJson();
@@ -314,22 +332,20 @@ class ProformaInvoiceController extends Controller
 
 	public function store(Request $request)
 	{
-		//dd($request->all());
+		// dd($request->all());
+		$input = $request->all();
+
+		// dd(json_decode($input['data'][0]));
+
 		$validator= Validator::make($request->all(), [
 			'pi_no'         => 'required',
 			'pi_date'       => 'required',
 			'pi_category'   => 'required',
-			'pi_last_date'  => 'required',
 			'ship_mode'     => 'required',
 			'pi_status'     => 'required'
 		]);
-		//If Validation fails back to previous psage
-		if($validator->fails()){
-			return back()
-			->withInput()
-			->with('error', "Please fill the required fields!!");
-		}
 		try {
+
 			$piMaster = new CmPiMaster();
 			$piMaster->mr_supplier_sup_id = $request->mr_supplier_sup_id;
 			$piMaster->mr_buyer_b_id = $request->mr_buyer_b_id;
@@ -343,54 +359,58 @@ class ProformaInvoiceController extends Controller
 			$piMaster->total_pi_qty = $request->total_pi_qty;
 			$piMaster->total_pi_value = $request->total_pi_value;
 			$piMaster->save();
-			//Iif pi master saved
+
+			// $piMaster->id;
+
+			// if pi master saved
+
 			if($piMaster->id){
-				if(count($request->booking)>0){
-					foreach ($request->booking as $key => $po) {
-						$poBookingPi = new PoBookingPi();
-						$poBookingPi->cm_pi_master_id = $piMaster->id;
-						$poBookingPi->mr_po_booking_id = $key;
-						$poBookingPi->save();
-						foreach ($po as $key1 => $booking) {
-							$piBom = new CmPiBom();
-							$piBom->mr_order_booking_id = $booking['id'];
-							$piBom->mr_order_entry_order_id = $booking['order_id'];
-							$piBom->currency = $booking['currency'];
-							$piBom->pi_qty = $booking['pi_qty'];
-							$piBom->shipped_date = $booking['shipped_date'];
-							$piBom->cm_pi_master_id = $piMaster->id;
-							$piBom->mr_po_booking_id = $key;
-							$piBom->save();
 
-						}
+					foreach ($input['data'] as  $value) {
+					$pidata=json_decode($value);
+					// dd($pidata);
+					DB::table('cm_pi_details')->insert([
+					'pi_id'=>$piMaster->id,
+					'booking_id'=>$pidata->mr_booking_id,
+					'unit_id'=>$pidata->unit_id,
+					'mr_buyer_b_id'=>$pidata->mr_buyer_b_id,
+					'order_id'=>$pidata->order_id,
+					'mr_supplier_sup_id'=>$pidata->mr_supplier_sup_id,
+					'mr_order_bom_costing_booking_id'=>$pidata->mr_order_bom_costing_booking_id,
+					'mr_cat_item_mcat_id'=>$pidata->mr_cat_item_mcat_id,
+					'mr_cat_item_id'=>$pidata->mr_cat_item_id,
+					'clr_id'=>$pidata->clr_id,
+					'art_id'=>$pidata->art_id,
+					'size'=>$pidata->size,
+					'consumption'=>$pidata->consumption,
+					'uom'=>$pidata->uom,
+					'req_qty'=>$pidata->req_qty,
+					'booking_qty'=>$pidata->booking_qty,
+					'booking_unit_price'=>$pidata->booking_unit_price,
+					'booking_value'=>$pidata->booking_value,
+					'currency'=>$pidata->currency,
+					'delivery_date'=>$pidata->delivery_date,
+					'total_booked'=>$pidata->total_booked
+
+						]);
 					}
-				}
-				if(count($request->item_price)>0){
-					foreach ($request->item_price as $booking => $items) {
-						foreach ($items as $item => $uprice) {
-							$price = new MrPiItemUnitPrice();
-							$price->mr_po_booking_id = $booking;
-							$price->mr_cat_item_id = $item;
-							$price->cm_pi_master_id = $piMaster->id;
-							$price->unit_price = $uprice;
-							$price->save();
-						}
-
 					}
-				}
+            
 
-				$this->logFileWrite("Proforma Invoice created", $piMaster->id);
-				return redirect('merch/proforma_invoice/edit/'.$piMaster->id)->with('success', "Proforma Invoice Created successfully!!");
+			toastr()->success('Successfully Saved');
 
-			}else{
-				return back()->withInput()->with('error', 'Proforma Invoice not saved');
-			}
+		   return redirect('merch/proforma_invoice/');
 
 		}
 		catch(\Exception $e) {
+
 			return back()->withInput()->with('error', $e->getMessage());
+
+			// return  $e->getMessage();
+
 		}
 	}
+
 	public function edit($pi_id)
 	{
 		try {
@@ -634,7 +654,7 @@ class ProformaInvoiceController extends Controller
 		$supId   = $request->sup_id;
 		
 
-    $booked=DB::table('mr_booking as a')
+    	$booked=DB::table('mr_booking as a')
             ->select('a.mr_booking_id',
             	'b.unit_id',
             	'b.mr_buyer_b_id',
@@ -647,7 +667,7 @@ class ProformaInvoiceController extends Controller
     	        'd.item_name',
     	        'a.req_qty',
     	        'a.delivery_date',
-            	DB::raw('sum(a.booking_qty) as total_booked'))
+            	DB::raw('round(sum(a.booking_qty),2) as total_booked'))
             ->leftjoin('mr_order_entry as b','a.order_id','b.order_id')
             ->leftJoin('mr_supplier as c', 'a.mr_supplier_sup_id','c.sup_id')
             ->leftJoin('mr_cat_item as d', 'a.mr_cat_item_id','d.id')
@@ -674,10 +694,10 @@ class ProformaInvoiceController extends Controller
     	        'a.delivery_date'])
              ->get()
              ->toArray();
-// dd($booked);
-foreach ($booked as $key1 => $bs) {
-        $bs->balanceqty=($bs->req_qty-$bs->total_booked);
-    }
+			// dd($booked);
+			foreach ($booked as $key1 => $bs) {
+			        $bs->balanceqty=($bs->req_qty-$bs->total_booked);
+			    }
 
            
 
@@ -741,17 +761,20 @@ foreach ($booked as $key1 => $bs) {
     	        'e.mcat_name',
     	        'd.item_name',
     	        'g.clr_name',
+    	        'g.clr_id',
     	        'h.art_name',
+    	        'a.art_id',
     	        'a.size',
     	        'f.consumption',
     	        'f.extra_percent',
     	        'f.uom',
     	        'a.req_qty',
+    	        'a.booking_qty',
     	        'a.booking_unit_price',
     	        'a.booking_value',
     	        'a.currency',
     	        'a.delivery_date',
-            	DB::raw('sum(a.booking_qty) as total_booked'))
+            	DB::raw('round(sum(a.booking_qty),2) as total_booked'))
             ->leftjoin('mr_order_entry as b','a.order_id','b.order_id')
             ->leftJoin('mr_supplier as c', 'a.mr_supplier_sup_id','c.sup_id')
             ->leftJoin('mr_cat_item as d', 'a.mr_cat_item_id','d.id')
@@ -783,12 +806,15 @@ foreach ($booked as $key1 => $bs) {
     	        'e.mcat_name',
     	        'd.item_name',
     	        'g.clr_name',
+    	        'g.clr_id',
     	        'h.art_name',
+    	        'a.art_id',
     	        'a.size',
     	        'f.consumption',
     	        'f.extra_percent',
     	        'f.uom',
     	        'a.req_qty',
+    	        'a.booking_qty',
     	        'a.booking_unit_price',
     	        'a.booking_value',
     	        'a.currency',
@@ -801,6 +827,7 @@ foreach ($booked as $key1 => $bs) {
                   }
 
      // dd($pi);
+
 			return view('merch.proforma_invoice.get_items',
 				compact('pi'))->render();
 

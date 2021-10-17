@@ -570,6 +570,7 @@ Route::get("merch/order_po_booking/getPoOrderItem2", "Merch\OrderBooking\OrderPo
 
 Route::get("merch/order_po_booking/getPoOrderItem", "Merch\OrderBooking\OrderPoBookingController@getPoOrderItem");
 Route::post("merch/order_po_booking/store", "Merch\OrderBooking\OrderPoBookingController@store");
+
 Route::post("merch/order_po_booking/update", "Merch\OrderBooking\OrderPoBookingController@update");
 Route::get("merch/order_po_booking/getPoOrderInfo", "Merch\OrderBooking\OrderPoBookingController@getPoOrderInfo");
 Route::get("merch/order_po_booking/getPoOrderListData", "Merch\OrderBooking\OrderPoBookingController@getPoOrderListData");

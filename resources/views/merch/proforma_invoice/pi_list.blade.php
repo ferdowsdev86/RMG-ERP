@@ -28,6 +28,14 @@
         font-size: 12px;
         font-weight: bold;
     }
+    .dropdown-menu{
+      min-width: 60px !important;
+    }
+
+    .dropdown-toggle::after{
+      display: none;
+      content: "none";
+    }
 </style>
 @endpush
 
@@ -82,21 +90,20 @@
 {{--                                    </h6>--}}
 {{--                                </div>--}}
                                 <div class="panel-body">
-                                    <table id="dataTables" class="table table-striped table-bordered"
-                                            style="display: block;overflow-x: auto;width: 100%;" border="1">
+                                    <table id="dataTables" class="table table-striped table-bordered" style="width: 100%;" border="1">
                                         <thead>
                                         <tr class="warning">
-                                            <th>Sl</th>
-                                            <th>PI No</th>
-                                            <th>Supplier</th>
-                                            <th>Booking Ref</th>
-                                            <th>PI Qty</th>
-                                            <th>Catrgory</th>
-                                            <th>Ship Mode</th>
-                                            <th>PI Date</th>
-                                            <th>PI Last Date</th>
-                                            <th>Status</th>
-                                            <th>Action</th>
+                                            <th width="4%">PI No</th>
+                                            <th width="15%">Sl</th>
+                                            <th width="10%">Supplier</th>
+                                            <th width="10%">Booking Ref</th>
+                                            <th width="10%">PI Qty</th>
+                                            <th width="10%">Catrgory</th>
+                                            <th width="10%">Ship Mode</th>
+                                            <th width="10%">PI Date</th>
+                                            <th width="10%">PI Last Date</th>
+                                            <th width="10%">Status</th>
+                                            <th width="10%">Action</th>
                                         </tr>
                                         </thead>
                                     </table>

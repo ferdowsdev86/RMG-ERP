@@ -29,17 +29,27 @@ class productionUpdateControllar extends Controller
                 // ->where(DB::raw("(DATE_FORMAT(a.del_date,'%F'))"), "=",8)
                 ->where(DB::raw("(DATE_FORMAT(a.del_date,'%Y'))"),'=',$request->year)
                 ->when($request->month != null, function($q) use($request){
-                $q->where(DB::raw("(DATE_FORMAT(a.del_date,'%m'))"),$request->month);
-                })
-                ->when($request->buyer != null, function($q) use($request){
-                $q->where('a.buyer',$request->buyer);
-                })
+                    $q->where(DB::raw("(DATE_FORMAT(a.del_date,'%m'))"),$request->month);
+                    })
+                ->when($request->buyer_id != null, function($q) use($request){
+                      $q->where('a.buyer',$request->buyer_id);
+                      })
+                ->when($request->style_id != null, function($q) use($request){
+                      $q->where('a.style',$request->style_id);
+                      })
                 ->where('a.unit',$request->unit)
                 ->get();
 
         $buyer= DB::table('production_infos')->select('buyer')->distinct()->pluck('buyer','buyer');
 
-        // return ($buyer)  ;
+        $style= DB::table('production_infos')->select('style')->distinct()->pluck('style','style');
+        // $style= DB::table('production_infos')->select('style')->distinct()->where('style','OSAKA OPEN COLL')->get();
+
+        // return ($buyer);
+        // dd($style);
+           // dd($request->all(),$style,$prodUpdate);
+
+
 
 
 
@@ -50,7 +60,8 @@ class productionUpdateControllar extends Controller
 				// 		'totalOrderQty' => collect($q)->sum('order_qty')
 				// 	];
 				// });	
-    	// dd($prodUpdate);
+
+    	// dd($request->all(),$prodUpdate);
 
     	$monthlyOrder=DB::table('mr_order_entry as a')
 		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no',
@@ -100,6 +111,7 @@ class productionUpdateControllar extends Controller
 		->whereIn('mr_style_stl_id',array_values($orderStlId))
 		->where('mr_operation_opr_id',9)
 		->get()->keyBy('mr_style_stl_id');
+
   // dd($washCost);
 
 		// select mr_style_stl_id,opr_type,mr_operation_opr_id,unit_price  from mr_style_operation_n_cost where mr_style_stl_id=35 and mr_operation_opr_id=9
@@ -134,8 +146,12 @@ class productionUpdateControllar extends Controller
 		$unit=DB::table('hr_unit')->where('hr_unit_short_name','=',$request->unit)->first();
 		$input = $request->all();
 
+		// $buyer=DB::table('mr_buyer')->pluck('b_name','b_id');
+		// $style=DB::table('mr_style')->pluck('stl_no','stl_id');
+
 		// dd($input);
 
-		return view('merch.report.productionStatus',compact('monthlyOrder','unit','totalOrder','styleFob','orderFob','prodUpdate','input','buyer'));
+		return view('merch.report.productionStatus',compact('monthlyOrder','unit','totalOrder','styleFob','orderFob','prodUpdate','input','buyer','style'));
+
     }
 }

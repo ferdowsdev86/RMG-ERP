@@ -254,20 +254,16 @@
                                         <th  style="width: 75px;">Cuttable Width<br> (Inch)</th>
                                         <th  style="width: 75px; text-align: center;">GMT Color Code</th>
                                         <th  style="width: 75px; text-align: center;">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
-                                        <th  style="width: 75px; text-align: center;">Price/Unit<br> (in $)</th>
-                                        <th  style="width: 75px; text-align: center;">Total Price<br> (in $)</th>
+                                        <th  style="width: 75px; text-align: center;">Price/Unit<br> (in {{ $currency??'' }})</th>
+                                        <th  style="width: 75px; text-align: center;">Total Price<br> (in {{ $currency??'' }})</th>
                                         <th  style="width: 75px; text-align: center;">Trade Term</th>
                                         {{-- <th  style="width: 75px; text-align: center;">Remarks</th> --}}
                                     </tr>
                                     @php
                                         $i =1;
-                                        $totalBooking =0;
-                                        $totalPrice =0;
                                     @endphp
                                     @foreach ($bookingDetails as $booking )
                                     @php
-                                        $totalBooking +=$booking->booking_qty;
-                                        $totalPrice +=$booking->booking_value;
                                         
                                     @endphp
                                         <tr class="text-center">
@@ -278,18 +274,18 @@
                                             <td>{{ $booking->size??'' }}</td>
                                             <td>{{ $booking->clr_name??'' }}</td>
                                             <td>{{ $booking->booking_qty??'' }}</td>
-                                            <td>{{ $booking->unit_price??'' }}</td>
+                                            <td>{{ $booking->booking_unit_price??'' }}</td>
                                             <td>{{ $booking->booking_value??'' }}</td>
                                             <td>{{ $booking->bom_term??'' }}</td>
                                             {{-- <td>Remarks</td> --}}
                                            
                                         </tr>
                                     @endforeach
-                                    <tr class="table-warning font-bold" >
+                                    <tr class="table-warning font-bold text-center" >
                                         <td colspan="6" style="border: 2px solid #fff6a1;">Total</td>
                                         <td style="border: 2px solid #fff6a1;">{{ $totalBooking }}</td>
                                         <td style="border: 2px solid #fff6a1;"></td>
-                                        <td style="border: 2px solid #fff6a1;text-align:right;">{{ round($totalPrice, 2) }}</td>
+                                        <td style="border: 2px solid #fff6a1;text-align:right;">{{ $currency??'' }} {{ round($totalPrice, 2) }}</td>
                                         <td colspan="2" style="border: 2px solid #fff6a1;"></td>
                                     </tr>
                                     
@@ -302,7 +298,7 @@
                                 <table>
                                     <tr>
                                         <td class="font-bold">Amount In Words:</td>
-                                        <td >{{ convert_number_to_words(round($totalPrice, 2)) }}</td>
+                                        <td >{{ $amountInWords }}</td>
                                     </tr>
                                 </table>
                                 {{-- <h5 class="font-bold">Amount In Words: </h5> --}}

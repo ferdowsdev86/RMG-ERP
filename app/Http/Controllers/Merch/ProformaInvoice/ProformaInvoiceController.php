@@ -31,8 +31,8 @@ class ProformaInvoiceController extends Controller
 	public function showList()
 	{
 		try {
-			$hi ='';
-			return view("merch.proforma_invoice.pi_list", compact('hi'));
+			
+			return view("merch.proforma_invoice.pi_list");
 		}catch(\Exception $e) {
 			return $e->getMessage();
 		}
@@ -105,18 +105,36 @@ class ProformaInvoiceController extends Controller
 					return $poText;
 				})
 				->addColumn('action', function($data){
-					$action_buttons= "<div class=\"btn-group\">
-					<a href=".url('merch/proforma_invoice/edit/'.$data->id)." class=\"btn btn-xs btn-success\" data-toggle=\"tooltip\" title=\"Edit\">
-					<i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-					</a>
-					<a href=".url('merch/proforma_invoice/view/'.$data->id)." class=\"btn btn-xs btn-warning\" data-toggle=\"tooltip\" title=\"View\">
-					<i class=\"ace-icon fa fa-eye bigger-120\"></i>
-					</a>
-					<a href=".url('merch/proforma_invoice/delete/'.$data->id)." onclick=\"return confirm('Are you sure you want to delete this PI')\" class=\"btn btn-xs btn-danger\" data-toggle=\"tooltip\" title=\"View\">
-					<i class=\"ace-icon fa fa-trash bigger-120\"></i>
-					</a> ";
-					$action_buttons.= "</div>";
+					$action_buttons=" <center><div class=\"btn-group \">
+					   
+										<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
+										<i class=\"las la-cog icon-action action-icon-group\"></i>  
+										</a>
+		
+									   
+									<div class=\"dropdown-menu \">
+									
+										  
+										<a href=".url('merch/proforma_invoice/edit/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+										<center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
+										  
+										</a>
+									
+										<a href=".url('merch/proforma_invoice/view/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+										<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
+										  
+										</a>
+		
+										<a href=".url('merch/proforma_invoice/delete/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
+										<center><i class=\"ace-icon fa fa-trash icon-color-costing\"></i></center>
+										  
+										</a>
+		
+									</div>
+								   
+								</div></center>";
 					return $action_buttons;
+
 				})
 				->rawColumns(['action','supplier','booking'])
 				->toJson();

@@ -308,12 +308,19 @@
 
 
 		$(document).on('click','.supplier_order_checkbox',function() {
-			var orderId = $(this).data('oid');
+			var orderId = $(this).data('order');
 			var supId = $(this).data('supid');
 			var buyerId = $(this).data('buyer');
 			var unitId = $(this).data('uid');
 			var maincategoryId = $(this).data('maincat');
 			var itemId = $(this).data('item');
+			var articalId = $(this).data('articalid');
+			var colorId = $(this).data('colorid');
+			var SizeId = $(this).data('size');
+			var requiredqtyId = $(this).data('requiredqtyid');
+
+             // console.log(itemId);
+             // console.log(requiredqtyId);
 
 
 			if($(this).is(":checked")) {
@@ -332,9 +339,13 @@
 						buyer_id: buyerId,
 						unit_id: unitId,
 						sup_id: supId,
-						order_id: orderId,
+						orderId: orderId,
 						maincategory_id: maincategoryId,
-						item_id: itemId
+						item_id: itemId,
+						articalId: articalId,
+						colorId: colorId,
+						SizeId: SizeId,
+						requiredqtyId: requiredqtyId
 					},
 					success: function(res){
 						// console.log(res);

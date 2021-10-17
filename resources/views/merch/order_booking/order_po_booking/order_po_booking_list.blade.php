@@ -64,14 +64,7 @@
                             <tr class="warning">
                             <th width="10%">Sl</th>
                             <th width="10%">Booking Reference</th>
-                            <th width="15%">Buyer</th>
-                            <th width="15%">Supplier</th>
-                            <th width="10%">Order & PO</th>
-                            <th width="10%">Item</th>
-                            <th width="10%">Required Quantity</th>
-                            <th width="10%">Booking Quantity</th>
-                            <th width="10%">Delivery Date</th>
-                            <th width="10%">Action</th>
+
                             </tr>
                         </thead>
 
@@ -161,6 +154,8 @@ $(document).ready(function() {
             { data: 'item_name', name: 'item_name' },
             { data: 'req_qty', name: 'req_qty' },
             { data: 'booking_qty', name: 'booking_qty' },
+            { data: 'booking_unit_price', name: 'booking_unit_price' },
+            { data: 'booking_value', name: 'booking_value' },
             { data: 'order_delivery_date', name: 'order_delivery_date' },
             { data: 'action', name: 'action', orderable: false, searchable: false }
         ],

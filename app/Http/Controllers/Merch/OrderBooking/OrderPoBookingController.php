@@ -157,6 +157,10 @@ $bookrequired = DB::table('mr_order_entry as a')
     	     'b.mr_material_category_mcat_id',
     	     'b.mr_cat_item_id',
     	     'a.order_code',
+    	     'b.clr_id',
+    	     'b.size',
+    	     'b.mr_article_id',
+    	     'b.precost_req_qty',
     	     'c.sup_name',
     	     'd.item_name',
     	     'a.order_delivery_date',
@@ -214,7 +218,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 
 
    
-       // dd($bookrequired,$booked);
+       // dd($bookrequired);
 
 
 
@@ -258,11 +262,15 @@ $bookrequired = DB::table('mr_order_entry as a')
       // dd($request->all());
 
         $unitId  = $request->unit_id;
-		$orderId = $request->order_id;
+		$orderId = $request->orderId;
 		$buyerId = $request->buyer_id;
 		$supId   = $request->sup_id;
 		$maincategoryId = $request->maincategory_id;
 		$itemId   = $request->item_id;
+		$articalId   = $request->articalId;
+		$colorId   = $request->colorId;
+		$SizeId   = $request->SizeId;
+		$requiredqtyId   = $request->requiredqtyId;
 
      $bookingdetais = DB::table('mr_order_entry as a')
     ->select('a.unit_id',
@@ -306,6 +314,20 @@ $bookrequired = DB::table('mr_order_entry as a')
     ->where('b.order_id',$orderId)
     ->where('b.mr_material_category_mcat_id',$maincategoryId)
     ->where('b.mr_cat_item_id',$itemId)
+    ->where('b.precost_req_qty',$requiredqtyId)
+    ->when($articalId != null, function($y) use ($articalId) {
+			return $y->where('b.mr_article_id',$articalId);
+		  })
+    ->when($colorId != null, function($y) use ($colorId) {
+			return $y->where('b.clr_id',$colorId);
+		  })
+    ->when($SizeId != null, function($y) use ($SizeId) {
+			return $y->where('b.size',$SizeId);
+		  })
+    // ->where('b.mr_article_id',$articalId)
+    // ->where('b.clr_id',$colorId)
+    // ->where('b.size',$SizeId)
+    // ->where('b.precost_req_qty',$requiredqtyId)
   //   ->when($unitId != null , function($x)use($unitId) {
 		// 	return $x->where('a.unit_id',$unitId);
 		// })
@@ -468,7 +490,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 				'booking_unit_price'=>$request->bookunitprice[$i],
 				'currency'=>$request->currency[$i],
 				'art_id'=>$request->aritcal_id[$i],
-				'created_by'=>auth()->user()->associate_id,
+				'created_by'=>auth()->user()->id,
 
 				]);
 				
@@ -1698,6 +1720,8 @@ $bookrequired = DB::table('mr_order_entry as a')
     	     'd.sup_name',
              'b.order_code',
     	     'e.item_name',
+    	     'a.booking_unit_price',
+    	     'a.booking_value',
     	     'b.order_delivery_date',
     	     'a.req_qty',
     	 	 'a.booking_qty')
@@ -1719,12 +1743,7 @@ $bookrequired = DB::table('mr_order_entry as a')
                                
                             <div class=\"dropdown-menu \">
                             
-                                  
-                                <a href=".url('merch/sample/sample_requisition_edit/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
-                                <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
-                                  
-                                </a>
-                            
+                                
                                 <a href=".url('merch/order_po_booking/booking_report/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
                                 <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
                                   
@@ -1738,6 +1757,11 @@ $bookrequired = DB::table('mr_order_entry as a')
                             </div>
                            
                         </div></center>";
+
+                        // <a href=".url('merch/sample/sample_requisition_edit/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+                                // <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
+                                  
+                                // </a>
 			return $action_buttons;
 		})
 		->rawColumns(['action','mr_booking_id','b_name','sup_name','order_code','item_name','order_delivery_date',

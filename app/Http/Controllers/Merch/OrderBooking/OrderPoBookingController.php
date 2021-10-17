@@ -2112,6 +2112,8 @@ $bookrequired = DB::table('mr_order_entry as a')
 			'a.mr_booking_id',
 			'a.created_by',
 			'a.booking_qty',
+			'a.booking_unit_price',
+			'a.currency',
 			'a.size',
 			'a.booking_value',
 			'k.hr_unit_name',
@@ -2130,8 +2132,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 			'j.clr_name',
 			'h.bom_term',
 			'h.bom_term',
-			'h.uom',
-			'h.pertotal as unit_price'
+			'h.uom'
 
 		])
 		->leftJoin('mr_order_entry as b', 'a.order_id','b.order_id')
@@ -2176,10 +2177,56 @@ $bookrequired = DB::table('mr_order_entry as a')
 		->where('a.id',$bookingDetails[0]->created_by)
 	
 		->get();
-		$userName = $findUser[0]->name; 
-		//   dd($userName);
+		$userName = $findUser[0]->name;
 
-		return view("merch.order_booking.order_po_booking.order_po_booking_report",compact('bookingDetails','styleWash','bookingTerms','userName'));
+
+		
+		
+		$totalBooking =0;
+		$totalPrice =0;
+        
+		
+		foreach($bookingDetails as $booking){
+			
+			$totalBooking +=$booking->booking_qty;
+			$totalPrice +=$booking->booking_value;
+		}
+		
+		$currency = $bookingDetails[0]->currency;
+		
+		switch ($currency) {
+			case "USD":
+			$currency_1 = ' dollar';
+			$cuSymbol = '$';
+			break;
+			case "GBP":
+				$currency_1 = ' pound';
+				$cuSymbol = '£';
+			break;
+			case "EUR":
+				$currency_1 = ' euro';
+				$cuSymbol = '€';
+			break;
+			case "TK":
+				$currency_1 = ' taka';
+				$cuSymbol = '৳';
+				break;
+			}
+		$words = convert_number_to_words(round($totalPrice, 2),$currency);
+		if(strpos($words, ' and ')){
+			$words = explode(" and",$words);
+			$amountInWords = $words[0]. ' ' . $currency_1 .' and '.$words[1];
+
+		}else{
+			$amountInWords = $words. ' ' . $currency_1;
+		}
+
+		$amountInWords = ucfirst($amountInWords);
+                                
+
+		//    dd($bookingDetails);
+
+		return view("merch.order_booking.order_po_booking.order_po_booking_report",compact('bookingDetails','styleWash','bookingTerms','userName','amountInWords','totalBooking','totalPrice','currency','cuSymbol'));
 	}
 
 

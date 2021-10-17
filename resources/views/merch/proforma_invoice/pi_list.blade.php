@@ -2,6 +2,7 @@
 @section('title', 'PI List')
 
 
+@section('main-content')
 @push('css')
 <style type="text/css">
     {{-- removing the links in print and adding each page header --}}
@@ -39,8 +40,6 @@
 </style>
 @endpush
 
-@section('main-content')
-
 <div class="main-content">
 	<div class="main-content-inner">
 		<div class="breadcrumbs ace-save-state" id="breadcrumbs">
@@ -56,65 +55,34 @@
 			</ul><!-- /.breadcrumb -->
 		</div>
 
-{{--		<div class="page-content">--}}
-{{--            <div class="row">--}}
-{{--                <!-- Widget Header -->--}}
+        @include('inc/message')
+        <div class="panel">
+            <!-- Widget Body -->
+            <div class="panel-body">
 
-{{--                <!-- Widget Body -->--}}
-{{--                <div class="panel-body">--}}
+                <div class="worker-list">
+                    <table id="dataTables" class="table table-striped table-bordered table-responsive" style="display: block; white-space: nowrap; overflow-x: auto; width: 100%;">
+                        <thead>
+                            <tr class="warning">
+                                <th width="4%">PI No</th>
+                                <th width="15%">Sl</th>
+                                <th width="10%">Supplier</th>
+                                <th width="10%">Booking Ref</th>
+                                <th width="10%">PI Qty</th>
+                                <th width="10%">Catrgory</th>
+                                <th width="10%">Ship Mode</th>
+                                <th width="10%">PI Date</th>
+                                <th width="10%">PI Last Date</th>
+                                <th width="10%">Status</th>
+                                <th width="10%">Action</th>
+                        </thead>
 
-{{--                    @include('inc/message')--}}
-{{--                    <div class="widget-header text-right">--}}
-{{--                        <a type="button" class="btn btn-primary btn-xs" href="{{ url('merch/proforma_invoice/form') }}">Add Proforma Invoice</a>--}}
-{{--                    </div>--}}
-{{--                    <br>--}}
-{{--                    <div class="worker-list">--}}
-        {{-- --}}
-        <div class="row">
-            <div class="col-sm-12 col-lg-12">
-{{--                <input type="hidden" value="1" id="lock_status">--}}
-                <div class="table d-table ">
-                    <div class="iq-card">
-                        <div class="iq-card-body">
-                            <div class="panel">
-                                <div class="panel-heading">
-                                    <h6>
-                                        Proforma Invoice List
-{{--                                        <a href="{{url('/pmddatadownload')}}" class="btn btn-primary pull-right">Create PI</a>--}}
-                                    </h6>
-                                </div>
-
-{{--                                <div class="panel-heading">--}}
-{{--                                    <h6 >PMD Data For H&M--}}
-{{--                                        <a href="{{url('/pmddatadownload')}}" class="btn btn-primary pull-right">Download</a>--}}
-{{--                                    </h6>--}}
-{{--                                </div>--}}
-                                <div class="panel-body">
-                                    <table id="dataTables" class="table table-striped table-bordered" style="width: 100%;" border="1">
-                                        <thead>
-                                        <tr class="warning">
-                                            <th width="4%">PI No</th>
-                                            <th width="15%">Sl</th>
-                                            <th width="10%">Supplier</th>
-                                            <th width="10%">Booking Ref</th>
-                                            <th width="10%">PI Qty</th>
-                                            <th width="10%">Catrgory</th>
-                                            <th width="10%">Ship Mode</th>
-                                            <th width="10%">PI Date</th>
-                                            <th width="10%">PI Last Date</th>
-                                            <th width="10%">Status</th>
-                                            <th width="10%">Action</th>
-                                        </tr>
-                                        </thead>
-                                    </table>
-                                </div>
-                            </div><!-- /.Widget Body -->
-                        </div><!-- /.row -->
-                    </div><!-- /.page-content -->
+                    </table>
                 </div>
-            </div>
-        </div>
-    </div>
+            </div><!-- /.Widget Body -->
+        </div><!-- /.row -->
+	</div>
+</div>
 <script type="text/javascript">
 $(document).ready(function() {
     var searchable = [1,2,3];

@@ -62,17 +62,16 @@
                     <table id="dataTables" class="table table-striped table-bordered table-responsive" style="display: block; white-space: nowrap; overflow-x: auto; width: 100%;">
                         <thead>
                             <tr class="warning">
-                            <th width="5%">Sl</th>
+                            <th width="10%">Sl</th>
                             <th width="10%">Booking Reference</th>
-                            <th>Buyer</th>
-                            <th>Supplier</th>
-                            <!-- <th>Unit</th> -->
-                            <th>Order & PO</th>
-                            <th>Item</th>
-                            <th>Required Quantity</th>
-                            <th>Booking Quantity</th>
-                            <th>Delivery Date</th>
-                            <th>Action</th>
+                            <th width="15%">Buyer</th>
+                            <th width="15%">Supplier</th>
+                            <th width="10%">Order & PO</th>
+                            <th width="10%">Item</th>
+                            <th width="10%">Required Quantity</th>
+                            <th width="10%">Booking Quantity</th>
+                            <th width="10%">Delivery Date</th>
+                            <th width="10%">Action</th>
                             </tr>
                         </thead>
 

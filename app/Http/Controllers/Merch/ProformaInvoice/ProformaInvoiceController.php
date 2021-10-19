@@ -460,7 +460,7 @@ class ProformaInvoiceController extends Controller
 	}
 
 	public function view($pi_id)
-	{
+	{ dd($pi_id);
 		try {
 			$checkedBooking = PoBookingPi::where('cm_pi_master_id',$pi_id)->pluck('mr_po_booking_id')->toArray();
 			$piMaster = CmPiMaster::find($pi_id);

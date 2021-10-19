@@ -64,8 +64,8 @@
                     <table id="dataTables" class="table table-striped table-bordered table-responsive" style="display: block; white-space: nowrap; overflow-x: auto; width: 100%;">
                         <thead>
                             <tr class="warning">
-                                <th width="4%">PI No</th>
-                                <th width="15%">Sl</th>
+                                <th width="4%">Sl</th>
+                                <th width="15%">PI No</th>
                                 <th width="10%">Supplier</th>
                                 <th width="10%">Booking Ref</th>
                                 <th width="10%">PI Qty</th>

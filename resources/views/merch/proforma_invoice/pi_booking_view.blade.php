@@ -1,5 +1,5 @@
-@extends('merch.index')
-@section('content')
+@extends('merch.layout')
+@section('main-content')
 @push('css')
 <style type="text/css">
 td input[type=text], input[type=number], .text-custom-style {
@@ -62,19 +62,22 @@ input[type=number]{border:1px solid #d1d1d1;}
                                         <div class="profile-info-row">
                                             <div class="profile-info-name"> PI No </div>
                                             <div class="profile-info-value">
-                                                <span> {{$piMaster->pi_no}} </span>
+                                                {{-- <span> {{$piMaster->pi_no}} </span> --}}
+                                                <span>PI NO </span>
                                             </div>
                                         </div>
                                         <div class="profile-info-row">
                                             <div class="profile-info-name"> PI Qty </div>
                                             <div class="profile-info-value">
-                                                <span> {{$piMaster->total_pi_qty}} </span>
+                                                {{-- <span> {{$piMaster->total_pi_qty}} </span> --}}
+                                                <span> Pi QTY </span>
                                             </div>
                                         </div>
                                         <div class="profile-info-row">
                                             <div class="profile-info-name"> Booking No : </div>
                                             <div class="profile-info-value">
-                                                <span> {!!$poText!!}  </span>
+                                                {{-- <span> {!!$poText!!}  </span> --}}
+                                                <span> PO TEXT  </span>
                                             </div>
                                         </div>
                                     </div>  
@@ -84,19 +87,19 @@ input[type=number]{border:1px solid #d1d1d1;}
                                         <div class="profile-info-row">
                                             <div class="profile-info-name"> Unit</div>
                                             <div class="profile-info-value">
-                                                <span> {{$unit}} </span>
+                                                <span> unit </span>
                                             </div>
                                         </div>
                                         <div class="profile-info-row">
                                             <div class="profile-info-name"> Buyer </div>
                                             <div class="profile-info-value">
-                                                <span> {{$buyer}} </span>
+                                                <span> buyer </span>
                                             </div>
                                         </div>
                                         <div class="profile-info-row">
                                             <div class="profile-info-name"> Supplier </div>
                                             <div class="profile-info-value">
-                                                <span> {{$supplier}} </span>
+                                                <span> Supplier </span>
                                             </div>
                                         </div>
                                     </div>  
@@ -106,19 +109,19 @@ input[type=number]{border:1px solid #d1d1d1;}
                                         <div class="profile-info-row">
                                             <div class="profile-info-name"> Category </div>
                                             <div class="profile-info-value">
-                                                <span> {{$piMaster->pi_category}} </span>
+                                                <span> category </span>
                                             </div>
                                         </div>
                                         <div class="profile-info-row">
                                             <div class="profile-info-name"> Ship Mode</div>
                                             <div class="profile-info-value">
-                                                <span> {{$piMaster->ship_mode}} </span>
+                                                <span> shipmode </span>
                                             </div>
                                         </div>
                                         <div class="profile-info-row">
                                             <div class="profile-info-name"> Status</div>
                                             <div class="profile-info-value">
-                                                <span> {{$piMaster->pi_status}} </span>
+                                                <span> Pi status </span>
                                             </div>
                                         </div>
                                     </div>  
@@ -160,7 +163,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 		                            </thead>
 		                            {{-- fabric category --}}
 		                            <tbody id="supplier_order_item_list">
-		                            	{!!$itemTable!!}
+		                            	Item table
 		                            </tbody>
 		                            <tfoot class="sum-tfoot" style="text-align: right;">
 		                            	<tr class="tr_visible">

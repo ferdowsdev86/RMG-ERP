@@ -38,71 +38,135 @@ class ProformaInvoiceController extends Controller
 		}
 	}
 
+	// public function getPIListData()
+	// {
+	// 	//dd('00');exit;
+	// 	if(auth()->user()->hasRole('merchandiser')){
+	// 		$lead_asid = DB::table('hr_as_basic_info as b')
+	// 			 ->where('associate_id',auth()->user()->associate_id)
+	// 			 ->pluck('as_id');
+	// 	 $team_members = DB::table('hr_as_basic_info as b')
+	// 			->where('associate_id',auth()->user()->associate_id)
+	// 			->leftJoin('mr_excecutive_team','b.as_id','mr_excecutive_team.team_lead_id')
+	// 			->leftJoin('mr_excecutive_team_members','mr_excecutive_team.id','mr_excecutive_team_members.mr_excecutive_team_id')
+	// 			->pluck('member_id');
+	// 	 $team = array_merge($team_members->toArray(),$lead_asid->toArray());
+	//  }elseif (auth()->user()->hasRole('merchandising_executive')) {
+	// 	 $executive_associateId[] = auth()->user()->associate_id;
+
+	// 	 $teamid = DB::table('hr_as_basic_info as b')
+	// 			->where('associate_id',auth()->user()->associate_id)
+	// 			->leftJoin('mr_excecutive_team_members','b.as_id','mr_excecutive_team_members.member_id')
+	// 			->pluck('mr_excecutive_team_id');
+	// 	$team_lead = DB::table('mr_excecutive_team')
+	// 				 ->whereIn('id',$teamid)
+	// 				 ->leftJoin('hr_as_basic_info as b','mr_excecutive_team.team_lead_id','b.as_id')
+	// 				 ->pluck('associate_id');
+	// 	$team_members_associateId = DB::table('mr_excecutive_team_members')
+	// 																		->whereIn('mr_excecutive_team_id',$teamid)
+	// 																		->leftJoin('hr_as_basic_info as b','mr_excecutive_team_members.member_id','b.as_id')
+	// 																	 ->pluck('associate_id');
+	// 																	 //dd($team_members_associateId);exit;
+	// $team = array_merge($team_members_associateId->toArray(),$team_lead->toArray());
+	// 	}else{
+	// 	 $team =[];
+	// 	}
+	// 	if(!empty($team)){
+	// 		$data = CmPiMaster::where('total_pi_qty','>',0)
+	// 		                  ->leftJoin('cm_pi_bom','cm_pi_master.id','cm_pi_bom.cm_pi_master_id')
+	// 											->leftJoin('mr_order_entry','cm_pi_bom.mr_order_entry_order_id','mr_order_entry.order_id')
+	// 											->whereIn('mr_order_entry.created_by', $team)
+	// 		                  ->orderBy('cm_pi_master.id','DESC')
+	// 											->groupBy('cm_pi_master.id')
+	// 											->get();
+	// 	}else{
+	// 		$data = CmPiMaster::where('total_pi_qty','>',0)
+	// 		                  ->leftJoin('cm_pi_bom','cm_pi_master.id','cm_pi_bom.cm_pi_master_id')
+	// 											->leftJoin('mr_order_entry','cm_pi_bom.mr_order_entry_order_id','mr_order_entry.order_id')
+	// 		                  ->orderBy('cm_pi_master.id','DESC')
+	// 											->groupBy('cm_pi_master.id')
+	// 											->get();
+	// 	}
+
+
+
+	// 	return DataTables::of($data)->addIndexColumn()
+	// 			->addColumn('supplier', function($data){
+	// 				return Supplier::where('sup_id',$data->mr_supplier_sup_id)->first()->sup_name??'';
+	// 			})
+	// 			->addColumn('booking', function($data){
+	// 				$poDetails = PoBookingPi::where('mr_po_booking_pi.cm_pi_master_id',$data->cm_pi_master_id)
+	// 				->leftJoin('mr_po_booking As pb','pb.id','mr_po_booking_pi.mr_po_booking_id')
+	// 				->pluck('booking_ref_no');
+	// 				$poText = '';
+	// 				foreach($poDetails as $po) {
+	// 					$poText .= '<span class="label label-info arrowed-right arrowed-in">'.$po.'</span> <br>';
+	// 				}
+	// 				return $poText;
+	// 			})
+	// 			->addColumn('action', function($data){
+	// 				$action_buttons=" <center><div class=\"btn-group \">
+					   
+	// 									<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
+	// 									<i class=\"las la-cog icon-action action-icon-group\"></i>  
+	// 									</a>
+		
+									   
+	// 								<div class=\"dropdown-menu \">
+									
+										  
+	// 									<a href=".url('merch/proforma_invoice/edit/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+	// 									<center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
+										  
+	// 									</a>
+									
+	// 									<a href=".url('merch/proforma_invoice/view/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+	// 									<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
+										  
+	// 									</a>
+		
+	// 									<a href=".url('merch/proforma_invoice/delete/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
+	// 									<center><i class=\"ace-icon fa fa-trash icon-color-costing\"></i></center>
+										  
+	// 									</a>
+		
+	// 								</div>
+								   
+	// 							</div></center>";
+	// 				return $action_buttons;
+
+	// 			})
+	// 			->rawColumns(['action','supplier','booking'])
+	// 			->toJson();
+	// }
+
+
 	public function getPIListData()
 	{
-		//dd('00');exit;
-		if(auth()->user()->hasRole('merchandiser')){
-			$lead_asid = DB::table('hr_as_basic_info as b')
-				 ->where('associate_id',auth()->user()->associate_id)
-				 ->pluck('as_id');
-		 $team_members = DB::table('hr_as_basic_info as b')
-				->where('associate_id',auth()->user()->associate_id)
-				->leftJoin('mr_excecutive_team','b.as_id','mr_excecutive_team.team_lead_id')
-				->leftJoin('mr_excecutive_team_members','mr_excecutive_team.id','mr_excecutive_team_members.mr_excecutive_team_id')
-				->pluck('member_id');
-		 $team = array_merge($team_members->toArray(),$lead_asid->toArray());
-	 }elseif (auth()->user()->hasRole('merchandising_executive')) {
-		 $executive_associateId[] = auth()->user()->associate_id;
+		
+		
+		$data = DB::table('cm_pi_master as a')
+				->select([
+					'a.id',
+					'a.pi_no',
+					'a.mr_supplier_sup_id',
+					'a.total_pi_qty',
+					'a.pi_category',
+					'a.ship_mode',
+					'a.ship_mode',
+					'a.pi_date',
+					'a.pi_status'
+				])
+				
+				->orderBy('a.id','DESC')
+				->get();
+		
 
-		 $teamid = DB::table('hr_as_basic_info as b')
-				->where('associate_id',auth()->user()->associate_id)
-				->leftJoin('mr_excecutive_team_members','b.as_id','mr_excecutive_team_members.member_id')
-				->pluck('mr_excecutive_team_id');
-		$team_lead = DB::table('mr_excecutive_team')
-					 ->whereIn('id',$teamid)
-					 ->leftJoin('hr_as_basic_info as b','mr_excecutive_team.team_lead_id','b.as_id')
-					 ->pluck('associate_id');
-		$team_members_associateId = DB::table('mr_excecutive_team_members')
-																			->whereIn('mr_excecutive_team_id',$teamid)
-																			->leftJoin('hr_as_basic_info as b','mr_excecutive_team_members.member_id','b.as_id')
-																		 ->pluck('associate_id');
-																		 //dd($team_members_associateId);exit;
-	$team = array_merge($team_members_associateId->toArray(),$team_lead->toArray());
-		}else{
-		 $team =[];
-		}
-		if(!empty($team)){
-			$data = CmPiMaster::where('total_pi_qty','>',0)
-			                  ->leftJoin('cm_pi_bom','cm_pi_master.id','cm_pi_bom.cm_pi_master_id')
-												->leftJoin('mr_order_entry','cm_pi_bom.mr_order_entry_order_id','mr_order_entry.order_id')
-												->whereIn('mr_order_entry.created_by', $team)
-			                  ->orderBy('cm_pi_master.id','DESC')
-												->groupBy('cm_pi_master.id')
-												->get();
-		}else{
-			$data = CmPiMaster::where('total_pi_qty','>',0)
-			                  ->leftJoin('cm_pi_bom','cm_pi_master.id','cm_pi_bom.cm_pi_master_id')
-												->leftJoin('mr_order_entry','cm_pi_bom.mr_order_entry_order_id','mr_order_entry.order_id')
-			                  ->orderBy('cm_pi_master.id','DESC')
-												->groupBy('cm_pi_master.id')
-												->get();
-		}
-
-
+// dd($data);
 
 		return DataTables::of($data)->addIndexColumn()
 				->addColumn('supplier', function($data){
 					return Supplier::where('sup_id',$data->mr_supplier_sup_id)->first()->sup_name??'';
-				})
-				->addColumn('booking', function($data){
-					$poDetails = PoBookingPi::where('mr_po_booking_pi.cm_pi_master_id',$data->cm_pi_master_id)
-					->leftJoin('mr_po_booking As pb','pb.id','mr_po_booking_pi.mr_po_booking_id')
-					->pluck('booking_ref_no');
-					$poText = '';
-					foreach($poDetails as $po) {
-						$poText .= '<span class="label label-info arrowed-right arrowed-in">'.$po.'</span> <br>';
-					}
-					return $poText;
 				})
 				->addColumn('action', function($data){
 					$action_buttons=" <center><div class=\"btn-group \">
@@ -136,7 +200,7 @@ class ProformaInvoiceController extends Controller
 					return $action_buttons;
 
 				})
-				->rawColumns(['action','supplier','booking'])
+				->rawColumns(['action','supplier'])
 				->toJson();
 	}
 
@@ -459,43 +523,44 @@ class ProformaInvoiceController extends Controller
 		}
 	}
 
-	public function view($pi_id)
-	{ dd($pi_id);
-		try {
-			$checkedBooking = PoBookingPi::where('cm_pi_master_id',$pi_id)->pluck('mr_po_booking_id')->toArray();
-			$piMaster = CmPiMaster::find($pi_id);
-			if($piMaster != null){
-				$itemTable = '';
-				foreach ($checkedBooking as $key => $value) {
-					$itemTable .= $this->getBomBookingItemForEdit($value,$pi_id,'view');
-				}
+	public function view()
+	{ //dd($pi_id);
+		// try {
+		// 	$checkedBooking = PoBookingPi::where('cm_pi_master_id',$pi_id)->pluck('mr_po_booking_id')->toArray();
+		// 	$piMaster = CmPiMaster::find($pi_id);
+		// 	if($piMaster != null){
+		// 		$itemTable = '';
+		// 		foreach ($checkedBooking as $key => $value) {
+		// 			$itemTable .= $this->getBomBookingItemForEdit($value,$pi_id,'view');
+		// 		}
 
-				//dd($itemTable);
+		// 		//dd($itemTable);
 
-				$poDetails = PoBookingPi::where('mr_po_booking_pi.cm_pi_master_id',$pi_id)
-				->leftJoin('mr_po_booking As pb','pb.id','mr_po_booking_pi.mr_po_booking_id')
-				->pluck('booking_ref_no');
+		// 		$poDetails = PoBookingPi::where('mr_po_booking_pi.cm_pi_master_id',$pi_id)
+		// 		->leftJoin('mr_po_booking As pb','pb.id','mr_po_booking_pi.mr_po_booking_id')
+		// 		->pluck('booking_ref_no');
 
-				$poText = '';
-				foreach($poDetails as $po) {
-					$poText .= '<span class="label label-info arrowed-right arrowed-in">'.$po.'</span> <br>';
-				}
+		// 		$poText = '';
+		// 		foreach($poDetails as $po) {
+		// 			$poText .= '<span class="label label-info arrowed-right arrowed-in">'.$po.'</span> <br>';
+		// 		}
 
-				$piMaster;
-				$buyer = Buyer::where('b_id',$piMaster->mr_buyer_b_id)->first()->b_name??'';
-				$supplier = Supplier::where('sup_id',$piMaster->mr_supplier_sup_id)->first()->sup_name??'';
-				$unit= Unit::where('hr_unit_id',$piMaster->unit_id)->first()->hr_unit_name??'';
+		// 		$piMaster;
+		// 		$buyer = Buyer::where('b_id',$piMaster->mr_buyer_b_id)->first()->b_name??'';
+		// 		$supplier = Supplier::where('sup_id',$piMaster->mr_supplier_sup_id)->first()->sup_name??'';
+		// 		$unit= Unit::where('hr_unit_id',$piMaster->unit_id)->first()->hr_unit_name??'';
 
-				return view("merch.proforma_invoice.pi_booking_view", compact('pi_id','supplier','unit','buyer', 'piMaster','checkedBooking','itemTable','poText'));
-			}else{
-				return back()->with('error', 'PI Not Found');
-			}
+				// return view("merch.proforma_invoice.pi_booking_view", compact('pi_id','supplier','unit','buyer', 'piMaster','checkedBooking','itemTable','poText'));
+				return view("merch.proforma_invoice.pi_booking_view");
+		// 	}else{
+		// 		return back()->with('error', 'PI Not Found');
+		// 	}
 
 
-		} catch(\Exception $e) {
-			$bug = $e->getMessage();
-			return back()->with('error', $bug);
-		}
+		// } catch(\Exception $e) {
+		// 	$bug = $e->getMessage();
+		// 	return back()->with('error', $bug);
+		// }
 	}
 
 	public function update(Request $request)

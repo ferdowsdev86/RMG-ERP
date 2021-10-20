@@ -523,44 +523,46 @@ class ProformaInvoiceController extends Controller
 		}
 	}
 
-	public function view()
-	{ //dd($pi_id);
-		// try {
-		// 	$checkedBooking = PoBookingPi::where('cm_pi_master_id',$pi_id)->pluck('mr_po_booking_id')->toArray();
-		// 	$piMaster = CmPiMaster::find($pi_id);
-		// 	if($piMaster != null){
-		// 		$itemTable = '';
-		// 		foreach ($checkedBooking as $key => $value) {
-		// 			$itemTable .= $this->getBomBookingItemForEdit($value,$pi_id,'view');
-		// 		}
+	public function view($pi_id)
+	{ 
+		// dd($pi_id);
+		 try {
+		 	
+			$unitList = unit_by_id()->pluck('hr_unit_name','hr_unit_id');
+			$buyerList = buyer_by_id()->pluck('b_name','b_id'); 
+			//  dd($buyerList);
+		 	$piMaster = CmPiMaster::find($pi_id);
+			//  dd($piMaster);
+		 	if($piMaster != null){
+		 	
+				$piDetails = DB::table('cm_pi_details as a')
+				->select([
+					'a.*',
+					'b.mcat_name',
+					'c.item_name',
+					'd.art_name',
+					'e.sup_name',
+					'f.clr_name'
+				])
+				->leftJoin('mr_material_category as b', 'a.mr_cat_item_mcat_id','b.mcat_id')
+				->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id','c.id')
+				->leftJoin('mr_article as d', 'a.art_id','d.id')
+				->leftJoin('mr_supplier as e', 'a.mr_supplier_sup_id','e.sup_id')
+				->leftJoin('mr_material_color as f', 'a.clr_id','f.clr_id')
+				->where('pi_id',$pi_id)
+				->get();
 
-		// 		//dd($itemTable);
-
-		// 		$poDetails = PoBookingPi::where('mr_po_booking_pi.cm_pi_master_id',$pi_id)
-		// 		->leftJoin('mr_po_booking As pb','pb.id','mr_po_booking_pi.mr_po_booking_id')
-		// 		->pluck('booking_ref_no');
-
-		// 		$poText = '';
-		// 		foreach($poDetails as $po) {
-		// 			$poText .= '<span class="label label-info arrowed-right arrowed-in">'.$po.'</span> <br>';
-		// 		}
-
-		// 		$piMaster;
-		// 		$buyer = Buyer::where('b_id',$piMaster->mr_buyer_b_id)->first()->b_name??'';
-		// 		$supplier = Supplier::where('sup_id',$piMaster->mr_supplier_sup_id)->first()->sup_name??'';
-		// 		$unit= Unit::where('hr_unit_id',$piMaster->unit_id)->first()->hr_unit_name??'';
-
-				// return view("merch.proforma_invoice.pi_booking_view", compact('pi_id','supplier','unit','buyer', 'piMaster','checkedBooking','itemTable','poText'));
-				return view("merch.proforma_invoice.pi_booking_view");
-		// 	}else{
-		// 		return back()->with('error', 'PI Not Found');
-		// 	}
+				return view("merch.proforma_invoice.pi_booking_view", compact('piMaster','piDetails','unitList','buyerList'));
+				
+		 	}else{
+		 		return back()->with('error', 'PI Not Found');
+		 	}
 
 
-		// } catch(\Exception $e) {
-		// 	$bug = $e->getMessage();
-		// 	return back()->with('error', $bug);
-		// }
+		 } catch(\Exception $e) {
+		 	$bug = $e->getMessage();
+		 	return back()->with('error', $bug);
+		 }
 	}
 
 	public function update(Request $request)

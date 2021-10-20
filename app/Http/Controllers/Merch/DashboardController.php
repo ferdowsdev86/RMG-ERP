@@ -82,7 +82,7 @@ class DashboardController extends Controller
             ELSE 0 
             END) AS order_mon'),
         'order_year','a.unit_id as unit',DB::raw("round(SUM(a.order_qty)/1000,2) as order_qty ") )
-      ->where('a.order_year','=',date('Y'))
+      ->where('a.order_year','>=',date('Y'))
       ->where('a.order_month', '>=', date('m'))
       ->groupBy(["a.order_month","a.unit_id"])
       ->get();

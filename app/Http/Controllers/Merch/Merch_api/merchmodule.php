@@ -81,38 +81,79 @@ class merchmodule extends Controller
     }
 
        public function po(){
-              $po=DB::table('mr_style as a')
-            ->select('a.stl_no',
-                'a.stl_product_name',
-                'a.mr_buyer_b_id',
-                'a.stl_description',
-                'c.hr_unit_short_name',
-                'a.stl_smv','a.gender',
-                'e.br_name',
-                'd.se_name',
-                'f.order_code',
-                'f.order_qty',
-                'f.order_month',
-                'f.order_year',
-                'f.order_delivery_date',
-                'g.po_no',
-                'g.po_qty',
-                'g.po_ex_fty',
-                'g.clr_id'
-            )
-            ->leftJoin('mr_buyer as b','a.mr_buyer_b_id','=','b.b_id')
-            ->leftJoin('mr_season as d','a.mr_season_se_id','=','d.se_id')
-            ->leftJoin('mr_brand as e','a.mr_brand_br_id','=','e.br_id')
-            ->leftJoin('mr_order_entry as f','a.stl_id','=','f.mr_style_stl_id')
-            ->leftJoin('mr_purchase_order as g','f.order_id','=','g.mr_order_entry_order_id')
-            ->leftJoin('hr_unit as c','f.unit_id', '=','c.hr_unit_id')
-            ->where('g.po_qty','>',0)
+            //   $po=DB::table('mr_style as a')
+            // ->select('a.stl_no',
+            //     'a.stl_product_name',
+            //     'a.mr_buyer_b_id',
+            //     'a.stl_description',
+            //     'c.hr_unit_short_name',
+            //     'a.stl_smv','a.gender',
+            //     'e.br_name',
+            //     'd.se_name',
+            //     'f.order_code',
+            //     'f.order_qty',
+            //     'f.order_month',
+            //     'f.order_year',
+            //     'f.order_delivery_date',
+            //     'g.po_no',
+            //     'g.po_qty',
+            //     'g.po_ex_fty',
+            //     'g.clr_id'
+            // )
+            // ->leftJoin('mr_buyer as b','a.mr_buyer_b_id','=','b.b_id')
+            // ->leftJoin('mr_season as d','a.mr_season_se_id','=','d.se_id')
+            // ->leftJoin('mr_brand as e','a.mr_brand_br_id','=','e.br_id')
+            // ->leftJoin('mr_order_entry as f','a.stl_id','=','f.mr_style_stl_id')
+            // ->leftJoin('mr_purchase_order as g','f.order_id','=','g.mr_order_entry_order_id')
+            // ->leftJoin('hr_unit as c','f.unit_id', '=','c.hr_unit_id')
+            // ->where('g.po_qty','>',0)
+            // ->get();
+
+// select a.order_code mbm_order, CONCAT(a.order_code,'-',b.po_no)  po_code,b.po_no,b.po_ex_fty,sum(b.po_qty)  po_qty 
+// from mr_order_entry a, mr_purchase_order b 
+// where b.mr_order_entry_order_id=a.order_id 
+// group by a.order_code, CONCAT(a.order_code,'-',b.po_no),b.po_no,b.po_ex_fty
+        
+        $po=DB::table('mr_order_entry as a')
+            ->select('a.order_code as mbm_order', 
+                DB::raw("CONCAT(a.order_code,'-',b.po_no) as po_code"),'b.po_no','b.po_ex_fty',
+                DB::raw('sum(b.po_qty) as po_qty') )
+            ->Join('mr_purchase_order as b','a.order_id','=','b.mr_order_entry_order_id') 
+            ->groupBy(['mbm_order','po_code','po_no','po_ex_fty'])
             ->get();
+            
+
 
             // dd($po);
             return Response()->json([
             	'success'=> true,
             	'data'=>$po
+            ]);
+
+    }
+
+     public function color(){
+
+//         select a.order_code mbm_order,CONCAT(a.order_code,'-',b.po_no)  po_code,CONCAT(b.po_id,'-',b.clr_id) color_id,b.po_no,b.clr_id,sum(b.po_qty)  po_qty 
+// from mr_order_entry a, mr_purchase_order b 
+// where b.mr_order_entry_order_id=a.order_id 
+// group by a.order_code ,CONCAT(a.order_code,'-',b.po_no)  ,CONCAT(b.po_id,'-',b.clr_id),b.po_no,b.clr_id
+
+        $color=DB::table('mr_order_entry as a')
+            ->select('a.order_code as mbm_order',
+                DB::raw("CONCAT(a.order_code,'-',b.po_no) as po_code"),
+                DB::raw("CONCAT(b.po_id,'-',b.clr_id) as color_id"),'b.po_no','b.clr_id',
+                DB::raw('sum(b.po_qty) as po_qty') )
+            ->Join('mr_purchase_order as b','a.order_id','=','b.mr_order_entry_order_id') 
+            ->groupBy(['mbm_order','po_code','color_id','po_no','clr_id'])
+            ->get();
+            
+
+
+            // dd($color);
+            return Response()->json([
+                'success'=> true,
+                'data'=>$color
             ]);
 
     }

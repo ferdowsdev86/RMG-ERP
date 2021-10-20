@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
     
 </head>
-<body class="@if(request()->segment(3) =='monthly-attendance-activity' || request()->segment(3) =='salary') sidebar-main-menu @endif">
+<body class="@if(request()->segment(3) =='monthly-attendance-activity' || request()->segment(3) =='salary' || request()->segment(3) =='increment-approval') sidebar-main-menu @endif">
     <!-- loader Start -->
     <div id="loading">
         <div id="loading-center">

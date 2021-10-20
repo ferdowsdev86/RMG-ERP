@@ -49,6 +49,8 @@ Route::group(['prefix' => 'hr','namespace' => 'Hr'], function(){
 		Route::post('first-step-recruitment', 'RecruitController@basicRecruitStore');
 		Route::post('second-step-recruitment', 'RecruitController@medicalRecruitStore');
 		Route::post('update-step-recruitment/{type}', 'RecruitController@recruitUpdate');
+		// approval process
+		Route::get('migrate-approval/{id}', 'RecruitApprovalProcessController@migrate');
 	});
 
 	// common routes
@@ -549,6 +551,7 @@ Route::group(['middleware' => 'permission:Salary Adjustment'], function(){
 //Increment
 Route::get('hr/payroll/increment', 'Hr\Payroll\IncrementController@index');
 Route::get('hr/payroll/increment-eligible', 'Hr\Payroll\IncrementController@getEligibleList');
+Route::get('hr/payroll/increment-eligible-filter', 'Hr\Payroll\IncrementController@getEligibleFilter');
 Route::get('hr/payroll/increment-employeewise', 'Hr\Payroll\IncrementController@getEmployeeSpecialList');
 Route::post('hr/payroll/increment-action', 'Hr\Payroll\IncrementController@incrementAction');
 

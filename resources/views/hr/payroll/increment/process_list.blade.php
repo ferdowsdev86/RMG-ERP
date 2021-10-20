@@ -170,7 +170,7 @@
                                     <th colspan="2" style="white-space: nowrap;">Last Increment</th>
                                     <th colspan="3" style="white-space: nowrap;">Proposed Increment</th>
                                     <th rowspan="2" class="disburse-button" width="40" >
-                                        <input type="checkbox" class="checkBoxGroup" onclick="checkAllGroup(this)" id="check-all" checked />
+                                        <input type="checkbox" class="checkBoxGroup" onclick="checkAllGroupIncrement(this)" id="check-all" checked />
                                     </th>
                                 </tr>
                                 <tr>

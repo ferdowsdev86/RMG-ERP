@@ -38,7 +38,7 @@
             </li>
             @endif
             @if($user->can('Recruit Approval' ) || $user->hasRole('Super Admin'))
-            <li class="@if($segment3 == 'recruitment-approval-process') active @endif"><a href="{{ url('hr/reports/employee-cross-analysis') }}"><i class="las la-radiation-alt"></i>Recruitment Approval</a></li>
+            <li class="@if($segment3 == 'recruitment-approval-process') active @endif"><a href="{{ url('hr/recruitment/recruit-approval') }}"><i class="las la-radiation-alt"></i>Recruitment Approval</a></li>
             @endif
             @if($user->can('New Recruit') || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'recruitment' && $segment3=='files') active @endif">

@@ -97,7 +97,7 @@
                                             if(auth()->user()->hasRole('Super Admin')){
                                               $selectGroup = 'as_designation_id';
                                             }else{
-                                              $selectGroup = 'as_department_id';
+                                              $selectGroup = 'as_designation_id';
                                             }
                                           ?>
                                           

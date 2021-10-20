@@ -60,207 +60,106 @@
                 </li>
             </ul><!-- /.breadcrumb --> 
         </div>
-        <div class="iq-accordion career-style mat-style  ">
-            <div class="iq-card iq-accordion-block mb-3">
-               <div class="active-mat clearfix">
-                  <div class="container-fluid">
-                     <div class="row">
-                        <div class="col-sm-12"><a class="accordion-title"><span class="header-title" style="line-height:1.8;border-radius: 50%;border:0;"> Employee Wise </span> </a></div>
-                     </div>
-                  </div>
-               </div>
-               <div class="accordion-details">
-                  <div class="row1">
-                      <div class="col-12">
-                          <form class="" role="form" id="employeeWiseSalary">
-                              <div class="panel">
-                                    <div class="panel-body">
-                                        <div class="row">
-                                            <div class="col-sm-10">
-                                                <div class="form-group has-float-label has-required select-search-group">
-                                                    {{ Form::select('as_id[]', [],'', ['id'=>'as_id', 'class'=> 'associates form-control select-search no-select', 'multiple'=>"multiple",'style', 'data-validation'=>'required']) }}
-                                                    <label for="as_id">Employees</label>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-2">
-                                                <button onclick="individual()" type="button" class="btn btn-primary btn-sm" id="individualBtn"><i class="fa fa-save"></i> Generate</button>
-                                                
-                                            </div>
-                                        </div>
-                                    </div>
-                              </div>
-                          </form>
-                      </div>
-                  </div>
-               </div>
-            </div>
-            <div class="iq-card iq-accordion-block mb-3  accordion-active">
-               <div class="active-mat clearfix">
-                  <div class="container-fluid">
-                     <div class="row">
-                        <div class="col-sm-12"><a class="accordion-title"><span class="header-title" style="line-height:1.8;border-radius: 50%;border:0;"> Filter </span> </a></div>
-                     </div>
-                  </div>
-               </div>
-               <div class="accordion-details">
-                  <div class="row1">
-                    <div class="col-12"> 
-                        <div class="panel mb-0">
-                            
-                            <div class="panel-body pb-0">
-                                <form class="" role="form" id="activityReport" method="get" action="#" > 
-                                    <div class="row">
-                                      <div class="col-3">
-                                        <div class="form-group has-float-label has-required select-search-group">
-                                            @php
-                                                $mbmFlag = 0;
-                                                $mbmAll = [1,4,5];
-                                                $permission = auth()->user()->unit_permissions();
-                                                $checkUnit = array_intersect($mbmAll,$permission);
-                                                if(count($checkUnit) > 2){
-                                                  $mbmFlag = 1;
-                                                }
-                                            @endphp
-                                            <select name="unit" class="form-control capitalize select-search" id="unit" required="">
-                                                <option selected="" value="">Choose...</option>
-                                                @if($mbmFlag == 1)
-                                                <option value="145">MBM + MBF + MBM 2</option>
-                                                @endif
-                                                @foreach($unitList as $key => $value)
-                                                <option value="{{ $key }}">{{ $value }}</option>
-                                                @endforeach
-                                            </select>
-                                          <label for="unit">Unit</label>
-                                        </div>
-                                        <div class="form-group has-float-label  select-search-group">
-                                            <select name="area" class="form-control capitalize select-search" id="area">
-                                                <option selected="" value="">Choose...</option>
-                                                @foreach($areaList as $key => $value)
-                                                <option value="{{ $key }}">{{ $value }}</option>
-                                                @endforeach
-                                            </select>
-                                            <label for="area">Area</label>
-                                        </div>
-                                        <div class="form-group has-float-label select-search-group">
-                                            <select name="department" class="form-control capitalize select-search" id="department" disabled>
-                                                <option selected="" value="">Choose...</option>
-                                            </select>
-                                            <label for="department">Department</label>
-                                        </div>
-                                      </div>
-                                      <div class="col-3">
-                                        
-                                        <div class="form-group has-float-label select-search-group">
-                                            <select name="section" class="form-control capitalize select-search " id="section" disabled>
-                                                <option selected="" value="">Choose...</option>
-                                            </select>
-                                            <label for="section">Section</label>
-                                        </div>
-                                        <div class="form-group has-float-label select-search-group">
-                                            <select name="subSection" class="form-control capitalize select-search" id="subSection" disabled>
-                                                <option selected="" value="">Choose...</option> 
-                                            </select>
-                                            <label for="subSection">Sub Section</label>
-                                        </div>
-                                        <div class="row">
-                                          <div class="col-6 pr-0">
-                                            <div class="form-group has-float-label has-required">
-                                              <input type="number" class="report_date min_sal form-control" id="min_salary" name="min_salary" placeholder="Min Salary" required="required" value="0" min="0" max="{{$data['salaryMax']}}" autocomplete="off" />
-                                              <label for="min_salary">Range From</label>
-                                            </div>
-                                          </div>
-                                          <div class="col-6">
-                                            <div class="form-group has-float-label has-required">
-                                              <input type="number" class="report_date max_sal form-control" id="max_salary" name="max_salary" placeholder="Max Salary" required="required" value="{{$data['salaryMax']}}" min="{{$data['salaryMin']}}" max="{{$data['salaryMax']}}" autocomplete="off" />
-                                              <label for="max_salary">Range To</label>
-                                            </div>
-                                          </div>
-                                        </div>
-                                      </div> 
-                                      <div class="col-3">
-                                        <div class="form-group has-float-label select-search-group">
-                                            <select name="floor_id" class="form-control capitalize select-search" id="floor_id" disabled >
-                                                <option selected="" value="">Choose...</option>
-                                            </select>
-                                            <label for="floor_id">Floor</label>
-                                        </div>
-                                        <div class="form-group has-float-label select-search-group">
-                                            <select name="line_id" class="form-control capitalize select-search" id="line_id" disabled >
-                                                <option selected="" value="">Choose...</option>
-                                            </select>
-                                            <label for="line_id">Line</label>
-                                        </div>
-                                        <div class="form-group has-float-label select-search-group">
-                                          {{ Form::select('emp_type', $employeeTypes, null, ['placeholder'=>'Select Employee Type', 'class'=> 'form-control']) }} 
-                                          <label  for="emp_type">Employee Type </label>
-                                      </div>
-                                        
-                                        
-                                        
-                                      </div>  
-                                      <div class="col-3">
-                                            <div class="form-group has-float-label has-required">
-                                              <input type="month" class="report_date datepicker form-control" id="month" name="month" placeholder="Y-m" required="required" value="{{ date('Y-m') }}" autocomplete="off" />
-                                              <label for="month">Month</label>
-                                            </div>
-                                        <div class="form-group has-float-label select-search-group">
-                                            <select name="as_ot" class="form-control capitalize select-search" id="as_ot"  >
-                                                <option selected="" value="">Choose...</option>
-                                                <option  value="1">OT</option>
-                                                <option  value="0">Non OT</option>
-                                            </select>
-                                            <label for="as_ot">OT</label>
-                                        </div>
-                                        
-                                        
-                                        
-                                        <div class="form-group">
-                                          <button class="btn btn-primary nextBtn btn-lg pull-right" type="submit" id="attendanceReport"><i class="fa fa-save"></i> Generate</button>
-                                        </div>
-                                      </div>
-                                      
-                                      
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                        <!-- PAGE CONTENT ENDS -->
-                    </div>
-                    <!-- /.col -->
-                </div>
-               </div>
-            </div>
-            
-        </div>
-
-        <div id="processed-data">
-            {!!$unit_status!!}
-        </div>
-
-
-    
-        <div class="panel panel-info" >
-            <div class="panel-body" >
-                <div class="approval-result">
-                    
-                </div>
-                
-            </div>
-        </div>
-
-        <div class="panel panel-info arear"  >
-            <div class="panel-body" >
-                <div id="arear-section">
-                    
-                </div>
-            </div>
-        </div>
         
-
-    
+        <div class="row">
+            <div class="col">
+              <form role="form" method="get" action="{{ url("hr/payroll/increment-eligible-filter") }}" id="formReport">
+                @csrf
+                <div class="iq-card" id="result-section">
+                  <div class="iq-card-header d-flex mb-0">
+                     <div class="iq-header-title w-100">
+                        <div class="row">
+                          <div style="width: 55%; float: left; margin-left: 15px; margin-top: 2px;">
+                            <div id="result-section-btn">
+                              {!!$unit_status!!}
+                            </div>
+                          </div>
+                          
+                          <div style="width: 40%; float: left">
+                            <div class="row">
+                              <div class="col-3 p-0">
+                                  
+                              </div>
+                              <div class="col-4 pr-0">
+                                <div class="format">
+                                  <input type="hidden" name="type" value="running" id="increment_type">
+                                  
+                                </div>
+                              </div>
+                              <div class="col-5 pl-0">
+                                <div class="text-right">
+                                    <button type="button" class="btn btn-sm btn-primary hidden-print print-hidden eligible-print" onclick="printDiv('print-section')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="display:none"><i class="las la-print"></i> </button>
+                                  <a class="btn view no-padding clear-filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Clear Filter">
+                                    <i class="las la-redo-alt" style="color: #f64b4b; border-color:#be7979"></i>
+                                  </a>
+                                  |
+                                  <b>Eligible List </b>
+                                  <a class="btn view no-padding filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Advanced Filter">
+                                    <i class="fa fa-filter"></i>
+                                  </a>
+                                  
+                                </div>
+                              </div>
+                            </div>
+                            
+                          </div>
+                        </div>
+                     </div>
+                  </div>
+                  
+                </div>
+              </form>
+            </div>
+        </div>
+        <div class="iq-card">
+            <div class="iq-card-body">
+                <div class="approval-result" id="result-data">
+                  
+                </div>
+            </div>
+        </div>
     </div>
 </div>
+@section('right-nav')
+    @php
+        $filter_status = '';
+    @endphp
+    <hr class="mt-2">
+    <div class="form-group mb-2">
+        <label for="" class="m-0 fwb">Salary</label>
+        <hr class="mt-2">
+        <div class="row">
+          <div class="col-5 pr-0">
+            <div class="form-group has-float-label has-required">
+              <input type="number" class="report_date min_sal form-control" id="min_sal" name="min_sal" placeholder="Min Salary" required="required" value="0" min="0" max="{{ $salaryMax }}" autocomplete="off" />
+              <label for="min_sal">Min</label>
+            </div>
+          </div>
+          <div class="col-1 p-0" style="line-height: 35px;">
+            <div class="c1DHiF text-center">-</div>
+          </div>
+          <div class="col-6 pl-0">
+            <div class="form-group has-float-label has-required">
+              <input type="number" class="report_date max_sal form-control" id="max_sal" name="max_sal" placeholder="Max Salary" required="required" value="{{ $salaryMax }}" min="0" max="{{ $salaryMax }}" autocomplete="off" />
+              <label for="max_sal">Max</label>
+            </div>
+          </div>
+        </div>
+    </div>
+    <hr class="mt-2">
+    <div class="row">
+      <div class="col">
+            <div class="form-group has-float-label has-required">
+                <input type="month" name="month" class="report_date form-control" id="month-year" placeholder=" Month-Year" value="{{ date('Y-m') }}" autocomplete="off" />
+                <label for="month-year">Month</label>
+            </div>
+      </div>
+    </div>
+@endsection
+  {{--  --}}
+@include('common.right-navbar')
 @push('js')
+<script src="{{ asset('assets/js/moment.min.js')}}"></script>
 <script type="text/javascript"> 
     function activityProcess() {
               
@@ -346,8 +245,6 @@
       });
       return _;
     }
-
-
     
     $(document).on('submit','#increment-action', function(e) {
         e.preventDefault();
@@ -402,9 +299,12 @@
                 },
                 success: function(res)
                 {
+                    // console.log(res);
                     $.notify('Increment data approved','success');
                     if(res.status != 'success'){
                         $.notify(res.msg,'error');
+                    }else{
+                        window.location.reload();
                     }
                     //getApprovalData();
                     $('#processed-data').html(res.data);
@@ -424,19 +324,17 @@
             $('.app-loader').hide();
         });
     }
-
+    $(document).on("change",'#report_type', function(){
+        var type = $(this).val();
+        $("#increment_type").val(type).change();
+        advFilter();
+    });
     $(document).ready(function(){
         // change unit
         $('#activityReport').on('submit', function(e) {
               e.preventDefault();
               activityProcess();
         });
-        $(document).on("change",'#report_type', function(){
-            activityProcess();
-        });
-
-
-
 
         $('#unit').on("change", function(){
             $.ajax({
@@ -533,13 +431,6 @@
            });
         });
 
-
-
-        
-
-
-       
-
         //Filter User
         $("body").on("keyup", "#AssociateSearch", function() {
             var value = $(this).val().toLowerCase();
@@ -559,7 +450,6 @@
                 }
             });
         });
-
 
         var userInfo = $("#user_info");
         var userFilter = $("#user_filter");
@@ -621,9 +511,6 @@
         }
     });
 
-   
-    
-
     $("body").on("keyup", "#AssociateSearch", function(e) {
         var v = $(this).val();
         if(v){
@@ -638,8 +525,6 @@
         }
         
     });
-
-
 
     $(".cancel_details").click(function() {
         $(".overlay-modal-details, .show_item_details_modal").fadeOut("slow", function() {
@@ -714,6 +599,10 @@
                 $(this).parent().next().next().children().text('');
             });
         }
+        // $('.total-amount').text(total);
+        var salary = $("#currentSalary").val();
+        var totalS = parseFloat(salary) + parseFloat(total);
+        $('.total-top-amount').text(totalS);
         $('.total-amount').text(total);
         $('.total-employee').text(emp);
         
@@ -729,7 +618,9 @@
                 emp++; 
             }
         });
-
+        var salary = $("#currentSalary").val();
+        var totalS = parseFloat(salary) + parseFloat(total);
+        $('.total-top-amount').text(totalS);
         $('.total-amount').text(total);
         $('.total-employee').text(emp);
     }
@@ -756,7 +647,7 @@
         getSum();
     });
 
-    function checkAllGroup(val){
+    function checkAllGroupIncrement(val){
         var id = '';
       if($(val).is(':checked')){
         $('.checkbox-inc').prop("checked", true);
@@ -785,6 +676,7 @@
                 $('.approval-result').html(res);
                 getSum();
                 $('.app-loader').hide();
+                $('.eligible-print').show();
             },
             error: function (reject) {
                  $('.app-loader').hide();
@@ -815,6 +707,7 @@
         });
       });
     });
+    
 </script>
 @endpush
 

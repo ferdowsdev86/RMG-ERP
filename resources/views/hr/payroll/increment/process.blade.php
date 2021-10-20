@@ -5,6 +5,7 @@
   .iq-accordion-block{: ;
     padding: 10px 0;
   }
+  
 </style>
 @endpush
 @section('main-content')
@@ -689,9 +690,9 @@
         getSum();
     });
 
-    function checkAllGroup(val){
+    function checkAllGroupIncrement(val){
         var id = '';
-        console.log('hi');
+        // console.log('hi');
       if($(val).is(':checked')){
         $('.checkbox-inc').prop("checked", true);
         $('.increment-amount').data('checked',1);

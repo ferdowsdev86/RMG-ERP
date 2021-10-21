@@ -88,7 +88,7 @@ input[type=number]{border:1px solid #d1d1d1;}
                                                 <td>: {{ $piMaster->total_pi_qty??'' }}</td>
                                             </tr>
                                             <tr class="border-bottom-none">
-                                                <th class="border-right-none">Supplier:</th>
+                                                <th class="border-right-none">Supplier</th>
                                                 <td class="border-left-none">: {{ $piDetails[0]->sup_name??'' }}</td>
                                                 <th class="border-right-none">Status</th>
                                                 <td>: {{ $piMaster->pi_status??'' }}</td>

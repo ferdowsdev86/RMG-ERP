@@ -83,8 +83,8 @@
                                                     <th width="110" class="vertical-align">FOB</th>
                                                     <th width="110" class="vertical-align">L/C</th>
                                                     <th width="110" class="vertical-align">Freight</th>
-                                                    <th width="110" class="vertical-align">Unit Price</th>
-                                                    <th width="80" class="vertical-align">Total Price</th>
+                                                    <th width="80" class="vertical-align">Unit Price</th>
+                                                    <th width="90" class="vertical-align">Total Price</th>
                                                     <th width="80" class="vertical-align">Style Cost</th>
                                                     <th width="80" class="vertical-align">Req. Qty</th>
                                                     <th width="80" class="vertical-align">Total Value</th>
@@ -266,6 +266,7 @@
                                                                            class="form-control pertotalcosting catTotalCost-{{ $itemBom->mcat_id}}"
                                                                            autocomplete="off" value="0">
                                                                 </td>
+                                                                   
                                                                 <td class="table-warning">
                                                                     <p class="text-right fwb">
                                                                         {{ number_format((float)$itemStyleUnitPrice, 4, '.', '') }}
@@ -579,8 +580,8 @@
 
         <script src="{{ asset('assets/js/costing.js')}}"></script>
         <script>
-            let test = '{{json_encode($groupBom)}}';
-            console.log(JSON.parse(test))
+            let test = @json($groupBom);
+            
             function saveCosting(savetype) {
                 if (savetype == 'manual') $(".app-loader").show();
                 var curStep = $(this).closest("#costingForm"),

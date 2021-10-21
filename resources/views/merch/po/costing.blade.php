@@ -82,8 +82,8 @@
                                                     <th width="110" class="vertical-align">FOB</th>
                                                     <th width="110" class="vertical-align">L/C</th>
                                                     <th width="110" class="vertical-align">Freight</th>
-                                                    <th width="110" class="vertical-align">Unit Price</th>
-                                                    <th width="80" class="vertical-align">Total Price</th>
+                                                    <th width="110" class="vertical-align">Total Price</th>
+                                                    <th width="80" class="vertical-align">Unit Price</th>
                                                     <th width="80" class="vertical-align">Order Cost</th>
                                                     <th width="80" class="vertical-align">Style Cost</th>
                                                     <th width="80" class="vertical-align">Req. Qty</th>

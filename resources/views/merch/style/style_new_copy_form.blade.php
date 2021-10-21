@@ -210,7 +210,8 @@
                                         </div>
                                         <div class="col-sm-6">
                                             <div class="form-group has-float-label " id="style-form">
-                                                <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No" class="col-xs-12 form-control" autocomplete="off" value="{{ $style->stl_no.'-'.$season[$style->mr_season_se_id] }}" />
+                                                {{-- <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No" class="col-xs-12 form-control" autocomplete="off" value="{{ $style->stl_no.'-'.$season[$style->mr_season_se_id] }}" /> --}}
+                                                <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No" class="col-xs-12 form-control" autocomplete="off" value="{{ $style->stl_no }}" />
                                                 <label for="stl_no" > New Style Reference </label>
                                             </div>
                                             <div class="form-group">

@@ -17,7 +17,7 @@ Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 * Style
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(){
+    Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(){
 	Route::get('/', 'StyleController@showList');
 	Route::get('/create', 'StyleController@showForm');
 	Route::get('/edit/{stl_id}', 'StyleController@editForm');
@@ -337,6 +337,13 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('wash_type_delete/{id}','WashTypeController@deleteWash');
 	Route::post('wash_category_add','WashTypeController@saveWashCategory');
 
+	//Booking Terms
+	Route::get('booking_terms','MrBookingTermsController@index');
+	Route::post('booking_terms_store', 'MrBookingTermsController@bookingTermsStore');
+	Route::get('booking_terms_edit/{id}', 'MrBookingTermsController@bookingTermsEdit');
+	Route::post('booking_terms_update', 'MrBookingTermsController@bookingTermsUpdate');
+
+
 	// TNA Library
 	Route::get('tna_library', 'TimeActionController@timeActionForm');
 	Route::post('tna_library_store', 'TimeActionController@libraryStore');
@@ -515,8 +522,13 @@ Route::post('merch/time_action/tna_generate_store', 'Merch\TimeAction\TnaOrderCo
 //Proforma Invoice
 Route::get('merch/proforma_invoice/', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
 Route::get('merch/proforma_invoice/form', 'Merch\ProformaInvoice\ProformaInvoiceController@showForm');
-Route::get('merch/proforma_invoice/getbookinglist', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingList');
-Route::get('merch/proforma_invoice/getbookingitem', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingItem');
+// Route::get('merch/proforma_invoice/getbookinglist', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingList');
+/// invoice ////
+Route::get('merch/proforma_invoice/getbookinglist', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingItemwise');
+
+///////
+
+Route::get('merch/proforma_invoice/getBookingItemPi', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingItemPi');
 Route::get('merch/proforma_invoice/edit/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@edit');
 Route::get('merch/proforma_invoice/delete/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@delete');
 Route::get('merch/proforma_invoice/view/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@view');
@@ -544,18 +556,28 @@ Route::post("merch/order_booking/{id}/create", "Merch\OrderBooking\OrderBookingC
 Route::get("merch/order_booking/{id}/edit", "Merch\OrderBooking\OrderBookingController@editForm");
 
 
+
 #-------------------------------------------------------------#
 Route::get("merch/order_po_booking", "Merch\OrderBooking\OrderPoBookingController@showList");
 Route::get("merch/order_po_booking/getSupOrderList", "Merch\OrderBooking\OrderPoBookingController@getSupOrderList");
 Route::get("merch/order_po_booking/showForm", "Merch\OrderBooking\OrderPoBookingController@showForm");
+#---------------------------#
+Route::get('merch/buyer-supplier/{id}', "Merch\OrderBooking\OrderPoBookingController@getSupplier");
+
+Route::get("merch/order_po_booking/getPoOrderItem2", "Merch\OrderBooking\OrderPoBookingController@getPoOrderItem2");
+
+#---------------------------#
+
 Route::get("merch/order_po_booking/getPoOrderItem", "Merch\OrderBooking\OrderPoBookingController@getPoOrderItem");
 Route::post("merch/order_po_booking/store", "Merch\OrderBooking\OrderPoBookingController@store");
+
 Route::post("merch/order_po_booking/update", "Merch\OrderBooking\OrderPoBookingController@update");
 Route::get("merch/order_po_booking/getPoOrderInfo", "Merch\OrderBooking\OrderPoBookingController@getPoOrderInfo");
 Route::get("merch/order_po_booking/getPoOrderListData", "Merch\OrderBooking\OrderPoBookingController@getPoOrderListData");
 Route::get("merch/order_po_booking/edit/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@poBookingEdit");
 Route::get("merch/order_po_booking/confirm/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@confirm");
 Route::post("merch/order_po_booking/confirm_store/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@confirmStore");
+Route::get("merch/order_po_booking/booking_report/{bookingId}", "Merch\OrderBooking\OrderPoBookingController@bookingReport");
 
 Route::get('merch/order_profile','Merch\OrderProfile\ProfileController@index');
 // Route::get('merch/orders/order_profile_data','Merch\OrderProfile\ProfileController@orderProfileData');

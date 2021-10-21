@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Merch\Orders;
 
+use App\Exports\Merch\OrderBomExport;
 use App\Http\Controllers\Controller;
 use App\Models\Hr\Unit;
 use App\Models\Merch\Brand;
@@ -17,9 +18,8 @@ use App\Models\UOM;
 use App\Packages\QueryExtra\QueryExtra;
 use DB;
 use Illuminate\Http\Request;
-use Yajra\DataTables\DataTables;
-use App\Exports\Merch\OrderBomExport;
 use Maatwebsite\Excel\Facades\Excel;
+use Yajra\DataTables\DataTables;
 
 class BOMController extends Controller
 {

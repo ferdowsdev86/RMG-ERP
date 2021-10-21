@@ -214,14 +214,14 @@ $(document).on('click', '#itemBtn', function(event) {
 });
 
 $(document).ready(function(){ 
-    var searchable = [1,2,5,6,7,8,9];
-    var selectable = [3,4,];
+    var searchable = [1,2,4,5,6,7,8,9];
+    var selectable = [3];
     var exportColName = ['Order No','Order Reference No','Unit','Buyer', 'Brand', 'Season','Style No','Order Qty.', 'Delivery Date', 'FOB'];
     var dropdownList = {
-        '3' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach],
-        '4' :[@foreach($buyerList as $e) <?php echo "'$e'," ?> @endforeach],
-        {{-- '5' :[@foreach($brandList as $e) <?php echo "'$e'," ?> @endforeach], --}}
-        {{-- '5' :[@foreach($seasonList as $e) <?php echo "'$e'," ?> @endforeach], --}}
+        '3' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
+        // '4' :[@foreach($buyerList as $e) <?php echo "'$e'," ?> @endforeach],
+        // {{-- '5' :[@foreach($brandList as $e) <?php echo "'$e'," ?> @endforeach], --}}
+        // {{-- '5' :[@foreach($seasonList as $e) <?php echo "'$e'," ?> @endforeach], --}}
         
     };
     var exportCol = [0,1,2,3,4,5,6,7,8];

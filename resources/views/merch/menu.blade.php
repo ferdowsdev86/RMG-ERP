@@ -355,6 +355,12 @@
                     @endif
 
                     @if($user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='booking_terms') active @endif">
+                            <a href="{{ url('merch/setup/booking_terms') }}"><i class="las la-folder-plus"></i> Booking Terms</a>
+                        </li>
+                    @endif
+
+                    @if($user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='tna_library') active @endif">
                             <a href="{{ url('merch/setup/tna_library') }}"><i class="las la-folder-plus"></i> TNA
                                 Library</a>

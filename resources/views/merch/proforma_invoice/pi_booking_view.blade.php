@@ -33,6 +33,19 @@ input[type=number]{border:1px solid #d1d1d1;}
 	font-weight: bold;
 }
 
+
+.border-right-none{
+    border-right-style: hidden !important;
+}
+
+.border-left-none{
+    border-right-style: hidden !important;
+}
+
+.border-bottom-none{
+    border-bottom-style: hidden !important;
+}
+
 </style>
 @endpush
 
@@ -54,35 +67,44 @@ input[type=number]{border:1px solid #d1d1d1;}
         
                 <!-- 1st ROW -->
                 <div class="row">
-                    <div class="col-sm-12">
+                    <div class="col-sm-12 ">
+                        
                     	<div class="panel panel-info">
 			                <div class="panel-heading page-headline-bar"><h5> Proforma Invoice</h5> </div>
-                            <div class="panel-body">
-                                <table class="table table-bordered table-info">
-                                    <tr>
-                                        <th>Pi No</th>
-                                        <td>{{ $piMaster->pi_no??'' }}</td>
-                                        <th>Unit</th>
-                                        <td>{{ $unitList[$piMaster->unit_id]??'' }}</td>
-                                        <th>Supplier</th>
-                                        <td>{{ $piDetails[0]->sup_name??'' }}</td>
-                                        <th>Status</th>
-                                        <td>{{ $piMaster->pi_status??'' }}</td>
-                                        
-                                    </tr>
-                                    <tr>
-                                        <th>Pi Qty</th>
-                                        <td>{{ $piMaster->total_pi_qty??'' }}</td>
-                                        <th>Buyer</th>
-                                        <td>{{ $buyerList[$piMaster->mr_buyer_b_id]??'' }}</td>
-                                        <th>Category</th>
-                                        <td>{{ $piMaster->pi_category??'' }}</td>
-                                        <th>Ship Mode</th>
-                                        <td>{{ $piMaster->ship_mode??'' }}</td>
-                                        
-                                    </tr>
-                                </table>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <div class="panel-body">
+                                        <table class="table table-bordered">
+                                            <tr class="border-bottom-none">
+                                                <th class="border-right-none">Unit</th>
+                                                <td class="border-left-none">: {{ $unitList[$piMaster->unit_id]??'' }}</td>
+                                                <th class="border-right-none">Pi No</th>
+                                                <td class="">: {{ $piMaster->pi_no??'' }}</td>  
+                                            </tr>
+                                            <tr class="border-bottom-none">
+                                                <th class="border-right-none">Buyer</th>
+                                                <td class="border-left-none">: {{ $buyerList[$piMaster->mr_buyer_b_id]??'' }}</td>
+                                                <th class="border-right-none">Pi Qty</th>
+                                                <td>: {{ $piMaster->total_pi_qty??'' }}</td>
+                                            </tr>
+                                            <tr class="border-bottom-none">
+                                                <th class="border-right-none">Supplier:</th>
+                                                <td class="border-left-none">: {{ $piDetails[0]->sup_name??'' }}</td>
+                                                <th class="border-right-none">Status</th>
+                                                <td>: {{ $piMaster->pi_status??'' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="border-right-none">Category</th>
+                                                <td class="border-left-none">: {{ $piMaster->pi_category??'' }}</td>
+                                                <th class="border-right-none">Ship Mode</th>
+                                                <td>: {{ $piMaster->ship_mode??'' }}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6"></div>
                             </div>
+                            
 
 	                    </div>
                     </div>
@@ -131,9 +153,33 @@ input[type=number]{border:1px solid #d1d1d1;}
                                                 <td>{{ $pi->clr_name??'' }}</td>
                                                 <td>{{ $pi->size??'' }}</td>
                                                 <td>{{ $pi->currency??'' }}</td>
-                                                <td class="@if($pi->mcat_name == 'Fabric')fab_booking_qty @endif">{{ $pi->booking_qty??'' }}</td>
-                                                <td>{{ $pi->total_booked??'' }}</td>
-                                                <td>{{ $pi->booking_value??'' }}</td>
+                                                <td class="
+                                                    @if($pi->mcat_name == 'Fabric')
+                                                        fab_booking_qty
+                                                    @elseif ($pi->mcat_name == 'Sewing Accessories')
+                                                    sw_booking_qty
+                                                    @elseif ($pi->mcat_name == 'Finishing Accessories')
+                                                    fin_booking_qty
+                                                    @endif
+                                                    ">{{ $pi->booking_qty??'' }}</td>
+                                                <td class="
+                                                    @if($pi->mcat_name == 'Fabric')
+                                                        fab_pi_qty
+                                                    @elseif ($pi->mcat_name == 'Sewing Accessories')
+                                                        sw_pi_qty
+                                                    @elseif ($pi->mcat_name == 'Finishing Accessories')
+                                                        fin_pi_qty
+                                                    @endif
+                                                    ">{{ $pi->total_booked??'' }}</td>
+                                                <td class="
+                                                    @if($pi->mcat_name == 'Fabric')
+                                                        fab_pi_value
+                                                    @elseif ($pi->mcat_name == 'Sewing Accessories')
+                                                        sw_pi_value
+                                                    @elseif ($pi->mcat_name == 'Finishing Accessories')
+                                                        fin_pi_value
+                                                    @endif
+                                                    ">{{ $pi->booking_value??'' }}</td>
                                                 <td>{{ $pi->delivery_date??'' }}</td>
                                             </tr>
                                         @endforeach
@@ -211,42 +257,42 @@ function calculateSubTotal(){
 
     //sewing booking total quantity
     $(".sw_booking_qty").each(function(i, v) {
-        sw_total_booking_qty = parseFloat(parseFloat(sw_total_booking_qty)+parseFloat($(this).val())).toFixed(6);
+        sw_total_booking_qty = parseFloat(parseFloat(sw_total_booking_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //finishing booking total quantity
     $(".fin_booking_qty").each(function(i, v) {
-        fin_total_booking_qty = parseFloat(parseFloat(fin_total_booking_qty)+parseFloat($(this).val())).toFixed(6);
+        fin_total_booking_qty = parseFloat(parseFloat(fin_total_booking_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //fabric PI total quantity
     $(".fab_pi_qty").each(function(i, v) {
-        fab_pi_qty = parseFloat(parseFloat(fab_pi_qty)+parseFloat($(this).val())).toFixed(6);
+        fab_pi_qty = parseFloat(parseFloat(fab_pi_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //sewing PI total quantity
     $(".sw_pi_qty").each(function(i, v) {
-        sw_pi_qty = parseFloat(parseFloat(sw_pi_qty)+parseFloat($(this).val())).toFixed(6);
+        sw_pi_qty = parseFloat(parseFloat(sw_pi_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //finishing PI total quantity
     $(".fin_pi_qty").each(function(i, v) {
-        fin_pi_qty = parseFloat(parseFloat(fin_pi_qty)+parseFloat($(this).val())).toFixed(6);
+        fin_pi_qty = parseFloat(parseFloat(fin_pi_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //fabric PI total value
     $(".fab_pi_value").each(function(i, v) {
-        fab_pi_value = parseFloat(parseFloat(fab_pi_value)+parseFloat($(this).val())).toFixed(6);
+        fab_pi_value = parseFloat(parseFloat(fab_pi_value)+parseFloat($(this).text())).toFixed(6);
     });
 
     //sewing PI total value
     $(".sw_pi_value").each(function(i, v) {
-        sw_pi_value = parseFloat(parseFloat(sw_pi_value)+parseFloat($(this).val())).toFixed(6);
+        sw_pi_value = parseFloat(parseFloat(sw_pi_value)+parseFloat($(this).text())).toFixed(6);
     });
 
     //finishing PI total value
     $(".fin_pi_value").each(function(i, v) {
-        fin_pi_value = parseFloat(parseFloat(fin_pi_value)+parseFloat($(this).val())).toFixed(6);
+        fin_pi_value = parseFloat(parseFloat(fin_pi_value)+parseFloat($(this).text())).toFixed(6);
     });
 
     //grand

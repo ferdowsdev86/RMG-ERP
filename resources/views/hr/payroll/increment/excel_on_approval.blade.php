@@ -20,7 +20,7 @@
                 <th colspan="4" style="white-space: nowrap;">{{$set['extype']}}</th>
                 <th rowspan="2">Effective <br> Date</th>
                 <th rowspan="2" class="disburse-button" width="40" >
-                    <input type="checkbox" class="checkBoxGroup" onclick="checkAllGroup(this)" id="check-all"  checked />
+                    <input type="checkbox" class="checkBoxGroup" onclick="checkAllGroupIncrement(this)" id="check-all"  checked />
                 </th>
             </tr>
             <tr>

@@ -543,9 +543,23 @@ class ShiftRepository
 		$lastDate  = date('Y-m-t', strtotime($firstDate));
 
 		$employee = Employee::where('associate_id', $associateId)->first();
+
+		if(date('Y-m', strtotime($monthYear)) != date('Y-m')){
+			$salaryUnit = DB::table('hr_monthly_salary')
+			->select('unit_id')
+			->where('as_id', $employee->associate_id)
+			->where('month', date('m', strtotime($monthYear)))
+			->where('year', $year)
+			->pluck('unit_id')
+			->first();
+
+			$unit = $salaryUnit != null?$salaryUnit:$employee->as_unit_id;
+		}else{
+			$unit = $employee->as_unit_id;
+		}
 		
 		$shifts  = Shift::with(['unit','bills','breaks','customBreaks','histories'])
-					->where('hr_shift_unit_id', $employee->as_unit_id)
+					->where('hr_shift_unit_id', $unit)
 					->get()
 					->keyBy('hr_shift_name');
 
@@ -559,12 +573,13 @@ class ShiftRepository
 		while($i <= $lastDate){
 			$dates[$i] = (object)[];
 			$shiftName = $employee->as_shift_id;
+
 			if($roaster){
 				$col  = 'day_'.((int) date('d', strtotime($i)));
 				$shiftName = $roaster->{$col}??$shiftName;
 			}
 			$shift = $shifts[$shiftName]??null;
-
+			
 			$bill = []; $break_rules = null; $breaks = null;
 
 			if(count($shift->bills) > 0){

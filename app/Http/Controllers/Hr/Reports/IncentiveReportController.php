@@ -33,11 +33,13 @@ class IncentiveReportController extends Controller
             $request->from_date = date('Y-m-01', strtotime($request->month_year));
             $request->to_date = date('Y-m-t', strtotime($request->month_year));
         }
+        $month = date('m', strtotime($request->to_date));
+        $year = date('Y', strtotime($request->to_date));
         // 
         $getIncentive = $this->getIncentiveGroupByEmpId($request);
         if(count($getIncentive) > 0){
             $getEmployee = collect($this->employee->getEmployeeByAssociateId(['as_id','associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_section_id', 'as_subsection_id', 'as_unit_id', 'as_location', 'as_department_id', 'as_designation_id', 'as_ot', 'as_status']))->keyBy('as_id');
-            $dataRow = $this->getIncentiveByFilter($request, $getIncentive, $getEmployee);
+            $dataRow = $this->getIncentiveByFilter($request, $getIncentive, $getEmployee, $month, $year);
             // unit location permission
             $dataRow = collect($dataRow)->whereIn('as_unit_id', auth()->user()->unit_permissions())
             ->whereIn('as_location', auth()->user()->location_permissions());
@@ -84,33 +86,39 @@ class IncentiveReportController extends Controller
         return $query->get();
     }
 
-    public function getIncentiveByFilter($input, $dataRow, $employee)
+    public function getIncentiveByFilter($input, $dataRow, $employee, $month, $year)
     {   
         // get benefit
         $getBenefit = Benefits::getBenefitDataByFields(['ben_current_salary', 'bank_name', 'bank_no', 'ben_bank_amount', 'ben_cash_amount']);
-        return collect($dataRow)->map(function($q) use ($employee, $getBenefit) {
+        $getSalary = DB::table('hr_monthly_salary')->select('as_id', 'month', 'year', 'unit_id', 'location_id', 'ot_status', 'emp_status')->where('month', $month)->where('year', $year)->get()->keyBy('as_id');
+
+        return collect($dataRow)->map(function($q) use ($employee, $getBenefit, $getSalary) {
             $emp = $employee[$q->as_id]??'';
             if($emp != ''){
                 $benefit = $getBenefit[$emp->associate_id]??'';
-                $q->as_department_id = $emp->as_department_id??'';
-                $q->as_designation_id = $emp->as_designation_id??'';
-                $q->as_section_id = $emp->as_section_id??'';
-                $q->as_subsection_id = $emp->as_subsection_id??'';
-                $q->as_line_id = $emp->as_line_id??'';
-                $q->as_floor_id = $emp->as_floor_id??'';
-                $q->as_location = $emp->as_location??'';
-                $q->associate_id = $emp->associate_id??'';
-                $q->as_name = $emp->as_name??'';
-                $q->as_unit_id = $emp->as_unit_id??'';
-                $q->ot_status = $emp->as_ot??'';
-                $q->emp_status = $emp->as_status??'';
-                $q->gross = $benefit->ben_current_salary??0;
-                $q->cash_payable = $benefit->ben_cash_amount??0;
-                $q->bank_payable = $benefit->ben_bank_amount??0;
-                $q->bank_no = $benefit->bank_no??0;
-                $q->bank_name = $benefit->bank_name??'';
+                $salary = $getSalary[$emp->associate_id]??'';
+                if($salary != ''){
+                    $q->as_department_id = $emp->as_department_id??'';
+                    $q->as_designation_id = $emp->as_designation_id??'';
+                    $q->as_section_id = $emp->as_section_id??'';
+                    $q->as_subsection_id = $emp->as_subsection_id??'';
+                    $q->as_line_id = $emp->as_line_id??'';
+                    $q->as_floor_id = $emp->as_floor_id??'';
+                    $q->as_location = $salary->location_id??$emp->as_location;
+                    $q->associate_id = $emp->associate_id??'';
+                    $q->as_name = $emp->as_name??'';
+                    $q->as_unit_id = $salary->unit_id??$emp->as_unit_id;
+                    $q->ot_status = $salary->ot_status??$emp->as_ot;
+                    $q->emp_status = $salary->emp_status??$emp->as_status;
+                    $q->gross = $benefit->ben_current_salary??0;
+                    $q->cash_payable = $benefit->ben_cash_amount??0;
+                    $q->bank_payable = $benefit->ben_bank_amount??0;
+                    $q->bank_no = $benefit->bank_no??0;
+                    $q->bank_name = $benefit->bank_name??'';
+                    
+                    return $q;
+                }
                 
-                return $q;
             }
             
         });

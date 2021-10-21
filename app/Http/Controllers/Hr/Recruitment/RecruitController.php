@@ -47,7 +47,8 @@ class RecruitController extends Controller
     {
 
         DB::statement(DB::raw('set @rownum=0'));
-        $data = WorkerRecruitment::with(['employee_type:emp_type_id,hr_emp_type_name', 'designation:hr_designation_id,hr_designation_name','unit:hr_unit_id,hr_unit_short_name', 'area:hr_area_id,hr_area_name'])
+        $data = WorkerRecruitment::
+        with(['employee_type:emp_type_id,hr_emp_type_name', 'designation:hr_designation_id,hr_designation_name','unit:hr_unit_id,hr_unit_short_name', 'area:hr_area_id,hr_area_name'])
         ->where('worker_is_migrated','!=' ,1)
         ->whereIn('worker_unit_id', auth()->user()->unit_permissions())
         ->whereIn('location_id', auth()->user()->location_permissions())
@@ -85,8 +86,8 @@ class RecruitController extends Controller
         })
         ->addColumn('action', function ($data) {
             $limitDate = date('Y-m-d', strtotime('+8 days', strtotime($data->worker_doj)));
-            if($data->worker_doctor_acceptance == 1 && date('Y-m-d') < $limitDate){
-                $migrate = '<a class="btn btn-success btn-sm" href="'.url('hr/recruitment/worker/migrate/'.$data->worker_id).'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Migrate to Employee"><i class="las la-external-link-alt f-18"></i></a>';
+            if($data->worker_doctor_acceptance == 1){
+                $migrate = '<a class="btn btn-success btn-sm" href="'.url('hr/recruitment/migrate-approval/'.$data->worker_id).'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Process for Approval"><i class="las la-external-link-alt f-18"></i></a>';
             }else{
                 $migrate = '';
             }

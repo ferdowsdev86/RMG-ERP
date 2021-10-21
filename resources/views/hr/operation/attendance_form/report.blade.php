@@ -78,7 +78,7 @@
                                     <td style="border: 1px solid black; font-family: Tahoma, sans-serif; font-size: 10pt;">{{$i}}</td>
                                     <td  style="border: 1px solid black; font-family: Tahoma, sans-serif; font-size: 10pt;"> 
                                         <br><br>
-                                        {{$result->as_name}}
+                                        {{$result->as_name}} ({{ $result->hr_bn_associate_name}})
                                         <br><br><span>ID:(<b>{{$result->associate_id}}</b>)</span>
                                         <br><br>DOJ: {{$result->as_doj}}
                                         <br><br>

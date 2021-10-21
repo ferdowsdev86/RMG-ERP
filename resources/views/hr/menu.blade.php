@@ -38,7 +38,7 @@
             </li>
             @endif
             @if($user->can('Recruit Approval' ) || $user->hasRole('Super Admin'))
-            <li class="@if($segment3 == 'recruitment-approval-process') active @endif"><a href="{{ url('hr/reports/employee-cross-analysis') }}"><i class="las la-radiation-alt"></i>Recruitment Approval</a></li>
+            <li class="@if($segment3 == 'recruitment-approval-process') active @endif"><a href="{{ url('hr/recruitment/recruit-approval') }}"><i class="las la-radiation-alt"></i>Recruitment Approval</a></li>
             @endif
             @if($user->can('New Recruit') || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'recruitment' && $segment3=='files') active @endif">
@@ -429,7 +429,11 @@
             {{-- <li><a href="{{ url('hr/reports/group_attendance') }}"><i class="las la-fingerprint"></i>Group Attendance</a></li> --}}
             @if($user->can('Salary Report') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'monthly-attendance-activity') active @endif"><a href="{{ url('hr/reports/monthly-attendance-activity') }}"><i class="las la-fingerprint"></i>Monthly Attendance</a></li>
-            <li class="@if($segment3 == 'monthly-salary') active @endif"><a href="{{ url('hr/reports/salary') }}"><i class="las la-fingerprint"></i>Monthly Salary</a></li>
+            <li class="@if($segment3 == 'salary') active @endif"><a href="{{ url('hr/reports/salary') }}"><i class="las la-fingerprint"></i>Monthly Salary</a></li>
+            
+            @endif
+            @if(in_array($user->id, [12,40,84,127, 53,41]))
+            <li class="@if($segment3 == 'salary-summary') active @endif"><a href="{{ url('hr/reports/salary-summary') }}"><i class="las la-dollar-sign"></i>Salary Summary</a></li>
             @endif
             @if($user->can('Bill Announcement') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'bill-announcement') active @endif"><a href="{{ url('hr/reports/bill-announcement') }}"><i class="las la-file-alt"></i>Bill </a></li>
@@ -512,7 +516,7 @@
       </li>
       @endif
 
-      @if(auth()->user()->canany(['Manage Role','Manage User','Add User','View User','Role Hierarchy','Assign Permission']) || $user->hasRole('Super Admin'))
+      @if(auth()->user()->canany(['Manage Role','Manage User','Add User','View User','Role Hierarchy','Assign Permission', 'Approval Process']) || $user->hasRole('Super Admin'))
       <li class="@if($segment2 == 'adminstrator') active @endif">
          <a href="#adminstratior" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-users-cog"></i><span>Administrator</span><i class="las la-angle-right iq-arrow-right"></i></a>
          <ul id="adminstratior" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -531,12 +535,17 @@
                <a href="{{ url('/hr/adminstrator/user/permission-assign') }}"><i class="las la-user-shield"></i>Assign Permission</a>
             </li>
             @endif
-             @if($user->can('Manage Role') || $user->hasRole('Super Admin'))
+            @if($user->can('Manage Role') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'role') active @endif">
                <a href="{{ url('/hr/adminstrator/role/create') }}"><i class="las la-shield-alt"></i>Add Role</a>
             </li>
             <li class="@if($segment3 == 'roles') active @endif">
                <a href="{{ url('/hr/adminstrator/roles') }}"><i class="las la-list"></i>All Role</a>
+            </li>
+            @endif
+            @if($user->can('Approval Process') || $user->hasRole('Super Admin'))
+            <li class="@if($segment4 == '') active @endif">
+               <a href="{{ url('/hr/administrator/approval-process') }}"><i class="las la-user-shield"></i>Approval Process</a>
             </li>
             @endif
          </ul>

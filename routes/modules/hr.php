@@ -49,6 +49,8 @@ Route::group(['prefix' => 'hr','namespace' => 'Hr'], function(){
 		Route::post('first-step-recruitment', 'RecruitController@basicRecruitStore');
 		Route::post('second-step-recruitment', 'RecruitController@medicalRecruitStore');
 		Route::post('update-step-recruitment/{type}', 'RecruitController@recruitUpdate');
+		// approval process
+		Route::get('migrate-approval/{id}', 'RecruitApprovalProcessController@migrate');
 	});
 
 	// common routes
@@ -549,6 +551,7 @@ Route::group(['middleware' => 'permission:Salary Adjustment'], function(){
 //Increment
 Route::get('hr/payroll/increment', 'Hr\Payroll\IncrementController@index');
 Route::get('hr/payroll/increment-eligible', 'Hr\Payroll\IncrementController@getEligibleList');
+Route::get('hr/payroll/increment-eligible-filter', 'Hr\Payroll\IncrementController@getEligibleFilter');
 Route::get('hr/payroll/increment-employeewise', 'Hr\Payroll\IncrementController@getEmployeeSpecialList');
 Route::post('hr/payroll/increment-action', 'Hr\Payroll\IncrementController@incrementAction');
 
@@ -1174,6 +1177,10 @@ Route::post('hr/reports/save_salary_sheet_unit_wise_data', 'Hr\Reports\SalaryShe
 Route::get('hr/reports/salary', 'Hr\Reports\SalaryReportController@index');
 Route::get('hr/reports/salary-report', 'Hr\Reports\SalaryReportController@report');
 
+// salary summery
+Route::get('hr/reports/salary-summary', 'Hr\Reports\SalaryReportController@summeryIndex');
+Route::get('hr/reports/salary-summary-report', 'Hr\Reports\SalaryReportController@summeryReport');
+
 // salary data-table
 Route::get('hr/reports/monthly-attendance-activity-data', 'Hr\Reports\SalaryReportController@salaryDataTable');
 
@@ -1717,3 +1724,7 @@ Route::post('hr/audit/action/end-of-job', 'Audit\Hr\EndOfJobAuditController@acti
 Route::get('hr/preview/maternity-benefits/{id}', 'Hr\Operation\MaternityPaymentController@previewBenefits');
 Route::get('hr/preview/end-of-job-benefits/{id}', 'Hr\Payroll\BenefitsCalculationController@previewBenefits');
 Route::get('hr/preview/partial-salary', 'Hr\Reports\SalaryReportController@previewSalary');
+
+// approval process
+Route::resource('hr/administrator/approval-process', 'ApprovalProcessController');
+Route::get('hr/administrator/approval-process-list', 'ApprovalProcessController@list');

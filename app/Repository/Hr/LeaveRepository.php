@@ -7,6 +7,8 @@ use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
 use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\Leave;
+use App\Models\Hr\SalaryAdjustDetails;
+use App\Models\Hr\SalaryAdjustMaster;
 use App\Repository\Hr\AttendanceRepository;
 use Carbon\Carbon;
 use DB;
@@ -114,7 +116,7 @@ class LeaveRepository
                         $processLastMonthSalary = true;
                     }else{
                         // add leave adjustment comment
-                        $leaveEntry[$key]['leave_comment']   = 'Adjustment for '.date('F, Y', strtotime($dt));
+                        $leaveEntry[$key]['leave_comment']   = 'Adjustment for '.date('F, Y', strtotime($request->leave_applied_date));
                         // should not generate salary and make adjustment
                         $leaveAdjustment[] = $dt; 
 
@@ -124,15 +126,17 @@ class LeaveRepository
                 }
             }
             //dd($leaveEntry);
-
+            
             // if leave exists => insert
             $leave = Leave::insert($leaveEntry);
 
             if($leave){
                 if(count($leaveAdjustment) > 0){
                     // first check is there any present exists
-
-                    $this->leaveAdjust($associate_id, $month, $year, $basic ,$adjust_days);
+                    $basic = ($employee->ben_basic/30);
+                    $month = date('m', strtotime($request->leave_applied_date));
+                    $year = date('Y', strtotime($request->leave_applied_date));
+                    $this->leaveAdjust($associateId, $month, $year, $basic ,$leaveAdjustment);
                 }
 
                 // remove absent data

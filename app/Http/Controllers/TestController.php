@@ -1791,10 +1791,10 @@ class TestController extends Controller
             
             
             // get salary payable calculation
-            $salaryPayable = round((($perDayGross*$salary_date) - ($getAbsentDeduct + $deductCost)), 2);
+            $salaryPayable = round((($perDayGross*$salary_date) - ($getAbsentDeduct + $deductCost + $stamp)), 2);
             
             $partialAmount = $v->partial_amount;
-            $totalPayable = ceil((float)($salaryPayable + $ot   + $v->production_bonus + $lvadjust - $stamp - $partialAmount));
+            $totalPayable = ceil((float)($salaryPayable + $ot   + $v->production_bonus + $lvadjust - $partialAmount));
             $at['partial_amount'] = $partialAmount;
             $at['total_payable'] = $totalPayable;
             $at['cash_payable'] = $totalPayable;

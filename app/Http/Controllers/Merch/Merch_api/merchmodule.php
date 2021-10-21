@@ -116,15 +116,16 @@ class merchmodule extends Controller
         
         $po=DB::table('mr_order_entry as a')
             ->select('a.order_code as mbm_order', 
-                DB::raw("CONCAT(a.order_code,'-',b.po_no) as po_code"),'b.po_no','b.po_ex_fty',
-                DB::raw('sum(b.po_qty) as po_qty') )
+            DB::raw("CONCAT(a.order_code,'-',b.po_no) as po_code"),'b.po_no', 
+            DB::raw('DATE_FORMAT(b.po_ex_fty, "%Y/%m/%d") as po_ex_fty'),
+            DB::raw('sum(b.po_qty) as po_qty') )
             ->Join('mr_purchase_order as b','a.order_id','=','b.mr_order_entry_order_id') 
             ->groupBy(['mbm_order','po_code','po_no','po_ex_fty'])
             ->get();
             
 
-
-            // dd($po);
+            
+            // dd($po); 
             return Response()->json([
             	'success'=> true,
             	'data'=>$po
@@ -143,7 +144,7 @@ class merchmodule extends Controller
             ->select('a.order_code as mbm_order',
                 DB::raw("CONCAT(a.order_code,'-',b.po_no) as po_code"),
                 DB::raw("CONCAT(b.po_id,'-',b.clr_id) as color_id"),'b.po_no','b.clr_id',
-                DB::raw('sum(b.po_qty) as po_qty') )
+                DB::raw('sum(b.po_qty) as color_qty') )
             ->Join('mr_purchase_order as b','a.order_id','=','b.mr_order_entry_order_id') 
             ->groupBy(['mbm_order','po_code','color_id','po_no','clr_id'])
             ->get();

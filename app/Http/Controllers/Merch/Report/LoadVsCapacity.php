@@ -115,7 +115,7 @@ class LoadVsCapacity extends Controller
 		$input= $request->all();
 
 		$monthlyOrder=DB::table('mr_order_entry as a')
-		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no', 'c.stl_smv',
+		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no', 'c.stl_smv',DB::raw('0 as styleCM '),
 			'a.pcd','a.order_year',
 		\DB::raw('(CASE 
             WHEN a.order_month = "1" THEN "Jan" 
@@ -155,9 +155,9 @@ class LoadVsCapacity extends Controller
 		  // dd($request->all(),$monthlyOrder);
 
 		$MonthlyOracleOrders=DB::table('mbm_orders as a')
-         ->select('a.company','a.mbm_order as order_code','a.qty as order_qty','a.gdd as order_delivery_date','a.ssn as se_name','a.br1 as stl_no',DB::raw('0 as stl_smv'),'a.pcd','a.yr as order_year','a.mon as order_mon','a.byr as b_name',
+         ->select('a.company','a.mbm_order as order_code','a.qty as order_qty','a.gdd as order_delivery_date','a.ssn as se_name','a.br1 as stl_no','a.smv as stl_smv','a.pcd','a.yr as order_year','a.mon as order_mon','a.byr as b_name','a.cm as styleCM',
          DB::raw('null as order_id'),DB::raw('null as stl_id'),
-         DB::raw('round((a.qty*0)/60) as sah'))
+         DB::raw('round((a.qty*a.smv)/60) as sah'))
          ->join('mr_buyer as b','a.mbm_byrID','=','b.b_id')
          ->when(substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3) != null, function($q) use($request){
                 $q->where('a.mon',substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3));
@@ -165,12 +165,16 @@ class LoadVsCapacity extends Controller
          ->when($request->buyer_id != null, function($q) use($request){
                 $q->where('a.mbm_byrID',$request->buyer_id);
             })
+
+         // DB::raw('0 as stl_smv')
 		// ->when($request->style_id != null, function($q) use($request){
   //               $q->where('a.mr_style_stl_id',$request->style_id);
   //           })
 		->where('a.yr','=',substr($request->year,2,2))
 		->where('a.company','=',$request->unit)
 		 ->get();
+
+		 // dd($MonthlyOracleOrders);
 
 		 // ,'a.gdes as description','a.fno','a.fob','a.erp_id'
     // dd($request->all(),$MonthlyOracleOrders);
@@ -196,20 +200,26 @@ class LoadVsCapacity extends Controller
 		->whereIn('mr_style_stl_id',array_values($orderStlId))
 		->where('mr_operation_opr_id',9)
 		->get()->keyBy('mr_style_stl_id');
+
   // dd($washCost);
 
 		// select mr_style_stl_id,opr_type,mr_operation_opr_id,unit_price  from mr_style_operation_n_cost where mr_style_stl_id=35 and mr_operation_opr_id=9
 
-		// dd($orderFob);
+		 // dd($monthlyOrder);
 
 		$monthlyOrder = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob,$washCost){
-			$q->styleCM = $styleFob[$q->stl_id]->styleCM??0;
+			 $q->styleCM =  $q->styleCM != null?$q->styleCM:($styleFob[$q->stl_id]->styleCM??0);
 			$q->styleFob = $styleFob[$q->stl_id]->styleFob??0;
 			$q->orderCM = $orderFob[$q->stl_id]->orderCM??0;
 			$q->orderFob = $orderFob[$q->stl_id]->orderFob??0;
 			$q->stylewashcm = $washCost[$q->stl_id]->unit_price??0;
 			return $q;
 		});
+		
+		// $monthlyOrder = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob,$washCost){
+		// 	$q->CM = $styleFob[$q->stl_id]->styleCM??0;
+		// 	return $q;
+		// });
 
 		 // dd($monthlyOrder);
 		

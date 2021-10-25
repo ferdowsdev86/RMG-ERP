@@ -2362,21 +2362,22 @@ $bookrequired = DB::table('mr_order_entry as a')
 
 	public function update(Request $request)
 	{ 
-		dd($request->all());
+		//dd($request->all());
 		try {
 
 			for ($i = 0; $i < sizeof($request->id); $i++) {
 		
-				DB::table('mr_booking')::where('id', $request->id[$i])
+				DB::table('mr_booking')->where('id', $request->id[$i])
 					->update([
 						'currency' => $request->currency[$i],
-						'term_details' => $request->terms_details_old[$i],
-						'status' => $termStatus,
+						'booking_qty' => $request->bookqty[$i],
+						'booking_unit_price' => $request->bookunitprice[$i],
+						'booking_value' => $request->booking_total_Price[$i],
 						'updated_by' => auth()->user()->id
 					]);
 			}
-			
-				return redirect()->back()->with('success','Booking Updated.');
+				toastr()->success('Booking Updated.');
+				return redirect()->back();
 			
 		} catch(\Exception $e) {
 			return $e->getMessage();

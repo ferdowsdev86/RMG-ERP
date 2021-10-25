@@ -218,16 +218,16 @@
 										</td>
 										<td>
 											<input type="text" name="bookqty[]"   style="background:#FFFFFF;" 
-											class="form-control changesNoBook bookqty" id='bookqty'>
+											class="form-control changesNoBook bookqty" id='bookqty' value="{{ $bookingdetais->booking_qty }}">
 										</td>
 										
 										<td>
-											<input type="text" name="bookunitprice[]" class="form-control changesNoBook bookunitprice"  style="background:#FFFFFF;" class="form-control" id='bookunitprice'>
+											<input type="text" name="bookunitprice[]" class="form-control changesNoBook bookunitprice"  style="background:#FFFFFF;" class="form-control" id='bookunitprice' value="{{ $bookingdetais->booking_unit_price }}">
 										</td>
 										
 										<td>
 											<input type="text" name="booking_total_Price[]" style="background:#FFFFFF;" 
-											class="form-control booking_total_Price" redonly id='booking_total_Price'>
+											class="form-control booking_total_Price" redonly id='booking_total_Price' value="{{ $bookingdetais->booking_value }}">
 										</td>
 
 										

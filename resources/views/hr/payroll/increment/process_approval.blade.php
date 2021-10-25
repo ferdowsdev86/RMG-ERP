@@ -290,7 +290,7 @@
                         <th style="top:25px;width:40px;" class="bg-success3 text-white">%</th>
                         @endif
                         
-                        <th style="top:25px;width:60px;">Amount</th>
+                        <th style="top:25px;width:100px;">Amount</th>
                         <th style="top:25px;width:40px;">%</th>
                         <th style="top:25px;width:60px;">Gross</th>
                         <th style="top:25px;width:60px;">Effective Date</th>
@@ -426,7 +426,7 @@
                             <td style="text-align: center;position: relative;">
                                 <input id="incemptype_{{$list->associate_id}}" type="hidden" name="increment['{{ $list->id }}']['emp_type']" value="{{ $list->as_emp_type_id }}">
 
-                                <input id="inc_{{$list->associate_id}}" type="text" name="increment['{{ $list->id }}']['amount']" class="form-control text-center increment-amount " style="width:60px;margin:auto;height:25px;font-size: 11px;@if($proposed)border-color:#21C4987F; @endif" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"  data-salary="{{ $list->current_salary }}" value="{{ ($proposed) }}" data-checked="1" >
+                                <input id="inc_{{$list->associate_id}}" type="text" name="increment['{{ $list->id }}']['amount']" class="form-control text-center increment-amount " style="width:100px;margin:auto;height:25px;font-size: 11px;@if($proposed)border-color:#21C4987F; @endif" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"  data-salary="{{ $list->current_salary }}" value="{{ ($proposed) }}" data-checked="1" >
                             </td>
 
                             <td style="text-align: center;">

@@ -15,7 +15,19 @@ class CreateRecruitmentApprovalTable extends Migration
     {
         Schema::create('recruitment_approval', function (Blueprint $table) {
             $table->id();
+            $table->integer('recruit_id');
+            $table->unsignedBiginteger('process_id');
+            $table->unsignedBiginteger('user_id');
+            $table->integer('salary')->nullable();
+            $table->text('comment')->nullable();
+            $table->integer('position');
+            $table->tinyInteger('status')->default('0');
+            $table->tinyInteger('stage_status')->default('0');
+            $table->string('permission', 100);
             $table->timestamps();
+            $table->unique(['recruit_id', 'process_id', 'user_id']);
+            $table->foreign('process_id')->references('id')->on('approval_process_details');
+            $table->foreign('user_id')->references('id')->on('users');
         });
     }
 

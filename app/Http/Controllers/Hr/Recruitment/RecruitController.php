@@ -3,23 +3,24 @@
 namespace App\Http\Controllers\Hr\Recruitment;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Hr\EmpType;
-use App\Models\Hr\WorkerRecruitment;
+use App\Http\Controllers\Hr\IDGenerator as IDGenerator;
 use App\Models\Employee;
 use App\Models\Hr\AdvanceInfo;
-use App\Models\Hr\MedicalInfo;
-use App\Models\Hr\Unit;
 use App\Models\Hr\Area;
 use App\Models\Hr\Department;
 use App\Models\Hr\Designation;
+use App\Models\Hr\EducationLevel;
+use App\Models\Hr\EmpType;
+use App\Models\Hr\Location;
+use App\Models\Hr\MedicalInfo;
 use App\Models\Hr\Section;
 use App\Models\Hr\Subsection;
-use App\Models\Hr\Location;
-use Auth, Validator, DB, Cache;
+use App\Models\Hr\Unit;
+use App\Models\Hr\WorkerRecruitment;
+use Auth, Validator, DB, Cache, Image;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
-use App\Http\Controllers\Hr\IDGenerator as IDGenerator;
 
 class RecruitController extends Controller
 {
@@ -87,13 +88,13 @@ class RecruitController extends Controller
         ->addColumn('action', function ($data) {
             $limitDate = date('Y-m-d', strtotime('+8 days', strtotime($data->worker_doj)));
             if($data->worker_doctor_acceptance == 1){
-                $migrate = '<a class="btn btn-success btn-sm" href="'.url('hr/recruitment/migrate-approval/'.$data->worker_id).'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Process for Approval"><i class="las la-external-link-alt f-18"></i></a>';
+                $migrate = '<a class="btn btn-success btn-sm" href="'.url('hr/recruitment/migrate-approval/'.$data->worker_id).'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Process for Approval"><i class="las la-external-link-alt f-18"></i></a> ';
             }else{
-                $migrate = '';
+                $migrate = ' ';
             }
             $migrate .= '<a class="btn btn-danger btn-sm" href="'.url('hr/recruitment/worker/remove/'.$data->worker_id).'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Remove" ><i class="fa fa-trash f-18"></i></a>';
 
-            return '<div style="width:80px;"><a class="btn btn-primary btn-sm" href="'.url('hr/recruitment/recruit/'.$data->worker_id.'/edit/').'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Edit Recruitment Information"><i class="las la-pencil-alt f-18"></i></a> '.$migrate.'</div>';
+            return '<div style="width:120px;"><a class="btn btn-primary btn-sm" href="'.url('hr/recruitment/recruit/'.$data->worker_id.'/edit/').'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Edit Recruitment Information"><i class="las la-pencil-alt f-18"></i></a> '.$migrate.'</div>';
         })
         ->rawColumns(['DT_RowIndex', 'hr_emp_type_name', 'hr_designation_name', 'hr_unit_short_name','hr_area_name','worker_name','worker_contact','worker_doj','medical_info','ie_info','action'])
         ->make(true);
@@ -106,9 +107,10 @@ class RecruitController extends Controller
      */
     public function create()
     {
-        $data['getEmpType'] = EmpType::getActiveEmpType();
+        $data['getEmpType'] = emp_type_by_id();
         $data['getUnit'] = collect(unit_by_id())->pluck('hr_unit_name','hr_unit_id');
-        $data['getArea'] = Area::getActiveArea();
+        $data['getArea'] = area_by_id();
+        $data['levelList'] = EducationLevel::pluck('education_level_title', 'id');
         return view('hr.recruitment.recruit.create', $data);
 
     }
@@ -292,8 +294,10 @@ class RecruitController extends Controller
      */
     public function basicRecruitStore(Request $request)
     {
+
         $request->validate([
             'worker_name'           => 'required|max:128',
+            'bangla_name'           => 'required|max:128',
             'worker_doj'            => 'required|date',
             'worker_emp_type_id'    => 'required',
             'worker_designation_id' => 'required',
@@ -307,19 +311,27 @@ class RecruitController extends Controller
             'worker_contact'        => 'required',
             'worker_nid'            => 'required|unique:hr_worker_recruitment',
             'as_oracle_code'        => 'nullable|unique:hr_worker_recruitment',
-            'as_rfid'               => 'nullable|unique:hr_worker_recruitment'
+            'as_rfid'               => 'nullable|unique:hr_worker_recruitment',
+            'cv'                    => 'image|mimes:jpeg,png,jpg,gif,pdf'
         ]);
         $data = array();
         $data['type'] = 'error';
         $input = $request->all();
-
+        
         // check existing Employee
         $worker = AdvanceInfo::checkExistID($input['worker_nid']);
         if($worker != null){
             $data['message'] = $input['worker_name'].' Employee NID/Birth already exists';
             return response()->json($data);
         }
-
+        
+        //-----------CV UPLOAD---------------------
+        $input['cv'] = null;
+        if($request->hasFile('cv')){
+            $file = $request->file('cv');
+            $input['cv'] = $this->saveResizedFile($file);
+        }
+        return $input;
         try {
             $input['worker_ot'] = isset($input['worker_ot'])?1:0;
             $input['worker_created_by'] = Auth::user()->id;
@@ -352,6 +364,7 @@ class RecruitController extends Controller
     {
         $request->validate([
             'worker_name'           => 'required|max:128',
+            'bangla_name'           => 'required|max:128',
             'worker_doj'            => 'required|date',
             'worker_emp_type_id'    => 'required',
             'worker_designation_id' => 'required',
@@ -382,7 +395,12 @@ class RecruitController extends Controller
             $data['message'] = $input['worker_name'].' Employee NID/Birth already exists';
             return response()->json($data);
         }
-
+        //-----------CV UPLOAD---------------------
+        $input['cv'] = null;
+        if($request->hasFile('emp_adv_info_cv')){
+            $file = $request->file('emp_adv_info_cv');
+            $input['cv'] = $this->saveResizedFile($file);
+        }
         try {
             if($type == 'first'){
                 $input['worker_ot'] = isset($input['worker_ot'])?1:0;
@@ -414,6 +432,7 @@ class RecruitController extends Controller
     {
         $request->validate([
             'worker_name'                => 'required|max:128',
+            'bangla_name'                => 'required|max:128',
             'worker_doj'                 => 'required|date',
             'worker_emp_type_id'         => 'required',
             'worker_designation_id'      => 'required',
@@ -445,6 +464,12 @@ class RecruitController extends Controller
         if($worker != null){
             $data['message'] = $input['worker_name'].' Employee NID/Birth already exists';
             return response()->json($data);
+        }
+        //-----------CV UPLOAD---------------------
+        $input['cv'] = null;
+        if($request->hasFile('emp_adv_info_cv')){
+            $file = $request->file('emp_adv_info_cv');
+            $input['cv'] = $this->saveResizedFile($file);
         }
         try {
 
@@ -604,6 +629,29 @@ class RecruitController extends Controller
             // return $bug;
             return back()->with('error', $bug);
         }
+    }
+
+    public function saveResizedFile($file)
+    {
+        $extension= $file->getClientOriginalExtension();
+        $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+        $directory = '/assets/files/advinfo/';
+        //If the directory doesn't already exists.
+        
+        
+        if($extension=='jpg' || $extension=='jpeg' || $extension=='png' ){
+
+            $file = Image::make($file)->resize(800, null, function ($constraint) {
+                                    $constraint->aspectRatio();
+                                });
+            $dir  = $directory.$filename;
+            $file->save(public_path($dir));
+        }else{
+            $file->move( public_path($directory) , $filename );
+            $dir = $directory.$filename;
+        }
+        
+        return $dir;
     }
 
 }

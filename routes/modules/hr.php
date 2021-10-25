@@ -50,7 +50,8 @@ Route::group(['prefix' => 'hr','namespace' => 'Hr'], function(){
 		Route::post('second-step-recruitment', 'RecruitController@medicalRecruitStore');
 		Route::post('update-step-recruitment/{type}', 'RecruitController@recruitUpdate');
 		// approval process
-		Route::get('migrate-approval/{id}', 'RecruitApprovalProcessController@migrate');
+		Route::get('migrate-approval/{id}', 'RecruitApprovalProcessController@migrateProcess');
+		
 	});
 
 	// common routes
@@ -1516,11 +1517,11 @@ Route::post('hr/ess/medical_incident_data', 'Hr\Ess\MedicalIncidentController@me
 	Route::get('hr/reports/data-annalysisloaddata', 'Hr\Reports\DataAnnalysisController@showfilterdata');
 	Route::get('hr/reports/sub_section_callll', 'Hr\Reports\DataAnnalysisController@sub_section_call1');
 
-		Route::get('hr/reports/management-in-out', 'Hr\Reports\DailyActivityReportController@managementinoutindex');
+	Route::get('hr/reports/management-in-out', 'Hr\Reports\DailyActivityReportController@managementinoutindex');
 
-		Route::get('hr/reports/management-in-out-getdata', 'Hr\Reports\DailyActivityReportController@managementinoutgetdata');
+	Route::get('hr/reports/management-in-out-getdata', 'Hr\Reports\DailyActivityReportController@managementinoutgetdata');
 
-			Route::get('hr/reports/getSectionListByDepartmentID','Hr\Reports\DailyActivityReportController@getSectionListByDepartmentID');
+	Route::get('hr/reports/getSectionListByDepartmentID','Hr\Reports\DailyActivityReportController@getSectionListByDepartmentID');
 
 Route::get('hr/operation/partial-salary-sheet', 'Hr\Reports\PartialSalarySheetController@index');
 Route::post('hr/operation/partial-salary-create', 'Hr\Reports\PartialSalarySheetController@create');

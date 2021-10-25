@@ -105,23 +105,12 @@ class ApprovalProcessController extends Controller
             $serial = 1;
             for ($i=0; $i < $totalRow; $i++) { 
                 if($input['label_name'][$i] != ''){
-                    
-                    ApprovalProcessDetails::create([
-                        'approval_id' => $process->id,
-                        'label_name'  => $input['label_name'][$i],
-                        'serial' => $serial,
-                        'access_emp_type' => isset($input['access_emp_type'.$i])?implode(",", $input['access_emp_type'.$i]):'',
-                        'approval_emp_type' => isset($input['approval_emp_type'.$i])?implode(",", $input['approval_emp_type'.$i]):'',
-                        'min_designation' => $input['min_designation'][$i],
-                        'max_designation' => $input['max_designation'][$i],
-                        'status' => $input['status'.$i],
-                        'created_by' => auth()->user()->id
-                    ]);
 
                     // create permission
                     $permissionName = $input['name'].' '.$input['label_name'][$i];
                     $permissionName = preg_replace( '/\s+/', ' ', $permissionName );
-                    Permission::updateOrCreate(
+
+                    $permission = Permission::updateOrCreate(
                     [
                         'name' => $permissionName,
                         'module' => $input['module']
@@ -131,6 +120,24 @@ class ApprovalProcessController extends Controller
                         'groups' => 'Approval Process'
 
                     ]);
+                    $permissionId = $permission->id;
+
+                    // approval process
+
+                    ApprovalProcessDetails::create([
+                        'approval_id' => $process->id,
+                        'label_name'  => $input['label_name'][$i],
+                        'serial' => $serial,
+                        'access_emp_type' => isset($input['access_emp_type'.$i])?implode(",", $input['access_emp_type'.$i]):'',
+                        'approval_emp_type' => isset($input['approval_emp_type'.$i])?implode(",", $input['approval_emp_type'.$i]):'',
+                        'min_designation' => $input['min_designation'][$i],
+                        'max_designation' => $input['max_designation'][$i],
+                        'status' => $input['status'.$i],
+                        'permission' => $permissionName,
+                        'created_by' => auth()->user()->id
+                    ]);
+
+                    
                     $serial++;
                 }
             }

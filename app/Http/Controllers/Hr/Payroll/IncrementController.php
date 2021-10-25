@@ -138,112 +138,107 @@ class IncrementController extends Controller
 
                     //$button .= "<a type=\"button\" href=".url('hr/payroll/increment_edit/'.$data->id)." class=\"btn btn-sm btn-primary\"><i class=\"fa fa-pencil\"></i></a>";
                     if($data->status == 1){
-                        if($data->as_emp_type_id == 3){
+                        // if($data->as_emp_type_id == 3){
 
-                         
+                        //     $letter = array(
+                        //         'name' => $data->hr_bn_associate_name,
+                        //         'Previous_salary' => eng_to_bn(bn_money($data->current_salary)),
+                        //         'increment_amount' => eng_to_bn(bn_money($data->increment_amount)),
+                        //         'new_salary' => eng_to_bn(bn_money(($data->current_salary + $data->increment_amount))),
+                        //         'designation' => $designation[$data->as_designation_id]['hr_designation_name_bn']??'',
+                        //         'section' => $section[$data->as_section_id]['hr_section_name_bn']??'',
+                        //         'effective_date' => eng_to_bn($data->effective_date),
+                        //         'associate_id' => $data->associate_id
+                        //     );
 
-                            $letter = array(
-                                'name' => $data->hr_bn_associate_name,
-                                'Previous_salary' => eng_to_bn(bn_money($data->current_salary)),
-                                'increment_amount' => eng_to_bn(bn_money($data->increment_amount)),
-                                'new_salary' => eng_to_bn(bn_money(($data->current_salary + $data->increment_amount))),
-                                'designation' => $designation[$data->as_designation_id]['hr_designation_name_bn']??'',
-                                'section' => $section[$data->as_section_id]['hr_section_name_bn']??'',
-                                'effective_date' => eng_to_bn($data->effective_date),
-                                'associate_id' => $data->associate_id
-                            );
+                        //     $button .="<button type=\"button\" onclick='printBnLetter(".json_encode($letter).")' class=\"btn btn-sm btn-success\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment Letter Only'>  <i class=\"fa fa-print\"></i></button> 
+                        //     <button type=\"button\" onclick='printLetterboth_bn(".json_encode($letter).")' class=\"btn btn-sm btn-warning\"><i class=\"fa fa-print\" data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment & Promotion Letter'></i></button>"; 
 
+                        // }else{
+                            
+                        // }
+                        $inType = $data->increment_type==2?'Yearly':'Special';
+                        $dearStatus = $data->as_gender == 'Male'?'Mr.':'Mrs.';
+                        $na = explode(' ', $data->as_name);
+                        $pro_head = '';
+                        $promotionContent = '';
+                        $pre_desg_name = $designation[$data->as_designation_id]['hr_designation_name']??''; 
+                        if(isset($incrementHistory[$data->associate_id]) && $incrementHistory[$data->associate_id]->designation_id != ''){
+                            $pro_designation = $incrementHistory[$data->associate_id]->designation_id;
 
+                            if(isset($promotionHistory[$data->associate_id]) && $promotionHistory[$data->associate_id]->current_designation_id == $pro_designation){
+                                $pre_desg = $promotionHistory[$data->associate_id]->previous_designation_id;
+                                $pre_desg_name = $designation[$pre_desg]['hr_designation_name']??'';
+                                $cur_desg_name = $designation[$pro_designation]['hr_designation_name']??'';
+                                $promotionContent = '& promotion from '.$pre_desg_name.' to '.$cur_desg_name;
+                                $pro_head = '& Promotion';
+                            }
+                        }
+                        $nLakh = new NumberLakh;
+                        $letter = array(
+                            'name' => $data->as_name,
+                            'designation' => $pre_desg_name,
+                            'salary' => bn_money($data->current_salary),
+                            'increment_amount' => bn_money($data->increment_amount).'/-'.' (Taka '.$nLakh->numToWord($data->increment_amount).' Only)',
+                            'new_salary' => bn_money(($data->current_salary + $data->increment_amount)),
+                            'department' => $department[$data->as_department_id]['hr_department_name']??'',
+                            'effective_date' => date('d-F-Y', strtotime($data->effective_date)),
+                            'associate_id' => $data->associate_id,
+                            'doj' => date('d-F-Y', strtotime($data->as_doj)),
+                            'gender' => $data->as_gender,
+                            'dear_name' => 'Dear '.$dearStatus.' '.end($na).',',
+                            'prev_desg' => $designation[$data->as_designation_id]['hr_designation_name']??'',
+                            'basic' => bn_money($data->ben_basic),
+                            'house_rent' => bn_money($data->ben_house_rent),
+                            'food_allowance' => bn_money($data->ben_food),
+                            'medical_allowance' => bn_money($data->ben_medical),
+                            'conveyance_allowance' => bn_money($data->ben_transport),
+                            'salary_inword' => 'Taka '.$nLakh->numToWord($data->ben_current_salary).' Only',
+                            'grand_total' => bn_money($data->ben_current_salary),
+                            'inType' => $inType,
+                            'pro_designation' => $promotionContent,
+                            'pro_head' => $pro_head
+                            
+                        );
+                        $cur_desg_name='';
+                        $dearStatus = $data->as_gender == 'Male'?'জনাব,':'জনাবা,';
+                        if(isset($promotionHistory[$data->associate_id]) && $promotionHistory[$data->associate_id]->effective_date == $data->effective_date){
 
-                            $button .="<button type=\"button\" onclick='printBnLetter(".json_encode($letter).")' class=\"btn btn-sm btn-success\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment Letter Only'>  <i class=\"fa fa-print\"></i></button> 
-                            <button type=\"button\" onclick='printLetterboth_bn(".json_encode($letter).")' class=\"btn btn-sm btn-warning\"><i class=\"fa fa-print\" data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment & Promotion Letter'></i></button>"; 
+                            $pre_desg = $promotionHistory[$data->associate_id]->previous_designation_id;
+
+                            $cur_desg_id = $promotionHistory[$data->associate_id]->current_designation_id;
+                            
+                            $pre_desg_name=$designation[$pre_desg]['hr_designation_name_bn']??'';
+
+                            $cur_desg_name=$designation[$cur_desg_id]['hr_designation_name_bn']??'';
+
+                            // dd($cur_desg_name);
+
+                            $type = 'both';
 
                         }else{
-                            $inType = $data->increment_type==2?'Yearly':'Special';
-                            $dearStatus = $data->as_gender == 'Male'?'Mr.':'Mrs.';
-                            $na = explode(' ', $data->as_name);
-                            $pro_head = '';
-                            $promotionContent = '';
-                            $pre_desg_name = $designation[$data->as_designation_id]['hr_designation_name']??''; 
-                            if(isset($incrementHistory[$data->associate_id]) && $incrementHistory[$data->associate_id]->designation_id != ''){
-                                $pro_designation = $incrementHistory[$data->associate_id]->designation_id;
-
-                                if(isset($promotionHistory[$data->associate_id]) && $promotionHistory[$data->associate_id]->current_designation_id == $pro_designation){
-                                    $pre_desg = $promotionHistory[$data->associate_id]->previous_designation_id;
-                                    $pre_desg_name = $designation[$pre_desg]['hr_designation_name']??'';
-                                    $cur_desg_name = $designation[$pro_designation]['hr_designation_name']??'';
-                                    $promotionContent = '& promotion from '.$pre_desg_name.' to '.$cur_desg_name;
-                                    $pro_head = '& Promotion';
-                                }
-                            }
-                            $nLakh = new NumberLakh;
-                            $letter = array(
-                                'name' => $data->as_name,
-                                'designation' => $pre_desg_name,
-                                'salary' => bn_money($data->current_salary),
-                                'increment_amount' => bn_money($data->increment_amount).'/-'.' (Taka '.$nLakh->numToWord($data->increment_amount).' Only)',
-                                'new_salary' => bn_money(($data->current_salary + $data->increment_amount)),
-                                'department' => $department[$data->as_department_id]['hr_department_name']??'',
-                                'effective_date' => date('d-F-Y', strtotime($data->effective_date)),
-                                'associate_id' => $data->associate_id,
-                                'doj' => date('d-F-Y', strtotime($data->as_doj)),
-                                'gender' => $data->as_gender,
-                                'dear_name' => 'Dear '.$dearStatus.' '.end($na).',',
-                                'prev_desg' => $designation[$data->as_designation_id]['hr_designation_name']??'',
-                                'basic' => bn_money($data->ben_basic),
-                                'house_rent' => bn_money($data->ben_house_rent),
-                                'food_allowance' => bn_money($data->ben_food),
-                                'medical_allowance' => bn_money($data->ben_medical),
-                                'conveyance_allowance' => bn_money($data->ben_transport),
-                                'salary_inword' => 'Taka '.$nLakh->numToWord($data->ben_current_salary).' Only',
-                                'grand_total' => bn_money($data->ben_current_salary),
-                                'inType' => $inType,
-                                'pro_designation' => $promotionContent,
-                                'pro_head' => $pro_head
-                                
-                            );
-                            $cur_desg_name='';
-                             $dearStatus = $data->as_gender == 'Male'?'জনাব,':'জনাবা,';
-                            if(isset($promotionHistory[$data->associate_id]) && $promotionHistory[$data->associate_id]->effective_date == $data->effective_date){
-
-                                $pre_desg = $promotionHistory[$data->associate_id]->previous_designation_id;
-
-                                $cur_desg_id = $promotionHistory[$data->associate_id]->current_designation_id;
-
-                                
-                        $pre_desg_name=$designation[$pre_desg]['hr_designation_name_bn']??'';
-
-                        $cur_desg_name=$designation[$cur_desg_id]['hr_designation_name_bn']??'';
-
-                        // dd($cur_desg_name);
-                       
-
-                                $type = 'both';
-
-                            }else{
-                                $type = 'single';
-                            }
-
-
-                            $letter2 = array(
-                                'name' => $data->hr_bn_associate_name,
-                                'Previous_salary' => eng_to_bn(bn_money($data->current_salary)),
-                                'increment_amount' => eng_to_bn(bn_money($data->increment_amount)),
-                                'new_salary' => eng_to_bn(bn_money(($data->current_salary + $data->increment_amount))),
-                                'designation' => $designation[$data->as_designation_id]['hr_designation_name_bn']??'',
-                                'section' => $section[$data->as_section_id]['hr_section_name_bn']??'',
-                                'effective_date' => eng_to_bn($data->effective_date),
-                                'associate_id' => $data->associate_id,
-                                'pre_desg_name' => $pre_desg_name,
-                                'cur_desg_name' => $cur_desg_name,
-                                'dearStatus2' => $dearStatus,
-                                'type' => $type
-                            );
-
-
-                            $button .=" <button type=\"button\" onclick='printEnLetter(".json_encode($letter).")' class=\"btn btn-sm btn-success\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment & Promotion Letter English'><i class=\"fa fa-print\"></i></button> 
-                            <button type=\"button\" onclick='printBnLetter(".json_encode($letter2).")' class=\"btn btn-sm btn-warning\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment & Promotion Letter Bangla'>  <i class=\"fa fa-print\"></i></button>";
+                            $type = 'single';
                         }
+
+
+                        $letter2 = array(
+                            'name' => $data->hr_bn_associate_name,
+                            'Previous_salary' => eng_to_bn(bn_money($data->current_salary)),
+                            'increment_amount' => eng_to_bn(bn_money($data->increment_amount)),
+                            'new_salary' => eng_to_bn(bn_money(($data->current_salary + $data->increment_amount))),
+                            'designation' => $designation[$data->as_designation_id]['hr_designation_name_bn']??'',
+                            'section' => $section[$data->as_section_id]['hr_section_name_bn']??'',
+                            'effective_date' => eng_to_bn($data->effective_date),
+                            'associate_id' => $data->associate_id,
+                            'pre_desg_name' => $pre_desg_name,
+                            'cur_desg_name' => $cur_desg_name,
+                            'dearStatus2' => $dearStatus,
+                            'type' => $type
+                        );
+
+
+                        $button .=" <button type=\"button\" onclick='printEnLetter(".json_encode($letter).")' class=\"btn btn-sm btn-success\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Letter English'><i class=\"fa fa-print\"></i></button> 
+                        <button type=\"button\" onclick='printBnLetter(".json_encode($letter2).")' class=\"btn btn-sm btn-warning\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Letter Bangla'>  <i class=\"fa fa-print\"></i></button>";
 
                     }
                 }

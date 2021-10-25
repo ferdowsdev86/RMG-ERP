@@ -26,6 +26,7 @@ class CreateApprovalProcessDetailsTable extends Migration
             $table->integer('max_designation')->nullable();
             $table->integer('created_by')->nullable();
             $table->integer('updated_by')->nullable();
+            $table->string('permission', 100);
             $table->timestamps();
             $table->softDeletes();
             $table->unique(['approval_id', 'label_name']);

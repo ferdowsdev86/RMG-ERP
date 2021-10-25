@@ -143,10 +143,11 @@ class merchmodule extends Controller
         $color=DB::table('mr_order_entry as a')
             ->select('a.order_code as mbm_order',
                 DB::raw("CONCAT(a.order_code,'-',b.po_no) as po_code"),
-                DB::raw("CONCAT(b.po_id,'-',b.clr_id) as color_id"),'b.po_no','b.clr_id',
+                DB::raw("CONCAT(b.po_id,'-',b.clr_id) as color_id"),'b.po_no','c.clr_name',
                 DB::raw('sum(b.po_qty) as color_qty') )
             ->Join('mr_purchase_order as b','a.order_id','=','b.mr_order_entry_order_id') 
-            ->groupBy(['mbm_order','po_code','color_id','po_no','clr_id'])
+            ->Join('mr_material_color as c','b.clr_id','=','c.clr_id') 
+            ->groupBy(['mbm_order','po_code','color_id','po_no','clr_name'])
             ->get();
             
 

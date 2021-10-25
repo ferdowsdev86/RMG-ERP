@@ -52,7 +52,9 @@ class PullMerchRepository
                 'company' => $mbmOrder->company=='CEG'?'CEIL':$mbmOrder->company,
                 'erp_id' => $mbmOrder->erp_id,
                 'auto_code' => $mbmOrder->auto_code,
-                'mbm_byrID'=>$mbmOrder->erp_byr
+                'mbm_byrID'=>$mbmOrder->erp_byr,
+                'smv'=>$mbmOrder->smv,
+                'cm'=>$mbmOrder->cm
             ];
            $insert[] = $data;
 

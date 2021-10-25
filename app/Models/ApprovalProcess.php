@@ -30,10 +30,14 @@ class ApprovalProcess extends Model
         return $this->hasMany(ApprovalProcessDetails::class, 'approval_id')->orderBy('serial', 'asc');
     }
 
+    public function active_process() {
+        return $this->process_label()->where('status', 1);
+    }
+
     public static function getApprovalProcessByNameModule($value='')
     {
-        return DB::table('approval_process')
-        ->where('name', $value['name'])
+        return ApprovalProcess::
+        where('name', $value['name'])
         ->where('module', $value['module'])
         ->first();
     }

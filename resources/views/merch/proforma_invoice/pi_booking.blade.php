@@ -62,8 +62,8 @@
                                 </div>    
 
                                     <div class="form-group has-float-label has-required">
-                                        <input type="text" class="pi_no form-control" id="pi_no"
-                                               name="pi_no"  required="required" value=" "
+                                        <input  required="true" type="text" class="pi_no form-control" id="pi_no"
+                                               name="pi_no"   value=" "
                                                autocomplete="off"/>
                                         <label for="pi_no">PI No</label>
                                     </div>
@@ -218,10 +218,11 @@
                                         </tfoot>
                                     </table>
                                 </div>
-                                <div class="col-sm-offset-3 col-sm-9" id="submit_btn" style="display: none;">
-                                    <br>
+                                <div class="col-sm-offset-3 col-sm-12" id="submit_btn" style="display: none;">
+                                  
                                     <!-- SUBMIT -->
-                                    {!! Custom::btn('Save') !!}
+                                    {{-- {!! Custom::btn('Save') !!} --}}
+                                    <input type="submit" class="btn btn-success btn-lg pull-right" value="Save">
                                 </div>
                             </div>
                         </div>

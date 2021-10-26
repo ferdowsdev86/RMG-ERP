@@ -99,7 +99,7 @@
                             <thead>
                                 <tr class="success">
                                     <th width="5%">SL.</th>
-                                    <th width="10%">Internal Order No</th>
+                                    <th width="10%">Order No</th>
                                     <th width="10%">Unit</th>
                                     <th width="10%">Buyer</th>
                                     <th width="10%">Style No</th>

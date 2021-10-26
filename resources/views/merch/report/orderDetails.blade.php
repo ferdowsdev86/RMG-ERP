@@ -211,58 +211,58 @@
         	<div class="col-12">
                 <div class="panel">
                     <div class="panel-body" id="PrintArea">
-                 <div class="col-sm-12 text-center page-header" style="margin-bottom: 15px;">
-                <h3 style="margin:4px 10px;text-align:center;font-weight:600">{{ $unit->hr_unit_name??'' }}</h3>
-                <h5 style="margin:4px 10px;text-align:center;font-weight:600">Order Details</h5>
+                         <div class="col-sm-12 text-center page-header" style="margin-bottom: 15px;">
+                        <h3 style="margin:4px 10px;text-align:center;font-weight:600">{{ $unit->hr_unit_name??'' }}</h3>
+                        <h5 style="margin:4px 10px;text-align:center;font-weight:600">Order Details</h5>
+                        </div>
+
+                		<table class="table table-bordered" border="1">
+                            
+                            <tr>
+                                <th colspan="6" class="border-0"></th>
+                                <th colspan="3" class="border-0"><h5><span style="font-weight:600"> Total Order :</span>{{$totalOrder??'' }}</h5></th>
+                            </tr>
+                            <tr>
+                                <th>Order No </th>
+                                <th>Month</th>
+                                <th>Year</th>
+                                <th>Buyer</th>
+                                <th>Style</th>
+                                <th>Season</th>
+                                <th>Order Quantity</th>
+                                <th>Pcd Date</th>
+                                <th>Ex-Factory Date</th>
+                                <th>Smv</th>
+                                <th>CM</th>
+                                <th>Wash CM</th>
+                                <th>Total FOB</th>
+                                <th>Sah</th>
+                            </tr>    
+                            <tbody>
+
+                            @foreach($monthlyOrder as $data)
+                                <tr>
+                                    <td> {{$data->order_code}}</td>
+                                    <td> {{$data->order_mon}}</td>
+                                    <td> {{$data->order_year}}</td>
+                                    <td> {{$data->b_name}}</td>
+                                    <td> {{$data->stl_no}}</td>
+                                    <td> {{$data->se_name}}</td>
+                                    <td> {{$data->order_qty}}</td>
+                                    <td> {{$data->pcd}}</td>
+                                    <td> {{$data->order_delivery_date}}</td>
+                                    <td> {{$data->stl_smv}}</td>
+                                    <td> {{$data->styleCM}}</td>
+                                    <td> {{$data->stylewashcm}}</td>
+                                    <td> {{$data->styleFob}}</td>
+                                    <td> {{$data->sah}}</td>
+                                </tr>
+                            @endforeach    
+                            </tbody>
+                			
+                		</table>
+                    </div>
                 </div>
-
-        		<table class="table table-bordered" border="1">
-                    
-                    <tr>
-                        <th colspan="6" class="border-0"></th>
-                        <th colspan="3" class="border-0"><h5><span style="font-weight:600"> Total Order :</span>{{$totalOrder??'' }}</h5></th>
-                    </tr>
-                    <tr>
-                        <th>Order No </th>
-                        <th>Month</th>
-                        <th>Year</th>
-                        <th>Buyer</th>
-                        <th>Style</th>
-                        <th>Season</th>
-                        <th>Order Quantity</th>
-                        <th>Pcd Date</th>
-                        <th>Ex-Factory Date</th>
-                        <th>Smv</th>
-                        <th>CM</th>
-                        <th>Wash CM</th>
-                        <th>Total FOB</th>
-                        <th>Sah</th>
-                    </tr>    
-                    <tbody>
-
-                    @foreach($monthlyOrder as $data)
-                        <tr>
-                            <td> {{$data->order_code}}</td>
-                            <td> {{$data->order_mon}}</td>
-                            <td> {{$data->order_year}}</td>
-                            <td> {{$data->b_name}}</td>
-                            <td> {{$data->stl_no}}</td>
-                            <td> {{$data->se_name}}</td>
-                            <td> {{$data->order_qty}}</td>
-                            <td> {{$data->pcd}}</td>
-                            <td> {{$data->order_delivery_date}}</td>
-                            <td> {{$data->stl_smv}}</td>
-                            <td> {{$data->styleCM}}</td>
-                            <td> {{$data->stylewashcm}}</td>
-                            <td> {{$data->styleFob}}</td>
-                            <td> {{$data->sah}}</td>
-                        </tr>
-                    @endforeach    
-                    </tbody>
-        			
-        		</table>
-            </div>
-        </div>
         		
         	</div>
         </div>

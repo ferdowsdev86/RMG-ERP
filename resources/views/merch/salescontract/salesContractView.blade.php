@@ -1,0 +1,147 @@
+@extends('merch.layout')
+@section('title', 'Sales Contract View')
+@section('main-content')
+@push('css')
+<style type="text/css">
+
+
+
+.border-right-none{
+    border-right-style: hidden !important;
+}
+
+.border-left-none{
+    border-right-style: hidden !important;
+}
+
+.border-bottom-none{
+    border-bottom-style: hidden !important;
+}
+.margin-right{
+    margin-right: 0;
+    padding-right: 0;
+}
+
+</style>
+@endpush
+
+<div class="main-content">
+    <div class="main-content-inner">
+        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+            <ul class="breadcrumb">
+                <li>
+                    <i class="ace-icon fa fa-home home-icon"></i>
+                    <a href="#"> Sales Contract </a>
+                </li>
+            </ul><!-- /.breadcrumb -->
+        </div>
+
+        <div class="page-content">
+            <!-- Display Erro/Success Message -->
+            @include('inc/message')
+           
+        
+                <!-- 1st ROW -->
+                <div class="row">
+                    <div class="col-sm-12 ">
+                        
+                    	<div class="panel panel-info">
+			                <div class="panel-heading page-headline-bar"><h5> Contract Information</h5> </div>
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <div class="panel-body">
+                                        <table class="table table-bordered">
+                                            <tr class="border-bottom-none">
+                                                <th class="border-right-none">Buyer</th>
+                                                <td class="border-left-none">: {{ $buyer[$sales->mr_buyer_b_id] }} </td>
+                                                <th class="border-right-none margin-right">Export LC / Contract No</th>
+                                                <td class="border-right-none">: {{$sales->lc_contract_no}} </td>
+                                                <th class="border-right-none">Contract Qty</th>
+                                                <td class="border-left-none">: {{$amend->contract_qty}}</td>
+                                                <th class="border-right-none">Export Type</th>
+                                                <td>: {{ $sales->lc_contract_type }} </td>  
+                                            </tr>
+                                            <tr class="">
+                                                <th class="border-right-none">Unit</th>
+                                                <td class="border-left-none">: {{ $unit[$sales->hr_unit_id]}} </td>
+                                                <th class="border-right-none margin-right">Contract Source</th>
+                                                <td class="border-right-none">: {{$sales->contract_no_by}} </td>
+                                                <th class="border-right-none">Contract Value</th>
+                                                <td class="border-left-none">: {{$amend->contract_value}} </td>
+                                                <th class="border-right-none"> Contract Issue Date</th>
+                                                <td>: {{$amend->elc_amend_date}}</td>
+                                            </tr>
+                                            {{-- <tr class="border-bottom-none">
+                                                <th class="border-right-none">Supplier</th>
+                                                <td class="border-left-none">: </td>
+                                                <th class="border-right-none">Status</th>
+                                                <td>: </td>
+                                            </tr>
+                                            <tr>
+                                                <th class="border-right-none">Category</th>
+                                                <td class="border-left-none">: </td>
+                                                <th class="border-right-none">Ship Mode</th>
+                                                <td>: </td>
+                                            </tr> --}}
+                                        </table>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                            
+
+	                    </div>
+                    </div>
+                </div>
+
+                <div class="panel panel-info" id="aaa">
+	                <div class="panel-heading page-headline-bar"><h5> Order Informaiton</h5> </div>
+	                <div class="panel-body" style="padding-bottom: 20px; padding-top: 20px;">
+		                <!-- 2nd ROW -->
+		                <div class="row">
+		                    <!-- ORDERS -->
+		                    <div class="col-sm-12 table-responsive">
+		                        <table class="table table-bordered table-striped" id="boms_table" >
+		                            <thead>
+                                        <tr>
+                                          <th width="30%">Order Number</th>
+                                          <th width="30%">FOB</th>
+                                          <th width="30%">Qty</th>
+                                          <th width="30%">Value</th>
+                                        <tr>
+                                    </thead>
+		                            {{-- fabric category --}}
+		                            <tbody id="order_list_des">
+                                        <?php $qty=0; $order_val=0;?>
+                                        @foreach($sales_order as $order)
+                                          <tr class="edit_rows" id="{{$order->mr_order_entry_order_id}}">
+                                            <td width="20%">{{$order->order_code}}</td>
+                                            <td width="20%">{{$order->agent_fob}}</td>
+                                            <td width="20%">{{$order->order_qty}}</td>
+                                            <td width="20%">{{$order_value=$order->agent_fob*$order->order_qty}}</td>
+                                          </tr>
+      
+                                          <?php $qty+=$order->order_qty;
+                                                $order_val+=$order_value; ?>
+                                        @endforeach
+                                    </tbody>
+                                    <tfoot>
+                                        <th width="20%" align="right" colspan="2" ><b>Total :</b></th>
+                                        <th >{{$qty}}</th>
+    
+                                        <th width="20%">{{$order_val}}</th>
+                                    </tfoot>
+		                            
+		                        </table>
+		                    </div>
+		                </div>
+		            </div>
+		        </div>
+        </div><!-- /.page-content -->
+    </div>
+</div>
+@push('js')
+
+@endpush
+
+@endsection

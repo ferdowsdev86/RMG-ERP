@@ -334,9 +334,8 @@ class SalesContractController extends Controller
 
 		            DB::commit();
 		            $this->logFileWrite("Commercial-> Sales Contract Saved", $last_sales_id); //log entry
-
-		          	return back()
-		                ->with('success', "Contract Sales Saved Successfully!!");
+					toastr()->success('Contract Sales Saved Successfully!!');
+					return redirect('merch/sales_contract/sales_contract_view/'.$last_sales_id);
 
 	        	} catch (\Exception $e) {
 	        		DB::rollback();

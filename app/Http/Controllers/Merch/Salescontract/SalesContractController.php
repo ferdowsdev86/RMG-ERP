@@ -440,28 +440,7 @@ class SalesContractController extends Controller
 
 
         return DataTables::of($data)
-		            ->editColumn('action', function ($data) {
-		                $return = "<div class=\"btn-group\">";
-
-		                    // $return .= "<a href=".url('merch/sales_contract/amendment/'.$data->id)." class=\"btn btn-xs btn-success\" data-toggle=\"tooltip\" title=\"Add Amendment\">
-		                    //     <i class=\"ace-icon fa fa-plus bigger-120\"></i>
-		                    // </a>";
-
-		                    $return .= "<a href=".url('merch/sales_contract/sales_contract_edit/'.$data->id)." class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" title=\"Edit Sales Contract\">
-		                        <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-		                    </a>";
-
-		                    $return .= "<a href=".url('merch/sales_contract/sales_contract_delete/'.$data->id)." class=\"btn btn-xs btn-danger\" data-toggle=\"tooltip\" title=\"Delete Sales Contract\" onclick=\"return confirm('Are you sure?')\" >
-		                        <i class=\"ace-icon fa fa-trash bigger-120\"></i>
-		                    </a>";
-							$return .= "<a href=".url('merch/sales_contract/sales_contract_view/'.$data->id)." class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" title=\"View Sales Contract\" >
-		                        <i class=\"ace-icon fa fa-eye bigger-120\"></i>
-		                    </a>";
-
-		                $return .= "</div>";
-
-		              return $return;
-		            })
+		            
 		            ->addColumn('contract_qty', function ($data){
 
 		            	return SalesContractAmend::where('cm_sales_contract_id', $data->id)
@@ -472,6 +451,40 @@ class SalesContractController extends Controller
 		            	return SalesContractAmend::where('cm_sales_contract_id', $data->id)
 		            			->value(DB::raw("max(elc_amend_date)"));
 		            })
+					->addColumn('action', function($data){
+						$return=" <center><div class=\"btn-group \">
+						   
+											<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
+											<i class=\"las la-cog icon-action action-icon-group\"></i>  
+											</a>
+			
+										   
+										<div class=\"dropdown-menu \">
+										
+											
+											<a href=".url('merch/sales_contract/sales_contract_view/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+											<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
+											  
+											</a>
+											<a href=".url('merch/sales_contract/sales_contract_edit/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+											<center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
+											
+											</a>
+											<a href=".url('merch/sales_contract/sales_contract_delete/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+											<center><i class=\"ace-icon fa fa-trash icon-color-delete\"></i></center>
+											
+											</a>
+			
+										</div>
+									   
+									</div></center>";
+			
+									// <a href=".url('merch/sample/sample_requisition_edit/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+											// <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
+											  
+											// </a>
+						return $return;
+					})
 		            ->rawColumns([
 		                'serial_no',
 		                'action',

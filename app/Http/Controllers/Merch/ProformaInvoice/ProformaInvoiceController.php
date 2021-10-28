@@ -23,7 +23,8 @@ use App\Models\Commercial\CmPiMaster;
 use App\Models\Merch\Season;
 use App\Models\Merch\Style;
 use App\Models\Merch\MrPiItemUnitPrice;
-use DB,Validator, ACL, DataTables, Form, stdClass;
+use Illuminate\Support\Facades\Validator;
+use DB, ACL, DataTables, Form, stdClass;
 use Illuminate\Http\Request;
 
 class ProformaInvoiceController extends Controller
@@ -405,71 +406,80 @@ class ProformaInvoiceController extends Controller
 			'ship_mode'     => 'required',
 			'pi_status'     => 'required'
 		]);
-		try {
+		
+		if ($validator->fails()) {
+			foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
+            }
+            return back()->withInput();			
+        }else{
+			try {
 
-			$piMaster = new CmPiMaster();
-			$piMaster->mr_supplier_sup_id = $request->mr_supplier_sup_id;
-			$piMaster->mr_buyer_b_id = $request->mr_buyer_b_id;
-			$piMaster->unit_id = $request->unit_id;
-			$piMaster->pi_no = $request->pi_no;
-			$piMaster->pi_date = $request->pi_date;
-			$piMaster->pi_category = $request->pi_category;
-			$piMaster->pi_last_date = $request->pi_last_date;
-			$piMaster->ship_mode = $request->ship_mode;
-			$piMaster->pi_status = $request->pi_status;
-			$piMaster->total_pi_qty = $request->total_pi_qty;
-			$piMaster->total_pi_value = $request->total_pi_value;
-			$piMaster->save();
-
-			// $piMaster->id;
-
-			// if pi master saved
-
-			if($piMaster->id){
-
-					foreach ($input['data'] as  $value) {
-					$pidata=json_decode($value);
-					// dd($pidata);
-					DB::table('cm_pi_details')->insert([
-					'pi_id'=>$piMaster->id,
-					'booking_id'=>$pidata->mr_booking_id,
-					'unit_id'=>$pidata->unit_id,
-					'mr_buyer_b_id'=>$pidata->mr_buyer_b_id,
-					'order_id'=>$pidata->order_id,
-					'mr_supplier_sup_id'=>$pidata->mr_supplier_sup_id,
-					'mr_order_bom_costing_booking_id'=>$pidata->mr_order_bom_costing_booking_id,
-					'mr_cat_item_mcat_id'=>$pidata->mr_cat_item_mcat_id,
-					'mr_cat_item_id'=>$pidata->mr_cat_item_id,
-					'clr_id'=>$pidata->clr_id,
-					'art_id'=>$pidata->art_id,
-					'size'=>$pidata->size,
-					'consumption'=>$pidata->consumption,
-					'uom'=>$pidata->uom,
-					'req_qty'=>$pidata->req_qty,
-					'booking_qty'=>$pidata->booking_qty,
-					'booking_unit_price'=>$pidata->booking_unit_price,
-					'booking_value'=>$pidata->booking_value,
-					'currency'=>$pidata->currency,
-					'delivery_date'=>$pidata->delivery_date,
-					'total_booked'=>$pidata->total_booked
-
-						]);
-					}
-					}
-            
-
-			toastr()->success('Successfully Saved');
-
-		   return redirect('merch/proforma_invoice/');
-
+				$piMaster = new CmPiMaster();
+				$piMaster->mr_supplier_sup_id = $request->mr_supplier_sup_id;
+				$piMaster->mr_buyer_b_id = $request->mr_buyer_b_id;
+				$piMaster->unit_id = $request->unit_id;
+				$piMaster->pi_no = $request->pi_no;
+				$piMaster->pi_date = $request->pi_date;
+				$piMaster->pi_category = $request->pi_category;
+				$piMaster->pi_last_date = $request->pi_last_date;
+				$piMaster->ship_mode = $request->ship_mode;
+				$piMaster->pi_status = $request->pi_status;
+				$piMaster->total_pi_qty = $request->total_pi_qty;
+				$piMaster->total_pi_value = $request->total_pi_value;
+				$piMaster->save();
+	
+				// $piMaster->id;
+	
+				// if pi master saved
+	
+				if($piMaster->id){
+	
+						foreach ($input['data'] as  $value) {
+						$pidata=json_decode($value);
+						// dd($pidata);
+						DB::table('cm_pi_details')->insert([
+						'pi_id'=>$piMaster->id,
+						'booking_id'=>$pidata->mr_booking_id,
+						'unit_id'=>$pidata->unit_id,
+						'mr_buyer_b_id'=>$pidata->mr_buyer_b_id,
+						'order_id'=>$pidata->order_id,
+						'mr_supplier_sup_id'=>$pidata->mr_supplier_sup_id,
+						'mr_order_bom_costing_booking_id'=>$pidata->mr_order_bom_costing_booking_id,
+						'mr_cat_item_mcat_id'=>$pidata->mr_cat_item_mcat_id,
+						'mr_cat_item_id'=>$pidata->mr_cat_item_id,
+						'clr_id'=>$pidata->clr_id,
+						'art_id'=>$pidata->art_id,
+						'size'=>$pidata->size,
+						'consumption'=>$pidata->consumption,
+						'uom'=>$pidata->uom,
+						'req_qty'=>$pidata->req_qty,
+						'booking_qty'=>$pidata->booking_qty,
+						'booking_unit_price'=>$pidata->booking_unit_price,
+						'booking_value'=>$pidata->booking_value,
+						'currency'=>$pidata->currency,
+						'delivery_date'=>$pidata->delivery_date,
+						'total_booked'=>$pidata->total_booked
+	
+							]);
+						}
+						}
+				
+	
+				toastr()->success('Successfully Saved');
+	
+			   return redirect('merch/proforma_invoice/');
+	
+			}
+			catch(\Exception $e) {
+	
+				return back()->withInput()->with('error', $e->getMessage());
+	
+				// return  $e->getMessage();
+	
+			}
 		}
-		catch(\Exception $e) {
-
-			return back()->withInput()->with('error', $e->getMessage());
-
-			// return  $e->getMessage();
-
-		}
+		
 	}
 
 	public function edit($pi_id)

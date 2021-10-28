@@ -31,7 +31,12 @@
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="#"> Sales Contract </a>
+                    <a href="#">Merchandising</a>
+                </li>
+
+                <li class="active">Sales Contract Entry</li>
+                <li class="top-nav-btn">
+                    <a class="btn btn-sm btn-primary" href="{{ url('merch/sales_contract/sales_contract_list') }}" data-toggle="tooltip" data-placement="bottom" title="Contract List"><i class="las la-list"></i></a>
                 </li>
             </ul><!-- /.breadcrumb -->
         </div>
@@ -141,7 +146,15 @@
     </div>
 </div>
 @push('js')
+<script>
 
+
+$( document ).ready(function() {
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip()
+    });
+});
+</script>
 @endpush
 
 @endsection

@@ -616,7 +616,7 @@ class ProformaInvoiceController extends Controller
 			
 
 			
-			toastr()->success('Performan Invoice Successfully Updated');
+			toastr()->success('Proforma Invoice Updated Successfully');
 			return redirect()->back();
 
 		}

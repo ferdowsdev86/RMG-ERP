@@ -395,10 +395,6 @@ if(!function_exists('convert_number_to_words')){
             $string .= $conjunction;
             $is_zero = substr("$fraction",0,1);
             
-            // $words = array();
-            // foreach (str_split((string) $fraction) as $number) {
-            //     $words[] = $dictionary[$number];
-            // }
             if($is_zero == 0){
                 $words = array();
                 foreach (str_split((string) $fraction) as $number) {

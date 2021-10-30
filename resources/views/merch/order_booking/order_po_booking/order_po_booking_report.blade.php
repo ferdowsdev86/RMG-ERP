@@ -191,7 +191,7 @@
                                             </tr>
                                             <tr>
                                                 <td class="font-bold pl-custom2">From:</td>
-                                                <td>{{ $userName }}</td>
+                                                <td>{{ ucfirst($userName) }}</td>
                                                 
                                             </tr>
                                             <tr>
@@ -211,13 +211,29 @@
                                                 <td class="font-bold">Date:</td>
                                                 <td>{{ date('d-M-y') }}</td>
                                             </tr>
+
+                                            @php
+                                                // $orderNo=array();
+                                                // $images = scandir($dir);
+
+                                                // foreach($bookingDetails as $booking){
+                                                //     $editedImage = substr($image, 0, -25);
+                                                //     array_push($orderNo, $editedImage);
+                                                // } 
+
+                                                // $filteredList = array_unique($orderNo);
+
+                                                // foreach($filteredList as $oneitem){
+                                                //     echo $oneitem;
+                                                // }
+                                            @endphp
                                             <tr> 
                                                 <td class="font-bold">Order No:</td>
                                                 <td>
-                                                    @foreach ($bookingDetails as $booking )
-                                                    {{ $booking->order_code}}@if(!$loop->last),@endif
-                                                    @endforeach
-                                            </td>
+                                                    @php
+                                                        echo implode(',', $uniqueBooking);
+                                                    @endphp
+                                                </td>
                                             </tr>
                                             <tr>
                                                 
@@ -281,18 +297,12 @@
                                            
                                         </tr>
                                     @endforeach
-                                    @php
-                                    if($currency == 'USD' || $currency == 'GBP' || $currency == 'EUR'){
-                                        $totalPriceF = $cuSymbol.' '.round($totalPrice, 2);
-                                    }else{
-                                        $totalPriceF = round($totalPrice, 2).' '.$cuSymbol;
-                                    }
-                                    @endphp
+                                   
                                     <tr class="table-warning font-bold text-center" >
                                         <td colspan="6" style="border: 2px solid #fff6a1;">Total</td>
                                         <td style="border: 2px solid #fff6a1;">{{ $totalBooking }}</td>
                                         <td style="border: 2px solid #fff6a1;"></td>
-                                        <td style="border: 2px solid #fff6a1;">{{ $totalPriceF }}</td>
+                                        <td style="border: 2px solid #fff6a1;">{{ $cuSymbol.' '.round($totalPrice, 2) }}</td>
                                         <td colspan="2" style="border: 2px solid #fff6a1;"></td>
                                     </tr>
                                     
@@ -323,14 +333,14 @@
                                             @foreach ($bookingTerms as $term )
                                                     <tr>
                                                         <td class="font-bold">{{ $i++ }}</td>
-                                                        <td class="font-bold print-padding-fix pl-custom1">{{ $term->term_title }}:</td>
+                                                        <td class="font-bold print-padding-fix pl-custom1">{{ $term->term_title }}</td>
                                                         <td  @if ($term->status == 2)
                                                             class="font-style-red"
                                                             @elseif($term->status == 1)
                                                             class="font-style-bold"
                                                             @else
                                                             class="font-style-regular"
-                                                        @endif >{{ $term->term_details }}.</td>
+                                                        @endif >&nbsp;:&nbsp;&nbsp;{{$term->term_details }}.</td>
                                                     </tr>
                                                 
                                             @endforeach
@@ -354,7 +364,7 @@
                         <br>
                         <div class="row">
                             <div class="col-sm-12">
-                                <h5> <span class="font-bold">Authorized Signature</span><br> {{ $userName }}</h5>
+                                <h5> <span class="font-bold">Authorized Signature</span><br> {{ ucfirst($userName) }}</h5>
                             </div>
                         </div>
                         

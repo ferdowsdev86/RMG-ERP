@@ -2222,11 +2222,12 @@ $bookrequired = DB::table('mr_order_entry as a')
 		}
 
 		$amountInWords = ucfirst($amountInWords);
-                                
+        $uniqueBooking = array_unique(collect($bookingDetails)->sortBy('order_code')->pluck('order_code')->toArray());                        
+		
 
 		//    dd($bookingDetails);
 
-		return view("merch.order_booking.order_po_booking.order_po_booking_report",compact('bookingDetails','styleWash','bookingTerms','userName','amountInWords','totalBooking','totalPrice','currency','cuSymbol'));
+		return view("merch.order_booking.order_po_booking.order_po_booking_report",compact('bookingDetails','styleWash','bookingTerms','userName','amountInWords','totalBooking','totalPrice','currency','cuSymbol', 'uniqueBooking'));
 	}
 
 	public function poBookingEdit($booking_id)

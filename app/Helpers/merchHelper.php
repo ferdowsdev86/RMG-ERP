@@ -393,25 +393,35 @@ if(!function_exists('convert_number_to_words')){
         if (null !== $fraction && is_numeric($fraction)) {
             // $string .= $decimal;
             $string .= $conjunction;
+            $is_zero = substr("$fraction",0,1);
+            
             // $words = array();
             // foreach (str_split((string) $fraction) as $number) {
             //     $words[] = $dictionary[$number];
             // }
-
-            switch (true) {
-                case $fraction < 21:
-                    $string .= $dictionary[$fraction];
-                    break;
-                case $fraction < 100:
-                    $tens   = ((int) ($fraction / 10)) * 10;
-                    $units  = $fraction % 10;
-                    $string .= $dictionary[$tens];
-                    if ($units) {
-                        $string .= $hyphen . $dictionary[$units];
-                    }
-                    break;
-                
+            if($is_zero == 0){
+                $words = array();
+                foreach (str_split((string) $fraction) as $number) {
+                    $words[] = $dictionary[$number];
+                }
+                $string .= implode(' ', $words);
+            }else{
+                switch (true) {
+                    case $fraction < 21:
+                        $string .= $dictionary[$fraction];
+                        break;
+                    case $fraction < 100:
+                        $tens   = ((int) ($fraction / 10)) * 10;
+                        $units  = $fraction % 10;
+                        $string .= $dictionary[$tens];
+                        if ($units) {
+                            $string .= $hyphen . $dictionary[$units];
+                        }
+                        break;
+                    
+                }
             }
+            
 
             // $string .= implode(' ', $words);
 

@@ -48,7 +48,6 @@
 				</li>
 				<li class="active">Order Booking List</li>
                 <li class="top-nav-btn">
-                    
                     <a type="button" class="btn btn-primary btn-xs" href="{{ url('merch/order_po_booking/showForm') }}">Add Order Booking</a>
                 </li>
 			</ul><!-- /.breadcrumb -->

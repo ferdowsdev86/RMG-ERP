@@ -21,6 +21,7 @@ use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\YearlyHolyDay;
 use App\Repository\Hr\AttDataProcessRepository;
 use App\Repository\Hr\AttendanceProcessRepository;
+use App\Repository\Hr\RecruitmentRepository;
 use App\Repository\Hr\SalaryRepository;
 use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
@@ -32,17 +33,19 @@ use Spatie\Activitylog\Models\Activity;
 
 class TestXYZController extends Controller
 {
-    protected $attProcess;
-    protected $salary;
-    protected $shiftRepository;
-    protected $attDataProcess;
+    public $attProcess;
+    public $salary;
+    public $shiftRepository;
+    public $attDataProcess;
+    public $recruit;
 
-    function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository, AttDataProcessRepository $attDataProcess)
+    function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository, AttDataProcessRepository $attDataProcess, RecruitmentRepository $recruit)
     {
         $this->attProcess = $attProcess;
         $this->salary = $salary;
         $this->shiftRepository = $shiftRepository;
         $this->attDataProcess = $attDataProcess;
+        $this->recruit = $recruit;
     }
     public function rfidUpdate()
     {
@@ -53,7 +56,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->designationGradeOnUpdate();
+        return $this->manualBillEntry();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -539,6 +542,75 @@ class TestXYZController extends Controller
             return $e->getMessage();
         }
 
+    }
+    public function manualBillEntry($value='')
+    {
+        $as_id = 971;
+        $date = '2021-10-';
+        $data = [];
+        $insert = [];
+        $getBill = DB::table('hr_bill')
+            ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
+            ->whereBetween('bill_date', ['2021-10-18', '2021-10-31'])
+            ->where('bill_type', 1)
+            ->where('as_id', $as_id)
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+
+        for ($i=18; $i <= 31; $i++) { 
+            $day = date('Y-m-d', strtotime($date.$i));
+            $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+            $getatt = DB::table('hr_attendance_mbm AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location')
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
+            ->join('hr_shift AS s', function($q){
+                $q->on('s.hr_shift_code', 'm.hr_shift_code');
+            })
+            ->where('m.as_id', $as_id)
+            ->where('m.in_date', $day)
+            ->where('m.out_time', '>', $day.' 20:44:59')
+            ->where('in_time', '<', $day.' 11:00:00')
+            ->where('s.hr_shift_night_flag', 0)
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+
+            foreach ($getatt as $att) {
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
+
+                     $data[] = $att;
+                    $insert[] = [
+                        'as_id' => $att->as_id,
+                        'bill_date' => $att->in_date,
+                        'bill_type' => 1,
+                        'amount' => 20,
+                        'pay_status' => 0
+                    ];
+                
+                }
+                elseif(isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type == 1){
+                   // $data[] = $att;
+                    // DB::table('hr_bill')
+                    // ->where('bill_date', $att->in_date)
+                    // ->where('as_id', $att->as_id)
+                    // ->delete();
+                    
+                }
+            }
+
+        }
+
+        return ($insert);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        return 'success';
     }
     public function annaBillCheck()
     {
@@ -4269,5 +4341,23 @@ class TestXYZController extends Controller
         }
         
         return $d;
+    }
+
+    public function recruitmentProcess()
+    {
+        $id = 1;
+        $d = $this->recruit->recruitmentApprovalProcess($id);
+        return $d;
+    }
+
+    public function bonusArea()
+    {
+        $data = [];
+        // get bonus data
+        $getBonus = [];
+        // get benefit data
+        $getBenefit = [];
+        // store data bonus area
+        
     }
 }

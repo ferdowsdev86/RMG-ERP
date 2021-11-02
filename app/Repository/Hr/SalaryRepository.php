@@ -306,6 +306,7 @@ class SalaryRepository implements SalaryInterface
         $leaveAdjust = 0;
         $incrementAdjust = 0;
         $salaryAdd = 0;
+        $bonusAdjust = 0;
         if($salaryAdjust != null){
             $adj = DB::table('hr_salary_adjust_details')
                 ->where('salary_adjust_master_id', $salaryAdjust->id)
@@ -313,6 +314,7 @@ class SalaryRepository implements SalaryInterface
 
             $leaveAdjust = collect($adj)->where('type',1)->sum('amount');
             $incrementAdjust = collect($adj)->where('type',3)->sum('amount');
+            $bonusAdjust = collect($adj)->where('type',4)->sum('amount');
             $salaryAdd = collect($adj)->where('type',2)->sum('amount');
             
         }
@@ -320,7 +322,8 @@ class SalaryRepository implements SalaryInterface
         return [
             'leaveAdjust' => ceil((float) $leaveAdjust),
             'incrementAdjust' => ceil((float) $incrementAdjust),
-            'salaryAdd' => ceil((float) $salaryAdd)
+            'salaryAdd' => ceil((float) $salaryAdd),
+            'bonusAdjust' => ceil((float) $bonusAdjust)
         ];
         
     }
@@ -347,7 +350,7 @@ class SalaryRepository implements SalaryInterface
         // check and include partial salary
         $partialAmount = PartialSalary::getEmployeeWisePartialAmount($value);
         
-        $totalPayable = ceil((float)($salaryPayable + $otAmount + $value['deductSalaryAdd'] + $value['attBonus'] + $value['productionBonus'] + $value['leaveAdjust'] + $value['salaryAdd'] + $value['incrementAdjust']) - $partialAmount);
+        $totalPayable = ceil((float)($salaryPayable + $otAmount + $value['deductSalaryAdd'] + $value['attBonus'] + $value['productionBonus'] + $value['leaveAdjust'] + $value['salaryAdd'] + $value['incrementAdjust'] + $value['bonusAdjust']) - $partialAmount);
         return [
             'salaryPayable' => $salaryPayable,
             'overtime_rate' => $overtime_rate,

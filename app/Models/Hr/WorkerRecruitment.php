@@ -5,6 +5,7 @@ namespace App\Models\Hr;
 use App\Models\Hr\Area;
 use App\Models\Hr\Designation;
 use App\Models\Hr\EmpType;
+use App\Models\Hr\RecruitmentApproval;
 use App\Models\Hr\Unit;
 use App\Models\Hr\WorkerRecruitment;
 use Illuminate\Database\Eloquent\Model;
@@ -48,4 +49,14 @@ class WorkerRecruitment extends Model
     {
         return $this->belongsTo(Area::class, 'worker_area_id', 'hr_area_id');
     }
+
+    public function process()
+    {
+        return $this->hasMany(RecruitmentApproval::class, 'recruit_id', 'worker_id');
+    }
+
+    // public function pending_process()
+    // {
+    //     return $this->process()->where('status', 0);
+    // }
 }

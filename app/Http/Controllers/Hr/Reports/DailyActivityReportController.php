@@ -461,7 +461,7 @@ class DailyActivityReportController extends Controller
                 $emp_day = $request['date'];
                 $attData = DB::table('hr_as_basic_info as emp');
                 if ($emp_day == date('Y-m-d')) {
-                    $attData->where('emp.as_status', 1);
+                    $attData->whereIn('emp.as_status', [1,6]);
                 } else {
                     $attData->where('emp.as_doj', '<=', $emp_day)
                         ->where(function ($p) use ($emp_day) {

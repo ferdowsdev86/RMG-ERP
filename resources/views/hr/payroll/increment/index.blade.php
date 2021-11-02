@@ -16,6 +16,7 @@
 				<li class="active"> Increment </li>
                 <li class="top-nav-btn">
                     <a href="{{url('hr/payroll/increment-list')}}" class="btn btn-sm btn-primary pull-right"><i class="fa fa-list"></i> Increment List</a>
+                    
                 </li>
 			</ul><!-- /.breadcrumb --> 
 		</div>

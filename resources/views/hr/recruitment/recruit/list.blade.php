@@ -52,7 +52,7 @@
          <div class="panel">
             <div class="panel-heading">
                   <h6 >Recruitment List
-                    <a href="{{url('hr/recruitment/recruit/create')}}" class="btn btn-primary pull-right">New Recruit</a>
+                    <a href="{{url('hr/recruitment/recruit/create')}}" class="btn btn-primary pull-right"><i class="fa fa-plus"></i> New Recruit</a>
                   </h6>
             </div>
             <div class="panel-body">

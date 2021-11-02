@@ -446,6 +446,19 @@ class EmployeeController extends Controller
                 $return .= "</div>";
                 return $return;
             })
+            ->editColumn('bangla_info', function ($user) {
+                if($user->hr_bn_associate_name == null){
+                    return 'No';
+                }
+                return "Yes";
+            })
+            
+            ->editColumn('benefit_info', function ($user) {
+                if($user->ben_current_salary == null){
+                    return 'No';
+                }
+                return "Yes";
+            })
             ->rawColumns([
                 
                 'as_status',
@@ -525,8 +538,10 @@ class EmployeeController extends Controller
                 }
                 if($request->as_status == 6){
                     $query->where('b.as_status', '=', $request->as_status);
-                }else{
+                }elseif($request->as_status == 1){
                     $query->where('b.as_status', '=', 1); 
+                }else{
+                    $query->whereIn('b.as_status', [1,6]); 
                 }
                 if($request->doj_from != ""){
                     $query->where('b.as_doj', '>=', $request->doj_from);
@@ -542,7 +557,7 @@ class EmployeeController extends Controller
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             ->orderBy('ben.ben_current_salary','DESC')
             ->get();
-        // dd($data);
+        
         $perm = false;
         if(auth()->user()->can('Manage Employee') || auth()->user()->hasRole('Super Admin')){
             $perm = true; 

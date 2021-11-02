@@ -2,6 +2,11 @@
 @section('title', 'Recruitment Process')
 @push('css')
    <link rel="stylesheet" href="{{ asset('assets/css/recruitment.css')}}">
+   <style>
+       .form-card-details {
+            max-height: calc(100vh - 30px); overflow-y: auto;
+        }
+   </style>
 @endpush
 @section('main-content')
    <div class="row">
@@ -54,7 +59,7 @@
                                        </div>
                                     </div>
                                     <div class="row form-card-details pt-3">
-                                        <div class="col-sm-4">
+                                        <div class="col-sm-5">
                                             <div class="form-group has-float-label has-required">
                                               <input type="text" class="form-control @error('worker_name') is-invalid @enderror" id="associate-name" name="worker_name" placeholder="Type Associate Name" required="required" value="{{ old('worker_name') }}" autocomplete="off" />
                                               <label for="associate-name">Associate Name</label>
@@ -120,18 +125,36 @@
                                              </span>
                                            @enderror
                                            
-                                           
-                                         <div class="form-group ">
-                                             <label  for="as_cv">CV Upload<span class="text-danger"> (pdf|doc|docx|jpg|jpeg|png)</span> </label>
+                                            <div class="form-group has-float-label select-search-group">
+                                                 {{ Form::select('education_level_id', $levelList, null, ['placeholder'=>'Select Education Level', 'id'=>'education_level_id']) }}
+                                                 <label for="education_level_id"> Education Level </label>
+                                            </div>
+                                            <div class="form-group has-float-label">
+                                                 
+                                                 <input name="education_institute_name" type="text" id="education_institute_name" placeholder="Institute Name" class="form-control"/>
+                                                 <label for="education_institute_name">Institute Name </label>
+                                            </div>
+                                            <div class="form-group has-float-label">
+                                                  <input type="text" class="form-control @error('last_org') is-invalid @enderror" id="last-org" value="{{ old('last_org') }}" name="last_org" placeholder="Type Last Organization Name" autocomplete="off" />
+                                                  <label for="last-org">Last Organization</label>
+                                            </div>
+                                            @error('last_org')
+                                                 <span class="invalid-feedback" role="alert">
+                                                     <strong>{{ $message }}</strong>
+                                                 </span>
+                                            @enderror 
+                                            <div class="form-group ">
+                                                <label  for="as_cv">CV Upload<span class="text-danger"> (pdf|doc|docx|jpg|jpeg|png)</span> </label>
                                                  
                                                  <div class="file-zone-emp">
                                                      <input name="cv" type="file" class="" id="as_cv">
                                                      <span id="file_upload_error5" class="red" style="display: none; font-size: 13px;">Only <strong>docx, doc, pdf, jpeg, jpg or png </strong>type file supported(<1MB).</span>
                                                  </div>
-                                         </div>
+                                            </div>
                                         </div>
+                                        <div class="col-sm-2"></div>
                                         <!-- basic location-->
-                                        <div class="col-sm-4">
+                                        <div class="col-sm-5">
                                            <div class="form-group has-float-label has-required select-search-group">
                                               <select name="worker_unit_id" class="form-control capitalize select-search @error('worker_unit_id') is-invalid @enderror" id="unit" required="">
                                                  <option selected="" disabled="" value="">Choose...</option>
@@ -197,26 +220,6 @@
                                                  <strong>{{ $message }}</strong>
                                              </span>
                                            @enderror
-                                           <div class="form-group has-float-label select-search-group">
-                                             {{ Form::select('education_level_id', $levelList, null, ['placeholder'=>'Select Education Level', 'id'=>'education_level_id']) }}
-                                             <label for="education_level_id"> Education Level </label>
-                                         </div>
-                                         <div class="form-group has-float-label">
-                                             
-                                             <input name="education_institute_name" type="text" id="education_institute_name" placeholder="Institute Name" class="form-control"/>
-                                             <label for="education_institute_name">Institute Name </label>
-                                         </div>
-                                          <div class="form-group has-float-label">
-                                              <input type="text" class="form-control @error('last_org') is-invalid @enderror" id="last-org" value="{{ old('last_org') }}" name="last_org" placeholder="Type Last Organization Name" autocomplete="off" />
-                                              <label for="last-org">Last Organization</label>
-                                           </div>
-                                           @error('last_org')
-                                             <span class="invalid-feedback" role="alert">
-                                                 <strong>{{ $message }}</strong>
-                                             </span>
-                                           @enderror 
-                                        </div>
-                                        <div class="col-sm-4">
                                            <div class="form-group has-float-label has-required select-search-group">
                                               <select name="worker_emp_type_id" class="form-control capitalize select-search @error('worker_emp_type_id') is-invalid @enderror" id="employeeType" required="" onchange="employeeTypeWiseDesignation(this.value)">
                                                  <option selected="" disabled="" value="">Choose...</option>
@@ -253,8 +256,8 @@
                                                  <strong>{{ $message }}</strong>
                                              </span>
                                            @enderror
-
-                                           <div class="form-group has-float-label">
+                                           <input type="hidden" name="as_oracle_code" value="{{ old('as_oracle_code') }}" />
+                                           {{-- <div class="form-group has-float-label">
                                               <input type="text" class="form-control @error('as_oracle_code') is-invalid @enderror" id="oracleId" name="as_oracle_code" placeholder="Type Oracle ID" value="{{ old('as_oracle_code') }}" autocomplete="off" />
                                               <label for="oracleId">Oracle ID</label>
                                            </div>
@@ -262,7 +265,7 @@
                                              <span class="invalid-feedback" role="alert">
                                                  <strong>{{ $message }}</strong>
                                              </span>
-                                           @enderror
+                                           @enderror --}}
 
                                            <div class="form-group has-float-label">
                                               <input type="text" class="form-control @error('as_rfid') is-invalid @enderror" id="rfId" name="as_rfid" value="{{ old('as_rfid') }}" placeholder="Type RFID" autocomplete="off" />
@@ -275,7 +278,7 @@
                                            @enderror
 
                                            <div class="form-group has-float-label">
-                                              <input type="number" class="form-control @error('worker_salary') is-invalid @enderror" id="worker_salary" name="worker_salary" value="{{ old('worker_salary') }}" placeholder="Type Propose Salary" autocomplete="off" />
+                                              <input type="number" class="form-control @error('worker_salary') is-invalid @enderror" id="worker_salary" name="worker_salary" value="{{ old('worker_salary')??0 }}" placeholder="Type Propose Salary" autocomplete="off" />
                                               <label for="worker_salary">Propose Salary</label>
                                            </div>
                                            @error('worker_salary')
@@ -715,19 +718,19 @@
                     contentType: false,
                     success: function(response)
                     {
-                     console.log(response);
-                     // $.notify(response.message, {
-                     //    type: response.type,
-                     //    allow_dismiss: true,
-                     //    delay: 100,
-                     //    z_index: 1031,
-                     //    timer: 300
-                     // });
-                     // if(response.type === 'success'){
-                     //    setTimeout(function() {
-                     //       window.location.href=response.url;
-                     //    }, 500);
-                     // }
+                     // console.log(response);
+                     $.notify(response.message, {
+                        type: response.type,
+                        allow_dismiss: true,
+                        delay: 100,
+                        z_index: 1031,
+                        timer: 300
+                     });
+                     if(response.type === 'success'){
+                        setTimeout(function() {
+                           window.location.href=response.url;
+                        }, 500);
+                     }
                     },
                     error: function (reject) {
                         console.log(reject);

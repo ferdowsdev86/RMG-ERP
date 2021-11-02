@@ -1,5 +1,6 @@
-@extends('merch.index')
-@section('content')
+@extends('merch.layout')
+@section('title', 'Performa Invoice View')
+@section('main-content')
 @push('css')
 <style type="text/css">
 td input[type=text], input[type=number], .text-custom-style {
@@ -32,6 +33,19 @@ input[type=number]{border:1px solid #d1d1d1;}
 	font-weight: bold;
 }
 
+
+.border-right-none{
+    border-right-style: hidden !important;
+}
+
+.border-left-none{
+    border-right-style: hidden !important;
+}
+
+.border-bottom-none{
+    border-bottom-style: hidden !important;
+}
+
 </style>
 @endpush
 
@@ -53,77 +67,44 @@ input[type=number]{border:1px solid #d1d1d1;}
         
                 <!-- 1st ROW -->
                 <div class="row">
-                    <div class="col-sm-12">
+                    <div class="col-sm-12 ">
+                        
                     	<div class="panel panel-info">
 			                <div class="panel-heading page-headline-bar"><h5> Proforma Invoice</h5> </div>
-                            <div class="panel-body">
-                                <div class="col-sm-4">
-                                    <div class="profile-user-info">
-                                        <div class="profile-info-row">
-                                            <div class="profile-info-name"> PI No </div>
-                                            <div class="profile-info-value">
-                                                <span> {{$piMaster->pi_no}} </span>
-                                            </div>
-                                        </div>
-                                        <div class="profile-info-row">
-                                            <div class="profile-info-name"> PI Qty </div>
-                                            <div class="profile-info-value">
-                                                <span> {{$piMaster->total_pi_qty}} </span>
-                                            </div>
-                                        </div>
-                                        <div class="profile-info-row">
-                                            <div class="profile-info-name"> Booking No : </div>
-                                            <div class="profile-info-value">
-                                                <span> {!!$poText!!}  </span>
-                                            </div>
-                                        </div>
-                                    </div>  
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <div class="panel-body">
+                                        <table class="table table-bordered">
+                                            <tr class="border-bottom-none">
+                                                <th class="border-right-none">Unit</th>
+                                                <td class="border-left-none">: {{ $unitList[$piMaster->unit_id]??'' }}</td>
+                                                <th class="border-right-none">Pi No</th>
+                                                <td class="">: {{ $piMaster->pi_no??'' }}</td>  
+                                            </tr>
+                                            <tr class="border-bottom-none">
+                                                <th class="border-right-none">Buyer</th>
+                                                <td class="border-left-none">: {{ $buyerList[$piMaster->mr_buyer_b_id]??'' }}</td>
+                                                <th class="border-right-none">Pi Qty</th>
+                                                <td>: {{ $piMaster->total_pi_qty??'' }}</td>
+                                            </tr>
+                                            <tr class="border-bottom-none">
+                                                <th class="border-right-none">Supplier</th>
+                                                <td class="border-left-none">: {{ $piDetails[0]->sup_name??'' }}</td>
+                                                <th class="border-right-none">Status</th>
+                                                <td>: {{ $piMaster->pi_status??'' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="border-right-none">Category</th>
+                                                <td class="border-left-none">: {{ $piMaster->pi_category??'' }}</td>
+                                                <th class="border-right-none">Ship Mode</th>
+                                                <td>: {{ $piMaster->ship_mode??'' }}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
                                 </div>
-                                <div class="col-sm-4">
-                                    <div class="profile-user-info">
-                                        <div class="profile-info-row">
-                                            <div class="profile-info-name"> Unit</div>
-                                            <div class="profile-info-value">
-                                                <span> {{$unit}} </span>
-                                            </div>
-                                        </div>
-                                        <div class="profile-info-row">
-                                            <div class="profile-info-name"> Buyer </div>
-                                            <div class="profile-info-value">
-                                                <span> {{$buyer}} </span>
-                                            </div>
-                                        </div>
-                                        <div class="profile-info-row">
-                                            <div class="profile-info-name"> Supplier </div>
-                                            <div class="profile-info-value">
-                                                <span> {{$supplier}} </span>
-                                            </div>
-                                        </div>
-                                    </div>  
-                                </div>
-                                <div class="col-sm-4">
-                                    <div class="profile-user-info">
-                                        <div class="profile-info-row">
-                                            <div class="profile-info-name"> Category </div>
-                                            <div class="profile-info-value">
-                                                <span> {{$piMaster->pi_category}} </span>
-                                            </div>
-                                        </div>
-                                        <div class="profile-info-row">
-                                            <div class="profile-info-name"> Ship Mode</div>
-                                            <div class="profile-info-value">
-                                                <span> {{$piMaster->ship_mode}} </span>
-                                            </div>
-                                        </div>
-                                        <div class="profile-info-row">
-                                            <div class="profile-info-name"> Status</div>
-                                            <div class="profile-info-value">
-                                                <span> {{$piMaster->pi_status}} </span>
-                                            </div>
-                                        </div>
-                                    </div>  
-                                </div>
+                                <div class="col-sm-6"></div>
                             </div>
+                            
 
 	                    </div>
                     </div>
@@ -148,7 +129,6 @@ input[type=number]{border:1px solid #d1d1d1;}
                                             & Extra (%)</th>
 											<th>Uom</th>
 											<th>Unit Price</th>
-                                            <th>New Unit Price</th>
 											<th>Color</th>
 											<th>Size</th>
 		                                    <th>Currency</th>
@@ -160,25 +140,67 @@ input[type=number]{border:1px solid #d1d1d1;}
 		                            </thead>
 		                            {{-- fabric category --}}
 		                            <tbody id="supplier_order_item_list">
-		                            	{!!$itemTable!!}
+		                            	@foreach ($piDetails as $pi)
+                                            <tr>
+                                                <td>{{ $pi->booking_id??'' }}</td>
+                                                <td>{{ $pi->mcat_name??'' }}</td>
+                                                <td>{{ $pi->item_name??'' }}</td>
+                                                <td>{{ $pi->art_name??'' }}</td>
+                                                <td>{{ $pi->sup_name??'' }}</td>
+                                                <td>{{ $pi->consumption??'' }}</td>
+                                                <td>{{ $pi->uom??'' }}</td>
+                                                <td>{{ $pi->booking_unit_price??'' }}</td>
+                                                <td>{{ $pi->clr_name??'' }}</td>
+                                                <td>{{ $pi->size??'' }}</td>
+                                                <td>{{ $pi->currency??'' }}</td>
+                                                <td class="
+                                                    @if($pi->mcat_name == 'Fabric')
+                                                        fab_booking_qty
+                                                    @elseif ($pi->mcat_name == 'Sewing Accessories')
+                                                    sw_booking_qty
+                                                    @elseif ($pi->mcat_name == 'Finishing Accessories')
+                                                    fin_booking_qty
+                                                    @endif
+                                                    ">{{ $pi->booking_qty??'' }}</td>
+                                                <td class="
+                                                    @if($pi->mcat_name == 'Fabric')
+                                                        fab_pi_qty
+                                                    @elseif ($pi->mcat_name == 'Sewing Accessories')
+                                                        sw_pi_qty
+                                                    @elseif ($pi->mcat_name == 'Finishing Accessories')
+                                                        fin_pi_qty
+                                                    @endif
+                                                    ">{{ $pi->total_booked??'' }}</td>
+                                                <td class="
+                                                    @if($pi->mcat_name == 'Fabric')
+                                                        fab_pi_value
+                                                    @elseif ($pi->mcat_name == 'Sewing Accessories')
+                                                        sw_pi_value
+                                                    @elseif ($pi->mcat_name == 'Finishing Accessories')
+                                                        fin_pi_value
+                                                    @endif
+                                                    ">{{ $pi->booking_value??'' }}</td>
+                                                <td>{{ $pi->delivery_date??'' }}</td>
+                                            </tr>
+                                        @endforeach
 		                            </tbody>
 		                            <tfoot class="sum-tfoot" style="text-align: right;">
 		                            	<tr class="tr_visible">
-			                               <td colspan="12" style="text-align: right;">Total Fabric</td>
+			                               <td colspan="11" style="text-align: right;">Total Fabric</td>
 			                               <td id="fab_total_booking_qty">0</td>
 			                               <td id="fab_total_pi_qty">0</td>
 			                               <td id="fab_total_pi_value">0</td>
 			                               <td></td>
 			                            </tr>
 		                            	<tr class="tr_visible" style="text-align: right;"> 
-			                               <td colspan="12" style="text-align: right;">Total Sewing Accessories</td>
+			                               <td colspan="11" style="text-align: right;">Total Sewing Accessories</td>
 			                               <td id="sw_total_booking_qty">0</td>
 			                               <td id="sw_total_pi_qty">0</td>
 			                               <td id="sw_total_pi_value">0</td>
 			                               <td></td>
 			                            </tr>
 		                            	<tr class="tr_visible" style="text-align: right;">
-			                               <td colspan="12" style="text-align: right;">Total Finishing Accessories</td>
+			                               <td colspan="11" style="text-align: right;">Total Finishing Accessories</td>
 			                               <td id="fin_total_booking_qty">0</td>
 			                               <td id="fin_total_pi_qty">0</td>
 			                               <td id="fin_total_pi_value">0</td>
@@ -186,7 +208,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 			                            </tr>
 
 			                            <tr class="tr_visible" style="text-align: right;">
-			                               <td colspan="12" style="text-align: right;">Grand Total</td>
+			                               <td colspan="11" style="text-align: right;">Grand Total</td>
 			                               <td id="grand_total_booking_qty">0</td>
 			                               <td id="grand_total_pi_qty">0</td>
 			                               <td id="grand_total_pi_value">0 </td>
@@ -230,47 +252,47 @@ function calculateSubTotal(){
     var grand_total_pi_value = 0;
     //fabric booking total quantity
     $(".fab_booking_qty").each(function(i, v) {
-        fab_total_booking_qty = parseFloat(parseFloat(fab_total_booking_qty)+parseFloat($(this).val())).toFixed(6);
+        fab_total_booking_qty = parseFloat(parseFloat(fab_total_booking_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //sewing booking total quantity
     $(".sw_booking_qty").each(function(i, v) {
-        sw_total_booking_qty = parseFloat(parseFloat(sw_total_booking_qty)+parseFloat($(this).val())).toFixed(6);
+        sw_total_booking_qty = parseFloat(parseFloat(sw_total_booking_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //finishing booking total quantity
     $(".fin_booking_qty").each(function(i, v) {
-        fin_total_booking_qty = parseFloat(parseFloat(fin_total_booking_qty)+parseFloat($(this).val())).toFixed(6);
+        fin_total_booking_qty = parseFloat(parseFloat(fin_total_booking_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //fabric PI total quantity
     $(".fab_pi_qty").each(function(i, v) {
-        fab_pi_qty = parseFloat(parseFloat(fab_pi_qty)+parseFloat($(this).val())).toFixed(6);
+        fab_pi_qty = parseFloat(parseFloat(fab_pi_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //sewing PI total quantity
     $(".sw_pi_qty").each(function(i, v) {
-        sw_pi_qty = parseFloat(parseFloat(sw_pi_qty)+parseFloat($(this).val())).toFixed(6);
+        sw_pi_qty = parseFloat(parseFloat(sw_pi_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //finishing PI total quantity
     $(".fin_pi_qty").each(function(i, v) {
-        fin_pi_qty = parseFloat(parseFloat(fin_pi_qty)+parseFloat($(this).val())).toFixed(6);
+        fin_pi_qty = parseFloat(parseFloat(fin_pi_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //fabric PI total value
     $(".fab_pi_value").each(function(i, v) {
-        fab_pi_value = parseFloat(parseFloat(fab_pi_value)+parseFloat($(this).val())).toFixed(6);
+        fab_pi_value = parseFloat(parseFloat(fab_pi_value)+parseFloat($(this).text())).toFixed(6);
     });
 
     //sewing PI total value
     $(".sw_pi_value").each(function(i, v) {
-        sw_pi_value = parseFloat(parseFloat(sw_pi_value)+parseFloat($(this).val())).toFixed(6);
+        sw_pi_value = parseFloat(parseFloat(sw_pi_value)+parseFloat($(this).text())).toFixed(6);
     });
 
     //finishing PI total value
     $(".fin_pi_value").each(function(i, v) {
-        fin_pi_value = parseFloat(parseFloat(fin_pi_value)+parseFloat($(this).val())).toFixed(6);
+        fin_pi_value = parseFloat(parseFloat(fin_pi_value)+parseFloat($(this).text())).toFixed(6);
     });
 
     //grand

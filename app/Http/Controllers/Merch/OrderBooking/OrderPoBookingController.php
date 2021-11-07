@@ -44,8 +44,10 @@ class OrderPoBookingController extends Controller
 			$buyerList = collect(buyer_by_id())->pluck('b_name', 'b_id');
 
 			$prdtypList = ProductType::pluck('prd_type_name', 'prd_type_id');
+			$bookingList = DB::table('mr_booking')->distinct('mr_booking_id')->pluck('mr_booking_id','mr_booking_id');
+			//  dd($bookingList);
 
-			return view("merch.order_booking.order_po_booking.order_po_booking_list", compact('unitList','buyerList','prdtypList'));
+			return view("merch.order_booking.order_po_booking.order_po_booking_list", compact('unitList','buyerList','prdtypList','bookingList'));
 
 		} catch(\Exception $e) {
 			return $e->getMessage();

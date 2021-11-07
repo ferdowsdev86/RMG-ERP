@@ -4,12 +4,22 @@
 @section('main-content')
 @push('css')
 <style type="text/css">
-    {{-- removing the links in print and adding each page header --}}
-    a[href]:after { content: none !important; }
-    thead {display: table-header-group;}
+    {
+            {
+            -- removing the links in print and adding each page header --
+        }
+    }
+
+    a[href]:after {
+        content: none !important;
+    }
+
+    thead {
+        display: table-header-group;
+    }
 
     /*making place holder custom*/
-    input::-webkit-input-placeholder {
+    /* input::-webkit-input-placeholder {
         color: black;
         font-weight: bold;
         font-size: 12px;
@@ -23,35 +33,66 @@
         color: black;
         font-weight: bold;
         font-size: 12px;
+    } */
+    /* .select2 {
+        width: 130px !important;
+    } */
+
+    .input-group .select2-container--default{
+        width: 135px !important;
     }
-    th{
+    .input-group span .selection .select2-selection {
+        border-radius: 5px 0px 0px 5px !important;
+
+    }
+
+    th {
         font-size: 12px;
         font-weight: bold;
     }
-    .dropdown-menu{
-      min-width: 60px !important;
+
+    .dropdown-menu {
+        min-width: 60px !important;
     }
 
-    .dropdown-toggle::after{
-      display: none;
-      content: "none";
+    .dropdown-toggle::after {
+        display: none;
+        content: "none";
     }
 </style>
 @endpush
 <div class="main-content">
-	<div class="main-content-inner">
-		<div class="breadcrumbs ace-save-state" id="breadcrumbs">
-			<ul class="breadcrumb">
-				<li>
-					<i class="ace-icon fa fa-home home-icon"></i>
-					<a href="#">Order Booking</a>
-				</li>
-				<li class="active">Order Booking List</li>
-                <li class="top-nav-btn">
-                    <a type="button" class="btn btn-primary btn-xs" href="{{ url('merch/order_po_booking/showForm') }}">Add Order Booking</a>
+    <div class="main-content-inner">
+        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+            <ul class="breadcrumb" style="padding-bottom:10px;">
+                <li>
+                    <i class="ace-icon fa fa-home home-icon"></i>
+                    <a href="#">Order Booking</a>
                 </li>
-			</ul><!-- /.breadcrumb -->
-		</div>
+                <li class="active">Order Booking List</li>
+                <li class="top-nav-btn">
+                    <div class="input-group">
+                        {{ Form::select('bookin_no', $bookingList, null, ['placeholder'=>'Booking Number',
+                        'id'=>'booking_no', 'class'=> 'select2-selection-custom ']) }}
+                        {{-- <input type="text" class="border border-dark rounded-left" placeholder="Booking Number"
+                            aria-label="Booking Number" aria-describedby="basic-addon2"> --}}
+                        <div class="input-group-append">
+                            <button class="btn btn-info fa fa-eye" type="button" style="font-size:14px;"
+                                data-toggle="tooltip" data-placement="bottom" title="View"></button>
+                            <button class="btn btn-success fa fa-pencil" type="button" style="font-size:14px;"
+                                data-toggle="tooltip" data-placement="bottom" title="Edit"></button>
+                            <a type="button" class="btn btn-primary las la-plus"
+                                href="{{ url('merch/order_po_booking/showForm') }}" data-toggle="tooltip"
+                                data-placement="bottom" title="Create Booking" style="font-size:17px; "></a>
+                        </div>
+                    </div>
+                </li>
+
+
+
+            </ul><!-- /.breadcrumb -->
+
+        </div>
 
         @include('inc/message')
         <div class="panel">
@@ -59,7 +100,8 @@
             <div class="panel-body">
 
                 <div class="worker-list">
-                    <table id="dataTables" class="table table-striped table-bordered table-responsive" style="display: block; white-space: nowrap; overflow-x: auto; width: 100%;">
+                    <table id="dataTables" class="table table-striped table-bordered table-responsive"
+                        style="display: block; white-space: nowrap; overflow-x: auto; width: 100%;">
                         <thead>
                             <tr class="warning">
                                 <th width="15%">Sl</th>
@@ -81,10 +123,13 @@
                 </div>
             </div><!-- /.Widget Body -->
         </div><!-- /.row -->
-	</div>
+    </div>
 </div>
 <script type="text/javascript">
-$(document).ready(function() {
+    $(document).ready(function() {
+    $(function () {
+  $('[data-toggle="tooltip"]').tooltip()
+})
     var searchable = [1,2,3];
     // var selectable = [2];
 

@@ -70,10 +70,10 @@
                     <a href="#">Order Booking</a>
                 </li>
                 <li class="active">Order Booking List</li>
-                <li class="top-nav-btn"><a type="button" class="btn btn-primary las la-plus"
+                {{-- <li class="top-nav-btn"><a type="button" class="btn btn-primary las la-plus"
                     href="{{ url('merch/order_po_booking/showForm') }}" data-toggle="tooltip"
-                    data-placement="bottom" title="Create Booking" style="font-size:17px; "></a></li>
-                {{-- <li class="top-nav-btn">
+                    data-placement="bottom" title="Create Booking" style="font-size:17px; "></a></li> --}}
+                <li class="top-nav-btn">
                     <div class="input-group">
                         {{ Form::select('bookin_no', $bookingList, null, ['placeholder'=>'Booking Number',
                         'id'=>'booking_no', 'class'=> 'select2-selection-custom', 'id'=>'booking_no']) }}
@@ -88,7 +88,7 @@
                                 data-placement="bottom" title="Create Booking" style="font-size:17px; "></a>
                         </div>
                     </div>
-                </li> --}}
+                </li>
 
 
 
@@ -253,11 +253,24 @@ $(document).ready(function() {
     });
 
     $("#booking_view").click(function(){
-        alert("view clicked");
+        if (!$("#booking_no").val()) {
+            alert('Please select any booking no');
+        }else{
+            var booking_no = $("#booking_no").val();
+            window.location.href = "{{ url('merch/order_po_booking/booking_report/')}}"+'/'+booking_no;
+        }
+        
     });
     $("#booking_edit").click(function(){
-        alert("edit clicked");
+        if (!$("#booking_no").val()) {
+            alert('please enter booking no');
+        }else{
+            var booking_no = $("#booking_no").val(); 
+            window.location.href = "{{ url('merch/order_po_booking/edit/')}}"+'/'+booking_no;
+        }
     });
+
+    
 });
 </script>
 @endsection

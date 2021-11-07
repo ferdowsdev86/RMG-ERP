@@ -117,7 +117,7 @@
                                 <th width="15%">Booking <br>Unit Price</th>
                                 <th width="15%">Booking <br>Value</th>
                                 <th width="15%">Delivery Date</th>
-                                <th width="15%">Action</th>
+                              
                             </tr>
                         </thead>
 
@@ -212,8 +212,7 @@ $(document).ready(function() {
             { data: 'booking_qty', name: 'booking_qty' },
             { data: 'booking_unit_price', name: 'booking_unit_price' },
             { data: 'booking_value', name: 'booking_value' },
-            { data: 'order_delivery_date', name: 'order_delivery_date' },
-            { data: 'action', name: 'action', orderable: false, searchable: false }
+            { data: 'order_delivery_date', name: 'order_delivery_date' }
         ],
         initComplete: function () {
             var api =  this.api();

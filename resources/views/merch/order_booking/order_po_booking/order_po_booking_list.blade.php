@@ -70,23 +70,25 @@
                     <a href="#">Order Booking</a>
                 </li>
                 <li class="active">Order Booking List</li>
-                <li class="top-nav-btn">
+                <li class="top-nav-btn"><a type="button" class="btn btn-primary las la-plus"
+                    href="{{ url('merch/order_po_booking/showForm') }}" data-toggle="tooltip"
+                    data-placement="bottom" title="Create Booking" style="font-size:17px; "></a></li>
+                {{-- <li class="top-nav-btn">
                     <div class="input-group">
                         {{ Form::select('bookin_no', $bookingList, null, ['placeholder'=>'Booking Number',
-                        'id'=>'booking_no', 'class'=> 'select2-selection-custom ']) }}
-                        {{-- <input type="text" class="border border-dark rounded-left" placeholder="Booking Number"
-                            aria-label="Booking Number" aria-describedby="basic-addon2"> --}}
+                        'id'=>'booking_no', 'class'=> 'select2-selection-custom', 'id'=>'booking_no']) }}
+                        
                         <div class="input-group-append">
-                            <button class="btn btn-info fa fa-eye" type="button" style="font-size:14px;"
+                            <button class="btn btn-info fa fa-eye" id="booking_view" type="button" style="font-size:14px;"
                                 data-toggle="tooltip" data-placement="bottom" title="View"></button>
-                            <button class="btn btn-success fa fa-pencil" type="button" style="font-size:14px;"
+                            <button class="btn btn-success fa fa-pencil" id="booking_edit" type="button" style="font-size:14px;"
                                 data-toggle="tooltip" data-placement="bottom" title="Edit"></button>
                             <a type="button" class="btn btn-primary las la-plus"
                                 href="{{ url('merch/order_po_booking/showForm') }}" data-toggle="tooltip"
                                 data-placement="bottom" title="Create Booking" style="font-size:17px; "></a>
                         </div>
                     </div>
-                </li>
+                </li> --}}
 
 
 
@@ -126,10 +128,10 @@
     </div>
 </div>
 <script type="text/javascript">
-    $(document).ready(function() {
+$(document).ready(function() {
     $(function () {
-  $('[data-toggle="tooltip"]').tooltip()
-})
+        $('[data-toggle="tooltip"]').tooltip()
+    })
     var searchable = [1,2,3];
     // var selectable = [2];
 
@@ -248,6 +250,13 @@
             //     });
             // });
         }
+    });
+
+    $("#booking_view").click(function(){
+        alert("view clicked");
+    });
+    $("#booking_edit").click(function(){
+        alert("edit clicked");
     });
 });
 </script>

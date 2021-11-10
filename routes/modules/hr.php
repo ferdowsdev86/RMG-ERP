@@ -51,6 +51,11 @@ Route::group(['prefix' => 'hr','namespace' => 'Hr'], function(){
 		Route::post('update-step-recruitment/{type}', 'RecruitController@recruitUpdate');
 		// approval process
 		Route::get('migrate-approval/{id}', 'RecruitApprovalProcessController@migrateProcess');
+
+		Route::get('recruit-approval', 'RecruitApprovalProcessController@index');
+		Route::get('recruit-approval-list', 'RecruitApprovalProcessController@list');
+		Route::get('recruit-single-approval-view/{id}', 'RecruitApprovalProcessController@singleView');
+		Route::post('recruit-bulk-process-approval', 'RecruitApprovalProcessController@migrateBulkProcess');
 		
 	});
 

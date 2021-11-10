@@ -21,6 +21,7 @@ use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\YearlyHolyDay;
 use App\Repository\Hr\AttDataProcessRepository;
 use App\Repository\Hr\AttendanceProcessRepository;
+use App\Repository\Hr\RecruitmentRepository;
 use App\Repository\Hr\SalaryRepository;
 use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
@@ -32,17 +33,19 @@ use Spatie\Activitylog\Models\Activity;
 
 class TestXYZController extends Controller
 {
-    protected $attProcess;
-    protected $salary;
-    protected $shiftRepository;
-    protected $attDataProcess;
+    public $attProcess;
+    public $salary;
+    public $shiftRepository;
+    public $attDataProcess;
+    public $recruit;
 
-    function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository, AttDataProcessRepository $attDataProcess)
+    function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository, AttDataProcessRepository $attDataProcess, RecruitmentRepository $recruit)
     {
         $this->attProcess = $attProcess;
         $this->salary = $salary;
         $this->shiftRepository = $shiftRepository;
         $this->attDataProcess = $attDataProcess;
+        $this->recruit = $recruit;
     }
     public function rfidUpdate()
     {
@@ -53,7 +56,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->designationGradeOnUpdate();
+        return $this->salaryBankCashStatus();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -539,6 +542,75 @@ class TestXYZController extends Controller
             return $e->getMessage();
         }
 
+    }
+    public function manualBillEntry($value='')
+    {
+        $as_id = 971;
+        $date = '2021-10-';
+        $data = [];
+        $insert = [];
+        $getBill = DB::table('hr_bill')
+            ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
+            ->whereBetween('bill_date', ['2021-10-18', '2021-10-31'])
+            ->where('bill_type', 1)
+            ->where('as_id', $as_id)
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+
+        for ($i=18; $i <= 31; $i++) { 
+            $day = date('Y-m-d', strtotime($date.$i));
+            $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+            $getatt = DB::table('hr_attendance_mbm AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location')
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
+            ->join('hr_shift AS s', function($q){
+                $q->on('s.hr_shift_code', 'm.hr_shift_code');
+            })
+            ->where('m.as_id', $as_id)
+            ->where('m.in_date', $day)
+            ->where('m.out_time', '>', $day.' 20:44:59')
+            ->where('in_time', '<', $day.' 11:00:00')
+            ->where('s.hr_shift_night_flag', 0)
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+
+            foreach ($getatt as $att) {
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
+
+                     $data[] = $att;
+                    $insert[] = [
+                        'as_id' => $att->as_id,
+                        'bill_date' => $att->in_date,
+                        'bill_type' => 1,
+                        'amount' => 20,
+                        'pay_status' => 0
+                    ];
+                
+                }
+                elseif(isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type == 1){
+                   // $data[] = $att;
+                    // DB::table('hr_bill')
+                    // ->where('bill_date', $att->in_date)
+                    // ->where('as_id', $att->as_id)
+                    // ->delete();
+                    
+                }
+            }
+
+        }
+
+        return ($insert);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        return 'success';
     }
     public function annaBillCheck()
     {
@@ -2455,61 +2527,7 @@ class TestXYZController extends Controller
     }
 
     public function unitTransfer(){
-        $getData = array(
-            '21A109009N' => array('Line' => '26'),
-            '21C110484N' => array('Line' => '22'),
-            '21C110591N' => array('Line' => '26'),
-            '21C110593N' => array('Line' => '24'),
-            '21C111147N' => array('Line' => '24'),
-            '21D111208N' => array('Line' => '22'),
-            '21D111312N' => array('Line' => '22'),
-            '21E111697N' => array('Line' => '23'),
-            '21E111728N' => array('Line' => '23'),
-            '21E111782N' => array('Line' => '21'),
-            '21E111881N' => array('Line' => '23'),
-            '21F112965N' => array('Line' => '24'),
-            '21F113239N' => array('Line' => '26'),
-            '21F113392N' => array('Line' => '26'),
-            '21F113429N' => array('Line' => '24'),
-            '21F113433N' => array('Line' => '21'),
-            '21H113937N' => array('Line' => '24'),
-            '21H114130N' => array('Line' => '24'),
-            '18J100517N' => array('Line' => '26'),
-            '20K106799N' => array('Line' => '21'),
-            '20K106850N' => array('Line' => '23'),
-            '19F100717N' => array('Line' => '26'),
-            '19M106576N' => array('Line' => '24'),
-            '19F101187N' => array('Line' => '26'),
-            '89M100566N' => array('Line' => '24'),
-            '20M108385N' => array('Line' => '26'),
-            '20M108397N' => array('Line' => '21'),
-            '19J101231N' => array('Line' => '26'),
-            '20M108626N' => array('Line' => '21'),
-            '20M108737N' => array('Line' => '26'),
-            '20M108785N' => array('Line' => '23'),
-            '16H100390N' => array('Line' => '26'),
-            '09F100490N' => array('Line' => '22'),
-            '09M100971N' => array('Line' => '22'),
-            '19C101126N' => array('Line' => '23'),
-            '03F100574N' => array('Line' => '22'),
-            '15C100478N' => array('Line' => '26'),
-            '13B100847N' => array('Line' => '22'),
-            '10F100582N' => array('Line' => '24'),
-            '96K101310N' => array('Line' => '26'),
-            '18G100078N' => array('Line' => '22'),
-            '19F100274N' => array('Line' => '23'),
-            '19F100260N' => array('Line' => '23'),
-            '12L100199N' => array('Line' => '24'),
-            '20L108010N' => array('Line' => '26'),
-            '16D100153N' => array('Line' => '26'),
-            '16J100887N' => array('Line' => '26'),
-            '16J100095N' => array('Line' => '21'),
-            '17A101036N' => array('Line' => '21'),
-            '21B109347N' => array('Line' => '25'),
-            '12L101037N' => array('Line' => '24'),
-            '18A100820N' => array('Line' => '23'),
-            '06C100151N' => array('Line' => '21'),
-        );
+        $getData = [];
         $unit = 5;
         $location = 10;
         $da = [];
@@ -3054,244 +3072,7 @@ class TestXYZController extends Controller
         ->get()
         ->keyBy('associate_id');
 
-        $getData = array(
-            '19M107369N' => array('Leave Date' => '29-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '11J105410N' => array('Leave Date' => '29-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '11K105354N' => array('Leave Date' => '21-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17K104225N' => array('Leave Date' => '22-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '15A105431N' => array('Leave Date' => '20-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13J105332N' => array('Leave Date' => '20-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19B105697N' => array('Leave Date' => '20-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107367N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21A109168N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17A500399O' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107387N' => array('Leave Date' => '20-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17J105452N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17L107615N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20L108002N' => array('Leave Date' => '26-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107381N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107415N' => array('Leave Date' => '21-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19J105750N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20K107238N' => array('Leave Date' => '19-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107426N' => array('Leave Date' => '25-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107423N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17G105457N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13L104907N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '15C104856N' => array('Leave Date' => '26-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13H104655N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107392N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17M500714O' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16D105472N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16A105370N' => array('Leave Date' => '27-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '15A105412N' => array('Leave Date' => '19-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21B110400N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '14L105358N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20L107903N' => array('Leave Date' => '20-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16B500765O' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16K105465N' => array('Leave Date' => '26-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21B109400N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21D111397N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107432N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107443N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16A105361N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13L105334N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13K105380N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13E105333N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16A105369N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21A109254N' => array('Leave Date' => '21-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20K106889N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20L107823N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21B110356N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '10J105301N' => array('Leave Date' => '26-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '15C104731N' => array('Leave Date' => '26-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '12L105330N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '12M105121N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13D105439N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '14C104873N' => array('Leave Date' => '23-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18J105575N' => array('Leave Date' => '11-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '12J500743O' => array('Leave Date' => '19-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17E500699O' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18G105656N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13E500738O' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13A105401N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19J500649O' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107413N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20M501100O' => array('Leave Date' => '20-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20L501017O' => array('Leave Date' => '25-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16A500405O' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '14L105390N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20K106888N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '14L104813N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20L107875N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13A105090N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18E105634N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16J500706O' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18E105625N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '15C105386N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '15K104501N' => array('Leave Date' => '25-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17L500697O' => array('Leave Date' => '20-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16K500710O' => array('Leave Date' => '23-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21A109152N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20L107996N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '12M105281N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19F105692N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17K105620N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16J105440N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21A109267N' => array('Leave Date' => '20-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18F104623N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21A109266N' => array('Leave Date' => '26-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20K106872N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18J500614O' => array('Leave Date' => '20-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21B110376N' => array('Leave Date' => '26-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '12L105278N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16A105382N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19L107570N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '15C103146N' => array('Leave Date' => '22-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17G103984N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13J104643N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19J103356N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '12C107628N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21D111393N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107400N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19K105664N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107453N' => array('Leave Date' => '19-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16C105799N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16K105516N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17D103994N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19H105760N' => array('Leave Date' => '25-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21A109095N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '12M107638N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13K105345N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107422N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '11L105291N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19K500659O' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13F105327N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17D105471N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13F105397N' => array('Leave Date' => '26-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21B110264N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13L105377N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '12L105086N' => array('Leave Date' => '19-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '10A105191N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16A105372N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19H105709N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20L108116N' => array('Leave Date' => '26-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19L107569N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107409N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19H105808N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18J104203N' => array('Leave Date' => '21-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21D111392N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18G105646N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21A108975N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '12L105139N' => array('Leave Date' => '20-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19J103421N' => array('Leave Date' => '20-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18M103765N' => array('Leave Date' => '21-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17M105552N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '10B105221N' => array('Leave Date' => '26-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17M105567N' => array('Leave Date' => '23-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16G104316N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18J105322N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107390N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '12J105331N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18E500645O' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107440N' => array('Leave Date' => '27-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16B104881N' => array('Leave Date' => '21-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21A501132O' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16J105435N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16D500685O' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18A104160N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20M108677N' => array('Leave Date' => '27-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17K500478O' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21B501267O' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20L501038O' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '14C105376N' => array('Leave Date' => '26-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '14B104877N' => array('Leave Date' => '21-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '12M105295N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20M501082O' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13B105319N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '15K500751O' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18G104647N' => array('Leave Date' => '26-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '09C500742O' => array('Leave Date' => '21-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13B105321N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18A104164N' => array('Leave Date' => '23-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '11L105350N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21B501175O' => array('Leave Date' => '14-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '15A500558O' => array('Leave Date' => '29-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19K107632N' => array('Leave Date' => '25-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '15A104888N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20L107827N' => array('Leave Date' => '27-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '12H105093N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107531N' => array('Leave Date' => '19-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M107407N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17J500559O' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17K104354N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18B105579N' => array('Leave Date' => '25-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17M500450O' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18A500717O' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16D105481N' => array('Leave Date' => '25-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '12H105342N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17L500715O' => array('Leave Date' => '21-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19F105798N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18G105658N' => array('Leave Date' => '11-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '15M105801N' => array('Leave Date' => '25-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21D501442O' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18C105539N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13J105347N' => array('Leave Date' => '27-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16C103147N' => array('Leave Date' => '23-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '09M500736O' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19J105744N' => array('Leave Date' => '8-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19F105822N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '14H105325N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20B501086O' => array('Leave Date' => '19-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17L500672O' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19F103613N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16A105277N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13K103158N' => array('Leave Date' => '25-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '15A500769O' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18A500718O' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21A109243N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13F105346N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16A105603N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17J105450N' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13J104674N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '14K105437N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13A500557O' => array('Leave Date' => '19-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17H500419O' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20K500921O' => array('Leave Date' => '28-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21A109097N' => array('Leave Date' => '1-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18G500632O' => array('Leave Date' => '21-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13L500760O' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20L107839N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13E105445N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17F500694O' => array('Leave Date' => '26-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16C104720N' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21B109546N' => array('Leave Date' => '11-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '12H105280N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M500944O' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19F105761N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13D500676O' => array('Leave Date' => '27-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17L500678O' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '15D105357N' => array('Leave Date' => '11-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '12J500749O' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '14K105443N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '17L500696O' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19J103357N' => array('Leave Date' => '25-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '14M500670O' => array('Leave Date' => '21-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19L107577N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13H500739O' => array('Leave Date' => '25-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19M500942O' => array('Leave Date' => '18-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18F105626N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '20K107161N' => array('Leave Date' => '12-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18J105393N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19K105715N' => array('Leave Date' => '13-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13J000340A' => array('Leave Date' => '22-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '19F000310A' => array('Leave Date' => '25-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '16K000311A' => array('Leave Date' => '19-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13B000296A' => array('Leave Date' => '23-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18J000306A' => array('Leave Date' => '21-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '18J000298A' => array('Leave Date' => '20-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '13K000329A' => array('Leave Date' => '15-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-            '21B109417N' => array('Leave Date' => '2-Sep-21', 'Al Date' => '4/30/2021', 'Comment' => 'Substitute'),
-        );
+        $getData = [];
         $d = [];
         foreach($getData as $key=> $value){
             if(isset($getEmployee[$key])){
@@ -3828,9 +3609,75 @@ class TestXYZController extends Controller
         }
     }
 
+    public function getAttendance(Request $request)
+    {
+        
+        try {
+            $date = $request->date??date('Y-m-d');
+
+            $responseRequest = $request->only('as_id', 'associate_id', 'as_name', 'as_unit_id', 'as_location', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_ot', 'as_status', 'as_oracle_code');
+            $query = Employee::select('as_id', 'associate_id', 'as_name', 'as_unit_id', 'as_location', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_ot', 'as_status', 'as_oracle_code');
+            if(count($responseRequest) > 0){
+                foreach ($responseRequest as $key => $value) {
+                    $values = explode(',', $value);
+                    $keys = trim($key);
+                    $query->whereIn($keys, $values);
+                }
+            }
+            $getEmployee = $query->get()->keyBy('as_id');
+
+            // 
+            if(isset($request->as_unit_id)){
+                $units = explode(',', $request->as_unit_id);
+            }else{
+                $units = DB::table('hr_unit')->orderBy('hr_unit_name','DESC')->pluck('hr_unit_id');
+            }
+
+            $att = [];
+            foreach($units as $u){
+                $tableName = get_att_table($u);
+                $d = DB::table($tableName)
+                ->select('as_id', 'in_date', 'in_time', 'out_time')
+                ->where('in_date', $date)
+                ->get()->toArray();
+                if(count($d) > 0){
+                    if(count($att) > 0){
+                        $att = array_merge($att, $d);
+                    }else{
+                        $att = $d;
+                    }
+                }
+            }
+            $getData = collect($att)->map(function($q) use ($getEmployee){
+                $emp = $getEmployee[$q->as_id]??'';
+                if($emp != ''){
+                    $q->associate_id = $emp->associate_id;
+                    $q->as_name = $emp->as_name;
+                    $q->as_unit_id = $emp->as_unit_id;
+                    $q->as_location = $emp->as_location;
+                    unset($q->as_id);
+                    return $q;
+                }
+            });
+            $getData = array_filter($getData->toArray());
+
+            return response()->json([
+                    'success' => true,
+                    'data' => $getData
+                ], 200);
+            
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            return response()->json([
+                'success' => false,
+                'message' => 'Sorry, '.$bug
+            ], 400);
+        }
+    }
+
     public function getExtraGrossList(){
         $getData = DB::table('hr_salary_adjust_master AS m')
-        ->select('m.associate_id', 'b.as_status', 'm.month', 'm.year', 'd.date', 'd.amount', 'b.as_unit_id')
+        ->select('m.associate_id', 'b.as_status', 'm.month', 'm.year', 'd.date', 'd.amount', 'b.as_unit_id', 'b.as_id')
         ->join('hr_as_basic_info AS b', 'm.associate_id', 'b.associate_id')
         ->join('hr_salary_adjust_details AS d', 'm.id', 'd.salary_adjust_master_id')
         ->where('m.month', '09')
@@ -3841,6 +3688,7 @@ class TestXYZController extends Controller
         foreach ($getData as $data) {
             
             $d[] = array(
+                'As Id' => $data->as_id,
                 'Associate Id' => $data->associate_id,
                 'Date' => $data->date,
                 'amount' => $data->amount,
@@ -3848,6 +3696,44 @@ class TestXYZController extends Controller
             );
         }
         return (new FastExcel(collect($d)))->download('extra payment.xlsx');
+
+        return $getData;
+    }
+
+    public function getExtraGrossAttCheck(){
+        $getData = DB::table('hr_salary_adjust_master AS m')
+        ->select('m.associate_id', 'b.as_status', 'm.month', 'm.year', 'd.date', 'd.amount', 'b.as_unit_id', 'b.as_id')
+        ->join('hr_as_basic_info AS b', 'm.associate_id', 'b.associate_id')
+        ->join('hr_salary_adjust_details AS d', 'm.id', 'd.salary_adjust_master_id')
+        ->where('m.month', '09')
+        ->where('m.year', '2021')
+        ->whereIn('b.as_unit_id', [1,4,5])
+        ->get();
+        $d = [];
+        foreach ($getData as $data) {
+            
+            // $d[] = array(
+            //     'As Id' => $data->as_id,
+            //     'Associate Id' => $data->associate_id,
+            //     'Date' => $data->date,
+            //     'amount' => $data->amount,
+            //     'Status' => $data->as_status,
+            // );
+            $a = DB::table('hr_attendance_mbm')
+            ->where('as_id', $data->as_id)
+            ->where('in_date', $data->date)
+            ->first();
+            if($a == null) {
+                $d[] = array(
+                    'As Id' => $data->as_id,
+                    'Associate Id' => $data->associate_id,
+                    'Date' => $data->date,
+                    'amount' => $data->amount,
+                    'Status' => $data->as_status,
+                );
+            }
+        }
+        return (new FastExcel(collect($d)))->download('extra payment issue.xlsx');
 
         return $getData;
     }
@@ -4133,124 +4019,7 @@ class TestXYZController extends Controller
     public function designationGradeOnUpdate($value='')
     {
         
-        $getData = array(
-            204 => array('hr_grade_id' => '12'),
-            206 => array('hr_grade_id' => '8'),
-            196 => array('hr_grade_id' => '19'),
-            211 => array('hr_grade_id' => '16'),
-            218 => array('hr_grade_id' => '18'),
-            454 => array('hr_grade_id' => '17'),
-            229 => array('hr_grade_id' => '13'),
-            230 => array('hr_grade_id' => '9'),
-            242 => array('hr_grade_id' => '6'),
-            407 => array('hr_grade_id' => '14'),
-            198 => array('hr_grade_id' => '3'),
-            264 => array('hr_grade_id' => '3'),
-            458 => array('hr_grade_id' => '3'),
-            389 => array('hr_grade_id' => '2'),
-            289 => array('hr_grade_id' => '10'),
-            416 => array('hr_grade_id' => '1'),
-            294 => array('hr_grade_id' => '1'),
-            296 => array('hr_grade_id' => '1'),
-            370 => array('hr_grade_id' => '7'),
-            397 => array('hr_grade_id' => '15'),
-            356 => array('hr_grade_id' => '11'),
-            418 => array('hr_grade_id' => '7'),
-            380 => array('hr_grade_id' => '7'),
-            419 => array('hr_grade_id' => '6'),
-            214 => array('hr_grade_id' => '32'),
-            231 => array('hr_grade_id' => '1'),
-            460 => array('hr_grade_id' => '1'),
-            297 => array('hr_grade_id' => '6'),
-            326 => array('hr_grade_id' => '1'),
-            328 => array('hr_grade_id' => '1'),
-            201 => array('hr_grade_id' => '36'),
-            400 => array('hr_grade_id' => '33'),
-            425 => array('hr_grade_id' => '33'),
-            426 => array('hr_grade_id' => '36'),
-            473 => array('hr_grade_id' => '33'),
-            480 => array('hr_grade_id' => '33'),
-            413 => array('hr_grade_id' => '32'),
-            485 => array('hr_grade_id' => '33'),
-            213 => array('hr_grade_id' => '33'),
-            216 => array('hr_grade_id' => '33'),
-            222 => array('hr_grade_id' => '33'),
-            428 => array('hr_grade_id' => '33'),
-            225 => array('hr_grade_id' => '33'),
-            429 => array('hr_grade_id' => '33'),
-            493 => array('hr_grade_id' => '31'),
-            247 => array('hr_grade_id' => '33'),
-            472 => array('hr_grade_id' => '32'),
-            248 => array('hr_grade_id' => '33'),
-            254 => array('hr_grade_id' => '33'),
-            255 => array('hr_grade_id' => '33'),
-            430 => array('hr_grade_id' => '33'),
-            259 => array('hr_grade_id' => '34'),
-            432 => array('hr_grade_id' => '34'),
-            422 => array('hr_grade_id' => '34'),
-            270 => array('hr_grade_id' => '34'),
-            257 => array('hr_grade_id' => '34'),
-            271 => array('hr_grade_id' => '34'),
-            263 => array('hr_grade_id' => '34'),
-            481 => array('hr_grade_id' => '34'),
-            434 => array('hr_grade_id' => '34'),
-            398 => array('hr_grade_id' => '34'),
-            273 => array('hr_grade_id' => '34'),
-            276 => array('hr_grade_id' => '34'),
-            278 => array('hr_grade_id' => '34'),
-            265 => array('hr_grade_id' => '34'),
-            494 => array('hr_grade_id' => '34'),
-            433 => array('hr_grade_id' => '34'),
-            462 => array('hr_grade_id' => '34'),
-            285 => array('hr_grade_id' => '36'),
-            288 => array('hr_grade_id' => '33'),
-            491 => array('hr_grade_id' => '33'),
-            476 => array('hr_grade_id' => '33'),
-            490 => array('hr_grade_id' => '32'),
-            298 => array('hr_grade_id' => '33'),
-            465 => array('hr_grade_id' => '35'),
-            300 => array('hr_grade_id' => '35'),
-            436 => array('hr_grade_id' => '35'),
-            459 => array('hr_grade_id' => '33'),
-            303 => array('hr_grade_id' => '35'),
-            314 => array('hr_grade_id' => '35'),
-            315 => array('hr_grade_id' => '35'),
-            316 => array('hr_grade_id' => '35'),
-            482 => array('hr_grade_id' => '35'),
-            401 => array('hr_grade_id' => '35'),
-            317 => array('hr_grade_id' => '35'),
-            414 => array('hr_grade_id' => '35'),
-            318 => array('hr_grade_id' => '35'),
-            415 => array('hr_grade_id' => '35'),
-            319 => array('hr_grade_id' => '35'),
-            320 => array('hr_grade_id' => '35'),
-            406 => array('hr_grade_id' => '35'),
-            321 => array('hr_grade_id' => '35'),
-            453 => array('hr_grade_id' => '35'),
-            322 => array('hr_grade_id' => '35'),
-            309 => array('hr_grade_id' => '35'),
-            440 => array('hr_grade_id' => '33'),
-            329 => array('hr_grade_id' => '32'),
-            333 => array('hr_grade_id' => '33'),
-            334 => array('hr_grade_id' => '33'),
-            337 => array('hr_grade_id' => '33'),
-            403 => array('hr_grade_id' => '32'),
-            343 => array('hr_grade_id' => '33'),
-            492 => array('hr_grade_id' => '33'),
-            349 => array('hr_grade_id' => '33'),
-            483 => array('hr_grade_id' => '33'),
-            350 => array('hr_grade_id' => '32'),
-            354 => array('hr_grade_id' => '32'),
-            355 => array('hr_grade_id' => '32'),
-            374 => array('hr_grade_id' => '32'),
-            358 => array('hr_grade_id' => '32'),
-            359 => array('hr_grade_id' => '32'),
-            474 => array('hr_grade_id' => '32'),
-            367 => array('hr_grade_id' => '33'),
-            445 => array('hr_grade_id' => '31'),
-            388 => array('hr_grade_id' => '33'),
-            464 => array('hr_grade_id' => '33')
-        );
+        $getData = [];
         
         //$getDesignation = designation_by_id();
         $d = [];
@@ -4269,5 +4038,225 @@ class TestXYZController extends Controller
         }
         
         return $d;
+    }
+
+    public function recruitmentProcess()
+    {
+        $id = 1;
+        $d = $this->recruit->recruitmentApprovalProcess($id);
+        return $d;
+    }
+
+    public function bonusArea()
+    {
+        $month = '10';
+        $year = '2021';
+        $data = array(
+            '16F075016L' => array('amount' => '11424'),
+            '16F102122N' => array('amount' => '26090'),
+            '18G102119N' => array('amount' => '11424'),
+            '19G075042L' => array('amount' => '18090'),
+            '18G065084K' => array('amount' => '7090'),
+            '20F010066B' => array('amount' => '45424'),
+            '12G045019I' => array('amount' => '37062'),
+            '18F104366N' => array('amount' => '30757'),
+            '20F055047J' => array('amount' => '28757'),
+            '13F055033J' => array('amount' => '28090'),
+            '17G045015I' => array('amount' => '24919'),
+            '19G103090N' => array('amount' => '22090'),
+            '16G075083L' => array('amount' => '21348'),
+            '08G102617N' => array('amount' => '20633'),
+            '19F103087N' => array('amount' => '19757'),
+            '19G102685N' => array('amount' => '17424'),
+            '19G102691N' => array('amount' => '17424'),
+            '12G500518O' => array('amount' => '17077'),
+            '19F103093N' => array('amount' => '15424'),
+            '19F010048B' => array('amount' => '15424'),
+            '20G055045J' => array('amount' => '15424'),
+            '19G102697N' => array('amount' => '14757'),
+            '13G075063L' => array('amount' => '14562'),
+            '12F999904Q' => array('amount' => '14090'),
+            '19F104284N' => array('amount' => '13757'),
+            '16G102668N' => array('amount' => '13276'),
+            '18G102652N' => array('amount' => '12090'),
+            '20G010064B' => array('amount' => '12090'),
+            '07F104645N' => array('amount' => '11776'),
+            '19G102836N' => array('amount' => '10090'),
+            '20G010065B' => array('amount' => '8757'),
+            '19G999912Q' => array('amount' => '8090'),
+            '18G500494O' => array('amount' => '6757'),
+            '08G106854N' => array('amount' => '103133'),
+            '12G010012B' => array('amount' => '66757'),
+            '13F035005F' => array('amount' => '62090'),
+            '88F100364N' => array('amount' => '57776'),
+            '91F101871N' => array('amount' => '36490'),
+            '97G020005C' => array('amount' => '35276'),
+            '96G100004N' => array('amount' => '31424'),
+            '19G010005B' => array('amount' => '29424'),
+            '20F025017D' => array('amount' => '28757'),
+            '96G027033E' => array('amount' => '29276'),
+            '18G075002L' => array('amount' => '27776'),
+            '17G500156O' => array('amount' => '27090'),
+            '99G100333N' => array('amount' => '25990'),
+            '04G090006M' => array('amount' => '25276'),
+            '98G101323N' => array('amount' => '23090'),
+            '97F020003C' => array('amount' => '22776'),
+            '93G500159O' => array('amount' => '20633'),
+            '05G090009M' => array('amount' => '18757'),
+            '03G100006N' => array('amount' => '18848'),
+            '90F000233A' => array('amount' => '19205'),
+            '98G065010K' => array('amount' => '17276'),
+            '02G101316N' => array('amount' => '16348'),
+            '94G500185O' => array('amount' => '16348'),
+            '05G500173O' => array('amount' => '15991'),
+            '01F090011M' => array('amount' => '15624'),
+            '92G100049N' => array('amount' => '15848'),
+            '02G075032L' => array('amount' => '15348'),
+            '91G100047N' => array('amount' => '14776'),
+            '08F700020P' => array('amount' => '14205'),
+            '05G500162O' => array('amount' => '14205'),
+            '17G020014C' => array('amount' => '13757'),
+            '04G700021P' => array('amount' => '13490'),
+            '10F020020C' => array('amount' => '12990'),
+            '12G500183O' => array('amount' => '10757'),
+            '09F100477N' => array('amount' => '10757'),
+            '98G101924N' => array('amount' => '10990'),
+            '10G100061N' => array('amount' => '10090'),
+            '13G700013P' => array('amount' => '10276'),
+            '93F101865N' => array('amount' => '10205'),
+            '12G700031P' => array('amount' => '9562'),
+            '19G000448A' => array('amount' => '8757'),
+            '11G101943N' => array('amount' => '8624'),
+            '18F000451A' => array('amount' => '6348'),
+        );
+        $getEmpId = array_keys($data);
+        
+        // get benefit data
+        $getBenefit = DB::table('hr_benefits')
+        ->whereIn('ben_as_id', $getEmpId)
+        ->select('ben_basic', 'ben_as_id')
+        ->get()
+        ->keyBy('ben_as_id');
+        // dd($getBenefit);
+        // store data bonus area
+        $insert = [];
+        $e = [];
+        foreach($data as $key=>$a){
+            $currentBasic = $getBenefit[$key]->ben_basic??0;
+            $remaining = ((int)$currentBasic - ((int)$a['amount'] + 10));
+            
+            if($remaining > 0){
+                $master = SalaryAdjustMaster::firstOrNew([
+                    'associate_id' => $key,
+                    'month' => $month,
+                    'year' => $year
+                ]);
+                $master->save();
+                $insert[] = [
+                    'salary_adjust_master_id' => $master->id,
+                    'date' => '2021-07-01',
+                    'type' => 4,
+                    'amount' => number_format((float)$remaining, 2, '.', ''),
+                    'comment' => 'Bonus Area'
+                ];
+            }else{
+                $e[$key] = $currentBasic.' '.$a['amount'];
+            }
+        }
+        
+        // return ($insert);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(10);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_salary_adjust_details')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+
+        return "success";
+        
+    }
+
+    public function joinDateAbsent()
+    {
+        $startDate = '2021-10-01';
+        $endDate = '2021-10-31';
+        $getEmployee = DB::table('hr_as_basic_info')
+        //->where(DB::raw('DATE_FORMAT(as_status_date, "%Y-%m")'), $startDate)
+        ->whereBetween('as_doj', [$startDate, $endDate])
+        ->pluck('as_doj', 'associate_id');
+        $d = [];
+        
+        foreach($getEmployee as $key => $date){
+            $a = DB::table('hr_absent')
+            ->where('associate_id', $key)
+            ->where('date', $date)
+            ->first();
+            if($a != null){
+                $d[] = array(
+                    'Associate ID' => $a->associate_id,
+                    'Date' => $a->date,
+                    'Unit' => $a->hr_unit
+                );
+            }
+        }
+
+        return (new FastExcel(collect($d)))->download('Joining date Absent.xlsx');
+        return $d;
+    }
+
+    public function salaryBankCashStatus($value='')
+    {
+        $data = DB::table('hr_monthly_salary')
+        ->where('month', '09')
+        ->where('year', '2021')
+        ->where('pay_status', 2)
+        ->where('gross', '<', 35000)
+        ->get();
+
+        $current = DB::table('hr_monthly_salary')
+        ->select('as_id', 'unit_id', 'location_id', 'sub_section_id', 'designation_id')
+        ->where('month', '10')
+        ->where('year', '2021')
+        ->where('pay_status', 3)
+        ->where('gross', '<', 35000)
+        ->get()
+        ->keyBy('as_id')
+        ->toArray();
+
+        $department = department_by_id();
+        $designation = designation_by_id();
+        $location = location_by_id();
+        $section = section_by_id();
+        $subsection = subSection_by_id();
+        $unit = unit_by_id();
+
+        $ge = array();
+        foreach ($data as $value) {
+            if(isset($current[$value->as_id])){
+                $s = $current[$value->as_id];
+                $getBenefit = DB::table('hr_benefits')
+                ->select('ben_current_salary','ben_cash_amount', 'ben_bank_amount')
+                ->where('ben_as_id', $value->as_id)
+                ->where('ben_cash_amount','>', 0)
+                ->first();
+                if($getBenefit != null){
+                    $subSection = $subsection[$s->sub_section_id];
+                    $ge[] = array(
+                        'Associate ID' => $s->as_id,
+                        'Gross' => $getBenefit->ben_current_salary,
+                        'Bank' => $getBenefit->ben_bank_amount,
+                        'Cash' => $getBenefit->ben_cash_amount,
+                        'Unit' => $unit[$s->unit_id]['hr_unit_name'],
+                        'Location' => $location[$s->location_id]['hr_location_name'],
+                        'Designation' => $designation[$s->designation_id]['hr_designation_name'],
+                        'Department' => $department[$subSection['hr_subsec_department_id']]['hr_department_name'],
+                        'Section' => $section[$subSection['hr_subsec_section_id']]['hr_section_name'],
+                        'Sub Section' => $subSection['hr_subsec_name']
+                    );
+                }
+            }
+        }
+        return (new FastExcel(collect($ge)))->download('Partial Salary.xlsx');
+        dd($ge);
     }
 }

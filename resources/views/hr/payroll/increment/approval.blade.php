@@ -56,7 +56,10 @@
                 </li>
                 <li class="active"> Increment Approval</li>
                 <li class="top-nav-btn">
-                    <a href="{{url('hr/payroll/increment-list')}}" class="btn btn-sm btn-primary pull-right"><i class="fa fa-list"></i> Increment List</a>
+                    <a href="{{url('hr/payroll/increment-list')}}" class="btn btn-sm btn-primary"  data-toggle="tooltip" data-placement="top" title="" data-original-title="List of approved increments"><i class="fa fa-list"></i> List</a>
+                    <a href="{{url('hr/payroll/increment-on-process')}}" class="btn btn-sm btn-success pull-right"  data-toggle="tooltip" data-placement="top" title="" data-original-title="List of Proposed increments"> <i class="lar la-pause-circle"></i> Proposed</a> &nbsp;
+                    <a href="{{url('hr/payroll/increment-process')}}" target="_blank" class="btn btn-sm btn-warning"  data-toggle="tooltip" data-placement="top" title="" data-original-title="New Increment Propose increments"><i class="fa fa-plus"></i> New</a>
+                     &nbsp;
                 </li>
             </ul><!-- /.breadcrumb --> 
         </div>

@@ -64,7 +64,7 @@ class TestController extends Controller
     {
         
 
-        return $this->processBuyerLeftSalary();
+        return $this->makeHoliday();
         return '';
         
     }
@@ -1585,8 +1585,7 @@ class TestController extends Controller
         ->pluck('in_date','associate_id');
         
         //return $data;
-        $data = ['18J500500O' =>  '2021-08-13',
-        ];
+        $data = ['18J500500O' =>  '2021-08-13'];
         
         $leave = DB::table('hr_leave')
          ->select('leave_ass_id', DB::raw('max(leave_to) as in_date'))
@@ -2139,53 +2138,41 @@ class TestController extends Controller
     
     public function makeHoliday()
     {
-        $first_day = date('Y-09-30');
+        $first_day = date('Y-11-30');
+        $year = date('Y', strtotime($first_day));
+        $yearMonth = date('Y/m', strtotime($first_day));
+        $month = date('m', strtotime($first_day));
         $day_count = 30;
         $date_by_day = [];
         for ($i = 1; $i <= $day_count; $i++) {
-            $date = date('Y/09').'/'.$i;
+            $date = $yearMonth.'/'.$i;
             
             $date = date('Y-m-d', strtotime($date));
             $day = date('D', strtotime($date));
             $date_by_day[$day][] = $date;
             //$date_by_day[] = $date;
         }
-        
-        
-        
-        $users = DB::table('hr_as_basic_info')
-                    ->where('as_unit_id', 2)
-                    ->where('as_doj','>=','2021-08-01')
-                    ->pluck('associate_id')->toArray();
-        /*DB::table('holiday_roaster')
-                ->where('month',04)
-                ->whereIn('as_id', $users)
-                ->delete();*/
 
            
         $holiday = DB::table('hr_roaster_holiday as r')
             ->select('r.*','b.associate_id')
             ->where('b.shift_roaster_status', 1)
-            ->whereIn('b.as_unit_id', [2])
+            //->whereIn('b.as_unit_id', [2])
             ->leftJoin('hr_as_basic_info as b','b.as_id','r.as_id')
             ->get();
-
-
 
         $holidays = collect($holiday)
                         ->groupBy('day');
        
                         
-                        
-        
-
+        return $holidays;
         $exists = DB::table('holiday_roaster')
             ->select(
                 DB::raw("CONCAT(date,as_id) AS pp"),
                 'remarks'
             )
-            ->where('month', '09')
-            ->where('year', date('Y'))
+            ->where('month', $month)
+            ->where('year', $year)
             ->get()
             ->keyBy('pp');
 
@@ -2199,8 +2186,8 @@ class TestController extends Controller
                         if(!isset($exists[$v.$h->associate_id])){
 
                             $ins[$v.$h->associate_id] = array(
-                                'year'  => date('Y'),
-                                'month' => '09',
+                                'year'  => $year,
+                                'month' => $month,
                                 'as_id' => $h->associate_id,
                                 'date'  =>  $v,
                                 'remarks'   => 'Holiday',

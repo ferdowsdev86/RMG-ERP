@@ -1353,29 +1353,31 @@ class IncrementController extends Controller
         $set['extype'] = 'HR Proposed';
         $set['next'] = 'Approve';
 
-
-
-
         $unit = unit_by_id();
         $location = location_by_id();
         $department = department_by_id();
         $designation = designation_by_id();
         $section = section_by_id();
 
-        $increment = DB::table('hr_increment_approval as i')
-                    ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
-                    ->where('i.status', 0)
-                    ->whereNull('level_3_approval')
-                    ->when(isset($request->unit), function($q) use ($request){
-                        if(in_array($request->unit, [1,4,5])){
-                            $q->whereIn('b.as_unit_id',[1,4,5] );
-                        }else{
-                            $q->where('b.as_unit_id', $request->unit);
-                        }
-                    })
-                    ->whereIn('b.as_unit_id',auth()->user()->unit_permissions())
-                    ->whereIn('b.as_location',auth()->user()->location_permissions())
-                    ->get();
+        $query = DB::table('hr_increment_approval as i')
+            ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
+            ->where('i.status', 0)
+            ->whereNull('level_3_approval')
+            ->when(isset($request->unit), function($q) use ($request){
+                if(in_array($request->unit, [1,4,5])){
+                    $q->whereIn('b.as_unit_id',[1,4,5] );
+                }else{
+                    $q->where('b.as_unit_id', $request->unit);
+                }
+            })
+            ->whereIn('b.as_unit_id',auth()->user()->unit_permissions())
+            ->whereIn('b.as_location',auth()->user()->location_permissions());
+            if(in_array(auth()->user()->id, [12,40,53,59,84,127])){
+                $query->whereIn('b.as_emp_type_id',[1,2,3]);
+            }else{
+                $query->whereIn('b.as_emp_type_id',[3]);
+            }    
+        $increment = $query->get();
 
         $un = 'Increment on Approval';
         if(in_array($request->unit, [1,4,5])){
@@ -1472,10 +1474,15 @@ class IncrementController extends Controller
         $designation = designation_by_id();
         $section = section_by_id();
 
-        $incrementStage = DB::table('hr_increment_approval as i')
+        $query = DB::table('hr_increment_approval as i')
             ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
-            ->where('i.status', 0)
-            ->when(isset($request->unit), function($q) use ($request){
+            ->where('i.status', 0);
+            if(in_array(auth()->user()->id, [12,40,53,59,84,127])){
+                $query->whereIn('b.as_emp_type_id',[1,2,3]);
+            }else{
+                $query->whereIn('b.as_emp_type_id',[3]);
+            }
+            $query->when(isset($request->unit), function($q) use ($request){
                 if(in_array($request->unit, [1,4,5])){
                     $q->whereIn('b.as_unit_id',[1,4,5] );
                 }else{
@@ -1488,8 +1495,9 @@ class IncrementController extends Controller
                 }else if($request->employee_type == 'management'){
                     return $q->whereIn('b.as_emp_type_id',[1,2]);
                 }
-            })
-            ->get();
+            });
+
+        $incrementStage =  $query->get();
         
         // 
         $benefit = DB::table('hr_benefits')

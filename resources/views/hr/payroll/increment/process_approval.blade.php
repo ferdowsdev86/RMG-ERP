@@ -241,7 +241,7 @@
             <div class="show-on-print text-center" style="display:none;text-align: center;">
                 <h1>Increment Sheet</h1>
                 <h1>{{$un}}</h1>
-                <p>No of Employee: <span class="total-employee text-primary"></span> &nbsp;&nbsp;Total Amount : <span class="total-amount text-primary"></span></p>
+                <p>No of Employee: <b class="total-employee text-primary"></b> &nbsp;&nbsp;Total Amount : <b class="total-amount text-primary"></b></p>
                 <br><br>
             </div>
                    
@@ -373,7 +373,7 @@
                                     $desName = $des != null?($designation[$des]['hr_designation_name']??''):'';
                                     $hrUser = $users[$list->prepared_by]->name.' <br> '.$desName;
                                 @endphp
-                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $hrUser }}">{{ number_format($proposed) }}</a>
+                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $hrUser }}">{{ ($proposed) }}</a>
                             </td>
                             <td style="text-align: center;" class="bg-success1 text-black">
                                 {{$percent}}
@@ -396,7 +396,7 @@
                                     $hrUser1 = $users[$list->level_1_approval]->name.' <br> '.$desName;
                                     $checkAmount = ($list->increment_amount - $list->level_1_amount) >= 0?(($list->increment_amount - $list->level_1_amount) > 0?'text-yellow':'text-black'):'text-red'; 
                                 @endphp
-                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $hrUser1 }}" class="{{ $checkAmount }}">{{ number_format($proposed) }}</a>
+                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $hrUser1 }}" class="{{ $checkAmount }}">{{ ($proposed) }}</a>
                             </td>
                             <td style="text-align: center;" class="bg-success2 text-shad">
                                 {{$percent}}
@@ -416,7 +416,7 @@
                                     $hrUser2 = $users[$list->level_2_approval]->name.' <br> '.$desName;
                                     $checkAmount = ($list->increment_amount - $list->level_2_amount) >= 0?(($list->increment_amount - $list->level_2_amount) > 0?'text-yellow':'text-white'):'text-red';
                                 @endphp
-                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $hrUser2 }}" class="{{ $checkAmount }}">{{ number_format($proposed) }}</a>
+                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $hrUser2 }}" class="{{ $checkAmount }}">{{ ($proposed) }}</a>
                             </td>
                             <td style="text-align: center;" class="bg-success3 text-white">
                                 {{$percent}}
@@ -477,7 +477,7 @@
                             </td>
                         </tr>
                         <tr>
-                            <td colspan="@if($set['step'] == 2) 20 @elseif($set['step'] == 3) 22 @else 18 @endif" class="text-right" style="">
+                            <td colspan="@if($set['step'] == 2) 20 @elseif($set['step'] == 3) 22 @else 18 @endif" class="text-right" style="text-align: center;position: sticky;background: #ececec;bottom: -1px; z-index: 100;padding: 10px !important;">
                                 <input type="hidden" name="next_process" value="{{$set['next']}}" class="btn btn-primary">
                                 @canany(['Increment Approval', 'Increment Process 2', 'Increment Process 1'])
                                     <button type="submit" class="btn btn-sm btn-success"><i class="fa fa-save"></i> @if($set['step']==3) Approve @else Process @endif</button>

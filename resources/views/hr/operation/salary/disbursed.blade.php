@@ -435,6 +435,20 @@
 
                                     </p>
                                     @endif
+                                    @if(isset($salaryAdjust[$emp->as_id][4]))
+                                    <p style="margin:0;padding:0">
+
+                                        <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">বর্ধিত বোনাস সমন্বয়</span>
+                                        <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
+                                        </span>
+                                        <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
+                                            <font style="color:hotpink">
+                                                {{ eng_to_bn(number_format($salaryAdjust[$emp->as_id][4]->sum, 2) ??'0.00') }}
+                                            </font>
+                                        </span>
+
+                                    </p>
+                                    @endif
 
                                     <p style="margin:0;padding:0">
 

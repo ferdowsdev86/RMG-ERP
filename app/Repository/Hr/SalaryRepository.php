@@ -377,8 +377,15 @@ class SalaryRepository implements SalaryInterface
             $cashPayable = $value['totalPayable'];
             $bankPayable = 0; 
         }elseif($payStatus == 2){
-            $cashPayable = 0;
-            $bankPayable = $value['totalPayable'];
+            $areaAmount = isset($value['incrementAdjust'])?($value['incrementAdjust'] + $value['bonusAdjust']):0;
+            if($areaAmount > 0){
+                $cashPayable = $areaAmount;
+                $bankPayable = $value['totalPayable'] - $areaAmount;
+                $payStatus = 3;
+            }else{
+                $cashPayable = 0;
+                $bankPayable = $value['totalPayable'];
+            }
         }else{
             if(isset($value['partialAmount']) && $value['partialAmount'] > 0){
                 $bankParcent = round(($value['ben_bank_amount']/$value['ben_current_salary'])*100, 2);

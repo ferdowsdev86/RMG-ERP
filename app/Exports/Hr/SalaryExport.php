@@ -196,7 +196,25 @@ class SalaryExport implements FromView, WithHeadingRow
             $uniqueGroupEmp = collect($getEmployee)->groupBy($input['report_group'],true);
             
         }
-        return view('hr.reports.monthly_activity.salary.excel', compact('uniqueGroupEmp','uniqueGroups', 'format', 'getEmployee', 'input', 'totalSalary', 'totalEmployees', 'totalOtHour','totalOTAmount', 'totalCashSalary', 'totalBankSalary', 'totalTax', 'totalStamp', 'totalPartialAmount'));
+
+        $salaryAdjust = DB::table('hr_salary_adjust_master AS m')
+            ->select(DB::raw("concat(IFNULL(d.date, ''),' ',IFNULL(d.comment, '')) as data"),'m.associate_id','d.*')
+            ->where('m.month', $month)
+            ->where('m.year', $year)
+            ->leftjoin('hr_salary_adjust_details AS d', 'm.id', 'd.salary_adjust_master_id')
+            ->get()
+            ->groupBy('associate_id', true)
+            ->map(function($q){
+                return collect($q)->groupBy('type')
+                    ->map(function($p){
+                        $s = (object) array();
+                        $s->sum = collect($p)->sum('amount');
+                        $s->days = implode(',', collect($p)->pluck('data')->toArray());
+                        return $s;
+                    });
+            });
+
+        return view('hr.reports.monthly_activity.salary.excel', compact('uniqueGroupEmp','uniqueGroups', 'format', 'getEmployee', 'input', 'totalSalary', 'totalEmployees', 'totalOtHour','totalOTAmount', 'totalCashSalary', 'totalBankSalary', 'totalTax', 'totalStamp', 'totalPartialAmount', 'salaryAdjust'));
     }
     public function headingRow(): int
     {

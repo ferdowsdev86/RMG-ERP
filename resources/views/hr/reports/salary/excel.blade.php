@@ -75,7 +75,8 @@
                                 <th style=" font-weight: bold; font-size:13px;">Salary/Wages</th>
                                 <th style=" font-weight: bold; font-size:13px;">OT Hour</th>
                                 <th style=" font-weight: bold; font-size:13px;">OT Amount</th>
-                                
+                                <th style=" font-weight: bold; font-size:13px;">Increment Adjustment</th>
+                                <th style=" font-weight: bold; font-size:13px;">Bonus Adjustment</th>
                                 <th style=" font-weight: bold; font-size:13px;">Attendance Bonus</th>
                                 <th style=" font-weight: bold; font-size:13px;">Salary advance</th>
                                 <th style=" font-weight: bold; font-size:13px;">Payable Salary</th>
@@ -127,7 +128,20 @@
                                     <td>{{ $employee->salary_payable }}</td>
                                     <td><b>{{ number_format($otHour,2) }}</b></td>
                                     <td><b>{{ $otAmount }}</b></td>
-                                    
+                                    <td>
+                                        @if(isset($salaryAdjust[$employee->as_id][3]))
+                                        {{ number_format($salaryAdjust[$employee->as_id][3]->sum, 2) }}
+                                        @else
+                                        0
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if(isset($salaryAdjust[$employee->as_id][4]))
+                                        {{ number_format($salaryAdjust[$employee->as_id][4]->sum, 2) }}
+                                        @else
+                                        0
+                                        @endif
+                                    </td>
                                     <td>{{ $employee->attendance_bonus }}</td>
                                     <td>{{ $employee->partial_amount??0 }}</td>
                                     <td>
@@ -195,7 +209,20 @@
                                     <td>{{ $employee->salary_payable }}</td>
                                     <td><b>{{ number_format($otHour,2) }}</b></td>
                                     <td><b>{{ $otAmount }}</b></td>
-                                    
+                                    <td>
+                                        @if(isset($salaryAdjust[$employee->as_id][3]))
+                                        {{ number_format($salaryAdjust[$employee->as_id][3]->sum, 2) }}
+                                        @else
+                                        0
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if(isset($salaryAdjust[$employee->as_id][4]))
+                                        {{ number_format($salaryAdjust[$employee->as_id][4]->sum, 2) }}
+                                        @else
+                                        0
+                                        @endif
+                                    </td>
                                     <td>{{ $employee->attendance_bonus }}</td>
                                     <td>{{ $employee->partial_amount??0 }}</td>
                                     <td>
@@ -246,11 +273,11 @@
                         @else
                             <tr>
                                 @if($input['pay_status'] == 'cash')
-                                <td colspan="18" class="text-center">No Employee Found!</td>
+                                <td colspan="20" class="text-center">No Employee Found!</td>
                                 @elseif($input['pay_status'] != 'cash' && $input['pay_status'] != 'all')
-                                <td colspan="18" class="text-center">No Employee Found!</td>
+                                <td colspan="20" class="text-center">No Employee Found!</td>
                                 @else
-                                <td colspan="18" class="text-center">No Employee Found!</td>
+                                <td colspan="20" class="text-center">No Employee Found!</td>
                                 @endif
                             </tr>
                         @endif

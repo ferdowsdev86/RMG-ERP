@@ -557,6 +557,31 @@ class EmployeeController extends Controller
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             ->orderBy('ben.ben_current_salary','DESC')
             ->get();
+
+        $avail = $data->pluck('associate_id');
+        $today = date('Y-m-d');
+        // modify data with current line & floor
+        $lineInfo = DB::table('hr_station')
+                    ->select('associate_id', 'changed_floor', 'changed_line')
+                    // ->whereIn('associate_id', $avail)
+                    ->whereDate('start_date', '<=', $today)
+                    ->where(function ($q) use ($today) {
+                        $q->whereDate('end_date', '>=', $today);
+                        $q->orWhereNull('end_date');
+                    })
+                    ->get()->keyBy('associate_id');
+
+
+        if (count($lineInfo) > 0) {
+            $data = $data->map(function ($arr) use ($lineInfo, $line) {
+                $as_id = $arr->associate_id;
+                if (isset($lineInfo[$as_id])) {
+                    $arr->as_line_id = $lineInfo[$as_id]->changed_line;
+                    $arr->as_floor_id = $lineInfo[$as_id]->changed_floor;
+                }
+                return $arr;
+            });
+        }
         
         $perm = false;
         if(auth()->user()->can('Manage Employee') || auth()->user()->hasRole('Super Admin')){

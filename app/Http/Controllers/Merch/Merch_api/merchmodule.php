@@ -46,14 +46,16 @@ class merchmodule extends Controller
     public function styleInfo(){
 
          $style=DB::table('mr_style as a')
-            ->select('a.stl_id','a.stl_no','stl_description','a.stl_product_name','a.mr_buyer_b_id' ,'a.stl_description' ,'a.stl_smv','a.gender' ,'a.mr_brand_br_id','d.se_name','b.b_shortname','a.created_at','a.updated_at')
+            ->select('a.stl_id','a.stl_no','stl_description','a.prd_type_id','a.mr_buyer_b_id' ,'a.stl_description' ,'a.stl_smv','a.gender' ,'a.mr_brand_br_id','d.se_name','b.b_shortname','a.created_at','a.updated_at')
             ->join('mr_buyer as b','a.mr_buyer_b_id','=','b.b_id')
             // ->join('hr_unit as c','a.unit_id', '=','c.hr_unit_id')
             ->join('mr_season as d','a.mr_season_se_id','=','d.se_id')
             // ->join('mr_style_operation_n_cost as e','a.stl_id','=','e.mr_style_stl_id')
             ->get();
-
-            // dd($style);
+            $style = collect($style)->map(function($q){
+                $q->prd_type_id = str_pad(($q->prd_type_id), 3, "80", STR_PAD_LEFT);
+                return $q;
+            });
             return Response()->json([
             	'success'=> true,
             	'data'=>$style
@@ -116,16 +118,17 @@ class merchmodule extends Controller
         
         $po=DB::table('mr_order_entry as a')
             ->select('a.order_code as mbm_order', 
-            DB::raw("CONCAT(a.order_code,'-',b.po_no) as po_code"),'b.po_no', 
+            DB::raw("CONCAT(b.po_no,'-',DATE_FORMAT(b.po_ex_fty, '%Y%m%d')) as po_code"),'b.po_no', 
             DB::raw('DATE_FORMAT(b.po_ex_fty, "%Y/%m/%d") as po_ex_fty'),
             DB::raw('sum(b.po_qty) as po_qty') )
             ->Join('mr_purchase_order as b','a.order_id','=','b.mr_order_entry_order_id') 
+            // ->where('po_no','=','224745-1244')
             ->groupBy(['mbm_order','po_code','po_no','po_ex_fty'])
             ->get();
             
 
             
-            // dd($po); 
+             // dd($po); 
             return Response()->json([
             	'success'=> true,
             	'data'=>$po
@@ -134,7 +137,6 @@ class merchmodule extends Controller
     }
 
      public function color(){
-
 //         select a.order_code mbm_order,CONCAT(a.order_code,'-',b.po_no)  po_code,CONCAT(b.po_id,'-',b.clr_id) color_id,b.po_no,b.clr_id,sum(b.po_qty)  po_qty 
 // from mr_order_entry a, mr_purchase_order b 
 // where b.mr_order_entry_order_id=a.order_id 
@@ -142,8 +144,10 @@ class merchmodule extends Controller
 
         $color=DB::table('mr_order_entry as a')
             ->select('a.order_code as mbm_order',
-                DB::raw("CONCAT(a.order_code,'-',b.po_no) as po_code"),
-                DB::raw("CONCAT(b.po_id,'-',b.clr_id) as color_id"),'b.po_no','c.clr_name',
+                // DB::raw("CONCAT(a.order_code,'-',b.po_no) as po_code"),
+                DB::raw("CONCAT(b.po_no,'-',DATE_FORMAT(b.po_ex_fty, '%Y%m%d')) as po_code"),
+                DB::raw("CONCAT(b.po_id,'-',b.clr_id) as color_id"),
+                'b.po_no','c.clr_name',
                 DB::raw('sum(b.po_qty) as color_qty') )
             ->Join('mr_purchase_order as b','a.order_id','=','b.mr_order_entry_order_id') 
             ->Join('mr_material_color as c','b.clr_id','=','c.clr_id') 
@@ -152,7 +156,8 @@ class merchmodule extends Controller
             
 
 
-            // dd($color);
+             // dd($color);
+
             return Response()->json([
                 'success'=> true,
                 'data'=>$color

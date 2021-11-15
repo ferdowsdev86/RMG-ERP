@@ -617,6 +617,8 @@ Route::get('merch/report/style_report', "Merch\Report\LoadVsCapacity@styleDetail
 Route::get('merch/report/production_status', "Merch\Report\productionUpdateControllar@productionUpdate");
 Route::get('merch/report/order_po_details', "Merch\Report\LoadVsCapacity@orderPoDetailsReport");
 
+Route::get('merch/report/buyerwisereservation', "Merch\Report\ReservationSummaryController@buyerReservation");
+
 
 //Query
 Route::group(['prefix' => 'merch/query/','namespace' => 'Merch\Query'], function(){
@@ -692,6 +694,7 @@ Route::get('merch/sales_contract/getorderlist_for_amend', 'Merch\Salescontract\S
 Route::get('merch/sales_contract/sales_contract_list', 'Merch\Salescontract\SalesContractController@salesContractList');
 Route::get('merch/sales_contract/sales_contract_get_data', 'Merch\Salescontract\SalesContractController@getData');
 Route::get('merch/sales_contract/sales_contract_edit/{id}', 'Merch\Salescontract\SalesContractController@edit');
+Route::get('merch/sales_contract/sales_contract_view/{id}', 'Merch\Salescontract\SalesContractController@view');
 Route::post('merch/sales_contract/sales_contract_update', 'Merch\Salescontract\SalesContractController@salesUpdate');
 
 Route::get('merch/sales_contract/sales_contract_delete/{id}','Merch\Salescontract\SalesContractController@salesDelete');

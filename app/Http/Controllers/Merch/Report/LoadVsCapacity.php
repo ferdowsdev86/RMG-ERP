@@ -51,14 +51,14 @@ class LoadVsCapacity extends Controller
 		$order = collect($getOrder)->groupBy('month_yr', true)
 	         ->map(function($q){
 					return $q->groupBy('b_name', true)
-			->map(function($x){
-					return $x->groupBy('prd_type_name', true)	
+			// ->map(function($x){
+			// 		return $x->groupBy('prd_type_name', true)	
 						->map(function($buyer){
 							return (object)[
 								'order_qty' => round(collect($buyer)->sum('order_qty')/1000,2)
 							];
 						});
-					});
+					// });
 				});		   
 
 				   // dd($order);   
@@ -79,19 +79,23 @@ class LoadVsCapacity extends Controller
 				->map(function($q){
 					return (object)[
 						// 'month' => $q->month_yr,
-						'totalQty' => round(collect($q)->sum('res_quantity')/1000,2)
+						'totalQty' => round(collect($q)->sum('res_quantity')/1000,2),
+						'totalsah' => round(collect($q)->sum('res_sah')/1000,2)
 					];
 				});
 
+				// dd($getResvation,$totalRes);
+
 	$totalOrder = collect($getOrder)->groupBy('month_yr', true)
 				->map(function($q){
-					$totalOrderSmv = $q->sum(function ($s) {
-                        return ($s->order_qty * $s->stl_smv)/1000;
+					$totalOrderSah = $q->sum(function ($s) {
+                        return (($s->order_qty * $s->stl_smv)/60)/1000;
                     });
+
 					return (object)[
 						// 'month' => $q->month_yr,
 						'totalOrderQty' => round(collect($q)->sum('order_qty')/1000,2),
-						'totalOrderSah' => round($totalOrderSmv,2)
+						'totalOrderSah' => round($totalOrderSah,2)
 					];
 				});			
 
@@ -203,7 +207,7 @@ class LoadVsCapacity extends Controller
 		 // dd($monthlyOrder);
 
 		$monthlyOrder = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob,$washCost){
-			 $q->styleCM =  $q->styleCM != null?$q->styleCM:($styleFob[$q->stl_id]->styleCM??0);
+			$q->styleCM =  $q->styleCM != null?$q->styleCM:($styleFob[$q->stl_id]->styleCM??0);
 			$q->styleFob = $styleFob[$q->stl_id]->styleFob??0;
 			$q->orderCM = $orderFob[$q->stl_id]->orderCM??0;
 			$q->orderFob = $orderFob[$q->stl_id]->orderFob??0;

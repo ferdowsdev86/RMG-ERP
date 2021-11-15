@@ -1,5 +1,6 @@
-@extends('merch.index')
-@section('content')
+@extends('merch.layout')
+@section('title', 'PI Edit')
+@section('main-content')
 @push('css')
 <style type="text/css">
 td input[type=text], input[type=number], .text-custom-style {
@@ -39,7 +40,7 @@ input[type=number]{border:1px solid #d1d1d1;}
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="#"> Proforma Invoice </a>
+                    <a href="#"> Proforma Invoice Edit</a>
                 </li>
             </ul><!-- /.breadcrumb -->
         </div>
@@ -53,114 +54,125 @@ input[type=number]{border:1px solid #d1d1d1;}
                 <input type="hidden" name="pi_id" value={{$pi_id}}>
                 <!-- 1st ROW -->
                 <div class="row">
-                    <div class="col-sm-4">
-                    	<div class="panel panel-info">
-			                <div class="panel-heading page-headline-bar"><h5> Proforma Invoice</h5> </div>
-			                <div class="panel-body" style="padding-bottom: 20px; padding-top: 20px;">
-			                	<div class="form-group">
-	                                <label class="col-sm-4 control-label no-padding-right"> Unit </label>
-	                                <div class="col-sm-8">
-	                                    {{ Form::select("unit_id", $unitList, $piMaster->unit_id, ['class'=>'col-xs-12 form-control disabled-input', 'id'=>'unit_id', 'placeholder'=>'Select Unit','disabled' => 'disabled']) }}
-	                                </div>
-	                            </div>
-	                            
-	                            <div class="form-group">
-	                                <label class="col-sm-4 control-label no-padding-right"> Buyer </label>
-	                                <div class="col-sm-8">
-	                                    {{ Form::select("mr_buyer_b_id", $buyerList, $piMaster->mr_buyer_b_id, ['class'=>'col-xs-12 form-control disabled-input', 'id'=>'buyer_id', 'placeholder'=>'Select Buyer','disabled' => 'disabled']) }}
-	                                </div>
-	                            </div>
+                    
+					<div class="col-sm-4">
+						<div class="panel panel-info">
+							<div class="panel-heading page-headline-bar"><h5> Proforma Invoice</h5></div>
+							  <div class="panel-body" style="padding-bottom: 20px; padding-top: 20px;">
 
-	                            <div class="form-group">
-	                                <label class="col-sm-4 control-label no-padding-right"> Supplier </label>
-	                                <div class="col-sm-8">
-	                                    {{ Form::select("mr_supplier_sup_id", $supplierList, $piMaster->mr_supplier_sup_id, ['class'=>'col-xs-12 form-control disabled-input', 'id'=>'mr_supplier_sup_id', 'placeholder'=>'Select Supplier','disabled' => 'disabled']) }}
-	                                </div>
-	                            </div>
-	                            
-	                            <div class="form-group">
-	                                <label class="col-sm-4 control-label no-padding-right" for="pi_no" > PI No<span style="color: red">&#42;</span> </label>
-	                                <div class="col-sm-8">
-	                                    <input type="text" id="pi_no" name="pi_no" placeholder="PI No" value="{{$piMaster->pi_no}}" class="form-control col-xs-12" data-validation="required length custom" data-validation-length="1-20" readonly="readonly" />
-	                                </div>
-	                            </div>
-      
+								<div class="form-group has-float-label select-search-group  has-required">
+								   {{ Form::select("unit_id", $unitList, $piMaster->unit_id, ['class'=>'col-xs-12 form-control disabled-input', 'id'=>'unit_id', 'placeholder'=>'Select Unit','disabled' => 'disabled']) }}
+									<label for="unit_name">Unit</label>
+							   </div>
+
+							{{-- <div class="form-group has-float-label select-search-group  has-required">
+								  {{ Form::select("mr_buyer_b_id", $buyerOrderList, null, ['class'=>'col-xs-12 form-control disabled-input', 'id'=>'buyer_id', 'placeholder'=>'Select Buyer']) }}
+									<label for="buyer_name">Buyer</label>
+							</div> --}}
+
+							<div class="form-group has-float-label select-search-group  has-required">
+								{{ Form::select("mr_buyer_b_id", $buyerList, $piMaster->mr_buyer_b_id, ['class'=>'col-xs-12 form-control disabled-input', 'id'=>'buyer_id', 'placeholder'=>'Select Buyer','disabled' => 'disabled']) }}
+								<label for="buyer_id">Buyer</label>
+							</div>
+
+							   {{--  <div class="form-group has-float-label select-search-group  has-required">
+								   {{ Form::select("mr_supplier_sup_id", $supplierList, null, ['class'=>'col-xs-12 form-control disabled-input', 'id'=>'mr_supplier_sup_id', 'placeholder'=>'Select Supplier']) }}
+									<label for="supplier_list">Supplier</label>
+								</div> --}}
+							<div class="form-group has-float-label has-required select-search-group">
+								{{ Form::select("mr_supplier_sup_id", $supplierList, $piMaster->mr_supplier_sup_id, ['class'=>'col-xs-12 form-control disabled-input', 'id'=>'mr_supplier_sup_id', 'placeholder'=>'Select Supplier','disabled' => 'disabled']) }}
+							<label for="mr_supplier_sup_id">Supplier</label>
+							</div>    
+
+								<div class="form-group has-float-label has-required">
+									<input type="text" id="pi_no" name="pi_no" placeholder="PI No" value="{{$piMaster->pi_no}}" class="form-control col-xs-12" data-validation="required length custom" data-validation-length="1-20" readonly="readonly" />
+									<label for="pi_no">PI No</label>
+								</div>
+
+								<div class="form-group has-float-label has-required">
+									<input type="date" class="pi_date datepicker form-control" id="pi_date"
+										   name="pi_date" placeholder="Y-m-d" required="required"
+										   value="{{$piMaster->pi_date}}" autocomplete="off"/>
+										   
+									<label for="pi_date">PI Date</label>
+								</div>
+
+								<div class="form-group has-float-label select-search-group  has-required">
+									<select name="pi_category" id="pi_category" class="form-control col-xs-12"  data-validation="required">
+										<option value="Foreign" @if($piMaster->pi_category=='Foreign') selected="selected"  @endif >Foreign</option>
+										<option 
+										value="Local" @if($piMaster->pi_category=='Local') selected="selected"  @endif>Local</option>
+									</select>
+									<label for="pi_category">PI Category</label>
+								</div>
 
 
+								{{-- <div class="form-group has-float-label has-required">
+									<input type="date" class="report_date datepicker form-control" id="pi_last_date"
+										   name="pi_last_date" placeholder="Y-m-d" required="required"
+										   value="{{ date('Y-m-d') }}" autocomplete="off"/>
+									<label for="pi_last_date">PI Last Date</label>
+								</div> --}}
 
-	                            <div class="form-group">
-	                                <label class="col-sm-4 control-label no-padding-right" for="pi_date" > PI Date<span style="color: red">&#42;</span> </label>
-	                                <div class="col-sm-8">
-	                                    <input type="text" id="pi_date" name="pi_date" placeholder="YYYY-MM-DD" value="{{$piMaster->pi_date}}" class="col-xs-12 datepicker form-control" data-validation="required"/>
-	                                </div>
-	                            </div>
 
-	                             
-
-	                            <div class="form-group">
-	                                <label class="col-sm-4 control-label no-padding-right" for="pi_category" > PI Category<span style="color: red">&#42;</span> </label>
-	                                <div class="col-sm-8">
-	                                    <select name="pi_category" class="form-control col-xs-12"  data-validation="required">
-	                                        <option value="Foreign" @if($piMaster->pi_category=='Foreign') selected="selected"  @endif >Foreign</option>
-	                                        <option 
-	                                        value="Local" @if($piMaster->pi_category=='Local') selected="selected"  @endif>Local</option>
-	                                    </select>
-	                                </div>
-	                            </div>
-
-	                            <div class="form-group">
-	                                <label class="col-sm-4 control-label no-padding-right" for="pi_last_date" > PI Last Date<span style="color: red">&#42;</span> </label>
-	                                <div class="col-sm-8">
-	                                    <input type="text" id="pi_last_date" name="pi_last_date" placeholder="YYYY-MM-DD" value="{{$piMaster->pi_last_date}}" class="col-xs-12 datepicker form-control" data-validation="required"/>
-	                                </div>
-	                            </div>
-
-	                            <div class="form-group">
-	                                <label class="col-sm-4 control-label no-padding-right" for="ship_mode" > Ship Mode <span style="color: red">&#42;</span> </label>
-	                                <div class="col-sm-8">
-	                                    <select name="ship_mode" class="form-control col-xs-12" data-validation="required">
+								<div class="form-group has-float-label has-required">
+									<div>
+										<select name="ship_mode" id="ship_mode" class="form-control col-xs-12" data-validation="required">
 	                                        <option value="Sea" @if($piMaster->ship_mode=='Sea') selected="selected"  @endif>Sea</option>
 	                                        <option value="Air" @if($piMaster->ship_mode=='Air') selected="selected"  @endif>Air</option>
 	                                        <option value="Road" @if($piMaster->ship_mode=='Road') selected="selected"  @endif>Road</option>
 	                                    </select>
-	                                </div>
-	                            </div>
+									</div>
+									<label for="ship_mode">Ship mode</label>
+								</div>
 
-	                            <div class="form-group">
-	                                <label class="col-sm-4 control-label no-padding-right" for="pi_status" > PI Status <span style="color: red">&#42;</span> </label>
-	                                <div class="col-sm-8">
-	                                    <select name="pi_status" class="form-control col-xs-12" data-validation="required">
-	                                        <option value="Active" @if($piMaster->pi_status=='Active') selected="selected"  @endif>Active</option>
-	                                        <option value="Inactive" @if($piMaster->pi_status=='Inactive') selected="selected"  @endif>Inactive</option>
-	                                    </select>
-	                                </div>
-	                            </div>
-	                        </div>
-	                    </div>
-                    </div>
+								<div class="form-group has-float-label has-required">
+                                        <div>
+                                            <select name="pi_status" id="pi_status" class="form-control col-xs-12" data-validation="required">
+												<option value="Active" @if($piMaster->pi_status=='Active') selected="selected"  @endif>Active</option>
+												<option value="Inactive" @if($piMaster->pi_status=='Inactive') selected="selected"  @endif>Inactive</option>
+											</select>
+                                            <label for="pi_status">PI Status</label>
+                                        </div>
+                                    </div>
+
+								
+							</div>
+						</div>
+					</div>
 
                     <div class="col-sm-8">
-                    	<div class="panel panel-info">
-			                <div class="panel-heading page-headline-bar"><h5> Booking List</h5> </div>
-			                <div class="panel-body" style="padding-bottom: 20px; padding-top: 20px;">
-	                            {{-- Orders --}}
-	                            <table class="table table-bordered table-striped" id="">
-	                                <thead>
-	                                    <tr>
-	                                        <th>Booking Reference</th>
-	                                        <th>Supplier</th>
-	                                        <th>Items</th>
-	                                        <th>Total Booking Qty</th>
-	                                        <th>Remaining Booking Qty</th>
-	                                        <th>Delivery Date</th>
-	                                        <th></th>
-	                                    </tr>
-	                                </thead>
-	                                <tbody id="order_list2">{!! $bookingTable !!}</tbody>
-	                            </table>
-	                        </div>
-	                    </div>
-                    </div>
+						<div class="panel panel-info">
+							<div class="panel-heading page-headline-bar"><h5> Booking List</h5></div>
+							<div class="panel-body"
+								 style="padding-bottom: 20px; padding-top: 20px;max-height: 470px;overflow-y: auto;">
+								{{-- Orders --}}
+								<table class="table table-bordered table-striped" id="">
+									<thead>
+									<tr>
+										<th>Booking Reference</th>
+										<th>Supplier/Items</th>
+										<th>Total Booking Qty</th>
+										<th>Remaining Booking Qty</th>
+										<th>Delivery Date</th>
+										
+									</tr>
+									</thead>
+									<tbody id="order">
+										@foreach($piDetails as $booking)
+											<tr>
+												<td>{{ $booking->booking_id }}</td>
+												<td>{{ $booking->sup_name }} ( {{ $booking->item_name }})</td>
+												<td class="bg-primary" style="text-align: center; color: black;"> <b>{{ $booking->total_booked??0 }}</b></td>
+												<td class="bg-success" style="text-align: center; color: black;"><b>{{ $booking->req_qty - $booking->total_booked }}</b></td>
+												<td>{{ $booking->delivery_date }}</td>
+											</tr>
+										@endforeach
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
                 </div>
 
                 <div class="panel panel-info" id="aaa">
@@ -171,7 +183,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 		                    <!-- ORDERS -->
 		                    <div class="col-sm-12 table-responsive">
 		                        <table class="table table-bordered table-striped" id="boms_table" >
-		                        	<caption class="center">{!!$forMsg!!}</caption>
+		                        	
 		                            <thead>
 		                                <tr>
 											<th>Booking Reference</th>
@@ -183,7 +195,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 											& Extra (%)</th>
 											<th>Uom</th>
 											<th>Unit Price</th>
-											<th>New Unit Price</th>
+											
 											<th>Color</th>
 											<th>Size</th>
 		                                    <th>Currency</th>
@@ -194,49 +206,92 @@ input[type=number]{border:1px solid #d1d1d1;}
 										</tr>
 		                            </thead>
 		                            {{-- fabric category --}}
-		                            <tbody id="supplier_order_item_list">
-		                            	{!!$itemTable!!}
+		                            <tbody id="">
+		                            	@foreach ($piDetails as $pi)
+                                            <tr>
+                                                <td>{{ $pi->booking_id??'' }}</td>
+                                                <td>{{ $pi->mcat_name??'' }}</td>
+                                                <td>{{ $pi->item_name??'' }}</td>
+                                                <td>{{ $pi->art_name??'' }}</td>
+                                                <td>{{ $pi->sup_name??'' }}</td>
+                                                <td>{{ $pi->consumption??'' }}</td>
+                                                <td>{{ $pi->uom??'' }}</td>
+                                                <td>{{ $pi->booking_unit_price??'' }}</td>
+                                                
+                                                <td>{{ $pi->clr_name??'' }}</td>
+                                                <td>{{ $pi->size??'' }}</td>
+                                                <td>{{ $pi->currency??'' }}</td>
+                                                <td class="
+                                                    @if($pi->mcat_name == 'Fabric')
+                                                        fab_booking_qty
+                                                    @elseif ($pi->mcat_name == 'Sewing Accessories')
+                                                    sw_booking_qty
+                                                    @elseif ($pi->mcat_name == 'Finishing Accessories')
+                                                    fin_booking_qty
+                                                    @endif
+                                                    ">{{ $pi->booking_qty??'' }}</td>
+                                                <td class="
+                                                    @if($pi->mcat_name == 'Fabric')
+                                                        fab_pi_qty
+                                                    @elseif ($pi->mcat_name == 'Sewing Accessories')
+                                                        sw_pi_qty
+                                                    @elseif ($pi->mcat_name == 'Finishing Accessories')
+                                                        fin_pi_qty
+                                                    @endif
+                                                    ">{{ $pi->total_booked??'' }}</td>
+                                                <td class="
+                                                    @if($pi->mcat_name == 'Fabric')
+                                                        fab_pi_value
+                                                    @elseif ($pi->mcat_name == 'Sewing Accessories')
+                                                        sw_pi_value
+                                                    @elseif ($pi->mcat_name == 'Finishing Accessories')
+                                                        fin_pi_value
+                                                    @endif
+                                                    ">{{ $pi->booking_value??'' }}</td>
+                                                <td>{{ $pi->delivery_date??'' }}</td>
+                                            </tr>
+                                        @endforeach
 		                            </tbody>
-		                            <tfoot class="sum-tfoot" >
+		                            <tfoot class="sum-tfoot" style="text-align: right;">
 		                            	<tr class="tr_visible">
-			                               <td colspan="12" style="text-align: right;">Total Fabric</td>
+			                               <td colspan="11" style="text-align: right;">Total Fabric</td>
 			                               <td id="fab_total_booking_qty">0</td>
 			                               <td id="fab_total_pi_qty">0</td>
 			                               <td id="fab_total_pi_value">0</td>
 			                               <td></td>
 			                            </tr>
-		                            	<tr class="tr_visible" > 
-			                               <td colspan="12" style="text-align: right;">Total Sewing Accessories</td>
+		                            	<tr class="tr_visible" style="text-align: right;"> 
+			                               <td colspan="11" style="text-align: right;">Total Sewing Accessories</td>
 			                               <td id="sw_total_booking_qty">0</td>
 			                               <td id="sw_total_pi_qty">0</td>
 			                               <td id="sw_total_pi_value">0</td>
 			                               <td></td>
 			                            </tr>
-		                            	<tr class="tr_visible" >
-			                               <td colspan="12" style="text-align: right;">Total Finishing Accessories</td>
+		                            	<tr class="tr_visible" style="text-align: right;">
+			                               <td colspan="11" style="text-align: right;">Total Finishing Accessories</td>
 			                               <td id="fin_total_booking_qty">0</td>
 			                               <td id="fin_total_pi_qty">0</td>
 			                               <td id="fin_total_pi_value">0</td>
 			                               <td></td>
 			                            </tr>
 
-			                            <tr class="tr_visible" >
-			                               <td colspan="12" style="text-align: right;">Grand Total</td>
+			                            <tr class="tr_visible" style="text-align: right;">
+			                               <td colspan="11" style="text-align: right;">Grand Total</td>
 			                               <td id="grand_total_booking_qty">0</td>
 			                               <td id="grand_total_pi_qty">0</td>
 			                               <td id="grand_total_pi_value">0 </td>
 			                               <td>
-				                               <input type="hidden" id="total-pi-qty" name="total_pi_qty" value="0">
-				                               <input type="hidden" id="total-pi-value" name="total_pi_value" value="0">
-			                               </td>
+                                               <input type="hidden" id="total-pi-qty" name="total_pi_qty" value="0">
+                                               <input type="hidden" id="total-pi-value" name="total-pi-value" value="0">
+                                           </td>
 			                            </tr>
 		                            </tfoot>
 		                        </table>
 		                    </div>
-							<div class="col-sm-offset-3 col-sm-9" id="submit_btn" style="display: none;">
+							<div class="col-sm-offset-3 col-sm-9" id="">
 		                    <br>
 			                    <!-- SUBMIT -->
-			                    {!! Custom::btn('Update') !!}
+			                    <button class="btn btn-success" type="submit">Update</button>
 		                    </div>
 		                </div>
 		            </div>
@@ -249,11 +304,11 @@ input[type=number]{border:1px solid #d1d1d1;}
 
 @push('js')
 <script type="text/javascript">
-var booking_list = @php echo json_encode($checkedBooking) @endphp;
-if(booking_list.length > 0) {
-    $('#submit_btn').show();
-}
-console.log(booking_list);
+
+// if(booking_list.length > 0) {
+//     $('#submit_btn').show();
+// }
+// console.log(booking_list);
 
 $(document).on('click','.supplier_order_checkbox',function() {
 	var booking_id = $(this).data('bookid');
@@ -295,9 +350,44 @@ $(document).on('click','.supplier_order_checkbox',function() {
 	}
 
 });
+
+$('#buyer_id, #unit_id, #mr_supplier_sup_id').ready( function () {
+                var buyerId = $('#buyer_id').val();
+                var unitId = $('#unit_id').val();
+                var supId = $('#mr_supplier_sup_id').val();
+                console.log(supId);
+                if (buyerId != '' && unitId != '') {
+                    // order div empty
+                    $("#order_list2").html('');
+                    $("#supplier_order_item_list").html('');
+                    // button hide
+                    $('#submit_btn').hide();
+                    // empty orderList var
+                    booking_list = [];
+                    $.ajax({
+                        url: '<?= url('merch/proforma_invoice/getbookinglist'); ?>',
+                        type: 'get',
+                        data: {
+                            buyer_id: buyerId,
+                            unit_id: unitId,
+                            sup_id: supId
+                        },
+                        success: function (res) {
+                            // console.log(buyerId, unitId);
+                            $('#order_list2').hide().fadeIn('slow').html(res);
+
+                        },
+                        error: function () {
+                            console.log('error occured.');
+                        }
+                    });
+                }
+            });
 $( document ).ready(function() {
 	calculateSubTotal();
 });
+
+
 
 
 function calculateSubTotal(){
@@ -320,47 +410,47 @@ function calculateSubTotal(){
     var grand_total_pi_value = 0;
     //fabric booking total quantity
     $(".fab_booking_qty").each(function(i, v) {
-        fab_total_booking_qty = parseFloat(parseFloat(fab_total_booking_qty)+parseFloat($(this).val())).toFixed(6);
+        fab_total_booking_qty = parseFloat(parseFloat(fab_total_booking_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //sewing booking total quantity
     $(".sw_booking_qty").each(function(i, v) {
-        sw_total_booking_qty = parseFloat(parseFloat(sw_total_booking_qty)+parseFloat($(this).val())).toFixed(6);
+        sw_total_booking_qty = parseFloat(parseFloat(sw_total_booking_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //finishing booking total quantity
     $(".fin_booking_qty").each(function(i, v) {
-        fin_total_booking_qty = parseFloat(parseFloat(fin_total_booking_qty)+parseFloat($(this).val())).toFixed(6);
+        fin_total_booking_qty = parseFloat(parseFloat(fin_total_booking_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //fabric PI total quantity
     $(".fab_pi_qty").each(function(i, v) {
-        fab_pi_qty = parseFloat(parseFloat(fab_pi_qty)+parseFloat($(this).val())).toFixed(6);
+        fab_pi_qty = parseFloat(parseFloat(fab_pi_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //sewing PI total quantity
     $(".sw_pi_qty").each(function(i, v) {
-        sw_pi_qty = parseFloat(parseFloat(sw_pi_qty)+parseFloat($(this).val())).toFixed(6);
+        sw_pi_qty = parseFloat(parseFloat(sw_pi_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //finishing PI total quantity
     $(".fin_pi_qty").each(function(i, v) {
-        fin_pi_qty = parseFloat(parseFloat(fin_pi_qty)+parseFloat($(this).val())).toFixed(6);
+        fin_pi_qty = parseFloat(parseFloat(fin_pi_qty)+parseFloat($(this).text())).toFixed(6);
     });
 
     //fabric PI total value
     $(".fab_pi_value").each(function(i, v) {
-        fab_pi_value = parseFloat(parseFloat(fab_pi_value)+parseFloat($(this).val())).toFixed(6);
+        fab_pi_value = parseFloat(parseFloat(fab_pi_value)+parseFloat($(this).text())).toFixed(6);
     });
 
     //sewing PI total value
     $(".sw_pi_value").each(function(i, v) {
-        sw_pi_value = parseFloat(parseFloat(sw_pi_value)+parseFloat($(this).val())).toFixed(6);
+        sw_pi_value = parseFloat(parseFloat(sw_pi_value)+parseFloat($(this).text())).toFixed(6);
     });
 
     //finishing PI total value
     $(".fin_pi_value").each(function(i, v) {
-        fin_pi_value = parseFloat(parseFloat(fin_pi_value)+parseFloat($(this).val())).toFixed(6);
+        fin_pi_value = parseFloat(parseFloat(fin_pi_value)+parseFloat($(this).text())).toFixed(6);
     });
 
     //grand

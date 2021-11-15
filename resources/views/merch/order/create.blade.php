@@ -177,7 +177,7 @@
 						    			<div class="col">
 						    				<div class="form-group has-required has-float-label">
 						    					<input type="number" id="res-smv" name="res_sewing_smv" placeholder="Enter Sewing SMV " class="form-control sah_cal" autocomplete="off" value="{{ $reservation->res_sewing_smv??0 }}" step="any" onClick="this.select()" required min="0" {{ $attr }} />
-						    					<label for="res-smv" > Sewing SMV </label>
+						    					<label for="res-smv" > Researvation SMV </label>
 						    				</div>
 						    			</div>
 						    			<div class="col">
@@ -204,11 +204,27 @@
 								        <label for="order-qty" > Order Quantity </label>
 								    </div>
 						    	</div>
-						    	<div class="col-sm-4">
+						    	{{-- <div class="col-sm-4">
 						    		<div class="form-group has-required has-float-label">
 								        <input type="month" class="form-control" id="month" name="order_year_month" placeholder=" Month-Year"required="required" value="{{ $yearMonth }}"autocomplete="off" @if($reservation != null) min="{{ $resYearMonth }}" @endif />
 								        <label for="month" >Order Year-Month </label>
 								    </div>
+						    	</div> --}}
+								<div class="col-sm-4">
+						    		<div class="row">
+						    			<div class="col">
+						    				<div class="form-group has-required has-float-label">
+						    					<input type="number" id="stl-smv" name="stl_sewing_smv" placeholder="Enter Sewing SMV " class="form-control sah_cal" autocomplete="off" value="{{ $style->stl_smv??'' }}" readonly />
+						    					<label for="stl-smv" > Style SMV </label>
+						    				</div>
+						    			</div>
+						    			<div class="col">
+						    				<div class="form-group has-required has-float-label">
+												<input type="month" class="form-control" id="month" name="order_year_month" placeholder=" Month-Year"required="required" value="{{ $yearMonth }}"autocomplete="off" @if($reservation != null) min="{{ $resYearMonth }}" @endif />
+												<label for="month" >Order Year-Month </label>
+											</div>
+						    			</div>
+						    		</div>
 						    	</div>
 
 						    </div>

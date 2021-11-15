@@ -256,7 +256,7 @@ class BillAnnounceRepository
         return 'success';
     }
 
-    protected function billProcessRuleBaseAmount($bill, $value='', $shift)
+    protected function billProcessRuleBaseAmount($bill, $value, $shift)
     {
         $payBill = 0;
         // 1 = present

@@ -52,11 +52,11 @@
          <div class="panel">
             <div class="panel-heading">
                   <h6 >Recruitment List
-                    <a href="{{url('hr/recruitment/recruit/create')}}" class="btn btn-primary pull-right">New Recruit</a>
+                    <a href="{{url('hr/recruitment/recruit/create')}}" class="btn btn-primary pull-right"><i class="fa fa-plus"></i> New Recruit</a>
                   </h6>
             </div>
             <div class="panel-body">
-               <table id="recruit" class="table table-striped table-bordered table-head table-responsive w-100">
+               <table id="recruit" class="table table-striped table-bordered table-head w-100">
                   <thead>
                      <tr>
                         <th width="5%">Sl</th>

@@ -50,8 +50,9 @@
 				            	<td>{{ $location[$employee->location_id]['hr_location_short_name']??'' }}</td>
 				            	<td>
 				            		@php
-				            			$accNoExplode = explode('.', $employee->bank_no);
-				            			$branchCode = $accNoExplode[0];
+				            			// $accNoExplode = explode('.', $employee->bank_no);
+				            			// $branchCode = $accNoExplode[0];
+				            			$branchCode = substr($employee->bank_no,0,3);
 				            		@endphp
 				            		{{ $routing[$branchCode]->routing_no??'' }}
 				            	</td>

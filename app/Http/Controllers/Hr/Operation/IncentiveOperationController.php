@@ -40,6 +40,7 @@ class IncentiveOperationController extends Controller
     public function filterWise(Request $request)
     {
         $input = $request->all();
+        
         $input['department'] = $input['department']??'';
         $input['section'] = $input['section']??'';
         $input['subSection'] = $input['subSection']??'';
@@ -52,6 +53,9 @@ class IncentiveOperationController extends Controller
                 $input['to_date'] = Carbon::parse($input['from_date'])->endOfMonth()->toDateString();
             }
 
+            $input['month'] = date('m', strtotime($input['to_date']));
+            $input['year'] = date('Y', strtotime($input['to_date']));
+            // dd($input);
             // employee info
             $employeeData = DB::table('hr_as_basic_info');
             $employeeDataSql = $employeeData->toSql();
@@ -64,23 +68,28 @@ class IncentiveOperationController extends Controller
             $employeeBanData = DB::table('hr_employee_bengali');
             $employeeBanDataSql = $employeeBanData->toSql();
 
-            $queryData = DB::table('hr_incentive_bonus as s')
-            ->whereBetween('s.date', [$input['from_date'],$input['to_date']])
-            ->whereIn('emp.as_unit_id', auth()->user()->unit_permissions())
-            ->whereIn('emp.as_location', auth()->user()->location_permissions())
+            // salary info
+            $salaryData = DB::table('hr_monthly_salary');
+            $salaryDataSql = $salaryData->toSql();
 
+            $queryData = DB::table('hr_incentive_bonus as s')
+            ->whereIn('sa.unit_id', auth()->user()->unit_permissions())
+            ->whereIn('sa.location_id', auth()->user()->location_permissions())
+            ->where('sa.month', $input['month'])
+            ->where('sa.year', $input['year'])
+            ->whereBetween('s.date', [$input['from_date'],$input['to_date']])
             ->when(!empty($input['as_id']), function ($query) use($input){
                 return $query->whereIn('emp.associate_id', $input['as_id']);
             })
             ->when(!empty($input['unit']), function ($query) use($input){
                 if($input['unit'] == 145){
-                    return $query->whereIn('emp.as_unit_id',[1, 4, 5]);
+                    return $query->whereIn('sa.unit_id',[1, 4, 5]);
                 }else{
-                    return $query->where('emp.as_unit_id',$input['unit']);
+                    return $query->where('sa.unit_id',$input['unit']);
                 }
             })
             ->when(!empty($input['location']), function ($query) use($input){
-               return $query->where('emp.as_location',$input['location']);
+               return $query->where('sa.location_id',$input['location']);
             })
             ->when(!empty($input['area']), function ($query) use($input){
                return $query->where('emp.as_area_id',$input['area']);
@@ -108,13 +117,13 @@ class IncentiveOperationController extends Controller
                 }
             });
             if(isset($input['otnonot']) && $input['otnonot'] != null){
-                $queryData->where('emp.as_ot',$input['otnonot']);
+                $queryData->where('sa.ot_status',$input['otnonot']);
             }
             if(isset($input['as_status']) && $input['as_status'] != null){
                 if($input['as_status'] == 1){
-                    $queryData->whereIn('emp.as_status', [1,6]);
+                    $queryData->whereIn('sa.emp_status', [1,6]);
                 }else{
-                    $queryData->where('emp.as_status', $input['as_status']);
+                    $queryData->where('sa.emp_status', $input['as_status']);
                 }
             }
             if(isset($input['pay_status']) && $input['pay_status'] != null){
@@ -123,6 +132,9 @@ class IncentiveOperationController extends Controller
             
             $queryData->leftjoin(DB::raw('(' . $employeeDataSql. ') AS emp'), function($join) use ($employeeData) {
                 $join->on('emp.as_id','s.as_id')->addBinding($employeeData->getBindings());
+            })
+            ->leftjoin(DB::raw('(' . $salaryDataSql. ') AS sa'), function($join) use ($salaryData) {
+                $join->on('sa.as_id','emp.associate_id')->addBinding($salaryData->getBindings());
             });
             $queryData->leftjoin(DB::raw('(' . $benefitData_sql. ') AS ben'), function($join) use ($benefitData) {
                 $join->on('ben.ben_as_id','emp.associate_id')->addBinding($benefitData->getBindings());
@@ -134,21 +146,22 @@ class IncentiveOperationController extends Controller
             
             if(isset($input['output']) && $input['output'] == 'excel'){
                 
-                $queryData->select('ben.bank_no', 'ben.ben_cash_amount', 'ben.ben_bank_amount','emp.as_name','emp.as_doj', 'emp.as_ot', 'emp.as_designation_id', 'emp.as_section_id', 'emp.as_location', 'emp.as_unit_id','emp.as_id','emp.associate_id','emp.as_oracle_code', DB::raw('sum(amount) as totalAmount'), DB::raw('count(*) as totalDay'), DB::raw("SUM(IF(pay_status=0,1,0)) AS dueDay"), DB::raw("SUM(IF(pay_status=0,amount,0)) AS dueAmount"))->groupBy('emp.as_id');
+                $queryData->select('ben.bank_no', 'ben.ben_cash_amount', 'ben.ben_bank_amount','emp.as_name','emp.as_doj', 'sa.ot_status AS as_ot', 'emp.as_designation_id', 'emp.as_section_id', 'sa.location_id AS as_location', 'sa.unit_id AS as_unit_id','emp.as_id','emp.associate_id','emp.as_oracle_code', DB::raw('sum(amount) as totalAmount'), DB::raw('count(*) as totalDay'), DB::raw("SUM(IF(s.pay_status=0,1,0)) AS dueDay"), DB::raw("SUM(IF(s.pay_status=0,amount,0)) AS dueAmount"), 'sa.pay_status as spaystatus')->groupBy('emp.as_id');
                 $totalAmount =  array_sum(array_column($queryData->get()->toArray(),'dueAmount'));
                 $getBillList = $queryData->orderBy('emp.as_oracle_sl', 'asc')->get();
                 return Excel::download(new IncentiveExport($getBillList, $input, 'operation'), 'incentive.xlsx');
 
             }
             $listData = clone $queryData;
-            $queryData->select('emp.as_doj', 'emp.as_ot', 'emp.as_designation_id', 'emp.as_section_id', 'emp.as_location', 'bemp.hr_bn_associate_name', 'emp.as_oracle_code', 'emp.as_unit_id','emp.as_id','emp.associate_id', DB::raw('sum(amount) as totalAmount'), DB::raw('count(*) as totalDay'), DB::raw("SUM(IF(pay_status=0,1,0)) AS dueDay"), DB::raw("SUM(IF(pay_status=0,amount,0)) AS dueAmount"))->groupBy('emp.as_id');
+            $queryData->select('emp.as_doj', 'sa.ot_status AS as_ot', 'emp.as_designation_id', 'emp.as_section_id', 'sa.location_id AS as_location', 'bemp.hr_bn_associate_name', 'emp.as_oracle_code', 'sa.unit_id AS as_unit_id','emp.as_id','emp.associate_id', DB::raw('sum(amount) as totalAmount'), DB::raw('count(*) as totalDay'), DB::raw("SUM(IF(s.pay_status=0,1,0)) AS dueDay"), DB::raw("SUM(IF(s.pay_status=0,amount,0)) AS dueAmount"), 'sa.pay_status AS spaystatus')->groupBy('emp.as_id');
             $getBillList = $queryData->orderBy('emp.as_oracle_sl', 'asc')->orderBy('emp.temp_id', 'asc')->get();
+            // dd($getBillList);
             $totalAmount =  $getBillList->sum('totalAmount');
             $employeeKey = array_column($getBillList->toArray(), 'as_id');
 
             $getBillLists = $listData->select('s.*')->orderBy('s.date', 'asc')->get()->groupBy('as_id',true);
             $totalEmployees = count($getBillLists);
-
+            // dd($totalEmployees);
             // attendance info
             if(!empty($input['as_id'])){
                 $unitId = 1;

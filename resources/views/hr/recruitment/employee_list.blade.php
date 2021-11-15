@@ -222,6 +222,7 @@
 								<th>Spouse Name</th>
 								<th>Religion</th>
 								<th>Salary</th>
+								<th>Service Length</th>
 							</tr>
 						</thead>
 		
@@ -277,8 +278,8 @@ $(document).ready(function()
 		
 
 		
-		var exportColName = ['Sl.','','Associate ID','Name','Designation','Oracle ID','RFID','Date of Join','Unit','Location',  'Floor','Line','Department','Section','Subsection','Employee Type','Gender','Date Of Birth','OT Status','Grade','Shift', 'Education', 'Phone', 'NID', 'Father Name', 'Mother Name', 'Present Address', 'Permanent Address', 'Permanent District', 'Permanent Upazila', 'Spouse','Religion', 'Salary'];
-      	var exportCol = [2,3,4,5,10,11,12,13,14,15, 16, 17, 18,19,20,21,22,23,24, 25,26,27,28,29,30,31,32];
+		var exportColName = ['Sl.','','Associate ID','Name','Designation','Oracle ID','RFID','Date of Join','Unit','Location',  'Floor','Line','Department','Section','Subsection','Employee Type','Gender','Date Of Birth','OT Status','Grade','Shift', 'Education', 'Phone', 'NID', 'Father Name', 'Mother Name', 'Present Address', 'Permanent Address', 'Permanent District', 'Permanent Upazila', 'Spouse','Religion', 'Salary', 'Service Length'];
+      	var exportCol = [2,3,4,5,10,11,12,13,14,15, 16, 17, 18,19,20,21,22,23,24, 25,26,27,28,29,30,31,32,33];
 
 	    var dt = $('#dataTables').DataTable({
 
@@ -299,7 +300,7 @@ $(document).ready(function()
 	        //dom: 'lBfrtip',
 	        ajax: {
 	            url: '{!! url("hr/recruitment/employee/employee_data") !!}',
-	            type: "get",
+	            type: "post",
 	            data: function (d) {
 	                d.unit  = $('#unit').val(),
 	                d.emp_type = $('#emp_type').val(),
@@ -345,7 +346,8 @@ $(document).ready(function()
 		        {data:'permanent_upazila', name: 'permanent_upazila'},
 		        {data:'emp_adv_info_spouse', name: 'emp_adv_info_spouse'},
 		        {data:'emp_adv_info_religion', name: 'emp_adv_info_religion'},
-		        {data:'salary', name: 'salary'}
+		        {data:'salary', name: 'salary'},
+		        {data:'service_length', name: 'service_length'}
 
 		    ],
 	        buttons: [   
@@ -373,7 +375,7 @@ $(document).ready(function()
                   header: true,
                   footer: false,
                   exportOptions: {
-                      columns: [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19, 20, 21,22,23,24,25,26,27,28,29,30,31,32],
+                      columns: [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19, 20, 21,22,23,24,25,26,27,28,29,30,31,32,33],
                       format: {
                           header: function ( data, columnIdx ) {
                               return exportColName[columnIdx];

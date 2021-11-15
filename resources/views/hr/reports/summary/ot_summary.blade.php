@@ -15,7 +15,7 @@
 		            <h2 style="margin:4px 10px; font-weight: bold; text-align: center;">OT @if($input['report_format'] == 0) Details @else Summary @endif Report </h2>
 		            <table class="table no-border f-16">
 		            	<tr>
-		            		<td style="text-align: left;width: 30%">
+		            		<td style="text-align: left;width: 24%">
 	            			@if($input['unit'] != null)
 	            				Unit <b>: {{ $input['unit'] == 145?'MBM + MBF + MBM 2':$unit[$input['unit']]['hr_unit_name'] }}</b> <br>
 		        			@endif

@@ -31,11 +31,14 @@
                     @csrf 
                     <div class="row justify-content-between print-hidden">
                         <div class="col-sm-12 text-center ">
+                            @if(!isset($input['process']))
                             <button type="button" class="btn btn-sm btn-primary hidden-print print-hidden" onclick="printDiv('bill-print')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="position: absolute;top: 10px;left: 15px;"><i class="las la-print"></i> </button>
+                            @endif
                             @php
                                 $urldata = http_build_query($input) . "\n";
+                                $ur = $input['main_url']??'hr/payroll/increment-eligible';
                             @endphp
-                            <a href='{{ url("hr/payroll/increment-eligible?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 10px; left: 50px;"><i class="fa fa-file-excel-o"></i></a>
+                            <a href='{{ url("$ur?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 10px; left: 50px;"><i class="fa fa-file-excel-o"></i></a>
                             <h1 style="font-size: 20pt!important;font-weight: bold;">{{$un}}</h1>
                             <h3 style="font-size: 10pt!important;font-weight:bold;">Yearly Increment (For the month of {{date('M, Y', strtotime($date))}}) </h3>
                             <p style="font-weight: bold;" >No of Employee: <span class="total-employee">{{count($data)}}</span> &nbsp;&nbsp; Total Amount : <span class="total-amount">0</span></p>
@@ -197,24 +200,34 @@
                                     <th rowspan="2" width="10" >Sl.</th>
                                     <th rowspan="2" width="" >Employee <br> ID</th>
                                     <th rowspan="2">Name</th>
+                                    @if(isset($input['process']) && $input['process'] == 'disabled')
+                                    <th rowspan="2" width="40" >
+                                        Unit
+                                    </th>
+                                    @endif
                                     <th rowspan="2">Designation</th>
                                     <th rowspan="2">Department</th>
                                     <th rowspan="2">Section</th>
                                     <th rowspan="2">DOJ</th>
                                     <th rowspan="2">Present <br> Salary</th>
                                     <th colspan="2" style="white-space: nowrap;">Last Increment</th>
+                                    @if(!isset($input['process']))
                                     <th colspan="4" style="white-space: nowrap;">Proposed Increment</th>
                                     <th rowspan="2" class="disburse-button" width="40" >
-                                        <input type="checkbox" class="checkBoxGroup" onclick="checkAllGroup(this)" id="check-all" checked />
+                                        <input type="checkbox" class="checkBoxGroup" onclick="checkAllGroupIncrement(this)" id="check-all" checked />
                                     </th>
+                                    
+                                    @endif
                                 </tr>
                                 <tr>
                                     <th style="top:25px;">Amount</th>
                                     <th style="top:25px;white-space: nowrap;">Date</th>
+                                    @if(!isset($input['process']))
                                     <th style="top:25px;width:60px;">Amount</th>
                                     <th style="top:25px;width:40px;">%</th>
                                     <th style="top:25px;width:60px;">Gross</th>
                                     <th style="top:25px;width:120px;">Designation</th>
+                                    @endif
                                 </tr>
                             </thead>
                             <tbody>
@@ -235,6 +248,11 @@
                                             {{-- <p class="yearly-activity text-primary" style="margin:0;padding:0;cursor: pointer;font-size: 11px;" data-id="{{ $list->as_id}}" data-eaid="{{ $list->associate_id }}" data-ename="{{ $list->as_name }}" data-edesign="{{ $designation[$list->as_designation_id]['hr_designation_name']}}" data-image="{{emp_profile_picture($list)}}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Preview yearly activity report"> --}}{{ $list->as_name }}{{-- </p> --}}
                                             
                                         </td>
+                                        @if(isset($input['process']) && $input['process'] == 'disabled')
+                                        <td>
+                                            {{ $unit[$list->as_unit_id]['hr_unit_short_name'] }}
+                                        </td>
+                                        @endif
                                         <td>
                                             {{ $designation[$list->as_designation_id]['hr_designation_name']}}
                                            
@@ -288,6 +306,7 @@
                                                 @endif
                                             @endif
                                         </td>
+                                        @if(!isset($input['process']))
                                         <td style="text-align: center;">
                                             <input type="hidden" name="increment['{{ $list->associate_id }}']['salary']" value="{{ $list->ben_current_salary }}">
                                             <input id="inc_{{$list->associate_id}}" type="text" name="increment['{{ $list->associate_id }}']['amount']" class="form-control text-center increment-amount " style="width:60px;margin:auto;height:25px;font-size: 11px;" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"  data-salary="{{ $list->ben_current_salary }}" value="" data-checked="1">
@@ -314,12 +333,15 @@
                                             <input type='checkbox' class="checkbox-inc" style="margin: 0 auto;" onclick="checkSingle('{{$list->associate_id}}')"  name="increment[{{ $list->associate_id }}][status]" id="check_{{$list->associate_id}}" checked/>
                                             
                                         </td>
+                                        
+                                        @endif
                                     </tr>
                                         
                                 @endforeach
                                 
                             </tbody>
                             @if(count($data) > 0)
+                                @if(!isset($input['process']))
                                 <tfoot>
                                     
                                     <tr>
@@ -334,10 +356,11 @@
                                     <tr>
                                         <td colspan="15" class="text-right" style="
                                         position: sticky;background: #fff;bottom: 0;z-index: 100;">
-                                            <button id="submission-button" type="button" class="btn btn-primary submission-button">Proceed</button>
+                                            <button id="submission-button" type="button" class="btn btn-primary submission-button" @if(isset($input['process']) && $input['process'] == 'disabled') disabled @endif>Proceed</button>
                                         </td>
                                     </tr>
                                 </tfoot>
+                                @endif
                             @else
                                 <tr><td colspan="15" class="text-center">No eligible employee found!</td></tr>
                             @endif

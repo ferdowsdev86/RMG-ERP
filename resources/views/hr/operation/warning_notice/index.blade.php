@@ -320,7 +320,7 @@
                                     <p>নামঃ {{ $info->hr_bn_associate_name??'' }}</p>
                                     <p>পিতাঃ {{ $info->hr_bn_father_name??'' }} </p>
                                     <p>পদবীঃ {{ $info->designation['hr_designation_name_bn']?$info->designation['hr_designation_name_bn']:'' }}</p>
-                                    <p>আইডিঃ {{ $info->associate_id??'' }}</p>
+                                    <p>আইডিঃ {{ $info->associate_id??'' }} /{{ $info->as_oracle_code??''}}</p>
                                     <br>
                                     <div class="address_section" style="display: flex;">
                                         <div class="address_left" style="width:250px;">
@@ -377,7 +377,7 @@
                                     <p>নামঃ {{ $info->hr_bn_associate_name??'' }}</p>
                                     <p>পিতাঃ {{ $info->hr_bn_father_name??'' }} </p>
                                     <p>পদবীঃ {{ $info->designation['hr_designation_name_bn']?$info->designation['hr_designation_name_bn']:'' }}</p>
-                                    <p>আইডিঃ {{ $info->associate_id??'' }}</p>
+                                    <p>আইডিঃ {{ $info->associate_id??'' }} /{{ $info->as_oracle_code??''}}</p>
                                     <br>
                                     <div class="address_section" style="display: flex;">
                                         <div class="address_left" style="width:250px;">
@@ -435,7 +435,7 @@
                                     <p>নামঃ {{ $info->hr_bn_associate_name??'' }}</p>
                                     <p>পিতাঃ {{ $info->hr_bn_father_name??'' }} </p>
                                     <p>পদবীঃ {{ $info->designation['hr_designation_name_bn']?$info->designation['hr_designation_name_bn']:'' }}</p>
-                                    <p>আইডিঃ {{ $info->associate_id??'' }}</p>
+                                    <p>আইডিঃ {{ $info->associate_id??'' }} /{{ $info->as_oracle_code??''}}</p>
                                     <br>
                                     <div class="address_section" style="display: flex;">
                                         <div class="address_left" style="width:250px;">

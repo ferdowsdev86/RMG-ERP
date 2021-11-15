@@ -99,6 +99,10 @@
                                                     </div>
                                                     
                                                 </div>
+                                                
+                                                <div class="col-sm-6 p-0">
+                                                    
+                                                </div>
                                                 <div class="col-sm-12">
                                                     <div class="extra-break-rule-div"></div>
                                                     <button  type="button" class="btn btn-custom-danger btn-danger btn-sm btn-rule" data-break="extra-break-rule-div"  style="font-size:11px;" >+ Rule</button>
@@ -160,6 +164,13 @@
                                            <label class="custom-control-label" for="customCheck-1"> Mark as full OT</label>
                                         </div>
                                         
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="number" name="intime_range" id="intime_range" class="form-control" value="{{ old('intime_range') ?? '4' }}" required="required" min="1" placeholder="In-time max allow hour" onClick="this.select();" />
+                                            
+                                            <label for="intime_range">In-time maximum hours</label>
+                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Shift start time to In time maximum allowed hours" class="btn btn-sm pl-0 pr-0" style="position: absolute; top: 2px; right: 0;"><i class="fa fa-info-circle" style="font-size: 22px;"></i></a>
+                                        </div>
+                                                
                                     </div>
                                     <div class="col-sm-12">
                                         <p class="label-head mb-3 mt-3"><strong>
@@ -207,7 +218,7 @@
                                         
                                         <div class="form-group text-right">
                                             
-                                            <button type="submit" class="btn btn-primary">Save</button>
+                                            <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save</button>
                                         </div>
                                     </div>
                                 </div>

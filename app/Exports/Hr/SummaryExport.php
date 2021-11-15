@@ -84,8 +84,10 @@ class SummaryExport implements FromView, WithHeadingRow
 
             $attData = DB::table('hr_as_basic_info AS emp')
                         ->where('emp.as_doj','>=', $input['from_date'])
-                        ->where('emp.as_doj','<=', $input['to_date'])
-                        ->where('emp.as_status',1);
+                        ->where('emp.as_doj','<=', $input['to_date']);
+                        if(isset($input['as_status'])){
+                            $attData->where('emp.as_status', 1);
+                        }
 
         }
 

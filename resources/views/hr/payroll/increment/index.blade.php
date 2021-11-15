@@ -16,6 +16,7 @@
 				<li class="active"> Increment </li>
                 <li class="top-nav-btn">
                     <a href="{{url('hr/payroll/increment-list')}}" class="btn btn-sm btn-primary pull-right"><i class="fa fa-list"></i> Increment List</a>
+                    
                 </li>
 			</ul><!-- /.breadcrumb --> 
 		</div>
@@ -160,7 +161,7 @@
                                       </div>  
                                       <div class="col-3">
                                             <div class="form-group has-float-label has-required">
-                                              <input type="month" class="report_date datepicker form-control" id="month" name="month" placeholder="Y-m" required="required" value="{{ date('Y-m') }}" autocomplete="off" />
+                                              <input type="month" class="report_date form-control" id="month" name="month" placeholder="Y-m" required="required" value="{{ date('Y-m') }}" autocomplete="off" />
                                               <label for="month">Month</label>
                                             </div>
                                         <div class="form-group has-float-label select-search-group">
@@ -693,9 +694,9 @@
         getSum();
     });
 
-    function checkAllGroup(val){
+    function checkAllGroupIncrement(val){
         var id = '';
-        console.log('hi');
+        // console.log('hi');
       if($(val).is(':checked')){
         $('.checkbox-inc').prop("checked", true);
         $('.increment-amount').data('checked',1);

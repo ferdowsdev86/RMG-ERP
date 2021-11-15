@@ -34,7 +34,8 @@ class FileController extends Controller
         	'nominee' => 'Nominee',
         	'background_verification' => 'Background Verification',
             'night_concern'=> 'Night Concern',
-            'inc_promo_his'=> 'Increment Promotion History'
+            'inc_promo_his'=> 'Increment Promotion History',
+            'rocket_requisition'=> 'Rocket Account Requisition'
         ];
 
         return view('hr.employee.files.index', $data);
@@ -179,6 +180,8 @@ class FileController extends Controller
 		        $view = view('hr.employee.files.nominee', $data)->render();
 		    }else if($input['files'] == 'background_verification'){
 		        $view = view('hr.employee.files.background_verification', $data)->render();
+		    }else if($input['files'] == 'rocket_requisition'){
+		        $view = view('hr.employee.files.rocket_requisition', $data)->render();
 		    }
 
 	        return response([

@@ -642,9 +642,9 @@ $find_emp_list = DB::table('hr_partial_salary_master')
             ->where('ot_status', $find_emp_list->as_status)
             ->delete();
 
- $basic_employee222=collect($basic_employee)->chunk(200)->toArray();
+        $basic_employee222=collect($basic_employee)->chunk(200)->toArray();
 
-return view('hr.operation.salary.partial_salary_loadtabledata1', compact('basic_employee222','find_emp_list'))->render();
+        return view('hr.operation.salary.partial_salary_loadtabledata1', compact('basic_employee222','find_emp_list'))->render();
 
     }
 
@@ -687,7 +687,7 @@ return view('hr.operation.salary.partial_salary_loadtabledata1', compact('basic_
             // ->where('unit_id', $unit_id) 
             // ->delete();
 
- $arr=[];
+        $arr=[];
         foreach ($data as $key => $value) {
              
                             // dd($for_emp_insert);

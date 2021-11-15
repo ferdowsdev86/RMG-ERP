@@ -214,6 +214,7 @@ class LoadVsCapacity extends Controller
 			$q->stylewashcm = $washCost[$q->stl_id]->unit_price??0;
 			return $q;
 		});
+		
 
 		// $monthlyOrder = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob,$washCost){
 		// 	$q->CM = $styleFob[$q->stl_id]->styleCM??0;

@@ -67,7 +67,7 @@
             <div class="panel panel-success">
                 <div class="panel-body">
                     
-                    <table id="dataTables" class="table table-striped table-bordered table-responsive" style="width: 100% !important;">
+                    <table id="dataTables" class="table table-striped table-bordered" style="width: 100% !important;">
                         <thead>
                             <tr>
                                 <th>Sl.</th>

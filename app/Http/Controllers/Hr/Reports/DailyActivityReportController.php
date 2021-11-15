@@ -198,6 +198,7 @@ class DailyActivityReportController extends Controller
             $employee = Employee::getEmployeeAssociateIdWise($input['as_id']);
             // get yearly report
             $getData = HrMonthlySalary::getYearlyActivityMonthWise($input['as_id'], $year);
+            
             return view('hr.reports.yearly_activity.employee_activity_result', compact('getData', 'employee', 'year'));
         } catch (\Exception $e) {
             return 'error';
@@ -390,6 +391,10 @@ class DailyActivityReportController extends Controller
                 return $this->getSpecialOt($input, $request);
             }
 
+            if ($input['report_type'] == 'employee' || $input['report_type'] == 'present') {
+                return $this->getReports($input, $request);
+            }
+
             $unit = unit_by_id();
             $location = location_by_id();
             $line = line_by_id();
@@ -460,7 +465,7 @@ class DailyActivityReportController extends Controller
                 $emp_day = $request['date'];
                 $attData = DB::table('hr_as_basic_info as emp');
                 if ($emp_day == date('Y-m-d')) {
-                    $attData->where('emp.as_status', 1);
+                    $attData->whereIn('emp.as_status', [1,6]);
                 } else {
                     $attData->where('emp.as_doj', '<=', $emp_day)
                         ->where(function ($p) use ($emp_day) {
@@ -577,12 +582,7 @@ class DailyActivityReportController extends Controller
                     $uniqueGroupEmp = collect($getEmployee)->groupBy($request['report_group'], true);
                 }
 
-
-
                 return view('hr.reports.daily_activity.attendance.absent_report', compact('format', 'getEmployee', 'input', 'totalEmployees', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'absentShift', 'uniqueGroupEmp', 'selshift'));
-
-
-
 
             // return absent data
             } elseif ($input['report_type'] == 'leave') {
@@ -604,7 +604,7 @@ class DailyActivityReportController extends Controller
                     $attData->select($groupBy, DB::raw('count(*) as total'), DB::raw('sum(ot_hour) as groupOt'))->groupBy($groupBy);
                     $totalOtHour =  array_sum(array_column($attData->get()->toArray(), 'groupOt'));
                 } else {
-                    $attData->select('emp.as_id', 'emp.as_gender', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id', 'a.in_time', 'a.remarks', 'a.out_time', 'a.ot_hour')->orderBy('a.ot_hour', 'desc');
+                    $attData->select('emp.as_id', 'emp.as_unit_id', 'emp.as_gender', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id', 'a.in_time', 'a.remarks', 'a.out_time', 'a.ot_hour')->orderBy('a.ot_hour', 'desc');
                     $totalOtHour = $attData->sum("a.ot_hour");
                 }
 
@@ -620,7 +620,7 @@ class DailyActivityReportController extends Controller
 
                     $totalWorkingMinute =  array_sum(array_column($attData->get()->toArray(), 'groupHourDuration'));
                 } else {
-                    $attData->select('emp.as_id', 'emp.as_gender', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id', 'a.in_time', 'a.remarks', 'a.out_time', 's.hr_shift_break_time', 'a.ot_hour');
+                    $attData->select('emp.as_id', 'emp.as_unit_id', 'emp.as_gender', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id', 'a.in_time', 'a.remarks', 'a.out_time', 's.hr_shift_break_time', 'a.ot_hour');
                     $attData->addSelect(DB::raw('(TIMESTAMPDIFF(minute, in_time, out_time) - s.hr_shift_break_time) as hourDuration'));
                     $totalWorkingMinute =  array_sum(array_column($attData->get()->toArray(), 'hourDuration'));
                 }
@@ -634,16 +634,20 @@ class DailyActivityReportController extends Controller
                         'emp.'.$input['report_group'],
                         DB::raw("COUNT(CASE WHEN as_gender = 'Male' THEN 1 END) AS male"),
                         DB::raw("COUNT(CASE WHEN as_gender = 'Female' THEN 1 END) AS female"),
+                        DB::raw("COUNT(CASE WHEN as_gender = 'Male' and as_ot = 1 THEN 1 END) AS male_ot"),
+                        DB::raw("COUNT(CASE WHEN as_gender = 'Male' and as_ot = 0 THEN 1 END) AS male_nonot"),
+                        DB::raw("COUNT(CASE WHEN as_gender = 'Female' and as_ot = 1 THEN 1 END) AS female_ot"),
+                        DB::raw("COUNT(CASE WHEN as_gender = 'Female' and as_ot = 0 THEN 1 END) AS female_nonot"),
                         DB::raw("COUNT(*) AS total")
                     )->groupBy('emp.'.$input['report_group']);
                 } else {
-                    $attData->select('emp.as_id', 'emp.as_gender', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id', 'emp.as_doj');
+                    $attData->select('emp.as_id', 'emp.as_unit_id', 'emp.as_gender', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_ot', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id', 'emp.as_doj');
                 }
             } else {
                 if ($input['report_format'] == 1 && $input['report_group'] != null) {
                     $attData->select('emp.'.$input['report_group'], DB::raw('count(*) as total'))->groupBy('emp.'.$input['report_group']);
                 } else {
-                    $attData->select('emp.as_id', 'emp.as_gender', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id');
+                    $attData->select('emp.as_id', 'emp.as_unit_id', 'emp.as_gender', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id');
                     if ($input['report_type'] == 'leave') {
                         $attData->addSelect('l.leave_type');
                     }
@@ -665,10 +669,10 @@ class DailyActivityReportController extends Controller
                     $attData->orderBy('emp.as_section_id', 'asc');
                 }
             }
-            $getEmployee = $attData->get();
-
+            $getEmployee = $attData->get()->toArray();
+            // dd($getEmployee);
             if ($input['report_format'] == 1 && $input['report_group'] != null) {
-                $totalEmployees = array_sum(array_column($getEmployee->toArray(), 'total'));
+                $totalEmployees = array_sum(array_column($getEmployee, 'total'));
             } else {
                 $totalEmployees = count($getEmployee);
             }
@@ -678,11 +682,29 @@ class DailyActivityReportController extends Controller
                 $aMinutes = $avgMin == 0 ? 0 : ($avgMin % 60);
                 $totalAvgHour = sprintf('%02d Hours, %02d Minutes', $aHours, $aMinutes);
             }
-
-
-
+            if($input['report_type'] == 'employee' && $input['report_format'] == 0){
+                $getGrade = designation_grade_by_id();
+                $employees = collect($getEmployee)->map(function($q) use ($getGrade, $designation) {
+                    
+                    $designationGrade = $designation[$q->as_designation_id]['grade_id']??'';
+                    if($designationGrade == ''){
+                        $gradeSequence = 0;
+                        $gradeName = $designation[$q->as_designation_id]['hr_designation_grade']??'';
+                    }else{
+                        $gradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
+                        $gradeName = $getGrade[$designationGrade]->grade_name??'';
+                    }
+                    $q->grade_sequence = $gradeSequence;
+                    $q->grade_name = $gradeName;
+                    return $q;
+                });
+                
+                $getEmployee = collect($employees)->sortByDesc(function ($d) {
+                    return $d->grade_sequence;
+                })->toArray();
+            }
             if ($format != null && count($getEmployee) > 0 && $input['report_format'] == 0) {
-                $getEmployeeArray = $getEmployee->toArray();
+                $getEmployeeArray = $getEmployee;
                 $formatBy = array_column($getEmployeeArray, $request['report_group']);
                 $uniqueGroups = array_unique($formatBy);
                 if (!array_filter($uniqueGroups)) {
@@ -698,13 +720,45 @@ class DailyActivityReportController extends Controller
                     $uniqueGroupEmp = collect($getEmployee)->groupBy($request['report_group'], true);
                 }
             }
+            $unitWiseEmp = [];
+            if($input['report_type'] == 'employee' && $input['report_group'] != 'as_unit_id' && count($uniqueGroups) == 1 && $input['report_format'] == 0){
+                $unitWiseEmp = collect($getEmployee)->groupBy('as_unit_id', true)->map(function($q){
+                    return $q->count();
+                });
+            }
+            
+            if(isset($input['export']) && $input['report_type'] == 'employee'){
+
+                $dataRe['uniqueGroups'] = $uniqueGroups;
+                $dataRe['format'] = $format;
+                $dataRe['getEmployee'] = $getEmployee;
+                $dataRe['input'] = $input;
+                $dataRe['totalEmployees'] = $totalEmployees;
+                $dataRe['unit'] = $unit;
+                $dataRe['location'] = $location;
+                $dataRe['line'] = $line;
+                $dataRe['floor'] = $floor;
+                $dataRe['department'] = $department;
+                $dataRe['designation'] = $designation;
+                $dataRe['line'] = $line;
+                $dataRe['floor'] = $floor;
+                $dataRe['area'] = $area;
+                $dataRe['uniqueGroupEmp'] = $uniqueGroupEmp;
+                $dataRe['subSection'] = $subSection;
+                $dataRe['section'] = $section;
+                
+                $filename = 'Employee report - '.$request['date'];
+                $filename .= '.xlsx';
+                return Excel::download(new DailyReportExport($dataRe, 'employee'), $filename);
+                
+            }
 
             if ($input['report_type'] == 'ot') {
                 return view('hr.reports.daily_activity.attendance.ot_report', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees', 'totalValue', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'uniqueGroupEmp'));
             } elseif ($input['report_type'] == 'in_out_missing' || $input['report_type'] == 'in_missing' || $input['report_type'] == 'out_missing') {
                 return view('hr.reports.daily_activity.attendance.in_out_mis_report', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'uniqueGroupEmp'));
             } elseif ($input['report_type'] == 'employee') {
-                return view('hr.reports.daily_activity.attendance.employee', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'uniqueGroupEmp'));
+                return view('hr.reports.daily_activity.attendance.employee', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'uniqueGroupEmp', 'unitWiseEmp'));
             } elseif ($input['report_type'] == 'leave') {
                 return view('hr.reports.daily_activity.attendance.leave_report', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area', 'uniqueGroupEmp'));
             } elseif ($input['report_type'] == 'working_hour') {
@@ -718,6 +772,243 @@ class DailyActivityReportController extends Controller
             $bug = $e->getMessage();
             return $e;
             return 'error';
+        }
+    }
+
+    public function getReports($input, $request)
+    {
+        // dd($input);
+        $unit = unit_by_id();
+        $location = location_by_id();
+        $line = line_by_id();
+        $floor = floor_by_id();
+        $department = department_by_id();
+        $designation = designation_by_id();
+        $section = section_by_id();
+        $subSection = subSection_by_id();
+        $area = area_by_id();
+        $uniqueGroupEmp = [];
+
+        $getEmployee = array();
+        $data = array();
+        $format = $request['report_group'];
+        $uniqueGroups = ['all'];
+        $totalValue = 0;
+
+        $emp_day = $request['date'];
+        if($input['report_type'] == 'employee'){
+            $attData = DB::table('hr_as_basic_info as emp')
+            ->select('emp.as_id', 'emp.as_unit_id', 'emp.as_gender', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_ot', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id', 'emp.as_doj');
+            if ($emp_day == date('Y-m-d')) {
+                $attData->whereIn('emp.as_status', [1,6]);
+            } else {
+                $attData->where('emp.as_doj', '<=', $emp_day)
+                    ->where(function ($p) use ($emp_day) {
+                        $p->where(function ($q) use ($emp_day) {
+                            $q->whereIn('emp.as_status', [2,3,4,5,6,7,8]);
+                            $q->where('emp.as_status_date', '>=', $emp_day);
+                        });
+                        $p->orWhere(function ($q) use ($emp_day) {
+                            $q->where('emp.as_status', 1);
+                            $q->where(function ($j) use ($emp_day) {
+                                $j->where('emp.as_status_date', '<=', $emp_day);
+                                $j->orWhereNull('emp.as_status_date');
+                            });
+                        });
+                    });
+            }
+        }else if($input['report_type'] == 'present'){
+            // employee basic sql binding
+            $employeeData = DB::table('hr_as_basic_info');
+            $employeeData_sql = $employeeData->toSql();
+            $tableName = get_att_table($request['unit']).' AS a';
+
+            $attData = DB::table($tableName)
+                ->select('emp.as_id', 'emp.as_unit_id', 'emp.as_gender', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_ot', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id', 'emp.as_doj', 'a.in_date', 'a.in_time', 'a.out_time', 'a.remarks', 'a.hr_shift_code', 'a.line_id')
+                ->where('a.in_date', $request['date']);
+
+            $attData->leftjoin(DB::raw('(' . $employeeData_sql. ') AS emp'), function ($join) use ($employeeData) {
+                $join->on('a.as_id', '=', 'emp.as_id')->addBinding($employeeData->getBindings());
+            });
+        }
+
+        if ($input['report_format'] == 0 && !empty($input['employee'])) {
+            $attData->where('emp.associate_id', 'LIKE', '%'.$input['employee'] .'%');
+        }
+
+        $attData->whereIn('emp.as_unit_id', auth()->user()->unit_permissions())
+        ->whereIn('emp.as_location', auth()->user()->location_permissions())
+        ->when(!empty($input['unit']), function ($query) use ($input) {
+            if ($input['unit'] == 145) {
+                return $query->whereIn('emp.as_unit_id', [1, 4, 5]);
+            } else {
+                return $query->where('emp.as_unit_id', $input['unit']);
+            }
+        })
+        ->when(!empty($input['location']), function ($query) use ($input) {
+            return $query->where('emp.as_location', $input['location']);
+        })
+        ->when(!empty($input['area']), function ($query) use ($input) {
+            return $query->where('emp.as_area_id', $input['area']);
+        })
+        ->when(!empty($input['department']), function ($query) use ($input) {
+            return $query->where('emp.as_department_id', $input['department']);
+        })
+        ->when($request['otnonot']!=null, function ($query) use ($input) {
+            return $query->where('emp.as_ot', $input['otnonot']);
+        })
+        ->when(!empty($input['section']), function ($query) use ($input) {
+            return $query->where('emp.as_section_id', $input['section']);
+        })
+        ->when(!empty($input['subSection']), function ($query) use ($input) {
+            return $query->where('emp.as_subsection_id', $input['subSection']);
+        })
+        ->when(!empty($input['selected']) && $input['report_group'] != 'as_line_id', function ($query) use ($input) {
+            if ($input['selected'] == 'null') {
+                return $query->whereNull($input['report_group']);
+            } else {
+                if ($input['report_group'] == 'ot_hour') {
+                    return $query->where($input['report_group'], 'LIKE', $input['selected']);
+                } else {
+                    return $query->where($input['report_group'], $input['selected']);
+                }
+            }
+        });
+
+        $getEmployee = $attData->get()->toArray();
+
+        // $avail = collect($getEmployee)->pluck('associate_id');
+
+        // modify data with current line & floor
+        $lineInfo = DB::table('hr_station')
+                    ->select('associate_id', 'changed_floor', 'changed_line')
+                    // ->whereIn('associate_id', $avail)
+                    ->whereDate('start_date', '<=', $emp_day)
+                    ->where(function ($q) use ($emp_day) {
+                        $q->whereDate('end_date', '>=', $emp_day);
+                        $q->orWhereNull('end_date');
+                    })
+                    ->get()->keyBy('associate_id');
+
+        $getGrade = designation_grade_by_id();
+
+        $getEmployee = collect($getEmployee)->map(function ($arr) use ($lineInfo, $line, $getGrade, $designation) {
+            if (count($lineInfo) > 0) {
+                $as_id = $arr->associate_id;
+                if (isset($lineInfo[$as_id])) {
+                    $arr->as_line_id = $lineInfo[$as_id]->changed_line;
+                    $arr->as_floor_id = $lineInfo[$as_id]->changed_floor;
+                }
+            }
+            if (isset($line[$arr->as_line_id])) {
+                $arr->ordby = $line[$arr->as_line_id]['hr_line_name'];
+            } else {
+                $arr->ordby = 'No Line';
+            }
+            // if($arr->as_line_id == '' || $arr->as_line_id == null){
+            //     $arr->as_line_id = 0;
+            //     $arr->as_floor_id = 0;
+            // }
+            $designationGrade = $designation[$arr->as_designation_id]['grade_id']??'';
+            if($designationGrade == ''){
+                $gradeSequence = 0;
+                $gradeName = $designation[$arr->as_designation_id]['hr_designation_grade']??'';
+            }else{
+                $gradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
+                $gradeName = $getGrade[$designationGrade]->grade_name??'';
+            }
+            $arr->grade_sequence = $gradeSequence;
+            $arr->grade_name = $gradeName;
+
+            return $arr;
+        });
+
+        if(isset($input['floor_id']) && $input['floor_id'] != null){
+            $getEmployee = collect($getEmployee)->where('as_floor_id', $input['floor_id']);
+        }
+
+        if(isset($input['line_id']) && $input['line_id'] != null){
+            $getEmployee = collect($getEmployee)->where('as_line_id', $input['line_id']);
+        }
+
+        if(!empty($input['selected']) && $input['report_group'] == 'as_line_id'){
+            $getEmployee = collect($getEmployee)->where('ordby', $input['selected']);
+        }
+
+        $totalEmployees = collect($getEmployee)->count();
+
+        $getEmployee = collect($getEmployee)->sortByDesc(function ($d) {
+            return $d->grade_sequence;
+        })->toArray();
+
+        if ($input['report_group'] == 'as_line_id') {
+            $uniqueGroups = collect($getEmployee)
+                            ->groupBy('ordby', true)->toArray();
+            ksort($uniqueGroups);
+        } else {
+            $uniqueGroups = collect($getEmployee)
+                            ->groupBy($request['report_group'], true);
+        }
+        $unitWiseEmp = [];
+        if($input['report_type'] == 'employee' && $input['report_group'] != 'as_unit_id' && count($uniqueGroups) == 1 && $input['report_format'] == 0){
+            $unitWiseEmp = collect($getEmployee)->groupBy('as_unit_id', true)->map(function($q){
+                return $q->count();
+            });
+        }
+        // dd($uniqueGroups);
+        if($input['report_format'] == 1){
+            if($input['report_type'] == 'employee'){
+                $uniqueGroups = collect($uniqueGroups)->map(function($q){
+                    $q = collect($q);
+                    $sum  = (object)[];
+                    $sum->total  = $q->count();
+                    $sum->male  = $q->where('as_gender', 'Male')->count();
+                    $sum->male_ot  = $q->where('as_gender', 'Male')->where('as_ot',1)->count();
+                    $sum->male_nonot  = $q->where('as_gender', 'Male')->where('as_ot',0)->count();
+                    $sum->female  = $q->where('as_gender', 'Female')->count();
+                    $sum->female_ot  = $q->where('as_gender', 'Female')->where('as_ot',1)->count();
+                    $sum->female_nonot  = $q->where('as_gender', 'Female')->where('as_ot',0)->count();
+                    return $sum;
+                })->all();
+            }else{
+                $uniqueGroups = collect($uniqueGroups)->map(function($q){
+                    $q = collect($q);
+                    $sum  = (object)[];
+                    $sum->total  = $q->count();
+                    return $sum;
+                })->all();                                                    
+            }
+            
+        }
+        // dd($uniqueGroups);
+        $dataReport['uniqueGroups'] = $uniqueGroups;
+        $dataReport['unitWiseEmp'] = $unitWiseEmp;
+        $dataReport['format'] = $format;
+        $dataReport['getEmployee'] = $getEmployee;
+        $dataReport['input'] = $input;
+        $dataReport['totalEmployees'] = $totalEmployees;
+        $dataReport['unit'] = $unit;
+        $dataReport['location'] = $location;
+        $dataReport['line'] = $line;
+        $dataReport['floor'] = $floor;
+        $dataReport['department'] = $department;
+        $dataReport['designation'] = $designation;
+        $dataReport['line'] = $line;
+        $dataReport['floor'] = $floor;
+        $dataReport['area'] = $area;
+        $dataReport['uniqueGroupEmp'] = $uniqueGroupEmp;
+        $dataReport['subSection'] = $subSection;
+        $dataReport['section'] = $section;
+        
+        if(isset($input['export'])){
+            $filename = 'Employee report - '.$request['date'];
+            $filename .= '.xlsx';
+            return Excel::download(new DailyReportExport($dataReport, $input['report_type']), $filename);
+        }
+        if($input['report_type'] == 'employee'){
+            return view('hr.reports.daily_activity.attendance.employee', $dataReport);
+        }elseif ($input['report_type'] == 'late' || $input['report_type'] == 'present') {
+            return view('hr.reports.daily_activity.attendance.present', $dataReport);
         }
     }
 

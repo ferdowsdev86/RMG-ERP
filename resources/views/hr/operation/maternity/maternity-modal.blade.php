@@ -5,7 +5,7 @@
         <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
             <i class="las la-chevron-left"></i> Back
         </a>
-        <h5 class="modal-title right-modal-title text-center" id="modal-title-right"><b>Materity Leave Application</b></h5>
+        <h5 class="modal-title right-modal-title text-center" id="modal-title-right"><b>Maternity Leave Application</b></h5>
         <button type="button" class="f-16" data-dismiss="modal" aria-label="Close" style="border: 0;background: #fff;line-height: 15px;">
           <span aria-hidden="true">&times;</span>
         </button>

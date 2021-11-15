@@ -7393,6 +7393,7 @@
     "packages-dev": [
         {
             "name": "barryvdh/laravel-debugbar",
+
             "version": "v3.6.4",
             "source": {
                 "type": "git",
@@ -7403,6 +7404,7 @@
                 "type": "zip",
                 "url": "https://api.github.com/repos/barryvdh/laravel-debugbar/zipball/3c2d678269ba60e178bcd93e36f6a91c36b727f1",
                 "reference": "3c2d678269ba60e178bcd93e36f6a91c36b727f1",
+
                 "shasum": ""
             },
             "require": {
@@ -7462,7 +7464,9 @@
             ],
             "support": {
                 "issues": "https://github.com/barryvdh/laravel-debugbar/issues",
+
                 "source": "https://github.com/barryvdh/laravel-debugbar/tree/v3.6.4"
+
             },
             "funding": [
                 {
@@ -7474,7 +7478,9 @@
                     "type": "github"
                 }
             ],
+t
             "time": "2021-10-21T10:57:31+00:00"
+
         },
         {
             "name": "doctrine/instantiator",

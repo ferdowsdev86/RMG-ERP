@@ -45,7 +45,9 @@ class AttendanceReportController extends Controller
     public function summaryReport(Request $request)
     {
     	ini_set('zlib.output_compression', 1);
-
+    	if(isset($request->absentism)){
+    		return $this->attendanceRepository->getAbsentismSummer($request->all());
+    	}
     	if(isset($request->floor)){
     		return $this->attendanceRepository->getFloorWiseSummary($request->all());
     	}
@@ -810,7 +812,7 @@ class AttendanceReportController extends Controller
 
 
     
-    public function otEmpAttendance($unit = null, $date = null, $ot)
+    public function otEmpAttendance($unit = null, $date = null, $ot= null)
     {
 
     	$tablename = $this->getAttTable($unit);

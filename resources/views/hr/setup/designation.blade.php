@@ -92,13 +92,14 @@
                                             <label for="parent_id">Parent Id</label>
                              </div>
 
-
+                             @if(auth()->user()->hasRole('Super Admin'))
                             <div class="form-group">
                                 <button class="btn btn-success" type="submit">
                                     <i class=" fa fa-check bigger-110"></i> Submit
                                 </button>
 
                             </div>
+                            @endif
                         </form>
                     </div>
                 </div>

@@ -284,6 +284,20 @@
                                         </a>
                                       </div>
                                       @endif
+                                      @canany(['Increment Approval', 'Increment Process 2', 'Increment Process 1'])
+                                      <div class="col-md-4">
+                                        <a href="{{ url('hr/payroll/increment-approval') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                            <div class="feature-i iq-bg-success">
+                                              <i class="las la-dollar-sign"></i>
+                                            </div>
+                                              <div class="feature-icon">
+                                                  <h5>Increment</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                      @endcan
                                   </div>
                                 </div>
                             </section>

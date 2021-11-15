@@ -62,7 +62,7 @@
                                 </div>    
 
                                     <div class="form-group has-float-label has-required">
-                                        <input  required="true" type="text" class="pi_no form-control" id="pi_no"
+                                        <input  required="required" type="text" class="pi_no form-control" id="pi_no"
                                                name="pi_no"   value=" "
                                                autocomplete="off"/>
                                         <label for="pi_no">PI No</label>

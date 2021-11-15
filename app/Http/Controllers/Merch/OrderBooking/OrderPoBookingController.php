@@ -44,8 +44,10 @@ class OrderPoBookingController extends Controller
 			$buyerList = collect(buyer_by_id())->pluck('b_name', 'b_id');
 
 			$prdtypList = ProductType::pluck('prd_type_name', 'prd_type_id');
+			$bookingList = DB::table('mr_booking')->distinct('mr_booking_id')->pluck('mr_booking_id','mr_booking_id');
+			//  dd($bookingList);
 
-			return view("merch.order_booking.order_po_booking.order_po_booking_list", compact('unitList','buyerList','prdtypList'));
+			return view("merch.order_booking.order_po_booking.order_po_booking_list", compact('unitList','buyerList','prdtypList','bookingList'));
 
 		} catch(\Exception $e) {
 			return $e->getMessage();
@@ -2222,11 +2224,12 @@ $bookrequired = DB::table('mr_order_entry as a')
 		}
 
 		$amountInWords = ucfirst($amountInWords);
-                                
+        $uniqueBooking = array_unique(collect($bookingDetails)->sortBy('order_code')->pluck('order_code')->toArray());                        
+		
 
 		//    dd($bookingDetails);
 
-		return view("merch.order_booking.order_po_booking.order_po_booking_report",compact('bookingDetails','styleWash','bookingTerms','userName','amountInWords','totalBooking','totalPrice','currency','cuSymbol'));
+		return view("merch.order_booking.order_po_booking.order_po_booking_report",compact('bookingDetails','styleWash','bookingTerms','userName','amountInWords','totalBooking','totalPrice','currency','cuSymbol', 'uniqueBooking'));
 	}
 
 	public function poBookingEdit($booking_id)

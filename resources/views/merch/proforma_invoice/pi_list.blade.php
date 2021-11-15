@@ -64,15 +64,13 @@
                     <table id="dataTables" class="table table-striped table-bordered table-responsive" style="display: block; white-space: nowrap; overflow-x: auto; width: 100%;">
                         <thead>
                             <tr class="warning">
-                                <th width="4%">PI No</th>
-                                <th width="15%">Sl</th>
-                                <th width="10%">Supplier</th>
-                                <th width="10%">Booking Ref</th>
+                                <th width="4%">Sl</th>
+                                <th width="15%">PI No</th>
+                                <th width="15%">Supplier</th>
                                 <th width="10%">PI Qty</th>
-                                <th width="10%">Catrgory</th>
-                                <th width="10%">Ship Mode</th>
-                                <th width="10%">PI Date</th>
-                                <th width="10%">PI Last Date</th>
+                                <th width="15%">Catrgory</th>
+                                <th width="15%">Ship Mode</th>
+                                <th width="15%">PI Date</th>
                                 <th width="10%">Status</th>
                                 <th width="10%">Action</th>
                         </thead>
@@ -91,7 +89,7 @@ $(document).ready(function() {
     $('#dataTables').DataTable({
         order: [], //reset auto order
         processing: true,
-        responsive: false,
+        responsive: true,
         serverSide: true,
         pagingType: "full_numbers",
         ajax: '{!! url("merch/proforma_invoice/getPIListData") !!}',
@@ -104,7 +102,7 @@ $(document).ready(function() {
                 title: 'Reservation List',
                 exportOptions: {
                     // columns: ':visible'
-                    columns: [0,1,2,3,4,5,6,7,8,9]
+                    columns: [0,1,2,3,4,5,6,7]
                 },
                 footer:true,
                 header:false
@@ -115,7 +113,7 @@ $(document).ready(function() {
                 title: 'Reservation List',
                 exportOptions: {
                     // columns: ':visible'
-                    columns: [0,1,2,3,4,5,6,7,8,9]
+                    columns: [0,1,2,3,4,5,6,7]
                 },
                 footer: true,
                 header:false
@@ -126,7 +124,7 @@ $(document).ready(function() {
                 title: 'Reservation List',
                 exportOptions: {
                     // columns: ':visible'
-                    columns: [0,1,2,3,4,5,6,7,8,9]
+                    columns: [0,1,2,3,4,5,6,7]
                 },
                 footer: true,
                 header:false
@@ -137,7 +135,7 @@ $(document).ready(function() {
                 title: 'Reservation List',
                 exportOptions: {
                     // columns: ':visible'
-                    columns: [0,1,2,3,4,5,6,7,8,9]
+                    columns: [0,1,2,3,4,5,6,7]
                 },
                 footer: true,
                 header:false
@@ -148,7 +146,7 @@ $(document).ready(function() {
                 title: 'Reservation List',
                 exportOptions: {
                     // columns: ':visible'
-                    columns: [0,1,2,3,4,5,6,7,8,9],
+                    columns: [0,1,2,3,4,5,6,7],
                     stripHtml: false
                 },
                 footer: false
@@ -158,12 +156,10 @@ $(document).ready(function() {
             { data: 'DT_RowIndex', name: 'DT_RowIndex' },
             { data: 'pi_no', name: 'pi_no' },
             { data: 'supplier', name: 'supplier' },
-            { data: 'booking', name: 'booking' },
             { data: 'total_pi_qty', name: 'total_pi_qty'},
             { data: 'pi_category', name: 'pi_category' },
             { data: 'ship_mode', name: 'ship_mode' },
             { data: 'pi_date', name: 'pi_date' },
-            { data: 'pi_last_date', name: 'pi_last_date' },
             { data: 'pi_status', name: 'pi_status' },
             { data: 'action', name: 'action', orderable: false, searchable: false }
         ],

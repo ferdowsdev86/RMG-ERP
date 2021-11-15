@@ -617,6 +617,8 @@ Route::get('merch/report/style_report', "Merch\Report\LoadVsCapacity@styleDetail
 Route::get('merch/report/production_status', "Merch\Report\productionUpdateControllar@productionUpdate");
 Route::get('merch/report/order_po_details', "Merch\Report\LoadVsCapacity@orderPoDetailsReport");
 
+Route::get('merch/report/buyerwisereservation', "Merch\Report\ReservationSummaryController@buyerReservation");
+
 
 //Query
 Route::group(['prefix' => 'merch/query/','namespace' => 'Merch\Query'], function(){

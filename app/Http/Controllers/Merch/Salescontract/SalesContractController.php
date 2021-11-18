@@ -250,7 +250,7 @@ class SalesContractController extends Controller
 
 	# Sales Store
   	public function salesStore(Request $request){
-  		 //dd($request->all());
+  		//  dd($request->all());
 
        	$validator= Validator::make($request->all(),[
             'buyer'               => 'required|max:11',
@@ -334,9 +334,8 @@ class SalesContractController extends Controller
 
 		            DB::commit();
 		            $this->logFileWrite("Commercial-> Sales Contract Saved", $last_sales_id); //log entry
-
-		          	return back()
-		                ->with('success', "Contract Sales Saved Successfully!!");
+					toastr()->success('Contract Sales Saved Successfully!!');
+					return redirect('merch/sales_contract/sales_contract_view/'.$last_sales_id);
 
 	        	} catch (\Exception $e) {
 	        		DB::rollback();
@@ -441,25 +440,7 @@ class SalesContractController extends Controller
 
 
         return DataTables::of($data)
-		            ->editColumn('action', function ($data) {
-		                $return = "<div class=\"btn-group\">";
-
-		                    // $return .= "<a href=".url('merch/sales_contract/amendment/'.$data->id)." class=\"btn btn-xs btn-success\" data-toggle=\"tooltip\" title=\"Add Amendment\">
-		                    //     <i class=\"ace-icon fa fa-plus bigger-120\"></i>
-		                    // </a>";
-
-		                    $return .= "<a href=".url('merch/sales_contract/sales_contract_edit/'.$data->id)." class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" title=\"Edit Sales Contract\">
-		                        <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-		                    </a>";
-
-		                    $return .= "<a href=".url('merch/sales_contract/sales_contract_delete/'.$data->id)." class=\"btn btn-xs btn-danger\" data-toggle=\"tooltip\" title=\"Delete Sales Contract\" onclick=\"return confirm('Are you sure?')\" style=\"width:26px;\">
-		                        <i class=\"ace-icon fa fa-trash bigger-120\"></i>
-		                    </a>";
-
-		                $return .= "</div>";
-
-		              return $return;
-		            })
+		            
 		            ->addColumn('contract_qty', function ($data){
 
 		            	return SalesContractAmend::where('cm_sales_contract_id', $data->id)
@@ -470,6 +451,40 @@ class SalesContractController extends Controller
 		            	return SalesContractAmend::where('cm_sales_contract_id', $data->id)
 		            			->value(DB::raw("max(elc_amend_date)"));
 		            })
+					->addColumn('action', function($data){
+						$return=" <center><div class=\"btn-group \">
+						   
+											<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
+											<i class=\"las la-cog icon-action action-icon-group\"></i>  
+											</a>
+			
+										   
+										<div class=\"dropdown-menu \">
+										
+											
+											<a href=".url('merch/sales_contract/sales_contract_view/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+											<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
+											  
+											</a>
+											<a href=".url('merch/sales_contract/sales_contract_edit/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+											<center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
+											
+											</a>
+											<a href=".url('merch/sales_contract/sales_contract_delete/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+											<center><i class=\"ace-icon fa fa-trash icon-color-delete\"></i></center>
+											
+											</a>
+			
+										</div>
+									   
+									</div></center>";
+			
+									// <a href=".url('merch/sample/sample_requisition_edit/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+											// <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
+											  
+											// </a>
+						return $return;
+					})
 		            ->rawColumns([
 		                'serial_no',
 		                'action',
@@ -545,6 +560,45 @@ class SalesContractController extends Controller
 
 		return view('merch/salescontract/salescontract_edit', compact('buyer','bank','unit','sales', 'amend', 'sales_order','orderLists'));
     }
+
+	public function view($id)
+	{
+		$buyer=Buyer::pluck('b_name','b_id');
+		$country=Country::pluck('cnt_name','cnt_id');
+		$unit=Unit::pluck('hr_unit_name','hr_unit_id');
+		$sales=SalesContract::where('id',$id)->first();
+		// dd($sales);
+
+		$amend= SalesContractAmend::where('cm_sales_contract_id', $id)
+												->where('amend_no', 0)
+												->first();
+		// dd($amend);
+      	$sales_order = DB::table('cm_sales_contract_order AS co')
+			            ->select([
+			                "co.*",
+			                "m.order_code",
+			                "m.order_id",
+			                "m.order_qty",
+			                "m.order_delivery_date",
+			                "b.agent_fob"
+			            ])
+			            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+			            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+			            ->where('co.cm_sales_contract_amend_id', $amend->id)
+			            ->get();
+			foreach ($sales_order as $sales_con) {
+				$sales_con->po_delivery_date= DB::table("mr_purchase_order")
+				            					->where('mr_order_entry_order_id', $sales_con->mr_order_entry_order_id)
+				            					->orderBy('po_ex_fty', "DESC")
+				            					->pluck('po_ex_fty')
+				            					->first();
+
+			}
+
+		// dd($orderLists);
+
+		return view('merch/salescontract/salesContractView', compact('buyer','unit','sales', 'amend', 'sales_order'));
+	}
 
 	# Sales Update action
     public function salesUpdate(Request $request){

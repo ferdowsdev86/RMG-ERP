@@ -47,7 +47,7 @@ class OrderController extends Controller
     public function create(Request $request)
     {
         if(isset($request->stl_id) && $request->stl_id != ''){
-            $style = Style::getStyleIdWiseStyleInfo($request->stl_id, ['stl_id', 'stl_no', 'prd_type_id', 'mr_season_se_id', 'stl_year', 'mr_brand_br_id', 'mr_buyer_b_id', 'unit_id', 'stl_product_name']);
+            $style = Style::getStyleIdWiseStyleInfo($request->stl_id, ['stl_id', 'stl_no', 'prd_type_id', 'mr_season_se_id', 'stl_year', 'mr_brand_br_id', 'mr_buyer_b_id', 'unit_id', 'stl_product_name','stl_smv']);
             $season = season_by_id();
             $productType = product_type_by_id();
             $brand = brand_by_id();
@@ -61,7 +61,7 @@ class OrderController extends Controller
             $orderQty = $order->sum??0;// dd($reservation->id);
             $reservation->resbalance=$reservation->res_quantity-$orderQty;
              }
-            // dd($reservation);
+            //  dd($style);
 
               
             // $reservation_month =Reservation::getReservationForOrderEntyr((array)$style)->pluck('res_month');
@@ -93,7 +93,7 @@ class OrderController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
-           //dd($input);
+        //    dd($input);
         $data['type'] = 'error';
 
         $input['created_by'] = auth()->user()->id;
@@ -148,7 +148,7 @@ class OrderController extends Controller
             // check order qty > reservation qty
             if($input['order_qty'] > $input['res_quantity']){
                 DB::rollback();
-                $data['message'] = "Order quantity can't large then Reservation Quantity!";
+                $data['message'] = "Order quantity can't be larger then Reservation Quantity!";
                 return response()->json($data);
             }
             $ordYearMonth = explode('-', $input['order_year_month']);

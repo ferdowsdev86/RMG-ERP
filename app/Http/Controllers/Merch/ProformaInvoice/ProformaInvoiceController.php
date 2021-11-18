@@ -23,7 +23,8 @@ use App\Models\Commercial\CmPiMaster;
 use App\Models\Merch\Season;
 use App\Models\Merch\Style;
 use App\Models\Merch\MrPiItemUnitPrice;
-use DB,Validator, ACL, DataTables, Form, stdClass;
+use Illuminate\Support\Facades\Validator;
+use DB, ACL, DataTables, Form, stdClass;
 use Illuminate\Http\Request;
 
 class ProformaInvoiceController extends Controller
@@ -189,10 +190,7 @@ class ProformaInvoiceController extends Controller
 										  
 										</a>
 		
-										<a href=".url('merch/proforma_invoice/delete/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
-										<center><i class=\"ace-icon fa fa-trash icon-color-costing\"></i></center>
-										  
-										</a>
+										
 		
 									</div>
 								   
@@ -408,102 +406,117 @@ class ProformaInvoiceController extends Controller
 			'ship_mode'     => 'required',
 			'pi_status'     => 'required'
 		]);
-		try {
+		
+		if ($validator->fails()) {
+			foreach ($validator->errors()->all() as $message){
+                toastr()->error($message);
+            }
+            return back()->withInput();			
+        }else{
+			try {
 
-			$piMaster = new CmPiMaster();
-			$piMaster->mr_supplier_sup_id = $request->mr_supplier_sup_id;
-			$piMaster->mr_buyer_b_id = $request->mr_buyer_b_id;
-			$piMaster->unit_id = $request->unit_id;
-			$piMaster->pi_no = $request->pi_no;
-			$piMaster->pi_date = $request->pi_date;
-			$piMaster->pi_category = $request->pi_category;
-			$piMaster->pi_last_date = $request->pi_last_date;
-			$piMaster->ship_mode = $request->ship_mode;
-			$piMaster->pi_status = $request->pi_status;
-			$piMaster->total_pi_qty = $request->total_pi_qty;
-			$piMaster->total_pi_value = $request->total_pi_value;
-			$piMaster->save();
-
-			// $piMaster->id;
-
-			// if pi master saved
-
-			if($piMaster->id){
-
-					foreach ($input['data'] as  $value) {
-					$pidata=json_decode($value);
-					// dd($pidata);
-					DB::table('cm_pi_details')->insert([
-					'pi_id'=>$piMaster->id,
-					'booking_id'=>$pidata->mr_booking_id,
-					'unit_id'=>$pidata->unit_id,
-					'mr_buyer_b_id'=>$pidata->mr_buyer_b_id,
-					'order_id'=>$pidata->order_id,
-					'mr_supplier_sup_id'=>$pidata->mr_supplier_sup_id,
-					'mr_order_bom_costing_booking_id'=>$pidata->mr_order_bom_costing_booking_id,
-					'mr_cat_item_mcat_id'=>$pidata->mr_cat_item_mcat_id,
-					'mr_cat_item_id'=>$pidata->mr_cat_item_id,
-					'clr_id'=>$pidata->clr_id,
-					'art_id'=>$pidata->art_id,
-					'size'=>$pidata->size,
-					'consumption'=>$pidata->consumption,
-					'uom'=>$pidata->uom,
-					'req_qty'=>$pidata->req_qty,
-					'booking_qty'=>$pidata->booking_qty,
-					'booking_unit_price'=>$pidata->booking_unit_price,
-					'booking_value'=>$pidata->booking_value,
-					'currency'=>$pidata->currency,
-					'delivery_date'=>$pidata->delivery_date,
-					'total_booked'=>$pidata->total_booked
-
-						]);
-					}
-					}
-            
-
-			toastr()->success('Successfully Saved');
-
-		   return redirect('merch/proforma_invoice/');
-
+				$piMaster = new CmPiMaster();
+				$piMaster->mr_supplier_sup_id = $request->mr_supplier_sup_id;
+				$piMaster->mr_buyer_b_id = $request->mr_buyer_b_id;
+				$piMaster->unit_id = $request->unit_id;
+				$piMaster->pi_no = $request->pi_no;
+				$piMaster->pi_date = $request->pi_date;
+				$piMaster->pi_category = $request->pi_category;
+				$piMaster->pi_last_date = $request->pi_last_date;
+				$piMaster->ship_mode = $request->ship_mode;
+				$piMaster->pi_status = $request->pi_status;
+				$piMaster->total_pi_qty = $request->total_pi_qty;
+				$piMaster->total_pi_value = $request->total_pi_value;
+				$piMaster->save();
+	
+				// $piMaster->id;
+	
+				// if pi master saved
+	
+				if($piMaster->id){
+	
+						foreach ($input['data'] as  $value) {
+						$pidata=json_decode($value);
+						// dd($pidata);
+						DB::table('cm_pi_details')->insert([
+						'pi_id'=>$piMaster->id,
+						'booking_id'=>$pidata->mr_booking_id,
+						'unit_id'=>$pidata->unit_id,
+						'mr_buyer_b_id'=>$pidata->mr_buyer_b_id,
+						'order_id'=>$pidata->order_id,
+						'mr_supplier_sup_id'=>$pidata->mr_supplier_sup_id,
+						'mr_order_bom_costing_booking_id'=>$pidata->mr_order_bom_costing_booking_id,
+						'mr_cat_item_mcat_id'=>$pidata->mr_cat_item_mcat_id,
+						'mr_cat_item_id'=>$pidata->mr_cat_item_id,
+						'clr_id'=>$pidata->clr_id,
+						'art_id'=>$pidata->art_id,
+						'size'=>$pidata->size,
+						'consumption'=>$pidata->consumption,
+						'uom'=>$pidata->uom,
+						'req_qty'=>$pidata->req_qty,
+						'booking_qty'=>$pidata->booking_qty,
+						'booking_unit_price'=>$pidata->booking_unit_price,
+						'booking_value'=>$pidata->booking_value,
+						'currency'=>$pidata->currency,
+						'delivery_date'=>$pidata->delivery_date,
+						'total_booked'=>$pidata->total_booked
+	
+							]);
+						}
+						}
+				
+	
+				toastr()->success('Successfully Saved');
+	
+			   return redirect('merch/proforma_invoice/');
+	
+			}
+			catch(\Exception $e) {
+	
+				return back()->withInput()->with('error', $e->getMessage());
+	
+				// return  $e->getMessage();
+	
+			}
 		}
-		catch(\Exception $e) {
-
-			return back()->withInput()->with('error', $e->getMessage());
-
-			// return  $e->getMessage();
-
-		}
+		
 	}
 
 	public function edit($pi_id)
 	{
+
 		try {
-			$checkForwarding = PiForwardDetails::where('cm_pi_master_id',$pi_id)->first();
-			$forMsg = '';
-			if($checkForwarding){
-				$forMsg = '<span style="color:#ff0000;">* PI Forwarded to BTB. You can not change PI Qty.</span>' ;
-			}
-
-			$checkedBooking = PoBookingPi::where('cm_pi_master_id',$pi_id)->pluck('mr_po_booking_id')->toArray();
+			
 			$piMaster = CmPiMaster::find($pi_id);
-			if($piMaster != null){
-				$bookingTable = $this->getBookingListGlobal($piMaster->unit_id,$piMaster->mr_buyer_b_id, $piMaster->mr_supplier_sup_id, $checkedBooking,$pi_id);
-				//dd($checkedBooking);
-				$itemTable = '';
-				foreach ($checkedBooking as $key => $value) {
-					$itemTable .= $this->getBomBookingItemForEdit($value,$pi_id,'edit');
-				}
-
-				//dd($itemTable);
-
-
-				$buyerList = Buyer::where('b_id',$piMaster->mr_buyer_b_id)->pluck('b_name','b_id');
+			
+		 	if($piMaster != null){
+		 	
+				$piDetails = DB::table('cm_pi_details as a')
+				->select([
+					'a.*',
+					'b.mcat_name',
+					'c.item_name',
+					'd.art_name',
+					'e.sup_name',
+					'f.clr_name'
+				])
+				->leftJoin('mr_material_category as b', 'a.mr_cat_item_mcat_id','b.mcat_id')
+				->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id','c.id')
+				->leftJoin('mr_article as d', 'a.art_id','d.id')
+				->leftJoin('mr_supplier as e', 'a.mr_supplier_sup_id','e.sup_id')
+				->leftJoin('mr_material_color as f', 'a.clr_id','f.clr_id')
+				->where('pi_id',$pi_id)
+				->get();
+				//    dd($piDetails);
+				$unitList = unit_by_id()->pluck('hr_unit_name','hr_unit_id');
+				$buyerList = buyer_by_id()->pluck('b_name','b_id'); 
 				$supplierList = Supplier::where('sup_id',$piMaster->mr_supplier_sup_id)->pluck('sup_name','sup_id');
-				$unitList= Unit::where('hr_unit_id',$piMaster->unit_id)->pluck('hr_unit_name', 'hr_unit_id');
-				return view("merch.proforma_invoice.pi_booking_edit", compact('pi_id','supplierList','unitList','buyerList', 'piMaster','bookingTable','checkedBooking','itemTable','forMsg'));
-			}else{
-				return back()->with('error', 'PI Not Found');
-			}
+				
+				return view("merch.proforma_invoice.pi_booking_edit", compact('pi_id','supplierList','unitList','buyerList', 'piMaster','piDetails'));
+				
+		 	}else{
+		 		return back()->with('error', 'PI Not Found');
+		 	}
 
 		} catch(\Exception $e) {
 			return back();
@@ -567,13 +580,12 @@ class ProformaInvoiceController extends Controller
 
 	public function update(Request $request)
 	{
-		//dd($request->all());
+		// dd($request->all());
 		$validator= Validator::make($request->all(), [
 			'pi_id'         => 'required',
 			'pi_no'         => 'required',
 			'pi_date'       => 'required',
 			'pi_category'   => 'required',
-			'pi_last_date'  => 'required',
 			'ship_mode'     => 'required',
 			'pi_status'     => 'required'
 		]);
@@ -588,7 +600,6 @@ class ProformaInvoiceController extends Controller
 			$piMaster->pi_no = $request->pi_no;
 			$piMaster->pi_date = $request->pi_date;
 			$piMaster->pi_category = $request->pi_category;
-			$piMaster->pi_last_date = $request->pi_last_date;
 			$piMaster->ship_mode = $request->ship_mode;
 			$piMaster->pi_status = $request->pi_status;
 			$piMaster->total_pi_qty = $request->total_pi_qty;
@@ -596,89 +607,17 @@ class ProformaInvoiceController extends Controller
 			$piMaster->save();
 			//dd( $piMaster->id);
 
-			$cpb_booking_id = CmPiBom::where('cm_pi_master_id',$request->pi_id)
-								->pluck('mr_po_booking_id')
-								->unique()->values()->toArray();
-			$old_booking_id = [];
-			if(isset($request->old_booking_id)){
-				$old_booking_id = $request->old_booking_id;
-			}
-			// delete unchecked items
-			$to_delete = array_diff($cpb_booking_id,$old_booking_id);
-
-			if(count($to_delete)>0){
-				foreach ($to_delete as $key => $val) {
-					CmPiBom::where([
-						'mr_po_booking_id'=> $val,
-						'cm_pi_master_id' => $request->pi_id
-					])->delete();
-					$bookingUpdate = PoBookingPi::where([
-						'mr_po_booking_id'=> $val,
-						'cm_pi_master_id' => $request->pi_id
-					])->delete();
-				}
-			}
+			
 
 			// update items
 
-			$to_update = array_diff($old_booking_id,$to_delete );
-			if(count($to_update)>0){
-				foreach ($to_update as $key => $val) {
-					///dd($request->booking[$val]);
-					foreach ($request->booking[$val] as $key1 => $booking) {
-						//dd($booking['id']);
-						$aa = DB::table('cm_pi_bom')
-						->where('mr_order_booking_id',$booking['id'])
-						->where('cm_pi_master_id',$request->pi_id)
-						->update([
-							'currency' => $booking['currency'],
-							'pi_qty' => $booking['pi_qty'],
-							'shipped_date' => $booking['shipped_date']
-						]);
-					}
-				}
+			
 
-			}
+			
 
-			//insert new checked items
-			if(isset($request->booking_id)){
-				//dd($request->booking_id);
-				foreach ($request->booking_id as $key => $po) {
-					$poBookingPi = new PoBookingPi();
-					$poBookingPi->cm_pi_master_id = $piMaster->id;
-					$poBookingPi->mr_po_booking_id = $po;
-					$poBookingPi->save();
-					foreach ($request->booking[$po] as $key1 => $booking) {
-						$piBom = new CmPiBom();
-						$piBom->mr_order_booking_id = $booking['id'];
-						$piBom->mr_order_entry_order_id = $booking['order_id'];
-						$piBom->currency = $booking['currency'];
-						$piBom->pi_qty = $booking['pi_qty'];
-						$piBom->shipped_date = $booking['shipped_date'];
-						$piBom->cm_pi_master_id = $piMaster->id;
-						$piBom->mr_po_booking_id = $po;
-						$piBom->save();
-				//dd($piBom );
-					}
-				}
-			}
-
-			MrPiItemUnitPrice::where('cm_pi_master_id',$request->pi_id)->delete();
-			if(count($request->item_price)>0){
-				foreach ($request->item_price as $booking => $items) {
-					foreach ($items as $item => $uprice) {
-						$price = new MrPiItemUnitPrice();
-						$price->mr_po_booking_id = $booking;
-						$price->mr_cat_item_id = $item;
-						$price->cm_pi_master_id = $request->pi_id;
-						$price->unit_price = $uprice;
-						$price->save();
-					}
-
-				}
-			}
-
-			return redirect('merch/proforma_invoice/edit/'.$request->pi_id)->with('success', "Proforma Invoice Updated successfully!!");
+			
+			toastr()->success('Proforma Invoice Updated Successfully');
+			return redirect()->back();
 
 		}
 		catch(\Exception $e) {

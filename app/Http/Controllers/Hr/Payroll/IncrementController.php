@@ -138,25 +138,7 @@ class IncrementController extends Controller
 
                     //$button .= "<a type=\"button\" href=".url('hr/payroll/increment_edit/'.$data->id)." class=\"btn btn-sm btn-primary\"><i class=\"fa fa-pencil\"></i></a>";
                     if($data->status == 1){
-                        // if($data->as_emp_type_id == 3){
-
-                        //     $letter = array(
-                        //         'name' => $data->hr_bn_associate_name,
-                        //         'Previous_salary' => eng_to_bn(bn_money($data->current_salary)),
-                        //         'increment_amount' => eng_to_bn(bn_money($data->increment_amount)),
-                        //         'new_salary' => eng_to_bn(bn_money(($data->current_salary + $data->increment_amount))),
-                        //         'designation' => $designation[$data->as_designation_id]['hr_designation_name_bn']??'',
-                        //         'section' => $section[$data->as_section_id]['hr_section_name_bn']??'',
-                        //         'effective_date' => eng_to_bn($data->effective_date),
-                        //         'associate_id' => $data->associate_id
-                        //     );
-
-                        //     $button .="<button type=\"button\" onclick='printBnLetter(".json_encode($letter).")' class=\"btn btn-sm btn-success\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment Letter Only'>  <i class=\"fa fa-print\"></i></button> 
-                        //     <button type=\"button\" onclick='printLetterboth_bn(".json_encode($letter).")' class=\"btn btn-sm btn-warning\"><i class=\"fa fa-print\" data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment & Promotion Letter'></i></button>"; 
-
-                        // }else{
-                            
-                        // }
+                        
                         $inType = $data->increment_type==2?'Yearly':'Special';
                         $dearStatus = $data->as_gender == 'Male'?'Mr.':'Mrs.';
                         $na = explode(' ', $data->as_name);
@@ -588,7 +570,7 @@ class IncrementController extends Controller
             )
             ->leftJoin('hr_benefits as ben','ben.ben_as_id','b.associate_id')
             ->leftJoin('hr_increment_month as i','i.associate_id','b.associate_id')
-            ->where('b.as_status',1)
+            ->whereIn('b.as_status',[1,6])
             // ->whereNotIn('b.associate_id', $ignore)
             // ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             // ->whereIn('b.as_location', auth()->user()->location_permissions())
@@ -630,7 +612,7 @@ class IncrementController extends Controller
             )
             ->leftJoin('hr_benefits as ben','ben.ben_as_id','b.associate_id')
             ->leftJoin('hr_increment_month as i','i.associate_id','b.associate_id')
-            ->where('b.as_status',1)
+            ->whereIn('b.as_status',[1,6])
             ->whereNotIn('b.associate_id', $ignore)
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             ->whereIn('b.as_location', auth()->user()->location_permissions())
@@ -858,7 +840,7 @@ class IncrementController extends Controller
             )
             ->leftJoin('hr_benefits as ben','ben.ben_as_id','b.associate_id')
             ->leftJoin('hr_increment_month as i','i.associate_id','b.associate_id')
-            ->where('b.as_status',1)
+            ->whereIn('b.as_status',[1,6])
             // ->whereNotIn('b.associate_id', $ignore)
             // ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             // ->whereIn('b.as_location', auth()->user()->location_permissions())
@@ -896,7 +878,7 @@ class IncrementController extends Controller
                     'b.as_pic',
                     'b.as_doj'
                 )
-                ->where('b.as_status',1)
+                ->whereIn('b.as_status',[1,6])
                 ->whereNotIn('b.associate_id', $ignore)
                 ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
                 ->whereIn('b.as_location', auth()->user()->location_permissions())
@@ -1353,12 +1335,29 @@ class IncrementController extends Controller
         $set['extype'] = 'HR Proposed';
         $set['next'] = 'Approve';
 
+
+
+
         $unit = unit_by_id();
         $location = location_by_id();
         $department = department_by_id();
         $designation = designation_by_id();
         $section = section_by_id();
 
+        // $increment = DB::table('hr_increment_approval as i')
+        //             ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
+        //             ->where('i.status', 0)
+        //             ->whereNull('level_3_approval')
+        //             ->when(isset($request->unit), function($q) use ($request){
+        //                 if(in_array($request->unit, [1,4,5])){
+        //                     $q->whereIn('b.as_unit_id',[1,4,5] );
+        //                 }else{
+        //                     $q->where('b.as_unit_id', $request->unit);
+        //                 }
+        //             })
+        //             ->whereIn('b.as_unit_id',auth()->user()->unit_permissions())
+        //             ->whereIn('b.as_location',auth()->user()->location_permissions())
+        //             ->get();
         $query = DB::table('hr_increment_approval as i')
             ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
             ->where('i.status', 0)
@@ -1372,11 +1371,11 @@ class IncrementController extends Controller
             })
             ->whereIn('b.as_unit_id',auth()->user()->unit_permissions())
             ->whereIn('b.as_location',auth()->user()->location_permissions());
-            if(in_array(auth()->user()->id, [12,40,53,59,84,127])){
-                $query->whereIn('b.as_emp_type_id',[1,2,3]);
-            }else{
-                $query->whereIn('b.as_emp_type_id',[3]);
-            }    
+            // if(in_array(auth()->user()->id, [12,40,53,59,84,127,41,139])){
+            //     $query->whereIn('b.as_emp_type_id',[1,2,3]);
+            // }else{
+            //     $query->whereIn('b.as_emp_type_id',[3]);
+            // }    
         $increment = $query->get();
 
         $un = 'Increment on Approval';
@@ -1477,25 +1476,25 @@ class IncrementController extends Controller
         $query = DB::table('hr_increment_approval as i')
             ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
             ->where('i.status', 0);
-            if(in_array(auth()->user()->id, [12,40,53,59,84,127])){
-                $query->whereIn('b.as_emp_type_id',[1,2,3]);
-            }else{
-                $query->whereIn('b.as_emp_type_id',[3]);
-            }
+            // if(in_array(auth()->user()->id, [12,40,53,59,84,127,41,139])){
+            //     $query->whereIn('b.as_emp_type_id',[1,2,3]);
+            // }else{
+            //     $query->whereIn('b.as_emp_type_id',[3]);
+            // }
             $query->when(isset($request->unit), function($q) use ($request){
                 if(in_array($request->unit, [1,4,5])){
                     $q->whereIn('b.as_unit_id',[1,4,5] );
                 }else{
                     $q->where('b.as_unit_id', $request->unit);
                 }
-            })
-            ->when(isset($request->employee_type), function($q) use($request){
-                if($request->employee_type == 'worker'){
-                    return $q->where('b.as_emp_type_id',3);
-                }else if($request->employee_type == 'management'){
-                    return $q->whereIn('b.as_emp_type_id',[1,2]);
-                }
             });
+            // ->when(isset($request->employee_type), function($q) use($request){
+            //     if($request->employee_type == 'worker'){
+            //         return $q->where('b.as_emp_type_id',3);
+            //     }else if($request->employee_type == 'management'){
+            //         return $q->whereIn('b.as_emp_type_id',[1,2]);
+            //     }
+            // });
 
         $incrementStage =  $query->get();
         
@@ -1505,7 +1504,7 @@ class IncrementController extends Controller
                 ->get()->keyBy('ben_as_id');
         $basic = DB::table('hr_as_basic_info')
             ->select('associate_id')
-            ->where('as_status', 1)
+            ->whereIn('as_status', [1,6])
             ->when(isset($request->unit), function($q) use ($request){
                 if(in_array($request->unit, [1,4,5])){
                     $q->whereIn('as_unit_id',[1,4,5] );
@@ -1600,7 +1599,7 @@ class IncrementController extends Controller
         foreach ($increment as $key => $v) {
             if(isset($v['status'])){
                 
-                if($request->level == 'level_2' && $v['emp_type'] == '3'){
+                if($request->level == 'level_2'){
                     $request->level = 'level_3';
                 }
                 

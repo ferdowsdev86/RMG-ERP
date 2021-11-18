@@ -1411,6 +1411,17 @@ Route::post('hr/operation/area_map', 'Hr\Recruitment\CostMappingController@areaM
 Route::get('hr/operation/cost_mapping/{id}', 'Hr\Recruitment\CostMappingController@viewMap')->middleware(['permission:Cost Distribution']);
 Route::get('hr/operation/cost_mapping_edit/{id}', 'Hr\Recruitment\CostMappingController@editMap')->middleware(['permission:Cost Distribution']);
 
+// Assessment
+Route::get('hr/employee/assessment', 'Hr\Employee\AssessmentController@index');
+Route::get('hr/employee/assessment-on-review', 'Hr\Employee\AssessmentController@onReview');
+Route::get('hr/employee/assessment-pending-list', 'Hr\Employee\AssessmentController@pendingList');
+Route::post('hr/employee/assessment-initial', 'Hr\Employee\AssessmentController@initalStore');
+
+// Assessment Approval
+Route::get('hr/employee/assessment-approval', 'Hr\Employee\AssessmentController@approvalIndex');
+Route::get('hr/employee/assessment-approval-list', 'Hr\Employee\AssessmentController@approvalList');
+Route::post('hr/employee/assessment-bulk-process-approval', 'Hr\Employee\AssessmentController@processBulkApproval');
+
 Route::post('hr/operation/unit_map_update', 'Hr\Recruitment\CostMappingController@unitMapUpdate')->middleware(['permission:Cost Distribution']);
 Route::post('hr/operation/area_map_update', 'Hr\Recruitment\CostMappingController@areaMapUpdate')->middleware(['permission:Cost Distribution']);
 

@@ -26,7 +26,7 @@ class CreateHrBillSpecialSettingsTable extends Migration
 				$table->integer('updated_by')->nullable();
 				$table->timestamps();
 
-				$table->unique('bill_setup_id', 'adv_type', 'parameter', 'pay_type', 'status');
+				$table->unique(['bill_setup_id', 'adv_type', 'parameter', 'pay_type', 'status']);
 				$table->foreign('bill_setup_id', 'FK_bill_setup_id_from_bill_settings_table')->references('id')->on('hr_bill_settings');
 
 	        });

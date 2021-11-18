@@ -428,7 +428,7 @@
 
                                                 </p>
                                                 @php
-                                                    $salaryAdjustAmount = 0;
+                                                    $salaryAdjustAmount = 0;$bonusAdjustAmount = 0;
                                                 @endphp
                                                 @if(isset($salaryAdjust[$list->associate_id][3]))
                                                 <p style="margin:0;padding:0">
@@ -446,8 +446,24 @@
 
                                                 </p>
                                                 @endif
+                                                @if(isset($salaryAdjust[$list->associate_id][4]))
+                                                    <p style="margin:0;padding:0">
+                                                        @php 
+                                                            $bonusAdjustAmount = $salaryAdjust[$list->associate_id][4]->sum;
+                                                        @endphp
+                                                        <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">বর্ধিত বোনাস সমন্বয়</span>
+                                                        <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
+                                                        </span>
+                                                        <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
+                                                            <font style="color:hotpink">
+                                                                {{ eng_to_bn(number_format($bonusAdjustAmount, 2) ??'0.00') }}
+                                                            </font>
+                                                        </span>
+
+                                                    </p>
+                                                @endif
                                                 @php
-                                                    $totalSalaryAdjust += $salaryAdjustAmount; 
+                                                    $totalSalaryAdjust += ($salaryAdjustAmount + $bonusAdjustAmount); 
                                                 @endphp
                                                 <p style="margin:0;padding:0">
 
@@ -463,7 +479,7 @@
                                             <td style="text-align: center;">
                                                 @php
                                                     $loc_emp++;
-                                                    $totalSalary = ($list->total_payable+$salaryAdjustAmount);
+                                                    $totalSalary = ($list->total_payable+$salaryAdjustAmount + $bonusAdjustAmount);
                                                     $loc_sal = $loc_sal+$totalSalary;
 
                                                 @endphp

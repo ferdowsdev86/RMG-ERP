@@ -45,11 +45,15 @@ class RecruitApprovalProcessController extends Controller
                     RecruitmentApproval::create($recruitStore);
 
                     $recruit->update(['process_status'=>1]); // on process
-                    $msg = 'Comfirm to process, Now ready to next leave approval';
+                    $msg = 'Confirm to process, Now ready to next leave approval';
                 }
                 
             }else{
-                // direct migration 
+                $recruit->update(['process_status'=> 2, 'final_salary' => $recruit->worker_salary]);
+
+                $queue = (new ProcessRecruitmentApproval($id))
+                ->delay(Carbon::now()->addSeconds(2));
+                dispatch($queue);
 
             }
             DB::commit();

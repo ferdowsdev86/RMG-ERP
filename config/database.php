@@ -63,6 +63,20 @@ return [
                 PDO::ATTR_EMULATE_PREPARES => true,
             ]) : [],
         ],
+        'biostar' => [
+            'driver' => 'mysql',
+            'host' => env('DB_HOST1', '59.152.61.43'),
+            'port' => env('DB_PORT1', '8001'),
+            'database' => env('DB_DATABASE2', 'biostar_tna'),
+            'username' => env('DB_USERNAME2', 'dev'),
+            'password' => env('DB_PASSWORD2', 'mBm@001$'),
+            'unix_socket' => env('DB_SOCKET2', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'strict' => false,
+            'engine' => null,
+        ],
 
         'pgsql' => [
             'driver' => 'pgsql',

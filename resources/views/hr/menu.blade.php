@@ -111,6 +111,16 @@
                <a href="{{ url('hr/employee/servicebook') }}"><i class="las la-book"></i>Service Book</a>
             </li>
             @endif
+            @if($user->canany(['Assessment']) || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'assessment') active @endif">
+               <a href="{{ url('hr/employee/assessment') }}"><i class="las la-gifts"></i> Assessment</a>
+            </li>
+            @endif
+            @if($user->canany(['Assessment Review']) || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'assessment-approval') active @endif">
+               <a href="{{ url('hr/employee/assessment-approval') }}"><i class="las la-gifts"></i> Assessment Approval</a>
+            </li>
+            @endif
             @if($user->canany(['Cost Distribution']) || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'cost-mapping') active @endif">
                <a href="{{ url('hr/employee/cost-mapping') }}"><i class="las la-gifts"></i> Cost Distribution</a>

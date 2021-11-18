@@ -20,6 +20,7 @@ use App\Models\Hr\SalaryAddDeduct;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\YearlyHolyDay;
 use App\Repository\Hr\AttDataProcessRepository;
+use App\Repository\Hr\AttendacneSynRepository;
 use App\Repository\Hr\AttendanceProcessRepository;
 use App\Repository\Hr\RecruitmentRepository;
 use App\Repository\Hr\SalaryRepository;
@@ -38,14 +39,16 @@ class TestXYZController extends Controller
     public $shiftRepository;
     public $attDataProcess;
     public $recruit;
+    public $attSyn;
 
-    function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository, AttDataProcessRepository $attDataProcess, RecruitmentRepository $recruit)
+    function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository, AttDataProcessRepository $attDataProcess, RecruitmentRepository $recruit, AttendacneSynRepository $attSyn)
     {
         $this->attProcess = $attProcess;
         $this->salary = $salary;
         $this->shiftRepository = $shiftRepository;
         $this->attDataProcess = $attDataProcess;
         $this->recruit = $recruit;
+        $this->attSyn = $attSyn;
     }
     public function rfidUpdate()
     {
@@ -56,7 +59,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->salaryBankCashStatus();
+        return $this->getBiostarData();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -4053,81 +4056,6 @@ class TestXYZController extends Controller
         $year = '2021';
         $data = array(
             '16F075016L' => array('amount' => '11424'),
-            '16F102122N' => array('amount' => '26090'),
-            '18G102119N' => array('amount' => '11424'),
-            '19G075042L' => array('amount' => '18090'),
-            '18G065084K' => array('amount' => '7090'),
-            '20F010066B' => array('amount' => '45424'),
-            '12G045019I' => array('amount' => '37062'),
-            '18F104366N' => array('amount' => '30757'),
-            '20F055047J' => array('amount' => '28757'),
-            '13F055033J' => array('amount' => '28090'),
-            '17G045015I' => array('amount' => '24919'),
-            '19G103090N' => array('amount' => '22090'),
-            '16G075083L' => array('amount' => '21348'),
-            '08G102617N' => array('amount' => '20633'),
-            '19F103087N' => array('amount' => '19757'),
-            '19G102685N' => array('amount' => '17424'),
-            '19G102691N' => array('amount' => '17424'),
-            '12G500518O' => array('amount' => '17077'),
-            '19F103093N' => array('amount' => '15424'),
-            '19F010048B' => array('amount' => '15424'),
-            '20G055045J' => array('amount' => '15424'),
-            '19G102697N' => array('amount' => '14757'),
-            '13G075063L' => array('amount' => '14562'),
-            '12F999904Q' => array('amount' => '14090'),
-            '19F104284N' => array('amount' => '13757'),
-            '16G102668N' => array('amount' => '13276'),
-            '18G102652N' => array('amount' => '12090'),
-            '20G010064B' => array('amount' => '12090'),
-            '07F104645N' => array('amount' => '11776'),
-            '19G102836N' => array('amount' => '10090'),
-            '20G010065B' => array('amount' => '8757'),
-            '19G999912Q' => array('amount' => '8090'),
-            '18G500494O' => array('amount' => '6757'),
-            '08G106854N' => array('amount' => '103133'),
-            '12G010012B' => array('amount' => '66757'),
-            '13F035005F' => array('amount' => '62090'),
-            '88F100364N' => array('amount' => '57776'),
-            '91F101871N' => array('amount' => '36490'),
-            '97G020005C' => array('amount' => '35276'),
-            '96G100004N' => array('amount' => '31424'),
-            '19G010005B' => array('amount' => '29424'),
-            '20F025017D' => array('amount' => '28757'),
-            '96G027033E' => array('amount' => '29276'),
-            '18G075002L' => array('amount' => '27776'),
-            '17G500156O' => array('amount' => '27090'),
-            '99G100333N' => array('amount' => '25990'),
-            '04G090006M' => array('amount' => '25276'),
-            '98G101323N' => array('amount' => '23090'),
-            '97F020003C' => array('amount' => '22776'),
-            '93G500159O' => array('amount' => '20633'),
-            '05G090009M' => array('amount' => '18757'),
-            '03G100006N' => array('amount' => '18848'),
-            '90F000233A' => array('amount' => '19205'),
-            '98G065010K' => array('amount' => '17276'),
-            '02G101316N' => array('amount' => '16348'),
-            '94G500185O' => array('amount' => '16348'),
-            '05G500173O' => array('amount' => '15991'),
-            '01F090011M' => array('amount' => '15624'),
-            '92G100049N' => array('amount' => '15848'),
-            '02G075032L' => array('amount' => '15348'),
-            '91G100047N' => array('amount' => '14776'),
-            '08F700020P' => array('amount' => '14205'),
-            '05G500162O' => array('amount' => '14205'),
-            '17G020014C' => array('amount' => '13757'),
-            '04G700021P' => array('amount' => '13490'),
-            '10F020020C' => array('amount' => '12990'),
-            '12G500183O' => array('amount' => '10757'),
-            '09F100477N' => array('amount' => '10757'),
-            '98G101924N' => array('amount' => '10990'),
-            '10G100061N' => array('amount' => '10090'),
-            '13G700013P' => array('amount' => '10276'),
-            '93F101865N' => array('amount' => '10205'),
-            '12G700031P' => array('amount' => '9562'),
-            '19G000448A' => array('amount' => '8757'),
-            '11G101943N' => array('amount' => '8624'),
-            '18F000451A' => array('amount' => '6348'),
         );
         $getEmpId = array_keys($data);
         
@@ -4258,5 +4186,15 @@ class TestXYZController extends Controller
         }
         return (new FastExcel(collect($ge)))->download('Partial Salary.xlsx');
         dd($ge);
+    }
+
+    public function getBiostarData()
+    {
+        return $this->attSyn->deviceToDataSyn();
+    }
+
+    public function processBiostarData()
+    {
+        return $this->attSyn->attSynToProcessing();
     }
 }

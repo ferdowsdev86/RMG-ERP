@@ -154,16 +154,17 @@
 
         		<table class="table table-bordered" border="1">
         			<tr>
-        					<th width="100" style="font-weight: bold;background: #c7eed8">Month-Year</th>
-        					<th width="120" style="background: #c7eed8">Reserv-Planed</th>
+        					<th width="40" style="font-weight: bold;background: #c7eed8">Month-Year</th>
+        					<th width="30" style="background: #c7eed8">Reserv-Planed</th>
         					<!-- dynamic buyers -->
         					@foreach($buyers as $k => $buyer)
         						<th style="font-weight: bold; background: #c7eed8; width: 64px;text-align:center;" >{{$buyer}}</th>
         					@endforeach
 
         				{{-- <th  style="background: #c7eed8; width: 75px">Total <br>Quantity</th> --}}
-        				<th  style="background: #c7eed8; width: 75px;">G.Total Quantity</th>
-                        <th  style="background: #c7eed8; width: 75px; text-align: center;">Total SAH</th>
+		<th  style="background: #c7eed8;text-align:center; width: 75px;">G.Total <br>Quantity</th>
+        <th  style="background: #c7eed8; text-align:center; width: 75px;">Total <br>Capacity</th>
+        <th  style="background: #c7eed8; text-align:center; width: 75px; text-align: center;">Total <br>SAH</th>
         				<!-- <th  style="background: #c4c7c6; width: 75px;">SAH</th> -->
         			</tr>
 
@@ -171,7 +172,10 @@
 	                <!-- now show monthly amount  -->
 
     				@foreach($data as $yearmonth => $reservation)
+
+
                         @php
+                            $ym =date('M-Y', strtotime($yearmonth.'01')) ;//date($yearmonth); //date('Y-m-01')
                             $yearSp = substr($yearmonth, 0,4);
                             $monthSp   = substr($yearmonth, 4); 
                             $monthSingle = (int)$monthSp; 
@@ -181,7 +185,7 @@
                         @endphp
 
     					<tr>
-    						<td rowspan="3" style="font-weight: bold; ">{{$yearmonth}}</td>
+    						<td rowspan="3" style="font-weight: bold; ">{{$ym}}</td>
     						<td style="font-weight: bold;"> Reserve :</td>
     						@foreach($buyers as $byr => $buyer)
         						<td style="text-align:center;" >
@@ -196,6 +200,14 @@
                             {{$totalRes[$yearmonth]->totalQty??0}}
                             @endif
                             </td>
+                            <td  rowspan="3" style="text-align:center;font-weight: bold;"> 
+                            @if(isset($capacity[$yearmonth]))
+                            {{$capacity[$yearmonth]->total_capacity??0}}
+                            @endif
+                            {{-- @php 
+                            dd($capacity[$yearmonth]) ;
+                            @endphp --}}
+                           </td>
 
                             <td style="font-weight: bold;color: red; text-align:center;"> 
                             @if(isset($totalRes[$yearmonth]))
@@ -246,6 +258,7 @@
                             {{$totalRes[$yearmonth]->totalQty??0}}
                             @endif
                             </td> --}}
+                             {{-- <td > </td> --}}
                             <td style="font-weight: bold;color: red; text-align:center;"> 
 
                                @if(isset($totalOrder[$yermon]))
@@ -332,6 +345,8 @@
                             {{$x}}
                             @endif
                             </td>
+
+                            {{--  <td > </td> --}}
 
                             <td style="font-weight: bold;color: black; text-align:center;">
                             @if(isset($totalRes[$yearmonth]))

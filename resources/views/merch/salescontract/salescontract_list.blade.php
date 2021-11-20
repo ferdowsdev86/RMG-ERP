@@ -16,31 +16,30 @@
                 font-weight: bold;
             }
 
-            #example th:nth-child(2) input {
-                width: 100px !important;
+            #dataTables th:nth-child(2) input {
+                width: 100% !important;
             }
 
-            #example th:nth-child(3) input {
-                width: 90px !important;
+            #dataTables th:nth-child(3) select {
+                width: 100% !important;
             }
 
-            #example th:nth-child(5) select {
-                width: 80px !important;
+            #dataTables th:nth-child(4) select {
+                width: 100% !important;
+            }
+            #dataTables th:nth-child(5) select {
+                width: 100% !important;
             }
 
-            #example th:nth-child(6) select {
-                width: 80px !important;
+            #dataTables th:nth-child(6) input {
+                width: 100% !important;
+            }
+            #dataTables th:nth-child(7) input {
+                width: 100% !important;
             }
 
-            /*#example th:nth-child(7) select{
-              width: 80px !important;
-            }*/
-            #example th:nth-child(7) input {
-                width: 110px !important;
-            }
-
-            #example th:nth-child(8) input {
-                width: 70px !important;
+            #dataTables th:nth-child(8) select {
+                width: 100% !important;
             }
 
             .text-warning {
@@ -50,6 +49,14 @@
             table.dataTable thead > tr > td.sorting, table.dataTable thead > tr > td.sorting_asc, table.dataTable thead > tr > td.sorting_desc, table.dataTable thead > tr > th.sorting, table.dataTable thead > tr > th.sorting_asc, table.dataTable thead > tr > th.sorting_desc {
                 padding-right: 16px;
             }
+            .dropdown-menu{
+            min-width: 60px !important;
+            }
+
+        .dropdown-toggle::after{
+            display: none;
+            content: "none";
+        }
         </style>
     @endpush
 
@@ -77,16 +84,16 @@
                                     <table id="dataTables" class="table table-striped table-bordered"
                                            style="display: block; overflow-x: auto; width: 100%;">
                                         <thead>
-                                        <tr>
-                                            <th width="15%">Action</th>
-                                            <th width="15%">SL</th>
-                                            <th width="15%">Export LC / Contract No</th>
-                                            <th width="15%">Buyer</th>
+                                        <tr> 
+                                            <th width="5%">SL</th>
+                                            <th width="10%">Export LC / Contract No</th>
+                                            <th width="10%">Buyer</th>
                                             <th width="15%">Unit</th>
                                             <th width="15%">Contract Number By</th>
                                             <th width="15%">Contract Qty</th>
                                             <th width="15%">ELC Date</th>
                                             <th width="15%">LC Type</th>
+                                            <th width="10%">Action</th>
                                         </thead>
                                     </table>
                                 </div><!-- /.col -->
@@ -123,7 +130,7 @@
                 dom: "lBftrip",
                 ajax: '{!! url("merch/sales_contract/sales_contract_get_data") !!}',
                 columns: [
-                    {data: 'action', name: 'action', orderable: false, searchable: false},
+                    
                     {data: 'serial_no', name: 'serial_no' },
                     {data: 'lc_contract_no', name: 'lc_contract_no'},
                     {data: 'b_name', name: 'b_name'},
@@ -132,6 +139,7 @@
                     {data: 'contract_qty', name: 'contract_qty'},
                     {data: 'elc_date', name: 'elc_date'},
                     {data: 'lc_contract_type', name: 'lc_contract_type'},
+                    {data: 'action', name: 'action', orderable: false, searchable: false},
                 ],
                 buttons: [
                     {

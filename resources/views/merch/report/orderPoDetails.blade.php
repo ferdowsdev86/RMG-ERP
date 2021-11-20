@@ -70,6 +70,12 @@
         top: 0;
         right: 0;
     }
+
+     .ferdows-merch{
+            width: 130px;
+            float: left;
+            margin-right: 25px;
+    }
     .border-0{border: 0px;}
 </style>
 @endpush
@@ -90,28 +96,38 @@
 
         </div>
 
-        <div class="page-content">
+       <div class="page-content"> 
             <div class="row">
                 <div class="col-12">
                     <form role="form" method="get" action="{{ url('merch/report/order_po_details') }}" id="searchform" >
                     <div class="panel">
-
+                        
                         <div class="panel-body">
                             <div class="row">
-                                <div class="col-2">
-                                    <div class="form-group has-float-label select-search-group has-required">
-                                    <select  name="unit" id="product_category" class="form-control"  >
-                                    <option  disabled="" selected="" value=""> Select Unit </option>
-                                    <option value="MBM" @if(Request::get('unit') == 'MBM')selected @endif>MBM</option>
-                                    <option value="CEIL" @if(Request::get('unit') == 'CEIL')selected @endif>CEIL</option>
-                                    <option value="AQL" @if(Request::get('unit') == 'AQL')selected @endif>AQL</option>
-                                    </select>
-                                    <label for="unit" > Unit </label>
+                                <div class="col-8">    
+                                 <div  class="form-group has-float-label select-search-group has-required ferdows-merch">
+                                        <select  name="unit" id="unit" class="form-control"  >  
+                                        <option selected="" value=""> Select Unit </option>
+                                        <option value="MBM" @if(Request::get('unit') == 'MBM')selected @endif>MBM</option>
+                                        <option value="CEIL" @if(Request::get('unit') == 'CEIL')selected @endif>CEIL</option>
+                                        <option value="AQL" @if(Request::get('unit') == 'AQL')selected @endif>AQL</option>
+                                        </select>
+                                        <label for="unit" > Unit </label>
+                                 </div>
+                                
+                                    <div  class="form-group has-float-label select-search-group has-required ferdows-merch">
+                                  {{Form::select('buyer_id', $buyer,$input['buyer_id']??null, [ 'id' => 'buyer', 'placeholder' => 'Select Buyer', 'class' => "form-control",'selected'])}}
+                                    <label for="buyer" > Buyer </label>
                                     </div>
-                                </div>
-                                      <div class="col-2">
-                                    <div class="form-group has-float-label select-search-group has-required">
-                                    <select  name="month" id="product_category" class="form-control"  >
+                               
+                                    <div  class="form-group has-float-label select-search-group has-required ferdows-merch">
+                                    
+                                     {{Form::select('style_id', $style, $input['style_id']??null, [ 'id' => 'style', 'placeholder' => 'Select Style', 'class' => 'form-control'])}}
+                                    <label for="style" > Style </label>
+                                    </div>
+                               
+                                    <div  class="form-group has-float-label select-search-group has-required ferdows-merch">
+                                    <select  name="month" id="month" class="form-control"  >  
                                     <option  selected="" value=""> All </option>
                                     <option value="1" @if(Request::get('month') == '1')selected @endif>Jan</option>
                                     <option value="2" @if(Request::get('month') == '2')selected @endif>Feb</option>
@@ -128,37 +144,61 @@
                                     </select>
                                     <label for="month" > Month </label>
                                     </div>
-                                </div>
-                                <div class="col-2">
-                                    <div class="form-group has-float-label has-required select-search-group">
-                                        <input type="year" class="report_date form-control" id="year" name="year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" />
-
+                               
+                                    <div   class="form-group has-float-label select-search-group has-required ferdows-merch">
+                                       
+                                        <select  name="year" id="year" class="form-control"  >  
+                                        <option selected="" value=""> Select Year </option>
+                                        <option value="2021" @if(Request::get('year') == '2021')selected @endif>2021</option>
+                                        <option value="2022" @if(Request::get('year') == '2022')selected @endif>2022</option>
+                                        <option value="2023" @if(Request::get('year') == '2023')selected @endif>2023</option>
+                                        </select>
                                         <label  for="year"> Order Year </label>
                                     </div>
-                                </div>
-                                <div class="col-6">
+                              
+                            </div>
+                               {{--  <div class="col-4">
                                     <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-save"></i> Generate</button>
+                                    
                                     <div id="print_pdf" class="custom-control-inline">
-
+                                         
                                         <button type="button" onClick="printDiv('PrintArea')" class="inline btn btn-warning btn-sm" title="Print">
-                                            <i class="fa fa-print"></i>
-                                        </button>
-
+                                            <i class="fa fa-print"></i> 
+                                        </button> 
+                                        
                                         <button type="button" onclick="window.location.href='{{request()->fullUrl()}}&pdf=true'" target="_blank" class="inline btn btn-danger btn-sm" title="PDF">
-                                          <i class="fa fa-file-pdf-o"></i>
+                                          <i class="fa fa-file-pdf-o"></i> 
                                       </button>
                                         <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
                                        </button>
-
+                                       
                                     </div>
-                                </div>
+                                </div> --}}
+
+                                <div class="col-4">
+                                    <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-save"></i> Generate</button>
+                                    
+                                    <div id="print_pdf" class="custom-control-inline">
+                                         
+                                        <button type="button" onClick="printDiv('PrintArea')" class="inline btn btn-warning btn-sm" title="Print">
+                                            <i class="fa fa-print"></i> 
+                                        </button> 
+                                        
+                                        <button type="button" onclick="window.location.href='{{request()->fullUrl()}}&pdf=true'" target="_blank" class="inline btn btn-danger btn-sm" title="PDF">
+                                          <i class="fa fa-file-pdf-o"></i> 
+                                      </button>
+                                        <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
+                                       </button>
+                                       
+                                    </div>
+                                </div>   
                             </div>
                         </div>
                     </div>
                 </form>
                 </div>
-            </div>
-        </div>
+            </div>  
+       </div> 
 
 
         <div class="row">
@@ -234,12 +274,15 @@
 
                         @if(count($data->poList) > 0)
                             @foreach ($data->poList as $po)
+                          {{--   @php
+                            dd( isset($po->po_qty));
+                            @endphp --}}
 
 
                             <tr>
                                 <td>{{ $po->po_no }}</td>
                                 <td>{{ $po->po_ex_fty }}</td>
-                                <td>{{ $po->po_qty }}</td>
+                                <td>{{ $po->po_qty??0 }}</td>
 
                                 
                                 @if ($loop->first )
@@ -265,11 +308,11 @@
 
                     </tbody>
 
-        		</table>
+        		    </table>
+                </div>
             </div>
-        </div>
 
-        	</div>
+          </div>
         </div>
 
 

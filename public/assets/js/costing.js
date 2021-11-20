@@ -259,7 +259,7 @@ $(document).on('change keyup blur', '.changesNoBook', function(event) {
     bookqty = (isNaN(bookqty) || bookqty == '')?'0':bookqty;
     bookunitprice = (isNaN(bookunitprice) || bookunitprice == '')?'0':bookunitprice;
 
-    var total_value=parseFloat(parseFloat(bookqty)+parseFloat(bookunitprice)).toFixed(2);
+    var total_value=parseFloat(parseFloat(bookqty)*parseFloat(bookunitprice)).toFixed(2);
     
     $(this).parent().parent().find(".booking_total_Price").val(total_value);
     // console.log(bookunitprice);

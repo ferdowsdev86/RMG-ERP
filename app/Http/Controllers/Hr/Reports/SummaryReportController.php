@@ -2,17 +2,20 @@
 
 namespace App\Http\Controllers\Hr\Reports;
 
+use App\Exports\Hr\DailyReportExport;
+use App\Exports\Hr\SummaryExport;
 use App\Http\Controllers\Controller;
-use App\Models\Hr\Area;
-use App\Models\Hr\Location;
-use App\Models\Hr\Attendace;
 use App\Models\Employee;
+use App\Models\Hr\Area;
+use App\Models\Hr\Attendace;
+use App\Models\Hr\Location;
 use App\Models\Hr\Section;
 use App\Models\Hr\Subsection;
 use App\Models\Hr\Unit;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use DB, PDF;
 use Illuminate\Http\Request;
-use App\Exports\Hr\SummaryExport;
 use Maatwebsite\Excel\Facades\Excel;
 
 class SummaryReportController extends Controller
@@ -31,6 +34,7 @@ class SummaryReportController extends Controller
 
         $reportType = [
             'ot'=>'OT', 
+            'ot_analysis'=>'OT Analysis', 
             'working_hour' => 'Working Hour',
             'leave' => 'Leave',
         ];
@@ -61,7 +65,6 @@ class SummaryReportController extends Controller
             
             ini_set('zlib.output_compression', 1);
             
-
             $input['area']       = isset($request['area'])?$request['area']:'';
             $input['location']       = isset($request['location'])?$request['location']:'';
             $input['otnonot']    = isset($request['otnonot'])?$request['otnonot']:'';
@@ -73,9 +76,13 @@ class SummaryReportController extends Controller
 
             $format = $request['report_group']??'';
 
-
             if($input['report_type'] == 'leave'){
                 return $this->getLeaveSummary($request, $input);
+            }
+
+            // OT report
+            if($input['report_type'] == 'ot_analysis'){
+                return $this->getOtAnalysisReport($request, $input);
             }
 
             $unit = unit_by_id();
@@ -88,7 +95,6 @@ class SummaryReportController extends Controller
             $subSection = subSection_by_id();
             $area = area_by_id();
 
-         
             $getEmployee = array();
             $data = array();
             $format = $request['report_group'];
@@ -210,18 +216,18 @@ class SummaryReportController extends Controller
                 if($input['report_format'] == 1 && $input['report_group'] != null){
 
                     $attData->select($groupBy, DB::raw('count( distinct emp.as_id) as total'), DB::raw('sum(ot_hour) as groupOt'), DB::raw('sum(a.ot_hour*(bn.ben_basic/104)) as ot_amount'))->groupBy($groupBy);
-                    $alldata = $attData->get();
-                    $totalOtHour =  array_sum(array_column($alldata->toArray(),'groupOt'));
-                    $totalOtAmount =  array_sum(array_column($alldata->toArray(),'ot_amount'));
+                    // $alldata = $attData->get();
+                    // $totalOtHour =  array_sum(array_column($alldata->toArray(),'groupOt'));
+                    // $totalOtAmount =  array_sum(array_column($alldata->toArray(),'ot_amount'));
                 }else{
                     $attData->select('emp.as_id', 'emp.as_gender', 'emp.as_unit_id', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id','emp.as_subsection_id', DB::raw('sum(a.ot_hour) as ot_hour'), DB::raw('sum(a.ot_hour*(bn.ben_basic/104)) as ot_amount'),DB::raw('count(  a.in_date) as days'))->orderBy('a.ot_hour','desc')->groupBy('emp.as_id');
-                    $alldata = $attData->get();
-                    $totalOtHour = array_sum(array_column($alldata->toArray(),'ot_hour'));
-                    $totalOtAmount =  array_sum(array_column($alldata->toArray(),'ot_amount'));
+                    // $alldata = $attData->get();
+                    // $totalOtHour = array_sum(array_column($alldata->toArray(),'ot_hour'));
+                    // $totalOtAmount =  array_sum(array_column($alldata->toArray(),'ot_amount'));
                     
                 }
                 
-                $totalValue = numberToTimeClockFormat($totalOtHour);
+                // $totalValue = numberToTimeClockFormat($totalOtHour);
 
             }else if($input['report_type'] == 'ot_levis'){
                 $attData->select('emp.as_id', 'emp.as_gender', 'emp.as_unit_id', 'emp.as_shift_id', 'emp.as_oracle_code', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id','emp.as_subsection_id', 
@@ -250,16 +256,10 @@ class SummaryReportController extends Controller
                 }
 
                 $totalEmployees = count($data);
-
-
-                
                     
                 $uniqueGroups = $data->groupBy($input['report_group'], true);
 
-
                 return view('hr.reports.summary.ot_levis_52', compact('uniqueGroups', 'format', 'input', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area','totalEmployees'));
-                
-
 
             }else if($input['report_type'] == 'working_hour'){
                 $attData->leftjoin(DB::raw('(' . $shiftDataSql. ') AS s'), function($join) use ($shiftData) {
@@ -267,7 +267,6 @@ class SummaryReportController extends Controller
                 });
                 // $attData->whereNotNull('a.out_time');
                 if($input['report_format'] == 1 && $input['report_group'] != null){
-                    
                     
                     $attData->select($groupBy, DB::raw('count( distinct emp.as_id) as total'), DB::raw('sum((TIMESTAMPDIFF(minute, in_time, out_time) - s.hr_shift_break_time)) as groupHourDuration'))->groupBy($groupBy);
                     
@@ -330,7 +329,6 @@ class SummaryReportController extends Controller
                 return view('hr.reports.summary.recruitment', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area'));
             }
 
-
             if($input['report_group'] == 'as_section_id' || $input['report_group'] == 'as_subsection_id'){
                 $attData->orderBy('emp.as_department_id', 'asc');
             }else if($input['report_group'] == 'as_line_id'){
@@ -338,8 +336,6 @@ class SummaryReportController extends Controller
             }else{
                 $attData->orderBy($groupBy, 'asc');
             }
-
-          
 
            if($input['report_group'] == 'as_subsection_id'){
                 $attData->orderBy('emp.as_section_id', 'asc');
@@ -352,16 +348,21 @@ class SummaryReportController extends Controller
                 
             }
 
-
+            if($input['report_type'] == 'ot'){
+                if($input['report_format'] == 1 && $input['report_group'] != null){
+                    $totalOtHour =  array_sum(array_column($getEmployee->toArray(),'groupOt'));
+                }else{
+                    $totalOtHour = array_sum(array_column($getEmployee->toArray(),'ot_hour'));
+                }
+                $totalOtAmount =  array_sum(array_column($getEmployee->toArray(),'ot_amount'));
+                $totalValue = numberToTimeClockFormat($totalOtHour);
+            }
             
-
-
             if($input['report_format'] == 1 && $input['report_group'] != null){
                 $totalEmployees = array_sum(array_column($getEmployee->toArray(),'total'));
             }else{
                 $totalEmployees = count($getEmployee);
             }
-
 
             if($input['report_type'] == 'working_hour'){
                 $avgMin = $totalWorkingMinute == 0?0:$totalWorkingMinute / $totalEmployees;
@@ -369,9 +370,6 @@ class SummaryReportController extends Controller
                 $aMinutes = $avgMin == 0?0:($avgMin % 60);
                 $totalAvgHour = sprintf('%02d Hours, %02d Minutes', $aHours, $aMinutes);
             }
-
-            
-
            
             if($input['report_type'] == 'ot'){
                 return view('hr.reports.summary.ot_summary', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees','totalValue', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area','totalOtAmount'));
@@ -515,10 +513,115 @@ class SummaryReportController extends Controller
 
     }
 
+    public function getOtAnalysisReport($request, $input)
+    {
 
-    
+        $tableName = get_att_table($input['unit']).' AS a';
+        // get Employee
+        $getEmployee = DB::table('hr_as_basic_info')
+            ->select('as_id', 'as_name', 'associate_id', 'as_unit_id', 'as_location', 'as_department_id', 'as_designation_id', 'as_section_id', 'as_subsection_id', 'as_ot', 'as_line_id', 'as_floor_id', 'as_oracle_sl', 'temp_id', 'as_doj')
+            ->where('as_status', '!=', 0)
+            ->whereIn('as_unit_id', auth()->user()->unit_permissions())
+            ->whereIn('as_location', auth()->user()->location_permissions())
+            ->when(!empty($input['unit']), function ($query) use($input){
+                if($input['unit'] == 145){
+                    return $query->whereIn('as_unit_id',[1, 4, 5]);
+                }else{
+                    return $query->where('as_unit_id',$input['unit']);
+                }
+            })
+            ->when(!empty($input['location']), function ($query) use($input){
+               return $query->where('as_location',$input['location']);
+            })
+            ->when(!empty($input['area']), function ($query) use($input){
+               return $query->where('as_area_id',$input['area']);
+            })
+            ->when(!empty($input['department']), function ($query) use($input){
+               return $query->where('as_department_id',$input['department']);
+            })
+            // ->when(!empty($input['line_id']), function ($query) use($input){
+            //    return $query->where('as_line_id', $input['line_id']);
+            // })
+            // ->when(!empty($input['floor_id']), function ($query) use($input){
+            //    return $query->where('as_floor_id',$input['floor_id']);
+            // })
+            ->when($input['otnonot']!=null, function ($query) use($input){
+               return $query->where('as_ot',$input['otnonot']);
+            })
+            ->when(!empty($input['section']), function ($query) use($input){
+               return $query->where('as_section_id', $input['section']);
+            })
+            ->when(!empty($input['subSection']), function ($query) use($input){
+               return $query->where('as_subsection_id', $input['subSection']);
+            })
+            ->get()
+            ->keyBy('as_id');
 
+        $getAtt = DB::table($tableName)
+            ->select('a.as_id', 'a.in_date', 'a.ot_hour', 'a.line_id', 'a.hr_shift_code')
+            ->whereBetween('a.in_date', [$input['from_date'], $input['to_date']])
+            ->orderBy('in_date', 'asc')
+            ->get();
 
+        // group by as id
+        $getAttAsid = collect($getAtt)->groupBy('as_id', true);
+
+        $getEmpData = collect($getEmployee)->map(function($q, $k) use ($getAttAsid, $input){
+            // dd($getAttAsid[$k]);
+            $a = $getAttAsid[$k]??'';
+            if($a != ''){
+                $lastAtt = array_key_last($a->toArray());
+                $q->att = collect($a)->pluck('ot_hour', 'in_date');
+                $q->line_id = $a[$lastAtt]->line_id??$q->as_line_id;
+                $q->total_ot = collect($a)->sum('ot_hour');
+                if(isset($input['set_ot_value']) && $input['set_ot_value'] > 0){
+                    $warningValue = $input['set_ot_value'] * 0.8;
+                    if($q->total_ot >= $input['set_ot_value']){
+                        $q->set_color = 'bg-danger';
+                    }else if($q->total_ot >= $warningValue){
+                        $q->set_color = 'bg-warning';
+                    }else{
+                        $q->set_color = 'bg-default';
+                    }
+                }
+                return $q;
+            }
+        });
+        $getEmpData = array_filter($getEmpData->toArray());
+
+        $data['setCategoryWise'] = collect($getEmpData)->groupBy('set_color', true)->map(function($q){
+            return $q->count();
+        });
+        // dd($data['setCategoryWise']);
+        $dates = [];
+        $period = CarbonPeriod::create($input['from_date'], $input['to_date']);
+        foreach ($period as $date) {
+            $dates[] = $date->format('Y-m-d');
+        }
+                    
+        // dd($date)
+        $data['date_range'] = $dates;
+        $data['getEmpData'] = collect($getEmpData)->sortByDesc('total_ot');
+        $data['totalValue'] = collect($getEmpData)->sum('total_ot');
+        $data['totalEmployees'] = collect($getEmpData)->count();
+        $data['input'] = $input;
+        $data['unit'] = unit_by_id();
+        $data['location'] = location_by_id();
+        $data['line'] = line_by_id();
+        $data['floor'] = floor_by_id();
+        $data['department'] = department_by_id();
+        $data['designation'] = designation_by_id();
+        $data['section'] = section_by_id();
+        $data['subSection'] = subSection_by_id();
+        $data['area'] = area_by_id();
+        if(isset($request->export)){
+            $filename = 'OT Analysis Report - ';
+            $filename .= '.xlsx';
+            return Excel::download(new DailyReportExport($data, 'ot_analysis'), $filename);
+        }
+        return view('hr.reports.summary.ot_analysis_summary', $data);
+        
+    }
 
     public function excel(Request $request)
     {

@@ -27,8 +27,13 @@ class SalaryRepository implements SalaryInterface
     public function getSalaryReport($input, $data)
     {
         $result['summary']      = $this->makeSummarySalary($data);
-        $list = collect($data)
-            ->groupBy($input['report_group'],true);
+        if(isset($input['salary_report_type']) && $input['salary_report_type'] == 'all' && $input['report_format'] == 0){
+            $list = collect($data)->groupBy('ot_status',true);;
+        }else{
+            $list = collect($data)
+                ->groupBy($input['report_group'],true);
+        }
+        
         if(!empty($input['selected'])){
             $input['report_format'] = 0;
         }
@@ -51,6 +56,7 @@ class SalaryRepository implements SalaryInterface
                 $sum->tds           = $q->sum('tds');
                 $sum->advanceAmount = $q->sum('partial_amount');
                 $sum->salaryPayable = $q->sum('salary_payable');
+                $sum->grossPayable = $q->sum('gross');
                 $sum->totalPayable  = $q->sum('total_payable');
                 $sum->foodAmount    = $q->sum('food_deduct');
                 return $sum;
@@ -77,8 +83,20 @@ class SalaryRepository implements SalaryInterface
         
         $subSection = subSection_by_id();
         $getFoodDeduct = $this->getFoodDeductList($input['year_month']);
-        
-        return collect($dataRow)->map(function($q) use ($subSection, $employee, $getFoodDeduct) {
+        $getGrade = designation_grade_by_id();
+        $getDesignation = designation_by_id();
+
+        return collect($dataRow)->map(function($q) use ($subSection, $employee, $getFoodDeduct, $getGrade, $getDesignation) {
+            $designationGrade = $getDesignation[$q->designation_id]['grade_id']??'';
+
+            if($designationGrade == ''){
+                $gradeSequence = 0;
+                $gradeName = $getDesignation[$q->designation_id]['hr_designation_grade']??'';
+            }else{
+                $gradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
+                $gradeName = $getGrade[$designationGrade]->grade_name??'';
+            }
+
             $q->as_section_id = $subSection[$q->sub_section_id]['hr_subsec_section_id']??'';
             $q->as_department_id = $subSection[$q->sub_section_id]['hr_subsec_department_id']??'';
             $q->as_area_id = $subSection[$q->sub_section_id]['hr_subsec_area_id']??'';
@@ -96,9 +114,15 @@ class SalaryRepository implements SalaryInterface
             $q->as_designation_id = $q->designation_id;
             $q->food_deduct = $getFoodDeduct[$q->as_id]??0;
             $q->serial = $q->as_oracle_sl.$q->temp_id;
+            $q->service_length = Carbon::createFromFormat('Y-m-d', $q->as_doj)->diff(Carbon::now())->format('%y');
+
+            $q->grade_sequence = $gradeSequence;
+            $q->grade_name = $gradeName;
             unset($q->unit_id, $q->location_id, $q->sub_section_id, $q->designation_id);
             return $q;
         });
+
+        // return collect($getSalary)->sortByDesc('grade_sequence');
     }
 
     protected function getFoodDeductList($yearMonth)
@@ -137,6 +161,7 @@ class SalaryRepository implements SalaryInterface
                 return $query->whereNull('disburse_date');
             }
         })
+        ->orderBy('gross', 'desc')
         ->get();
         $benefit = $this->getBenefitData(['bank_no']);
         return collect($data)->map(function($q) use ($benefit){
@@ -164,6 +189,7 @@ class SalaryRepository implements SalaryInterface
         $sum->totalNonot       = $data->where('ot_status', 0)->count();
         $sum->totalNonotAmount = $data->where('ot_status', 0)->sum('total_payable');
         $sum->totalOtHour      = $data->where('ot_status', 1)->sum('ot_hour');
+        $sum->totalGrossPay    = $data->sum('gross');
         $sum->totalSalary      = $data->sum('total_payable');
         $sum->tSalaryPayable   = $data->sum('salary_payable');
         $sum->totalCashSalary  = $data->sum('cash_payable');
@@ -280,6 +306,7 @@ class SalaryRepository implements SalaryInterface
         $leaveAdjust = 0;
         $incrementAdjust = 0;
         $salaryAdd = 0;
+        $bonusAdjust = 0;
         if($salaryAdjust != null){
             $adj = DB::table('hr_salary_adjust_details')
                 ->where('salary_adjust_master_id', $salaryAdjust->id)
@@ -287,6 +314,7 @@ class SalaryRepository implements SalaryInterface
 
             $leaveAdjust = collect($adj)->where('type',1)->sum('amount');
             $incrementAdjust = collect($adj)->where('type',3)->sum('amount');
+            $bonusAdjust = collect($adj)->where('type',4)->sum('amount');
             $salaryAdd = collect($adj)->where('type',2)->sum('amount');
             
         }
@@ -294,7 +322,8 @@ class SalaryRepository implements SalaryInterface
         return [
             'leaveAdjust' => ceil((float) $leaveAdjust),
             'incrementAdjust' => ceil((float) $incrementAdjust),
-            'salaryAdd' => ceil((float) $salaryAdd)
+            'salaryAdd' => ceil((float) $salaryAdd),
+            'bonusAdjust' => ceil((float) $bonusAdjust)
         ];
         
     }
@@ -321,7 +350,7 @@ class SalaryRepository implements SalaryInterface
         // check and include partial salary
         $partialAmount = PartialSalary::getEmployeeWisePartialAmount($value);
         
-        $totalPayable = ceil((float)($salaryPayable + $otAmount + $value['deductSalaryAdd'] + $value['attBonus'] + $value['productionBonus'] + $value['leaveAdjust'] + $value['salaryAdd'] + $value['incrementAdjust']) - $partialAmount);
+        $totalPayable = ceil((float)($salaryPayable + $otAmount + $value['deductSalaryAdd'] + $value['attBonus'] + $value['productionBonus'] + $value['leaveAdjust'] + $value['salaryAdd'] + $value['incrementAdjust'] + $value['bonusAdjust']) - $partialAmount);
         return [
             'salaryPayable' => $salaryPayable,
             'overtime_rate' => $overtime_rate,
@@ -348,8 +377,15 @@ class SalaryRepository implements SalaryInterface
             $cashPayable = $value['totalPayable'];
             $bankPayable = 0; 
         }elseif($payStatus == 2){
-            $cashPayable = 0;
-            $bankPayable = $value['totalPayable'];
+            $areaAmount = isset($value['incrementAdjust'])?($value['incrementAdjust'] + $value['bonusAdjust']):0;
+            if($areaAmount > 0){
+                $cashPayable = $areaAmount;
+                $bankPayable = $value['totalPayable'] - $areaAmount;
+                $payStatus = 3;
+            }else{
+                $cashPayable = 0;
+                $bankPayable = $value['totalPayable'];
+            }
         }else{
             if(isset($value['partialAmount']) && $value['partialAmount'] > 0){
                 $bankParcent = round(($value['ben_bank_amount']/$value['ben_current_salary'])*100, 2);

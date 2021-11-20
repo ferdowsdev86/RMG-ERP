@@ -47,8 +47,11 @@
             <section id="features">
               <div class="container-fluid p-0">
                 <div class="row">
+
+                <div class="col-md-6"> 
+
                   @if($user->can('Attendance Summary Report'))
-                  <div class="col-md-6 pr-0">
+                  <div class="col-md-12 pr-0">
                     <a href="{{ url('merch/report/loadvscapacity') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
                         <div class="feature-i iq-bg-danger">
@@ -64,31 +67,34 @@
                     </a>
                   </div>
                   @endif
-                  @if($user->can('Attendance Report'))
-                  <div class="col-md-5 pr-0">
-                    <a href="{{ url('merch/report/style_report') }}">
-                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                        <div class="feature-i iq-bg-success">
-                          <!-- <i class="lar la-chart-bar"></i> -->
-                          <i class="fa fa-anchor" aria-hidden="true"></i>
+
+                  @if($user->can('Attendance Summary Report'))
+                  <div class="col-md-12 pr-0">
+                    <a href="{{ url('merch/report/buyerwisereservation') }}">
+                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
+                        <div class="feature-i iq-bg-danger">
+                          <!-- <i class="las la-project-diagram"></i> -->
+                          <i class="fa fa-line-chart" aria-hidden="true"></i>
+
+                         <!-- <i class="fas fa-warehouse"></i> -->
                         </div>
                         <div class="feature-icon">
-                          <h5>Style Details</h5>
+                          <h5> Capacity Utilization </h5>
                         </div>
                       </div>
                     </a>
                   </div>
                   @endif
+
                   
-                   @if($user->can('Attendance Summary Report'))
 
-
-                  <div class="col-md-6 pr-0">
+                  @if($user->can('Attendance Report'))
+                  <div class="col-md-12 pr-0">
                     <a href="{{ url('merch/report/order_details') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
                         <div class="feature-i iq-bg-danger">
                           <!-- <i class="las la-project-diagram"></i> -->
-                          <i class="lab la-buffer" aria-hidden="true"></i>
+                          <i class="fa fa-battery-full" aria-hidden="true"></i>
 
                          <!-- <i class="fas fa-warehouse"></i> -->
                         </div>
@@ -98,8 +104,47 @@
                       </div>
                     </a>
                   </div>
+                  @endif
+                 
+                 @if($user->can('Attendance Report'))
+                  <div class="col-md-12 pr-0">
+                    <a href="{{ url('merch/report/order_po_details') }}">
+                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
+                        <div class="feature-i iq-bg-danger">
+                          <!-- <i class="las la-project-diagram"></i> -->
+                          <i class="lab la-buffer" aria-hidden="true"></i>
 
-                   <div class="col-md-5 pr-0">
+                         <!-- <i class="fas fa-warehouse"></i> -->
+                        </div>
+                        <div class="feature-icon">
+                          <h5> Monthly Order & Po Details </h5>
+                        </div>
+                      </div>
+                    </a>
+                  </div>
+                  @endif
+
+                </div> 
+                <div class="col-md-6">  
+                  
+                  @if($user->can('Attendance Summary Report'))
+                   
+
+                  <div class="col-md-12 pr-0">
+                    <a href="{{ url('merch/report/style_report') }}">
+                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                        <div class="feature-i iq-bg-success">
+                          <!-- <i class="lar la-chart-bar"></i> -->
+                          <i class="fa fa-random" aria-hidden="true"></i>
+                        </div>
+                        <div class="feature-icon">
+                          <h5>Style Details</h5>
+                        </div>
+                      </div>
+                    </a>
+                  </div>
+
+                   <div class="col-md-12 pr-0">
                     <a href="{{ url('merch/report/production_status') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
                         <div class="feature-i iq-bg-success">
@@ -115,37 +160,9 @@
                       </div>
                     </a>
                   </div>
-
-
-                  <div class="col-md-6 pr-0">
-                    <a href="{{ url('merch/report/order_po_details') }}">
-                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
-                        <div class="feature-i iq-bg-danger">
-                          <!-- <i class="las la-project-diagram"></i> -->
-                          <i class="lab la-buffer" aria-hidden="true"></i>
-
-                         <!-- <i class="fas fa-warehouse"></i> -->
-                        </div>
-                        <div class="feature-icon">
-                          <h5> Monthly Order & Po Details </h5>
-                        </div>
-                      </div>
-                    </a>
-                  </div>
                   
-                  <!-- <div class="col-md-6 pr-0">
-                    <a href="{{ url('merch/report/order_details') }}">
-                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                        <div class="feature-i iq-bg-warning">
-                          <i class="lab la-buffer"></i>
-                        </div>
-                        <div class="feature-icon">
-                          <h5>Monthly Order Detaild</h5>
-                        </div>
-                      </div>
-                    </a>
-                  </div> -->
                   @endif
+                </div>  
                   
                  
                 </div>

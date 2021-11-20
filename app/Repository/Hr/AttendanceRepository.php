@@ -73,10 +73,11 @@ class AttendanceRepository
 		351	- DRY PROCESS OPERATOR
 		353	- FINISHING OPERATOR
 		356	- SAMPLE OPERATOR
+		378 - LABEL JOIN OPERATOR
 	*/
 	protected function getOperator()
 	{
-		return [138,214,219,229,231,306,343,349,353,351,353,356];
+		return [138,214,219,229,231,306,343,349,353,351,353,356,378];
 	}
 
 

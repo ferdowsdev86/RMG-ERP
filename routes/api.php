@@ -24,11 +24,17 @@ use Illuminate\Support\Facades\Route;
 Route::get('/styleDataTransfer', 'Merch\Merch_api\merchmodule@styleInfo');
 Route::get('/orderDataTransfer', 'Merch\Merch_api\merchmodule@order');
 Route::get('/poDataTransfer', 'Merch\Merch_api\merchmodule@po');
+Route::get('/colorDataTransfer', 'Merch\Merch_api\merchmodule@color');
+
+
+
 Route::get('/buyerDataTransfer', 'Merch\Merch_api\merchmodule@buyer');
 Route::get('/operationDataTransfer', 'Merch\Merch_api\merchmodule@operation');
 Route::get('/reservationDataTransfer', 'Merch\Merch_api\merchmodule@reservation');
+
+
+
 Route::get('/LaravelApiTest', 'Merch\Merch_api\laravelapitest@buyerinfo');
-
-
 Route::get('get-employees', [TestXYZController::class, 'getEmployee']);
+Route::get('get-in-attendance', [TestXYZController::class, 'getAttendance']);
 

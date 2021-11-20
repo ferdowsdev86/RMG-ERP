@@ -70,18 +70,25 @@
         top: 0;
         right: 0;
     }
+    
     .font-bold{
         font-weight: 600;
         font-size: 12px;
     }
-    .font-bold{
-        font-weight: 600;
-        font-size: 12px;
-    }
-    .font-style{
+    .font-style-red{
         font-weight: 600;
         font-size: 12px;
         color: red;
+    }
+
+    .font-style-bold{
+        font-weight: 600;
+        font-size: 12px;
+        
+    }
+
+    .font-style-regular{
+        font-size: 12px;
     }
     
     .pl-custom{
@@ -89,7 +96,8 @@
 
     }
     .pl-custom1{
-        padding-left: 25px;
+        
+        width: 18%;
     }
     .pl-custom2{
         padding-top: 7px !important;
@@ -140,7 +148,7 @@
                 </li>
                 <li class="active"> Booking Report </li>
                 <li class="top-nav-btn">
-                    <button type="button" onclick="location.href='/merch/order_po_booking';" class="inline btn btn-primary btn-sm" title="Booking List">
+                    <button type="button" onclick="location.href='/merch/order_po_booking'" class="inline btn btn-primary btn-sm" title="Booking List">
                         <i class="fa fa-list"></i> 
                     </button> 
                     <button type="button" onclick="printDivStyleProfile()" class="inline btn btn-warning btn-sm" title="Print">
@@ -183,7 +191,7 @@
                                             </tr>
                                             <tr>
                                                 <td class="font-bold pl-custom2">From:</td>
-                                                <td>{{ Auth::user()->name }}</td>
+                                                <td>{{ ucfirst($userName) }}</td>
                                                 
                                             </tr>
                                             <tr>
@@ -203,10 +211,29 @@
                                                 <td class="font-bold">Date:</td>
                                                 <td>{{ date('d-M-y') }}</td>
                                             </tr>
-                                            <tr>
-                                                
+
+                                            @php
+                                                // $orderNo=array();
+                                                // $images = scandir($dir);
+
+                                                // foreach($bookingDetails as $booking){
+                                                //     $editedImage = substr($image, 0, -25);
+                                                //     array_push($orderNo, $editedImage);
+                                                // } 
+
+                                                // $filteredList = array_unique($orderNo);
+
+                                                // foreach($filteredList as $oneitem){
+                                                //     echo $oneitem;
+                                                // }
+                                            @endphp
+                                            <tr> 
                                                 <td class="font-bold">Order No:</td>
-                                                <td>{{ $bookingDetails[0]->order_code??'' }}</td>
+                                                <td>
+                                                    @php
+                                                        echo implode(',', $uniqueBooking);
+                                                    @endphp
+                                                </td>
                                             </tr>
                                             <tr>
                                                 
@@ -243,20 +270,16 @@
                                         <th  style="width: 75px;">Cuttable Width<br> (Inch)</th>
                                         <th  style="width: 75px; text-align: center;">GMT Color Code</th>
                                         <th  style="width: 75px; text-align: center;">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
-                                        <th  style="width: 75px; text-align: center;">Price/Unit<br> (in $)</th>
-                                        <th  style="width: 75px; text-align: center;">Total Price<br> (in $)</th>
+                                        <th  style="width: 75px; text-align: center;">Price/Unit<br> (in {{ $currency??'' }})</th>
+                                        <th  style="width: 75px; text-align: center;">Total Price<br> (in {{ $currency??'' }})</th>
                                         <th  style="width: 75px; text-align: center;">Trade Term</th>
-                                        <th  style="width: 75px; text-align: center;">Remarks</th>
+                                        {{-- <th  style="width: 75px; text-align: center;">Remarks</th> --}}
                                     </tr>
                                     @php
                                         $i =1;
-                                        $totalBooking =0;
-                                        $totalPrice =0;
                                     @endphp
                                     @foreach ($bookingDetails as $booking )
                                     @php
-                                        $totalBooking +=$booking->booking_qty;
-                                        $totalPrice +=$booking->booking_value;
                                         
                                     @endphp
                                         <tr class="text-center">
@@ -267,18 +290,19 @@
                                             <td>{{ $booking->size??'' }}</td>
                                             <td>{{ $booking->clr_name??'' }}</td>
                                             <td>{{ $booking->booking_qty??'' }}</td>
-                                            <td>{{ $booking->unit_price??'' }}</td>
-                                            <td>{{ $booking->value??'' }}</td>
+                                            <td>{{ $booking->booking_unit_price??'' }}</td>
+                                            <td>{{ $booking->booking_value??'' }}</td>
                                             <td>{{ $booking->bom_term??'' }}</td>
-                                            <td>Remarks</td>
+                                            {{-- <td>Remarks</td> --}}
                                            
                                         </tr>
                                     @endforeach
-                                    <tr class="table-warning font-bold" >
+                                   
+                                    <tr class="table-warning font-bold text-center" >
                                         <td colspan="6" style="border: 2px solid #fff6a1;">Total</td>
                                         <td style="border: 2px solid #fff6a1;">{{ $totalBooking }}</td>
                                         <td style="border: 2px solid #fff6a1;"></td>
-                                        <td style="border: 2px solid #fff6a1;text-align:right;">{{ round($totalPrice, 2) }}</td>
+                                        <td style="border: 2px solid #fff6a1;">{{ $cuSymbol.' '.round($totalPrice, 2) }}</td>
                                         <td colspan="2" style="border: 2px solid #fff6a1;"></td>
                                     </tr>
                                     
@@ -291,7 +315,7 @@
                                 <table>
                                     <tr>
                                         <td class="font-bold">Amount In Words:</td>
-                                        <td >{{ convert_number_to_words(round($totalPrice, 2)) }}</td>
+                                        <td >{{ $amountInWords }}</td>
                                     </tr>
                                 </table>
                                 {{-- <h5 class="font-bold">Amount In Words: </h5> --}}
@@ -299,90 +323,48 @@
                         </div>
                         <br>
                         <div class="row">
-                            <div class="col-sm-12 pl-custom">
-                                <table>
-                                    <tr>
-                                        <td class="font-bold">1</td>
-                                        <td class="font-bold print-padding-fix">Delivery Date:</td>
-                                        <td class="font-bold">Start 6-Apr'19 start and complete 17-Apr.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">2</td>
-                                        <td class="font-bold print-padding-fix">Mode of shipment:</td>
-                                        <td>By Road/Truck.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">3</td>
-                                        <td class="font-bold print-padding-fix">Order reference:</td>
-                                        <td>Must mention Buyer/Order No./Style # in all correspondence documents like Proforma Invoice/Commercial Invoice etc.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">4</td>
-                                        <td class="font-bold print-padding-fix">Payment term:</td>
-                                        <td>By 120 days sight L/C.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">5</td>
-                                        <td class="font-bold print-padding-fix">Partial Shipment :</td>
-                                        <td>Allow.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">6</td>
-                                        <td class="font-bold print-padding-fix">Short  / Excess Delivery:</td>
-                                        <td>No Short and Excess Shipment Allow.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">7</td>
-                                        <td class="font-bold print-padding-fix">P/I  to be issued to:</td>
-                                        <td>Factory name and address as mentioned above.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">8</td>
-                                        <td class="font-bold print-padding-fix">Quality standard:</td>
-                                        <td class="font-style">As per buyer's requirement/ Standard.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">9</td>
-                                        <td class="font-bold print-padding-fix">Test report:</td>
-                                        <td class="font-style">Before Bulk Shipment as per H & M Test requirement Must have to sent all pass test report  from buyer's nominated lab.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">10</td>
-                                        <td class="font-bold print-padding-fix">&nbsp;Sample:</td>
-                                        <td class="font-style">Need PP Sample 30 yds on 24-Mar.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">11</td>
-                                        <td class="font-bold print-padding-fix">&nbsp;Shipping advise:</td>
-                                        <td>Provide shipping advice containing shipped quantity break down/vessel details/B/L#/Container# /carton number							
-                                            Very next day of the shipment (In case AIR SHIPMENT should send earlier).</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">12</td>
-                                        <td class="font-bold print-padding-fix">&nbsp;Shipping doxs:</td>
-                                        <td>Besides of L/C terms, please send invoice/packing list/bill of lading by e-mail attachement by next day of the							
-                                            shipment effected.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">13</td>
-                                        <td class="font-bold print-padding-fix">&nbsp;Inspection Report:</td>
-                                        <td class="font-style">Supplier must have to provide 100% Fabrics inspection report and Guarantee letter.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="font-bold">14</td>
-                                        <td class="font-bold print-padding-fix">&nbsp;Responsibility:</td>
-                                        <td>Supplier will be fully responsible if we found any quality issues during garment production.</td>
-                                    </tr>
+                            @if(count($bookingTerms) >0)
+                                <div class="col-sm-12 pl-custom"> 
+                                @php
+                                    $i=1;
+                                @endphp
+                                    <table>
+                                        
+                                            @foreach ($bookingTerms as $term )
+                                                    <tr>
+                                                        <td class="font-bold">{{ $i++ }}</td>
+                                                        <td class="font-bold print-padding-fix pl-custom1">{{ $term->term_title }}</td>
+                                                        <td  @if ($term->status == 2)
+                                                            class="font-style-red"
+                                                            @elseif($term->status == 1)
+                                                            class="font-style-bold"
+                                                            @else
+                                                            class="font-style-regular"
+                                                        @endif >&nbsp;:&nbsp;&nbsp;{{$term->term_details }}.</td>
+                                                    </tr>
+                                                
+                                            @endforeach
+
+                                    </table>
                                     
-                                </table>
-                                
-                                
-                            </div>
+                                    
+                                </div>
+                            @else
+                                <div class="col-sm-12">
+                                    <table>
+                                        <tr>
+                                            <td class="font-style-red" style="font-size: 14px !important;">
+                                                No boking terms added for supplier {{ strtoupper($bookingDetails[0]->sup_name)??'' }}. To add booking terms; browse setup->Booking Terms.
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            @endif
                         </div>
                         <br>
                         <div class="row">
                             <div class="col-sm-12">
-                                <h5> <span class="font-bold">Authorized Signature</span><br> {{ Auth::user()->name }}</h5>
+                                <h5> <span class="font-bold">Authorized Signature</span><br> {{ ucfirst($userName) }}</h5>
                             </div>
                         </div>
                         

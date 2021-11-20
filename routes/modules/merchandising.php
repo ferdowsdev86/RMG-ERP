@@ -337,6 +337,13 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('wash_type_delete/{id}','WashTypeController@deleteWash');
 	Route::post('wash_category_add','WashTypeController@saveWashCategory');
 
+	//Booking Terms
+	Route::get('booking_terms','MrBookingTermsController@index');
+	Route::post('booking_terms_store', 'MrBookingTermsController@bookingTermsStore');
+	Route::get('booking_terms_edit/{id}', 'MrBookingTermsController@bookingTermsEdit');
+	Route::post('booking_terms_update', 'MrBookingTermsController@bookingTermsUpdate');
+
+
 	// TNA Library
 	Route::get('tna_library', 'TimeActionController@timeActionForm');
 	Route::post('tna_library_store', 'TimeActionController@libraryStore');
@@ -563,6 +570,7 @@ Route::get("merch/order_po_booking/getPoOrderItem2", "Merch\OrderBooking\OrderPo
 
 Route::get("merch/order_po_booking/getPoOrderItem", "Merch\OrderBooking\OrderPoBookingController@getPoOrderItem");
 Route::post("merch/order_po_booking/store", "Merch\OrderBooking\OrderPoBookingController@store");
+
 Route::post("merch/order_po_booking/update", "Merch\OrderBooking\OrderPoBookingController@update");
 Route::get("merch/order_po_booking/getPoOrderInfo", "Merch\OrderBooking\OrderPoBookingController@getPoOrderInfo");
 Route::get("merch/order_po_booking/getPoOrderListData", "Merch\OrderBooking\OrderPoBookingController@getPoOrderListData");
@@ -608,6 +616,8 @@ Route::get('merch/report/order_details', "Merch\Report\LoadVsCapacity@orderDetai
 Route::get('merch/report/style_report', "Merch\Report\LoadVsCapacity@styleDetailsReport");
 Route::get('merch/report/production_status', "Merch\Report\productionUpdateControllar@productionUpdate");
 Route::get('merch/report/order_po_details', "Merch\Report\LoadVsCapacity@orderPoDetailsReport");
+
+Route::get('merch/report/buyerwisereservation', "Merch\Report\ReservationSummaryController@buyerReservation");
 
 
 //Query
@@ -684,6 +694,7 @@ Route::get('merch/sales_contract/getorderlist_for_amend', 'Merch\Salescontract\S
 Route::get('merch/sales_contract/sales_contract_list', 'Merch\Salescontract\SalesContractController@salesContractList');
 Route::get('merch/sales_contract/sales_contract_get_data', 'Merch\Salescontract\SalesContractController@getData');
 Route::get('merch/sales_contract/sales_contract_edit/{id}', 'Merch\Salescontract\SalesContractController@edit');
+Route::get('merch/sales_contract/sales_contract_view/{id}', 'Merch\Salescontract\SalesContractController@view');
 Route::post('merch/sales_contract/sales_contract_update', 'Merch\Salescontract\SalesContractController@salesUpdate');
 
 Route::get('merch/sales_contract/sales_contract_delete/{id}','Merch\Salescontract\SalesContractController@salesDelete');

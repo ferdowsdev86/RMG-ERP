@@ -20,6 +20,10 @@
 
         @if(auth()->user()->canany([]) || $user->hasRole('Super Admin'))
 
+            <li class="{{ $segment2 == 'reservation'?'active':'' }}">
+             <a href="{{ url('merch/reservation')}}" class="iq-waves-effect"><i class="las la-list-ol"></i><span>Reservation</span></a>
+            </li>
+
             <li class="@if($segment2 == 'style') active @endif">
                 <a href="#style" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                         class="las la-tshirt"></i><span>Style</span><i
@@ -68,10 +72,6 @@
                 </ul>
             </li>
         @endif
-
-        <li class="{{ $segment2 == 'reservation'?'active':'' }}">
-            <a href="{{ url('merch/reservation')}}" class="iq-waves-effect"><i class="las la-list-ol"></i><span>Reservation</span></a>
-        </li>
 
         @if(auth()->user()->canany([]) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'orders') active @endif">
@@ -351,6 +351,12 @@
                         <li class="@if($segment2 == 'setup' && $segment3=='wash_type') active @endif">
                             <a href="{{ url('merch/setup/wash_type') }}"><i class="las la-folder-plus"></i> Wash
                                 Type</a>
+                        </li>
+                    @endif
+
+                    @if($user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='booking_terms') active @endif">
+                            <a href="{{ url('merch/setup/booking_terms') }}"><i class="las la-folder-plus"></i> Booking Terms</a>
                         </li>
                     @endif
 

@@ -37,6 +37,6 @@ class pullproduction extends Command
      */
     public function handle(PullMerchRepository $pullMerch)
     {
-       return $pullMerch->fetchproduction();
+      return $pullMerch->fetchproduction();
     }
 }

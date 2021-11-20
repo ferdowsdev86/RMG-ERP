@@ -137,6 +137,7 @@ class DateWiseEmployeeController extends Controller
                 $otnonot="0,1";
                   }   
               
+              // dd('dfds');
         $hr_basic_info_date =  DB::select('call hr_date_wise_employee_prc
             ("'.$unit.'"  
            ,"'.$otnonot.'" 

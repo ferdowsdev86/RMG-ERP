@@ -5,6 +5,7 @@
   .iq-accordion-block{: ;
     padding: 10px 0;
   }
+  
 </style>
 @endpush
 @section('main-content')
@@ -21,8 +22,8 @@
 				</li>
 				<li class="active"> Increment Approval </li>
             <li class="top-nav-btn">
-              <a href="{{url('hr/payroll/increment-on-process')}}" class="btn btn-sm btn-primary pull-right">On Approval</a> &nbsp;
-              <a href="{{url('hr/payroll/increment-list')}}" class="btn btn-sm btn-primary pull-right">Increment List</a>
+                <a href="{{url('hr/payroll/increment-list')}}" class="btn btn-sm btn-primary"  data-toggle="tooltip" data-placement="top" title="" data-original-title="List of approved increments"><i class="fa fa-list"></i> List</a>
+                <a href="{{url('hr/payroll/increment-on-process')}}" class="btn btn-sm btn-success pull-right"  data-toggle="tooltip" data-placement="top" title="" data-original-title="List of Proposed increments"> <i class="lar la-pause-circle"></i> Proposed</a> &nbsp;
             </li>
 			  </ul><!-- /.breadcrumb --> 
 		</div>
@@ -32,7 +33,7 @@
                <div class="active-mat clearfix">
                   <div class="container-fluid">
                      <div class="row">
-                        <div class="col-sm-12"><a class="accordion-title"><span class="header-title" style="line-height:1.8;border-radius: 50%;border:0;"> Employee Wise </span> </a></div>
+                        <div class="col-sm-12"><a class="accordion-title"><span class="header-title" style="line-height:1.8;border-radius: 50%;border:0;"> Employees </span> </a></div>
                      </div>
                   </div>
                </div>
@@ -65,7 +66,7 @@
                <div class="active-mat clearfix">
                   <div class="container-fluid">
                      <div class="row">
-                        <div class="col-sm-12"><a class="accordion-title"><span class="header-title" style="line-height:1.8;border-radius: 50%;border:0;"> Filter </span> </a></div>
+                        <div class="col-sm-12"><a class="accordion-title"><span class="header-title" style="line-height:1.8;border-radius: 50%;border:0;"> Advanced </span> </a></div>
                      </div>
                   </div>
                </div>
@@ -167,7 +168,7 @@
                                       </div>  
                                       <div class="col-3">
                                             <div class="form-group has-float-label has-required">
-                                              <input type="month" class="report_date datepicker form-control" id="month" name="month" placeholder="Y-m" required="required" value="{{ date('Y-m') }}" autocomplete="off" />
+                                              <input type="month" class="report_date form-control" id="month" name="month" placeholder="Y-m" required="required" value="{{ date('Y-m') }}" autocomplete="off" />
                                               <label for="month">Month</label>
                                             </div>
                                         <div class="form-group has-float-label select-search-group">
@@ -689,9 +690,9 @@
         getSum();
     });
 
-    function checkAllGroup(val){
+    function checkAllGroupIncrement(val){
         var id = '';
-        console.log('hi');
+        // console.log('hi');
       if($(val).is(':checked')){
         $('.checkbox-inc').prop("checked", true);
         $('.increment-amount').data('checked',1);

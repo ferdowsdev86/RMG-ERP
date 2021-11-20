@@ -50,7 +50,7 @@
                     </div>
                 </div>
                 <div id="print-section">
-                    <div id="incr-print" style="height: 350px;overflow-y: auto;">
+                    <div id="incr-print" style="height: calc(60vh - 30px); overflow-y: auto;">
                                 
                         <style>
                             .designation-boss .select2-container .select2-selection--single {
@@ -165,8 +165,9 @@
                                     <th rowspan="2">Type</th>
                                     <th colspan="4" style="white-space: nowrap;">{{$set['extype']}}</th>
                                     <th rowspan="2">Effective <br> Date</th>
+                                    <th rowspan="2"> Pending Stage</th>
                                     <th rowspan="2" class="disburse-button" width="40" >
-                                        <input type="checkbox" class="checkBoxGroup" onclick="checkAllGroup(this)" id="check-all"  checked />
+                                        <input type="checkbox" class="checkBoxGroup" onclick="checkAllGroupIncrement(this)" id="check-all"  checked />
                                     </th>
                                 </tr>
                                 <tr>
@@ -276,7 +277,17 @@
                                             {{date('d-M-y',strtotime($list->effective_date))}}
                                             @endif
                                         </td>
-                                           
+                                        <td style="">
+                                            @if($list->level_1_amount == null)
+                                            HR Head
+                                            @elseif($list->level_2_amount == null)
+                                            Senior Management
+                                            @elseif($list->level_3_amount == null)
+                                            Top Management
+                                            @else
+
+                                            @endif
+                                        </td>
                                         <td class="disburse-button" id="" style="text-align: center;">
                                             <input type='checkbox' class="checkbox-inc" style="margin: 0 auto;" onclick="checkSingle('{{$list->associate_id}}')"  name="increment[{{ $list->id }}][status]" id="check_{{$list->associate_id}}" checked />
                                             
@@ -287,7 +298,7 @@
                                 
                             </tbody>
                             @if(count($increment) > 0)
-                                <tfoot>
+                                {{-- <tfoot>
                                     
                                     <tr>
                                         <td colspan="13" style="text-align: right;position: sticky;background: #ececec;bottom: 0;z-index: 100;"><b>Total</b></td>
@@ -298,9 +309,9 @@
                                             
                                         </td>
                                     </tr>
-                                </tfoot>
+                                </tfoot> --}}
                             @else
-                                <tr><td colspan="16" class="text-center">No eligible employee found!</td></tr>
+                                <tr><td colspan="17" class="text-center">No eligible employee found!</td></tr>
                             @endif
                         </table>
                     </div> 

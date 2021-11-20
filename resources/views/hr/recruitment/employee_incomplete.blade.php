@@ -105,6 +105,8 @@
                 <th>Department</th>
                 <th>Gender</th>
                 <th>OT Status</th>
+                <th>Bangla Info</th>
+                <th>Benefit Info</th>
               </tr>
             </thead>
     
@@ -120,7 +122,7 @@
 $(document).ready(function()
 {
   
-    var searchable = [2,3,4,5,6];
+    var searchable = [2,3,4,5,6,13,14];
     var selectable = [7,8,9,10,11,12]; 
 
     var dropdownList = {
@@ -154,8 +156,8 @@ $(document).ready(function()
     
 
     
-    var exportColName = ['Sl.','','Associate ID','Name','Designation','Oracle ID','RFID', 'Employee Type', 'Floor','Line','Department','Gender','OT Status'];
-        var exportCol = [0,2,3,4,5,6,7,8,9,10,11,12];
+    var exportColName = ['Sl.','','Associate ID','Name','Designation','Oracle ID','RFID', 'Employee Type', 'Floor','Line','Department','Gender','OT Status', 'Bangla Info', 'Benefit Info'];
+        var exportCol = [0,2,3,4,5,6,7,8,9,10,11,12,13,14];
 
       var dt = $('#dataTables').DataTable({
 
@@ -204,10 +206,9 @@ $(document).ready(function()
             {data:'hr_department_name',  name: 'hr_department_name', orderable: false},
 
             {data:'as_gender', name: 'as_gender', orderable: false,},
-            {data:'as_ot', name: 'as_ot', orderable: false}
-
-
-
+            {data:'as_ot', name: 'as_ot', orderable: false},
+            {data:'bangla_info', name: 'bangla_info'},
+            {data:'benefit_info', name: 'benefit_info'}
         ],
           buttons: [   
               {

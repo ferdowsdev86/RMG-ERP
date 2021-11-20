@@ -92,36 +92,46 @@ class WarningNoticeController extends Controller
             $data->whereIn('as_unit_id', auth()->user()->unit_permissions());
         }))
         ->get();
-    	
+        $data = collect($data)->map(function($q){
+            if($q->employee != null){
+                $q = json_decode( json_encode($q), true);
+                return $q;
+            }
+        })->toArray();
+        $data = array_filter($data);
     	$getSection = section_by_id();
     	$getDesignation = designation_by_id();
     	$getUnit = unit_by_id();
     	return Datatables::of($data)
             ->addIndexColumn()
             ->addColumn('pic', function($data){
-            	return '<img src="'.emp_profile_picture($data->employee).'" class="small-image min-img-file">';
+            	//return '<img src="'.emp_profile_picture($data['employee']).'" class="small-image min-img-file">';
+                return '';
+                
             })
             ->addColumn('associate_id', function($data) use ($input){
             	$month = $input['month_year'];
-            	$jobCard = url("hr/operation/job_card?associate=$data->associate_id&month_year=$month");
-            	// return '<a href="'.$jobCard.'" target="_blank">'.$data->associate_id.'</a>';
-                return '<a class="job_card" data-name="'.$data->employee['as_name'].'" data-associate="'.$data->associate_id.'" data-month-year="'.$month.'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">'.$data->associate_id.'</a>';
+                $associate_id = $data['associate_id'];
+            	$jobCard = url("hr/operation/job_card?associate=$associate_id&month_year=$month");
+            	// return '<a href="'.$jobCard.'" target="_blank">'.$associate_id.'</a>';
+                return '<a class="job_card" data-name="'.$data['employee']['as_name'].'" data-associate="'.$associate_id.'" data-month-year="'.$month.'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">'.$associate_id.'</a>';
             })
             ->addColumn('hr_unit_name', function($data) use ($getUnit){
-            	return $getUnit[$data->employee['as_unit_id']]['hr_unit_short_name']??'';
+            	return $getUnit[$data['employee']['as_unit_id']]['hr_unit_short_name']??'';
             })
             ->addColumn('as_name', function($data){
-            	return $data->employee['as_name']. ' '.$data->employee['as_contact'];
+            	return $data['employee']['as_name']. ' '.$data['employee']['as_contact'];
             })
             ->addColumn('section', function($data) use ($getSection){
-            	return $getSection[$data->employee['as_section_id']]['hr_section_name']??'';
+            	return $getSection[$data['employee']['as_section_id']]['hr_section_name']??'';
             })
             ->addColumn('hr_designation_name', function($data) use ($getDesignation){
-            	return $getDesignation[$data->employee['as_designation_id']]['hr_designation_name']??'';
+            	return $getDesignation[$data['employee']['as_designation_id']]['hr_designation_name']??'';
             })
             ->addColumn('action', function($data) use ($input){
             	$month = $input['month_year'];
-            	$url = url("hr/operation/warning-notice?associate=$data->associate_id&month_year=$month");
+                $associate_id = $data['associate_id'];
+            	$url = url("hr/operation/warning-notice?associate=$associate_id&month_year=$month");
             	return '<a class="btn btn-sm btn-success" href="'.$url.'" target="_blank" data-toggle="tooltip" data-placement="top" title="" data-original-title="Action This Employee"><i class="fa fa-eye"></i></a>';
             })
             ->rawColumns([

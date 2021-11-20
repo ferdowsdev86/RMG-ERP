@@ -1,0 +1,45 @@
+.responsive-no-margin-left{ margin-left:0px; }
+.responsiveTable{ display:table!important;overflow-x: auto!important;
+                  white-space: nowrap!important; width: 100%!important;
+                }
+
+@media only screen and (max-width: 1200px) {
+  .test{margin-left: 37px;}  
+  .responsive-no-margin-left{ margin-left:0px; }
+}
+
+@media only screen and (max-width: 1080px) {
+   .overflow-x-scroll { overflow-x: scroll!important; }
+   .responsive-no-margin-left{ margin-left:0px; }
+ 
+}
+@media only screen and (max-width: 991px) {
+
+  .overflow-x-scroll { overflow-x: scroll!important; }
+  .responsive-no-margin-left{ margin-left:0px; }
+
+}
+
+@media only screen and (max-width: 767px) {
+  .responsive-no-padding-right{ padding-right: 0px!important;}
+  .mt-10 { margin-top: 10px; }
+  div.dt-buttons{ width: auto!important; }
+  .overflow-x-scroll { overflow-x: scroll!important; }
+ 
+
+}
+
+@media only screen and (max-width: 	480px) {
+   div.dt-buttons{ width: auto!important; }
+  .overflow-x-scroll { overflow-x: scroll; }
+  .responsive-no-margin-left{ margin-left:0px; }
+  
+}
+
+@media only screen and (max-width: 	380px) { 
+  
+  div.dt-buttons{ width: auto!important; }
+  .overflow-x-scroll { overflow-x: scroll; }
+  .responsive-no-margin-left{ margin-left:0px; }
+  
+}

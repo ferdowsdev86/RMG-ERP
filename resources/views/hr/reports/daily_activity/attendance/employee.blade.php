@@ -3,21 +3,33 @@
 		<div class="report_section" id="report_section">
 			@php
 				$formatHead = explode('_',$format);
-				$urldata = http_build_query($input) . "\n";
-				$jsonUrl = json_encode($urldata);
+				if(!isset($input['export'])){
+					$urldata = http_build_query($input) . "\n";
+					$jsonUrl = json_encode($urldata);
+				}
+				
 			@endphp
 			
 			@if(!isset($input['export']))
 			<a href='{{ url("hr/reports/daily-attendance-activity-report?$urldata")}}&export=excel' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 15px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
 			@endif
 			<div class="top_summery_section">
-				@if($input['report_format'] == 0 || ($input['report_format'] == 1 && $format != null))
+				
 				<div class="page-header">
 		            <h2 style="margin:4px 10px; font-weight: bold; text-align: center;"> Employee  @if($input['report_format'] == 0) Details @else Summary @endif Report</h2>
 		            
 		            <table class="table no-border f-16" border="0">
 		            	<tr>
 		            		<td style="width: 33%;">
+		            		@if(!isset($input['export']))
+		            		@if(count($unitWiseEmp) > 0 )
+                                @foreach($unitWiseEmp as $key => $v)
+                                {{$unit[$key]['hr_unit_short_name']}}  
+		                			<b>: {{$v}}</b> ,
+                                @endforeach
+                                <br>
+                            @endif
+                            @endif
 		            		@if(isset($input['unit']))
 			            		@if($input['unit'] != null)
 		            				Unit <b>: {{ $input['unit'] == 145?'MBM + MBF + MBM 2':$unit[$input['unit']]['hr_unit_name'] }}</b> <br>
@@ -46,8 +58,8 @@
 		                			<b>: @if($input['otnonot'] == 0) No @else Yes @endif </b> <br>
 		                		@endif
 		                		@if($input['report_format'] == 1)
-		                			Male: <b>{{collect($getEmployee)->sum('male')}}</b>
-		                			Female: <b>{{collect($getEmployee)->sum('female')}}</b>
+		                			Male: <b>{{collect($uniqueGroups)->sum('male')}}</b>
+		                			Female: <b>{{collect($uniqueGroups)->sum('female')}}</b>
 		                			@endif
 		                		Total  
 		                			<b>: {{ $totalEmployees }}</b><br>
@@ -70,58 +82,20 @@
 		                			<b class="capitalize">: {{ isset($formatHead[1])?$formatHead[1]:'N/A' }}</b>
 		            		</td>
 		            	</tr>
-		            	
 		            </table>
-		            
 		        </div>
-		        @else
-		        <div class="page-header-summery">
-        			<h2>Employee Summary Report </h2>
-        			@if(isset($input['unit']))
-        			<h4>Unit: {{ $unit[$input['unit']]['hr_unit_name'] }}</h4>
-        			@endif
-        			@if($input['area'] != null)
-        			<h4>Area: {{ $area[$input['area']]['hr_area_name'] }}</h4>
-        			@endif
-        			@if($input['department'] != null)
-        			<h4>Department: {{ $department[$input['department']]['hr_department_name'] }}</h4>
-        			@endif
-
-        			@if($input['section'] != null)
-        			<h4>Section: {{ $section[$input['section']]['hr_section_name'] }}</h4>
-        			@endif
-
-        			@if($input['subSection'] != null)
-        			<h4>Sub Section: {{ $subSection[$input['subSection']]['hr_subsec_name'] }}</h4>
-        			@endif
-
-        			@if($input['floor_id'] != null)
-        			<h4>Floor: {{ $floor[$input['floor_id']]['hr_floor_name'] }}</h4>
-        			@endif
-
-        			@if($input['line_id'] != null)
-        			<h4>Line: {{ $line[$input['line_id']]['hr_line_name'] }}</h4>
-        			@endif
-        			@if($input['otnonot'] != null)
-        			<h4>OT: @if($input['otnonot'] == 0) No @else Yes @endif </h4>
-        			@endif
-        			<h4>  Date: {{ $input['date']}}</h4>
-        			<h4>Total   Employee: <b>{{ $totalEmployees }}</b></h4>
-		            		
-		        </div>
-		        @endif
 			</div>
 			<div class="content_list_section">
 				@if($input['report_format'] == 0)
 					<table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
-					@foreach($uniqueGroupEmp as $group => $employees)
+					@foreach($uniqueGroups as $group => $employees)
 						<thead>
 							@if(count($employees) > 0)
 			                <tr>
 			                	@php
 									if($format == 'as_line_id'){
 										$head = 'Line';
-										$body = $line[$group]['hr_line_name']??'';
+										$body = $group;
 									}elseif($format == 'as_floor_id'){
 										$head = 'Floor';
 										$body = $floor[$group]['hr_floor_name']??'';
@@ -142,22 +116,39 @@
 									}
 								@endphp
 			                	@if($head != '')
-			                    <th colspan="2">{{ $head }}</th>
-			                    <th colspan="9">{{ $body }}</th>
+			                    <th>{{ $head }}</th>
+			                    <th colspan="11">{{ $body }}</th>
 			                    @endif
 			                </tr>
 			                @endif
 			                <tr>
-			                    <th width="2%">Sl</th>
+			                	@if(!isset($input['export']))
+			                    <th width="2%">SL</th>
+			                    <th width="8%">Unit</th>
 			                    <th width="10%">Associate ID</th>
 			                    <th width="16%">Name & Phone</th>
-			                    <th width="8%">Oracle ID</th>
+			                    <th width="8%">Gender</th>
+			                    <th width="8%">OT/Non-OT</th>
 			                    <th width="10%">Designation</th>
 			                    <th width="9%">Department</th>
 			                    <th width="9%">Section</th>
 			                    <th width="9%">Sub Section</th>
+			                    <th width="9%">Line</th>
 			                    <th width="5%">DOJ</th>
-			                    <th width="5%">Action</th>
+			                    @else
+			                    <th >SL</th>
+			                    <th >Unit</th>
+			                    <th >Associate ID</th>
+			                    <th >Name and Phone</th>
+			                    <th >Gender</th>
+			                    <th >OT/Non-OT</th>
+			                    <th >Designation</th>
+			                    <th >Department</th>
+			                    <th >Section</th>
+			                    <th >Sub Section</th>
+			                    <th >Line</th>
+			                    <th >DOJ</th>
+			                    @endif
 			                </tr>
 			            </thead>
 			            <tbody>
@@ -167,62 +158,73 @@
 				            @if(count($employees) > 0)
 				            @foreach($employees as $employee)
 				            	@php
+				            	// dd($employee);
 				            		$designationName = $designation[$employee->as_designation_id]['hr_designation_name']??'';
 				            	@endphp
 				            	@if($head == '')
 				            	<tr>
 				            		<td>{{ ++$i }}</td>
+				            		<td>{{ $unit[$employee->as_unit_id]['hr_unit_short_name']??'' }}</td>
 					            	<td>
+					            		@if(!isset($input['export']))
 					            		<a class="job_card" data-name="{{ $employee->as_name }}" data-associate="{{ $employee->associate_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">{{ $employee->associate_id }}</a>
+					            		@else
+					            		{{ $employee->associate_id }}
+					            		@endif
 					            	</td>
 					            	<td>
 					            		<b>{{ $employee->as_name }}</b>
 					            		<p>{{ $employee->as_contact }}</p>
 					            	</td>
 					            	
-					            	<td>{{ $employee->as_oracle_code }}</td>
+					            	<td>{{ $employee->as_gender }}</td>
+					            	<td>{{ $employee->as_ot == 1?'OT':'Non-OT' }}</td>
 					            	<td>{{ $designation[$employee->as_designation_id]['hr_designation_name']??'' }}</td>
 					            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
 					            	<td>{{ $section[$employee->as_section_id]['hr_section_name']??'' }}</td>
 					            	<td>{{ $subSection[$employee->as_subsection_id]['hr_subsec_name']??'' }}</td>
+					            	<td>{{ $employee->ordby??'' }}</td>
 					            	<td style="white-space: nowrap;">{{$employee->as_doj}}</td>
 					            	
-					            		
-					            	<td>
-					            		<button type="button" class="btn btn-primary btn-sm yearly-activity" data-id="{{ $employee->as_id}}" data-eaid="{{ $employee->associate_id }}" data-ename="{{ $employee->as_name }}" data-edesign="{{ $designationName }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Yearly Activity Report' ><i class="fa fa-eye"></i></button>
-					            	</td>
 				            	</tr>
 				            	@else
-				            	@if($group == $employee->$format)
+				            	@if($group == $employee->$format || $input['report_group'] == 'as_line_id')
 				            	<tr>
 				            		<td>{{ ++$i }}</td>
+				            		<td>{{ $unit[$employee->as_unit_id]['hr_unit_short_name']??'' }}</td>
 					            	<td>
+					            		@if(!isset($input['export']))
 					            		<a class="job_card" data-name="{{ $employee->as_name }}" data-associate="{{ $employee->associate_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">{{ $employee->associate_id }}</a>
+					            		@else
+					            		{{ $employee->associate_id }}
+					            		@endif
 					            	</td>
 					            	<td>
 					            		<b>{{ $employee->as_name }}</b>
 					            		<p>{{ $employee->as_contact }}</p>
 					            	</td>
 					            	
-					            	<td>{{ $employee->as_oracle_code }}</td>
+					            	<td>{{ $employee->as_gender }}</td>
+					            	<td>{{ $employee->as_ot == 1?'OT':'Non-OT' }}</td>
 					            	<td>{{ $designation[$employee->as_designation_id]['hr_designation_name']??'' }}</td>
 					            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
 					            	<td>{{ $section[$employee->as_section_id]['hr_section_name']??'' }}</td>
 					            	<td>{{ $subSection[$employee->as_subsection_id]['hr_subsec_name']??'' }}</td>
+					            	<td>{{ $employee->ordby??'' }}</td>
 					            	<td style="white-space: nowrap;">{{$employee->as_doj}}</td>
-					            	<td>
-					            		<button type="button" class="btn btn-primary btn-sm yearly-activity" data-id="{{ $employee->as_id}}" data-eaid="{{ $employee->associate_id }}" data-ename="{{ $employee->as_name }}" data-edesign="{{ $designationName }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Yearly Activity Report' ><i class="fa fa-eye"></i></button>
-					            	</td>
+					            	
 				            	</tr>
 				            	@endif
 				            	@endif
 				            @endforeach
 				            @else
 					            <tr>
-					            	<td colspan="10" class="text-center">No   Employee Found!</td>
+					            	<td colspan="11" class="text-center">No Employee Found!</td>
 					            </tr>
 				            @endif
-				            <tr style="border:0 !important;"><td colspan="13" style="border: 0 !important;height: 20px;"></td> </tr>
+				            @if(!isset($input['export']))
+				            <tr style="border:0 !important;"><td colspan="14" style="border: 0 !important;height: 20px;"></td> </tr>
+				            @endif
 			            </tbody>
 					@endforeach
 					</table>
@@ -249,31 +251,38 @@
 					<table class="table table-bordered table-hover table-head">
 						<thead>
 							<tr>
-								<th>Sl</th>
-								@if($format == 'as_floor_id' || $format == 'as_line_id')
-								<th>Unit</th>
+								<th rowspan="2">SL</th>
+								@if($format == 'as_floor_id')
+								<th rowspan="2">Unit</th>
 								@endif
-								@if($format == 'as_line_id')
-								<th>Floor</th>
-								@endif
+								
 								@if($format == 'as_section_id' || $format == 'as_subsection_id')
-								<th>Department Name</th>
+								<th rowspan="2">Department Name</th>
 								@endif
 								@if($format == 'as_subsection_id')
-								<th>Section Name</th>
+								<th rowspan="2">Section Name</th>
 								@endif
-								<th> {{ $head }} Name</th>
-								<th style="text-align: center;">Male</th>
-								<th style="text-align: center;">Female</th>
+								<th rowspan="2"> {{ $head }} Name</th>
+								<th colspan="3" style="text-align: center;">Male</th>
+								<th colspan="3" style="text-align: center;">Female</th>
+								<th rowspan="2" style="text-align: center;">Grand Total</th>
+							</tr>
+							<tr>
+								<th style="text-align: center;">OT</th>
+								<th style="text-align: center;">Non-OT</th>
+								<th style="text-align: center;">Total</th>
+								<th style="text-align: center;">OT</th>
+								<th style="text-align: center;">Non-OT</th>
 								<th style="text-align: center;">Total</th>
 							</tr>
 						</thead>
 						<tbody>
 							@php $i=0; @endphp
-							@if(count($getEmployee) > 0)
-							@foreach($getEmployee as $employee)
-							@php $group = $employee->$format; @endphp
+							@if(count($uniqueGroups) > 0)
+							@foreach($uniqueGroups as $group => $employee)
+							
 							@php
+
 								if($format == 'as_unit_id'){
 									if($group == 145){
 										$body = 'MBM + MBF + MBM 2';
@@ -282,8 +291,8 @@
 									}
 									$exPar = '&selected='.($unit[$group]['hr_unit_id']??'');
 								}elseif($format == 'as_line_id'){
-									$body = $line[$group]['hr_line_name']??'';
-									$exPar = '&selected='.($line[$group]['hr_line_id']??'');
+									$body = $group;
+									$exPar = '&selected='.$group;
 								}elseif($format == 'as_floor_id'){
 									$body = $floor[$group]['hr_floor_name']??'';
 									$exPar = '&selected='.($floor[$group]['hr_floor_id']??'');
@@ -306,9 +315,13 @@
 									$body = 'N/A';
 								}
 							@endphp
+							@if(!isset($input['export']))
 							<tr class="cursor-pointer" onClick="selectedGroup(this.id, '{{ $body }}', {{ $jsonUrl }})" data-body="{{ $body }}" id="{{$exPar}}" data-url="{{ $jsonUrl }}" class="select-group">
+							@else
+							<tr>
+							@endif
 								<td>{{ ++$i }}</td>
-								@if($format == 'as_floor_id' || $format == 'as_line_id')
+								@if($format == 'as_floor_id')
 								<td>
 									@if($format == 'as_floor_id')
 										@php $unitIdfl = $floor[$group]['hr_floor_unit_id']??''; @endphp
@@ -318,12 +331,7 @@
 									{{ $unitIdfl != ''?($unit[$unitIdfl]['hr_unit_name']??''):'' }}
 								</td>
 								@endif
-								@if($format == 'as_line_id')
-								<td>
-									@php $lineFloorId = $line[$group]['hr_line_floor_id']??''; @endphp
-									{{ $lineFloorId != ''?($floor[$lineFloorId]['hr_floor_name']??''):'' }}
-								</td>
-								@endif
+								
 								@if($format == 'as_section_id' || $format == 'as_subsection_id')
 								<td>
 									@php
@@ -332,23 +340,28 @@
 										}else{
 											$getDepar = $section[$group]['hr_section_department_id']??'';
 										}
-										echo $department[$getDepar]['hr_department_name']??'';
+										
 									@endphp
+									{{ $department[$getDepar]['hr_department_name']??'' }}
 								</td>
 								@endif
 								@if($format == 'as_subsection_id')
 								<td>
 									@php
 										$getSec = $subSection[$group]['hr_subsec_section_id']??'';
-										echo $section[$getSec]['hr_section_name']??'';
+										
 									@endphp
+									{{ $section[$getSec]['hr_section_name']??'' }}
 								</td>
 								@endif
 								<td>
-									
 									{{ ($body == null)?'N/A':$body }}
 								</td>
+								<td style="text-align:center;">{{ $employee->male_ot??0 }}</td>
+								<td style="text-align:center;">{{ $employee->male_nonot??0 }}</td>
 								<td style="text-align:center;">{{ $employee->male??0 }}</td>
+								<td style="text-align:center;">{{ $employee->female_ot??0 }}</td>
+								<td style="text-align:center;">{{ $employee->female_nonot??0 }}</td>
 								<td style="text-align:center;">{{ $employee->female??0 }}</td>
 								<td style="text-align:center;">
 									{{ $employee->total }}
@@ -357,9 +370,13 @@
 							@endforeach
 							<tr style="text-align: center;">
 								<th colspan="@if($format == 'as_section_id' || $format == 'as_floor_id' )3 @else {{ ($format == 'as_subsection_id')?'4':'2'}} @endif">Total</th>
-								<th>{{collect($getEmployee)->sum('male')}}</th>
-								<th>{{collect($getEmployee)->sum('female')}}</th>
-								<th>{{collect($getEmployee)->sum('total')}}</th>
+								<th>{{collect($uniqueGroups)->sum('male_ot')}}</th>
+								<th>{{collect($uniqueGroups)->sum('male_nonot')}}</th>
+								<th>{{collect($uniqueGroups)->sum('male')}}</th>
+								<th>{{collect($uniqueGroups)->sum('female_ot')}}</th>
+								<th>{{collect($uniqueGroups)->sum('female_nonot')}}</th>
+								<th>{{collect($uniqueGroups)->sum('female')}}</th>
+								<th>{{collect($uniqueGroups)->sum('total')}}</th>
 							</tr>
 							@else
 							<tr>

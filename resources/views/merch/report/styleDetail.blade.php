@@ -98,7 +98,7 @@
                         
                         <div class="panel-body">
                             <div class="row">
-                                <!-- <div class="col-2">
+                                {{-- <div class="col-2">
                                     <div class="form-group has-float-label select-search-group has-required">
                                     <select  name="unit" id="product_category" class="form-control"  >  
                                     <option  disabled="" selected="" value=""> Select Unit </option>
@@ -108,8 +108,8 @@
                                     </select>
                                     <label for="unit" > Unit </label>
                                     </div>
-                                </div> -->
-                                <!-- <div class="col-2">
+                                </div> --}}
+                                {{-- <div class="col-2">
                                     <div class="form-group has-float-label select-search-group has-required">
                                     <select  name="month" id="product_category" class="form-control"  >  
                                     <option  selected="" value=""> All </option>
@@ -135,7 +135,7 @@
                                         
                                         <label  for="year"> Order Year </label>
                                     </div>
-                                </div> -->
+                                </div> --}}
                                 <div class="col-6">
                                     <!-- <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-save"></i> Generate</button> -->
                                     <div id="print_pdf" class="custom-control-inline">

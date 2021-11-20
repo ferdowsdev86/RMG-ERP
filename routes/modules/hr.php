@@ -49,6 +49,14 @@ Route::group(['prefix' => 'hr','namespace' => 'Hr'], function(){
 		Route::post('first-step-recruitment', 'RecruitController@basicRecruitStore');
 		Route::post('second-step-recruitment', 'RecruitController@medicalRecruitStore');
 		Route::post('update-step-recruitment/{type}', 'RecruitController@recruitUpdate');
+		// approval process
+		Route::get('migrate-approval/{id}', 'RecruitApprovalProcessController@migrateProcess');
+
+		Route::get('recruit-approval', 'RecruitApprovalProcessController@index');
+		Route::get('recruit-approval-list', 'RecruitApprovalProcessController@list');
+		Route::get('recruit-single-approval-view/{id}', 'RecruitApprovalProcessController@singleView');
+		Route::post('recruit-bulk-process-approval', 'RecruitApprovalProcessController@migrateBulkProcess');
+		
 	});
 
 	// common routes
@@ -549,6 +557,7 @@ Route::group(['middleware' => 'permission:Salary Adjustment'], function(){
 //Increment
 Route::get('hr/payroll/increment', 'Hr\Payroll\IncrementController@index');
 Route::get('hr/payroll/increment-eligible', 'Hr\Payroll\IncrementController@getEligibleList');
+Route::get('hr/payroll/increment-eligible-filter', 'Hr\Payroll\IncrementController@getEligibleFilter');
 Route::get('hr/payroll/increment-employeewise', 'Hr\Payroll\IncrementController@getEmployeeSpecialList');
 Route::post('hr/payroll/increment-action', 'Hr\Payroll\IncrementController@incrementAction');
 
@@ -1174,6 +1183,10 @@ Route::post('hr/reports/save_salary_sheet_unit_wise_data', 'Hr\Reports\SalaryShe
 Route::get('hr/reports/salary', 'Hr\Reports\SalaryReportController@index');
 Route::get('hr/reports/salary-report', 'Hr\Reports\SalaryReportController@report');
 
+// salary summery
+Route::get('hr/reports/salary-summary', 'Hr\Reports\SalaryReportController@summeryIndex');
+Route::get('hr/reports/salary-summary-report', 'Hr\Reports\SalaryReportController@summeryReport');
+
 // salary data-table
 Route::get('hr/reports/monthly-attendance-activity-data', 'Hr\Reports\SalaryReportController@salaryDataTable');
 
@@ -1398,6 +1411,17 @@ Route::post('hr/operation/area_map', 'Hr\Recruitment\CostMappingController@areaM
 Route::get('hr/operation/cost_mapping/{id}', 'Hr\Recruitment\CostMappingController@viewMap')->middleware(['permission:Cost Distribution']);
 Route::get('hr/operation/cost_mapping_edit/{id}', 'Hr\Recruitment\CostMappingController@editMap')->middleware(['permission:Cost Distribution']);
 
+// Assessment
+Route::get('hr/employee/assessment', 'Hr\Employee\AssessmentController@index');
+Route::get('hr/employee/assessment-on-review', 'Hr\Employee\AssessmentController@onReview');
+Route::get('hr/employee/assessment-pending-list', 'Hr\Employee\AssessmentController@pendingList');
+Route::post('hr/employee/assessment-initial', 'Hr\Employee\AssessmentController@initalStore');
+
+// Assessment Approval
+Route::get('hr/employee/assessment-approval', 'Hr\Employee\AssessmentController@approvalIndex');
+Route::get('hr/employee/assessment-approval-list', 'Hr\Employee\AssessmentController@approvalList');
+Route::post('hr/employee/assessment-bulk-process-approval', 'Hr\Employee\AssessmentController@processBulkApproval');
+
 Route::post('hr/operation/unit_map_update', 'Hr\Recruitment\CostMappingController@unitMapUpdate')->middleware(['permission:Cost Distribution']);
 Route::post('hr/operation/area_map_update', 'Hr\Recruitment\CostMappingController@areaMapUpdate')->middleware(['permission:Cost Distribution']);
 
@@ -1509,11 +1533,11 @@ Route::post('hr/ess/medical_incident_data', 'Hr\Ess\MedicalIncidentController@me
 	Route::get('hr/reports/data-annalysisloaddata', 'Hr\Reports\DataAnnalysisController@showfilterdata');
 	Route::get('hr/reports/sub_section_callll', 'Hr\Reports\DataAnnalysisController@sub_section_call1');
 
-		Route::get('hr/reports/management-in-out', 'Hr\Reports\DailyActivityReportController@managementinoutindex');
+	Route::get('hr/reports/management-in-out', 'Hr\Reports\DailyActivityReportController@managementinoutindex');
 
-		Route::get('hr/reports/management-in-out-getdata', 'Hr\Reports\DailyActivityReportController@managementinoutgetdata');
+	Route::get('hr/reports/management-in-out-getdata', 'Hr\Reports\DailyActivityReportController@managementinoutgetdata');
 
-			Route::get('hr/reports/getSectionListByDepartmentID','Hr\Reports\DailyActivityReportController@getSectionListByDepartmentID');
+	Route::get('hr/reports/getSectionListByDepartmentID','Hr\Reports\DailyActivityReportController@getSectionListByDepartmentID');
 
 Route::get('hr/operation/partial-salary-sheet', 'Hr\Reports\PartialSalarySheetController@index');
 Route::post('hr/operation/partial-salary-create', 'Hr\Reports\PartialSalarySheetController@create');
@@ -1719,4 +1743,6 @@ Route::get('hr/preview/end-of-job-benefits/{id}', 'Hr\Payroll\BenefitsCalculatio
 Route::get('hr/preview/partial-salary', 'Hr\Reports\SalaryReportController@previewSalary');
 
 
-
+// approval process
+Route::resource('hr/administrator/approval-process', 'ApprovalProcessController');
+Route::get('hr/administrator/approval-process-list', 'ApprovalProcessController@list');

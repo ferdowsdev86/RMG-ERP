@@ -2,6 +2,7 @@
 @section('title', 'PI List')
 
 
+@section('main-content')
 @push('css')
 <style type="text/css">
     {{-- removing the links in print and adding each page header --}}
@@ -28,10 +29,16 @@
         font-size: 12px;
         font-weight: bold;
     }
+    .dropdown-menu{
+      min-width: 60px !important;
+    }
+
+    .dropdown-toggle::after{
+      display: none;
+      content: "none";
+    }
 </style>
 @endpush
-
-@section('main-content')
 
 <div class="main-content">
 	<div class="main-content-inner">
@@ -48,66 +55,32 @@
 			</ul><!-- /.breadcrumb -->
 		</div>
 
-{{--		<div class="page-content">--}}
-{{--            <div class="row">--}}
-{{--                <!-- Widget Header -->--}}
+        @include('inc/message')
+        <div class="panel">
+            <!-- Widget Body -->
+            <div class="panel-body">
 
-{{--                <!-- Widget Body -->--}}
-{{--                <div class="panel-body">--}}
+                <div class="worker-list">
+                    <table id="dataTables" class="table table-striped table-bordered table-responsive" style="display: block; white-space: nowrap; overflow-x: auto; width: 100%;">
+                        <thead>
+                            <tr class="warning">
+                                <th width="4%">Sl</th>
+                                <th width="15%">PI No</th>
+                                <th width="15%">Supplier</th>
+                                <th width="10%">PI Qty</th>
+                                <th width="15%">Catrgory</th>
+                                <th width="15%">Ship Mode</th>
+                                <th width="15%">PI Date</th>
+                                <th width="10%">Status</th>
+                                <th width="10%">Action</th>
+                        </thead>
 
-{{--                    @include('inc/message')--}}
-{{--                    <div class="widget-header text-right">--}}
-{{--                        <a type="button" class="btn btn-primary btn-xs" href="{{ url('merch/proforma_invoice/form') }}">Add Proforma Invoice</a>--}}
-{{--                    </div>--}}
-{{--                    <br>--}}
-{{--                    <div class="worker-list">--}}
-        {{-- --}}
-        <div class="row">
-            <div class="col-sm-12 col-lg-12">
-{{--                <input type="hidden" value="1" id="lock_status">--}}
-                <div class="table d-table ">
-                    <div class="iq-card">
-                        <div class="iq-card-body">
-                            <div class="panel">
-                                <div class="panel-heading">
-                                    <h6>
-                                        Proforma Invoice List
-{{--                                        <a href="{{url('/pmddatadownload')}}" class="btn btn-primary pull-right">Create PI</a>--}}
-                                    </h6>
-                                </div>
-
-{{--                                <div class="panel-heading">--}}
-{{--                                    <h6 >PMD Data For H&M--}}
-{{--                                        <a href="{{url('/pmddatadownload')}}" class="btn btn-primary pull-right">Download</a>--}}
-{{--                                    </h6>--}}
-{{--                                </div>--}}
-                                <div class="panel-body">
-                                    <table id="dataTables" class="table table-striped table-bordered"
-                                            style="display: block;overflow-x: auto;width: 100%;" border="1">
-                                        <thead>
-                                        <tr class="warning">
-                                            <th>Sl</th>
-                                            <th>PI No</th>
-                                            <th>Supplier</th>
-                                            <th>Booking Ref</th>
-                                            <th>PI Qty</th>
-                                            <th>Catrgory</th>
-                                            <th>Ship Mode</th>
-                                            <th>PI Date</th>
-                                            <th>PI Last Date</th>
-                                            <th>Status</th>
-                                            <th>Action</th>
-                                        </tr>
-                                        </thead>
-                                    </table>
-                                </div>
-                            </div><!-- /.Widget Body -->
-                        </div><!-- /.row -->
-                    </div><!-- /.page-content -->
+                    </table>
                 </div>
-            </div>
-        </div>
-    </div>
+            </div><!-- /.Widget Body -->
+        </div><!-- /.row -->
+	</div>
+</div>
 <script type="text/javascript">
 $(document).ready(function() {
     var searchable = [1,2,3];
@@ -116,7 +89,7 @@ $(document).ready(function() {
     $('#dataTables').DataTable({
         order: [], //reset auto order
         processing: true,
-        responsive: false,
+        responsive: true,
         serverSide: true,
         pagingType: "full_numbers",
         ajax: '{!! url("merch/proforma_invoice/getPIListData") !!}',
@@ -129,7 +102,7 @@ $(document).ready(function() {
                 title: 'Reservation List',
                 exportOptions: {
                     // columns: ':visible'
-                    columns: [0,1,2,3,4,5,6,7,8,9]
+                    columns: [0,1,2,3,4,5,6,7]
                 },
                 footer:true,
                 header:false
@@ -140,7 +113,7 @@ $(document).ready(function() {
                 title: 'Reservation List',
                 exportOptions: {
                     // columns: ':visible'
-                    columns: [0,1,2,3,4,5,6,7,8,9]
+                    columns: [0,1,2,3,4,5,6,7]
                 },
                 footer: true,
                 header:false
@@ -151,7 +124,7 @@ $(document).ready(function() {
                 title: 'Reservation List',
                 exportOptions: {
                     // columns: ':visible'
-                    columns: [0,1,2,3,4,5,6,7,8,9]
+                    columns: [0,1,2,3,4,5,6,7]
                 },
                 footer: true,
                 header:false
@@ -162,7 +135,7 @@ $(document).ready(function() {
                 title: 'Reservation List',
                 exportOptions: {
                     // columns: ':visible'
-                    columns: [0,1,2,3,4,5,6,7,8,9]
+                    columns: [0,1,2,3,4,5,6,7]
                 },
                 footer: true,
                 header:false
@@ -173,7 +146,7 @@ $(document).ready(function() {
                 title: 'Reservation List',
                 exportOptions: {
                     // columns: ':visible'
-                    columns: [0,1,2,3,4,5,6,7,8,9],
+                    columns: [0,1,2,3,4,5,6,7],
                     stripHtml: false
                 },
                 footer: false
@@ -183,12 +156,10 @@ $(document).ready(function() {
             { data: 'DT_RowIndex', name: 'DT_RowIndex' },
             { data: 'pi_no', name: 'pi_no' },
             { data: 'supplier', name: 'supplier' },
-            { data: 'booking', name: 'booking' },
             { data: 'total_pi_qty', name: 'total_pi_qty'},
             { data: 'pi_category', name: 'pi_category' },
             { data: 'ship_mode', name: 'ship_mode' },
             { data: 'pi_date', name: 'pi_date' },
-            { data: 'pi_last_date', name: 'pi_last_date' },
             { data: 'pi_status', name: 'pi_status' },
             { data: 'action', name: 'action', orderable: false, searchable: false }
         ],

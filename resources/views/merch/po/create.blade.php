@@ -456,7 +456,7 @@
                             }else if(reject.status === 422){
                                 var data = $.parseJSON(reject.responseText);
                                 var errors = data.errors;
-                                // console.log(errors);
+                                 // console.log(errors);
                                 for (var key in errors) {
                                     var value = errors[key];
                                     $.notify(value[0], 'error');

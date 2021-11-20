@@ -812,7 +812,7 @@ class AttendanceReportController extends Controller
 
 
     
-    public function otEmpAttendance($unit = null, $date = null, $ot)
+    public function otEmpAttendance($unit = null, $date = null, $ot= null)
     {
 
     	$tablename = $this->getAttTable($unit);

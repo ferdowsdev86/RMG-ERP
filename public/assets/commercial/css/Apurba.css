@@ -1,0 +1,58 @@
+div#loader {
+  position: relative;
+  margin-top: 50vh;
+  text-align: center;
+  width: 100px;
+  height: 100px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@keyframes juggler {
+  0% {
+    transform: translateX(0px) translateY(0px);
+  }
+  12.5% {
+    transform: translateX(-20px) translateY(40px) scale(1.1);
+  }
+  25% {
+    transform: translateX(-40px) translateY(0px);
+  }
+  37.5% {
+    transform: translateX(-20px) translateY(-40px);
+  }
+  50% {
+    transform: translateX(0px) translateY(0px);
+  }
+  62.5% {
+    transform: translateX(20px) translateY(40px) scale(1.1);
+  }
+  75% {
+    transform: translateX(40px) translateY(0px);
+  }
+  87.5% {
+    transform: translateX(20px) translateY(-40px);
+  }
+  100% {
+    transform: translateX(0px) translateY(0px);
+  }
+}
+
+span.ball {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  animation: juggler 1.8s linear infinite;
+}
+span.ball:nth-child(1) {
+  background: radial-gradient(ellipse at center, #c52214 0%,#da3628 100%);
+  animation-delay: -0.6s;
+}
+span.ball:nth-child(2) {
+  background: radial-gradient(ellipse at center, #306ed6 0%,#4285f4 100%);
+  animation-delay: -1.2s;
+}
+span.ball:nth-child(3) {
+  background: radial-gradient(ellipse at center, #d29d04 0%,#fbbc05 100%);
+}

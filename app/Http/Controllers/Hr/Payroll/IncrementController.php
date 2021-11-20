@@ -37,13 +37,11 @@ class IncrementController extends Controller
             return redirect('hr/payroll/increment-process');
         }
 
-        $unitList  = Unit::where('hr_unit_status', '1')
-            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-            ->pluck('hr_unit_name', 'hr_unit_id');
+        $unitList  = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id');
         $floorList= [];
         $lineList= [];
  
-        $areaList  = DB::table('hr_area')->where('hr_area_status', '1')->pluck('hr_area_name', 'hr_area_id');
+        $areaList  = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
 
         $deptList= [];
 
@@ -51,9 +49,9 @@ class IncrementController extends Controller
 
         $subSectionList= [];
 
-        $employeeTypes  = EmpType::where('hr_emp_type_status', '1')->pluck('hr_emp_type_name', 'emp_type_id');
+        $employeeTypes  = collect(emp_type_by_id())->pluck('hr_emp_type_name', 'emp_type_id');
 
-        $data['salaryMin']      = Benefits::getSalaryRangeMin();
+        $data['salaryMin']      = 0;
         $data['salaryMax']      = Benefits::getSalaryRangeMax();
 
 
@@ -140,112 +138,89 @@ class IncrementController extends Controller
 
                     //$button .= "<a type=\"button\" href=".url('hr/payroll/increment_edit/'.$data->id)." class=\"btn btn-sm btn-primary\"><i class=\"fa fa-pencil\"></i></a>";
                     if($data->status == 1){
-                        if($data->as_emp_type_id == 3){
+                        
+                        $inType = $data->increment_type==2?'Yearly':'Special';
+                        $dearStatus = $data->as_gender == 'Male'?'Mr.':'Mrs.';
+                        $na = explode(' ', $data->as_name);
+                        $pro_head = '';
+                        $promotionContent = '';
+                        $pre_desg_name = $designation[$data->as_designation_id]['hr_designation_name']??''; 
+                        if(isset($incrementHistory[$data->associate_id]) && $incrementHistory[$data->associate_id]->designation_id != ''){
+                            $pro_designation = $incrementHistory[$data->associate_id]->designation_id;
 
-                         
+                            if(isset($promotionHistory[$data->associate_id]) && $promotionHistory[$data->associate_id]->current_designation_id == $pro_designation){
+                                $pre_desg = $promotionHistory[$data->associate_id]->previous_designation_id;
+                                $pre_desg_name = $designation[$pre_desg]['hr_designation_name']??'';
+                                $cur_desg_name = $designation[$pro_designation]['hr_designation_name']??'';
+                                $promotionContent = '& promotion from '.$pre_desg_name.' to '.$cur_desg_name;
+                                $pro_head = '& Promotion';
+                            }
+                        }
+                        $nLakh = new NumberLakh;
+                        $letter = array(
+                            'name' => $data->as_name,
+                            'designation' => $pre_desg_name,
+                            'salary' => bn_money($data->current_salary),
+                            'increment_amount' => bn_money($data->increment_amount).'/-'.' (Taka '.$nLakh->numToWord($data->increment_amount).' Only)',
+                            'new_salary' => bn_money(($data->current_salary + $data->increment_amount)),
+                            'department' => $department[$data->as_department_id]['hr_department_name']??'',
+                            'effective_date' => date('d-F-Y', strtotime($data->effective_date)),
+                            'associate_id' => $data->associate_id,
+                            'doj' => date('d-F-Y', strtotime($data->as_doj)),
+                            'gender' => $data->as_gender,
+                            'dear_name' => 'Dear '.$dearStatus.' '.end($na).',',
+                            'prev_desg' => $designation[$data->as_designation_id]['hr_designation_name']??'',
+                            'basic' => bn_money($data->ben_basic),
+                            'house_rent' => bn_money($data->ben_house_rent),
+                            'food_allowance' => bn_money($data->ben_food),
+                            'medical_allowance' => bn_money($data->ben_medical),
+                            'conveyance_allowance' => bn_money($data->ben_transport),
+                            'salary_inword' => 'Taka '.$nLakh->numToWord($data->ben_current_salary).' Only',
+                            'grand_total' => bn_money($data->ben_current_salary),
+                            'inType' => $inType,
+                            'pro_designation' => $promotionContent,
+                            'pro_head' => $pro_head
+                            
+                        );
+                        $cur_desg_name='';
+                        $dearStatus = $data->as_gender == 'Male'?'জনাব,':'জনাবা,';
+                        if(isset($promotionHistory[$data->associate_id]) && $promotionHistory[$data->associate_id]->effective_date == $data->effective_date){
 
-                            $letter = array(
-                                'name' => $data->hr_bn_associate_name,
-                                'Previous_salary' => eng_to_bn(bn_money($data->current_salary)),
-                                'increment_amount' => eng_to_bn(bn_money($data->increment_amount)),
-                                'new_salary' => eng_to_bn(bn_money(($data->current_salary + $data->increment_amount))),
-                                'designation' => $designation[$data->as_designation_id]['hr_designation_name_bn']??'',
-                                'section' => $section[$data->as_section_id]['hr_section_name_bn']??'',
-                                'effective_date' => eng_to_bn($data->effective_date),
-                                'associate_id' => $data->associate_id
-                            );
+                            $pre_desg = $promotionHistory[$data->associate_id]->previous_designation_id;
 
+                            $cur_desg_id = $promotionHistory[$data->associate_id]->current_designation_id;
+                            
+                            $pre_desg_name=$designation[$pre_desg]['hr_designation_name_bn']??'';
 
+                            $cur_desg_name=$designation[$cur_desg_id]['hr_designation_name_bn']??'';
 
-                            $button .="<button type=\"button\" onclick='printBnLetter(".json_encode($letter).")' class=\"btn btn-sm btn-success\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment Letter Only'>  <i class=\"fa fa-print\"></i></button> 
-                            <button type=\"button\" onclick='printLetterboth_bn(".json_encode($letter).")' class=\"btn btn-sm btn-warning\"><i class=\"fa fa-print\" data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment & Promotion Letter'></i></button>"; 
+                            // dd($cur_desg_name);
+
+                            $type = 'both';
 
                         }else{
-                            $inType = $data->increment_type==2?'Yearly':'Special';
-                            $dearStatus = $data->as_gender == 'Male'?'Mr.':'Mrs.';
-                            $na = explode(' ', $data->as_name);
-                            $pro_head = '';
-                            $promotionContent = '';
-                            $pre_desg_name = $designation[$data->as_designation_id]['hr_designation_name']??''; 
-                            if(isset($incrementHistory[$data->associate_id]) && $incrementHistory[$data->associate_id]->designation_id != ''){
-                                $pro_designation = $incrementHistory[$data->associate_id]->designation_id;
-
-                                if(isset($promotionHistory[$data->associate_id]) && $promotionHistory[$data->associate_id]->current_designation_id == $pro_designation){
-                                    $pre_desg = $promotionHistory[$data->associate_id]->previous_designation_id;
-                                    $pre_desg_name = $designation[$pre_desg]['hr_designation_name']??'';
-                                    $cur_desg_name = $designation[$pro_designation]['hr_designation_name']??'';
-                                    $promotionContent = '& promotion from '.$pre_desg_name.' to '.$cur_desg_name;
-                                    $pro_head = '& Promotion';
-                                }
-                            }
-                            $nLakh = new NumberLakh;
-                            $letter = array(
-                                'name' => $data->as_name,
-                                'designation' => $pre_desg_name,
-                                'salary' => bn_money($data->current_salary),
-                                'increment_amount' => bn_money($data->increment_amount).'/-'.' (Taka '.$nLakh->numToWord($data->increment_amount).' Only)',
-                                'new_salary' => bn_money(($data->current_salary + $data->increment_amount)),
-                                'department' => $department[$data->as_department_id]['hr_department_name']??'',
-                                'effective_date' => date('d-F-Y', strtotime($data->effective_date)),
-                                'associate_id' => $data->associate_id,
-                                'doj' => date('d-F-Y', strtotime($data->as_doj)),
-                                'gender' => $data->as_gender,
-                                'dear_name' => 'Dear '.$dearStatus.' '.end($na).',',
-                                'prev_desg' => $designation[$data->as_designation_id]['hr_designation_name']??'',
-                                'basic' => bn_money($data->ben_basic),
-                                'house_rent' => bn_money($data->ben_house_rent),
-                                'food_allowance' => bn_money($data->ben_food),
-                                'medical_allowance' => bn_money($data->ben_medical),
-                                'conveyance_allowance' => bn_money($data->ben_transport),
-                                'salary_inword' => 'Taka '.$nLakh->numToWord($data->ben_current_salary).' Only',
-                                'grand_total' => bn_money($data->ben_current_salary),
-                                'inType' => $inType,
-                                'pro_designation' => $promotionContent,
-                                'pro_head' => $pro_head
-                                
-                            );
-                            $cur_desg_name='';
-                             $dearStatus = $data->as_gender == 'Male'?'জনাব,':'জনাবা,';
-                            if(isset($promotionHistory[$data->associate_id]) && $promotionHistory[$data->associate_id]->effective_date == $data->effective_date){
-
-                                $pre_desg = $promotionHistory[$data->associate_id]->previous_designation_id;
-
-                                $cur_desg_id = $promotionHistory[$data->associate_id]->current_designation_id;
-
-                                
-                        $pre_desg_name=$designation[$pre_desg]['hr_designation_name_bn']??'';
-
-                        $cur_desg_name=$designation[$cur_desg_id]['hr_designation_name_bn']??'';
-
-                        // dd($cur_desg_name);
-                       
-
-                                $type = 'both';
-
-                            }else{
-                                $type = 'single';
-                            }
-
-
-                            $letter2 = array(
-                                'name' => $data->hr_bn_associate_name,
-                                'Previous_salary' => eng_to_bn(bn_money($data->current_salary)),
-                                'increment_amount' => eng_to_bn(bn_money($data->increment_amount)),
-                                'new_salary' => eng_to_bn(bn_money(($data->current_salary + $data->increment_amount))),
-                                'designation' => $designation[$data->as_designation_id]['hr_designation_name_bn']??'',
-                                'section' => $section[$data->as_section_id]['hr_section_name_bn']??'',
-                                'effective_date' => eng_to_bn($data->effective_date),
-                                'associate_id' => $data->associate_id,
-                                'pre_desg_name' => $pre_desg_name,
-                                'cur_desg_name' => $cur_desg_name,
-                                'dearStatus2' => $dearStatus,
-                                'type' => $type
-                            );
-
-
-                            $button .=" <button type=\"button\" onclick='printEnLetter(".json_encode($letter).")' class=\"btn btn-sm btn-success\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment & Promotion Letter English'><i class=\"fa fa-print\"></i></button> 
-                            <button type=\"button\" onclick='printBnLetter(".json_encode($letter2).")' class=\"btn btn-sm btn-warning\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Increment & Promotion Letter Bangla'>  <i class=\"fa fa-print\"></i></button>";
+                            $type = 'single';
                         }
+
+
+                        $letter2 = array(
+                            'name' => $data->hr_bn_associate_name,
+                            'Previous_salary' => eng_to_bn(bn_money($data->current_salary)),
+                            'increment_amount' => eng_to_bn(bn_money($data->increment_amount)),
+                            'new_salary' => eng_to_bn(bn_money(($data->current_salary + $data->increment_amount))),
+                            'designation' => $designation[$data->as_designation_id]['hr_designation_name_bn']??'',
+                            'section' => $section[$data->as_section_id]['hr_section_name_bn']??'',
+                            'effective_date' => eng_to_bn($data->effective_date),
+                            'associate_id' => $data->associate_id,
+                            'pre_desg_name' => $pre_desg_name,
+                            'cur_desg_name' => $cur_desg_name,
+                            'dearStatus2' => $dearStatus,
+                            'type' => $type
+                        );
+
+
+                        $button .=" <button type=\"button\" onclick='printEnLetter(".json_encode($letter).")' class=\"btn btn-sm btn-success\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Letter English'><i class=\"fa fa-print\"></i></button> 
+                        <button type=\"button\" onclick='printBnLetter(".json_encode($letter2).")' class=\"btn btn-sm btn-warning\"data-toggle='tooltip' data-placement='top' title='' data-original-title='Letter Bangla'>  <i class=\"fa fa-print\"></i></button>";
 
                     }
                 }
@@ -595,7 +570,7 @@ class IncrementController extends Controller
             )
             ->leftJoin('hr_benefits as ben','ben.ben_as_id','b.associate_id')
             ->leftJoin('hr_increment_month as i','i.associate_id','b.associate_id')
-            ->where('b.as_status',1)
+            ->whereIn('b.as_status',[1,6])
             // ->whereNotIn('b.associate_id', $ignore)
             // ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             // ->whereIn('b.as_location', auth()->user()->location_permissions())
@@ -637,7 +612,7 @@ class IncrementController extends Controller
             )
             ->leftJoin('hr_benefits as ben','ben.ben_as_id','b.associate_id')
             ->leftJoin('hr_increment_month as i','i.associate_id','b.associate_id')
-            ->where('b.as_status',1)
+            ->whereIn('b.as_status',[1,6])
             ->whereNotIn('b.associate_id', $ignore)
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             ->whereIn('b.as_location', auth()->user()->location_permissions())
@@ -768,7 +743,285 @@ class IncrementController extends Controller
         $worker = collect($designations)
             ->whereIn('hr_designation_emp_type', [2,3])
             ->pluck('hr_designation_name', 'hr_designation_id');
+        $input['main_url'] = 'hr/payroll/increment-eligible';
+        $variables = array(
+            'data' => $data,
+            'unit' => $unit,
+            'location' => $location,
+            'line' => $line,
+            'floor' => $floor,
+            'department' => $department,
+            'designation' => $designation,
+            'section' => $section,
+            'subSection' => $subSection,
+            'area' => $area,
+            'effective_date' => $effective_date,
+            'inc_year' => $inc_year,
+            'date' => $date,
+            'request' => $request,
+            'un' => $un,
+            'last_increment' => $last_increment,
+            'management' => $management,
+            'worker' => $worker,
+            'input' => $input
+        );
 
+        if(isset($request->export)){
+            $filename = 'Increment Eligible List - '.$un;
+            $filename .= '.xlsx';
+            return Excel::download(new IncrementExport($variables, 'eligible'), $filename);
+        }
+
+        return view('hr.payroll.increment.eligible-list', $variables)->render();
+
+    }
+
+    public function getEligibleFilter(Request $request)
+    {
+        $input = $request->all();
+        $input['area']       = isset($request['area'])?$request['area']:'';
+        $input['location']   = isset($request['location'])?$request['location']:'';
+        $input['otnonot']    = isset($request['otnonot'])?$request['otnonot']:'';
+        $input['department'] = isset($request['department'])?$request['department']:'';
+        $input['line_id']    = isset($request['line_id'])?$request['line_id']:'';
+        $input['floor_id']   = isset($request['floor_id'])?$request['floor_id']:'';
+        $input['section']    = isset($request['section'])?$request['section']:'';
+        $input['subSection'] = isset($request['subSection'])?$request['subSection']:'';
+        $input['as_ot'] = isset($request['as_ot'])?$request['as_ot']:'';
+        $input['emp_type'] = isset($request['emp_type'])?$request['emp_type']:'';
+
+        ini_set('zlib.output_compression', 1);
+
+        $inc_month = $request->month;
+        $date = $request->month.'-01';
+        $date_end = date('Y-m-t', strtotime($date));
+        $inc_year = date('Y', strtotime($date));
+        $effective_date = Carbon::parse($date);
+        $range_start = $effective_date->copy()->subMonths(11)->toDateString();
+        $range_end = $effective_date->copy()->endOfMonth()->toDateString();
+
+        $get_from_process = DB::table('hr_increment_approval')
+                ->where('effective_date','>=', $date)
+                ->pluck('associate_id')->toArray();
+
+        $increment = DB::table('hr_increment')
+                     //->where('increment_type', 2)
+                     ->where('applied_date','>=', $date)/*
+                     ->where('applied_date','<=', $date_end)*/
+                     ->pluck('associate_id')->toArray();
+
+        $ignore = array_merge($get_from_process, $increment);
+
+        if(isset($input['select_category'])){
+            $data = DB::table('hr_as_basic_info as b')
+            ->select(
+                'b.as_id',
+                'b.as_name',
+                'b.associate_id',
+                'b.as_oracle_code',
+                'b.as_emp_type_id',
+                'b.as_unit_id',
+                'b.as_location',
+                'b.as_department_id',
+                'b.as_area_id',
+                'b.as_pic',
+                'b.as_gender',
+                'b.as_floor_id',
+                'b.as_line_id',
+                'b.as_section_id',
+                'b.as_subsection_id',
+                'b.as_designation_id', 
+                'b.as_gender',
+                'b.as_pic',
+                'b.as_doj',
+                'ben.ben_current_salary',
+                'i.month',
+                'i.remarks'
+            )
+            ->leftJoin('hr_benefits as ben','ben.ben_as_id','b.associate_id')
+            ->leftJoin('hr_increment_month as i','i.associate_id','b.associate_id')
+            ->whereIn('b.as_status',[1,6])
+            // ->whereNotIn('b.associate_id', $ignore)
+            // ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
+            // ->whereIn('b.as_location', auth()->user()->location_permissions())
+            // ->when(!empty($input['unit']), function ($query) use($input){
+            //     if($input['unit'] == 145){
+            //         return $query->whereIn('b.as_unit_id',[1, 4, 5]);
+            //     }else{
+            //         return $query->where('b.as_unit_id',$input['unit']);
+            //     }
+            // })
+            ->whereIn('b.associate_id', $request->associate_id)
+            ->get()
+            ->keyBy('associate_id');
+        }else{
+            
+            $data = DB::table('hr_as_basic_info as b')
+                ->select(
+                    'b.as_id',
+                    'b.as_name',
+                    'b.associate_id',
+                    'b.as_oracle_code',
+                    'b.as_emp_type_id',
+                    'b.as_unit_id',
+                    'b.as_location',
+                    'b.as_department_id',
+                    'b.as_area_id',
+                    'b.as_pic',
+                    'b.as_gender',
+                    'b.as_floor_id',
+                    'b.as_line_id',
+                    'b.as_section_id',
+                    'b.as_subsection_id',
+                    'b.as_designation_id', 
+                    'b.as_gender',
+                    'b.as_pic',
+                    'b.as_doj'
+                )
+                ->whereIn('b.as_status',[1,6])
+                ->whereNotIn('b.associate_id', $ignore)
+                ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
+                ->whereIn('b.as_location', auth()->user()->location_permissions())
+                ->when(!empty($input['unit']), function ($query) use($input){
+                    return $query->whereIn('b.as_unit_id',$input['unit']);
+                })
+                ->when(!empty($input['location']), function ($query) use($input){
+                    return $query->whereIn('b.as_location',$input['location']);
+                })
+                ->when(!empty($input['area']), function ($query) use($input){
+                   return $query->where('b.as_area_id',$input['area']);
+                })
+                ->when(!empty($input['department']), function ($query) use($input){
+                   return $query->where('b.as_department_id',$input['department']);
+                })
+                ->when(!empty($input['line_id']), function ($query) use($input){
+                   return $query->where('b.as_line_id', $input['line_id']);
+                })
+                ->when(!empty($input['floor_id']), function ($query) use($input){
+                   return $query->where('b.as_floor_id',$input['floor_id']);
+                })
+                ->when($input['as_ot']!=null, function ($query) use($input){
+                   return $query->where('b.as_ot',$input['as_ot']);
+                })
+                ->when($input['emp_type']!=null, function ($query) use($input){
+                   if($input['emp_type'] == 12){
+                        return $query->whereIn('b.as_emp_type_id',[1,2]);
+                    }else{
+                        return $query->where('b.as_emp_type_id',$input['emp_type']);
+                    }
+                })
+                ->when(!empty($input['section']), function ($query) use($input){
+                   return $query->where('b.as_section_id', $input['section']);
+                })
+                ->when(!empty($input['subSection']), function ($query) use($input){
+                   return $query->where('b.as_subsection_id', $input['subSection']);
+                })
+                
+                ->where('b.as_doj', '<', $range_start)
+                ->get()
+                ->keyBy('associate_id');
+
+            $benefit = DB::table('hr_benefits')
+                ->select('ben_as_id', 'ben_current_salary')
+                ->get()->keyBy('ben_as_id');
+
+            $incrementMonth = DB::table('hr_increment_month')
+                ->select('associate_id', 'month', 'remarks')
+                ->get()->keyBy('associate_id');
+
+            $data = collect($data)->map(function($q) use ($benefit, $incrementMonth){
+                $q->ben_current_salary = $benefit[$q->associate_id]->ben_current_salary??0;
+                $q->month = $incrementMonth[$q->associate_id]->month??'';
+                $q->remarks = $incrementMonth[$q->associate_id]->remarks??'';
+                return $q;
+            });
+            
+
+        }
+        
+        if($request->type == 'running' ){
+
+            $data = collect($data)->filter(function ($item) use ($inc_month) {
+                    if($item->month == date('M', strtotime($inc_month))){
+                        return $item;
+                    }
+            })->values()->toArray();
+            
+        }else if($request->type == 'pending'){
+            $prevIncrements = DB::table('hr_increment')
+                     //->where('increment_type', 2)
+                     ->where('applied_date','>=', $range_start)
+                     ->where('applied_date','<=', $range_end)
+                     ->pluck('associate_id')->toArray();
+
+            $data = collect($data)->filter(function ($item) use ($inc_month, $prevIncrements) {
+                if($item->month != date('M', strtotime($inc_month)) && (!in_array($item->associate_id, $prevIncrements))){
+                    return $item;
+                }
+            })->values()->toArray();
+
+        }else{
+            $prevIncrements = DB::table('hr_increment')
+                     //->where('increment_type', 2)
+                     ->where('applied_date','>=', $range_start)
+                     ->where('applied_date','<=', $range_end)
+                     ->pluck('associate_id')->toArray();
+                     
+            $data = collect($data)->filter(function ($item) use ($inc_month, $prevIncrements) {
+                if(!in_array($item->associate_id, $prevIncrements)){
+                    return $item;
+                }
+            })->values()->toArray();
+        }
+
+        $final_as_id = collect($data)->pluck('associate_id');
+
+        $last_increment = DB::table('hr_increment')
+            ->select('associate_id', 'effective_date','increment_amount')
+            ->whereIn('associate_id', $final_as_id)
+            ->where('status', 1)
+            ->orderBy('effective_date','DESC')
+            ->get();
+
+       $last_increment = collect($last_increment)
+            ->groupBy('associate_id')
+            ->map(function($q){
+                return  collect($q)
+                    ->sortByDesc('effective_date', true)
+                    ->first();
+            });
+
+
+
+        $unit = unit_by_id();
+        $location = location_by_id();
+        $line = line_by_id();
+        $floor = floor_by_id();
+        $department = department_by_id();
+        $designation = designation_by_id();
+        $section = section_by_id();
+        $subSection = subSection_by_id();
+        $area = area_by_id();
+        $un = '';
+        if(isset($input['unit'])){
+           if(count($input['unit']) > 1){
+                $un = 'MBM Group';
+            }else{
+                $un = $unit[$input['unit'][0]]['hr_unit_name']??'';
+            } 
+        }
+        
+        $designations = collect($designation)->where('hr_designation_status',1);
+
+        $management = collect($designations)
+            ->where('hr_designation_emp_type', 1)
+            ->pluck('hr_designation_name', 'hr_designation_id');
+
+        $worker = collect($designations)
+            ->whereIn('hr_designation_emp_type', [2,3])
+            ->pluck('hr_designation_name', 'hr_designation_id');
+        $input['process'] = 'disabled';
+        $input['main_url'] = 'hr/payroll/increment-eligible-filter';
         $variables = array(
             'data' => $data,
             'unit' => $unit,
@@ -818,8 +1071,8 @@ class IncrementController extends Controller
         $count = 0;
         $benefits = DB::table('hr_benefits as b')
                     ->select('a.as_id','a.as_unit_id','a.as_status','b.*','i.month')
-                    ->leftJoin('hr_increment_month as i','i.associate_id','a.associate_id')
                     ->leftJoin('hr_as_basic_info as a','a.associate_id','b.ben_as_id')
+                    ->leftJoin('hr_increment_month as i','i.associate_id','a.associate_id')
                     ->get()
                     ->keyBy('ben_as_id');
 
@@ -977,7 +1230,8 @@ class IncrementController extends Controller
                     'prepared_by' => auth()->id(),
                     'status' => 0,
                     'effective_date' => $request->effective_date,
-                    'designation_id' => $v['desgn']
+                    'designation_id' => $v['desgn'],
+                    'initial_designation_id' => $v['desgn']
                 );
 
             }
@@ -999,13 +1253,11 @@ class IncrementController extends Controller
         if(auth()->user()->canany(['Increment Approval','Increment Process'])){
 
 
-            $unitList  = Unit::where('hr_unit_status', '1')
-                ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-                ->pluck('hr_unit_name', 'hr_unit_id');
+            $unitList  = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id');
             $floorList= [];
             $lineList= [];
      
-            $areaList  = DB::table('hr_area')->where('hr_area_status', '1')->pluck('hr_area_name', 'hr_area_id');
+            $areaList  = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
 
             $deptList= [];
 
@@ -1013,16 +1265,15 @@ class IncrementController extends Controller
 
             $subSectionList= [];
 
-            $employeeTypes  = EmpType::where('hr_emp_type_status', '1')->pluck('hr_emp_type_name', 'emp_type_id');
+            $employeeTypes  = collect(emp_type_by_id())->pluck('hr_emp_type_name', 'emp_type_id');
             $employeeTypes[12] = 'Management & Staff';
 
-            $data['salaryMin']      = 0;
-            $data['salaryMax']      = Benefits::getSalaryRangeMax();
+            $salaryMin = 0;
+            $salaryMax = Benefits::getSalaryRangeMax();
 
             $unit_status = $this->getUnitMsg();
         
-
-            return view('hr.payroll.increment.approval', compact('unitList','floorList','lineList','areaList','deptList','sectionList','subSectionList', 'data','employeeTypes','unit_status'));
+            return view('hr.payroll.increment.approval', compact('unitList','floorList','lineList','areaList','deptList','sectionList','subSectionList', 'salaryMin', 'salaryMax', 'employeeTypes','unit_status'));
         }else{
             return back();
         }
@@ -1030,15 +1281,32 @@ class IncrementController extends Controller
 
     public function getUnitMsg()
     {
-        $increment = DB::table('hr_increment_approval as i')
+        $increment = [];
+        if(auth()->user()->canany(['Increment Process 1', 'Increment Process 2', 'Increment Approval'])){
+            $query = DB::table('hr_increment_approval as i')
                     ->select(DB::raw('count(*) as count'),'b.as_unit_id')
                     ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
-                    ->where('i.status', 0)
-                    ->whereNull('level_3_approval')
-                    ->groupBy('b.as_unit_id')
-                    ->get()
-                    ->pluck('count','as_unit_id');
-
+                    ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
+                    ->whereIn('b.as_location', auth()->user()->location_permissions())
+                    ->where('i.status', 0);
+                if(auth()->user()->can('Increment Process 1')){
+                    $query->whereNull('level_1_approval')
+                    ->whereNull('level_2_approval')
+                    ->whereNull('level_3_approval');
+                }elseif(auth()->user()->can('Increment Process 2')){
+                    $query->whereNotNull('level_1_approval')
+                    ->whereNull('level_2_approval')
+                    ->whereNull('level_3_approval');
+                }elseif(auth()->user()->can('Increment Approval')){
+                    $query->whereNotNull('level_1_approval')
+                    ->whereNotNull('level_2_approval')
+                    ->whereNull('level_3_approval');
+                }else{
+                    $query->where('status', 3); // not accessible
+                }
+            $increment = $query->groupBy('b.as_unit_id')->get()->pluck('count','as_unit_id');
+        }
+        
         $unit_data = [];
         $unit_data[1] = 0;
         foreach ($increment as $key => $v) {
@@ -1076,20 +1344,39 @@ class IncrementController extends Controller
         $designation = designation_by_id();
         $section = section_by_id();
 
-        $increment = DB::table('hr_increment_approval as i')
-                    ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
-                    ->where('i.status', 0)
-                    ->whereNull('level_3_approval')
-                    ->when(isset($request->unit), function($q) use ($request){
-                        if(in_array($request->unit, [1,4,5])){
-                            $q->whereIn('b.as_unit_id',[1,4,5] );
-                        }else{
-                            $q->where('b.as_unit_id', $request->unit);
-                        }
-                    })
-                    ->whereIn('b.as_unit_id',auth()->user()->unit_permissions())
-                    ->whereIn('b.as_location',auth()->user()->location_permissions())
-                    ->get();
+        // $increment = DB::table('hr_increment_approval as i')
+        //             ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
+        //             ->where('i.status', 0)
+        //             ->whereNull('level_3_approval')
+        //             ->when(isset($request->unit), function($q) use ($request){
+        //                 if(in_array($request->unit, [1,4,5])){
+        //                     $q->whereIn('b.as_unit_id',[1,4,5] );
+        //                 }else{
+        //                     $q->where('b.as_unit_id', $request->unit);
+        //                 }
+        //             })
+        //             ->whereIn('b.as_unit_id',auth()->user()->unit_permissions())
+        //             ->whereIn('b.as_location',auth()->user()->location_permissions())
+        //             ->get();
+        $query = DB::table('hr_increment_approval as i')
+            ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
+            ->where('i.status', 0)
+            ->whereNull('level_3_approval')
+            ->when(isset($request->unit), function($q) use ($request){
+                if(in_array($request->unit, [1,4,5])){
+                    $q->whereIn('b.as_unit_id',[1,4,5] );
+                }else{
+                    $q->where('b.as_unit_id', $request->unit);
+                }
+            })
+            ->whereIn('b.as_unit_id',auth()->user()->unit_permissions())
+            ->whereIn('b.as_location',auth()->user()->location_permissions());
+            // if(in_array(auth()->user()->id, [12,40,53,59,84,127,41,139])){
+            //     $query->whereIn('b.as_emp_type_id',[1,2,3]);
+            // }else{
+            //     $query->whereIn('b.as_emp_type_id',[3]);
+            // }    
+        $increment = $query->get();
 
         $un = 'Increment on Approval';
         if(in_array($request->unit, [1,4,5])){
@@ -1142,73 +1429,119 @@ class IncrementController extends Controller
     public function getApprovalData(Request $request)
     {
         $input = $request->all();
+        // dd($input);
+        $set = [];
+
         $input['employee_type'] = isset($request->employee_type)?$request->employee_type:'';
-        //if(auth()->user()->canany(['Increment Approval','Increment Process'])){
-            $set = [];
-            $set['type'] = 'Management';
+        
+        if(auth()->user()->can('Increment Process 1')){
+            $set['type'] = ' HR Head';
+            $set['field'] = 'level_1';
+            $set['exfield'] = 'increment_amount';
+            $set['extype'] = 'HR Proposed';
+            $set['next'] = 'Proceed 2';
+            $set['step'] = 1;
+        }else if(auth()->user()->can('Increment Process 2')){
+            $set['type'] = 'Senior Management';
+            $set['field'] = 'level_2';
+            $set['exfield'] = 'level_1_amount';
+            $set['extype'] = 'Management 1 Proposed';
+            $set['next'] = 'Proceed to Approve';
+            $set['step'] = 2;
+        }else if(auth()->user()->canany(['Increment Approval'])){
+            $set['type'] = 'Top Management';
             $set['field'] = 'level_3';
             $set['exfield'] = 'increment_amount';
             $set['extype'] = 'HR Proposed';
             $set['next'] = 'Approve';
-        /*}else{
-            dd('hi');
-            return '';
-        }*/
-        /*}else if(auth()->user()->can('Increment Approval Management 2')){*/
-            /*$set['type'] = 'Management 2';
-            $set['field'] = 'level_2';
-            $set['exfield'] = 'level_1_amount';
-            $set['extype'] = 'Management 1 Proposed';
-            $set['next'] = 'Proceed to Management 3';*/
-        /*}else if(auth()->user()->can('Increment Approval Management 1')){*/
-            /*$set['type'] = 'Management 1';
-            $set['field'] = 'level_1';
-            $set['exfield'] = 'increment_amount';
-            $set['extype'] = 'HR Proposed';
-            $set['next'] = 'Proceed to Management 2';*/
-        /*}else{
+            $set['step'] = 3;
+        }else{
 
             return back();
-        }*/
+        }
 
-
-
+        // dd($set);
+        $users = DB::table('users as u')
+            ->select('u.id','u.name', 'b.as_designation_id')
+            ->leftJoin('hr_as_basic_info as b', 'u.associate_id', 'b.associate_id')
+            ->get()
+            ->keyBy('id');
+        
         $unit = unit_by_id();
         $location = location_by_id();
         $department = department_by_id();
         $designation = designation_by_id();
         $section = section_by_id();
 
-        $increment = DB::table('hr_increment_approval as i')
-                    ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
-                    ->where('i.status', 0)
-                    ->whereNull($set['field'].'_approval')
-                    /*->when($set['field'] == 'level_1', function($q){
-                        $q->whereNull('level_2_approval');
-                        $q->whereNull('level_3_approval');
-                    })
-                    ->when($set['field'] == 'level_2', function($q){
-                        $q->whereNotNull('level_1_approval');
-                        $q->whereNull('level_3_approval');
-                    })
-                    ->when($set['field'] == 'level_3', function($q){
-                        $q->whereNotNull('level_2_approval');
-                    })*/
-                    ->when(isset($request->unit), function($q) use ($request){
-                        if(in_array($request->unit, [1,4,5])){
-                            $q->whereIn('b.as_unit_id',[1,4,5] );
-                        }else{
-                            $q->where('b.as_unit_id', $request->unit);
-                        }
-                    })
-                    ->when(isset($request->employee_type), function($q) use($request){
-                        if($request->employee_type == 'worker'){
-                            return $q->where('b.as_emp_type_id',3);
-                        }else if($request->employee_type == 'management'){
-                            return $q->whereIn('b.as_emp_type_id',[1,2]);
-                        }
-                    })
-                    ->get();
+        $query = DB::table('hr_increment_approval as i')
+            ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
+            ->where('i.status', 0);
+            // if(in_array(auth()->user()->id, [12,40,53,59,84,127,41,139])){
+            //     $query->whereIn('b.as_emp_type_id',[1,2,3]);
+            // }else{
+            //     $query->whereIn('b.as_emp_type_id',[3]);
+            // }
+            $query->when(isset($request->unit), function($q) use ($request){
+                if(in_array($request->unit, [1,4,5])){
+                    $q->whereIn('b.as_unit_id',[1,4,5] );
+                }else{
+                    $q->where('b.as_unit_id', $request->unit);
+                }
+            });
+            // ->when(isset($request->employee_type), function($q) use($request){
+            //     if($request->employee_type == 'worker'){
+            //         return $q->where('b.as_emp_type_id',3);
+            //     }else if($request->employee_type == 'management'){
+            //         return $q->whereIn('b.as_emp_type_id',[1,2]);
+            //     }
+            // });
+
+        $incrementStage =  $query->get();
+        
+        // 
+        $benefit = DB::table('hr_benefits')
+                ->select('ben_as_id', 'ben_current_salary')
+                ->get()->keyBy('ben_as_id');
+        $basic = DB::table('hr_as_basic_info')
+            ->select('associate_id')
+            ->whereIn('as_status', [1,6])
+            ->when(isset($request->unit), function($q) use ($request){
+                if(in_array($request->unit, [1,4,5])){
+                    $q->whereIn('as_unit_id',[1,4,5] );
+                }else{
+                    $q->where('as_unit_id', $request->unit);
+                }
+            })
+            ->get();
+
+        $salary = collect($basic)->map(function($q) use($benefit){
+            $p = (object)[];
+            $p->salary = $benefit[$q->associate_id]->ben_current_salary??0;
+            return $p;
+        });
+        $totalSalary = collect($salary)->sum('salary');
+
+        $level1 = collect($incrementStage);
+        $level1Data['count'] = $level1->count();
+        $level1Data['salary'] = $level1->sum('increment_amount');
+
+        $level2 = collect($incrementStage)->whereNotNull('level_1_approval');
+        $level2Data['count'] = $level2->count();
+        $level2Data['salary'] = $level2->sum('level_1_amount');
+
+        $level3 = collect($incrementStage)->whereNotNull('level_1_approval')->whereNotNull('level_2_approval');
+        $level3Data['count'] = $level3->count();
+        $level3Data['salary'] = $level3->sum('level_2_amount');
+
+        if($set['field'] == 'level_1'){
+            $increment = collect($incrementStage)->whereNull('level_1_approval')->whereNull('level_2_approval')->whereNull('level_3_approval');
+        }elseif($set['field'] == 'level_2'){
+            $increment = collect($incrementStage)->whereNotNull('level_1_approval')->whereNull('level_2_approval')->whereNull('level_3_approval');
+        }elseif($set['field'] == 'level_3'){
+            $increment = collect($incrementStage)->whereNotNull('level_1_approval')->whereNotNull('level_2_approval')->whereNull('level_3_approval');
+        }else{
+            $increment = [];
+        }
 
         $un = 'Increment Approval';
         if(in_array($request->unit, [1,4,5])){
@@ -1236,9 +1569,7 @@ class IncrementController extends Controller
                     ->first();
             });
 
-        $designations = DB::table('hr_designation')
-            ->where('hr_designation_status',1)
-            ->get();
+        $designations = collect(designation_by_id())->where('hr_designation_status',1);
 
         $management = collect($designations)
             ->where('hr_designation_emp_type', 1)
@@ -1248,7 +1579,7 @@ class IncrementController extends Controller
             ->whereIn('hr_designation_emp_type', [2,3])
             ->pluck('hr_designation_name', 'hr_designation_id');
 
-        return view('hr.payroll.increment.process_approval', compact('unit','location','department','designation','section','increment','set','last_increment','management','worker','un','input'))->render();
+        return view('hr.payroll.increment.process_approval', compact('unit','location','department','designation','section','increment','set','last_increment','management','worker','un','input', 'users', 'designations', 'level1Data', 'level2Data', 'level3Data', 'totalSalary'))->render();
         
     }
 
@@ -1263,12 +1594,16 @@ class IncrementController extends Controller
         }
         
         $increment = $request->increment;
-
+        // dd($request->all());
         $update = [];
         foreach ($increment as $key => $v) {
             if(isset($v['status'])){
-
-                if(($v['amount'] > 0 && $request->level == 'level_3') || $request->level != 'level_3'){
+                
+                if($request->level == 'level_2'){
+                    $request->level = 'level_3';
+                }
+                
+                if(($v['amount'] >= 0 && $request->level == 'level_3') || $request->level != 'level_3'){
                     $update[$key]['data'] = array(
                         $request->level.'_approval' => auth()->id(),
                         $request->level.'_amount' => $v['amount'],
@@ -1282,6 +1617,7 @@ class IncrementController extends Controller
                     }
                     $update[$key]['id'] = $key; 
                 }
+                
             }
         }
 
@@ -1340,7 +1676,7 @@ class IncrementController extends Controller
             $inc->associate_id = $v->associate_id;
             $inc->current_salary = $v->current_salary;
             $inc->increment_type = $v->increment_type;
-            $inc->increment_amount = $v->level_3_amount ;
+            $inc->increment_amount = $v->level_3_amount;
             $inc->amount_type = 1 ;
             $inc->eligible_date =  $eligible;
             $inc->effective_date = $v->effective_date;
@@ -1406,9 +1742,9 @@ class IncrementController extends Controller
                 foreach ($part as $key => $val) {
                     $ids[] = $val['id'];
                     foreach ($val['data'] as $k => $v) {
-                        if($v){
+                        // if($v){
                             $cases[$k][] =  "when ".$val['id']." then '".$v."'";
-                        }
+                        // }
                     }
                 }
 

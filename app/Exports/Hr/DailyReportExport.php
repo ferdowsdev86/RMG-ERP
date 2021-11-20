@@ -32,7 +32,15 @@ class DailyReportExport implements FromView, WithHeadingRow
         }
 
         if($this->report == 'employee'){
-            return view('hr.reports.daily_activity.export.employee', $fields);
+            return view('hr.reports.daily_activity.attendance.employee', $fields);
+        }
+
+        if($this->report == 'present'){
+            return view('hr.reports.daily_activity.attendance.present', $fields);
+        }
+
+        if($this->report == 'ot_analysis'){
+            return view('hr.reports.summary.ot_analysis_summary', $fields);
         }
 
     }

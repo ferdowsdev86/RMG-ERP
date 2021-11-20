@@ -92,6 +92,7 @@ class ReservationSummaryController extends Controller
 		// dd($months);
 
  		$mornthYear = collect($mornthYear)->map(function($q){
+      // dd($q);
  			// $q->month_year=($q->order_mon."'".substr($q->order_year, -2));
  			$q->monthyear=($q->order_mon."-".$q->order_year);
  			unset($q->order_mon, $q->order_year);

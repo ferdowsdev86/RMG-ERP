@@ -778,11 +778,10 @@
                         $('#content-result-drawer').html(data);
                     }
                 });
-<<<<<<< HEAD
                 viewletter($(this).data('id'));
             }  
      
-    });
+    // });
 
     function viewletter(id = null) {
          console.log('ok2');
@@ -808,10 +807,7 @@
 </script>
 @endpush
 @endsection
-
-
-=======
-            }
+            {{-- } --}}
             // $('#reportType').on("change", function(){
             //     var type = $(this).val();
             //     // console.log(type);
@@ -826,8 +822,8 @@
             //         $('#reportGroup').val('as_section_id');
             //     }
             // });
-
+{{-- 
         </script>
     @endpush
-@endsection
->>>>>>> 876c61cd6ca605705364f2966186af2dc0244dd4
+@endsection --}}
+

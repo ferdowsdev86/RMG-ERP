@@ -36,8 +36,10 @@ class LeaveLogController extends Controller
         {
             $earned_due = 0;
         }
-
-    	$leaves = $this->leaves($info, $request->year);
+        $leaves = [];
+        if($info != null){
+    	   $leaves = $this->leaves($info, $request->year);
+        }
 
 
 
@@ -61,7 +63,6 @@ class LeaveLogController extends Controller
 
     public function leaves($info = null, $year = null)
     {
-        
     	$leaves = array();
         if($year < date('Y', strtotime($info->doj))){
             return $leaves;

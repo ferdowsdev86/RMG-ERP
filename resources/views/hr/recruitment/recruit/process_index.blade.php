@@ -217,9 +217,9 @@
                 {
                     // console.log(res);
                     $.notify(res.msg,res.status);
-                    if(res.status === 'success'){
-                        window.location.reload();
-                    }
+                    // if(res.status === 'success'){
+                    //     window.location.reload();
+                    // }
                     
                 },
                 error: function (reject) {
@@ -233,6 +233,9 @@
         $.when.apply(null, promises).done(function() {
             
             $('.app-loader').hide();
+            setTimeout(function(){
+                window.location.reload();
+            },1000);
         });
     }
     $(document).on("change",'#report_type', function(){

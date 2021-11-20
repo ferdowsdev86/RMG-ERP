@@ -1742,6 +1742,8 @@ Route::get('hr/preview/maternity-benefits/{id}', 'Hr\Operation\MaternityPaymentC
 Route::get('hr/preview/end-of-job-benefits/{id}', 'Hr\Payroll\BenefitsCalculationController@previewBenefits');
 Route::get('hr/preview/partial-salary', 'Hr\Reports\SalaryReportController@previewSalary');
 
+
 // approval process
 Route::resource('hr/administrator/approval-process', 'ApprovalProcessController');
 Route::get('hr/administrator/approval-process-list', 'ApprovalProcessController@list');
+

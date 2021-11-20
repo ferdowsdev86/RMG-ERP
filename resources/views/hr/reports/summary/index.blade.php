@@ -778,6 +778,7 @@
                         $('#content-result-drawer').html(data);
                     }
                 });
+
             }
             // $('#reportType').on("change", function(){
             //     var type = $(this).val();
@@ -797,3 +798,4 @@
         </script>
     @endpush
 @endsection
+

@@ -43,16 +43,8 @@ class PartialSalarySheetController extends Controller
     public function index()
     {
 
-// $x= DB::select('call get_unit_name_by_id()');
-// // return $x;
-//              $x=$x[0];
-//              $x=collect($x)->pluck('hr_unit_name')->first();
-//              // ->first();
-               
-//                 // ->pluck('hr_unit_name')
-//                 // ->first();
-// dd($x);
-        // dd('ddd');
+
+
         if(auth()->user()->hasRole('Buyer Mode')){
             return redirect('hrm/operation/salary-sheet');
         }

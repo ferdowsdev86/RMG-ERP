@@ -68,7 +68,10 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/import/ilc/btb_asset/{id}/edit', 'Commercial\Import\ILC\BTBAssetController@editForm');
 	Route::post('commercial/import/ilc/btb_asset_update', 'Commercial\Import\ILC\BTBAssetController@assetUpdate');
 
+  });
+
 	/*----------- Import Data Entry Routes -------------------*/
+
 	Route::group(['prefix' => 'commercial/import/import_data', 'namespace' => 'Commercial\Import\ImportData'], function(){
 
 		Route::get('entry', 'ImportDataController@showForm');
@@ -103,7 +106,8 @@ Route::group(['prefix' => 'commercial'], function(){
 
 
 	/*-------shipment status--------*/
-	Route::group(['prefix' => 'commercial/shipment/','namespace' => 'Commercial\Shipment'], function(){
+	Route::group(['prefix' => 'commercial/shipment/',
+		'namespace' => 'Commercial\Shipment'], function(){
 		Route::get('/','ShipmentController@index');
 		Route::get('/details','ShipmentController@shipmentDetails');
 		Route::get('/pi/{id}','ShipmentController@piShipment');
@@ -706,6 +710,9 @@ Route::group(['prefix' => 'commercial'], function(){
 			Route::get('load-data-others-pi-entry', 'AssetOtherPIEntryController@loadData');
 			Route::post('others-pi-entry-delete', 'AssetOtherPIEntryController@deleteOthersPi');
 		});
+
+
+
 	});
 
 	// bill of entry section
@@ -869,7 +876,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::post('comm_shipment_query_print_page', 'ShipmentQueryController@print');
 
 
-	});
+	 });
 
 
 	//--EXPORT-Sales Contract
@@ -881,4 +888,4 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/export/file_profile/{file_id}/{sc_id}', 'Commercial\Export\ExportLc\FileProfileController@fileProfileView');
 	Route::get('commercial/export/file_profile/btb_data', 'Commercial\Export\ExportLc\FileProfileController@btbData');
 
-});
+// });

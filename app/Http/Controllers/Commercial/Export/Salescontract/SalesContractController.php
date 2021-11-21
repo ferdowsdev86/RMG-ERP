@@ -287,6 +287,7 @@ class SalesContractController extends Controller
 
 	# Contract Sales list
     public function salesContractList(){
+      // dd('hi');
 
 		$buyer=Buyer::pluck('b_name','b_id');
 		$bank=Bank::pluck('bank_name','id');

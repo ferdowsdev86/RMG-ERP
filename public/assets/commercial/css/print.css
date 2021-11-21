@@ -1,0 +1,13 @@
+@media print {
+  @page {
+    margin-top: 2cm;
+    margin-bottom: 2cm;
+    margin-left: 2cm;
+    margin-right: 2cm;
+  } 
+    a[href*='//']:after {
+        content:" (" attr(href) ") ";
+        color: $primary;
+    }
+
+}

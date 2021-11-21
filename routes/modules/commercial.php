@@ -1,16 +1,21 @@
 <?php
 // Route::get('/','Commercial\DashboardController@index');
 
+	// Route::get('commercial/import/pi/master_fabric', 'Commercial\Import\PI\PiMasterFabricController@showForm');
+
+
 #--------- Dashboard ------------------ #
 // Route::group(['middleware' => ['role:Super Admin']], function () {
 Route::group(['prefix' => 'commercial'], function(){
+	// Route::group(['prefix' => 'commercial'], function(){
 
 	// Route::get('commercial/dashboard','Commercial\DashboardController@index');
 	Route::get('/','Commercial\DashboardController@index');
 
 	#--------- Import ------------------ #
 	// PI Master_Fabric / Accessories file assign by commercial
-	Route::get('commercial/import/pi/master_fabric', 'Commercial\Import\PI\PiMasterFabricController@showForm');
+	Route::get('/import/pi/master_fabric', 'Commercial\Import\PI\PiMasterFabricController@showForm');
+
 	Route::get('commercial/import/pi/get_order_list', 'Commercial\Import\PI\PiMasterFabricController@getOrderList');
 
 	Route::get('commercial/import/pi/get_file_list', 'Commercial\Import\PI\PiMasterFabricController@getFileList');
@@ -19,6 +24,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/import/pi/get_order_list_by_file', 'Commercial\Import\PI\PiMasterFabricController@getOrderListByFile');
 
 	Route::get('commercial/import/pi/get_bom_info', 'Commercial\Import\PI\PiMasterFabricController@getBomInfo');
+
 	Route::post('commercial/import/pi/master_fabric', 'Commercial\Import\PI\PiMasterFabricController@saveForm');
 
 	Route::get('commercial/import/pi/master_fabric_list', 'Commercial\Import\PI\PiMasterFabricController@piList');
@@ -824,7 +830,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	// PI forwarding
 
-	Route::get('commercial/import/pi/pi_forwarding', 'Commercial\Import\PI\PiForwardingController@showForm');
+	Route::get('/import/pi/pi_forwarding', 'Commercial\Import\PI\PiForwardingController@showForm');
 	Route::get('commercial/import/pi/pi_forwarding/edit/{id}', 'Commercial\Import\PI\PiForwardingController@edit');
 	Route::post('commercial/import/pi/pi_forwarding', 'Commercial\Import\PI\PiForwardingController@saveForm');
 	Route::post('commercial/import/pi/pi-forwarding-update', 'Commercial\Import\PI\PiForwardingController@update');

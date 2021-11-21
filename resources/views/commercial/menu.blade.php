@@ -15,8 +15,8 @@
         </script>
         <!-- Left sidebar menu start-->
         <ul class="nav nav-list">
-            <li class="{{ menuActive('commercial/dashboard') }}">
-                <a href="{{ url('commercial/dashboard') }}"><i class="menu-icon fa fa-home"></i>
+            <li class="{{ menuActive('/commercial') }}">
+                <a href="{{ url('/commercial') }}"><i class="menu-icon fa fa-home"></i>
                     <span class="menu-text"> Commercial Dashboard</span>
                 </a>
                 <b class="arrow"></b>

@@ -452,7 +452,7 @@
                         }
                     });
                 } else {
-                    $('.tr_booking_id_' + booking_id).remove();
+                    $('.tr_booking_id_' + id).remove();
                     booking_list = jQuery.grep(booking_list, function (value) {
                         return value != booking_id + '_' + supplier_id;
                     });

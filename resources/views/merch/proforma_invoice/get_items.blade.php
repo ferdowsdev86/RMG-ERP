@@ -1,7 +1,7 @@
 
   {{-- <tbody> --}}
   	@foreach($pi as $BookingInfo)
-    <tr class="row-t tr_booking_id_{{$BookingInfo->mr_booking_id}}">
+    <tr class="row-t tr_booking_id_{{$BookingInfo->id}}">
 
 		<td  class="vertical-align-center">{{$BookingInfo->mr_booking_id}}
         </td>

@@ -29,6 +29,11 @@ p.search-title{
 .pricing-box:hover{
     cursor: pointer;
 }
+.iq-timeline li {
+    width: 100%;
+    height: auto;
+    clear: both;
+}
 .cursor-pointer{
     cursor: pointer;
 }
@@ -1477,6 +1482,76 @@ font-size: 20px !important;
 
 .icon-color-orderTOpo {
 color:#2fa360 ;
+}
+/*right click*/
+.context-menu ul{ 
+    z-index: 1000;
+    position: absolute;
+    overflow: hidden;
+    border: 1px solid #CCC;
+    white-space: nowrap;
+    font-family: sans-serif;
+    background: #FFF;
+    color: #333;
+    border-radius: 5px;
+    padding: 0;
+    box-shadow: 2px 4px 4px 0px;
+}
+.context-menu:before {
+  content: "";
+  position: absolute;
+  border-color: rgba(194, 225, 245, 0);
+  border: solid transparent;
+  border-bottom-color: white;
+  border-width: 11px;
+  margin-left: -10px;
+  top: -17px;
+  right: -21px;
+  z-index: 1;
+} 
+.popover{
+    position: absolute;
+    will-change: transform;
+    width: 250px;
+}
+.popover-left{
+    transform: translate3d(80px, -20px, 0px);
+    top: 0px;
+    left: 0;
+}
+.popover-right{
+    transform: translate3d(-260px, -20px, 0px);
+    top: 0px;
+    right: 0;
+}
+.context-menu:after {
+    content: "";
+    position: absolute;
+    right: -20px;
+    top: -17px;
+    width: 0;
+    height: 0;
+    border: solid transparent;
+    border-width: 10px;
+    border-bottom-color: #2B1A41;
+    z-index: 0;
+}
+/* Each of the items in the list */
+.context-menu ul li {
+    padding: 5px 12px;
+    cursor: pointer;
+    list-style-type: none;
+}
+.context-menu ul li:hover {
+    background-color: #DEF;
+}
+.arrows-context{
+    font-size: 13px;
+    display: block;
+}
+
+.arrows-context i{
+    font-size: 21px;
 }
 
 .icon-color-delete {

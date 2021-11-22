@@ -51,14 +51,15 @@ class LoadVsCapacity extends Controller
 		$order = collect($getOrder)->groupBy('month_yr', true)
 	         ->map(function($q){
 					return $q->groupBy('b_name', true)
-			->map(function($x){
-					return $x->groupBy('prd_type_name', true)	
+			// ->map(function($x){
+			// 		return $x->groupBy('prd_type_name', true)	
 						->map(function($buyer){
 							return (object)[
-								'order_qty' => round(collect($buyer)->sum('order_qty')/1000,2)
+								'order_qty' => round(collect($buyer)->sum('order_qty'))
+								// 'order_qty' => round(collect($buyer)->sum('order_qty')/1000,2)
 							];
 						});
-					});
+					// });
 				});		   
 
 				   // dd($order);   
@@ -69,8 +70,10 @@ class LoadVsCapacity extends Controller
 					return $q->groupBy('b_name', true)
 						->map(function($buyer){
 							return (object)[
-								'total_res_qty' => round(collect($buyer)->sum('res_quantity')/1000,2),
-								'res_sah' => round(collect($buyer)->sum('res_sah')/1000,2)
+								'total_res_qty' => round(collect($buyer)->sum('res_quantity')),
+								// 'total_res_qty' => round(collect($buyer)->sum('res_quantity')/1000,2),
+								'res_sah' => round(collect($buyer)->sum('res_sah'))
+								// 'res_sah' => round(collect($buyer)->sum('res_sah')/1000,2)
 							];
 						});
 				});
@@ -79,21 +82,46 @@ class LoadVsCapacity extends Controller
 				->map(function($q){
 					return (object)[
 						// 'month' => $q->month_yr,
-						'totalQty' => round(collect($q)->sum('res_quantity')/1000,2)
+						// 'totalQty' => round(collect($q)->sum('res_quantity')/1000,2),
+						'totalQty' => round(collect($q)->sum('res_quantity')),
+						// 'totalsah' => round(collect($q)->sum('res_sah')/1000,2)
+						'totalsah' => round(collect($q)->sum('res_sah'))
 					];
 				});
 
+				// dd($getResvation,$totalRes);
+
 	$totalOrder = collect($getOrder)->groupBy('month_yr', true)
 				->map(function($q){
-					$totalOrderSmv = $q->sum(function ($s) {
-                        return ($s->order_qty * $s->stl_smv)/1000;
+					$totalOrderSah = $q->sum(function ($s) {
+                        return (($s->order_qty * $s->stl_smv)/60);
+                        // return (($s->order_qty * $s->stl_smv)/60)/1000;
                     });
+
 					return (object)[
 						// 'month' => $q->month_yr,
-						'totalOrderQty' => round(collect($q)->sum('order_qty')/1000,2),
-						'totalOrderSah' => round($totalOrderSmv,2)
+						// 'totalOrderQty' => round(collect($q)->sum('order_qty')/1000,2),
+						'totalOrderQty' => collect($q)->sum('order_qty'),
+						'totalOrderSah' => round($totalOrderSah,2)
 					];
 				});			
+
+
+					$capacity2= DB::table('factory_caticity as a')
+				           ->select('c.hr_unit_short_name',DB::raw('concat(a.year,a.month) as month_yr'),//'month','year',
+                            DB::raw('(((a.working_hour*a.working_day*a.manpower*60)*a.effecienty)/100)/a.avg_smv as capacity1'))
+				            ->leftJoin('hr_unit as c','a.hr_unit_id','=','c.hr_unit_id')
+				           ->where('c.hr_unit_short_name','=',$request->unit)
+                           ->get();
+
+                $capacity=collect($capacity2)->groupBy('month_yr', true)
+                          ->map(function($q){
+                          	// echo  $q[0]->capacity;
+
+                          	return (object)[
+						'total_capacity' =>collect($q)->sum('capacity1')
+					             ];
+                          });
 
 
 				  // dd($request->all());
@@ -106,7 +134,7 @@ class LoadVsCapacity extends Controller
            
 
 
-    return view('merch.report.loadvscapacity',compact('buyers','data','order','totalRes','totalOrder','unit'));
+    return view('merch.report.loadvscapacity',compact('buyers','data','order','totalRes','totalOrder','unit','capacity'));
 
 	}
 
@@ -116,7 +144,7 @@ class LoadVsCapacity extends Controller
 
 		$monthlyOrder=DB::table('mr_order_entry as a')
 		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no', 'c.stl_smv',DB::raw('0 as styleCM '),
-			'a.pcd','a.order_year',
+			'a.pcd',DB::raw('substring(a.order_year,3,2) as order_year'),
 		\DB::raw('(CASE 
             WHEN a.order_month = "1" THEN "Jan" 
             WHEN a.order_month = "2" THEN "Feb" 
@@ -152,7 +180,7 @@ class LoadVsCapacity extends Controller
 
 		// ,'a.order_id','c.stl_id'
 
-		  // dd($request->all(),$monthlyOrder);
+		  // dd($monthlyOrder);
 
 		$MonthlyOracleOrders=DB::table('mbm_orders as a')
          ->select('a.company','a.mbm_order as order_code','a.qty as order_qty','a.gdd as order_delivery_date','a.ssn as se_name','a.br1 as stl_no','a.smv as stl_smv','a.pcd','a.yr as order_year','a.mon as order_mon','a.byr as b_name','a.cm as styleCM',
@@ -203,34 +231,39 @@ class LoadVsCapacity extends Controller
 		 // dd($monthlyOrder);
 
 		$monthlyOrder = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob,$washCost){
-			 $q->styleCM =  $q->styleCM != null?$q->styleCM:($styleFob[$q->stl_id]->styleCM??0);
+			$q->styleCM =  $q->styleCM != null?$q->styleCM:($styleFob[$q->stl_id]->styleCM??0);
 			$q->styleFob = $styleFob[$q->stl_id]->styleFob??0;
 			$q->orderCM = $orderFob[$q->stl_id]->orderCM??0;
 			$q->orderFob = $orderFob[$q->stl_id]->orderFob??0;
 			$q->stylewashcm = $washCost[$q->stl_id]->unit_price??0;
 			return $q;
 		});
+		
 
 		// $monthlyOrder = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob,$washCost){
 		// 	$q->CM = $styleFob[$q->stl_id]->styleCM??0;
 		// 	return $q;
 		// });
 
-		 // dd($monthlyOrder);
-		
+		$totalOrder = collect($monthlyOrder)->sum('order_qty');
+		// dd($totalSum);
 
-    $Ordermap = collect($monthlyOrder)->groupBy('order_year', true)
-				->map(function($q){
-					return (object)[
-						// 'month' => $q->month_yr,
-						'totalOrderQty' => collect($q)->sum('order_qty')
-					];
-				});	
+ //    $Ordermap = collect($monthlyOrder)->groupBy('order_year', true)
+	// 			->map(function($q){
+	// 				return (object)[
+	// 					// 'month' => $q->month_yr,
+	// 					'totalOrderQty' => collect($q)->sum('order_qty')
+	// 				];
+	// 			});	
+
+	// 			// dd($Ordermap);
 
 				
  
 
-	$totalOrder=collect($Ordermap)->pluck('totalOrderQty')->first();
+	// $totalOrder=collect($Ordermap)->pluck('totalOrderQty')->first();
+
+	// dd($totalOrder);
 
 		$unit=DB::table('hr_unit')->where('hr_unit_short_name','=',$request->unit)->first();
 

@@ -81,6 +81,7 @@ class ReportController extends Controller
 
     public function monthlyOT(Request $request)
     {
+
         $unitList = Unit::whereIn('hr_unit_id', auth()->user()->unit_permissions())
                 ->orderBy('hr_unit_name', 'desc')->pluck('hr_unit_short_name','hr_unit_id');
         unset($unitList[4], $unitList[5]);
@@ -514,7 +515,7 @@ class ReportController extends Controller
     
 
 
-    public function otEmpAttendance($unit = null, $date = null, $ot)
+    public function otEmpAttendance($unit = null, $date = null, $ot=null)
     {
 		$tablename = get_att_table($unit).' AS a';
 		

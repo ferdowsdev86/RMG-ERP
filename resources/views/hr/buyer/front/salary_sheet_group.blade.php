@@ -23,6 +23,7 @@
         $salmonth = date_to_bn_month($pageHead->for_date);
         $totalPayable = 0;
         $attendanceBonus = 0;
+        $totalSalaryAdjust = 0;
         // dd($locationDataSet);
     @endphp
     <?php $j=1;?>
@@ -426,7 +427,44 @@
                                                     </span>
 
                                                 </p>
+                                                @php
+                                                    $salaryAdjustAmount = 0;$bonusAdjustAmount = 0;
+                                                @endphp
+                                                @if(isset($salaryAdjust[$list->associate_id][3]))
+                                                <p style="margin:0;padding:0">
+                                                    @php 
+                                                        $salaryAdjustAmount = $salaryAdjust[$list->associate_id][3]->sum;
+                                                    @endphp
+                                                    <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">বর্ধিত বেতন সমন্বয়</span>
+                                                    <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
+                                                    </span>
+                                                    <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
+                                                        <font style="color:hotpink">
+                                                            {{ eng_to_bn(number_format($salaryAdjustAmount, 2) ??'0.00') }}
+                                                        </font>
+                                                    </span>
 
+                                                </p>
+                                                @endif
+                                                @if(isset($salaryAdjust[$list->associate_id][4]))
+                                                    <p style="margin:0;padding:0">
+                                                        @php 
+                                                            $bonusAdjustAmount = $salaryAdjust[$list->associate_id][4]->sum;
+                                                        @endphp
+                                                        <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">বর্ধিত বোনাস সমন্বয়</span>
+                                                        <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
+                                                        </span>
+                                                        <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
+                                                            <font style="color:hotpink">
+                                                                {{ eng_to_bn(number_format($bonusAdjustAmount, 2) ??'0.00') }}
+                                                            </font>
+                                                        </span>
+
+                                                    </p>
+                                                @endif
+                                                @php
+                                                    $totalSalaryAdjust += ($salaryAdjustAmount + $bonusAdjustAmount); 
+                                                @endphp
                                                 <p style="margin:0;padding:0">
 
                                                     <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">ছুটি সমন্বয়</span>
@@ -441,7 +479,7 @@
                                             <td style="text-align: center;">
                                                 @php
                                                     $loc_emp++;
-                                                    $totalSalary = ($list->total_payable);
+                                                    $totalSalary = ($list->total_payable+$salaryAdjustAmount + $bonusAdjustAmount);
                                                     $loc_sal = $loc_sal+$totalSalary;
 
                                                 @endphp
@@ -537,8 +575,8 @@
                         </p>
                     </td>
                     @php
-
-                        $fraction = ($pageHead->totalSalary + $pageHead->totalAdvanceAmount) - ($totalPayable + $pageHead->totalOTAmount +$attendanceBonus);
+                        $totalSalaryAd = $pageHead->totalSalary + $totalSalaryAdjust;
+                        $fraction = ($totalSalaryAd + $pageHead->totalAdvanceAmount) - ($totalPayable + $pageHead->totalOTAmount +$attendanceBonus);
                         $fraction = $fraction<0?0:$fraction;
                         $fraction = number_format((float)$fraction, 2, '.', '');
                     @endphp
@@ -554,7 +592,7 @@
                     @endif
                     <td style="width:25%; text-align:right;">
                         <p style="margin:0;padding: 0"><strong>সর্বমোট টাকার পরিমানঃ </strong>
-                            {{ Custom::engToBnConvert(bn_money($pageHead->totalSalary)) }}
+                            {{ Custom::engToBnConvert(bn_money($totalSalaryAd)) }}
                         </p>
                     </td>
                     

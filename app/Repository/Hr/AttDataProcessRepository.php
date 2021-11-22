@@ -138,47 +138,60 @@ class AttDataProcessRepository
                         }
                     }
 
-                    $shift= DB::table("hr_shift_roaster")
-                    ->where('shift_roaster_month', $month)
-                    ->where('shift_roaster_year', $year)
-                    ->where("shift_roaster_user_id", $as_info->as_id)
-                    ->select([
-                        $day_num,
-                        'hr_shift.hr_shift_name',
-                        'hr_shift.hr_shift_id',
-                        'hr_shift.hr_shift_start_time',
-                        'hr_shift.hr_shift_end_time',
-                        'hr_shift.hr_shift_code',
-                        'hr_shift.hr_shift_break_time',
-                        'hr_shift.hr_shift_night_flag',
-                        'hr_shift.bill_eligible'
-
-                    ])
-                    ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
-                        $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
-                        $q->where('hr_shift.hr_shift_unit_id', $unitId);
-                    })
-                    ->orderBy('hr_shift.hr_shift_id', 'desc')
-                    ->first();
-
-                    if(!empty($shift) && $shift->$day_num != null){
-                        $shift_name= $shift->hr_shift_name;
-                        $shift_code= $shift->hr_shift_code;
-                        $shift_start_time= $shift->hr_shift_start_time;
-                        $shift_end_time= $shift->hr_shift_end_time;
-                        $shift_break_time= $shift->hr_shift_break_time;
-                        $shift_night_flag = $shift->hr_shift_night_flag;
-                        $billEligible = $shift->bill_eligible;
+                    $getShift = $this->shiftRepository->getEmployeeShiftByDate($as_info->associate_id, $today);
+                    $shift = $getShift->time;
+                    $shift_name         = $shift->hr_shift_name;
+                    $shift_code         = $shift->hr_shift_code;
+                    $shift_start_time   = $shift->hr_shift_start_time;
+                    $shift_end_time     = $shift->hr_shift_end_time;
+                    $shift_break_time   = $shift->hr_shift_break_time;
+                    $shift_night_flag   = $shift->hr_shift_night_flag;
+                    $intimeRange        = (int)$shift->intime_range??4;
+                    $billEligible       = '';
+                    if($intimeRange < 1){
+                        $intimeRange = 4;
                     }
-                    else{
-                        $shift_name= $as_info->shift['hr_shift_name'];
-                        $shift_code= $as_info->shift['hr_shift_code'];
-                        $shift_start_time= $as_info->shift['hr_shift_start_time'];
-                        $shift_end_time= $as_info->shift['hr_shift_end_time'];
-                        $shift_break_time= $as_info->shift['hr_shift_break_time'];
-                        $shift_night_flag = $as_info->shift['hr_shift_night_flag'];
-                        $billEligible = $as_info->shift['bill_eligible'];
-                    }
+                    // $shift= DB::table("hr_shift_roaster")
+                    // ->where('shift_roaster_month', $month)
+                    // ->where('shift_roaster_year', $year)
+                    // ->where("shift_roaster_user_id", $as_info->as_id)
+                    // ->select([
+                    //     $day_num,
+                    //     'hr_shift.hr_shift_name',
+                    //     'hr_shift.hr_shift_id',
+                    //     'hr_shift.hr_shift_start_time',
+                    //     'hr_shift.hr_shift_end_time',
+                    //     'hr_shift.hr_shift_code',
+                    //     'hr_shift.hr_shift_break_time',
+                    //     'hr_shift.hr_shift_night_flag',
+                    //     'hr_shift.bill_eligible'
+
+                    // ])
+                    // ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
+                    //     $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
+                    //     $q->where('hr_shift.hr_shift_unit_id', $unitId);
+                    // })
+                    // ->orderBy('hr_shift.hr_shift_id', 'desc')
+                    // ->first();
+
+                    // if(!empty($shift) && $shift->$day_num != null){
+                    //     $shift_name= $shift->hr_shift_name;
+                    //     $shift_code= $shift->hr_shift_code;
+                    //     $shift_start_time= $shift->hr_shift_start_time;
+                    //     $shift_end_time= $shift->hr_shift_end_time;
+                    //     $shift_break_time= $shift->hr_shift_break_time;
+                    //     $shift_night_flag = $shift->hr_shift_night_flag;
+                    //     $billEligible = $shift->bill_eligible;
+                    // }
+                    // else{
+                    //     $shift_name= $as_info->shift['hr_shift_name'];
+                    //     $shift_code= $as_info->shift['hr_shift_code'];
+                    //     $shift_start_time= $as_info->shift['hr_shift_start_time'];
+                    //     $shift_end_time= $as_info->shift['hr_shift_end_time'];
+                    //     $shift_break_time= $as_info->shift['hr_shift_break_time'];
+                    //     $shift_night_flag = $as_info->shift['hr_shift_night_flag'];
+                    //     $billEligible = $as_info->shift['bill_eligible'];
+                    // }
 
                     $shift_start = $punch_date." ".$shift_start_time;
                     $shift_end = $punch_date." ".$shift_end_time;
@@ -344,47 +357,47 @@ class AttDataProcessRepository
                         }
                             
                         // return $day_num;
-                        $shift= DB::table("hr_shift_roaster")
-                        ->where('shift_roaster_month', $month)
-                        ->where('shift_roaster_year', $year)
-                        ->where("shift_roaster_user_id", $as_info->as_id)
-                        ->orderBy('shift_roaster_id', "DESC")
-                        ->select([
-                            $day_num,
-                            'hr_shift.hr_shift_start_time',
-                            'hr_shift.hr_shift_end_time',
-                            'hr_shift.hr_shift_name',
-                            'hr_shift.hr_shift_code',
-                            'hr_shift.hr_shift_night_flag',
-                            'hr_shift.hr_shift_break_time',
-                            'hr_shift.bill_eligible'
-                        ])
-                        ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
-                            $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
-                            $q->where('hr_shift.hr_shift_unit_id', $unitId);
-                        })
-                        ->orderBy('hr_shift.hr_shift_id', 'desc')
-                        ->first();
+                        // $shift= DB::table("hr_shift_roaster")
+                        // ->where('shift_roaster_month', $month)
+                        // ->where('shift_roaster_year', $year)
+                        // ->where("shift_roaster_user_id", $as_info->as_id)
+                        // ->orderBy('shift_roaster_id', "DESC")
+                        // ->select([
+                        //     $day_num,
+                        //     'hr_shift.hr_shift_start_time',
+                        //     'hr_shift.hr_shift_end_time',
+                        //     'hr_shift.hr_shift_name',
+                        //     'hr_shift.hr_shift_code',
+                        //     'hr_shift.hr_shift_night_flag',
+                        //     'hr_shift.hr_shift_break_time',
+                        //     'hr_shift.bill_eligible'
+                        // ])
+                        // ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
+                        //     $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
+                        //     $q->where('hr_shift.hr_shift_unit_id', $unitId);
+                        // })
+                        // ->orderBy('hr_shift.hr_shift_id', 'desc')
+                        // ->first();
 
-                        if(!empty($shift) && $shift->$day_num != null){
-                            $shift_name= $shift->hr_shift_name;
-                            $shift_code_new= $shift->hr_shift_code;
-                            $shift_start_time= $shift->hr_shift_start_time;
-                            $shift_end_time= $shift->hr_shift_end_time;
-                            $shift_night_flag= $shift->hr_shift_night_flag;
-                            $shift_break_time = $shift->hr_shift_break_time;
-                            $billEligible = $shift->bill_eligible;
-                        }
-                        else{
-                            $defaultshift = $as_info->shift;
-                            $shift_name= $defaultshift['hr_shift_name'];
-                            $shift_code_new= $defaultshift['hr_shift_code'];
-                            $shift_start_time= $defaultshift['hr_shift_start_time'];
-                            $shift_end_time= $defaultshift['hr_shift_end_time'];
-                            $shift_night_flag= $defaultshift['hr_shift_night_flag'];
-                            $shift_break_time = $defaultshift['hr_shift_break_time'];
-                            $billEligible = $defaultshift['bill_eligible'];
-                        }
+                        // if(!empty($shift) && $shift->$day_num != null){
+                        //     $shift_name= $shift->hr_shift_name;
+                        //     $shift_code_new= $shift->hr_shift_code;
+                        //     $shift_start_time= $shift->hr_shift_start_time;
+                        //     $shift_end_time= $shift->hr_shift_end_time;
+                        //     $shift_night_flag= $shift->hr_shift_night_flag;
+                        //     $shift_break_time = $shift->hr_shift_break_time;
+                        //     $billEligible = $shift->bill_eligible;
+                        // }
+                        // else{
+                        //     $defaultshift = $as_info->shift;
+                        //     $shift_name= $defaultshift['hr_shift_name'];
+                        //     $shift_code_new= $defaultshift['hr_shift_code'];
+                        //     $shift_start_time= $defaultshift['hr_shift_start_time'];
+                        //     $shift_end_time= $defaultshift['hr_shift_end_time'];
+                        //     $shift_night_flag= $defaultshift['hr_shift_night_flag'];
+                        //     $shift_break_time = $defaultshift['hr_shift_break_time'];
+                        //     $billEligible = $defaultshift['bill_eligible'];
+                        // }
 
                         
                         $last_punch= DB::table($tableName)
@@ -401,6 +414,19 @@ class AttDataProcessRepository
                                 $punch_date = $check_time->copy()->subDays(1)->format('Y-m-d');
                             }
                         }
+                        $getShift = $this->shiftRepository->getEmployeeShiftByDate($as_info->associate_id, $punch_date);
+                        $shift = $getShift->time;
+                        $shift_name         = $shift->hr_shift_name;
+                        $shift_code         = $shift->hr_shift_code;
+                        $shift_start_time   = $shift->hr_shift_start_time;
+                        $shift_end_time     = $shift->hr_shift_end_time;
+                        $shift_break_time   = $shift->hr_shift_break_time;
+                        $shift_night_flag   = $shift->hr_shift_night_flag;
+                        $intimeRange        = (int)$shift->intime_range??4;
+                        $billEligible       = '';
+                        if($intimeRange < 1){
+                            $intimeRange = 4;
+                        }
 
                         $shift_start = $punch_date." ".$shift_start_time;
                         $shift_end = $punch_date." ".$shift_end_time;
@@ -416,14 +442,14 @@ class AttDataProcessRepository
 
                         //shift start range
                         $shift_start_begin_new = $shift_in_time_new->copy()->subHours(2); // 2 hour
-                        $shift_start_end_new = $shift_in_time_new->copy()->addHours(4); //4 hour
+                        $shift_start_end_new = $shift_in_time_new->copy()->addHours($intimeRange); //4 hour
                         //shift end rage
                         $shift_end_begin_new = $shift_start_end_new->copy()->addSeconds(1); // after 4 hour
                         // $shift_end_end= $shift_out_time_new+28800; // 8 hour OT calculate in previous system
                         // $shift_end_end= $shift_end_begin+68399; // 18 hour 59 minute 59 second
                         $shiftDiffNew = strtotime($shift_out_time_new) - strtotime($shift_in_time_new); //total shift time
-                        $totalShiftDiffNew = $shiftDiffNew + ($shift_break_time*60) + 7500; // 7500 = 2:05 extra allow time 
-                        $otAllow = 90000 - $totalShiftDiffNew; //86400 = 25 hour
+                        $totalShiftDiffNew = $shiftDiffNew + ($shift_break_time*60); // extra allow time 
+                        $otAllow = 86400 - $totalShiftDiffNew; //86400 = 24 hour
                         // $otAllow = 46000 - ($shift_break_time*60);// 13- hour 00 minute 00 second
                         $shift_end_end_new = $shift_out_time_new->copy()->addSeconds($otAllow);
                         if($checkHolidayFlag == 1){

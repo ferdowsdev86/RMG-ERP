@@ -333,6 +333,7 @@ class PartialSalaryRepository
     	$totalPayable = ceil((float)($this->structure['salary_payable'] + $otAmount + $addAmount - $partialAmount));
 
     	$this->structure['stamp'] = $totalPayable > 1000?10:0;
+        $this->structure['salary_payable'] = $this->structure['salary_payable'] - $this->structure['stamp'];
     	$this->structure['total_payable']  = $totalPayable - $this->structure['stamp']; 
     	$this->structure['cash_payable']  = $this->structure['total_payable']; 
 

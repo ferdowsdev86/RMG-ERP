@@ -62,6 +62,15 @@
                                                  <strong>{{ $message }}</strong>
                                              </span>
                                            @enderror
+                                           <div class="form-group has-float-label has-required">
+                                              <input type="text" class="form-control @error('bangla_name') is-invalid @enderror" id="bangla-info" name="bangla_name" placeholder="Type Bangla Name" value="{{ $worker->bangla_name??'' }}" autocomplete="off" />
+                                              <label for="bangla-info">Bangla Name</label>
+                                           </div>
+                                           @error('bangla_name')
+                                             <span class="invalid-feedback" role="alert">
+                                                 <strong>{{ $message }}</strong>
+                                             </span>
+                                           @enderror
 
                                            <div class="form-group has-float-label has-required">
                                               <input type="text" class="form-control @error('worker_contact') is-invalid @enderror" id="contactNo" name="worker_contact" placeholder="Type Contact Number" value="{{ $worker->worker_contact??'' }}"  autocomplete="off" />
@@ -102,15 +111,34 @@
                                                  <strong>{{ $message }}</strong>
                                              </span>
                                            @enderror
-                                           <div class="custom-control custom-switch">
-                                              <input name="worker_ot" type="checkbox" class="custom-control-input @error('worker_ot') is-invalid @enderror" id="otHolder" value="{{ $worker->worker_ot??1 }}" @if($worker->worker_ot == 1) checked @endif>
-                                              <label class="custom-control-label" for="otHolder">OT Holder</label>
-                                           </div>
-                                           @error('worker_ot')
-                                             <span class="invalid-feedback" role="alert">
-                                                 <strong>{{ $message }}</strong>
-                                             </span>
-                                           @enderror
+                                           
+                                           <div class="form-group has-float-label select-search-group">
+                                                 {{ Form::select('education_level_id', $levelList, $worker->education_level_id, ['placeholder'=>'Select Education Level', 'id'=>'education_level_id']) }}
+                                                 <label for="education_level_id"> Education Level </label>
+                                            </div>
+                                            <div class="form-group has-float-label">
+                                                 
+                                                 <input name="education_institute_name" type="text" id="education_institute_name" placeholder="Institute Name" class="form-control" value="{{ $worker->education_institute_name }}" />
+                                                 <label for="education_institute_name">Institute Name </label>
+                                            </div>
+                                            <div class="form-group has-float-label">
+                                                  <input type="text" class="form-control @error('last_org') is-invalid @enderror" id="last-org" value="{{ $worker->last_org }}" name="last_org" placeholder="Type Last Organization Name" autocomplete="off" />
+                                                  <label for="last-org">Last Organization</label>
+                                            </div>
+                                            @error('last_org')
+                                                 <span class="invalid-feedback" role="alert">
+                                                     <strong>{{ $message }}</strong>
+                                                 </span>
+                                            @enderror 
+                                            <div class="form-group ">
+                                                <label  for="as_cv">CV Upload<span class="text-danger"> (pdf|doc|docx|jpg|jpeg|png)</span> </label>
+                                                 
+                                                 <div class="file-zone-emp">
+                                                     <input name="cv" type="file" class="" id="as_cv">
+                                                     <span id="file_upload_error5" class="red" style="display: none; font-size: 13px;">Only <strong>docx, doc, pdf, jpeg, jpg or png </strong>type file supported(<1MB).</span>
+                                                 </div>
+                                                 <p>{{ $worker->cv }}</p>
+                                            </div>
                                         </div>
                                         <!-- basic location-->
                                         <div class="col-sm-4">
@@ -241,7 +269,15 @@
                                                  <strong>{{ $message }}</strong>
                                              </span>
                                            @enderror
-                                           
+                                           <div class="custom-control custom-switch">
+                                              <input name="worker_ot" type="checkbox" class="custom-control-input @error('worker_ot') is-invalid @enderror" id="otHolder" value="{{ $worker->worker_ot??1 }}" @if($worker->worker_ot == 1) checked @endif>
+                                              <label class="custom-control-label" for="otHolder">OT Holder</label>
+                                           </div>
+                                           @error('worker_ot')
+                                             <span class="invalid-feedback" role="alert">
+                                                 <strong>{{ $message }}</strong>
+                                             </span>
+                                           @enderror
                                         </div>
                                         
                                     </div>
@@ -627,7 +663,7 @@
          
          jQuery('#saveSubmit').click(function(event) {
             var curStep = jQuery(this).closest(".setup-content"),
-              curInputs = curStep.find("input[type='hidden'],input[type='text'],input[type='email'],input[type='password'],input[type='url'],input[type='date'],input[type='checkbox'],input[type='radio'],textarea,select"),
+              curInputs = curStep.find("input[type='hidden'],input[type='text'],input[type='email'],input[type='password'],input[type='url'],input[type='date'],input[type='file'],input[type='checkbox'],input[type='radio'],textarea,select"),
               isValid = true;
             jQuery(".form-group").removeClass("has-error");
             for (var i = 0; i < curInputs.length; i++) {
@@ -696,7 +732,7 @@
 
          jQuery('#saveMedicalSubmit').click(function(event) {
             var basicId = jQuery("#basic-info"),
-               basicInputs = basicId.find("input[type='hidden'],input[type='text'],input[type='email'],input[type='password'],input[type='url'],input[type='date'],input[type='checkbox'],input[type='radio'],textarea,select");
+               basicInputs = basicId.find("input[type='hidden'],input[type='text'],input[type='email'],input[type='password'],input[type='url'],input[type='date'],input[type='file'],input[type='checkbox'],input[type='radio'],textarea,select");
 
             var curStep = jQuery(this).closest(".setup-content"),
               curMeInputs = curStep.find("input[type='hidden'],input[type='text'],input[type='email'],input[type='password'],input[type='url'],input[type='date'],input[type='checkbox'],input[type='radio'],textarea,select"),

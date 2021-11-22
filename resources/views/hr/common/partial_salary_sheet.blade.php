@@ -123,17 +123,15 @@
                 $salary_pay = number_format(($salaryDays*$perDayGross),2,".","");
             
                 $ot = number_format(($salary->ot_hour*$salary->ot_rate),2,".","");
-              
-
-
-
+                $yearMonthDay = date('Y-m-d', strtotime($salary->year.'-'.$salary->month.'-01'));
                 $total  = $salary->total_payable + $salary->stamp;
-                $adjust = $total - ($salary->salary_payable + $ot); 
+                $stamp = 0;
+                if((in_array($salary->unit_id, [2,3,8]) && $yearMonthDay > date('Y-m-d', strtotime('2021-08-31'))) || (in_array($salary->unit_id, [1,4,5]) && $yearMonthDay > date('Y-m-d', strtotime('2021-09-30')))){
+                    $stamp = $salary->stamp;
+                }
+
+                $adjust = $total - ($salary->salary_payable + $stamp + $ot);
                 $adjust = $adjust > 15?$adjust:0;
-
-
-
-
             @endphp
 
             <table border="0">

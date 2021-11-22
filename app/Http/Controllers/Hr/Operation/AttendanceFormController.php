@@ -126,13 +126,14 @@ class AttendanceFormController extends Controller
                 $unit_id='1,4,5';
             }
 
-            $data1= DB::table('hr_basic_info_view')
-                ->select('associate_id','as_name','as_doj')
-                ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-                ->whereIn('as_location_id', auth()->user()->location_permissions())
+            $data1= DB::table('hr_as_basic_info')
+                ->select('hr_as_basic_info.associate_id','hr_as_basic_info.as_name','hr_as_basic_info.as_doj', 'hr_employee_bengali.hr_bn_associate_name')
+                ->whereIn('as_unit_id', auth()->user()->unit_permissions())
+                ->whereIn('as_location', auth()->user()->location_permissions())
+                ->leftJoin('hr_employee_bengali', 'hr_as_basic_info.associate_id', 'hr_employee_bengali.hr_bn_associate_id')
                 ->whereIn('as_status',[1,6] )
                 ->when($request->location!='', function($q) use($request) {
-                    $q->where('as_location_id',$request->location);
+                    $q->where('as_location',$request->location);
                     })
                 ->when($request->area!='', function($q) use($request) {
                     $q->where('as_area_id',$request->area);
@@ -150,7 +151,7 @@ class AttendanceFormController extends Controller
 
                     $q->whereIn('associate_id',$request->as_id);
                     })
-                ->where('hr_unit_id', $request->unit)
+                ->where('as_unit_id', $request->unit)
                 ->where('as_department_id', $request->department)
                 ->get();
 

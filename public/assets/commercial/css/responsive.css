@@ -1,0 +1,141 @@
+
+.responsive-infobox .infobox{width:16.75%!important;}
+.worker-list .dataTables_info {font-size:11px !important;}
+
+@media only screen and (max-width: 1200px) {
+  .msg-photo{margin-left: 37px;}
+  .responsive-infobox .infobox{width:16.75%!important;}
+  .advance_info .dataTables_wrapper .dt-buttons{padding-left: 230px;}
+  .medical_info .dataTables_wrapper .dt-buttons{padding-left: 230px;}
+  .radio_section button{margin-right: 10px;}
+  .radio_section .col-sm-2 {
+    width: 24.666%;}
+  .infobox>.infobox-icon {width: 35px;}
+  .infobox>.infobox-icon img{width: 36px;}
+  .infobox>.infobox-data {line-height: 15px; min-width: 31px;}
+  .infobox>.infobox-data>.infobox-data-number {font-size: 13px;}
+  .infobox .infobox-content {max-width: 71px;}
+  #para .main-box {width: 19% !important;}
+  
+}
+
+@media only screen and (max-width: 1080px) {
+  .msg-photo{margin-left: 37px;}
+  .responsive-infobox .infobox{width:16.75%!important;}
+  .worker-list .dataTables_wrapper .dataTables_filter input {width: 50%;}
+  /*.worker-list .dataTables_wrapper .dataTables_info {font-size:8px;}*/
+  .worker-list .dataTables_wrapper .dataTables_info {font-size:10px; padding-left: 50px;}
+  .advance_info .dataTables_wrapper .dt-buttons{padding-left: 160px;}
+  .medical_info .dataTables_wrapper .dt-buttons{padding-left: 190px;}
+  .radio_section button{margin-right: 10px;}
+  .radio_section .col-sm-2 {width: 24.666%;}
+  .dashboard-unit-summary{height: 282px;overflow-y: auto;}
+
+  .infobox>.infobox-icon {width: 35px;}
+  .infobox>.infobox-icon img{width: 36px;}
+  .infobox>.infobox-data {line-height: 15px; min-width: 31px;}
+  .infobox>.infobox-data>.infobox-data-number {font-size: 13px;}
+  .infobox .infobox-content {max-width: 71px;}
+}
+@media only screen and (max-width: 991px) {
+  .msg-photo{margin-left: 37px;}
+  .responsive-infobox .infobox{width:33.33%!important;}
+  .advance_info .dataTables_wrapper .dt-buttons{padding-left: 130px;}
+  .medical_info .dataTables_wrapper .dt-buttons{padding-left: 130px;}
+  .worker-list .dataTables_wrapper .dataTables_info {font-size:10px; padding-left: 50px;}
+  .radio_section button{margin-right: 10px; width: 86%;}
+  .radio_section .col-sm-2 {width: 24.666%;}
+
+  .infobox>.infobox-icon {width: 35px;}
+  .infobox>.infobox-icon img{width: 36px;}
+  .infobox>.infobox-data {line-height: 15px; min-width: 83px;}
+  .infobox>.infobox-data>.infobox-data-number {font-size: 22px;}
+  .infobox .infobox-content {max-width: 140px;}
+ 
+
+}
+
+@media only screen and (max-width: 767px) {
+  .responsive-hundred{width: 100% !important;}
+  .responsive-hundred .col-sm-12{width: 100% !important;}
+  .responsive-hundred .edit_button{width: 214px;}
+  /*.worker-list .btn-group {width: 57%; padding-left: 75px;}*/
+  .employee_search{padding-left:0px !important;}
+  .advance_info .dataTables_wrapper .dt-buttons{padding-left: 0px;}
+  .medical_info .dataTables_wrapper .dt-buttons{padding-left: 0px;}
+  .worker-list .dataTables_wrapper .dataTables_info {font-size:12px; padding-right: 50px;}
+  .radio_section button{margin-right: 10px;}
+  .radio_section .col-sm-2 {
+    width: 50%;
+    float: left;
+} 
+.col-sm-12 .radio_section{
+    width: 100%
+  }
+
+  .worker_medical_edit_button{padding-left: 0px; padding-right: 0px; width: 188px;}
+  .salary_report_panel{width: 100%;}
+  .salary_report_body{overflow-x: scroll;}
+  #choice_1_div .col-sm-3{padding-bottom: 40px !important;}
+  .ot_holder_list{overflow-x: auto;}
+  .non_ot_holder_list{overflow-x: auto;}
+
+  #navbar{display: block; position: fixed; width: 100%; z-index: 9999999;}
+  #main-container{padding-top: 45px;}
+
+  #sidebar{display: block; position: fixed; z-index: 9999999;}
+
+  .body_top_menu {display: block; justify-content: center;}
+
+}
+
+@media only screen and (max-width: 	480px) {
+  .responsive-infobox .infobox{width:50%!important; text-align: center;}
+  .responsive-hundred .col-sm-12{width: 100% !important;}
+  .responsive-hundred .edit_button{width: 214px;}
+  .worker-list .btn-group {width: 70%; padding-left: 50px;}
+  /*.worker-list .btn-group {padding-left: 100px;}*/
+  #over-time-section{display: none !important;}
+  .worker-list .btn-group {width: 100%;}
+  .radio_section button{width: 100%;}
+  .radio_section .col-sm-2 {
+    width: 100%;
+}
+.col-sm-12 .radio_section{
+    width: 100%
+  }
+  .dashboard-unit-summary {
+    height: auto;}
+
+  #navbar{display: block; position: fixed; width: 100%; z-index: 9999999;}
+  #main-container{padding-top: 90px;}
+
+   #para .main-box {width: 49% !important;}
+   #para .main-box p {margin-top: 6px !important;}
+   #simple-table{overflow-x: auto; display: block;}
+
+   #sidebar{display: block; position: fixed; z-index: 9999999;}
+}
+
+@media only screen and (max-width: 	380px) {
+  #over-time-section{display: none !important;}
+  .radio_section{width: 100%;}
+  .radio_section .col-sm-2 {
+    width: 100%;
+  }
+  .col-sm-12 .radio_section{
+    width: 100%
+  }
+  .worker-list .btn-group {width: 50%; padding-left: 30px;}
+  .worker-list .btn-group {width: 100%;}
+
+  #navbar{display: block; position: fixed; width: 100%; z-index: 9999999;}
+  #main-container{padding-top: 90px;}
+
+  .advance_info .dataTables_filter{padding-right: 125px;}
+  .medical_info .dataTables_filter{padding-right: 125px;}
+
+  #sidebar{display: block; position: fixed; z-index: 9999999;}
+  
+}
+

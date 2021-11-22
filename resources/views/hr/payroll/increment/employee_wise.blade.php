@@ -137,7 +137,7 @@
                                     <th width="" >Increment Amount</th>
                                     <th width="" >Applied Date</th>
                                     <th class="disburse-button" width="40" >
-                                        <input type="checkbox" class="checkBoxGroup" onclick="checkAllGroup(this)" id="check-all" checked />
+                                        <input type="checkbox" class="checkBoxGroup" onclick="checkAllGroupIncrement(this)" id="check-all" checked />
                                     </th>
                                 </tr>
                             </thead>

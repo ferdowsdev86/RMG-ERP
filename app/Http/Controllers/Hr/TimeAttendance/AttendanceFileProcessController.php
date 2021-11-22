@@ -393,7 +393,12 @@ class AttendanceFileProcessController extends Controller
             $shift_end_time     = $shift->hr_shift_end_time;
             $shift_break_time   = $shift->hr_shift_break_time;
             $shift_night_flag   = $shift->hr_shift_night_flag;
+            $intimeRange        = (int)$shift->intime_range??4;
             $billEligible       = '';
+
+            if($intimeRange < 1){
+                $intimeRange = 4;
+            }
             //
             $queueName = 'default';
             if($unit == 2){
@@ -401,8 +406,6 @@ class AttendanceFileProcessController extends Controller
             }
             $data = [];
             $punch_date = date('Y-m-d', strtotime($checktime));
-
-
 
             $shift_start = $punch_date." ".$shift_start_time;
             $shift_end = $punch_date." ".$shift_end_time;
@@ -413,11 +416,9 @@ class AttendanceFileProcessController extends Controller
                 $shift_out_time = $shift_out_time->copy()->addDays(1);
             }
 
-
-
             //shift start range
             $shift_start_begin = $shift_in_time->copy()->subHours(2); // 2 hour
-            $shift_start_end = $shift_in_time->copy()->addHours(4); //4 hour
+            $shift_start_end = $shift_in_time->copy()->addHours($intimeRange);
             //shift end rage
             $shift_end_begin = $shift_start_end->copy()->addSeconds(1); // after 4 hour
             // $shift_end_end= $shift_out_time+28800; // 8 hour OT calculate in previous system
@@ -432,7 +433,6 @@ class AttendanceFileProcessController extends Controller
  
             //check time
             $check_time = Carbon::createFromFormat('Y-m-d H:i:s', $checktime);
-
 
             //get existing punch
             $last_punch= DB::table($tableName)
@@ -466,7 +466,6 @@ class AttendanceFileProcessController extends Controller
 
                 }
             }
-
 
             if($shift_start_begin <= $check_time && $check_time <= $shift_start_end  && $checkHolidayFlag == 0 && $checkLeaveFlag == 0){
                 // $checkInTimeFlag = 0;
@@ -504,8 +503,7 @@ class AttendanceFileProcessController extends Controller
                 }
 
             }
-                
-                
+                    
             else if(($shift_end_begin <= $check_time) && ($check_time <= $shift_end_end)  && $checkHolidayFlag == 0 && $checkLeaveFlag == 0){
 
                 if(!empty($last_punch)){
@@ -642,6 +640,11 @@ class AttendanceFileProcessController extends Controller
                 $shift_night_flag= $shift->hr_shift_night_flag;
                 $shift_break_time = $shift->hr_shift_break_time;
                 $billEligible = '';
+                $intimeRange = (int)$shift->intime_range??4;
+                $billEligible  = '';
+                if($intimeRange < 1){
+                    $intimeRange = 4;
+                }
 
                 $shift_start = $punch_date." ".$shift_start_time;
                 $shift_end = $punch_date." ".$shift_end_time;
@@ -657,14 +660,14 @@ class AttendanceFileProcessController extends Controller
 
                 //shift start range
                 $shift_start_begin_new = $shift_in_time_new->copy()->subHours(2); // 2 hour
-                $shift_start_end_new = $shift_in_time_new->copy()->addHours(4); //4 hour
+                $shift_start_end_new = $shift_in_time_new->copy()->addHours($intimeRange);
                 //shift end rage
                 $shift_end_begin_new = $shift_start_end_new->copy()->addSeconds(1); // after 4 hour
                 // $shift_end_end= $shift_out_time_new+28800; // 8 hour OT calculate in previous system
                 // $shift_end_end= $shift_end_begin+68399; // 18 hour 59 minute 59 second
                 $shiftDiffNew = strtotime($shift_out_time_new) - strtotime($shift_in_time_new); //total shift time
-                $totalShiftDiffNew = $shiftDiffNew + ($shift_break_time*60) + 7500; // 7500 = 2:05 extra allow time 
-                $otAllow = 90000 - $totalShiftDiffNew; //86400 = 25 hour
+                $totalShiftDiffNew = $shiftDiffNew + ($shift_break_time*60); // allow time 
+                $otAllow = 86400 - $totalShiftDiffNew; //86400 = 24 hour
                 // $otAllow = 46000 - ($shift_break_time*60);// 13- hour 00 minute 00 second
                 $shift_end_end_new = $shift_out_time_new->copy()->addSeconds($otAllow);
                 if($checkHolidayFlag == 1){

@@ -52,7 +52,7 @@
                                 <div class="col-6">
                                     <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-save"></i> Generate</button>
                                     <div id="print_pdf" class="custom-control-inline" style="display: none;">
-                                        <button type="button" onclick="printMe('result-data')" title="Print" class="btn btn-warning">
+                                        <button type="button" onclick="printDiv('result-data')" title="Print" class="btn btn-warning">
                                             <i class="fa fa-print"></i> 
                                         </button> 
                                         
@@ -79,15 +79,7 @@
 </div>
 @push('js')
 <script type="text/javascript">
-    function printMe(el){ 
-        var myWindow=window.open('','','width=800,height=800');
-        myWindow.document.write('<html><head></head><body style="font-size:8px;">');
-        myWindow.document.write(document.getElementById(el).innerHTML);
-        myWindow.document.write('</body></html>');
-        myWindow.focus();
-        myWindow.print();
-        myWindow.close();
-    }
+    
     var loader = '<div class="panel"><div class="panel-body"><p style="text-align:center;margin:100px;"><i class="ace-icon fa fa-spinner fa-spin orange bigger-30" style="font-size:60px;"></i></p></div></div>';
     $('#activityReport').on('submit', function(e) {
         $("#print_pdf").hide();

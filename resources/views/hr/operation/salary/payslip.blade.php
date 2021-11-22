@@ -167,6 +167,9 @@
                             @if(isset($salaryAdjust[$emp->as_id][3]))
                             <p>বর্ধিত বেতন সমন্বয়&nbsp;&nbsp;&nbsp;</p>
                             @endif
+                            @if(isset($salaryAdjust[$emp->as_id][4]))
+                            <p>বর্ধিত বোনাস সমন্বয়&nbsp;&nbsp;&nbsp;</p>
+                            @endif
                             <p>ছুটি সমন্বয়&nbsp;&nbsp;&nbsp;</p>
                             <p style="border-top:1px solid #999">মোট প্রদেয়&nbsp;&nbsp;&nbsp;</p>
                         </td>
@@ -209,6 +212,11 @@
                             @if(isset($salaryAdjust[$emp->as_id][3]))
                             <p>&nbsp;&nbsp;&nbsp;
                                 {{ eng_to_bn(number_format($salaryAdjust[$emp->as_id][3]->sum, 2) ??'0.00') }}
+                            =/টঃ</p>
+                            @endif
+                            @if(isset($salaryAdjust[$emp->as_id][4]))
+                            <p>&nbsp;&nbsp;&nbsp;
+                                {{ eng_to_bn(number_format($salaryAdjust[$emp->as_id][4]->sum, 2) ??'0.00') }}
                             =/টঃ</p>
                             @endif
                             <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->leave_adjust) }} =/টঃ</p>

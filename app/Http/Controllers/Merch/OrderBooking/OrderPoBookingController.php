@@ -462,7 +462,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 	public function store(Request $request)
 	{
 
-		// dd($request->all());
+		//  dd($request->all());
 		try{
 			$randOrder = rand(0,10000);
 			 for ($i=0; $i<count($request->itemid); $i++) {
@@ -485,11 +485,11 @@ $bookrequired = DB::table('mr_order_entry as a')
 				'qty'=>$request->gmtqty[$i],
 				'req_qty'=>$request->req_qty[$i],
 				'booking_qty' => $request->bookqty[$i],
-				'booking_value' => $request->booking_total_Price[$i],
+				// 'booking_value' => $request->booking_total_Price[$i],
 				'mr_supplier_sup_id' => $request->mr_supplier_sup_id,
 				'delivery_date' => $request->delivery_date,
 				'order_id' => $request->orderid[$i],
-				'booking_unit_price'=>$request->bookunitprice[$i],
+				// 'booking_unit_price'=>$request->bookunitprice[$i],
 				'currency'=>$request->currency[$i],
 				'art_id'=>$request->aritcal_id[$i],
 				'created_by'=>auth()->user()->id,

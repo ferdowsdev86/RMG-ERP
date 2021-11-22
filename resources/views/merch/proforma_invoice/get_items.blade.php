@@ -18,47 +18,32 @@
 		<td  class="vertical-align-center">{{$BookingInfo->clr_name}}</td>
 		<td  class="vertical-align-center">{{$BookingInfo->size}}</td>
 		<td  class="vertical-align-center">{{$BookingInfo->currency}}</td>
-		<td  class="vertical-align-center 
+		<td  class="vertical-align-center changesNoBook 
         @if($BookingInfo->mr_cat_item_mcat_id == 1) fab_booking_qty 
         @elseif($BookingInfo->mr_cat_item_mcat_id == 2) sw_booking_qty 
-        @elseif($BookingInfo->mr_cat_item_mcat_id == 3) fin_booking_qty @endif">{{$BookingInfo->total_booked}}</td>
-        <td  class="vertical-align-center 
+        @elseif($BookingInfo->mr_cat_item_mcat_id == 3) fin_booking_qty @endif" id="bookingQty_{{$BookingInfo->id}}">{{$BookingInfo->total_booked}}</td>
+        {{-- <td  class="vertical-align-center 
         @if($BookingInfo->mr_cat_item_mcat_id == 1) fab_pi_qty 
         @elseif($BookingInfo->mr_cat_item_mcat_id == 2) sw_pi_qty 
-        @elseif($BookingInfo->mr_cat_item_mcat_id == 3) fin_pi_qty @endif">{{$BookingInfo->booking_qty}}</td>
-		<td  class="vertical-align-center 
+        @elseif($BookingInfo->mr_cat_item_mcat_id == 3) fin_pi_qty @endif">{{$BookingInfo->booking_qty}}</td> --}}
+		<td>
+			<input type="text" name="piUnitPrice[]" class="form-control changesNoBook bookunitprice 
+			@if($BookingInfo->mr_cat_item_mcat_id == 1) fab_pi_unit_price 
+			@elseif($BookingInfo->mr_cat_item_mcat_id == 2) sw_pi_unit_price 
+			@elseif($BookingInfo->mr_cat_item_mcat_id == 3) fin_pi_unit_price @endif"  style="background:#FFFFFF;" onkeypress="return IsNumeric(event);" class="form-control" data-id = "{{ $BookingInfo->id }}"  id='piUnitPrice_{{$BookingInfo->id}}'>
+		</td>
+		<td  class="vertical-align-center changesNoBook 
         @if($BookingInfo->mr_cat_item_mcat_id == 1) fab_pi_value 
         @elseif($BookingInfo->mr_cat_item_mcat_id == 2) sw_pi_value 
-        @elseif($BookingInfo->mr_cat_item_mcat_id == 3) fin_pi_value @endif">{{$BookingInfo->booking_value}}</td>
+        @elseif($BookingInfo->mr_cat_item_mcat_id == 3) fin_pi_value @endif" id="piValue_{{$BookingInfo->id}}"></td>
+		
 		<td  class="vertical-align-center">{{$BookingInfo->delivery_date}}</td>
+		<input type="hidden" id="pi-value-input_{{$BookingInfo->id}}" name="pi_value[]" value="0">
+		
 	</tr>
+	
     @endforeach
 
     
 
 
-
-  {{-- </tbody> --}}
-
- {{-- 'a.mr_booking_id',
-            	'b.unit_id',
-            	'b.mr_buyer_b_id',
-            	'a.mr_supplier_sup_id',
-            	'a.order_id',
-            	'a.mr_order_bom_costing_booking_id',
-            	'a.mr_cat_item_mcat_id',
-            	'a.mr_cat_item_id',
-    	        'c.sup_name',
-    	        'e.mcat_name',
-    	        'd.item_name',
-    	        'g.clr_name',
-    	        'h.art_name',
-    	        'a.size',
-    	        'f.consumption',
-    	        'f.extra_percent',
-    	        'f.uom',
-    	        'a.req_qty',
-    	        'a.booking_unit_price',
-    	        'a.booking_value',
-    	        'a.currency',
-    	        'a.delivery_date' --}}

@@ -267,3 +267,5 @@ $(document).on('change keyup blur', '.changesNoBook', function(event) {
 });
 
 
+
+

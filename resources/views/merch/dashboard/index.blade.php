@@ -99,7 +99,7 @@
                          <!-- <i class="fas fa-warehouse"></i> -->
                         </div>
                         <div class="feature-icon">
-                          <h5> Monthly Order Details </h5>
+                          <h5> Order Details </h5>
                         </div>
                       </div>
                     </a>
@@ -117,7 +117,7 @@
                          <!-- <i class="fas fa-warehouse"></i> -->
                         </div>
                         <div class="feature-icon">
-                          <h5> Monthly Order & Po Details </h5>
+                          <h5> Order & Po Details </h5>
                         </div>
                       </div>
                     </a>

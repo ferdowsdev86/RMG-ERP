@@ -28,14 +28,14 @@
         class="form-control changesNoBook bookqty" id='bookqty'>
       </td>
       
-      <td>
+      {{-- <td>
         <input type="text" name="bookunitprice[]" class="form-control changesNoBook bookunitprice"  style="background:#FFFFFF;" class="form-control" id='bookunitprice'>
       </td>
       
       <td>
         <input type="text" name="booking_total_Price[]" style="background:#FFFFFF;" 
         class="form-control booking_total_Price" redonly id='booking_total_Price'>
-      </td>
+      </td> --}}
 
       <input type="hidden" name="order_code[]" id='order_code' value="{{$bookingdetais->order_code}}">
       <input type="hidden" name="aritcal_id[]" id='order_code' value="{{$bookingdetais->art_id}}">

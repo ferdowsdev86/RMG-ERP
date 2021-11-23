@@ -20,24 +20,43 @@
 
         @if(auth()->user()->canany([]) || $user->hasRole('Super Admin'))
 
-            <li class="{{ $segment2 == 'reservation'?'active':'' }}">
+            {{-- <li class="{{ $segment2 == 'reservation'?'active':'' }}">
              <a href="{{ url('merch/reservation')}}" class="iq-waves-effect"><i class="las la-list-ol"></i><span>Reservation</span></a>
-            </li>
+            </li> --}}
 
-            <li class="@if($segment2 == 'style') active @endif">
-                <a href="#style" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
+            <li class="@if($segment2 == 'export') active @endif">
+                <a href="#export" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                         class="las la-tshirt"></i><span>Export</span><i
                         class="las la-angle-right iq-arrow-right"></i></a>
-                <ul id="style" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <ul id="export" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                     @if($user->can('Sales Contract List') || $user->hasRole('Super Admin'))
-                        <li class="@if($segment2 == 'style' && $segment3=='create') active @endif">
+                        <li class="@if($segment2 == 'export' && $segment3=='sales_contract' && $segment4=='sales_contract_list') active @endif">
                             <a href="{{ url('commercial/export/sales_contract/sales_contract_list') }}"><i class="las la-folder-plus"></i> Sales Contract List</a>
                         </li>
                     @endif
-                    @if($user->can('Style List' ) || $user->hasRole('Super Admin'))
-                        <li class="@if($segment2 == 'style' && $segment3=='style_list') active @endif">
-                            <a href="{{ url('merch/style/style_list') }}"><i class="las la-list-ol"></i> Style Bom & Costing List</a>
-                        </li>
+                    @if($user->can('Export L/C' ) || $user->hasRole('Super Admin'))
+                    <li class="@if($segment2 == 'export') active @endif">
+                        <a href="#exportLc" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
+                                class="las la-tshirt"></i><span>Export</span><i
+                                class="las la-angle-right iq-arrow-right"></i></a>
+                        <ul id="exportLc" class="iq-submenu collapse" data-parent="#export">
+                            @if($user->can('Sales Contract List') || $user->hasRole('Super Admin'))
+                                <li class="@if($segment2 == 'export' && $segment3=='sales_contract' && $segment4=='sales_contract_list') active @endif">
+                                    <a href="{{ url('commercial/export/sales_contract/sales_contract_list') }}"><i class="las la-folder-plus"></i> Sales Contract List</a>
+                                </li>
+                            @endif
+                            @if($user->can('Style List' ) || $user->hasRole('Super Admin'))
+                                <li class="@if($segment2 == 'export' && $segment3=='sales_contract' && $segment4=='sales_contract_list') active @endif">
+                                    <a href="{{ url('merch/style/style_list') }}"><i class="las la-list-ol"></i> Style Bom & Costing List</a>
+                                </li>
+                            @endif
+                           {{--  @if($user->can('Style List' ) || $user->hasRole('Super Admin'))
+                                <li class="@if($segment2 == 'style' && $segment3=='style_list') active @endif">
+                                    <a href="{{ url('merch/style/style_list') }}"><i class="las la-list-ol"></i> Style Bom Create</a>
+                                </li>
+                            @endif --}}
+                        </ul>
+                    </li>
                     @endif
                    {{--  @if($user->can('Style List' ) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'style' && $segment3=='style_list') active @endif">

@@ -394,7 +394,7 @@ class ProformaInvoiceController extends Controller
 
 	public function store(Request $request)
 	{
-		// dd($request->all());
+		dd($request->all());
 		$input = $request->all();
 
 		// dd(json_decode($input['data'][0]));

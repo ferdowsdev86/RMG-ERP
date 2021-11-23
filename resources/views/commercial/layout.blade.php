@@ -19,7 +19,7 @@
     {{-- Custom CSS --}}
     <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}" media='screen,print'>
     {{-- merchandising css --}}
-    <link rel="stylesheet" href="{{ asset('assets/css/merchandising-custom.css') }}" media='screen,print'>
+    <link rel="stylesheet" href="{{ asset('assets/css/commercial-custom.css') }}" media='screen,print'>
     <!-- Responsive CSS -->
     <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
     <link rel="stylesheet" href="{{asset('assets/css/bootstrap-datepicker-1-9-0.min.css')}}" media="screen, print">
@@ -89,7 +89,7 @@
 
                 </div>
                 <div id="sidebar-scrollbar">
-                    @include('merch.menu')
+                    @include('commercial.new-menu')
                     <div class="p-3"></div>
                 </div>
             </div>

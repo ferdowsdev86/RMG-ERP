@@ -150,8 +150,8 @@
                                                         {{ Form::select('manager', [$firstManager => $firstManager], $firstManager, ['placeholder'=>'Select Manager Associate\'s ID', 'id'=>'manager', 'class'=> 'associates no-select col-xs-12','style', 'required'=>'required']) }}
                                                         <label  for="manager"> Manager ID </label>
                                                         @else
-                                                        <input type="text" id="f_manager" class="form-control" value="{{ $firstManager}}" readonly />
-                                                        <label for="f_manager"> Manager ID </label>
+                                                        <input type="text" id="manager" class="form-control" value="{{ $firstManager}}" readonly />
+                                                        <label for="manager"> Manager ID </label>
                                                         @endif
                                                     </div>
                                                 </div>
@@ -195,8 +195,8 @@
                                                             {{ Form::select('second_manager', [$secondManager => $secondManager], $secondManager, ['placeholder'=>'Select Manager Associate\'s ID', 'id'=>'second_manager', 'class'=> 'associates no-select col-xs-12','style', 'required'=>'required']) }}
                                                             <label  for="second_manager"> Manager ID </label>
                                                             @else
-                                                            <input type="text" id="s_manager" class="form-control" value="{{ $secondManager}}" readonly />
-                                                            <label for="s_manager"> Manager ID </label>
+                                                            <input type="text" id="second_manager" class="form-control" value="{{ $secondManager}}" readonly />
+                                                            <label for="second_manager"> Manager ID </label>
                                                             @endif
                                                         </div>
                                                     </div>
@@ -353,9 +353,9 @@
                                     <br>
                                     <br>
                                     <br>
-                                    <b id="firsrtManagerName"> </b>
-                                    <p id="firsrtManagerDeg"></p>
-                                    <p id="firsrtManagerUnit"></p>
+                                    <b id="firsrtManagerName"> {{$firstManagerBan->name??''}}</b>
+                                    <p id="firsrtManagerDeg">{{$firstManagerBan->designation??''}}, {{ $firstManagerBan->department??''}}</p>
+                                    <p id="firsrtManagerUnit">{{$firstManagerBan->unit??''}}</p>
                                     <br>
                                     <p>অনুলিপিঃ </p>
                                     <p><small>১। মাননীয় ব্যবস্থাপনা পরিচালক মহোদয় (সদয় অবগণ)</small></p>
@@ -411,9 +411,9 @@
                                     <br>
                                     <br>
                                     <br>
-                                    <b id="secondManagerName"> </b>
-                                    <p id="secondManagerDeg"></p>
-                                    <p id="secondManagerUnit"></p>
+                                    <b id="secondManagerName"> {{ $secondManagerBan->name??''}}</b>
+                                    <p id="secondManagerDeg">{{ $secondManagerBan->designation??''}},{{ $secondManagerBan->department??''}}</p>
+                                    <p id="secondManagerUnit">{{ $secondManagerBan->unit??''}}</p>
                                     <br>
                                     <p>অনুলিপিঃ </p>
                                     <p><small>১। মাননীয় ব্যবস্থাপনা পরিচালক মহোদয় (সদয় অবগণ),</small></p>

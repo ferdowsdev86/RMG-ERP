@@ -1413,8 +1413,10 @@ Route::get('hr/operation/cost_mapping_edit/{id}', 'Hr\Recruitment\CostMappingCon
 
 // Assessment
 Route::get('hr/employee/assessment', 'Hr\Employee\AssessmentController@index');
+Route::get('hr/employee/assessment-list', 'Hr\Employee\AssessmentController@list');
+Route::get('hr/employee/assessment-list-report', 'Hr\Employee\AssessmentController@listReport');
 Route::get('hr/employee/assessment-on-review', 'Hr\Employee\AssessmentController@onReview');
-Route::get('hr/employee/assessment-pending-list', 'Hr\Employee\AssessmentController@pendingList');
+Route::get('hr/employee/assessment-on-approval-pending', 'Hr\Employee\AssessmentController@approvalPending');
 Route::post('hr/employee/assessment-initial', 'Hr\Employee\AssessmentController@initalStore');
 
 // Assessment Approval

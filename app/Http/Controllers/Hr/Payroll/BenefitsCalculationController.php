@@ -99,8 +99,24 @@ class BenefitsCalculationController extends Controller
 
     public function givenBenefitList()
     {
-        $unitList = DB::table('hr_unit')->pluck('hr_unit_short_name')->toArray();
-        return view('hr.payroll.given_benefits_list', compact('unitList'));
+        $months = [];
+        $unitList = collect(unit_authorization_by_id())->pluck('hr_unit_short_name');
+        $month = $request->year_month??date('Y-m');
+        $date = Carbon::parse($month);
+        $now = Carbon::now();
+        if($date->diffInMonths($now) <= 6 ){
+            $max = Carbon::now()->addMonth(1);
+        }else{
+            $max = $date->addMonths(6);
+            $months[date('Y-m')] = 'Current';
+        }
+
+        for ($i=1; $i <= 12 ; $i++) { 
+            $months[$max->format('Y-m')] = $max->format('M, y');
+            $max = $max->subMonth(1);
+        }
+        // dd($months);
+        return view('hr.payroll.given_benefits_list', compact('unitList','month','months'));
     }
 
     public function getGivenBenefitData(Request $request)

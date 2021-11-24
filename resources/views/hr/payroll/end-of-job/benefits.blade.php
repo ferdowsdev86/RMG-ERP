@@ -26,7 +26,7 @@
                     <a href="#"> Payroll </a>
                 </li>
                 <li class="active">End of Job </li>
-                <li class="top-nav-btn"><a href="{{url('hr/payroll/given_benefits_list')}}" target="_blank" class="btn btn-sm btn-primary" >Benefit List <i class="fa fa-list bigger-120"></i></a></li>
+                <li class="top-nav-btn"><a href="{{url('hr/payroll/given_benefits_list')}}" target="_blank" class="btn btn-sm btn-primary" ><i class="fa fa-list bigger-120"></i> Benefit List </a></li>
             </ul>
         </div>
 
@@ -165,9 +165,6 @@
             employe_info(associate);
         }
 
-        
-
-
         $('#associate').on('change', function(){
             var emp_id = $(this).val();
             employe_info(emp_id);
@@ -186,6 +183,7 @@
                     },
                     success: function(data)
                     {
+                        // console.log(data);
                         $('.demo-profile').hide();
                         $('#employee-profile-render').html(data.profile)
                         if(data.has_benefits == 1){
@@ -207,6 +205,7 @@
                     },
                     error: function(data)
                     {
+                        $.notify('Something Wrong, Please try again', 'error');
                         effective_date = '';
                         $.notify(data,'error');
                         $('#employee-profile-render').html('')
@@ -227,7 +226,6 @@
         }
 
         $('#benefit_on').on('change', function(){     
-
             var category = $(this).val();
             if(category == ''){
                 $('#save_button').attr('disabled', 'disabled');
@@ -266,7 +264,6 @@
 
         $(document).on('click','#pay_button', function()
         {
-            
             $('.app-loader').show();
             var notice_pay = 0;
             if ($('input#notice_pay').is(':checked')) {
@@ -287,23 +284,20 @@
                     notice_pay      : notice_pay
                 },
                 success: function(data){
+                    $.notify(data.message, data.status);
                     $('#benefit-voucher').html(data.benefit);
                     $('#salary-voucher').html(data.salary);
                     $('.app-loader').hide();
                 },
                 error: function(data){
                     $.notify('failed...','error');
-                        $('#benefit-voucher').html('');
-                        $('#salary-voucher').html('');
-                        $('.app-loader').hide();
+                    $('#benefit-voucher').html('');
+                    $('#salary-voucher').html('');
+                    $('.app-loader').hide();
                 }
             });
-
-
         });
     });
-
-  
 
     function banglaReason(reason){
         if(reason == 'on_resign'){

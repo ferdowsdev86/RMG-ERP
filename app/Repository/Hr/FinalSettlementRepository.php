@@ -3,6 +3,7 @@
 namespace App\Repository\Hr;
 
 use App\Helpers\EmployeeHelper;
+use App\Models\Employee;
 use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\HrAllGivenBenefits;
 use App\Repository\BaseRepository;
@@ -126,144 +127,192 @@ class FinalSettlementRepository extends BaseRepository
     	$employee = get_employee_by_id($request->associate_id);
     	$response = (object)[];
     	//DB::beginTransaction();
+        $response->status = 'success';
     	try{
     		$jobDuration = $this->getJobDuration($employee->as_doj, $request->status_date);
-    		$benefits = $this->storeBenefits($employee, $request, $jobDuration);
-
-    		$salaryDate = $request->salary_date??$request->effective_date;
+            // $salaryDate = $request->salary_date??$request->effective_date;
+            $salaryDate = (date('d', strtotime($request->status_date)) > 1?$request->salary_date:$request->status_date)??$request->status_date;
+    		
     		$lastMonthLastDate = Carbon::now()->subMonth()->endOfMonth()->toDateString();
 
     		$params['month'] = date('m', strtotime($salaryDate));
 	        $params['year'] = date('Y', strtotime($salaryDate));
 	        $params['unit_id'] = $employee->as_unit_id;
 	        $lockActivity = monthly_activity_close($params);
-
-            $response->benefit = view('hr.common.end_of_job_final_pay', compact('employee','benefits','jobDuration'))->render();
-
-	        if($salaryDate != $lastMonthLastDate && $lockActivity == 0){
-
-	    		//neew to check this also
-	    		$partialSalary   = $this->partialSalaryRepository->process(
+	        if($lockActivity == 0){
+                $empStatus = $this->getEmployeeStatus($request);
+                $partialSalary = $this->partialSalaryRepository->process(
                     $employee, 
                     $salaryDate, 
-                    $benefits->benefit_on
+                    $empStatus
                 );
 
+                if($partialSalary->status == 0){
+                    $response->status = 'error';
+                    $response->message = 'Something went wrong! Please try Again!';
+                    return $response;
+                }
 
-	    		if($partialSalary->status == 0){
-	    			//DB::rollback();
-	    			return 'Something went wrong! Please try Again!';
-	    		}
+                $getBenefit = $this->storeBenefits($employee, $request, $jobDuration);
+                
+                if($getBenefit['status'] == 'error'){
+                    $response->status = 'error';
+                    $response->message = 'Something went wrong! Please try Again!';
+                    return $response;
+                }
 
+                $benefits = $getBenefit['value'];
+                $response->benefit = view('hr.common.end_of_job_final_pay', compact('employee','benefits','jobDuration'))->render();
 	    		if($partialSalary->status == 1){
 	    			$salary = $partialSalary->salary;
 	    			$response->salary = view('hr.common.partial_salary_sheet', compact('salary','employee'))->render();
+                    $response->message = 'Successfully Process';
+
 	    		}else if($partialSalary->status == 2){
 	    			$response->salary = '<div class="text-center alert alert-primary"><p class="iq-alert-text">Sorry! This employee has no salary in this month!</p></div>';
+                    $response->message = 'This employee has no salary in this month';
 	    		}
-
+                
 	    	}else{
                 $response->salary = '<div class="text-center alert alert-primary"><p class="iq-alert-text">Salary of this employee already recorded in active salary sheet!</p></div>';
+                $response->message = 'Salary of this employee already recorded in active salary sheet!';
             }
-            //DB::commit();
 
     		return (array) $response;
 	    }catch(\Exception $e){
     		DB::rollback();
-	    	return $e;
+            $response->status = 'error';
+            $response->message = $e->getMessage();
+	    	return $response;
     	}
     }
 
 
     public function storeBenefits($employee, $request, $jobDuration)
     {
-    	$perDayBasic = round($employee->ben_basic/30,2);
-        $perDayGross = round($employee->ben_current_salary/30,2);
-        $designationGrade = $employee->hr_designation_grade;
+        $response = [];
+        DB::beginTransaction();
+    	try {
+            $perDayBasic = round($employee->ben_basic/30,2);
+            $perDayGross = round($employee->ben_current_salary/30,2);
+            $designationGrade = $employee->hr_designation_grade;
 
-        $serviceBenefit = $this->serviceBenefit($jobDuration, $perDayBasic, $designationGrade);
-        $earnedLeave = $this->earnleaveBenefits($employee->associate_id, $request->status_date, $perDayGross);
-        $earnedAndServiceBenefit = $earnedLeave->earned_leave_payment + $serviceBenefit->service_benefit;
+            $serviceBenefit = $this->serviceBenefit($jobDuration, $perDayBasic, $designationGrade);
+            $earnedLeave = $this->earnleaveBenefits($employee->associate_id, $request->status_date, $perDayGross);
+            $earnedAndServiceBenefit = $earnedLeave->earned_leave_payment + $serviceBenefit->service_benefit;
 
 
-        $benefits = new HrAllGivenBenefits();
-        $benefits->associate_id = $request->associate_id;  
-        $benefits->status_date = $request->status_date;
-        $benefits->earned_leave = $earnedLeave->earned_leave;
-        $benefits->earn_leave_amount = $earnedLeave->earned_leave_payment;
-        $benefits->service_days = $serviceBenefit->service_days;
-        $benefits->service_benefits = $serviceBenefit->service_benefit; 
-        $benefits->suspension_days = $request->suspension_days??0;  
+            $benefits = new HrAllGivenBenefits();
+            $benefits->associate_id = $request->associate_id;  
+            $benefits->status_date = $request->status_date;
+            $benefits->earned_leave = $earnedLeave->earned_leave;
+            $benefits->earn_leave_amount = $earnedLeave->earned_leave_payment;
+            $benefits->service_days = $serviceBenefit->service_days;
+            $benefits->service_benefits = $serviceBenefit->service_benefit; 
+            $benefits->suspension_days = $request->suspension_days??0;  
 
-        $subsistance_allowance = 0;
-        $notice_pay = 0;
-        $total_payment = 0;
-        $termination_benefits = 0;
-        $notice_pay_month = 0;
+            $subsistance_allowance = 0;
+            $notice_pay = 0;
+            $total_payment = 0;
+            $termination_benefits = 0;
+            $notice_pay_month = 0;
 
-     
-        if($request->benefit_on == 'on_resign'){
-            if($request->notice_pay == 1){
+         
+            if($request->benefit_on == 'on_resign'){
+                if($request->notice_pay == 1){
+                    $notice_pay_month = 2;
+                    $notice_pay = 2*$employee->ben_basic;
+                }
+                $total_payment = $earnedAndServiceBenefit - $notice_pay;
+                $status = 2;
+            }else if($request->benefit_on == 'on_left'){
+                // notice pay qill deducted
                 $notice_pay_month = 2;
                 $notice_pay = 2*$employee->ben_basic;
+                $total_payment = $earnedAndServiceBenefit - $notice_pay;
+                $status = 5;
+            }else if($request->benefit_on == 'on_dismiss') {
+                $subsistance_allowance = ($request->suspension_days*$perDayBasic) + 1850;
+                $total_payment = $earnedLeave->earned_leave_payment + $subsistance_allowance;
+                $status = 4;
             }
-            $total_payment = $earnedAndServiceBenefit - $notice_pay;
+            else if($request->benefit_on == 'on_terminate') {
+                // notice pay will be added
+                if($request->notice_pay == 1){
+                    $notice_pay = 4*$employee->ben_basic;
+                    $notice_pay_month = 4;
+                }
+                $total_payment = $earnedAndServiceBenefit + $notice_pay;
+                $status = 3;
+            }
+            else if($request->benefit_on == 'on_death') {
+                $deathBenefit = $this->deathBenefit($jobDuration, $request->death_reason, $perDayBasic);
+
+                $benefits->death_days               = round($deathBenefit->death_days??0,2);  
+                $benefits->death_reason             = $request->death_reason; 
+                $benefits->death_benefits           = round($deathBenefit->death_benefit??0,2);
+                $status = 7;
+                $total_payment = $earnedAndServiceBenefit +$deathBenefit->death_benefit;
+            }else if($request->benefit_on == 'on_retirement') {
+                $total_payment = $earnedAndServiceBenefit;
+                $status = 8;
+            }
+
+            $benefits->benefit_on = $status; 
+            $benefits->subsistance_allowance = round($subsistence_allowance??0,2); 
+            $benefits->notice_pay_month  = $notice_pay_month; 
+            $benefits->notice_pay = round($notice_pay??0,2);
+            $benefits->termination_benefits = $termination_benefits??0;  
+            $benefits->total_amount = ceil($total_payment); 
+            $benefits->salary_date = $request->salary_date; // salary will calculate based on this
+            $benefits->created_by = auth()->user()->id;
+            $benefits->save();
+
+            //if($benefits){
+                $empBasic = Employee::findOrFail($employee->as_id);
+                $empBasic->update([
+                    'as_status' => $status,  
+                    'as_status_date' => $request->status_date 
+                ]);
+                // DB::table('hr_as_basic_info')
+                // ->where('associate_id', $request->associate_id)
+                // ->update([
+                //      'as_status' => $status,  
+                //      'as_status_date' => $request->status_date 
+                // ]);
+            //}
+
+            DB::commit();
+            $response['status'] = 'success';
+            $response['value'] = $benefits;
+            return $response;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $response['status'] = 'error';
+            $response['message'] = $e->getMessage();
+            return $response;
+
+        }
+    }
+
+    public function getEmployeeStatus($request)
+    {
+        if($request->benefit_on == 'on_resign'){
             $status = 2;
         }else if($request->benefit_on == 'on_left'){
-        	// notice pay qill deducted
-            $notice_pay_month = 2;
-            $notice_pay = 2*$employee->ben_basic;
-            $total_payment = $earnedAndServiceBenefit - $notice_pay;
             $status = 5;
         }else if($request->benefit_on == 'on_dismiss') {
-            $subsistance_allowance = ($request->suspension_days*$perDayBasic) + 1850;
-            $total_payment = $earnedLeave->earned_leave_payment + $subsistance_allowance;
             $status = 4;
         }
         else if($request->benefit_on == 'on_terminate') {
-        	// notice pay will be added
-            if($request->notice_pay == 1){
-                $notice_pay = 4*$employee->ben_basic;
-                $notice_pay_month = 4;
-            }
-            $total_payment = $earnedAndServiceBenefit + $notice_pay;
             $status = 3;
         }
         else if($request->benefit_on == 'on_death') {
-            $deathBenefit = $this->deathBenefit($jobDuration, $request->death_reason, $perDayBasic);
-
-            $benefits->death_days               = round($deathBenefit->death_days??0,2);  
-	        $benefits->death_reason             = $request->death_reason; 
-	        $benefits->death_benefits           = round($deathBenefit->death_benefit??0,2);
             $status = 7;
-            $total_payment = $earnedAndServiceBenefit +$deathBenefit->death_benefit;
         }else if($request->benefit_on == 'on_retirement') {
-            $total_payment = $earnedAndServiceBenefit;
             $status = 8;
         }
-
-        $benefits->benefit_on = $status; 
-        $benefits->subsistance_allowance = round($subsistence_allowance??0,2); 
-        $benefits->notice_pay_month  = $notice_pay_month; 
-        $benefits->notice_pay = round($notice_pay??0,2);
-        $benefits->termination_benefits = $termination_benefits??0;  
-        $benefits->total_amount = ceil($total_payment); 
-        $benefits->salary_date = $request->salary_date; // salary will calculate based on this
-        $benefits->created_by = auth()->user()->id;
-        $benefits->save();
-
-        //if($benefits){
-        $hi =   DB::table('hr_as_basic_info')
-            ->where('associate_id', $request->associate_id)
-            ->update([
-                 'as_status' => $status,  
-                 'as_status_date' => $request->status_date 
-            ]);
-        //}
-
-        
-        return $benefits;
-    	
+        return $status;
     }
 
     public function serviceBenefit($jobDuration, $perDayBasic, $designationGrade)
@@ -348,7 +397,8 @@ class FinalSettlementRepository extends BaseRepository
 
 
     	$lastLeave = collect($result['leaveDate'])->keys()->last();
-        $lastPresent = collect($result['presentDate'])->keys()->last();
+        $lastPresent = collect($result['presentKeyDate'])->last();
+
         $lastDate = max($lastPresent, $lastLeave);
 
         if($lastDate){

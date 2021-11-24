@@ -43,6 +43,10 @@ class DailyReportExport implements FromView, WithHeadingRow
             return view('hr.reports.summary.ot_analysis_summary', $fields);
         }
 
+        if($this->report == 'assessment_list'){
+            return view('hr.employee.assessment.list_report', $fields);
+        }
+
     }
     public function headingRow(): int
     {

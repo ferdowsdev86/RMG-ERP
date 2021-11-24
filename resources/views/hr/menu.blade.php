@@ -442,7 +442,7 @@
             <li class="@if($segment3 == 'salary') active @endif"><a href="{{ url('hr/reports/salary') }}"><i class="las la-fingerprint"></i>Monthly Salary</a></li>
             
             @endif
-            @if(in_array($user->id, [12,40,84,127, 53,41]))
+            @if($user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'salary-summary') active @endif"><a href="{{ url('hr/reports/salary-summary') }}"><i class="las la-dollar-sign"></i>Salary Summary</a></li>
             @endif
             @if($user->can('Bill Announcement') || $user->hasRole('Super Admin'))

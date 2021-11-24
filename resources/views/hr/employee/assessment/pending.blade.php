@@ -1,6 +1,47 @@
 @extends('hr.layout')
-@section('title', 'Assessment Pending List')
+@section('title', 'Assessment List')
+@push('css')
+<style type="text/css">
+     <style type="text/css">
+        input[type=date]{
+            position: relative;
+        }
+        input[type="date"]::-webkit-inner-spin-button,
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            position: absolute;
+            right:0;
+            -webkit-appearance: none;
+        }
+        .table td {
+            padding: 3px 5px;
+        }
+        table.table-head th{
+            top: -1px;
+            z-index: 10;
+            vertical-align: middle !important;
+        }
+        .table th {
+            padding: .5rem;
+            vertical-align: middle !important;
+        }
+    .btn-primary.disabled, .btn-primary:disabled {
+        color: #fff;
+        background-color: #595f65;
+        border-color: #53595f;
+        background: #6c757d;
+    }
+  .iq-accordion-block{: ;
+    padding: 10px 0;
+  }
+  .eligible-data .disburse-button{
+    display: none;
 
+  }
+  .notifyjs-wrapper {
+    z-index: 10000!important;
+  }
+</style>
+@endpush
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
@@ -13,235 +54,246 @@
                 <li>
                     <a href="#"> Employee </a>
                 </li>
-                <li class="active"> Assessment Pending List</li>
+                <li class="active">Assessment List</li>
                 <li class="top-nav-btn">
-                    
+                  {{-- <a href="{{ url('hr/employee/assessment-pending-list') }}" class="btn btn-sm btn-outline-warning text-black" data-toggle="tooltip" data-placement="top" title="" data-original-title="Assessment pending list" style="font-size: 13px; line-height: 20px;"><i class="lar la-pause-circle"></i> On Pending</a> --}}
+                  {{-- <a href="{{ url('hr/employee/assessment-list') }}" class="btn btn-sm btn-outline-primary " data-toggle="tooltip" data-placement="top" title="" data-original-title="Assessment List" style="font-size: 13px; line-height: 20px;"><i class="fa fa-list"></i> List</a> --}}
+                 
+                  
                 </li>
             </ul><!-- /.breadcrumb --> 
         </div>
         
-        <div class="panel">
-            <div class="panel-body">
-                <div class="row">
-                    <div class="col-sm-3">
-                        <div class="d-flex">
-                            
-                            <button type="button" class="btn btn-sm btn-primary hidden-print print-hidden" onclick="printDiv('print-section')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" ><i class="las la-print"></i> </button>
-                            
-                            <a href='{{ url("hr/payroll/increment-on-process?export=excel")}}' target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 0; left: 50px;"><i class="fa fa-file-excel-o"></i></a>
-                            {{-- <button>Progress</button> --}}
-                            
-                        </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <p class="text-center"><strong style="font-size: 18px;">
-                            @if(isset($un))
-                                {{$un}}
-                            @else
-                                Increment Approval: {{$set['type']}}
-                            @endif
-                    </strong></p>
-                        
-                        <p style="font-weight: bold;margin-left: 10px;text-align: center;" >No of Employee: {{count($increment)}} &nbsp;&nbsp;Total Amount : <span>{{collect($increment)->sum($set['exfield'])}}</span></p>
-                        <br>
-                        
-                    </div>
-                </div>
-                <div id="print-section">
-                    <div id="incr-print" style="height: calc(60vh - 30px); overflow-y: auto;">
+        <div class="row">
+            <div class="col">
+              <form role="form" method="get" action="{{ url("hr/employee/assessment-list-report") }}" id="formReport">
+                
+                <div class="iq-card" id="result-section">
+                      <div class="iq-card-header d-flex mb-0">
+                         <div class="iq-header-title w-100">
+                            <div class="row">
+                              <div style="width: 10%; float: left; margin-left: 15px; margin-top: 2px;">
+                                <div id="result-section-btn">
+                                  <button type="button" class="btn btn-sm btn-primary hidden-print" onclick="printDiv('report_section')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
+                                </div>
+                              </div>
+                              <div class="text-center" style="width: 47%; float: left">
                                 
-                        <style>
-                            .designation-boss .select2-container .select2-selection--single {
-                                height: 25px!important;
-                            }
-                            .designation-boss .select2-container--default .select2-selection--single .select2-selection__arrow b {
-                                top: 10px;
+                              </div>
 
-                            }
-                            .designation-boss{
-                                height: 25px !important;
-                            }
-                            .designation-boss .select2-container--default .select2-selection--single .select2-selection__rendered{
-                                height: 25px !important;
-                            }
-                            .designation-boss .select2-container--default .select2-selection--single .select2-selection__arrow {
-                                    height: 25px;
-                                }
-                            .designation-boss .select2-container--default .select2-selection--single .select2-selection__rendered {
-                                color: #414141;
-                                line-height: 25px;
-                            }
-                            .signature{
-                                display: none;
-                            }
-                            .table td, table.table-head th {
-                                padding: 3px !important;
-                                font-size: 11px;
-                            }
-                            table.table-head th, .table thead th {
-                                top: -1px;
-                                z-index: 10;
-                                vertical-align: middle !important;
-                                border-bottom: 1px solid #dee2e6 !important;
-                            }
-                            .table th {
-                                padding: 3px !important;
-                                vertical-align: middle !important;
-                                border-bottom: 1px solid #dee2e6;
-                                border-top: 1px solid #dee2e6;
-                                border-bottom: 1px solid #dee2e6;
-                                text-align: center;
-                            }
-                            table.table-head th{
-                                box-shadow: none;
-                                background: #ececec;
-                            }
-                            @media print {
+                              <input type="hidden" id="reportFormat" name="report_format" value="1">
+                              <input type="hidden" name="report_by" value="pending-list">
+                              <div style="width: 40%; float: left">
+                                <div class="row">
+                                  <div class="col-3 p-0">
+                                      {{-- <div class="form-group has-float-label has-required ">
+                                        <input type="month" class="report_date form-control month-report" id="yearMonth" name="year_month" placeholder=" Month-Year" required="required" value="" max="{{ date('Y-m') }}" autocomplete="off">
+                                        <label for="yearMonth">Month</label>
+                                      </div> --}}
+                                  </div>
+                                  <div class="col-4 pr-0">
+                                    <div class="format">
+                                      
+                                      <div class="form-group has-float-label select-search-group mb-0">
+                                          <?php
+                                            
+                                            $type = ['as_unit_id'=>'Unit','as_location'=>'Location','as_department_id'=>'Department','as_designation_id'=>'Designation','as_section_id'=>'Section','as_subsection_id'=>'Sub Section'];
+                                            if(auth()->user()->hasRole('Super Admin')){
+                                              $selectGroup = 'as_unit_id';
+                                            }else{
+                                              $selectGroup = 'as_department_id';
+                                            }
+                                          ?>
+                                          
+                                          {{ Form::select('report_group', $type, $selectGroup, ['class'=>'form-control capitalize', 'id'=>'reportGroupHead']) }}
+                                          <label for="reportGroupHead">Report Format</label>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div class="col-5 pl-0">
+                                    <div class="text-right">
+                                      <a class="btn view no-padding clear-filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Clear Filter">
+                                        <i class="las la-redo-alt" style="color: #f64b4b; border-color:#be7979"></i>
+                                      </a>
+                                      <a class="btn view no-padding filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Advanced Filter">
+                                        <i class="fa fa-filter"></i>
+                                      </a>
+                                      <a class="btn view grid_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Summary Report View" id="1">
+                                        <i class="las la-th-large"></i>
+                                      </a>
+                                      <a class="btn view list_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Details Report View" id="0">
+                                        <i class="las la-list-ul"></i>
+                                      </a>
+                                      
+                                    </div>
+                                  </div>
+                                </div>
                                 
-                                .pagebreak {
-                                    page-break-before: always !important;
-                                }
-                                @page {
-                                    size: landscape;
-                                }
-                                .designation-boss{display: none;}
-                                .print-hidden{display: none;}
-                                .badge{display: none;}
-                                input{
-                                    border: 0 !important;
-                                    text-align: right;
-                                    max-width: 80px;
-                                }
-                                tfoot{
-                                    display: none;
-                                }
-                                * {
-                                    font-size: 11px !important;
-                                    font-weight: normal;
-                                }
-                                .disburse-button{
-                                    display: none;
-                                }
-                                .signature{
-                                    display: block;
-                                }
-                                input[type="date"]::-webkit-inner-spin-button,
-                                input[type="date"]::-webkit-calendar-picker-indicator {
-                                    display: none;
-                                }
-                                @import url(https://fonts.googleapis.com/css?family=Poppins:200,200i,300,400,500,600,700,800,900&amp;display=swap);
-                                body {
-                                    font-family: Poppins,sans-serif;
-                                }
-                                tfoot td{
-                                    position: relative !important;
-                                }
-                                
-                            }
-                            .flex-chunk{
-                                min-width: 40px;margin-right: 2px;border-right: 1px solid;padding-right: 2px;
-                            }
-                            .flex-chunk:last-child{
-                                margin-right: 0px;border-right: 0px solid;padding-right: 0px;
-                            }
-                            
-                        </style> 
-                                 
-                        <table id="increment-table" class="table table-head table-hover" style="width:100%;border:1px solid #ccc;font-size:9px;position: relative;" cellpadding="2" cellspacing="0" border="1" align="center">
-                            <thead>
-                                <tr style="text-align: center;" >
-                                    <th rowspan="2" width="10" >SL</th>
-                                    <th rowspan="2">ID</th>
-                                    <th rowspan="2">Name</th>
-                                    <th rowspan="2" width="40">Unit</th>
-                                    <th rowspan="2">Designation</th>
-                                    <th rowspan="2">Department</th>
-                                    <th rowspan="2">Section</th>
-                                    <th rowspan="2">DOJ</th>
-                                    <th rowspan="2">Service Length</th>
-                                    <th colspan="2">Last Evaluation</th>
-                                    <th rowspan="2" width="100">Comment</th>
-                                    <th rowspan="2">Grade</th>
-                                </tr>
-                                <tr>
-                                    <th style="top:25px;">Time</th>
-                                    <th style="top:25px;">Grade</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @php $p = 0; @endphp
-                                @foreach($data as $k => $list)
-                                    <tr class="row_{{ $list->associate_id }}">
-                                        <td style="text-align: center;">
-                                            {{ (++$p) }}
-                                        </td>
-                                        <td>
-                                            {{ $list->associate_id }}
-                                        </td>
-                                        
-                                        <td>
-                                            {{ $list->as_name }}
-                                        </td>
-                                        <td>
-                                            {{ $unit[$list->as_unit_id]['hr_unit_short_name'] }}
-                                        </td>
-                                        <td>
-                                            {{ $designation[$list->as_designation_id]['hr_designation_name']}}
-                                        </td>
-                                        
-                                        <td>
-                                           {{ $department[$list->as_department_id]['hr_department_name']??''}}
-                                        </td>
-                                        <td>
-                                            {{ $section[$list->as_section_id]['hr_section_name']??''}}<br>
-                                        </td>
-                                        <td>
-                                            <p style="margin:0;padding:0;white-space: nowrap;">
-                                                @php
-                                                    $doj = date('d-M-y', strtotime($list->as_doj));
-                                                @endphp
-                                                {{ $doj }}
-                                            </p>
-                                        </td>
-                                        <td>
-                                            {{ $list->service_length }}
-                                        </td>
-                                        <td>
-                                            @if($list->previous_assessment != null)
-                                            @if($list->previous_assessment->type == 'yearly')
-                                                Yearly - {{ $list->previous_assessment->type_category }}
-                                            @elseif($list->previous_assessment->type == 'half-year' || $list->previous_assessment->type == 'quarter-year')
-                                                {{ $list->previous_assessment->type_category }} - {{ $list->previous_assessment->year }}
-                                            @elseif($list->previous_assessment->type == 'range')
-                                                {{ $list->previous_assessment->start_month }} to {{ $list->previous_assessment->end_month }}
-                                            @endif
-                                            @endif
-                                        </td>
-                                        <td>
-                                            @if($list->previous_assessment != null)
-                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $list->previous_assessment->final_comment }}">{{ $list->previous_assessment->final_result }}</a>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            {{ $list->final_comment }}
-                                        </td>
-                                        <td>
-                                            {{ $list->final_result }}
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                            @if(count($increment) > 0)
-                                
-                            @else
-                                <tr><td colspan="17" class="text-center">No employee found!</td></tr>
-                            @endif
-                        </table>
-                    </div> 
-                </div>
+                              </div>
+                            </div>
+                         </div>
+                      </div>
+                      <div class="iq-card-body no-padding">
+                        <div class="result-data" id="result-data">
+                          
+                        </div>
+                      </div>
+                    </div>
+              </form>
             </div>
         </div>
         
     </div>
 </div>
+@section('right-nav')
+    @php
+        $filter_status = '';
+    @endphp
+    <hr class="mt-2">
+    <div class="form-group mb-2">
+      <label for="" class="m-0 fwb">Employee Type <input type='checkbox' id="emptype" class="emptype-group group-checkbox bg-primary" checked onclick="checkAllGroup(this)" /></label>
+      <hr class="mt-2">
+      <div class="row">
+        <div class="col pr-0">
+            @foreach(emp_type_by_id() as $emptype)
+            <div class="custom-control custom-checkbox custom-checkbox-color-check ">
+              <input type="checkbox" name="emp_type[]" class="custom-control-input bg-primary emptype" value="{{ $emptype['emp_type_id'] }}" id="emptype-{{ $emptype['emp_type_id'] }}" checked>
+              <label class="custom-control-label" for="emptype-{{ $emptype['emp_type_id'] }}"> {{ $emptype['hr_emp_type_name'] }}</label>
+            </div>
+            @endforeach
+        </div>
+      </div>
+    </div>
+    <hr class="mt-2">
+    <div class="form-group mb-2">
+      <label for="" class="m-0 fwb">Report Category </label>
+      <hr class="mt-2">
+      <div class="row">
+        <div class="col pr-0">
+            <div class="custom-control custom-radio custom-control-inline">
+              <input type="radio" id="customRadio5" name="report_cat" class="custom-control-input" value="" checked>
+              <label class="custom-control-label" for="customRadio5"> All </label>
+            </div>
+            <div class="custom-control custom-radio custom-control-inline">
+              <input type="radio" id="customRadio6" name="report_cat" class="custom-control-input" value="1">
+              <label class="custom-control-label" for="customRadio6"> Assessment </label>
+            </div>
+            <div class="custom-control custom-radio custom-control-inline">
+              <input type="radio" id="customRadio7" name="report_cat" class="custom-control-input" value="0">
+              <label class="custom-control-label" for="customRadio7"> Assessment Pending </label>
+            </div>
+        </div>
+      </div>
+    </div>
+    <hr class="mt-2">
+    <div class="row">
+        <div class="col pr-0">
+            <div class="form-group has-float-label select-search-group">
+                <select name="type" class="form-control capitalize select-search" id="assessment_type">
+                    <option selected="" value="yearly">Yearly</option>
+                    <option value="half-year">Half Year</option>
+                    <option value="quarter-year">Quarter Year</option>
+                    <option value="range">Month Range</option>
+                </select>
+                <label for="assessment_type">Report Type</label>
+            </div>
+        </div>
+        
+      </div>
+      <hr class="mt-2">
+      <div class="row">
+        <div class="col pr-0">
+            <div id="yearly-section" class="assess_type">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="form-group has-float-label has-required select-search-group">
+                            <input type="year" id="year" name="year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" class="form-control"> 
+                            <label for="year"> Year </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="half-year-section" class="hide assess_type">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="form-group has-float-label select-search-group">
+                            <select name="half_year" class="form-control capitalize select-search" id="half_year">
+                                <option selected="" value="first_half">First Year</option>
+                                <option value="second_half">Second Year</option>
+                            </select>
+                            <label for="half_year">Half Year</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-group has-float-label has-required select-search-group">
+                            <input type="year" id="year" name="year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" class="form-control"> 
+                            <label for="year"> Year </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="quarter-year-section" class="hide assess_type">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="form-group has-float-label select-search-group">
+                            <select name="quarter_year" class="form-control capitalize select-search" id="quarter_year">
+                                <option selected="" value="first_quarter">First Quarter</option>
+                                <option value="second_quarter">Second Quarter</option>
+                                <option value="third_quarter">Third Quarter</option>
+                            </select>
+                            <label for="quarter_year">Quarter Year</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-group has-float-label has-required select-search-group">
+                            <input type="year" id="year" name="year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" class="form-control"> 
+                            <label for="year"> Year </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="range-section" class="hide assess_type">
+                <div class="row">
+                    
+                    <div class="col-12">
+                        <div class="form-group has-float-label has-required select-search-group">
+                            <input type="month" id="start_month" name="start_month" placeholder="Y" required="required" value="{{ date('Y-m') }}" autocomplete="off" class="form-control"> 
+                            <label for="start_month"> Start Month </label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-group has-float-label has-required select-search-group">
+                            <input type="month" id="end_month" name="end_month" placeholder="Y" required="required" value="{{ date('Y-m') }}" autocomplete="off" class="form-control"> 
+                            <label for="end_month"> End Month </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+@endsection
+  {{--  --}}
+@include('common.right-navbar')
+@include('hr.common.right-modal')
+@push('js')
+<script src="{{ asset('assets/js/moment.min.js')}}"></script>
+<script type="text/javascript"> 
+    $(document).ready(function(){
+        advFilter();
+    });
+    $(document).on('click', '.filterBtnSubmit', function(e) {
+      $('#report-section').removeClass('hide');
+    });
+    
+    $(document).on('change', '#assessment_type', function(event) {
+      $('.assess_type').each(function( index ) {
+          $(this).addClass('hide');
+      });
+      var typeValue = $(this).val();
+      $("#"+typeValue+"-section").removeClass('hide');
+    });
+</script>
+@endpush
+
 @endsection

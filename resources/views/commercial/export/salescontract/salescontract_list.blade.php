@@ -1,4 +1,5 @@
 @extends('commercial.layout')
+@section('title', 'Sales Contract List')
 @section('main-content')
 <div class="main-content">
 	<div class="main-content-inner">

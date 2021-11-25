@@ -44,8 +44,8 @@ $segment4 = request()->segment(4);
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>Export Data Entry - 1A</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="exportDataEntryA" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>Export Data 1A Entry</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>Export Data 1A List</a></li>
+                                <li><a href="{{ url('commercial/export/expordataentry') }}"><i class="las la-folder-plus"></i>Export Data 1A Entry</a></li>
+                                <li><a href="{{ url('commercial/export/expordataentry') }}"><i class="las la-folder-plus"></i>Export Data 1A List</a></li>
                             </ul>
                         </li>
                     </ul>

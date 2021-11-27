@@ -310,6 +310,7 @@ class ProformaInvoiceController extends Controller
 			}
 			//$booking_id= $request->booking_id;
 			$BookingInfo = PoBooking::where('id',$booking_id)->first();
+			// dd($BookingInfo);
 			$booking = DB::table('mr_order_booking As mob')
 			->select(
 				"mc.clr_name",
@@ -394,7 +395,7 @@ class ProformaInvoiceController extends Controller
 
 	public function store(Request $request)
 	{
-		dd($request->all());
+		// dd($request->all());
 
 		$input = $request->all();
 
@@ -418,8 +419,8 @@ class ProformaInvoiceController extends Controller
 
 				$piMaster = new CmPiMaster();
 				$piMaster->mr_supplier_sup_id = $request->mr_supplier_sup_id;
-				$piMaster->mr_buyer_b_id = $request->mr_buyer_b_id;
-				$piMaster->unit_id = $request->unit_id;
+				// $piMaster->mr_buyer_b_id = $request->mr_buyer_b_id;
+				// $piMaster->unit_id = $request->unit_id;
 				$piMaster->pi_no = $request->pi_no;
 				$piMaster->pi_date = $request->pi_date;
 				$piMaster->pi_category = $request->pi_category;
@@ -464,8 +465,8 @@ class ProformaInvoiceController extends Controller
 								DB::table('cm_pi_details')->insert([
 								'pi_id'=>$piMaster->id,
 								'booking_id'=>$pidata->mr_booking_id,
-								'unit_id'=>$pidata->unit_id,
-								'mr_buyer_b_id'=>$pidata->mr_buyer_b_id,
+								// 'unit_id'=>$pidata->unit_id,
+								// 'mr_buyer_b_id'=>$pidata->mr_buyer_b_id,
 								'order_id'=>$pidata->order_id,
 								'mr_supplier_sup_id'=>$pidata->mr_supplier_sup_id,
 								'mr_order_bom_costing_booking_id'=>$pidata->mr_order_bom_costing_booking_id,
@@ -478,11 +479,11 @@ class ProformaInvoiceController extends Controller
 								'uom'=>$pidata->uom,
 								'req_qty'=>$pidata->req_qty,
 								'booking_qty'=>$pidata->booking_qty,
-								'booking_unit_price'=>$pidata->booking_unit_price,
-								'booking_value'=>$pidata->booking_value,
+								// 'booking_unit_price'=>$pidata->booking_unit_price,
+								// 'booking_value'=>$pidata->booking_value,
 								'currency'=>$pidata->currency,
 								'delivery_date'=>$pidata->delivery_date,
-								'total_booked'=>$pidata->total_booked,
+								'pi_qty'=>$request->piQty[$i],
 								'pi_unit_price'=>$request->piUnitPrice[$i],
 								'pi_value'=>$request->pi_value[$i]
 			
@@ -875,6 +876,8 @@ class ProformaInvoiceController extends Controller
                   }
 
     //   kdd($pi);
+
+                  // dd($pi);
 
 			return view('merch.proforma_invoice.get_items',
 				compact('pi'))->render();

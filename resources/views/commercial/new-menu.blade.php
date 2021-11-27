@@ -45,20 +45,20 @@ $segment4 = request()->segment(4);
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="exportDataEntryA" class="iq-submenu iq-submenu-data collapse">
                                 <li><a href="{{ url('commercial/export/expordataentry') }}"><i class="las la-folder-plus"></i>Export Data 1A Entry</a></li>
-                                <li><a href="{{ url('commercial/export/expordataentry') }}"><i class="las la-folder-plus"></i>Export Data 1A List</a></li>
+                                <li><a href="{{ url('commercial/export/view_exportdata') }}"><i class="las la-folder-plus"></i>Export Data 1A List</a></li>
                             </ul>
                         </li>
                     </ul>
                 </li>
-                <li><a href="#"><i class="las la-folder-plus"></i>Export L/C Entry Update 2</a></li>
-                <li><a href="#"><i class="las la-folder-plus"></i>Export L/C Entry Update 3</a></li>
-                <li><a href="#"><i class="las la-folder-plus"></i>Export L/C Entry Update 5</a></li>
-                <li><a href="#"><i class="las la-folder-plus"></i>Export Fabric Consumption</a></li>
-                <li><a href="#"><i class="las la-folder-plus"></i>Freight Charge</a></li>
-                <li><a href="#"><i class="las la-folder-plus"></i>Export Bill (Air)</a></li>
-                <li><a href="#"><i class="las la-folder-plus"></i>Export Bill (Sea)</a></li>
-                <li><a href="#"><i class="las la-folder-plus"></i>Cash Incentive</a></li>
-                <li><a href="#"><i class="las la-folder-plus"></i>Export PRC Correction</a></li>
+                <li><a href="{{ url('commercial/export/export-lc-update-screen') }}"><i class="las la-folder-plus"></i>Export L/C Entry Update 2</a></li>
+                <li><a href="{{ url('commercial/export/export-lc-update-screen3') }}"><i class="las la-folder-plus"></i>Export L/C Entry Update 3</a></li>
+                <li><a href="{{ url('commercial/export/exportLcEntry') }}"><i class="las la-folder-plus"></i>Export L/C Entry Update 5</a></li>
+                <li><a href="{{ url('commercial/export/expFabricConsEntry') }}"><i class="las la-folder-plus"></i>Export Fabric Consumption</a></li>
+                <li><a href="{{ url('commercial/export/freight_charge') }}"><i class="las la-folder-plus"></i>Freight Charge</a></li>
+                <li><a href="{{ url('commercial/export/export_bill_air') }}"><i class="las la-folder-plus"></i>Export Bill (Air)</a></li>
+                <li><a href="{{ url('commercial/export/export_bill_sea') }}"><i class="las la-folder-plus"></i>Export Bill (Sea)</a></li>
+                <li><a href="{{ url('commercial/export/cash_incentive') }}"><i class="las la-folder-plus"></i>Cash Incentive</a></li>
+                <li><a href="{{ url('commercial/export/export_prc_correction') }}"><i class="las la-folder-plus"></i>Export PRC Correction</a></li>
             </ul>
         </li>
 

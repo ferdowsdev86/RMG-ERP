@@ -1,4 +1,5 @@
-@extends('commercial.index')
+@extends('commercial.layout')
+@section('title', 'Export Data Entry-1A')
 @push('css')
 <style type="text/css">
   th,td{vertical-align: middle!important;}
@@ -34,7 +35,7 @@
   }
 </style>
 @endpush
-@section('content')
+@section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">

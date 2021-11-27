@@ -1,5 +1,6 @@
-@extends('commercial.index')
-@section('content')
+@extends('commercial.layout')
+@section('title', 'Freight Charge')
+@section('main-content')
 	<div class="main-content">
 		@push('css')
 			<style>

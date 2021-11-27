@@ -174,14 +174,15 @@
                                             </th>
                                             <th>Uom</th>
                                             <th>Unit Price</th>
-                                            <th>New Unit Price</th>
+                                            {{-- <th>New Unit Price</th> --}}
                                             <th>Color</th>
                                             <th>Size</th>
                                             <th>Currency</th>
                                             <th>Booking Qty</th>
+                                            <th>PI Qty</th>
                                             <th>PI Unit Price</th>
                                             <th>PI Value</th>
-                                            <th>Ship Date</th>
+                                            {{-- <th>Ship Date</th> --}}
                                         </tr>
                                     </thead>
                                     {{-- fabric category --}}
@@ -189,46 +190,50 @@
 
                                     <tfoot class="sum-tfoot">
                                         <tr class="tr_visible">
-                                            <td colspan="12" style="text-align: right;">Total Fabric</td>
+                                            <td colspan="11" style="text-align: right;">Total Fabric</td>
                                             <td id="fab_total_booking_qty">0</td>
                                             <td id="fab_total_pi_qty">0</td>
+                                            <td>0</td>
                                             <td id="fab_total_pi_value">0</td>
-                                            <td></td>
+                                            {{-- <td></td> --}}
                                         </tr>
                                         <tr class="tr_visible">
-                                            <td colspan="12" style="text-align: right;">Total Sewing
+                                            <td colspan="11" style="text-align: right;">Total Sewing
                                                 Accessories
                                             </td>
                                             <td id="sw_total_booking_qty">0</td>
                                             <td id="sw_total_pi_qty">0</td>
+                                            <td>0</td>
                                             <td id="sw_total_pi_value">0</td>
-                                            <td></td>
+                                            {{-- <td></td> --}}
                                         </tr>
                                         <tr class="tr_visible">
-                                            <td colspan="12" style="text-align: right;">Total Finishing
+                                            <td colspan="11" style="text-align: right;">Total Finishing
                                                 Accessories
                                             </td>
                                             <td id="fin_total_booking_qty">0</td>
                                             <td id="fin_total_pi_qty">0</td>
+                                            <td>0</td>
                                             <td id="fin_total_pi_value">0</td>
-                                            <td></td>
+                                            {{-- <td></td> --}}
                                         </tr>
 
                                         <tr class="tr_visible">
-                                            <td colspan="12" style="text-align: right;">Grand Total</td>
+                                            <td colspan="11" style="text-align: right;">Grand Total</td>
                                             <td id="grand_total_booking_qty">0</td>
                                             <td id="grand_total_pi_qty">0</td>
+                                            <td>0</td>
                                             <td id="grand_total_pi_value">0</td>
-                                            <td>
+                                            {{-- <td> --}}
                                                 <input type="hidden" id="total-pi-qty" name="total_pi_qty" value="0">
                                                 <input type="hidden" id="total-pi-value" name="total_pi_value"
                                                     value="0">
-                                            </td>
+                                            {{-- </td> --}}
                                         </tr>
                                     </tfoot>
                                 </table>
                             </div>
-                            <div class="col-sm-offset-3 col-sm-12" id="submit_btn" style="display: none;">
+                            <div class="col-sm-offset-3 col-sm-11" id="submit_btn" style="display: none;">
 
                                 <!-- SUBMIT -->
                                 {{-- {!! Custom::btn('Save') !!} --}}
@@ -254,6 +259,11 @@
                 var fab_total_booking_qty = 0;
                 var sw_total_booking_qty = 0;
                 var fin_total_booking_qty = 0;
+
+
+                var fab_pi_qty = 0;
+                var sw_pi_qty  = 0;
+                var fin_pi_qty = 0;
 
                 var fab_pi_unit_price = 0;
                 var sw_pi_unit_price = 0;
@@ -288,25 +298,45 @@
                 });
 
                 //fabric PI total quantity
-                $(".fab_pi_unit_price").each(function (i, v) {
+
+                $(".fab_pi_qty").each(function (i, v) {
                     let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
-                    fab_pi_unit_price = isNaN(fab_pi_unit_price)? '0' :parseFloat(parseFloat(fab_pi_unit_price) + parseFloat(thisValue)).toFixed(2);
+                    fab_pi_qty = isNaN(fab_pi_qty)? '0' :parseFloat(parseFloat(fab_pi_qty) + parseFloat(thisValue)).toFixed(2);
                     // var checkIfNan = isNaN(fab_pi_unit_price);
                     // console.log(fab_pi_unit_price);
                 });
+
+                // $(".fab_pi_unit_price").each(function (i, v) {
+                //     let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
+                //     fab_pi_unit_price = isNaN(fab_pi_unit_price)? '0' :parseFloat(parseFloat(fab_pi_unit_price) + parseFloat(thisValue)).toFixed(2);
+                //     // var checkIfNan = isNaN(fab_pi_unit_price);
+                //     // console.log(fab_pi_unit_price);
+                // });
+
+                
                 
 
                 //sewing PI total quantity
-                $(".sw_pi_unit_price").each(function (i, v) {
+                $(".sw_pi_qty").each(function (i, v) {
                     let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
-                    sw_pi_unit_price = isNaN(sw_pi_unit_price)? '0': parseFloat(parseFloat(sw_pi_unit_price) + parseFloat(thisValue)).toFixed(2);
+                    sw_pi_qty = isNaN(sw_pi_qty)? '0': parseFloat(parseFloat(sw_pi_qty) + parseFloat(thisValue)).toFixed(2);
                 });
 
+                // $(".sw_pi_unit_price").each(function (i, v) {
+                //     let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
+                //     sw_pi_unit_price = isNaN(sw_pi_unit_price)? '0': parseFloat(parseFloat(sw_pi_unit_price) + parseFloat(thisValue)).toFixed(2);
+                // });
+
                 //finishing PI total quantity
-                $(".fin_pi_unit_price").each(function (i, v) {
+                $(".fin_pi_qty").each(function (i, v) {
                     let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
-                    fin_pi_unit_price = isNaN(fin_pi_unit_price)? '0': parseFloat(parseFloat(fin_pi_unit_price) + parseFloat(thisValue)).toFixed(4);
+                    fin_pi_unit_price = isNaN(fin_pi_qty)? '0': parseFloat(parseFloat(fin_pi_qty) + parseFloat(thisValue)).toFixed(4);
                 });
+
+                // $(".fin_pi_unit_price").each(function (i, v) {
+                //     let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
+                //     fin_pi_unit_price = isNaN(fin_pi_unit_price)? '0': parseFloat(parseFloat(fin_pi_unit_price) + parseFloat(thisValue)).toFixed(4);
+                // });
 
                 //fabric PI total value
                 $(".fab_pi_value").each(function (i, v) {
@@ -329,7 +359,8 @@
 
                 //grand
                 grand_total_booking_qty = parseFloat(parseFloat(fab_total_booking_qty) + parseFloat(sw_total_booking_qty) + parseFloat(fin_total_booking_qty)).toFixed(2);
-                grand_total_pi_qty = parseFloat(parseFloat(fab_pi_unit_price) + parseFloat(sw_pi_unit_price) + parseFloat(fin_pi_unit_price)).toFixed(2);
+                grand_total_pi_qty = parseFloat(parseFloat(fab_pi_qty) + parseFloat(sw_pi_qty) + parseFloat(fin_pi_qty)).toFixed(2);
+                // grand_total_pi_qty = parseFloat(parseFloat(fab_pi_unit_price) + parseFloat(sw_pi_unit_price) + parseFloat(fin_pi_unit_price)).toFixed(2);
                 grand_total_pi_value = parseFloat(parseFloat(fab_pi_value) + parseFloat(sw_pi_value) + parseFloat(fin_pi_value)).toFixed(4);
 
                 $("#grand_total_booking_qty").text(grand_total_booking_qty);
@@ -341,9 +372,13 @@
                 $("#sw_total_booking_qty").text(sw_total_booking_qty);
                 $("#fin_total_booking_qty").text(fin_total_booking_qty);
 
-                $("#fab_total_pi_qty").text(fab_pi_unit_price);
-                $("#sw_total_pi_qty").text(sw_pi_unit_price);
-                $("#fin_total_pi_qty").text(fin_pi_unit_price);
+                $("#fab_total_pi_qty").text(fab_pi_qty);
+                $("#sw_total_pi_qty").text(sw_pi_qty);
+                $("#fin_total_pi_qty").text(fin_pi_qty);
+
+                // $("#fab_total_pi_qty").text(fab_pi_unit_price);
+                // $("#sw_total_pi_qty").text(sw_pi_unit_price);
+                // $("#fin_total_pi_qty").text(fin_pi_unit_price);
 
                 $("#fab_total_pi_value").text(fab_pi_value);
                 $("#sw_total_pi_value").text(sw_pi_value);
@@ -356,13 +391,13 @@
 
 
             //for on key up  event
-            $("body").on("keyup", ".sw_pi_unit_price,.fin_pi_unit_price,.fab_pi_unit_price", function () {
-                var x = parseFloat($(this).data('cost'));
-                var y = parseFloat($(this).val());
-                var z = parseFloat((parseFloat(x) * parseFloat(y)).toFixed(6));
-                $(this).parent().next().children().val(z);
-                calculateSubTotal();
-            });
+            // $("body").on("keyup", ".sw_pi_unit_price,.fin_pi_unit_price,.fab_pi_unit_price", function () {
+            //     var x = parseFloat($(this).data('cost'));
+            //     var y = parseFloat($(this).val());
+            //     var z = parseFloat((parseFloat(x) * parseFloat(y)).toFixed(6));
+            //     $(this).parent().next().children().val(z);
+            //     calculateSubTotal();
+            // });
 
             $("body").on("keyup", ".new-price", function () {
                 var target = $(this).data('target');
@@ -428,7 +463,7 @@
                     booking_list.push(booking_id + '_' + supplier_id);
                     if (booking_list.length == 1) {
                         $('#submit_btn').show();
-                        //$('.btn-success').attr("disabled", true);
+                        $('.btn-success').attr("disabled", false);
                     }
                     $.ajax({
                         url: '<?= url('merch/proforma_invoice/getBookingItemPi'); ?>',
@@ -568,11 +603,15 @@
             // $(this).parent().parent().find(".booking_total_Price").val(total_value);
             var bookingQtyId = "#bookingQty_"+id;
             var piUnitpriceId = "#piUnitPrice_"+id;
+            var piQtyID = "#piQty_"+id;
             var piValueId = "#piValue_"+id;
             var piValueInputId = "#pi-value-input_"+id;
             var bookingQty = parseFloat($(bookingQtyId).text());
-            var piUnitprice = parseFloat($(piUnitpriceId).val());
-            if (isNaN(bookingQty) || isNaN(piUnitprice)) {
+            var piQty = parseFloat($(piQtyID).val());
+            // console.log(piQty);
+            var piUnitprice = $(piUnitpriceId).val();
+            if (isNaN(piQty) || isNaN(piUnitprice)) {
+                // if (isNaN(piQty) || isNaN(piUnitprice)) {
                 bookingQty = 0;
                 piUnitprice = 0;
                 }
@@ -583,7 +622,8 @@
             // }
             // console.log(piUnitPrice);
             // console.log(parseFloat(piUnitPrice));
-            var piValue = parseFloat(parseFloat(bookingQty)*parseFloat(piUnitprice)).toFixed(2);
+            var piValue = parseFloat(parseFloat(piQty)*parseFloat(piUnitprice)).toFixed(2);
+            // var piValue = parseFloat(parseFloat(piQty)*parseFloat(piUnitprice)).toFixed(2);
             $(piValueId).html(piValue);
             $(piValueInputId).val(piValue);
             

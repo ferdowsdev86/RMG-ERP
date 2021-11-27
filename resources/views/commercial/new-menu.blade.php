@@ -66,7 +66,7 @@ $segment4 = request()->segment(4);
             <a href="#import" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Import</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="import" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                <li><a href="{{ url('commercial/export/sales_contract/sales_contract_list') }}"><i class="las la-folder-plus"></i>PI Forwarding</a></li>
+                <li><a href="{{ url('commercial/import/pi/pi_forwarding') }}"><i class="las la-folder-plus"></i>PI Forwarding</a></li>
                 <li>
                     <ul>
                         <li>
@@ -74,10 +74,10 @@ $segment4 = request()->segment(4);
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>BTB Entry</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="btbEntry" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>BTB Entry(Fabric Accesories)</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>BTB Entry(Fabric Accesories) List</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>BTB Entry(Asset, Others)</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>BTB Entry(Asset, Others) List</a></li>
+                                <li><a href="{{ url('commercial/import/ilc/btb_entry') }}"><i class="las la-folder-plus"></i>BTB Entry(Fabric Accesories)</a></li>
+                                <li><a href="{{ url('commercial/import/ilc/btb_list') }}"><i class="las la-folder-plus"></i>BTB Entry(Fabric Accesories) List</a></li>
+                                <li><a href="{{ url('commercial/import/ilc/btb_asset') }}"><i class="las la-folder-plus"></i>BTB Entry(Asset, Others)</a></li>
+                                <li><a href="{{ url('commercial/import/ilc/asset_list') }}"><i class="las la-folder-plus"></i>BTB Entry(Asset, Others) List</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -89,8 +89,8 @@ $segment4 = request()->segment(4);
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>FOC Entry</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="focEntry" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>FOC Entry & Update</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>FOC List</a></li>
+                                <li><a href="{{ url('comm/import/importlc/foc') }}"><i class="las la-folder-plus"></i>FOC Entry & Update</a></li>
+                                <li><a href="{{ url('comm/import/importlc/foclist') }}"><i class="las la-folder-plus"></i>FOC List</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -103,8 +103,8 @@ $segment4 = request()->segment(4);
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>Import Data</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="importData" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>Import Data Entry</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>Import Data List</a></li>
+                                <li><a href="{{ url('commercial/import/import_data/entry') }}"><i class="las la-folder-plus"></i>Import Data Entry</a></li>
+                                <li><a href="{{ url('commercial/import/import_data/list') }}"><i class="las la-folder-plus"></i>Import Data List</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -116,8 +116,8 @@ $segment4 = request()->segment(4);
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>Chalan Entry</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="chalanEntry" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>Chalan Data Entry</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>Chalan Data List</a></li>
+                                <li><a href="{{ url('commercial/import/local_chalan/entry') }}"><i class="las la-folder-plus"></i>Chalan Data Entry</a></li>
+                                <li><a href="{{ url('commercial/import/local_chalan/list') }}"><i class="las la-folder-plus"></i>Chalan Data List</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -129,8 +129,8 @@ $segment4 = request()->segment(4);
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>UD Master</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="udMaster" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>Add New</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>UD Master List</a></li>
+                                <li><a href="{{ url('comm/import/ud_master/new') }}"><i class="las la-folder-plus"></i>Add New</a></li>
+                                <li><a href="{{ url('comm/import/ud_master/list') }}"><i class="las la-folder-plus"></i>UD Master List</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -142,13 +142,13 @@ $segment4 = request()->segment(4);
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>Bill Of Entry</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="billOfEntry" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>Add Bill Of Entry</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>Bill Of Entry List</a></li>
+                                <li><a href="{{ url('/commercial/import/billofentry') }}"><i class="las la-folder-plus"></i>Add Bill Of Entry</a></li>
+                                <li><a href="{{ url('commercial/import/billofentry_list') }}"><i class="las la-folder-plus"></i>Bill Of Entry List</a></li>
                             </ul>
                         </li>
                     </ul>
                 </li>
-                <li><a href="#"><i class="las la-folder-plus"></i>Pass Book & Volume Number</a></li>
+                <li><a href="{{ url('comm/import/pass-book-and-volume-number') }}"><i class="las la-folder-plus"></i>Pass Book & Volume Number</a></li>
                 <li>
                     <ul>
                         <li>
@@ -156,8 +156,8 @@ $segment4 = request()->segment(4);
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>Import Data Update</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="importDataUpdate" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>Consignment on High Seas</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>Consignment at Port</a></li>
+                                <li><a href="{{ url('comm/import/import-data-update/consignment/seas') }}"><i class="las la-folder-plus"></i>Consignment on High Seas</a></li>
+                                <li><a href="{{ url('comm/import/import-data-update/consignment/port') }}"><i class="las la-folder-plus"></i>Consignment at Port</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -166,16 +166,16 @@ $segment4 = request()->segment(4);
                     <ul>
                         <li>
                             <a href="#cnfBillMonitoring" class="iq-waves-effect collapsed" data-toggle="collapse"
-                                aria-expanded="false"><i class="las la-folder-plus"></i><span>C&F Bill Monitoring
-                                    class="las la-angle-right iq-arrow-right"></i></a>
+                            aria-expanded="false"><i class="las la-folder-plus"></i><span>C&F Bill Monitoring</span><i
+                                class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="cnfBillMonitoring" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>Add C&F Bill Monitoring</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>C&F Bill Monitoring List</a></li>
+                                <li><a href="{{ url('commercial/import/cf_bill_monitoring') }}"><i class="las la-folder-plus"></i>Add C&F Bill Monitoring</a></li>
+                                <li><a href="{{ url('commercial/import/cf_bill_monitoring_list') }}"><i class="las la-folder-plus"></i>C&F Bill Monitoring List</a></li>
                             </ul>
                         </li>
                     </ul>
                 </li>
-                <li><a href="#"><i class="las la-folder-plus"></i>uarantee Date Update</a></li>
+                <li><a href="{{ url('comm/import/shipping_guarantee_date_update') }}"><i class="las la-folder-plus"></i>Shipping Guarantee Date Update</a></li>
                 <li>
                     <ul>
                         <li>
@@ -183,8 +183,8 @@ $segment4 = request()->segment(4);
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>Clearing Expenses Import (Air)</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="clearingExpensesImportAir" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>Add C&F Expenses (Air)</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>C&F Expenses (Air) List</a></li>
+                                <li><a href="{{ url('commercial/import/cf_expenses') }}"><i class="las la-folder-plus"></i>Add C&F Expenses (Air)</a></li>
+                                <li><a href="{{ url('commercial/import/cf_expenses_list') }}"><i class="las la-folder-plus"></i>C&F Expenses (Air) List</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -196,8 +196,8 @@ $segment4 = request()->segment(4);
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>Clearing Expenses Import (Sea)</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="clearingExpensesImportSea" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>Add C&F Expenses (Sea)</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>C&F Expenses (Sea) List</a></li>
+                                <li><a href="{{ url('commercial/import/cfExpensesSea') }}"><i class="las la-folder-plus"></i>Add C&F Expenses (Sea)</a></li>
+                                <li><a href="{{ url('commercial/import/cfExpensesSea_list') }}"><i class="las la-folder-plus"></i>C&F Expenses (Sea) List</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -209,8 +209,8 @@ $segment4 = request()->segment(4);
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>Asset PI</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="assetPi" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>Others PI Entry</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>Others PI Entry List</a></li>
+                                <li><a href="{{ url('comm/import/asset/others-pi-entry/create') }}"><i class="las la-folder-plus"></i>Others PI Entry</a></li>
+                                <li><a href="{{ url('comm/import/asset/others-pi-entry') }}"><i class="las la-folder-plus"></i>Others PI Entry List</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -222,8 +222,8 @@ $segment4 = request()->segment(4);
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>Asset/Other</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="assetOther" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>Asset Data Entry</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>Asset List</a></li>
+                                <li><a href="{{ url('commercial/import/asset_data/entry') }}"><i class="las la-folder-plus"></i>Asset Data Entry</a></li>
+                                <li><a href="{{ url('commercial/import/asset_data/list') }}"><i class="las la-folder-plus"></i>Asset List</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -235,16 +235,16 @@ $segment4 = request()->segment(4);
             <a href="#bank" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Bank</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="bank" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                <li><a href="{{ url('commercial/export/sales_contract/sales_contract_list') }}"><i class="las la-folder-plus"></i>Bank Acceptance Entry (Import)</a></li>
+                <li><a href="{{ url('commercial/bank/bank_acceptance_entry') }}"><i class="las la-folder-plus"></i>Bank Acceptance Entry (Import)</a></li>
                 <li>
                     <ul>
                         <li>
                             <a href="#importBillStatement" class="iq-waves-effect collapsed" data-toggle="collapse"
-                                aria-expanded="false"><i class="las la-folder-plus"></i><span>Import Bill Statement</span><i
+                                aria-expanded="false"><i class="las la-folder-plus"></i><span>Import Bill Sellement</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="importBillStatement" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>Entry</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>List</a></li>
+                                <li><a href="{{ url('commercial/bank/import_bill_settlement') }}"><i class="las la-folder-plus"></i>Entry</a></li>
+                                <li><a href="{{ url('commercial/bank/import_bill_settlement_view') }}"><i class="las la-folder-plus"></i>List</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -256,13 +256,13 @@ $segment4 = request()->segment(4);
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>Fund Transfer Entry</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="fundTransferEntry" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>Entry</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>Preview</a></li>
+                                <li><a href="{{ url('commercial/bank/fund_transfer_entry') }}"><i class="las la-folder-plus"></i>Entry</a></li>
+                                <li><a href="{{ url('commercial/bank/fund_transfer_entry_preview') }}"><i class="las la-folder-plus"></i>Preview</a></li>
                             </ul>
                         </li>
                     </ul>
                 </li>
-                <li><a href="#"><i class="las la-folder-plus"></i>Export Bill Discounting Entry</a></li>
+                <li><a href="{{ url('commercial/bank/export_bill_discounting_entry') }}"><i class="las la-folder-plus"></i>Export Bill Discounting Entry</a></li>
                 <li>
                     <ul>
                         <li>
@@ -270,8 +270,8 @@ $segment4 = request()->segment(4);
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>Export Reimburse Entry</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="exportReImburseEntry" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>Entry</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>Preview</a></li>
+                                <li><a href="{{ url('commercial/bank/bank_export_reibrusment_entry') }}"><i class="las la-folder-plus"></i>Entry</a></li>
+                                <li><a href="{{ url('commercial/bank/bank_export_reibrusment_entry_preview') }}"><i class="las la-folder-plus"></i>Preview</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -283,8 +283,8 @@ $segment4 = request()->segment(4);
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>Forward Sales Master</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="forwardSalesMaster" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>Entry</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>Preview</a></li>
+                                <li><a href="{{ url('commercial/bank/bank_forward_sales_master_entry') }}"><i class="las la-folder-plus"></i>Entry</a></li>
+                                <li><a href="{{ url('commercial/bank/bank_forward_sales_entry_view') }}"><i class="las la-folder-plus"></i>Preview</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -296,8 +296,8 @@ $segment4 = request()->segment(4);
                                 aria-expanded="false"><i class="las la-folder-plus"></i><span>Payment Planning</span><i
                                     class="las la-angle-right iq-arrow-right"></i></a>
                             <ul id="paymentPlanning" class="iq-submenu iq-submenu-data collapse">
-                                <li><a href="#"><i class="las la-folder-plus"></i>Entry</a></li>
-                                <li><a href="#"><i class="las la-folder-plus"></i>List</a></li>
+                                <li><a href="{{ url('commercial/bank/payment_planning') }}"><i class="las la-folder-plus"></i>Entry</a></li>
+                                <li><a href="{{ url('commercial/bank/viewPlanningData') }}"><i class="las la-folder-plus"></i>List</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -308,26 +308,18 @@ $segment4 = request()->segment(4);
             <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Report</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="report" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                <li><a href="{{ url('commercial/export/sales_contract/sales_contract_list') }}"><i class="las la-folder-plus"></i>Bank Form</a></li>
+                <li><a href="{{ url('commercial/report/bankform') }}"><i class="las la-folder-plus"></i>Bank Form</a></li>
             </ul>
         </li>
-        <li class="menu-level">
-            <a href="#" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
-                    class="las la-tshirt"></i><span>Query</span></a>
-        </li>
-        <li class="menu-level">
-            <a href="#" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
-                    class="las la-tshirt"></i><span>Shipment Tracking</span></a>
-        </li>
-        <li class="menu-level">
-            <a href="#" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
-                    class="las la-tshirt"></i><span>Export Progress</span></a>
-        </li>
+       
+        <li><a href="{{ url('commercial/query') }}"><i class="las la-folder-plus"></i>Query</a></li>
+        <li><a href="{{ url('commercial/shipment') }}"><i class="las la-folder-plus"></i>Shipment Tracking</a></li>
+        <li><a href="{{ url('commercial/export') }}"><i class="las la-folder-plus"></i>Export Progress</a></li>
         <li class="menu-level">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                <li><a href="{{ url('commercial/export/sales_contract/sales_contract_list') }}"><i class="las la-folder-plus"></i>Setup</a></li>
+                <li><a href="{{ url('commercial/setup/setup') }}"><i class="las la-folder-plus"></i>Setup</a></li>
             </ul>
         </li>
     </ul>

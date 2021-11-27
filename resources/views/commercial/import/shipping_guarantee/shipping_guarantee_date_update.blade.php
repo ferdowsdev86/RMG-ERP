@@ -1,10 +1,12 @@
-@extends('commercial.index')
+@extends('commercial.layout')
+@section('title', 'Export L/C Entry')
+@section('main-content')
 @push('css')
     <style>
 
     </style>
 @endpush
-@section('content')
+@section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">

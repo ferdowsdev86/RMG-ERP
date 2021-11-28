@@ -12,8 +12,10 @@
 
 		<div class="navbar-header pull-left">
 
-			<a href="{{ url('/dashboard') }}" class="navbar-brand">
-				<small><img src="{{ asset('assets/images/avatars/mbm_logo.png') }}" height="21px" style="padding: 0px;" class="msg-photo" alt="Alex's Avatar" /> Dashboard</small>
+			<a href="{{ url('/') }}" class="navbar-brand">
+				{{-- <small><img src="{{ asset('assets/images/avatars/mbm_logo.png') }}" height="21px" style="padding: 0px;" class="msg-photo" alt="Alex's Avatar" /> Dashboard</small> --}}
+
+				<small><img src="{{ asset('images/mbm-logo-w.png') }}" height="21px" style="padding: 0px;" class="msg-photo" alt="Alex's Avatar" /> Dashboard</small>
 			</a>
 		</div>
 

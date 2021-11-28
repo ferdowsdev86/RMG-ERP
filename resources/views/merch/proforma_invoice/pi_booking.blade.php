@@ -3,130 +3,139 @@
 
 @section('main-content')
 
-    <div class="main-content">
-        <div class="main-content-inner">
-            <div class="breadcrumbs ace-save-state" id="breadcrumbs">
-                <ul class="breadcrumb">
-                    <li>
-                        <i class="ace-icon fa fa-home home-icon"></i>
-                        <a href="#"> Proforma Invoice </a>
-                    </li>
-                </ul><!-- /.breadcrumb -->
-            </div>
+<div class="main-content">
+    <div class="main-content-inner">
+        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+            <ul class="breadcrumb">
+                <li>
+                    <i class="ace-icon fa fa-home home-icon"></i>
+                    <a href="#"> Proforma Invoice </a>
+                </li>
+            </ul><!-- /.breadcrumb -->
+        </div>
 
-            <div class="page-content ">
-                @include('inc/message')
+        <div class="page-content ">
+            @include('inc/message')
 
-                <form class="form-horizontal" role="form" method="post"
-                      action="{{ url('merch/proforma_invoice/store') }}">
+            <form class="form-horizontal" role="form" method="post" action="{{ url('merch/proforma_invoice/store') }}">
                 {{ csrf_field() }}
                 <!-- 1st ROW -->
-                    <div class="row">
-                        <div class="col-sm-4">
-                            <div class="panel panel-info">
-                                <div class="panel-heading page-headline-bar"><h5> Proforma Invoice</h5></div>
-                                  <div class="panel-body" style="padding-bottom: 20px; padding-top: 20px;">
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="panel panel-info">
+                            <div class="panel-heading page-headline-bar">
+                                <h5> Proforma Invoice</h5>
+                            </div>
+                            <div class="panel-body" style="padding-bottom: 20px; padding-top: 20px;">
 
-                                    <div class="form-group has-float-label select-search-group  has-required">
-                                       {{ Form::select("unit_id", $unitList, null, ['class'=>'col-xs-12 form-control disabled-input', 'id'=>'unit_id', 'placeholder'=>'Select Unit']) }}
-                                        <label for="unit_name">Unit</label>
-                                   </div>
+                                <div class="form-group has-float-label select-search-group  has-required">
+                                    {{ Form::select("unit_id", $unitList, null, ['class'=>'col-xs-12 form-control
+                                    disabled-input', 'id'=>'unit_id', 'placeholder'=>'Select Unit']) }}
+                                    <label for="unit_name">Unit</label>
+                                </div>
 
                                 {{-- <div class="form-group has-float-label select-search-group  has-required">
-                                      {{ Form::select("mr_buyer_b_id", $buyerOrderList, null, ['class'=>'col-xs-12 form-control disabled-input', 'id'=>'buyer_id', 'placeholder'=>'Select Buyer']) }}
-                                        <label for="buyer_name">Buyer</label>
+                                    {{ Form::select("mr_buyer_b_id", $buyerOrderList, null, ['class'=>'col-xs-12
+                                    form-control disabled-input', 'id'=>'buyer_id', 'placeholder'=>'Select Buyer']) }}
+                                    <label for="buyer_name">Buyer</label>
                                 </div> --}}
 
                                 <div class="form-group has-float-label select-search-group  has-required">
-                                    <select name="mr_buyer_b_id" class="form-control capitalize select-search @error('mr_buyer_b_id') is-invalid @enderror" id="buyer_id" required="" 
-                                    onchange="buyerwisesupplier(this.value)">
-                                    <option selected="" disabled="" value="">Choose...
-                                    </option>
-                                    @foreach($buyerOrderList as $key =>$buyerList)
-                                    <option value="{{$key}}">{{$buyerList}}</option>
-                                    @endforeach
+                                    <select name="mr_buyer_b_id"
+                                        class="form-control capitalize select-search @error('mr_buyer_b_id') is-invalid @enderror"
+                                        id="buyer_id" required="" onchange="buyerwisesupplier(this.value)">
+                                        <option selected="" disabled="" value="">Choose...
+                                        </option>
+                                        @foreach($buyerOrderList as $key =>$buyerList)
+                                        <option value="{{$key}}">{{$buyerList}}</option>
+                                        @endforeach
                                     </select>
                                     <label for="buyer_name">Buyer</label>
                                 </div>
 
-                                   {{--  <div class="form-group has-float-label select-search-group  has-required">
-                                       {{ Form::select("mr_supplier_sup_id", $supplierList, null, ['class'=>'col-xs-12 form-control disabled-input', 'id'=>'mr_supplier_sup_id', 'placeholder'=>'Select Supplier']) }}
-                                        <label for="supplier_list">Supplier</label>
-                                    </div> --}}
+                                {{-- <div class="form-group has-float-label select-search-group  has-required">
+                                    {{ Form::select("mr_supplier_sup_id", $supplierList, null, ['class'=>'col-xs-12
+                                    form-control disabled-input', 'id'=>'mr_supplier_sup_id', 'placeholder'=>'Select
+                                    Supplier']) }}
+                                    <label for="supplier_list">Supplier</label>
+                                </div> --}}
                                 <div class="form-group has-float-label has-required select-search-group">
-                                    <select name="mr_supplier_sup_id" class="form-control capitalize select-search @error('mr_supplier_sup_id') is-invalid @enderror" id="mr_supplier_sup_id" required=""  >
-                                    <option selected="" disabled="" value="">Choose...</option>
+                                    <select name="mr_supplier_sup_id"
+                                        class="form-control capitalize select-search @error('mr_supplier_sup_id') is-invalid @enderror"
+                                        id="mr_supplier_sup_id" required="">
+                                        <option selected="" disabled="" value="">Choose...</option>
 
                                     </select>
-                                <label for="mr_supplier_sup_id">Supplier</label>
-                                </div>    
+                                    <label for="mr_supplier_sup_id">Supplier</label>
+                                </div>
 
-                                    <div class="form-group has-float-label has-required">
-                                        <input  required="required" type="text" class="pi_no form-control" id="pi_no"
-                                               name="pi_no"   value=" "
-                                               autocomplete="off"/>
-                                        <label for="pi_no">PI No</label>
+                                <div class="form-group has-float-label has-required">
+                                    <input required="required" type="text" class="pi_no form-control" id="pi_no"
+                                        name="pi_no" value=" " autocomplete="off" />
+                                    <label for="pi_no">PI No</label>
+                                </div>
+
+                                <div class="form-group has-float-label has-required">
+                                    <input type="date" class="pi_date datepicker form-control" id="pi_date"
+                                        name="pi_date" placeholder="Y-m-d" required="required"
+                                        value="{{ date('Y-m-d') }}" autocomplete="off" />
+                                    <label for="pi_date">PI Date</label>
+                                </div>
+
+                                <div class="form-group has-float-label select-search-group  has-required">
+                                    <select name="pi_category" class="form-control col-xs-12"
+                                        data-validation="required">
+                                        <option value="Foreign" selected="selected">Foreign</option>
+                                        <option value="Local">Local</option>
+                                    </select>
+                                    <label for="supplier_list">PI Category</label>
+                                </div>
+
+
+                                {{-- <div class="form-group has-float-label has-required">
+                                    <input type="date" class="report_date datepicker form-control" id="pi_last_date"
+                                        name="pi_last_date" placeholder="Y-m-d" required="required"
+                                        value="{{ date('Y-m-d') }}" autocomplete="off" />
+                                    <label for="pi_last_date">PI Last Date</label>
+                                </div> --}}
+
+
+                                <div class="form-group has-float-label has-required">
+                                    <div>
+                                        <select name="ship_mode" class="form-control col-xs-12"
+                                            data-validation="required">
+                                            <option value="Sea" selected="selected">Sea</option>
+                                            <option value="Air">Air</option>
+                                            <option value="Road">Road</option>
+                                        </select>
                                     </div>
+                                    <label for="pi_last_date">Ship mode</label>
+                                </div>
 
-                                    <div class="form-group has-float-label has-required">
-                                        <input type="date" class="pi_date datepicker form-control" id="pi_date"
-                                               name="pi_date" placeholder="Y-m-d" required="required"
-                                               value="{{ date('Y-m-d') }}" autocomplete="off"/>
-                                        <label for="pi_date">PI Date</label>
-                                    </div>
-
-                                    <div class="form-group has-float-label select-search-group  has-required">
-                                            <select name="pi_category" class="form-control col-xs-12"
-                                                    data-validation="required">
-                                                <option value="Foreign" selected="selected">Foreign</option>
-                                                <option value="Local">Local</option>
-                                            </select>
-                                        <label for="supplier_list">PI Category</label>
-                                    </div>
-
-
-                                    {{-- <div class="form-group has-float-label has-required">
-                                        <input type="date" class="report_date datepicker form-control" id="pi_last_date"
-                                               name="pi_last_date" placeholder="Y-m-d" required="required"
-                                               value="{{ date('Y-m-d') }}" autocomplete="off"/>
-                                        <label for="pi_last_date">PI Last Date</label>
-                                    </div> --}}
-
-
-                                    <div class="form-group has-float-label has-required">
-                                        <div>
-                                            <select name="ship_mode" class="form-control col-xs-12"
-                                                    data-validation="required">
-                                                <option value="Sea" selected="selected">Sea</option>
-                                                <option value="Air">Air</option>
-                                                <option value="Road">Road</option>
-                                            </select>
-                                        </div>
-                                        <label for="pi_last_date">Ship mode</label>
-                                    </div>
-
-                                    <div class="form-group has-float-label has-required">
-                                        <div>
-                                            <select name="pi_status" class="form-control col-xs-12"
-                                                    data-validation="required">
-                                                <option value="Active" selected="selected">Active</option>
-                                                <option value="Inactive">Inactive</option>
-                                            </select>
-                                            <label for="pi_last_date">PI Status</label>
-                                        </div>
+                                <div class="form-group has-float-label has-required">
+                                    <div>
+                                        <select name="pi_status" class="form-control col-xs-12"
+                                            data-validation="required">
+                                            <option value="Active" selected="selected">Active</option>
+                                            <option value="Inactive">Inactive</option>
+                                        </select>
+                                        <label for="pi_last_date">PI Status</label>
                                     </div>
                                 </div>
                             </div>
                         </div>
+                    </div>
 
-                        <div class="col-sm-8">
-                            <div class="panel panel-info">
-                                <div class="panel-heading page-headline-bar"><h5> Booking List</h5></div>
-                                <div class="panel-body"
-                                     style="padding-bottom: 20px; padding-top: 20px;max-height: 470px;overflow-y: auto;">
-                                    {{-- Orders --}}
-                                    <table class="table table-bordered table-striped" id="">
-                                        <thead>
+                    <div class="col-sm-8">
+                        <div class="panel panel-info">
+                            <div class="panel-heading page-headline-bar">
+                                <h5> Booking List</h5>
+                            </div>
+                            <div class="panel-body"
+                                style="padding-bottom: 20px; padding-top: 20px;max-height: 470px;overflow-y: auto;">
+                                {{-- Orders --}}
+                                <table class="table table-bordered table-striped" id="">
+                                    <thead>
                                         <tr>
                                             <th>Booking Reference</th>
                                             <th>Supplier/Items</th>
@@ -135,23 +144,25 @@
                                             <th>Delivery Date</th>
                                             <th></th>
                                         </tr>
-                                        </thead>
-                                        <tbody id="order_list2"></tbody>
-                                    </table>
-                                </div>
+                                    </thead>
+                                    <tbody id="order_list2"></tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <div class="panel panel-info" id="aaa">
-                        <div class="panel-heading page-headline-bar"><h5> BOM'S</h5></div>
-                        <div class="panel-body" style="padding-bottom: 20px; padding-top: 20px;">
-                            <!-- 2nd ROW -->
-                            <div class="row">
-                                <!-- ORDERS -->
-                                <div class="col-sm-12 table-responsive">
-                                    <table class="table table-bordered table-striped" id="boms_table">
-                                        <thead>
+                <div class="panel panel-info" id="aaa">
+                    <div class="panel-heading page-headline-bar">
+                        <h5> BOM'S</h5>
+                    </div>
+                    <div class="panel-body" style="padding-bottom: 20px; padding-top: 20px;">
+                        <!-- 2nd ROW -->
+                        <div class="row">
+                            <!-- ORDERS -->
+                            <div class="col-sm-12 table-responsive">
+                                <table class="table table-bordered table-striped" id="boms_table">
+                                    <thead>
                                         <tr>
                                             <th>Booking Reference</th>
                                             <th>Main Category</th>
@@ -163,88 +174,100 @@
                                             </th>
                                             <th>Uom</th>
                                             <th>Unit Price</th>
-                                            <th>New Unit Price</th>
+                                            {{-- <th>New Unit Price</th> --}}
                                             <th>Color</th>
                                             <th>Size</th>
                                             <th>Currency</th>
-                                            <th >Booking Qty</th>
+                                            <th>Booking Qty</th>
                                             <th>PI Qty</th>
+                                            <th>PI Unit Price</th>
                                             <th>PI Value</th>
-                                            <th>Ship Date</th>
+                                            {{-- <th>Ship Date</th> --}}
                                         </tr>
-                                        </thead>
-                                        {{-- fabric category --}}
-                                        <tbody id="supplier_order_item_list"></tbody>
+                                    </thead>
+                                    {{-- fabric category --}}
+                                    <tbody id="supplier_order_item_list"></tbody>
 
-                                        <tfoot class="sum-tfoot">
+                                    <tfoot class="sum-tfoot">
                                         <tr class="tr_visible">
-                                            <td colspan="12" style="text-align: right;">Total Fabric</td>
+                                            <td colspan="11" style="text-align: right;">Total Fabric</td>
                                             <td id="fab_total_booking_qty">0</td>
                                             <td id="fab_total_pi_qty">0</td>
+                                            <td>0</td>
                                             <td id="fab_total_pi_value">0</td>
-                                            <td></td>
+                                            {{-- <td></td> --}}
                                         </tr>
                                         <tr class="tr_visible">
-                                            <td colspan="12" style="text-align: right;">Total Sewing
+                                            <td colspan="11" style="text-align: right;">Total Sewing
                                                 Accessories
                                             </td>
                                             <td id="sw_total_booking_qty">0</td>
                                             <td id="sw_total_pi_qty">0</td>
+                                            <td>0</td>
                                             <td id="sw_total_pi_value">0</td>
-                                            <td></td>
+                                            {{-- <td></td> --}}
                                         </tr>
                                         <tr class="tr_visible">
-                                            <td colspan="12" style="text-align: right;">Total Finishing
+                                            <td colspan="11" style="text-align: right;">Total Finishing
                                                 Accessories
                                             </td>
                                             <td id="fin_total_booking_qty">0</td>
                                             <td id="fin_total_pi_qty">0</td>
+                                            <td>0</td>
                                             <td id="fin_total_pi_value">0</td>
-                                            <td></td>
+                                            {{-- <td></td> --}}
                                         </tr>
 
                                         <tr class="tr_visible">
-                                            <td colspan="12" style="text-align: right;">Grand Total</td>
+                                            <td colspan="11" style="text-align: right;">Grand Total</td>
                                             <td id="grand_total_booking_qty">0</td>
                                             <td id="grand_total_pi_qty">0</td>
+                                            <td>0</td>
                                             <td id="grand_total_pi_value">0</td>
-                                            <td>
-                                                <input type="hidden" id="total-pi-qty" name="total_pi_qty"
-                                                       value="0">
+                                            {{-- <td> --}}
+                                                <input type="hidden" id="total-pi-qty" name="total_pi_qty" value="0">
                                                 <input type="hidden" id="total-pi-value" name="total_pi_value"
-                                                       value="0">
-                                            </td>
+                                                    value="0">
+                                            {{-- </td> --}}
                                         </tr>
-                                        </tfoot>
-                                    </table>
-                                </div>
-                                <div class="col-sm-offset-3 col-sm-12" id="submit_btn" style="display: none;">
-                                  
-                                    <!-- SUBMIT -->
-                                    {{-- {!! Custom::btn('Save') !!} --}}
-                                    <input type="submit" class="btn btn-success btn-lg pull-right" value="Save">
-                                </div>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            <div class="col-sm-offset-3 col-sm-11" id="submit_btn" style="display: none;">
+
+                                <!-- SUBMIT -->
+                                {{-- {!! Custom::btn('Save') !!} --}}
+                                <input type="submit" class="btn btn-success btn-lg pull-right" value="Save">
                             </div>
                         </div>
                     </div>
-                </form>
+                </div>
+            </form>
 
-            </div><!-- /.page-content -->
-        </div>
+        </div><!-- /.page-content -->
     </div>
+</div>
 
-    @push('js')
-        <script type="text/javascript">
-
-            function calculateSubTotal() {
+@push('js')
+<script type="text/javascript">
+    //     $( document ).ready(function() {
+        
+//         isNaN($(".fab_pi_unit_price").text()?0:NaN);
+// });
+    function calculateSubTotal() {
 
                 var fab_total_booking_qty = 0;
                 var sw_total_booking_qty = 0;
                 var fin_total_booking_qty = 0;
 
+
                 var fab_pi_qty = 0;
-                var sw_pi_qty = 0;
+                var sw_pi_qty  = 0;
                 var fin_pi_qty = 0;
+
+                var fab_pi_unit_price = 0;
+                var sw_pi_unit_price = 0;
+                var fin_pi_unit_price = 0;
 
                 var fab_pi_value = 0;
                 var sw_pi_value = 0;
@@ -257,53 +280,87 @@
 
                 //fabric booking total quantity
                 $(".fab_booking_qty").each(function (i, v) {
-
-                    fab_total_booking_qty = parseFloat(parseFloat(fab_total_booking_qty) + parseFloat($(this).text())).toFixed(2);
+                    let thisValue = (isNaN($(this).text()) || $(this).text() == '')?'0':$(this).text();
+                    // console.log(thisValue);
+                    fab_total_booking_qty = isNaN(fab_total_booking_qty)?'0':parseFloat(parseFloat(fab_total_booking_qty) + parseFloat(thisValue)).toFixed(2);
                 });
 
                 //sewing booking total quantity
                 $(".sw_booking_qty").each(function (i, v) {
-                    sw_total_booking_qty = parseFloat(parseFloat(sw_total_booking_qty) + parseFloat($(this).text())).toFixed(2);
+                    let thisValue = (isNaN($(this).text()) || $(this).text() == '')?'0':$(this).text();
+                    sw_total_booking_qty = isNaN(sw_total_booking_qty)? '0':parseFloat(parseFloat(sw_total_booking_qty) + parseFloat(thisValue)).toFixed(2);
                 });
 
                 //finishing booking total quantity
                 $(".fin_booking_qty").each(function (i, v) {
-                    fin_total_booking_qty = parseFloat(parseFloat(fin_total_booking_qty) + parseFloat($(this).text())).toFixed(4);
+                    let thisValue = (isNaN($(this).text()) || $(this).text() == '')?'0':$(this).text();
+                    fin_total_booking_qty = isNaN(fin_total_booking_qty)? '0': parseFloat(parseFloat(fin_total_booking_qty) + parseFloat(thisValue)).toFixed(4);
                 });
 
                 //fabric PI total quantity
+
                 $(".fab_pi_qty").each(function (i, v) {
-                    fab_pi_qty = parseFloat(parseFloat(fab_pi_qty) + parseFloat($(this).text())).toFixed(2);
+                    let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
+                    fab_pi_qty = isNaN(fab_pi_qty)? '0' :parseFloat(parseFloat(fab_pi_qty) + parseFloat(thisValue)).toFixed(2);
+                    // var checkIfNan = isNaN(fab_pi_unit_price);
+                    // console.log(fab_pi_unit_price);
                 });
+
+                // $(".fab_pi_unit_price").each(function (i, v) {
+                //     let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
+                //     fab_pi_unit_price = isNaN(fab_pi_unit_price)? '0' :parseFloat(parseFloat(fab_pi_unit_price) + parseFloat(thisValue)).toFixed(2);
+                //     // var checkIfNan = isNaN(fab_pi_unit_price);
+                //     // console.log(fab_pi_unit_price);
+                // });
+
+                
+                
 
                 //sewing PI total quantity
                 $(".sw_pi_qty").each(function (i, v) {
-                    sw_pi_qty = parseFloat(parseFloat(sw_pi_qty) + parseFloat($(this).text())).toFixed(2);
+                    let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
+                    sw_pi_qty = isNaN(sw_pi_qty)? '0': parseFloat(parseFloat(sw_pi_qty) + parseFloat(thisValue)).toFixed(2);
                 });
+
+                // $(".sw_pi_unit_price").each(function (i, v) {
+                //     let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
+                //     sw_pi_unit_price = isNaN(sw_pi_unit_price)? '0': parseFloat(parseFloat(sw_pi_unit_price) + parseFloat(thisValue)).toFixed(2);
+                // });
 
                 //finishing PI total quantity
                 $(".fin_pi_qty").each(function (i, v) {
-                    fin_pi_qty = parseFloat(parseFloat(fin_pi_qty) + parseFloat($(this).text())).toFixed(4);
+                    let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
+                    fin_pi_unit_price = isNaN(fin_pi_qty)? '0': parseFloat(parseFloat(fin_pi_qty) + parseFloat(thisValue)).toFixed(4);
                 });
+
+                // $(".fin_pi_unit_price").each(function (i, v) {
+                //     let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
+                //     fin_pi_unit_price = isNaN(fin_pi_unit_price)? '0': parseFloat(parseFloat(fin_pi_unit_price) + parseFloat(thisValue)).toFixed(4);
+                // });
 
                 //fabric PI total value
                 $(".fab_pi_value").each(function (i, v) {
-                    fab_pi_value = parseFloat(parseFloat(fab_pi_value) + parseFloat($(this).text())).toFixed(2);
+                    let thisValue = (isNaN($(this).text()) || $(this).text() == '')?'0':$(this).text();
+                    fab_pi_value = isNaN(fab_pi_value)? '0' :parseFloat(parseFloat(fab_pi_value) + parseFloat(thisValue)).toFixed(2);
+                    
                 });
 
                 //sewing PI total value
                 $(".sw_pi_value").each(function (i, v) {
-                    sw_pi_value = parseFloat(parseFloat(sw_pi_value) + parseFloat($(this).text())).toFixed(2);
+                    let thisValue = (isNaN($(this).text()) || $(this).text() == '')?'0':$(this).text();
+                    sw_pi_value = isNaN(sw_pi_value)? '0': parseFloat(parseFloat(sw_pi_value) + parseFloat(thisValue)).toFixed(2);
                 });
 
                 //finishing PI total value
                 $(".fin_pi_value").each(function (i, v) {
-                    fin_pi_value = parseFloat(parseFloat(fin_pi_value) + parseFloat($(this).text())).toFixed(4);
+                    let thisValue = (isNaN($(this).text()) || $(this).text() == '')?'0':$(this).text();
+                    fin_pi_value = isNaN(fin_pi_value)? '0': parseFloat(parseFloat(fin_pi_value) + parseFloat(thisValue)).toFixed(4);
                 });
 
                 //grand
                 grand_total_booking_qty = parseFloat(parseFloat(fab_total_booking_qty) + parseFloat(sw_total_booking_qty) + parseFloat(fin_total_booking_qty)).toFixed(2);
                 grand_total_pi_qty = parseFloat(parseFloat(fab_pi_qty) + parseFloat(sw_pi_qty) + parseFloat(fin_pi_qty)).toFixed(2);
+                // grand_total_pi_qty = parseFloat(parseFloat(fab_pi_unit_price) + parseFloat(sw_pi_unit_price) + parseFloat(fin_pi_unit_price)).toFixed(2);
                 grand_total_pi_value = parseFloat(parseFloat(fab_pi_value) + parseFloat(sw_pi_value) + parseFloat(fin_pi_value)).toFixed(4);
 
                 $("#grand_total_booking_qty").text(grand_total_booking_qty);
@@ -319,6 +376,10 @@
                 $("#sw_total_pi_qty").text(sw_pi_qty);
                 $("#fin_total_pi_qty").text(fin_pi_qty);
 
+                // $("#fab_total_pi_qty").text(fab_pi_unit_price);
+                // $("#sw_total_pi_qty").text(sw_pi_unit_price);
+                // $("#fin_total_pi_qty").text(fin_pi_unit_price);
+
                 $("#fab_total_pi_value").text(fab_pi_value);
                 $("#sw_total_pi_value").text(sw_pi_value);
                 $("#fin_total_pi_value").text(fin_pi_value);
@@ -330,13 +391,13 @@
 
 
             //for on key up  event
-            $("body").on("keyup", ".sw_pi_qty,.fin_pi_qty,.fab_pi_qty", function () {
-                var x = parseFloat($(this).data('cost'));
-                var y = parseFloat($(this).val());
-                var z = parseFloat((parseFloat(x) * parseFloat(y)).toFixed(6));
-                $(this).parent().next().children().val(z);
-                calculateSubTotal();
-            });
+            // $("body").on("keyup", ".sw_pi_unit_price,.fin_pi_unit_price,.fab_pi_unit_price", function () {
+            //     var x = parseFloat($(this).data('cost'));
+            //     var y = parseFloat($(this).val());
+            //     var z = parseFloat((parseFloat(x) * parseFloat(y)).toFixed(6));
+            //     $(this).parent().next().children().val(z);
+            //     calculateSubTotal();
+            // });
 
             $("body").on("keyup", ".new-price", function () {
                 var target = $(this).data('target');
@@ -393,6 +454,7 @@
 
             $(document).on('click', '.supplier_order_checkbox', function () {
                 var booking_id = $(this).data('bookid');
+                var id = $(this).data('id');
                 var supplier_id = $(this).data('supid');
                 var maincat_id = $(this).data('maincat');
                 var item_id = $(this).data('item');
@@ -401,7 +463,7 @@
                     booking_list.push(booking_id + '_' + supplier_id);
                     if (booking_list.length == 1) {
                         $('#submit_btn').show();
-                        //$('.btn-success').attr("disabled", true);
+                        $('.btn-success').attr("disabled", false);
                     }
                     $.ajax({
                         url: '<?= url('merch/proforma_invoice/getBookingItemPi'); ?>',
@@ -410,7 +472,8 @@
                             booking_id: booking_id,
                             supplier_id: supplier_id,
                             maincat_id: maincat_id,
-                            item_id: item_id
+                            item_id: item_id,
+                            id:id
                         },
                         success: function (res) {
                             $('#supplier_order_item_list').hide().fadeIn('slow').append(res);
@@ -424,7 +487,7 @@
                         }
                     });
                 } else {
-                    $('.tr_booking_id_' + booking_id).remove();
+                    $('.tr_booking_id_' + id).remove();
                     booking_list = jQuery.grep(booking_list, function (value) {
                         return value != booking_id + '_' + supplier_id;
                     });
@@ -526,6 +589,52 @@
                
             }
          }
-        </script>
-    @endpush
+
+         $(document).on('change keyup blur', '.changesNoBook', function(event) {
+            var id = $(this).data('id');
+            // var index = $(this).parent().parent();
+            // var bookqty = index.find(".bookqty").val();
+            // var bookunitprice = index.find(".bookunitprice").val();
+            // bookqty = (isNaN(bookqty) || bookqty == '')?'0':bookqty;
+            // bookunitprice = (isNaN(bookunitprice) || bookunitprice == '')?'0':bookunitprice;
+
+            // var total_value=parseFloat(parseFloat(bookqty)*parseFloat(bookunitprice)).toFixed(2);
+            
+            // $(this).parent().parent().find(".booking_total_Price").val(total_value);
+            var bookingQtyId = "#bookingQty_"+id;
+            var piUnitpriceId = "#piUnitPrice_"+id;
+            var piQtyID = "#piQty_"+id;
+            var piValueId = "#piValue_"+id;
+            var piValueInputId = "#pi-value-input_"+id;
+            var bookingQty = parseFloat($(bookingQtyId).text());
+            var piQty = parseFloat($(piQtyID).val());
+            // console.log(piQty);
+            var piUnitprice = $(piUnitpriceId).val();
+            if (isNaN(piQty) || isNaN(piUnitprice)) {
+                // if (isNaN(piQty) || isNaN(piUnitprice)) {
+                bookingQty = 0;
+                piUnitprice = 0;
+                }
+            // piUnitprice = (isNaN(piUnitprice) || piUnitprice == '')?'0':piUnitprice;
+            
+            // if(IsNumeric(piUnitPrice === false)){
+            //     piUnitPrice = 0;
+            // }
+            // console.log(piUnitPrice);
+            // console.log(parseFloat(piUnitPrice));
+            var piValue = parseFloat(parseFloat(piQty)*parseFloat(piUnitprice)).toFixed(2);
+            // var piValue = parseFloat(parseFloat(piQty)*parseFloat(piUnitprice)).toFixed(2);
+            $(piValueId).html(piValue);
+            $(piValueInputId).val(piValue);
+            
+            
+            calculateSubTotal();
+            //  console.log(piValueId);
+            // console.log(piUnitprice);
+
+
+        });
+
+</script>
+@endpush
 @endsection

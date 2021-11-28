@@ -1,5 +1,6 @@
-@extends('commercial.index') 
-@section('content')
+@extends('commercial.layout')
+@section('title', 'ELC File Close')
+@section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">

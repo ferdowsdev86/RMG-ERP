@@ -183,8 +183,8 @@
 										<th>Req Qty</th>
 										<th>Currency</th>
 										<th>Booking <br>Qty</th>
-										<th>Booking <br>Unit Price</th>
-										<th>Total Value</th>
+										{{-- <th>Booking <br>Unit Price</th>
+										<th>Total Value</th> --}}
 										 
 									</tr>
 	                            </thead>

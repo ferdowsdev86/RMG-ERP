@@ -41,7 +41,11 @@ Route::group(['prefix' => 'commercial'], function(){
 
 
 	Route::get('import/ilc/btb_list', 'Commercial\Import\ILC\BTBEntryController@btbList');
+
 	Route::get('import/ilc/btb_list_data', 'Commercial\Import\ILC\BTBEntryController@btbListData');
+
+	Route::get('commercial/import/ilc/btb_list_data', 'Commercial\Import\ILC\BTBEntryController@btbListData');
+
 
 	Route::get('import/ilc/btb/{id}/delete', 'Commercial\Import\ILC\BTBEntryController@btbDelete');
 
@@ -54,10 +58,17 @@ Route::group(['prefix' => 'commercial'], function(){
 	// BTB Asset/ Others
 
 	Route::get('import/ilc/btb_asset', 'Commercial\Import\ILC\BTBAssetController@showForm');
+
 	Route::post('import/ilc/btb_asset', 'Commercial\Import\ILC\BTBAssetController@saveForm');
 	Route::get('import/ilc/asset_list', 'Commercial\Import\ILC\BTBAssetController@showList');
 	Route::get('import/ilc/asset_list_data', 'Commercial\Import\ILC\BTBAssetController@assetListData');
 	Route::get('import/ilc/get_file_info', 'Commercial\Import\ILC\BTBAssetController@getFileInfo');
+
+	Route::post('commercial/import/ilc/btb_asset', 'Commercial\Import\ILC\BTBAssetController@saveForm');
+	Route::get('import/ilc/asset_list', 'Commercial\Import\ILC\BTBAssetController@showList');
+	Route::get('commercial/import/ilc/asset_list_data', 'Commercial\Import\ILC\BTBAssetController@assetListData');
+	Route::get('commercial/import/ilc/get_file_info', 'Commercial\Import\ILC\BTBAssetController@getFileInfo');
+
 
 	Route::get('import/ilc/btb_asset/{id}/delete', 'Commercial\Import\ILC\BTBAssetController@deleteForm');
 	Route::get('import/ilc/btb_asset/{id}/edit', 'Commercial\Import\ILC\BTBAssetController@editForm');

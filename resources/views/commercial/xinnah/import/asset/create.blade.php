@@ -1,6 +1,6 @@
-@extends('commercial.index')
-
-@section('content')
+@extends('commercial.layout')
+@section('title', 'Export L/C Entry')
+@section('main-content')
 
 @push('css')
     <style type="text/css">

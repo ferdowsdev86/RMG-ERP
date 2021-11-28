@@ -43,8 +43,8 @@
                     <option value="Machine_div">Machine </option>
                     <option value="LcType_div">L/C Type </option>
                     <option value="Lc_period_div">L/C Period </option>
-                    <option value="Item_div">Item </option>
-                    <option value="Port_div">Port </option>
+                    <option value="Item_div">Item </option> {{-- item no need .its come merch or purchase--}}
+                    <option value="Port_div">Port </option> {{-- port no need .its come merch or purchase--}}
                     <option value="Vessel_div">Vessel </option>
                     <option value="Agent_div">Agent </option>
                     <option value="CashIncentive_div">Cash Incentive </option>
@@ -59,6 +59,8 @@
                     <option value="Inco_term_div">Inco Term </option>
                     <option value="bank_form_div">Bank Form </option>
                     <option value="Acc_type_div">Account Type </option>
+                    {{-- <option value="Acc_type_div">currency </option> --}}
+                    {{-- <option value="Acc_type_div">shipe mode </option> --}}
                 </select>
               </div>
         </div>

@@ -1,3 +1,4 @@
+
 <?php
     function menuActive($menu='', $multi=[]) {
         if(!empty($multi)) {
@@ -14,12 +15,16 @@
             } catch (e) {}
         </script>
         <!-- Left sidebar menu start-->
+
+
+
+
         <ul class="nav nav-list">
 
-            <li class="{{ menuActive('/commercial') }}">
+       {{--      <li class="{{ menuActive('/commercial') }}">
                 <a href="{{ url('/commercial') }}"><i class="menu-icon fa fa-home"></i>
 
-
+ --}}
             <li class="{{ menuActive('commercial') }}">
                 <a href="{{ url('commercial') }}"><i class="menu-icon fa fa-home"></i>
                     <span class="menu-text"> Commercial Dashboard</span>

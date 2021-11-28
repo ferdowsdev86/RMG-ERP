@@ -1,4 +1,5 @@
-@extends('commercial.index')
+@extends('commercial.layout')
+@section('title', 'Export L/C Entry')
 @push('css')
     <style type="text/css">
       .mrg{
@@ -24,7 +25,7 @@
 
     </style>
 @endpush
-@section('content')
+@section('main-content')
 <div class="main-content">
   <div class="main-content-inner">
 

@@ -156,7 +156,7 @@ class merchmodule extends Controller
             
 
 
-             // dd($color);
+              // dd($color);
 
             return Response()->json([
                 'success'=> true,

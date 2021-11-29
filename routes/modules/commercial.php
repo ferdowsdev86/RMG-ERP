@@ -10,57 +10,57 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	#--------- Import ------------------ #
 	// PI Master_Fabric / Accessories file assign by commercial
-	Route::get('commercial/import/pi/master_fabric', 'Commercial\Import\PI\PiMasterFabricController@showForm');
-	Route::get('commercial/import/pi/get_order_list', 'Commercial\Import\PI\PiMasterFabricController@getOrderList');
+	Route::get('import/pi/master_fabric', 'Commercial\Import\PI\PiMasterFabricController@showForm');
+	Route::get('import/pi/get_order_list', 'Commercial\Import\PI\PiMasterFabricController@getOrderList');
 
-	Route::get('commercial/import/pi/get_file_list', 'Commercial\Import\PI\PiMasterFabricController@getFileList');
-	Route::get('commercial/import/pi/get_supplier_list', 'Commercial\Import\PI\PiMasterFabricController@getSupplierList');
+	Route::get('import/pi/get_file_list', 'Commercial\Import\PI\PiMasterFabricController@getFileList');
+	Route::get('import/pi/get_supplier_list', 'Commercial\Import\PI\PiMasterFabricController@getSupplierList');
 
-	Route::get('commercial/import/pi/get_order_list_by_file', 'Commercial\Import\PI\PiMasterFabricController@getOrderListByFile');
+	Route::get('import/pi/get_order_list_by_file', 'Commercial\Import\PI\PiMasterFabricController@getOrderListByFile');
 
-	Route::get('commercial/import/pi/get_bom_info', 'Commercial\Import\PI\PiMasterFabricController@getBomInfo');
-	Route::post('commercial/import/pi/master_fabric', 'Commercial\Import\PI\PiMasterFabricController@saveForm');
+	Route::get('import/pi/get_bom_info', 'Commercial\Import\PI\PiMasterFabricController@getBomInfo');
+	Route::post('import/pi/master_fabric', 'Commercial\Import\PI\PiMasterFabricController@saveForm');
 
-	Route::get('commercial/import/pi/master_fabric_list', 'Commercial\Import\PI\PiMasterFabricController@piList');
-	Route::get('commercial/import/pi/master_fabric_list_data', 'Commercial\Import\PI\PiMasterFabricController@piListData');
+	Route::get('import/pi/master_fabric_list', 'Commercial\Import\PI\PiMasterFabricController@piList');
+	Route::get('import/pi/master_fabric_list_data', 'Commercial\Import\PI\PiMasterFabricController@piListData');
 
-	Route::get('commercial/import/pi/master_fabric/{id}/delete', 'Commercial\Import\PI\PiMasterFabricController@piDelete');
-	Route::get('commercial/import/pi/master_fabric/{id}/edit', 'Commercial\Import\PI\PiMasterFabricController@editForm');
-	Route::post('commercial/import/pi/master_fabric/{id}/update', 'Commercial\Import\PI\PiMasterFabricController@updateForm');
+	Route::get('import/pi/master_fabric/{id}/delete', 'Commercial\Import\PI\PiMasterFabricController@piDelete');
+	Route::get('import/pi/master_fabric/{id}/edit', 'Commercial\Import\PI\PiMasterFabricController@editForm');
+	Route::post('import/pi/master_fabric/{id}/update', 'Commercial\Import\PI\PiMasterFabricController@updateForm');
 
 	// BTB Entry
 
 	Route::get('import/ilc/btb_entry', 'Commercial\Import\ILC\BTBEntryController@showForm');
-	Route::post('commercial/import/ilc/unique_lc', 'Commercial\Import\ILC\BTBEntryController@CheckUniqueLc');
-	Route::post('commercial/import/ilc/btb_entry', 'Commercial\Import\ILC\BTBEntryController@saveForm');
-	Route::get('commercial/import/ilc/pi_btb_form', 'Commercial\Import\ILC\BTBEntryController@piBtbForm');
-	Route::get('commercial/import/ilc/cancel_close_info', 'Commercial\Import\ILC\BTBEntryController@cancelCloseInfo');
-	Route::get('commercial/import/ilc/pi_bom_info', 'Commercial\Import\ILC\BTBEntryController@piBomInfo');
-	Route::get('commercial/import/ilc/asset_pi_bom_info', 'Commercial\Import\ILC\BTBEntryController@piBomInfoAsset');
+	Route::post('import/ilc/unique_lc', 'Commercial\Import\ILC\BTBEntryController@CheckUniqueLc');
+	Route::post('import/ilc/btb_entry', 'Commercial\Import\ILC\BTBEntryController@saveForm');
+	Route::get('import/ilc/pi_btb_form', 'Commercial\Import\ILC\BTBEntryController@piBtbForm');
+	Route::get('import/ilc/cancel_close_info', 'Commercial\Import\ILC\BTBEntryController@cancelCloseInfo');
+	Route::get('import/ilc/pi_bom_info', 'Commercial\Import\ILC\BTBEntryController@piBomInfo');
+	Route::get('import/ilc/asset_pi_bom_info', 'Commercial\Import\ILC\BTBEntryController@piBomInfoAsset');
 
 
 	Route::get('import/ilc/btb_list', 'Commercial\Import\ILC\BTBEntryController@btbList');
-	Route::get('commercial/import/ilc/btb_list_data', 'Commercial\Import\ILC\BTBEntryController@btbListData');
+	Route::get('import/ilc/btb_list_data', 'Commercial\Import\ILC\BTBEntryController@btbListData');
 
-	Route::get('commercial/import/ilc/btb/{id}/delete', 'Commercial\Import\ILC\BTBEntryController@btbDelete');
+	Route::get('import/ilc/btb/{id}/delete', 'Commercial\Import\ILC\BTBEntryController@btbDelete');
 
-	Route::get('commercial/import/ilc/btb/{id}/edit', 'Commercial\Import\ILC\BTBEntryController@btbEdit');
+	Route::get('import/ilc/btb/{id}/edit', 'Commercial\Import\ILC\BTBEntryController@btbEdit');
 
-	Route::get('commercial/import/ilc/btb/{id}/amend', 'Commercial\Import\ILC\BTBEntryController@btbAmend');
+	Route::get('import/ilc/btb/{id}/amend', 'Commercial\Import\ILC\BTBEntryController@btbAmend');
 
-	Route::post('commercial/import/ilc/btb_update', 'Commercial\Import\ILC\BTBEntryController@btbUpdate');
+	Route::post('import/ilc/btb_update', 'Commercial\Import\ILC\BTBEntryController@btbUpdate');
 
 	// BTB Asset/ Others
 
 	Route::get('import/ilc/btb_asset', 'Commercial\Import\ILC\BTBAssetController@showForm');
-	Route::post('commercial/import/ilc/btb_asset', 'Commercial\Import\ILC\BTBAssetController@saveForm');
+	Route::post('import/ilc/btb_asset', 'Commercial\Import\ILC\BTBAssetController@saveForm');
 	Route::get('import/ilc/asset_list', 'Commercial\Import\ILC\BTBAssetController@showList');
-	Route::get('commercial/import/ilc/asset_list_data', 'Commercial\Import\ILC\BTBAssetController@assetListData');
-	Route::get('commercial/import/ilc/get_file_info', 'Commercial\Import\ILC\BTBAssetController@getFileInfo');
+	Route::get('import/ilc/asset_list_data', 'Commercial\Import\ILC\BTBAssetController@assetListData');
+	Route::get('import/ilc/get_file_info', 'Commercial\Import\ILC\BTBAssetController@getFileInfo');
 
-	Route::get('commercial/import/ilc/btb_asset/{id}/delete', 'Commercial\Import\ILC\BTBAssetController@deleteForm');
-	Route::get('commercial/import/ilc/btb_asset/{id}/edit', 'Commercial\Import\ILC\BTBAssetController@editForm');
-	Route::post('commercial/import/ilc/btb_asset_update', 'Commercial\Import\ILC\BTBAssetController@assetUpdate');
+	Route::get('import/ilc/btb_asset/{id}/delete', 'Commercial\Import\ILC\BTBAssetController@deleteForm');
+	Route::get('import/ilc/btb_asset/{id}/edit', 'Commercial\Import\ILC\BTBAssetController@editForm');
+	Route::post('import/ilc/btb_asset_update', 'Commercial\Import\ILC\BTBAssetController@assetUpdate');
 
   });
 

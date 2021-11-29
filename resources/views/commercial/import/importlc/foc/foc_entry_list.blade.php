@@ -1,11 +1,61 @@
 @extends('commercial.layout')
-@section('title', 'Export L/C Entry')
+@section('title', 'Foc List')
 @section('main-content')
-<div class="main-content">
-    <div class="main-content-inner">
-        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
-            <ul class="breadcrumb">
-                  <li>
+@push('css')
+  <style>
+    a[href]:after { content: none !important; }
+    thead {display: table-header-group;}
+    th{
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    
+    #example th:nth-child(3) input{
+      width: 90% !important;
+    }
+    #example th:nth-child(5) input{
+      width: 90% !important;
+    }
+    #example th:nth-child(4) input{
+      width: 90% !important;
+    } 
+    #example th:nth-child(6) select{
+      width: 90% !important;
+    }
+    #example th:nth-child(7) input{
+      width: 90% !important;
+    }
+    #example th:nth-child(8) input{
+      width: 90% !important;
+    }
+    #example th:nth-child(9) input{
+      width: 80% !important;
+    }
+    
+    
+    .text-warning {
+        color: #c49090!important;
+    }
+    table.dataTable thead>tr>td.sorting, table.dataTable thead>tr>td.sorting_asc, table.dataTable thead>tr>td.sorting_desc, table.dataTable thead>tr>th.sorting, table.dataTable thead>tr>th.sorting_asc, table.dataTable thead>tr>th.sorting_desc {
+        padding-right: 16px;
+    }
+    .dropdown-menu{
+      min-width: 60px !important;
+    }
+
+    .dropdown-toggle::after{
+      display: none;
+      content: "none";
+    }
+</style>
+@endpush
+  <div class="main-content">
+      <div class="main-content-inner">
+          <div class="col">
+              <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+                  <ul class="breadcrumb">
+                      <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#"> Commercial </a>
                 </li> 
@@ -14,17 +64,17 @@
                 </li>
                 <li class="#"> FOC Entry & Update</li>
                 <li class="active">FOC List   </li>
-            </ul><!-- /.breadcrumb --> 
-        </div>
+                </ul><!-- /.breadcrumb -->
+       
+              </div>
+              
+              <div class="panel">
 
-        <div class="page-content"> 
-            <div class="page-header">
-              <h1>FOC Entry & Update <small><i class="ace-icon fa fa-angle-double-right"></i>FOC List </small></h1>
-            </div>
-          <!---Form 1---------------------->
-            <div class="row">
-                <div class="col-md-12 table-responsive" style="width:100% !important;">
-                    <table id="dataTables_foc_list" class="table table-striped table-bordered" style="width:100%;">
+                <div class="panel-body">
+                  <div class="style_section">
+
+                    <div class="worker-list">
+                        <table id="dataTables_foc_list" class="table table-striped table-bordered" style="width:100%;">
                         <thead>
                             <tr>
                                 <th>SE. NO.</th>
@@ -66,14 +116,19 @@
                         </tbody>
                         
                     </table>
-                  </div><!--- /. Row ---->
-                </div><!--- /. Row ---->
-              
-        </div><!-- /.page-content -->
-    </div>
-</div>
+                    </div><!-- /.col -->
+                  </div>
+                </div>
+              </div>
+          </div>
+      </div>
+  </div>
+
+{{-- @include('merch.common.list-page-freeze') --}}
+@push('js')
 <script type="text/javascript">
-    $(document).ready(function() {
+
+     $(document).ready(function() {
         //Showing data table
          $('#dataTables_foc_list').DataTable({
             "scrollY": true,
@@ -81,5 +136,9 @@
             });
         
     });
+
 </script>
+@endpush
 @endsection
+
+

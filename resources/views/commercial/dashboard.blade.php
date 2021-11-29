@@ -1,43 +1,22 @@
-@extends('commercial.index')
-@section('content')
-<div class="main-content">
-    <div class="main-content-inner">
-        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
-            <ul class="breadcrumb">
-                <li>
-                    <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="/">Commercial</a>
-                </li>
-                <li class="active">Dashboard</li>
-            </ul><!-- /.breadcrumb -->
+@extends('commercial.layout')
+@section('title', 'Commercial Dashboard')
+@section('main-content')
+<div class="row">
+    <div class="col-lg-12">
+        <div class="panel iq-card-block iq-card-stretch iq-card-height">
+          <div class="panel-heading d-flex justify-content-between">
+            
+            <h4 class="card-title text-primary ">Commercial Dashboard </h4>
+      
+          </div>
+          <div class="panel-body">
+            
+            <div id="order-chart" style="width: 600px; height: 700px;"></div>
+            
+          </div>
         </div>
-        <div class="page-content">
+        
+    </div>
+</div>
 
-            <div class="page-header">
-                <h1>
-                    Dashboard
-                    <small>
-                        <i class="ace-icon fa fa-angle-double-right"></i>
-                        Commercial
-                    </small>
-                </h1>
-            </div><!-- /.page-header -->
-
-            <div class="row">
-                <!-- Display Erro/Success Message -->
-                @include('inc/message')
-
-                <div class="col-xs-12"> 
-
-                    
-
-
-                    </div><!-- /.row -->
-                </div><!-- /.col -->
-            </div><!-- /.row -->
-        </div><!-- PAGE CONTENT ENDS -->
-    <a href="#" id="btn-scroll-up" class="btn-scroll-up btn btn-sm btn-inverse">
-        <i class="ace-icon fa fa-angle-double-up icon-only bigger-110"></i>
-    </a>
-</div><!-- /.main-container -->
 @endsection

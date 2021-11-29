@@ -266,13 +266,13 @@
                                         <th width="10" style="font-weight: bold; ">SL</th>
                                         <th width="100" style="font-weight: bold; ">Item</th>
                                         <th width="100" style=" font-weight: bold;">Description</th>
-                                        <th  style="width: 75px">Construction</th>
-                                        <th  style="width: 75px;">Cuttable Width<br> (Inch)</th>
-                                        <th  style="width: 75px; text-align: center;">GMT Color Code</th>
-                                        <th  style="width: 75px; text-align: center;">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
-                                        <th  style="width: 75px; text-align: center;">Price/Unit<br> (in {{ $currency??'' }})</th>
-                                        <th  style="width: 75px; text-align: center;">Total Price<br> (in {{ $currency??'' }})</th>
-                                        <th  style="width: 75px; text-align: center;">Trade Term</th>
+                                        <th>Construction</th>
+                                        <th >Cuttable Width<br> (Inch)</th>
+                                        <th  style="text-align: center;">GMT Color Code</th>
+                                        <th  style=" text-align: center;">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
+                                        {{-- <th  style="width: 75px; text-align: center;">Price/Unit<br> (in {{ $currency??'' }})</th>
+                                        <th  style="width: 75px; text-align: center;">Total Price<br> (in {{ $currency??'' }})</th> --}}
+                                        <th  style="text-align: center;">Trade Term</th>
                                         {{-- <th  style="width: 75px; text-align: center;">Remarks</th> --}}
                                     </tr>
                                     @php
@@ -290,8 +290,8 @@
                                             <td>{{ $booking->size??'' }}</td>
                                             <td>{{ $booking->clr_name??'' }}</td>
                                             <td>{{ $booking->booking_qty??'' }}</td>
-                                            <td>{{ $booking->booking_unit_price??'' }}</td>
-                                            <td>{{ $booking->booking_value??'' }}</td>
+                                            {{-- <td>{{ $booking->booking_unit_price??'' }}</td>
+                                            <td>{{ $booking->booking_value??'' }}</td> --}}
                                             <td>{{ $booking->bom_term??'' }}</td>
                                             {{-- <td>Remarks</td> --}}
                                            
@@ -302,15 +302,15 @@
                                         <td colspan="6" style="border: 2px solid #fff6a1;">Total</td>
                                         <td style="border: 2px solid #fff6a1;">{{ $totalBooking }}</td>
                                         <td style="border: 2px solid #fff6a1;"></td>
-                                        <td style="border: 2px solid #fff6a1;">{{ $cuSymbol.' '.round($totalPrice, 2) }}</td>
-                                        <td colspan="2" style="border: 2px solid #fff6a1;"></td>
+                                        {{-- <td style="border: 2px solid #fff6a1;">{{ $cuSymbol.' '.round($totalPrice, 2) }}</td> --}}
+                                        {{-- <td colspan="2" style="border: 2px solid #fff6a1;"></td> --}}
                                     </tr>
                                     
                                 </table>
                             </div>
                         </div>
                         <br>
-                        <div class="row">
+                        {{-- <div class="row">
                             <div class="col-sm-12">
                                 <table>
                                     <tr>
@@ -318,10 +318,10 @@
                                         <td >{{ $amountInWords }}</td>
                                     </tr>
                                 </table>
-                                {{-- <h5 class="font-bold">Amount In Words: </h5> --}}
+                                
                             </div>
                         </div>
-                        <br>
+                        <br> --}}
                         <div class="row">
                             @if(count($bookingTerms) >0)
                                 <div class="col-sm-12 pl-custom"> 

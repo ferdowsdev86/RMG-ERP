@@ -164,7 +164,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 												<td>{{ $booking->booking_id }}</td>
 												<td>{{ $booking->sup_name }} ( {{ $booking->item_name }})</td>
 												<td class="bg-primary" style="text-align: center; color: black;"> <b>{{ $booking->total_booked??0 }}</b></td>
-												<td class="bg-success" style="text-align: center; color: black;"><b>{{ $booking->req_qty - $booking->total_booked }}</b></td>
+												<td class="bg-success" style="text-align: center; color: black;"><b>{{ $booking->req_qty - $booking->pi_qty }}</b></td>
 												<td>{{ $booking->delivery_date }}</td>
 											</tr>
 										@endforeach
@@ -201,8 +201,8 @@ input[type=number]{border:1px solid #d1d1d1;}
 		                                    <th>Currency</th>
 		                                    <th>Booking Qty</th>
 		                                    <th>PI Qty</th>
+		                                    <th>PI Unit Price</th>
 		                                    <th>PI Value</th>
-		                                    <th>Ship Date</th>
 										</tr>
 		                            </thead>
 		                            {{-- fabric category --}}
@@ -238,7 +238,7 @@ input[type=number]{border:1px solid #d1d1d1;}
                                                     @elseif ($pi->mcat_name == 'Finishing Accessories')
                                                         fin_pi_qty
                                                     @endif
-                                                    ">{{ $pi->total_booked??'' }}</td>
+                                                    ">{{ $pi->pi_qt??'' }}</td>
                                                 <td class="
                                                     @if($pi->mcat_name == 'Fabric')
                                                         fab_pi_value

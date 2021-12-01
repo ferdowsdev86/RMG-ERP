@@ -545,7 +545,7 @@ class ProformaInvoiceController extends Controller
 				->leftJoin('mr_material_color as f', 'a.clr_id','f.clr_id')
 				->where('pi_id',$pi_id)
 				->get();
-				//    dd($piDetails);
+				    // dd($piDetails);
 				$unitList = unit_by_id()->pluck('hr_unit_name','hr_unit_id');
 				$buyerList = buyer_by_id()->pluck('b_name','b_id'); 
 				$supplierList = Supplier::where('sup_id',$piMaster->mr_supplier_sup_id)->pluck('sup_name','sup_id');

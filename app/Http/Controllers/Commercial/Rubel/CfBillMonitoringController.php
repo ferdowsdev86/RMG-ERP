@@ -43,6 +43,7 @@ class CfBillMonitoringController extends Controller
 		$data= DB::table('cm_imp_cnf_bill_monitor AS b_monitor')
     			->select($this->cfBillMonitoring_listData_select())
     			->get();
+    	
     	return DataTables::of($data)->addIndexColumn()
 				->addColumn('action', function ($data) {
 	                $action_buttons= "<div class=\"btn-group\">
@@ -56,7 +57,7 @@ class CfBillMonitoringController extends Controller
 	                    return $action_buttons;
 	                })
 				->rawColumns(['action'])
-				->toJson();
+				->make(true);
 	}
 
 	public function cfBillMonitoring_shipmodeSearch()

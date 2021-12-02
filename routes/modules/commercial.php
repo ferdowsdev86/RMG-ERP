@@ -225,6 +225,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	UD Routes
 	------------------------------------------------------------------------------------------*/
 	Route::get('comm/import/ud_master/list', 'Commercial\Import\UD\UdSystemController@udMasterList');
+	
 	Route::get('comm/import/ud_master/list_data', 'Commercial\Import\UD\UdSystemController@getUdMasterListData');
 	#form
 	Route::get('comm/import/ud_master/new', 'Commercial\Import\UD\UdSystemController@showForm');

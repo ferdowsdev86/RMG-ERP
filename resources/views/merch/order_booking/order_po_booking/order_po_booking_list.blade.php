@@ -114,8 +114,8 @@
                                 <th width="15%">Item</th>
                                 <th width="15%">Required <br>Quantity</th>
                                 <th width="15%">Booking <br>Quantity</th>
-                                <th width="15%">Booking <br>Unit Price</th>
-                                <th width="15%">Booking <br>Value</th>
+                                {{-- <th width="15%">Booking <br>Unit Price</th>
+                                <th width="15%">Booking <br>Value</th> --}}
                                 <th width="15%">Delivery Date</th>
                               
                             </tr>
@@ -210,8 +210,8 @@ $(document).ready(function() {
             { data: 'item_name', name: 'item_name' },
             { data: 'req_qty', name: 'req_qty' },
             { data: 'booking_qty', name: 'booking_qty' },
-            { data: 'booking_unit_price', name: 'booking_unit_price' },
-            { data: 'booking_value', name: 'booking_value' },
+            // { data: 'booking_unit_price', name: 'booking_unit_price' },
+            // { data: 'booking_value', name: 'booking_value' },
             { data: 'order_delivery_date', name: 'order_delivery_date' }
         ],
         initComplete: function () {

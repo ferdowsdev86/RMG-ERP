@@ -545,7 +545,7 @@ class ProformaInvoiceController extends Controller
 				->leftJoin('mr_material_color as f', 'a.clr_id','f.clr_id')
 				->where('pi_id',$pi_id)
 				->get();
-				//    dd($piDetails);
+				    //  dd($piDetails);
 				$unitList = unit_by_id()->pluck('hr_unit_name','hr_unit_id');
 				$buyerList = buyer_by_id()->pluck('b_name','b_id'); 
 				$supplierList = Supplier::where('sup_id',$piMaster->mr_supplier_sup_id)->pluck('sup_name','sup_id');
@@ -618,7 +618,7 @@ class ProformaInvoiceController extends Controller
 
 	public function update(Request $request)
 	{
-		// dd($request->all());
+		//    dd($request->all());
 		$validator= Validator::make($request->all(), [
 			'pi_id'         => 'required',
 			'pi_no'         => 'required',
@@ -645,14 +645,21 @@ class ProformaInvoiceController extends Controller
 			$piMaster->save();
 			//dd( $piMaster->id);
 
-			
+			if (!empty($request->id) && is_array($request->id)) {
+				for ($i = 0; $i < sizeof($request->id); $i++) {
 
-			// update items
+					DB::table('cm_pi_details')
+						->where('id', $request->id[$i])
+						->update([
+							'pi_qty'=>$request->piQty[$i],
+							'pi_unit_price'=>$request->piUnitPrice[$i],
+							'pi_value'=>$request->pi_value[$i]
+						]);
 
-			
-
-			
-
+						
+					}	
+				
+			}
 			
 			toastr()->success('Proforma Invoice Updated Successfully');
 			return redirect()->back();

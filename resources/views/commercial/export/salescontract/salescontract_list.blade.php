@@ -16,43 +16,54 @@
 			</ul><!-- /.breadcrumb -->
 		</div>
 
-		<div class="page-content">
-            <div class="page-header">
-                <h1>Commercial <small><i class="ace-icon fa fa-angle-double-right"></i> Contract Sales List </small></h1>
-            </div>
 
-            @include('inc/message')
-			<div class="row">
-				<div class="col-xs-12 table-responsive">
-					<table id="dataTables" class="table table-striped table-bordered">
-                        <thead>
-                            <tr>
-                                <th>SL</th>
-                                <th>Export LC / Contract No</th>
-                                <th>Buyer</th>
-                                <th>Unit</th>
-                                <th>Contract Number By</th>
-                                <th>Contract Qty</th>
-                                <th>ELC Date</th>
-                                <th>LC Type</th>
-                                <th>Action</th>
-                        </thead>
-						<tfoot>
-							<tr>
-								<th>SL</th>
-                                <th>Export LC / Contract No</th>
-                                <th>Buyer</th>
-                                <th>Unit</th>
-                                <th>Contract Number By</th>
-                                <th>Contract Qty</th>
-                                <th>ELC Date</th>
-                                <th>LC Type</th>
-                                <th>Action</th>
-						</tfoot>
-					</table>
-				</div><!-- /.col -->
-			</div><!-- /.row -->
-		</div><!-- /.page-content -->
+
+        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+            <ul class="breadcrumb">
+                <div class="page-content">
+                    <div class="page-header">
+                        <h1>Commercial <small><i class="ace-icon fa fa-angle-double-right"></i> Contract Sales List </small></h1>
+                    </div>
+
+                    @include('inc/message')
+                    <div class="row">
+                        {{-- <div class="col-xs-12 table-responsive"> --}}
+                        <div class="col-md-12">
+                            <table id="dataTables" class="table table-striped table-bordered table-responsive " >
+                                <thead>
+                                    <tr>
+                                        <th>SL</th>
+                                        <th>Export LC / Contract No</th>
+                                        <th>Buyer</th>
+                                        <th>Unit</th>
+                                        <th>Contract Number By</th>
+                                        <th>Contract Qty</th>
+                                        <th>ELC Date</th>
+                                        <th>LC Type</th>
+                                        <th>Action</th>
+                                    </thead>
+                                    <tfoot>
+                                        <tr>
+                                            <th>SL</th>
+                                            <th>Export LC / Contract No</th>
+                                            <th>Buyer</th>
+                                            <th>Unit</th>
+                                            <th>Contract Number By</th>
+                                            <th>Contract Qty</th>
+                                            <th>ELC Date</th>
+                                            <th>LC Type</th>
+                                            <th>Action</th>
+                                        </tfoot>
+                                    </table>
+                                </div><!-- /.col -->
+                            </div><!-- /.row -->
+                        </div><!-- /.page-content -->
+                    </ul><!-- /.breadcrumb -->
+                </div>
+
+
+
+		
 	</div>
 </div>
 <script type="text/javascript">
@@ -89,24 +100,24 @@ $(document).ready(function(){
 
 	    ],
         buttons: [
-            {
-            	extend: 'copy',
-            	className: 'btn-sm btn-info',
-                exportOptions: {
-                    columns: ':visible'
-                },
-                header: false,
-                footer: true
-            },
-            {
-            	extend: 'csv',
-            	className: 'btn-sm btn-success',
-                exportOptions: {
-                    columns: ':visible'
-                },
-                header: false,
-                footer: true
-            },
+            // {
+            // 	extend: 'copy',
+            // 	className: 'btn-sm btn-info',
+            //     exportOptions: {
+            //         columns: ':visible'
+            //     },
+            //     header: false,
+            //     footer: true
+            // },
+            // {
+            // 	extend: 'csv',
+            // 	className: 'btn-sm btn-success',
+            //     exportOptions: {
+            //         columns: ':visible'
+            //     },
+            //     header: false,
+            //     footer: true
+            // },
             {
             	extend: 'excel',
             	className: 'btn-sm btn-warning',

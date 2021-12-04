@@ -1,6 +1,5 @@
 @extends('merch.layout')
 @section('title', 'Style BOM')
-
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">

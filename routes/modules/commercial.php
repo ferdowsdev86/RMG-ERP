@@ -1,25 +1,24 @@
 <?php
+// Route::get('/','Commercial\DashboardController@index');
 
-
-
+#--------- Dashboard ------------------ #
+// Route::group(['middleware' => ['role:Super Admin']], function () {
 Route::group(['prefix' => 'commercial'], function(){
 
-
+	// Route::get('commercial/dashboard','Commercial\DashboardController@index');
 	Route::get('/','Commercial\DashboardController@index');
 
 	#--------- Import ------------------ #
 	// PI Master_Fabric / Accessories file assign by commercial
 	Route::get('import/pi/master_fabric', 'Commercial\Import\PI\PiMasterFabricController@showForm');
-
 	Route::get('import/pi/get_order_list', 'Commercial\Import\PI\PiMasterFabricController@getOrderList');
 
 	Route::get('import/pi/get_file_list', 'Commercial\Import\PI\PiMasterFabricController@getFileList');
-	Route::get('commercial/import/pi/get_supplier_list', 'Commercial\Import\PI\PiMasterFabricController@getSupplierList');
+	Route::get('import/pi/get_supplier_list', 'Commercial\Import\PI\PiMasterFabricController@getSupplierList');
 
 	Route::get('import/pi/get_order_list_by_file', 'Commercial\Import\PI\PiMasterFabricController@getOrderListByFile');
 
 	Route::get('import/pi/get_bom_info', 'Commercial\Import\PI\PiMasterFabricController@getBomInfo');
-
 	Route::post('import/pi/master_fabric', 'Commercial\Import\PI\PiMasterFabricController@saveForm');
 
 	Route::get('import/pi/master_fabric_list', 'Commercial\Import\PI\PiMasterFabricController@piList');
@@ -32,7 +31,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	// BTB Entry
 
 	Route::get('import/ilc/btb_entry', 'Commercial\Import\ILC\BTBEntryController@showForm');
-	Route::post('commercial/import/ilc/unique_lc', 'Commercial\Import\ILC\BTBEntryController@CheckUniqueLc');
+	Route::post('import/ilc/unique_lc', 'Commercial\Import\ILC\BTBEntryController@CheckUniqueLc');
 	Route::post('import/ilc/btb_entry', 'Commercial\Import\ILC\BTBEntryController@saveForm');
 	Route::get('import/ilc/pi_btb_form', 'Commercial\Import\ILC\BTBEntryController@piBtbForm');
 	Route::get('import/ilc/cancel_close_info', 'Commercial\Import\ILC\BTBEntryController@cancelCloseInfo');
@@ -41,11 +40,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 
 	Route::get('import/ilc/btb_list', 'Commercial\Import\ILC\BTBEntryController@btbList');
-
 	Route::get('import/ilc/btb_list_data', 'Commercial\Import\ILC\BTBEntryController@btbListData');
-
-	Route::get('commercial/import/ilc/btb_list_data', 'Commercial\Import\ILC\BTBEntryController@btbListData');
-
 
 	Route::get('import/ilc/btb/{id}/delete', 'Commercial\Import\ILC\BTBEntryController@btbDelete');
 
@@ -58,24 +53,16 @@ Route::group(['prefix' => 'commercial'], function(){
 	// BTB Asset/ Others
 
 	Route::get('import/ilc/btb_asset', 'Commercial\Import\ILC\BTBAssetController@showForm');
-
 	Route::post('import/ilc/btb_asset', 'Commercial\Import\ILC\BTBAssetController@saveForm');
 	Route::get('import/ilc/asset_list', 'Commercial\Import\ILC\BTBAssetController@showList');
 	Route::get('import/ilc/asset_list_data', 'Commercial\Import\ILC\BTBAssetController@assetListData');
 	Route::get('import/ilc/get_file_info', 'Commercial\Import\ILC\BTBAssetController@getFileInfo');
-
-	Route::post('commercial/import/ilc/btb_asset', 'Commercial\Import\ILC\BTBAssetController@saveForm');
-	Route::get('import/ilc/asset_list', 'Commercial\Import\ILC\BTBAssetController@showList');
-	Route::get('commercial/import/ilc/asset_list_data', 'Commercial\Import\ILC\BTBAssetController@assetListData');
-	Route::get('commercial/import/ilc/get_file_info', 'Commercial\Import\ILC\BTBAssetController@getFileInfo');
-
 
 	Route::get('import/ilc/btb_asset/{id}/delete', 'Commercial\Import\ILC\BTBAssetController@deleteForm');
 	Route::get('import/ilc/btb_asset/{id}/edit', 'Commercial\Import\ILC\BTBAssetController@editForm');
 	Route::post('import/ilc/btb_asset_update', 'Commercial\Import\ILC\BTBAssetController@assetUpdate');
 
   });
-
 
 	/*----------- Import Data Entry Routes -------------------*/
 
@@ -238,6 +225,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	UD Routes
 	------------------------------------------------------------------------------------------*/
 	Route::get('comm/import/ud_master/list', 'Commercial\Import\UD\UdSystemController@udMasterList');
+	
 	Route::get('comm/import/ud_master/list_data', 'Commercial\Import\UD\UdSystemController@getUdMasterListData');
 	#form
 	Route::get('comm/import/ud_master/new', 'Commercial\Import\UD\UdSystemController@showForm');
@@ -846,9 +834,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	Route::get('commercial/import/pi/pi_forwarding', 'Commercial\Import\PI\PiForwardingController@showForm');
 	Route::get('commercial/import/pi/pi_forwarding/edit/{id}', 'Commercial\Import\PI\PiForwardingController@edit');
-
 	Route::post('commercial/import/pi/pi_forwarding', 'Commercial\Import\PI\PiForwardingController@saveForm');
-	
 	Route::post('commercial/import/pi/pi-forwarding-update', 'Commercial\Import\PI\PiForwardingController@update');
 	Route::get('commercial/import/pi/pi-forwarding-list', 'Commercial\Import\PI\PiForwardingController@showList');
 	Route::get('commercial/import/pi/pi_forwarding-list-data', 'Commercial\Import\PI\PiForwardingController@getListData');

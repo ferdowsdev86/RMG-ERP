@@ -611,7 +611,7 @@
             // console.log(piQty);
             var piUnitprice = $(piUnitpriceId).val();
             if (isNaN(piQty) || isNaN(piUnitprice)) {
-                // if (isNaN(piQty) || isNaN(piUnitprice)) {
+                
                 bookingQty = 0;
                 piUnitprice = 0;
                 }
@@ -629,8 +629,7 @@
             
             
             calculateSubTotal();
-            //  console.log(piValueId);
-            // console.log(piUnitprice);
+            
 
 
         });

@@ -127,7 +127,7 @@
                             </div>
                         </div>
 
-                        <div class="row">
+                        {{-- <div class="row">
                             <div class="col-md-12 form-horizontal">
                                 <div class="tabbable">
                                     <ul class="nav nav-tabs">
@@ -192,7 +192,7 @@
 
 
                                                 </div>
-                                                {{--  <div class="col-xs-4 col-sm-4">
+                                                 <div class="col-xs-4 col-sm-4">
                                                       <div class="form-group">
                                                           <label class="col-sm-4 control-label no-padding-right" for="initial value" >
 
@@ -201,14 +201,14 @@
                                                               <button type="button" class="btn btn-primary btn-xs" data-toggle="modal" data-target="#select_item">Add Order</button>
                                                           </div>
                                                       </div>
-                                                  </div> --}}
+                                                  </div>
 
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div> --}}
 
                          <div class="row">
                           <div class="col-md-12" style="margin-top: 20px;">
@@ -458,9 +458,9 @@
                 }
                 else{
                     table_head= '<tr>\
-                          <th width="10%">Order Number</th>\
-                          <th width="10%">Qty</th>\
-                          <th width="10%">FOB</th>\
+                          <th width="20%">Order Number</th>\
+                          <th width="5%">Qty</th>\
+                          <th width="5%">FOB</th>\
                           <th width="10%">New FOB</th>\
                           <th width="10%">Value</th>\
                           <th width="10%">New Value</th>\
@@ -512,10 +512,10 @@
                         else{
                             data+='<tr>\
                        <td width="10%"><input style="width:56px" type="hidden" name="order_id[]" value="'+id+'" readonly/>\
-                       <input style="width:50px" type="text" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/></td>\
-                       <td width="10%"><input style="" type="text" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/></td>\
+                       <input style="width:105px" type="text" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/></td>\
+                       <td width="10%"><input style="width:50px" type="text" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/></td>\
                        <td width="10%">\
-                       <input style="width:50px" type="text" class="fob" name="fob[]"  placeholder="" value="'+fob+'"  readonly/></td>\
+                       <input style="width:100px" type="text" class="fob" name="fob[]"  placeholder="" value="'+fob+'"  readonly/></td>\
                        <td width="10%">\
                        <input style="width:50px" type="text" class="new_fob" name="new_fob[]"  placeholder="" value=""  readonly/></td>\
                        <td width="10%">\

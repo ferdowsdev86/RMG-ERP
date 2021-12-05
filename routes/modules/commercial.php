@@ -833,6 +833,11 @@ Route::group(['prefix' => 'commercial'], function(){
 	// PI forwarding
 
 	Route::get('commercial/import/pi/pi_forwarding', 'Commercial\Import\PI\PiForwardingController@showForm');
+
+	Route::get('commercial/import/pi/pi_list', 'Commercial\Import\PI\PiForwardingController@pilist_data');
+
+
+
 	Route::get('commercial/import/pi/pi_forwarding/edit/{id}', 'Commercial\Import\PI\PiForwardingController@edit');
 	Route::post('commercial/import/pi/pi_forwarding', 'Commercial\Import\PI\PiForwardingController@saveForm');
 	Route::post('commercial/import/pi/pi-forwarding-update', 'Commercial\Import\PI\PiForwardingController@update');

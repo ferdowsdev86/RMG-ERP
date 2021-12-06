@@ -26,10 +26,59 @@ class PiForwardingController extends Controller
       $periodList= DB::table('cm_period')->pluck('period_name', 'id');
         $dateList= DB::table('cm_from_date')->pluck('from_date', 'id');
         $lcTypeList= DB::table('cm_lc_type')->pluck('lc_type_name', 'id');
+
       return view('commercial/import/pi/pi_forwarding', compact('fileList', 'paymentTypeList', 'supplierList', 'termList', 'periodList', 'dateList', 'lcTypeList'));
 
       
     }
+
+
+
+    public function pilist_data(){
+
+        $data= DB::table('mbm_hr_merch.mr_pi_details_view AS a')
+                ->select([
+                    'a.id',
+                    'a.hr_unit_short_name',
+                    'a.sup_name' ,
+                    'a.pi_no' ,
+                    'a.pi_date' ,
+                    'a.buyer_name' ,
+                    'a.ship_mode',
+                    'a.file_number',
+                    DB::raw('sum(a.pi_qty) as pi_qty'),
+                    DB::raw('sum(nvl(a.pi_value,0)) as pi_value ')
+                ])
+                ->groupBy('a.id','a.hr_unit_short_name','a.sup_name' ,'a.pi_no' ,'a.pi_date' ,'a.buyer_name' ,'a.ship_mode','a.file_number')
+                ->orderBy('a.hr_unit_short_name' ,'asc' ,'a.sup_name' ,'asc' ,'a.pi_no', 'asc','a.pi_date', 'asc')
+                ->get();
+
+                // dd($data);
+
+        return DataTables::of($data)
+          ->addIndexColumn()
+          ->editColumn('sup_name', function($data){
+            return '<a href='.url("commercial/import/ilc/btb/$data->id/edit").' data-toggle="tooltip" title="Supplier Name">'.$data->sup_name.'</a>';
+          })
+                 // <th style="text-align:center;cursor: pointer;color:blue;" data-id="{{ $absentreason1->associate_id}}"   id="viewletter" data-toggle="modal3" data-target="#right_modal_lg_drawer3">{{$absentreason1->associate_id}}</th>
+          ->addColumn('action', function($data){
+               $action_buttons= "<div class=\"btn-group\">
+                      <a href=".url('commercial/import/ilc/btb/'.$data->id.'/edit')." class=\"btn btn-xs btn-success\" data-toggle=\"tooltip\" title=\"Edit\" style=\"height:25px; width:26px;\">
+                          <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
+                      </a>
+                      <a href=".url('commercial/import/ilc/btb/'.$data->id.'/delete')." class=\"btn btn-xs btn-danger\" data-toggle=\"tooltip\" title=\"Delete\" style=\"height:25px; width:26px;\"  onclick=\"return confirm('Are you sure?')\" >
+                          <i class=\"ace-icon fa fa-trash bigger-120\"></i>
+                      </a> ";
+                  $action_buttons.= "</div>";
+
+                  return $action_buttons;
+          })
+          ->rawColumns(['sup_name', 'action'])
+          ->make(true);
+    }
+
+
+
 
     public function showList()
     {

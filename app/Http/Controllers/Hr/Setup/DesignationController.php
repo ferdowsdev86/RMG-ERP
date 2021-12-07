@@ -88,7 +88,7 @@ public function hierarchynew()
             $employee_count=DB::table('hr_designation_view')
                         ->pluck('employee_count','hr_designation_id');
 
-
+// dd($designation_for_top_managenent);
 
                     $hr_grade = DB::table('hr_grade')
                     ->orderBy('grade_sequence' ,'asc')

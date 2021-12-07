@@ -310,6 +310,7 @@ class ProformaInvoiceController extends Controller
 			}
 			//$booking_id= $request->booking_id;
 			$BookingInfo = PoBooking::where('id',$booking_id)->first();
+			// dd($BookingInfo);
 			$booking = DB::table('mr_order_booking As mob')
 			->select(
 				"mc.clr_name",
@@ -395,6 +396,7 @@ class ProformaInvoiceController extends Controller
 	public function store(Request $request)
 	{
 		// dd($request->all());
+
 		$input = $request->all();
 
 		// dd(json_decode($input['data'][0]));
@@ -417,8 +419,8 @@ class ProformaInvoiceController extends Controller
 
 				$piMaster = new CmPiMaster();
 				$piMaster->mr_supplier_sup_id = $request->mr_supplier_sup_id;
-				$piMaster->mr_buyer_b_id = $request->mr_buyer_b_id;
-				$piMaster->unit_id = $request->unit_id;
+				// $piMaster->mr_buyer_b_id = $request->mr_buyer_b_id;
+				// $piMaster->unit_id = $request->unit_id;
 				$piMaster->pi_no = $request->pi_no;
 				$piMaster->pi_date = $request->pi_date;
 				$piMaster->pi_category = $request->pi_category;
@@ -430,40 +432,76 @@ class ProformaInvoiceController extends Controller
 				$piMaster->save();
 	
 				// $piMaster->id;
-	
+				// if (!empty($request->terms_title) && is_array($request->terms_title)) {
+				// 	for ($i = 0; $i < sizeof($request->terms_title); $i++) {
+				// 		$termStatus = isset($input['term_status_'.$i])?$input['term_status_'.$i]:0;
+				// 			$bookingTerms = new MrBookingTerms();
+				// 			$bookingTerms->supplier_id = $request->supplier_id;
+				// 			$bookingTerms->created_by = \Auth::User()->id;
+				// 			$bookingTerms->status = $termStatus;
+				// 		if ($request->terms_title[$i] != null) {
+				// 			$bookingTerms->term_title =$request->terms_title[$i];     
+				// 		}
+				// 		if($request->terms_details[$i] != null){
+				// 			$bookingTerms->term_details =$request->terms_details[$i]; 
+				// 		}
+				// 		$bookingTerms->save();
+				// 	}
+				// }
 				// if pi master saved
+
+				
 	
 				if($piMaster->id){
-	
-						foreach ($input['data'] as  $value) {
-						$pidata=json_decode($value);
-						// dd($pidata);
-						DB::table('cm_pi_details')->insert([
-						'pi_id'=>$piMaster->id,
-						'booking_id'=>$pidata->mr_booking_id,
-						'unit_id'=>$pidata->unit_id,
-						'mr_buyer_b_id'=>$pidata->mr_buyer_b_id,
-						'order_id'=>$pidata->order_id,
-						'mr_supplier_sup_id'=>$pidata->mr_supplier_sup_id,
-						'mr_order_bom_costing_booking_id'=>$pidata->mr_order_bom_costing_booking_id,
-						'mr_cat_item_mcat_id'=>$pidata->mr_cat_item_mcat_id,
-						'mr_cat_item_id'=>$pidata->mr_cat_item_id,
-						'clr_id'=>$pidata->clr_id,
-						'art_id'=>$pidata->art_id,
-						'size'=>$pidata->size,
-						'consumption'=>$pidata->consumption,
-						'uom'=>$pidata->uom,
-						'req_qty'=>$pidata->req_qty,
-						'booking_qty'=>$pidata->booking_qty,
-						'booking_unit_price'=>$pidata->booking_unit_price,
-						'booking_value'=>$pidata->booking_value,
-						'currency'=>$pidata->currency,
-						'delivery_date'=>$pidata->delivery_date,
-						'total_booked'=>$pidata->total_booked
-	
-							]);
+
+					if (!empty($request->data) && is_array($request->data)) {
+						for ($i = 0; $i < sizeof($request->data); $i++) {
+
+							// foreach ($input['data'] as  $value) {
+								$pidata=json_decode($request->data[$i]);
+		
+								
+								//  dd($pidata);
+								DB::table('cm_pi_details')->insert([
+								'pi_id'=>$piMaster->id,
+								'booking_id'=>$pidata->mr_booking_id,
+								// 'unit_id'=>$pidata->unit_id,
+								// 'mr_buyer_b_id'=>$pidata->mr_buyer_b_id,
+								'order_id'=>$pidata->order_id,
+								'mr_supplier_sup_id'=>$pidata->mr_supplier_sup_id,
+								'mr_order_bom_costing_booking_id'=>$pidata->mr_order_bom_costing_booking_id,
+								'mr_cat_item_mcat_id'=>$pidata->mr_cat_item_mcat_id,
+								'mr_cat_item_id'=>$pidata->mr_cat_item_id,
+								'clr_id'=>$pidata->clr_id,
+								'art_id'=>$pidata->art_id,
+								'size'=>$pidata->size,
+								'consumption'=>$pidata->consumption,
+								'uom'=>$pidata->uom,
+								'req_qty'=>$pidata->req_qty,
+								'booking_qty'=>$pidata->booking_qty,
+								// 'booking_unit_price'=>$pidata->booking_unit_price,
+								// 'booking_value'=>$pidata->booking_value,
+								'currency'=>$pidata->currency,
+								'delivery_date'=>$pidata->delivery_date,
+								'pi_qty'=>$request->piQty[$i],
+								'pi_unit_price'=>$request->piUnitPrice[$i],
+								'pi_value'=>$request->pi_value[$i]
+			
+									]);
+								// }
+							
+							// if ($request->piUnitPrice[$i] != null) {
+							// 	$bookingTerms->term_title =$request->terms_title[$i];     
+							// }
+							// if($request->pi_value[$i] != null){
+							// 	$bookingTerms->term_details =$request->terms_details[$i]; 
+							// }
+							
 						}
-						}
+					}
+	
+						
+					}
 				
 	
 				toastr()->success('Successfully Saved');
@@ -507,7 +545,7 @@ class ProformaInvoiceController extends Controller
 				->leftJoin('mr_material_color as f', 'a.clr_id','f.clr_id')
 				->where('pi_id',$pi_id)
 				->get();
-				//    dd($piDetails);
+				    //  dd($piDetails);
 				$unitList = unit_by_id()->pluck('hr_unit_name','hr_unit_id');
 				$buyerList = buyer_by_id()->pluck('b_name','b_id'); 
 				$supplierList = Supplier::where('sup_id',$piMaster->mr_supplier_sup_id)->pluck('sup_name','sup_id');
@@ -580,7 +618,7 @@ class ProformaInvoiceController extends Controller
 
 	public function update(Request $request)
 	{
-		// dd($request->all());
+		//    dd($request->all());
 		$validator= Validator::make($request->all(), [
 			'pi_id'         => 'required',
 			'pi_no'         => 'required',
@@ -607,14 +645,21 @@ class ProformaInvoiceController extends Controller
 			$piMaster->save();
 			//dd( $piMaster->id);
 
-			
+			if (!empty($request->id) && is_array($request->id)) {
+				for ($i = 0; $i < sizeof($request->id); $i++) {
 
-			// update items
+					DB::table('cm_pi_details')
+						->where('id', $request->id[$i])
+						->update([
+							'pi_qty'=>$request->piQty[$i],
+							'pi_unit_price'=>$request->piUnitPrice[$i],
+							'pi_value'=>$request->pi_value[$i]
+						]);
 
-			
-
-			
-
+						
+					}	
+				
+			}
 			
 			toastr()->success('Proforma Invoice Updated Successfully');
 			return redirect()->back();
@@ -673,6 +718,7 @@ class ProformaInvoiceController extends Controller
     	        'd.item_name',
     	        'a.req_qty',
     	        'a.delivery_date',
+    	        'a.id',
             	DB::raw('round(sum(a.booking_qty),2) as total_booked'))
             ->leftjoin('mr_order_entry as b','a.order_id','b.order_id')
             ->leftJoin('mr_supplier as c', 'a.mr_supplier_sup_id','c.sup_id')
@@ -688,6 +734,7 @@ class ProformaInvoiceController extends Controller
 				})
             ->groupBy(['a.mr_booking_id',
             	'b.unit_id',
+				'a.id',
             	'b.mr_buyer_b_id',
             	'a.mr_supplier_sup_id',
             	'a.order_id',
@@ -740,7 +787,7 @@ class ProformaInvoiceController extends Controller
 
 	public function getBookingItemPi(Request $request)
 	{
-		 // dd($request->all());
+		//   dd($request->all());
 		try {
 				
 			$team =[];
@@ -752,11 +799,13 @@ class ProformaInvoiceController extends Controller
 		$bookingId= $request->booking_id;
 		$maincatId=$request->maincat_id;
 		$itemId=$request->item_id;
+		$id=$request->id;
 		
 
     $pi=DB::table('mr_booking as a')
             ->select('a.mr_booking_id',
             	'b.unit_id',
+            	'a.id',
             	'b.mr_buyer_b_id',
             	'a.mr_supplier_sup_id',
             	'a.order_id',
@@ -791,8 +840,8 @@ class ProformaInvoiceController extends Controller
             ->when($supId != null, function($x)use($supId) {
 			return $x->where('a.mr_supplier_sup_id',$supId);
 				})
-            ->when($bookingId, function($query, $bookingId) {
-			return $query->where('a.mr_booking_id',$bookingId);
+            ->when($id, function($query, $id) {
+			return $query->where('a.id',$id);
 				})
             ->when($maincatId, function($query, $maincatId) {
 			return $query->where('a.mr_cat_item_mcat_id',$maincatId);
@@ -802,6 +851,7 @@ class ProformaInvoiceController extends Controller
 				})
             ->groupBy(['a.mr_booking_id',
             	'b.unit_id',
+            	'a.id',
             	'b.mr_buyer_b_id',
             	'a.mr_supplier_sup_id',
             	'a.order_id',
@@ -827,12 +877,14 @@ class ProformaInvoiceController extends Controller
     	        'a.delivery_date'])
              ->get()
              ->toArray();
-// dd($booked);
+//  dd($booked);
                  foreach ($pi as $key1 => $bs) {
                    $bs->balanceqty=($bs->req_qty-$bs->total_booked);
                   }
 
-     // dd($pi);
+    //   kdd($pi);
+
+                  // dd($pi);
 
 			return view('merch.proforma_invoice.get_items',
 				compact('pi'))->render();

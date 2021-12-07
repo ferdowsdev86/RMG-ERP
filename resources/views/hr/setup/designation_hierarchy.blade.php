@@ -56,8 +56,8 @@ ul.list-group{border: 0px solid #ccc}
                         @foreach($designation_for_top_managenent as $taxonomy)
                         <ul class="list-group ">
 
-                            <li class="list-group-item" > &nbsp; <i class="fa fa-angle-right" aria-hidden="true"  ></i>
-                                <a style="cursor: pointer;color:#58C0D2;" data-id="{{$taxonomy->hr_designation_id}}"   id="viewletter"  data-toggle="tooltip" data-placement="top" title="Double Click For Update" >
+                            <li class="list-group-item" > &nbsp; <i class="fa fa-angle-right " aria-hidden="true"  ></i>
+                                <a class="viewletter" style="cursor: pointer;color:#58C0D2;" data-id="{{$taxonomy->hr_designation_id}}"   id="viewletter"   data-toggle="tooltip" data-placement="top" title="Double Click For Update" >
                                     &nbsp; {{$taxonomy->hr_designation_name}}   
                                     {{$employee_count[$taxonomy->hr_designation_id]??0}}   
                                 </a>
@@ -367,11 +367,17 @@ function parent_get()
 }
 
 
+// $(document).on('click','.viewletter', function(){
+//     console.log('ddd');
+    
+// });
 
-$(document).on('dblclick','#viewletter', function(){
+$(document).on('dblclick','.viewletter', function(){
     $("input[name='radio'][value='"+'U'+"']").prop('checked', true);
     viewletter($(this).data('id'));
     $("#myfrom").hide();
+    // console.log($(this).data('id'));
+
 });
 
 function viewletter(id = null) {
@@ -381,7 +387,7 @@ function viewletter(id = null) {
     $.ajax({
     type:'get',  
     url: '{{url("hr/setup/designationgetdata/")}}/'+id,   
-    data:{},
+    // data:{},
 success:function(data){
     keep = data[0];
     // console.log(keep);

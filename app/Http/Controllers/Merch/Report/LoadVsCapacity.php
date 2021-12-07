@@ -55,7 +55,8 @@ class LoadVsCapacity extends Controller
 			// 		return $x->groupBy('prd_type_name', true)	
 						->map(function($buyer){
 							return (object)[
-								'order_qty' => round(collect($buyer)->sum('order_qty')/1000,2)
+								'order_qty' => round(collect($buyer)->sum('order_qty'))
+								// 'order_qty' => round(collect($buyer)->sum('order_qty')/1000,2)
 							];
 						});
 					// });
@@ -69,8 +70,10 @@ class LoadVsCapacity extends Controller
 					return $q->groupBy('b_name', true)
 						->map(function($buyer){
 							return (object)[
-								'total_res_qty' => round(collect($buyer)->sum('res_quantity')/1000,2),
-								'res_sah' => round(collect($buyer)->sum('res_sah')/1000,2)
+								'total_res_qty' => round(collect($buyer)->sum('res_quantity')),
+								// 'total_res_qty' => round(collect($buyer)->sum('res_quantity')/1000,2),
+								'res_sah' => round(collect($buyer)->sum('res_sah'))
+								// 'res_sah' => round(collect($buyer)->sum('res_sah')/1000,2)
 							];
 						});
 				});
@@ -79,8 +82,10 @@ class LoadVsCapacity extends Controller
 				->map(function($q){
 					return (object)[
 						// 'month' => $q->month_yr,
-						'totalQty' => round(collect($q)->sum('res_quantity')/1000,2),
-						'totalsah' => round(collect($q)->sum('res_sah')/1000,2)
+						// 'totalQty' => round(collect($q)->sum('res_quantity')/1000,2),
+						'totalQty' => round(collect($q)->sum('res_quantity')),
+						// 'totalsah' => round(collect($q)->sum('res_sah')/1000,2)
+						'totalsah' => round(collect($q)->sum('res_sah'))
 					];
 				});
 
@@ -89,15 +94,34 @@ class LoadVsCapacity extends Controller
 	$totalOrder = collect($getOrder)->groupBy('month_yr', true)
 				->map(function($q){
 					$totalOrderSah = $q->sum(function ($s) {
-                        return (($s->order_qty * $s->stl_smv)/60)/1000;
+                        return (($s->order_qty * $s->stl_smv)/60);
+                        // return (($s->order_qty * $s->stl_smv)/60)/1000;
                     });
 
 					return (object)[
 						// 'month' => $q->month_yr,
-						'totalOrderQty' => round(collect($q)->sum('order_qty')/1000,2),
+						// 'totalOrderQty' => round(collect($q)->sum('order_qty')/1000,2),
+						'totalOrderQty' => collect($q)->sum('order_qty'),
 						'totalOrderSah' => round($totalOrderSah,2)
 					];
 				});			
+
+
+					$capacity2= DB::table('factory_caticity as a')
+				           ->select('c.hr_unit_short_name',DB::raw('concat(a.year,a.month) as month_yr'),//'month','year',
+                            DB::raw('(((a.working_hour*a.working_day*a.manpower*60)*a.effecienty)/100)/a.avg_smv as capacity1'))
+				            ->leftJoin('hr_unit as c','a.hr_unit_id','=','c.hr_unit_id')
+				           ->where('c.hr_unit_short_name','=',$request->unit)
+                           ->get();
+
+                $capacity=collect($capacity2)->groupBy('month_yr', true)
+                          ->map(function($q){
+                          	// echo  $q[0]->capacity;
+
+                          	return (object)[
+						'total_capacity' =>collect($q)->sum('capacity1')
+					             ];
+                          });
 
 
 				  // dd($request->all());
@@ -110,7 +134,7 @@ class LoadVsCapacity extends Controller
            
 
 
-    return view('merch.report.loadvscapacity',compact('buyers','data','order','totalRes','totalOrder','unit'));
+    return view('merch.report.loadvscapacity',compact('buyers','data','order','totalRes','totalOrder','unit','capacity'));
 
 	}
 

@@ -778,7 +778,36 @@
                         $('#content-result-drawer').html(data);
                     }
                 });
-            }
+                viewletter($(this).data('id'));
+            }  
+     
+    // });
+
+    function viewletter(id = null) {
+         console.log('ok2');
+    $('#content-result-drawer').html(loaderContent);
+    $("#right_modal_lg_drawer").modal();
+    $.ajax({
+    type:'get',  
+    url: '{{url("hr/reports/viewletter/")}}/'+id,   
+    data:{
+    'to_date':$('#to_date').val(),
+    'from_date':$('#from_date').val(),
+    'manager':$('#manager').val(),
+
+    },
+    success:function(data){
+        console.log('ok2');
+        $('#content-result-drawer').html(data);
+    }
+    });
+    }
+
+
+</script>
+@endpush
+@endsection
+            {{-- } --}}
             // $('#reportType').on("change", function(){
             //     var type = $(this).val();
             //     // console.log(type);
@@ -793,7 +822,8 @@
             //         $('#reportGroup').val('as_section_id');
             //     }
             // });
-
+{{-- 
         </script>
     @endpush
-@endsection
+@endsection --}}
+

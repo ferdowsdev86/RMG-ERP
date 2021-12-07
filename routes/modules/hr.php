@@ -1771,3 +1771,4 @@ Route::get('hr/preview/partial-salary', 'Hr\Reports\SalaryReportController@previ
 // approval process
 Route::resource('hr/administrator/approval-process', 'ApprovalProcessController');
 Route::get('hr/administrator/approval-process-list', 'ApprovalProcessController@list');
+

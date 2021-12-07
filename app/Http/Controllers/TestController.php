@@ -295,8 +295,6 @@ class TestController extends Controller
     }
 
 
-    
-
     public function processSalaryLeft()
     {
         $datas = DB::table('hr_as_basic_info as b')
@@ -343,9 +341,6 @@ class TestController extends Controller
 
         return 'hi';
     }
-
-   
-
 
     public function migrateemployee()
     {
@@ -600,10 +595,6 @@ class TestController extends Controller
         return view('common.employee-record');
     }
 
-
-
-
-
     public function bulkManualStore($request)
     {
         // dd($request->all());
@@ -785,8 +776,6 @@ class TestController extends Controller
         }
     }
 
-
-
     public function getLateStatus($unit,$shift_id,$date,$intime,$shift_start)
     {
         $getLateCount = HrLateCount::getUnitShiftIdWiseCheckExists($unit, $shift_id);
@@ -807,8 +796,6 @@ class TestController extends Controller
         }
         return $late;
     }
-
-    
 
     public function noMacth()
     {
@@ -835,7 +822,6 @@ class TestController extends Controller
 
         return ($nomatch);
     }
-
 
     public function check()
     {
@@ -1166,8 +1152,6 @@ class TestController extends Controller
         }
 
     }
-
-    
 
     public function insertRoaster()
     {
@@ -1967,9 +1951,6 @@ class TestController extends Controller
         DB::table('hr_benefits')->insert($ins);
     }
 
-
-
-    
     public function gross2pay()
     {
 
@@ -2224,42 +2205,42 @@ class TestController extends Controller
             
             return $errors;
     
-}
+    }
 
-public function setIncrementMonth()
-{
-        $data = DB::table('hr_as_basic_info')
-            ->select('associate_id','as_doj','as_emp_type_id')
-            ->get();
+    public function setIncrementMonth()
+    {
+            $data = DB::table('hr_as_basic_info')
+                ->select('associate_id','as_doj','as_emp_type_id')
+                ->get();
 
-        $insert = [];
+            $insert = [];
 
-        foreach ($data as $key => $v) {
-            if($v->as_doj){
-                if($v->as_emp_type_id == 3 && $v->as_doj < '2018-12-01'){
-                    $insert[$v->associate_id] = array(
-                        'associate_id' => $v->associate_id,
-                        'month' => 'Dec',
-                        'remarks' => 'G'
-                    );
-                }else{
-                    $insert[$v->associate_id] = array(
-                        'associate_id' => $v->associate_id,
-                        'month' => date('M', strtotime($v->as_doj)),
-                        'remarks' => null
-                    );
+            foreach ($data as $key => $v) {
+                if($v->as_doj){
+                    if($v->as_emp_type_id == 3 && $v->as_doj < '2018-12-01'){
+                        $insert[$v->associate_id] = array(
+                            'associate_id' => $v->associate_id,
+                            'month' => 'Dec',
+                            'remarks' => 'G'
+                        );
+                    }else{
+                        $insert[$v->associate_id] = array(
+                            'associate_id' => $v->associate_id,
+                            'month' => date('M', strtotime($v->as_doj)),
+                            'remarks' => null
+                        );
+                    }
                 }
             }
-        }
 
-        $d = array_chunk($insert, 300);
+            $d = array_chunk($insert, 300);
 
-        foreach ($d as $key => $in) {
-            DB::table('hr_increment_month')
-                    ->insertOrIgnore($in);
-        }
+            foreach ($d as $key => $in) {
+                DB::table('hr_increment_month')
+                        ->insertOrIgnore($in);
+            }
 
-        return count($d);
+            return count($d);
     }
     
     public function updateDept()
@@ -2518,6 +2499,17 @@ public function setIncrementMonth()
         }
         return $k;
 
+    }
+
+    public function textMail()
+    {
+        $details = [
+            'title' => 'Mail from',
+            'body' => 'This is for testing email using smtp'
+        ];
+       
+        \Mail::send(new \App\Mail\TestMail($details));
+        return "done!";
     }
 
 }

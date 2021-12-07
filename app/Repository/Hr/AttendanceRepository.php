@@ -77,7 +77,7 @@ class AttendanceRepository
 	*/
 	protected function getOperator()
 	{
-		return [138,214,219,229,231,306,343,349,353,351,353,356,378];
+		return [138,214,219,229,231,306,343,349,351,353,356,378];
 	}
 
 

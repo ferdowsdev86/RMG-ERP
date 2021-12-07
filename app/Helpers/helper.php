@@ -311,7 +311,7 @@ if(!function_exists('log_file_write')){
         file_put_contents("assets/log.txt", $log_message);
 
         // store user log
-        $logs = UserLog::where('log_as_id', auth()->id())->orderBy('updated_at','ASC')->get();
+        $logs = UserLog::where('log_as_id', auth()->user()->associate_id)->orderBy('updated_at','ASC')->get();
 
         if(count($logs)<3){
             $user_log= new UserLog();
@@ -319,7 +319,7 @@ if(!function_exists('log_file_write')){
             $user_log = $logs->first();
             $user_log->id = $logs->first()->id;
         }
-            $user_log->log_as_id = auth()->id();
+            $user_log->log_as_id = auth()->user()->associate_id;
             $user_log->log_message = $message;
             $user_log->log_table = '';
             $user_log->log_row_no = $event_id;

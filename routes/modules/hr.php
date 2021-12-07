@@ -537,9 +537,26 @@ Route::post('hr/payroll/benefit_edit', 'Hr\Recruitment\BenefitController@benefit
 Route::get('hr/payroll/benefits', 'Hr\Payroll\BenefitsCalculationController@index')->middleware(['permission:End of Job Benefits']);
 Route::get('hr/payroll/benefits/get_employee_details', 'Hr\Payroll\BenefitsCalculationController@getEmployeeDetails');
 Route::get('hr/associate-search-only-active', 'Hr\Payroll\BenefitsCalculationController@associtaeSearch');
+Route::get('hr/payroll/preview_benefit_data', 'Hr\Payroll\BenefitsCalculationController@previewEOJBenefits')->middleware(['permission:End of Job Benefits']);
+Route::get('hr/payroll/store_benefit_data', 'Hr\Payroll\BenefitsCalculationController@storeEOJBenefits')->middleware(['permission:End of Job Benefits']);
 Route::get('hr/payroll/save_benefit_data', 'Hr\Payroll\BenefitsCalculationController@saveBenefits')->middleware(['permission:End of Job Benefits']);
 Route::get('hr/payroll/given_benefits_list', 'Hr\Payroll\BenefitsCalculationController@givenBenefitList')->middleware(['permission:End of Job Benefits']);
 Route::post('hr/payroll/get_given_benefit_data_list', 'Hr\Payroll\BenefitsCalculationController@getGivenBenefitData')->middleware(['permission:End of Job Benefits']);
+
+// benefits-approval
+Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll', 'middleware' => 'permission:End of Job Approval'], function(){
+	Route::get('/benefits-approval', 'BenefitsApprovalController@index');
+	Route::get('/benefits-approval-list', 'BenefitsApprovalController@list');
+	Route::post('/benefits-bulk-process-approval', 'BenefitsApprovalController@processBulkApproval');
+	Route::post('/benefits-reprocess-approval', 'BenefitsApprovalController@reProcess');
+});
+
+// maternity-approval
+Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll'], function(){
+	Route::get('/maternity-approval-list', 'MaternityApprovalController@list');
+	Route::post('/maternity-bulk-process-approval', 'MaternityApprovalController@processBulkApproval');
+	Route::post('/maternity-reprocess-approval', 'MaternityApprovalController@reProcess');
+});
 
 //Salary add deduct bulk upload
 Route::group(['middleware' => 'permission:Salary Adjustment'], function(){
@@ -1413,8 +1430,10 @@ Route::get('hr/operation/cost_mapping_edit/{id}', 'Hr\Recruitment\CostMappingCon
 
 // Assessment
 Route::get('hr/employee/assessment', 'Hr\Employee\AssessmentController@index');
+Route::get('hr/employee/assessment-list', 'Hr\Employee\AssessmentController@list');
+Route::get('hr/employee/assessment-list-report', 'Hr\Employee\AssessmentController@listReport');
 Route::get('hr/employee/assessment-on-review', 'Hr\Employee\AssessmentController@onReview');
-Route::get('hr/employee/assessment-pending-list', 'Hr\Employee\AssessmentController@pendingList');
+Route::get('hr/employee/assessment-on-approval-pending', 'Hr\Employee\AssessmentController@approvalPending');
 Route::post('hr/employee/assessment-initial', 'Hr\Employee\AssessmentController@initalStore');
 
 // Assessment Approval
@@ -1718,6 +1737,12 @@ Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll'], function()
 	Route::resource('incentive-bonus', 'IncentiveBonusController');
 	Route::get('incentive-bonus-employee', 'IncentiveBonusController@employee');
 	Route::post('incentive-bonus-preview', 'IncentiveBonusController@preview');
+});
+
+// Approval process section 
+Route::group(['prefix' => 'hr/approval', 'namespace' => 'Hr'], function(){
+	Route::get('/', 'ApprovalController@index');
+	Route::get('/process/{type}', 'ApprovalController@process');
 });
 
 // mmr setup

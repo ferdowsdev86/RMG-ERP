@@ -89,8 +89,8 @@
                       <nav class="navbar navbar-expand-lg navbar-light p-0">
                          <div class="iq-search-bar">
                             <form action="#" class="searchbox">
-                               <input type="text" class="text search-input" placeholder="Type here to search...">
-                               <a class="search-link" href="#"><i class="las la-search"></i></a>
+                               <a id="apps_modal_btn" data-toggle="modal" data-target="#appsModal"><input type="text" class="text search-input" placeholder="Type here to search...">
+                               <a class="search-link" href="#"><i class="las la-search"></i></a></a>
                             </form>
                          </div>
                          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -348,11 +348,17 @@
         </div>
     </div>
     <!-- Scripts -->
-    
+    @include('hr.modal-menu')
     <script src="{{asset('assets/js/all.js')}}"></script>
     <!-- Custom JavaScript -->
     @stack('js')
-    
+    <script>
+      $(document).on('click', '#apps_modal_btn', function(event) {
+         setTimeout(function(){
+            $("#quick-search").focus();
+         },500);
+      });
+    </script>
     <script src="{{ asset('assets/js/custom.js') }}"></script>
     <script src="{{ asset('js/custom.js') }}"></script>
     

@@ -10,20 +10,19 @@ use Illuminate\Queue\SerializesModels;
 class TestMail extends Mailable
 {
     use Queueable, SerializesModels;
-
+  
+    public $details;
+   
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public $data;
-
-    public function __construct($data)
+    public function __construct($details)
     {
-        //
-        $this->data = $data;
+        $this->details = $details;
     }
-
+   
     /**
      * Build the message.
      *
@@ -31,6 +30,7 @@ class TestMail extends Mailable
      */
     public function build()
     {
-        return $this->view('mail.test');
+        $email = 'zinnah@mbmdhaka.com';
+        return $this->view('mail.test', ['details'=>$this->details])->to($email)->subject("Test mail");
     }
 }

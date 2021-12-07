@@ -60,7 +60,6 @@ class WarningNoticeController extends Controller
     				$firstManagerBan = $this->getManagerInfo($notice->first_manager);
     				$secondManagerBan = $notice->second_manager != null?$this->getManagerInfo($notice->second_manager):'';
     			}
-    			// dd($firstManagerBan);
     		    return view('hr.operation.warning_notice.index', compact('info', 'notice', 'firstManagerBan', 'secondManagerBan', 'unitAddress'));
     		}else{
                 toastr()->error('Something wrong, please try again');

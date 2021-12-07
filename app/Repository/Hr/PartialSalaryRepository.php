@@ -65,7 +65,7 @@ class PartialSalaryRepository
         'attendance_bonus' => 0,
         'production_bonus' => 0,
         'emp_status' => null,
-        'stamp' => 10, // initial stamp ampount 10 taka
+        'stamp' => 10, // initial stamp amount 10 taka
         'pay_status' => 1, // cash payable
         'partial_amount' => 0,
         'leave_adjust' => 0,
@@ -93,14 +93,13 @@ class PartialSalaryRepository
 	public function process($employee, $salary_date, $status)
     {
     	DB::beginTransaction();
-
     	try{
     		$this->employee = $employee;
     		$this->salaryDate = $salary_date;
             $this->status = $status;
 
-    		// dont break the sequence
-    		return $this->initiate()
+    		// don't break the sequence
+    		$dataProcess = $this->initiate()
     			->configureBenefit()
     			->cookAttAndOt()
     			->findHoliday()
@@ -112,6 +111,7 @@ class PartialSalaryRepository
     			->proceed();
 
     		DB::commit();
+            return $dataProcess;
 		}catch(\Exception $e){
 			DB::rollback();
 			DB::table('error')->insert(['msg'=> 'Partial salary '.$this->employee->associate_id.' '.$e->getMessage()]);
@@ -137,7 +137,7 @@ class PartialSalaryRepository
             $this->totalDay = $this->totalDay - $empdojDay + 1;
         }
 
-        // calculate perday data
+        // calculate per day data
 
 
         // initiate all basic data
@@ -205,7 +205,7 @@ class PartialSalaryRepository
     {
     	$overtimes = $this->attendance->ot_hour??0;
 
-        // check if friday has extra ot
+        // check if Friday has extra OT
         if($this->employee->shift_roaster_status == 1 ){
             $friday_ot = DB::table('hr_att_special')
                             ->where('as_id', $this->employee->as_id)
@@ -274,7 +274,7 @@ class PartialSalaryRepository
 
     public function salaryAdjustment()
     {
-    	// normal add duduct
+    	// normal add deduct
     	$addDeduct = SalaryAddDeduct::where('associate_id', $this->employee->associate_id)
 	        ->where('month',  $this->month)
 	        ->where('year',  $this->year)
@@ -295,8 +295,6 @@ class PartialSalaryRepository
     		->where('month', $this->month)
         	->where('year', $this->year)
         	->first();
-
-    
 
         if($adjustMaster){
         	if(count($adjustMaster->adjusts)){
@@ -342,6 +340,7 @@ class PartialSalaryRepository
 
     public function proceed()
     {
+        $response = (object)[];
     	$salary = $this->getSalaryOfThisMonth();
     	if(($this->structure['present'] + $this->structure['leave']) > 0){
 	        if($salary){
@@ -354,17 +353,31 @@ class PartialSalaryRepository
 
 	        $finalSalary = $this->getSalaryOfThisMonth();
 
-	        return (object) [
-	        	'status' => 1,
-	        	'salary' => $finalSalary
-	        ];
-	         
+            $response->status = 1;
+            $response->salary = $finalSalary;
 	    }else{
-            return (object) [
-	        	'status' => 2
-	        ];
+            $response->status = 2;
+        }
+        $response->salary_flag = 1;
+        if(($response->status == 2 )|| ($this->employee->as_doj == $this->salaryDate) || ($this->status == 6)){
+            // delete salary if exists
+            $response->salary_flag = 0;
+            if($salary != null){
+                HrMonthlySalary::where('id', $salary->id)->delete();
+            }
+        }
 
-	    }
+        // after salary remove if exists
+        $nextMonthYear = date('Y-m-d', strtotime('+1 month', strtotime($this->salaryDate)));
+        $month = date('m', strtotime($nextMonthYear));
+        $year = date('Y', strtotime($nextMonthYear));
+        HrMonthlySalary::where('as_id', $this->employee->associate_id)
+        ->where('month', '>=', $month)
+        ->where('year', $year)
+        ->delete();
+
+        return $response;
+
     }
 
     public function getSalaryOfThisMonth()

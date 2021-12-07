@@ -1456,10 +1456,15 @@ Global Modal Menu CSS
 .modal-open .apps-modal.fade.show .modal-dialog { -moz-transform: translate(0, 0) scale(1); -o-transform: translate(0, 0) scale(1); -ms-transform: translate(0, 0) scale(1); -webkit-transform: translate(0, 0) scale(1); transform: translate(0, 0) scale(1); }
 .apps-modal{padding-right: 0 !important; padding: 0; margin: 0;}
 .modal-open .apps-modal .modal-dialog{
-    max-width: 100%;
+    /*max-width: 100%;
     width: 100%;
     margin: 0;
-    padding: 0;
+    padding: 0;*/
+    max-width: 82%;
+    width: 100%;
+    left: 270px;
+    top: 10px;
+    border-radius: 15px;
 }
 /*-- Action icon ---*/
 

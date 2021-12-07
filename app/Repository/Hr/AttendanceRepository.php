@@ -77,7 +77,7 @@ class AttendanceRepository
 	*/
 	protected function getOperator()
 	{
-		return [138,214,219,229,231,306,343,349,353,351,353,356,378];
+		return [138,214,219,229,231,306,343,349,351,353,356,378];
 	}
 
 
@@ -662,7 +662,7 @@ class AttendanceRepository
            'associate_id'   => $employee->associate_id,
            'start_date'     => $startDate,
            'end_date'       => $endDate,
-           'as_doj'         => $employee->as_doj->format('Y-m-d'),
+           'as_doj'         => date('Y-m-d', strtotime($employee->as_doj)),
            'shift_roaster_status' => $employee->shift_roaster_status,
            'as_unit_id'     => $employee->as_unit_id
         ];

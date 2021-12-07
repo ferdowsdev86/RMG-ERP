@@ -7,6 +7,7 @@ use App\Helpers\EmployeeHelper;
 use App\Http\Controllers\Controller;
 use App\Models\District;
 use App\Models\Hr\Absent;
+use App\Models\Hr\EmployeeApproval;
 use App\Models\Hr\Leave;
 use App\Models\Hr\MaternityLeave;
 use App\Models\Hr\MaternityMedical;
@@ -15,9 +16,11 @@ use App\Models\Hr\MaternityNominee;
 use App\Models\Hr\MaternityPayment;
 use App\Models\Hr\SalaryAdjustDetails;
 use App\Models\Hr\SalaryAdjustMaster;
+use App\Notifications\Hr\EmployeeNotification;
 use App\Repository\Hr\LeaveRepository;
 use App\Repository\Hr\MaternityRepository;
 use App\Repository\Hr\PartialSalaryRepository;
+use App\User;
 use Carbon\Carbon;
 use Collective\Html\HtmlFacade;
 use DB,Response,DataTables,Validator, Cache;
@@ -69,7 +72,6 @@ class MaternityPaymentController extends Controller
 		$projected_leave_first = $date->copy()->firstOfMonth()->format('Y-m-d');
 		$projected_leave_last = $date->copy()->lastOfMonth()->format('Y-m-d');
 
-
 		$appoxleave = DB::table('hr_maternity_leave as l')
 						->select(
 							'l.*',
@@ -82,9 +84,6 @@ class MaternityPaymentController extends Controller
 						->where('l.edd', '<=', $projected_edd_last)
 						->get();
 
-		
-
-		
 		$appoxbacklist = DB::table('hr_maternity_leave as l')
 						->select(
 							'l.*',
@@ -101,11 +100,10 @@ class MaternityPaymentController extends Controller
 		return view('hr.operation.maternity.maternity_report', compact('appoxleave','month','appoxbacklist'));
 	}
 
-	
 	public function listData()
 	{
 		$data = DB::table('hr_maternity_leave as l')
-				->select('l.*','b.as_name','m.id as medical')
+				->select('l.*','b.as_name','b.as_id','m.id as medical')
 				->leftJoin('hr_as_basic_info AS b','l.associate_id', 'b.associate_id')
 				->leftJoin('hr_maternity_medical AS m','l.id', 'm.hr_maternity_leave_id')
 				->orderBy('l.id','DESC')
@@ -115,15 +113,34 @@ class MaternityPaymentController extends Controller
 	            ->editColumn('associate_id', function ($data) {
 		                return HtmlFacade::link("hr/recruitment/employee/show/{$data->associate_id}",$data->associate_id,['class' => 'employee-att-details']);
 	            })
+	            ->editColumn('status', function($data){
+	            	if($data->complete_status == 1){
+	            		return 'Approved';
+	            	}elseif($data->complete_status == 2){
+	            		return "<a data-toggle='tooltip' title='".$data->comment."' >Rejected</a>";
+	            	}else{
+	            		return 'Pending';
+	            	}
+	            })
 	            ->addColumn('action', function($data){
 	            	$buttons = '<div class="center">';
 	            		$buttons .= '<a class="btn btn-sm btn-primary" href="'.url('hr/operation/maternity-leave/'.$data->id).'"><i class="las la-eye"></i></a>';
 	            	
 	            		$buttons .= ' <a class="btn btn-sm btn-primary" href="'.url('hr/operation/maternity-medical-process/'.$data->id).'"><i class="las la-stethoscope"></i></a>';
 	            	
-	            		
 	            	if($data->status == 'Approved'){
-	            		$buttons .= ' <a class="btn btn-sm btn-danger" href="'.url('hr/operation/maternity-leave/'.$data->id).'">Pay</a> <a class="btn btn-sm btn-warning" href=""><i class="las la-file-invoice-dollar"></i></a>';
+	            		if($data->complete_status == 0){
+	            			$buttons .= ' <a class="btn btn-sm btn-warning text-white" data-toggle="tooltip" title="" data-original-title="Pending for approval"><i class="fa fa-ban"></i></a>';
+	            			
+	            		}else{
+	            			if($data->complete_status == 2){
+
+	                            $buttons .= " <a class='btn btn-sm btn-danger reprocess text-white' data-associate='".$data->associate_id."' data-as_id='".$data->as_id."' data-id='".$data->id."' data-name='".$data->as_name."' data-salary-date='".$data->leave_from."' data-toggle='tooltip' title='Re-process for approval' ><i class='fa fa-undo'></i></a> ";
+	                        }else{
+
+	            				$buttons .= ' <a class="btn btn-sm btn-danger" href="'.url('hr/operation/maternity-leave/'.$data->id).'">Pay</a> <a class="btn btn-sm btn-warning" href=""><i class="las la-file-invoice-dollar"></i></a>';
+	                        }
+	            		}
 	            	}else{
 	            		if($data->doctors_clearence){
 	            			$buttons .= ' <a class="btn btn-sm btn-danger" href="'.url('hr/operation/maternity-leave/'.$data->id).'">Approve</a>';
@@ -174,7 +191,9 @@ class MaternityPaymentController extends Controller
         	}
 
         	// check maternity exist
-        	$check = MaternityLeave::where(['associate_id' => $request->associate, 'status' => 0])->first();
+        	// $check = MaternityLeave::where(['associate_id' => $request->associate, 'status' => '0'])->first();
+        	$check = MaternityLeave::where('associate_id', $request->associate)->where('status', '!=', 'Approved')->first();
+        	
         	if($check){
         		return back()
     			->withInput()
@@ -201,14 +220,14 @@ class MaternityPaymentController extends Controller
          		$application->husband_name = $request->husband_name;
          		$application->husband_age = $request->husband_age;
          		$application->husband_occupasion = $request->husband_occupasion;
-         		$application->usg_report = $usg_report ;
+         		$application->usg_report = $usg_report;
          		$application->created_by = auth()->id();
          		$application->save();
 
          		DB::commit();
-         		log_file_write("Maternity leave application for ".$request->associate_id, $application->id);
+         		// log_file_write("Maternity leave application for ".$request->associate_id, $application->id);
 
-            	return redirect('hr/operation/maternity-leave/'.$application->id)->with('success', 'Maternity leave application saved succesfully and proceeded to doctor for checkup!');
+            	return redirect('hr/operation/maternity-leave/'.$application->id)->with('success', 'Maternity leave application saved successfully and proceeded to doctor for checkup!');
             }
             catch (\Exception $e) {
             	DB::rollback();
@@ -248,8 +267,6 @@ class MaternityPaymentController extends Controller
  		return 'success';
 
 	}
-
-
 
 	public function process($id, Request $request)
 	{
@@ -353,7 +370,7 @@ class MaternityPaymentController extends Controller
 	         		$check->save();
 
 	         		DB::commit();
-	         		log_file_write("Materny leave medical information for ".$request->associate_id, $check->id);
+	         		log_file_write("Maternity leave medical information for ".$request->associate_id, $check->id);
 	            	return back()
 	                    ->with('success', 'Maternity basic checkup updated successfully!');
 
@@ -383,7 +400,7 @@ class MaternityPaymentController extends Controller
 	         		$med->save();
 
 	         		DB::commit();
-	         		log_file_write("Materny leave medical for ".$request->associate_id, $med->id);
+	         		log_file_write("Maternity leave medical for ".$request->associate_id, $med->id);
 	            	return back()
 	                    ->with('success', 'Maternity basic checkup saved successfully! Please fillup first routine checkup!');
 
@@ -468,7 +485,7 @@ class MaternityPaymentController extends Controller
 	         		$//check->save();
 
 	         		DB::commit();
-	         		log_file_write("Materny leave medical record information for ".$request->associate_id, $check->id);
+	         		log_file_write("Maternity leave medical record information for ".$request->associate_id, $check->id);
 	            	return back()
 	                    ->with('success', 'Maternity routine checkup updated successfully!');
 
@@ -498,7 +515,7 @@ class MaternityPaymentController extends Controller
 	         		$med->save();
 
 	         		DB::commit();
-	         		log_file_write("Materny leave medical routine checkup for ".$request->associate_id, $med->id);
+	         		log_file_write("Maternity leave medical routine checkup for ".$request->associate_id, $med->id);
 	            	return back()
 	                    ->with('success', 'Maternity routine checkup saved successfully!');
 
@@ -557,7 +574,7 @@ class MaternityPaymentController extends Controller
 		            # remove absent record
 		            Absent::where('associate_id',$leave->associate_id)
 		            ->where('date','>=',$request->leave_from)
-		            ->where('date','>=',$request->leave_to)
+		            ->where('date','<=',$request->leave_to)
 		            ->delete();
 
 					# store nominee information
@@ -587,6 +604,34 @@ class MaternityPaymentController extends Controller
 					
 					$view = $this->maternityRepository->processMaternityPayment($leave, $employee, $request);
 
+					// check approval process
+		            $getProcess = MaternityLeave::getProcess();
+		            if($getProcess != null && count($getProcess->active_process) > 0){
+		                $firstStage = $getProcess->active_process[0];
+		                $approval = [
+		                    'as_id' => $employee->as_id,
+		                    'process_id' => $firstStage->id,
+		                    'approval_name' => 'maternity',
+		                    'description' => 'Maternity',
+		                    'subject_type' => 'App\Models\Hr\MaternityLeave',
+		                    'subject_id' => $leave->id,
+		                    'causer_type' => 'App\User',
+		                    'causer_id' => auth()->user()->id,
+		                    'position' => 1,
+		                    'stage_status' => $firstStage->serial,
+		                    'permission' => $firstStage->permission,
+		                ];
+
+		                EmployeeApproval::insertOrIgnore($approval);
+		                $approval['notifiable_type'] = 'maternity';
+		                
+		                $user = User::findOrFail(auth()->user()->id);
+		                $user->notify(new EmployeeNotification($approval));
+		                
+		            }else{
+		                $leave->update(['complete_status' => 1]);
+		            }
+
 					DB::commit();
 
 					$processPartialSalary   = $this->partialSalaryRepository->process(
@@ -609,8 +654,6 @@ class MaternityPaymentController extends Controller
 			return response(['view' => $e->getMessage()]);
 		}
 	}
-
-	
 
 	public function getMaternityEmployees(Request $request){
 		

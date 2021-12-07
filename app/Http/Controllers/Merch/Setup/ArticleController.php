@@ -56,6 +56,8 @@ class ArticleController extends Controller
     return view('merch/setup/article', compact('supplier','articleList','supId'));
   }
   public function articleStore(Request $request){
+
+    // dd($request->all());
     #-----------------------------------------------------------#
     $validator= Validator::make($request->all(), [
       "supplier"         => "required|max:11",
@@ -133,7 +135,8 @@ class ArticleController extends Controller
   }
 
   public function articleAjaxStore(Request $request)
-  {
+  { 
+    // dd($request->all());
       $request->validate([
           'supplier'         => 'required',
           'art_name'         => 'required',
@@ -331,7 +334,7 @@ class ArticleController extends Controller
     public function updateAjax(Request $request)
     {
         //$input = $request->all();
-       //dd($request->all());
+      //  dd($request->all());
         $data['type'] = 'error';
         $input['art_name'] = $this->quoteReplaceHtmlEntry($request->articleName);
         $input['mr_supplier_sup_id'] = $this->quoteReplaceHtmlEntry($request->supplierId);

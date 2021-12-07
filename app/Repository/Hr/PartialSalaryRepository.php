@@ -358,9 +358,10 @@ class PartialSalaryRepository
 	    }else{
             $response->status = 2;
         }
-
+        $response->salary_flag = 1;
         if(($response->status == 2 )|| ($this->employee->as_doj == $this->salaryDate) || ($this->status == 6)){
             // delete salary if exists
+            $response->salary_flag = 0;
             if($salary != null){
                 HrMonthlySalary::where('id', $salary->id)->delete();
             }

@@ -15,7 +15,7 @@
                 <li>
                     <a href="#"> Maternity Leave </a>
                 </li>
-                <li class="active">Doctor's Clearence </li>
+                <li class="active">Doctor's Clearance </li>
                 <li class="top-nav-btn">
                     <a href="{{url('hr/operation/maternity-leave/list')}}" target="_blank" class="btn btn-primary pull-right" >List <i class="fa fa-list bigger-120"></i></a>
                 </li>

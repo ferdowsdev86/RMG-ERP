@@ -206,6 +206,11 @@
                <a href="{{ url('hr/payroll/benefits') }}"><i class="las la-gift"></i>End Of Job Benefits</a>
             </li>
             @endif
+            {{-- @if($user->can('End of Job Approval') || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'benefits-approval') active @endif">
+               <a href="{{ url('hr/payroll/benefits-approval') }}"><i class="las la-radiation-alt"></i> End Of Job Approval</a>
+            </li>
+            @endif --}}
             @if($user->can('Loan List') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'loan') active @endif"><a href="{{ url('hr/payroll/loan') }}"><i class="las la-dollar-sign"></i>Loan</a></li>
             @endif
@@ -235,7 +240,11 @@
          </ul>
       </li>
       @endif
-
+      @if(auth()->user()->canany(['Recruit Approval','Assessment Review','EOJ Approval']))
+      <li class="{{ $segment2 == 'approval'?'active':'' }}">
+         <a href="{{ url('/hr/approval') }}" class="iq-waves-effect"><i class="las la-radiation-alt"></i><span>Approval Process</span></a>
+      </li>
+      @endif
       @if(auth()->user()->canany(['Add Training','Training List','Assign Training','Assigned Employee List']) || $user->hasRole('Super Admin'))
       <li class="@if($segment2 == 'training') active @endif">
          <a href="#training" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-network-wired"></i><span>Training</span><i class="las la-angle-right iq-arrow-right"></i></a>

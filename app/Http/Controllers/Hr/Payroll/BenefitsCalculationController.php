@@ -81,6 +81,16 @@ class BenefitsCalculationController extends Controller
         );
     }
 
+    public function previewEOJBenefits(EndofJobBenefitRequest $request)
+    {
+        return $this->finalSettlement->processPrivewBenefits($request);
+    }
+
+    public function storeEOJBenefits(Request $request)
+    {
+        $input = $request->all();
+        return $this->finalSettlement->processStoreBenefits($input);
+    }
     public function saveBenefits(EndofJobBenefitRequest $request)
     {
         return $this->finalSettlement->processBenefits($request);
@@ -129,51 +139,74 @@ class BenefitsCalculationController extends Controller
             '7' => 'Death',
             '8' => 'Retirement'
         ];
+        $getEmployee = DB::table('hr_as_basic_info')
+            ->select('as_id', 'associate_id', 'as_name', 'as_unit_id', 'as_location')
+            ->where('as_status', '!=', 0)
+            ->get()
+            ->keyBy('associate_id');
         $data = DB::table('hr_all_given_benefits as b')
                 ->select([
                     'b.*',
-                    'c.as_name',
-                    'd.hr_unit_short_name as unit_name',
                     DB::raw('b.earn_leave_amount + b.service_benefits + b.subsistance_allowance + b.notice_pay + b.termination_benefits + b.death_benefits as total_amount')
                 ])
-                ->leftJoin('hr_as_basic_info as c', 'c.associate_id', 'b.associate_id')
-                ->leftJoin('hr_unit as d', 'd.hr_unit_id', 'c.as_unit_id')
-                ->whereIn('c.as_unit_id', auth()->user()->unit_permissions())
-                ->whereIn('c.as_location', auth()->user()->location_permissions())
                 ->orderBy('b.id', 'DESC')
                 ->get();
 
+        $data = collect($data)->map(function($q) use ($getEmployee){
+            $emp = $getEmployee[$q->associate_id]??'';
+            if($emp != ''){
+                $q->as_id = $emp->as_id;
+                $q->as_name = $emp->as_name;
+                $q->as_unit_id = $emp->as_unit_id;
+                $q->total_amount = number_format($q->total_amount, 2);
+            }
+            return $q;
+        })->all();
+        // $data = array_filter($data);
+        $authUnit = array_keys(unit_authorization_by_id()->toArray());
+
+        $data = collect($data)->whereIn('as_unit_id', $authUnit);
+
         //$prev_month = Carbon::now()->subMonth()->format('Y-m-t');
 
-        $lock = DB::table('salary_audit')
-                        ->whereIn('unit_id', auth()->user()->unit_permissions())
-                        ->orderBy('id',"DESC")
-                        ->first();
+        // $lock = DB::table('salary_audit')
+        //                 ->whereIn('unit_id', auth()->user()->unit_permissions())
+        //                 ->orderBy('id',"DESC")
+        //                 ->first();
 
-        $lock_date = date('Y-m-t',strtotime($lock->year.'-'.$lock->month.'-01'));
-
+        // $lock_date = date('Y-m-t',strtotime($lock->year.'-'.$lock->month.'-01'));
+        $unit = unit_by_id();
         // dd($data);exit;
         return DataTables::of($data)->addIndexColumn()
                 ->editColumn('benefit_on', function($data) use ($benefitType){
                     return $benefitType[$data->benefit_on];
                 })
-                ->addColumn('action', function($data) use ($lock_date) {
+                ->editColumn('unit_name', function($data) use ($unit){
+                    return $unit[$data->as_unit_id]['hr_unit_short_name'];
+                })
+                ->addColumn('status', function($data){
+                    return $data->status == 0?'Pending':'Approve';
+                })
+                ->addColumn('action', function($data){
                     $btn = "<div class='text-nowrap'>";
                     
                     $btn .= "<a href=".url('hr/payroll/benefits?associate='.$data->associate_id)." class='btn btn-sm btn-primary' data-toggle='tooltip' title='View' style='margin-top:1px;'>
                         <i class=' fa fa-eye bigger-120'></i></a> ";
-
-                    if(date('Y-m', strtotime($data->status_date)) == date('Y-m') || $data->status_date > $lock_date){
-                        $btn .= "<a class='btn btn-sm btn-danger rollback text-white'  data-associate='".$data->associate_id."' data-name='".$data->as_name."' data-toggle='tooltip' title='Rollback Data' style='margin-top:1px;'><i class='fa fa-undo'></i></a> ";
+                    if($data->status == 0){
+                        $btn .= "<a class='btn btn-sm btn-warning text-white'  data-associate='".$data->associate_id."' data-name='".$data->as_name."' data-toggle='tooltip' title='Pending for approval' style='margin-top:1px;'><i class='fa fa-ban'></i></a> ";
+                    }else{
+                        if($data->status == 2){
+                            $btn .= "<a class='btn btn-sm btn-danger text-white'  data-associate='".$data->associate_id."' data-name='".$data->as_name."' data-toggle='tooltip' title='".$data->comment."' style='margin-top:1px;'><i class='las la-exclamation-circle'></i></a> ";
+                        }
+                        $btn .= "<a class='btn btn-sm btn-danger reprocess text-white' data-associate='".$data->associate_id."' data-as_id='".$data->as_id."' data-type='".$data->benefit_on."' data-id='".$data->id."' data-name='".$data->as_name."' data-salary-date='".$data->salary_date."' data-status-date='".$data->status_date."' data-toggle='tooltip' title='Re-process for approval' style='margin-top:1px;'><i class='fa fa-undo'></i></a> ";
+                        
                     }
-                    
 
                     $btn .= "</div>";
-
                     return $btn;
                 })
                 ->rawColumns(['benefit_on','action'])
-                ->toJson();
+                ->make(true);
     }
 
 

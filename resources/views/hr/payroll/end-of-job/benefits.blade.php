@@ -12,6 +12,28 @@
         .benefit-voucher .iq-card-body{
             padding: 0 !important;
         }
+        .right-modal-width .modal-content .modal-header {
+            position: fixed;
+            width: 100%;
+            top: 0;
+            overflow: hidden;
+            background: #fff;
+            z-index: 1;
+        }
+        .right-modal-width .modal-content .modal-body {
+            margin-top: 60px;
+        }
+        .right-modal-width .modal-content .modal-footer {
+            position: fixed;
+            width: 100%;
+            bottom: 0;
+            overflow: hidden;
+            background: #fff;
+        }
+        #result-data-section{
+            height: 400px;
+            overflow: auto;
+        }
     </style>
 @endpush
 <div class="main-content">
@@ -93,7 +115,7 @@
                             </div>
                         </div>
                         <div class="col-sm-2">
-                            <button type="button" class="btn btn-primary operation" id="pay_button"  disabled="disabled">Proceed</button>
+                            <button type="button" class="btn btn-outline-primary operation" id="pay_button" disabled="disabled"><i class="fa fa-cog"></i> Proceed</button>
                         </div>
                     </div>
                     
@@ -105,7 +127,7 @@
 
                 <div class="row">
                     <div class="col-sm-4">
-                        <div id="employee-profile-render"></div>
+                        <div id="employee-profile-render" style="border-right: 1px solid #d1d1d1;"></div>
                         <div class="demo-profile">
                             
                             <div class="user-details-block" style="border-right: 1px solid #d1d1d1;padding-top: 1.5rem;">
@@ -153,7 +175,42 @@
            
     </div>
 </div>
-
+{{-- modal --}}
+<div class="modal right fade" id="right_modal_lg-group" tabindex="-1" role="dialog" aria-labelledby="right_modal_lg-group">
+  <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+    <div class="modal-content">
+      <div class="modal-header">
+        <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+            <i class="las la-chevron-left"></i>
+        </a>
+        <h5 class="modal-title right-modal-title text-center" id="modal-title-right-group"> Review Process </h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+            <div class="col-sm-3" style="border-right: 1px solid #d1d1d1;">
+                <div id="preview-profile"></div>
+            </div>
+            <div class="col-sm-9">
+                <div class="modal-content-result content-result" id="body_result_section"></div>
+            </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="inner_buttons">
+          <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
+          
+          <button class=" btn btn-sm btn-outline-success confirm-modal" id="confirm-modal" type="button" tabindex="0">
+           <i class="las la-check"></i> Confirm
+          </button>
+         
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 @push('js')
 <script type="text/javascript">
     $(document).ready(function(){
@@ -207,7 +264,6 @@
                     {
                         $.notify('Something Wrong, Please try again', 'error');
                         effective_date = '';
-                        $.notify(data,'error');
                         $('#employee-profile-render').html('')
                         $('#benefit-voucher').html('');
                         $('#salary-voucher').html('');
@@ -262,43 +318,87 @@
             }
         });
 
-        $(document).on('click','#pay_button', function()
-        {
-            $('.app-loader').show();
-            var notice_pay = 0;
-            if ($('input#notice_pay').is(':checked')) {
-                notice_pay = 1;
-            }
+        
+    });
 
-            $.ajax({
-                url: '{{url('hr/payroll/save_benefit_data')}}',
-                type: 'get',
-                dataType: 'json',
-                data:{
-                    benefit_on      : $('#benefit_on').val(),
-                    associate_id    : $('#associate').val(),
-                    status_date     : $('#status_date').val(),
-                    salary_date     : $('#salary_date').val(),
-                    death_reason    : $('#death_reason').val(),
-                    suspension_days : $('#suspension_days').val(),
-                    notice_pay      : notice_pay
-                },
-                success: function(data){
-                    $.notify(data.message, data.status);
-                    $('#benefit-voucher').html(data.benefit);
-                    $('#salary-voucher').html(data.salary);
-                    $('.app-loader').hide();
-                },
-                error: function(data){
-                    $.notify('failed...','error');
-                    $('#benefit-voucher').html('');
-                    $('#salary-voucher').html('');
-                    $('.app-loader').hide();
+    $(document).on('click','#pay_button', function()
+    {
+        $("#body_result_section").html(loaderContent);
+        $('#right_modal_lg-group').modal('show');
+        var notice_pay = 0;
+        if ($('input#notice_pay').is(':checked')) {
+            notice_pay = 1;
+        }
+        $('#salary-voucher').html('');
+        var renderProfile = $("#employee-profile-render").html();
+        $("#preview-profile").html(renderProfile);
+        $.ajax({
+            url: '{{url('hr/payroll/preview_benefit_data')}}',
+            type: 'get',
+            dataType: 'json',
+            data:{
+                benefit_on      : $('#benefit_on').val(),
+                associate_id    : $('#associate').val(),
+                status_date     : $('#status_date').val(),
+                salary_date     : $('#salary_date').val(),
+                death_reason    : $('#death_reason').val(),
+                suspension_days : $('#suspension_days').val(),
+                notice_pay      : notice_pay
+            },
+            success: function(data){
+                // console.log(data)
+                $.notify(data.message, data.status);
+                if(data.status === 'success'){
+                    setTimeout(function(){
+                        $("#body_result_section").html(data.benefit);
+                    }, 1000);
+                }else{
+                    $("#body_result_section").html(data.status_msg);
                 }
-            });
+                
+            },
+            error: function(data){
+                $.notify('Something Wrong, Please try again!','error');
+            }
         });
     });
 
+    // $(document).on('click','#pay_button', function()
+    // {
+    //     $('.app-loader').show();
+    //     var notice_pay = 0;
+    //     if ($('input#notice_pay').is(':checked')) {
+    //         notice_pay = 1;
+    //     }
+
+    //     $.ajax({
+    //         {{-- url: '{{url('hr/payroll/save_benefit_data')}}', --}}
+    //         type: 'get',
+    //         dataType: 'json',
+    //         data:{
+    //             benefit_on      : $('#benefit_on').val(),
+    //             associate_id    : $('#associate').val(),
+    //             status_date     : $('#status_date').val(),
+    //             salary_date     : $('#salary_date').val(),
+    //             death_reason    : $('#death_reason').val(),
+    //             suspension_days : $('#suspension_days').val(),
+    //             notice_pay      : notice_pay
+    //         },
+    //         success: function(data){
+    //             $.notify(data.message, data.status);
+    //             $('#benefit-voucher').html(data.benefit);
+    //             $('#salary-voucher').html(data.salary);
+    //             $('.app-loader').hide();
+    //         },
+    //         error: function(data){
+    //             $.notify('failed...','error');
+    //             $('#benefit-voucher').html('');
+    //             $('#salary-voucher').html('');
+    //             $('.app-loader').hide();
+    //         }
+    //     });
+    // });
+    
     function banglaReason(reason){
         if(reason == 'on_resign'){
             return "ইস্তফা";
@@ -314,14 +414,6 @@
         }
 
     }
-
-  
-
-  
-   
-
-   
-
 
     $(function(){
         $('body').on('click', '.printVoucher', function(){

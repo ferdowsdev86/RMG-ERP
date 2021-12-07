@@ -662,7 +662,7 @@ class AttendanceRepository
            'associate_id'   => $employee->associate_id,
            'start_date'     => $startDate,
            'end_date'       => $endDate,
-           'as_doj'         => $employee->as_doj->format('Y-m-d'),
+           'as_doj'         => date('Y-m-d', strtotime($employee->as_doj)),
            'shift_roaster_status' => $employee->shift_roaster_status,
            'as_unit_id'     => $employee->as_unit_id
         ];

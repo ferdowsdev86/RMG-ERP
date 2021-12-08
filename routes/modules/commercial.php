@@ -830,16 +830,17 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/export/invoicedatamore/{id}','Commercial\Export\Exportbill\ExportbillController@invoiceDataMore');
 
 
+// import all new route start
 	// PI forwarding
-
-	Route::get('commercial/import/pi/pi_forwarding', 'Commercial\Import\PI\PiForwardingController@showForm');
-
+	Route::get('commercial/import/pi/pi_forwarding', 'Commercial\Import\PI\PiForwardingController@createlist');
 	Route::get('commercial/import/pi/pi_list', 'Commercial\Import\PI\PiForwardingController@pilist_data');
 
-
+	Route::get('commercial/import/pi/show-form/{id}', 'Commercial\Import\PI\PiForwardingController@showForm');
+	// Route::post('commercial/import/pi/pi_forwarding', 'Commercial\Import\PI\PiForwardingController@saveForm');
+// import all new route end
 
 	Route::get('commercial/import/pi/pi_forwarding/edit/{id}', 'Commercial\Import\PI\PiForwardingController@edit');
-	Route::post('commercial/import/pi/pi_forwarding', 'Commercial\Import\PI\PiForwardingController@saveForm');
+
 	Route::post('commercial/import/pi/pi-forwarding-update', 'Commercial\Import\PI\PiForwardingController@update');
 	Route::get('commercial/import/pi/pi-forwarding-list', 'Commercial\Import\PI\PiForwardingController@showList');
 	Route::get('commercial/import/pi/pi_forwarding-list-data', 'Commercial\Import\PI\PiForwardingController@getListData');

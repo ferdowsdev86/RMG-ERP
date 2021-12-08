@@ -1,5 +1,5 @@
 @extends('commercial.layout')
-@section('title', 'PI Forwarding')
+@section('title', 'PI Forwarding Create List')
 @section('main-content')
 @push('css')
     <style>
@@ -52,7 +52,7 @@
                                         <th width="5%">Buyer</th>
                                         <th width="5%">Ship Mode</th>
                                         <th width="5%">File</th>
-                                        <th width="10%">Action</th>
+                                        {{-- <th width="10%">Action</th> --}}
                                     </tr> 
                                 </thead>     
                             </table>
@@ -178,8 +178,8 @@ $(document).ready(function(){
             { data: 'pi_value', name: 'pi_value' }, 
             { data: 'buyer_name', name: 'buyer_name' },
             { data: 'ship_mode', name: 'ship_mode' }, 
-            { data: 'file_number', name: 'file_number' }, 
-            { data: 'action', name: 'action', orderable: false, searchable: false }
+            { data: 'file_number', name: 'file_number' } 
+            // ,{ data: 'action', name: 'action', orderable: false, searchable: false }
 
           ],
 

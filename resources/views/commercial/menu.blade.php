@@ -1,3 +1,4 @@
+
 @php
 $user = auth()->user();
 $segment1 = request()->segment(1);

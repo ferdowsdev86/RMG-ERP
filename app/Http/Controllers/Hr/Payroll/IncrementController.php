@@ -1487,14 +1487,14 @@ class IncrementController extends Controller
                 }else{
                     $q->where('b.as_unit_id', $request->unit);
                 }
+            })
+            ->when(isset($request->employee_type), function($q) use($request){
+                if($request->employee_type == 'worker'){
+                    return $q->where('b.as_emp_type_id',3);
+                }else if($request->employee_type == 'management'){
+                    return $q->whereIn('b.as_emp_type_id',[1,2]);
+                }
             });
-            // ->when(isset($request->employee_type), function($q) use($request){
-            //     if($request->employee_type == 'worker'){
-            //         return $q->where('b.as_emp_type_id',3);
-            //     }else if($request->employee_type == 'management'){
-            //         return $q->whereIn('b.as_emp_type_id',[1,2]);
-            //     }
-            // });
 
         $incrementStage =  $query->get();
         

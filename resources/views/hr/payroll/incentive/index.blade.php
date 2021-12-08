@@ -110,11 +110,12 @@
                                                         <button class="btn btn-sm btn-outline-success addmore" type="button" ><i class="fa fa-plus"></i></button>
                                                     </th>
                                                     <th width="2%">SL.</th>
-                                                    <th width="15%">ID</th>
-                                                    <th width="8%">Amount</th>
+                                                    <th width="11%">Associate ID</th>
+                                                    <th width="9%">Oracle ID</th>
+                                                    <th width="7%">Amount</th>
                                                     <th width="15%">Name</th>
                                                     <th width="15%">Designation</th>
-                                                    <th width="15%">Department</th>
+                                                    <th width="12%">Department</th>
                                                     <th width="8%">Floor</th>
                                                     <th width="8%">Line</th>
                                                 </tr>
@@ -131,6 +132,10 @@
                                                 <td>
                                                   <input type="text" data-type="associateid" name="associate[]" id="associate_1" class="form-control autocomplete_txt" autofocus="autofocus" autocomplete="off" >
                                                   <div id="extrainput_1"></div>
+                                                </td>
+                                                <td>
+                                                  <input type="text" data-type="oracleid" name="oracle[]" id="oracle_1" class="form-control autocomplete_txt" autofocus="autofocus" autocomplete="off" >
+                                                  <div id="oracleinput_1"></div>
                                                 </td>
                                                 <td>
                                                   <input type="text" name="amount[]" step="any" id="amount_1" class="form-control amount" autocomplete="off" value="0" onClick="this.select()" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" >
@@ -155,7 +160,7 @@
 
                                             <tfoot>
                                               <tr>
-                                                <td colspan="3" class="text-right">Total</td> 
+                                                <td colspan="4" class="text-right">Total</td> 
                                                 <td class="text-right" id="total">0</td>
                                                 <td colspan="5"></td> 
                                               </tr>

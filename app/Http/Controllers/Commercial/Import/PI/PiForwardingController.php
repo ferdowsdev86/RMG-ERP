@@ -15,19 +15,10 @@ use DB, ACL, DataTables, Auth, Validator;
 class PiForwardingController extends Controller
 {    
 
-  public function showForm()
+  public function createlist()
     {     
 
-      $fileList= DB::table('cm_file')->where('file_type', 1)->where('status', 1)->pluck('file_no', "id");
-        $paymentTypeList= DB::table('cm_payment_type')->pluck('type_name', 'id');
-        // $supplierList= Supplier::pluck('sup_name', 'sup_id');
-        $supplierList= [];
-        $termList= DB::table('cm_inco_term')->pluck('name', 'id');
-      $periodList= DB::table('cm_period')->pluck('period_name', 'id');
-        $dateList= DB::table('cm_from_date')->pluck('from_date', 'id');
-        $lcTypeList= DB::table('cm_lc_type')->pluck('lc_type_name', 'id');
-
-      return view('commercial/import/pi/pi_forwarding', compact('fileList', 'paymentTypeList', 'supplierList', 'termList', 'periodList', 'dateList', 'lcTypeList'));
+      return view ('commercial/import/pi/pi_forwarding');
 
       
     }
@@ -58,27 +49,94 @@ class PiForwardingController extends Controller
         return DataTables::of($data)
           ->addIndexColumn()
           ->editColumn('sup_name', function($data){
-            return '<a href='.url("commercial/import/ilc/btb/$data->id/edit").' data-toggle="tooltip" title="Supplier Name">'.$data->sup_name.'</a>';
+            return '<a href='.url("commercial/import/pi/show-form/$data->id").' data-toggle="tooltip" title="Supplier Name">'.$data->sup_name.'</a>';
           })
                  // <th style="text-align:center;cursor: pointer;color:blue;" data-id="{{ $absentreason1->associate_id}}"   id="viewletter" data-toggle="modal3" data-target="#right_modal_lg_drawer3">{{$absentreason1->associate_id}}</th>
-          ->addColumn('action', function($data){
-               $action_buttons= "<div class=\"btn-group\">
-                      <a href=".url('commercial/import/ilc/btb/'.$data->id.'/edit')." class=\"btn btn-xs btn-success\" data-toggle=\"tooltip\" title=\"Edit\" style=\"height:25px; width:26px;\">
-                          <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-                      </a>
-                      <a href=".url('commercial/import/ilc/btb/'.$data->id.'/delete')." class=\"btn btn-xs btn-danger\" data-toggle=\"tooltip\" title=\"Delete\" style=\"height:25px; width:26px;\"  onclick=\"return confirm('Are you sure?')\" >
-                          <i class=\"ace-icon fa fa-trash bigger-120\"></i>
-                      </a> ";
-                  $action_buttons.= "</div>";
+          // ->addColumn('action', function($data){
+          //      $action_buttons= "<div class=\"btn-group\">
+          //             <a href=".url('commercial/import/ilc/btb/'.$data->id.'/edit')." class=\"btn btn-xs btn-success\" data-toggle=\"tooltip\" title=\"Edit\" style=\"height:25px; width:26px;\">
+          //                 <i class=\"ace-icon fa fa-pencil bigger-120\"></i>
+          //             </a>
+          //             <a href=".url('commercial/import/ilc/btb/'.$data->id.'/delete')." class=\"btn btn-xs btn-danger\" data-toggle=\"tooltip\" title=\"Delete\" style=\"height:25px; width:26px;\"  onclick=\"return confirm('Are you sure?')\" >
+          //                 <i class=\"ace-icon fa fa-trash bigger-120\"></i>
+          //             </a> ";
+          //         $action_buttons.= "</div>";
 
-                  return $action_buttons;
-          })
-          ->rawColumns(['sup_name', 'action'])
+                  // return $action_buttons;
+          // })
+          // ->rawColumns(['sup_name', 'action'])
+          ->rawColumns(['sup_name'])
           ->make(true);
     }
 
 
+ public function showForm(Request $request,$id)
+    {     
+       // $fileList= DB::table('cm_file')->where('file_type', 1)->where('status', 1)->pluck('file_no', "id");
+        $paymentTypeList= DB::table('mbmcomm.setup_lc_payment_type')->orderBy('type_name','asc') ->pluck('type_name', 'id');
+        $incoterm_List= DB::table('mbmcomm.setup_inco_term')->orderBy('name','asc')->pluck('name', 'id');
+        $period_List= DB::table('mbmcomm.setup_period')->orderBy('period_days','asc')->pluck('period_days', 'id');
+        $from_the_date_of= DB::table('mbmcomm.setup_btb_from_date')->orderBy('name','asc')->pluck('name', 'id');
+        $lc_type_list= DB::table('mbmcomm.setup_lc_type')->orderBy('lc_type_name','asc')->pluck('lc_type_name', 'id');
+        $CurrencyId= DB::table('mbmcomm.setup_currency')->orderBy('currency_name','asc')->pluck('currency_name', 'id');
 
+        $PiMasterData= DB::table('mbm_hr_merch.mr_pi_details_view AS a')
+        ->select([
+                    'a.id',
+                    'a.mr_supplier_sup_id',
+                    'a.sup_name' ,
+                    'a.unit_id',
+                    'a.hr_unit_name',
+                    'a.file_no_id',
+                    'a.file_number',
+                    'a.ship_mode',
+                    'a.currency_id',
+                    'a.buyer_name'
+                ])
+                  ->where('a.id',$id)
+                ->groupBy('a.id','a.mr_supplier_sup_id','a.sup_name' ,'a.unit_id' ,'a.hr_unit_name' ,'a.file_no_id' ,'a.ship_mode','a.file_number','a.currency_id','a.buyer_name')
+                ->first();
+
+
+        $PiQuantity= DB::table('mbm_hr_merch.mr_pi_details_view AS a')
+        ->select([
+                    'a.pi_no',
+                    'a.pi_date',
+                    'a.pi_category',
+                    'a.ship_mode',
+                    'a.currency'
+                    ,DB::raw('sum(a.order_qty) as order_qty')
+                    ,DB::raw('sum(a.req_qty) as req_qty')
+                    ,DB::raw('sum(a.pi_qty) as pi_qty')
+                    ,DB::raw('sum(nvl(a.pi_value,0)) as pi_value')
+                ])
+                  ->where('a.mr_supplier_sup_id',$PiMasterData->mr_supplier_sup_id)
+                  ->where('a.unit_id',$PiMasterData->unit_id)
+                  ->groupBy('a.pi_no','a.pi_date','a.pi_category' ,'a.ship_mode' ,'a.currency')
+                  ->orderBy('a.pi_no','asc')
+                  ->get();
+
+                  // dd($PiMasterData);
+
+//                 select a.pi_no,a.pi_date,a.pi_category ,a.ship_mode ,a.currency ,sum(a.order_qty) order_qty ,sum(a.req_qty) req_qty
+// ,sum(a.pi_qty) pi_qty ,sum(nvl(a.pi_value,0))  pi_value
+// from mr_pi_details_view a
+// where a.mr_supplier_sup_id =552
+// and a.unit_id =1
+// group by a.pi_no,a.pi_date,a.pi_category ,a.ship_mode ,a.currency
+// order by a.pi_no 
+
+      
+      return view('commercial/import/pi/pi_forwarding_create_form',compact('paymentTypeList','incoterm_List',
+        'period_List','from_the_date_of','lc_type_list','PiMasterData','CurrencyId','PiQuantity'));
+
+      
+    }
+
+
+
+
+// below code delete after pi forwording done
 
     public function showList()
     {

@@ -23,27 +23,7 @@
     <!-- Responsive CSS -->
     <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
     <link rel="stylesheet" href="{{asset('assets/css/bootstrap-datepicker-1-9-0.min.css')}}" media="screen, print">
-    <script src="{{ asset('js/app.js') }}"></script>
-    <script>
-        var count = 0;
-        var refreshIntervalId =setInterval(function(){
-            count++;
-            jQuery(document).ready(function() {
-                clearInterval(refreshIntervalId);
-                jQuery("#load").fadeOut();
-                jQuery("#loading").fadeOut("");
-
-            });
-            if( count == 5){
-                clearInterval(refreshIntervalId);
-                jQuery("#load").fadeOut();
-                jQuery("#loading").fadeOut("");
-            }
-        }, 300);
-
-
-
-    </script>
+    
 
     <style>
         /* .content-page{
@@ -224,7 +204,25 @@
 
         </div>
     </div>
+    <script src="{{ asset('js/app.js') }}"></script>
     <script src="{{asset('assets/js/all.js')}}"></script>
+    <script>
+        var count = 0;
+        var refreshIntervalId =setInterval(function(){ 
+            count++;
+            jQuery(document).ready(function() {
+                clearInterval(refreshIntervalId);
+                jQuery("#load").fadeOut();
+                jQuery("#loading").fadeOut("");
+                
+            });
+            if( count == 5){
+                clearInterval(refreshIntervalId);
+                jQuery("#load").fadeOut();
+                jQuery("#loading").fadeOut("");
+            }
+        }, 300);
+    </script>
     <script>
       var loaderContent = '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>';
     </script>

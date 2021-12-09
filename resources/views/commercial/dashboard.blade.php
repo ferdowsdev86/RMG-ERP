@@ -10,9 +10,7 @@
       
           </div>
           <div class="panel-body">
-            
-            <div id="order-chart" style="width: 600px; height: 700px;"></div>
-            
+            <aminul></aminul>
           </div>
         </div>
         

@@ -56,6 +56,8 @@ class ArticleController extends Controller
     return view('merch/setup/article', compact('supplier','articleList','supId'));
   }
   public function articleStore(Request $request){
+
+    // dd($request->all());
     #-----------------------------------------------------------#
     $validator= Validator::make($request->all(), [
       "supplier"         => "required|max:11",
@@ -111,9 +113,10 @@ class ArticleController extends Controller
         $this->logFileWrite("Article Entry Saved", $data_ar->id );
 
 
-        if (Cache::has('article_by_id')){
-            Cache::key('article_by_id');
-        }
+        // if (Cache::has('article_by_id')){
+        //     Cache::key('article_by_id');
+        // }
+        Cache::forget('article_by_id');
 
         return back()
         ->with('success', "Saved successfully!!");
@@ -132,7 +135,8 @@ class ArticleController extends Controller
   }
 
   public function articleAjaxStore(Request $request)
-  {
+  { 
+    // dd($request->all());
       $request->validate([
           'supplier'         => 'required',
           'art_name'         => 'required',
@@ -165,9 +169,10 @@ class ArticleController extends Controller
           $data['type'] = 'success';
 
           $data['message'] = "Article successfully done.";
-            if (Cache::has('article_by_id')){
-                Cache::key('article_by_id');
-            }
+            // if (Cache::has('article_by_id')){
+            //     Cache::key('article_by_id');
+            // }
+            Cache::forget('article_by_id');
           DB::commit();
         }else{
           $data['message'] = "Something Wrong, Please try again!";
@@ -192,9 +197,10 @@ class ArticleController extends Controller
 
     $this->logFileWrite("Article Entry Deleted", $art_id);
 
-      if (Cache::has('article_by_id')){
-          Cache::key('article_by_id');
-      }
+      // if (Cache::has('article_by_id')){
+      //     Cache::key('article_by_id');
+      // }
+      Cache::forget('article_by_id');
 
     return back()
     ->with('success', "Article deleted successfully!!");
@@ -314,9 +320,10 @@ class ArticleController extends Controller
 
       $this->logFileWrite("Article Entry Updated", $request->art_id );
 
-        if (Cache::has('article_by_id')){
-            Cache::key('article_by_id');
-        }
+        // if (Cache::has('article_by_id')){
+        //     Cache::key('article_by_id');
+        // }
+        Cache::forget('article_by_id');
 
       return redirect('merch/setup/article')
       ->with('success', "Updated successfully!!");
@@ -327,7 +334,7 @@ class ArticleController extends Controller
     public function updateAjax(Request $request)
     {
         //$input = $request->all();
-       //dd($input);
+      //  dd($request->all());
         $data['type'] = 'error';
         $input['art_name'] = $this->quoteReplaceHtmlEntry($request->articleName);
         $input['mr_supplier_sup_id'] = $this->quoteReplaceHtmlEntry($request->supplierId);
@@ -382,9 +389,10 @@ class ArticleController extends Controller
             $this->logFileWrite("Article Updated", $request->articleId);
             $data['type'] = 'success';
             $data['msg'] = 'Article Successfully updated';
-            if (Cache::has('article_by_id')){
-                Cache::forget('article_by_id');
-            }
+            // if (Cache::has('article_by_id')){
+            //     Cache::forget('article_by_id');
+            // }
+            Cache::forget('article_by_id');
             return $data;
         } catch (\Exception $e) {
             $data['msg'] = $e->getMessage();

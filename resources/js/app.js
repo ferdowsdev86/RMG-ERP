@@ -30,6 +30,7 @@ Vue.component('popper', Popper);
 
 // import  hr js components
 require('./resources/hr');
+require('./resources/commercial');
 
 const app = new Vue({
     el: '#app',

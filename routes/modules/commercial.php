@@ -830,15 +830,6 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/export/invoicedatamore/{id}','Commercial\Export\Exportbill\ExportbillController@invoiceDataMore');
 
 
-// import all new route start
-	// PI forwarding
-	Route::get('commercial/import/pi/pi_forwarding', 'Commercial\Import\PI\PiForwardingController@createlist');
-	Route::get('commercial/import/pi/pi_list', 'Commercial\Import\PI\PiForwardingController@pilist_data');
-
-	Route::get('commercial/import/pi/show-form/{id}', 'Commercial\Import\PI\PiForwardingController@showForm');
-	// Route::post('commercial/import/pi/pi_forwarding', 'Commercial\Import\PI\PiForwardingController@saveForm');
-// import all new route end
-
 	Route::get('commercial/import/pi/pi_forwarding/edit/{id}', 'Commercial\Import\PI\PiForwardingController@edit');
 
 	Route::post('commercial/import/pi/pi-forwarding-update', 'Commercial\Import\PI\PiForwardingController@update');
@@ -888,5 +879,10 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	Route::get('commercial/export/file_profile/{file_id}/{sc_id}', 'Commercial\Export\ExportLc\FileProfileController@fileProfileView');
 	Route::get('commercial/export/file_profile/btb_data', 'Commercial\Export\ExportLc\FileProfileController@btbData');
+	
+		@include 'aminul.php';
+		@include 'ferdows.php';
+		@include 'zinnah.php';
+		@include 'mahfuz.php';
 
 // });

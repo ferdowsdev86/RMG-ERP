@@ -69,7 +69,9 @@ class PiForwardingController extends Controller
 
 
  public function showForm(Request $request,$id)
-    {     
+    {  
+
+
         $paymentTypeList= DB::table('mbmcomm.setup_lc_payment_type')->orderBy('type_name','asc') ->pluck('type_name', 'id');
         $incoterm_List= DB::table('mbmcomm.setup_inco_term')->orderBy('name','asc')->pluck('name', 'id');
         $period_List= DB::table('mbmcomm.setup_period')->orderBy('period_days','asc')->pluck('period_days', 'id');
@@ -113,12 +115,23 @@ class PiForwardingController extends Controller
                   ->groupBy('a.pi_no','a.pi_date','a.pi_category' ,'a.ship_mode' ,'a.currency','a.id')
                   ->orderBy('a.pi_no','asc')
                   ->get();
-      
+      // dd($PiQuantity); 
       return view('commercial/import/pi/pi_forwarding_create_form',compact('paymentTypeList','incoterm_List',
         'period_List','from_the_date_of','lc_type_list','PiMasterData','CurrencyId','PiQuantity'));
       
     }
 
+
+    public function getpidtldata(Request $request)
+    {
+       
+
+       $PiDetails= DB::table('mbm_hr_merch.mr_pi_details_view AS a')
+                  ->whereIn('a.id', $request->id)
+                  ->get();
+
+      return view ('commercial/import/pi/pi_forwarding_create_form_view1',compact('PiDetails'))->render() ;
+    }
 
 
 

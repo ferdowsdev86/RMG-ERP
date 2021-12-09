@@ -101,7 +101,7 @@
                     </div>
 
 
-                    <div class="popover bs-popover-left content-section-popover popover-left" id="content-section-popover" role="tooltip" id="popover" x-placement="left" style="display:none;position:absolute;z-index:1; width: 100%; box-shadow: 0px 1px 7px 1px;">
+                    <div class="popover bs-popover-left content-section-popover popover-left" id="content-section-popover" role="tooltip" id="popover" x-placement="left" style="display:none;position:absolute;z-index:10; width: 100%; box-shadow: 0px 1px 7px 1px;">
                         <div class="arrow" style="top: 37px;"></div>
                         <h3 class="popover-header"><span id="popover-header"></span>  <i class="fa fa-close popover-close"></i></h3>
                         <div class="popover-body">
@@ -120,11 +120,11 @@
                             </div>
                             <div class="form-group has-required has-float-label">
                                 <input type="text" id="compName" name="composition" placeholder="Enter Composition Name " class="form-control" autocomplete="off" />
-                                <label for="composition" > Composition </label>
+                                <label for="compName" > Composition </label>
                             </div>
                             <div class="form-group has-required has-float-label">
                                 <input type="text" id="constructionName" name="art_construction" placeholder="Enter Construction Name " class="form-control" autocomplete="off" />
-                                <label for="art_construction" > Construction </label>
+                                <label for="constructionName" > Construction </label>
                             </div>
                         </div>
                         <div class="popover-footer">
@@ -147,7 +147,7 @@
     <script type="text/javascript">
 
         $(document).on("click", ".article-update", function(e) {
-            var top = e.pageY-165;
+            var top = e.pageY-265;
             var left = e.pageX-1000;
             var id = $(this).data('id');
 

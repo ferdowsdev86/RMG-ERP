@@ -44,8 +44,6 @@ class PiForwardingController extends Controller
                 ->orderBy('a.hr_unit_short_name' ,'asc' ,'a.sup_name' ,'asc' ,'a.pi_no', 'asc','a.pi_date', 'asc')
                 ->get();
 
-                // dd($data);
-
         return DataTables::of($data)
           ->addIndexColumn()
           ->editColumn('sup_name', function($data){
@@ -72,7 +70,6 @@ class PiForwardingController extends Controller
 
  public function showForm(Request $request,$id)
     {     
-       // $fileList= DB::table('cm_file')->where('file_type', 1)->where('status', 1)->pluck('file_no', "id");
         $paymentTypeList= DB::table('mbmcomm.setup_lc_payment_type')->orderBy('type_name','asc') ->pluck('type_name', 'id');
         $incoterm_List= DB::table('mbmcomm.setup_inco_term')->orderBy('name','asc')->pluck('name', 'id');
         $period_List= DB::table('mbmcomm.setup_period')->orderBy('period_days','asc')->pluck('period_days', 'id');
@@ -100,6 +97,7 @@ class PiForwardingController extends Controller
 
         $PiQuantity= DB::table('mbm_hr_merch.mr_pi_details_view AS a')
         ->select([
+                    'a.id',
                     'a.pi_no',
                     'a.pi_date',
                     'a.pi_category',
@@ -112,24 +110,12 @@ class PiForwardingController extends Controller
                 ])
                   ->where('a.mr_supplier_sup_id',$PiMasterData->mr_supplier_sup_id)
                   ->where('a.unit_id',$PiMasterData->unit_id)
-                  ->groupBy('a.pi_no','a.pi_date','a.pi_category' ,'a.ship_mode' ,'a.currency')
+                  ->groupBy('a.pi_no','a.pi_date','a.pi_category' ,'a.ship_mode' ,'a.currency','a.id')
                   ->orderBy('a.pi_no','asc')
                   ->get();
-
-                  // dd($PiMasterData);
-
-//                 select a.pi_no,a.pi_date,a.pi_category ,a.ship_mode ,a.currency ,sum(a.order_qty) order_qty ,sum(a.req_qty) req_qty
-// ,sum(a.pi_qty) pi_qty ,sum(nvl(a.pi_value,0))  pi_value
-// from mr_pi_details_view a
-// where a.mr_supplier_sup_id =552
-// and a.unit_id =1
-// group by a.pi_no,a.pi_date,a.pi_category ,a.ship_mode ,a.currency
-// order by a.pi_no 
-
       
       return view('commercial/import/pi/pi_forwarding_create_form',compact('paymentTypeList','incoterm_List',
         'period_List','from_the_date_of','lc_type_list','PiMasterData','CurrencyId','PiQuantity'));
-
       
     }
 

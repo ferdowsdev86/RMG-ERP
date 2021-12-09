@@ -161,10 +161,33 @@
                                         </div>
 
                                         <div class="col-6">
-                                            col-6
+                                            <table class="table table-bordered">
+                                                <thead>                                          
+                                                    <tr style="text-align:center;">
+                                                        <th scope="col">Sl#</th>
+                                                        <th scope="col">PI Number</th>
+                                                        <th scope="col">PI Quantity</th>
+                                                        <th scope="col">PI Value</th>
+                                                        <th scope="col">...</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                        @php
+                                                        $sl=0;
+                                                        @endphp
+                                                    @foreach($PiQuantity as $PiQuantitys)
+                 
+                                                    <tr style="text-align:center; height:5px; border:1px solid whitesmoke; ">
+                                                        <th style="padding:0px;" scope="row">{{++$sl}}</th>
+                                                        <td>{{$PiQuantitys->pi_no}}</td>
+                                                        <td>{{$PiQuantitys->pi_qty}}</td>
+                                                        <td>{{$PiQuantitys->pi_value}}</td>
+                                                        <td> <input type="checkbox" name="ck_status[]" class="supplier_pi_checkbox" id="{{$PiQuantitys->id}}"> </td>
+                                                    </tr>
+                                                    @endforeach
+                                                </tbody>
+                                            </table>
                                         </div>
-
-                                    </div>
                                 </form>
                             </div>
                         </div><!-- /.col -->
@@ -181,12 +204,77 @@
 @push('js')
 <script type="text/javascript">
 
+$(document).on('click','.supplier_pi_checkbox', function(){
+
+    var val = [];
+    $('.supplier_pi_checkbox').each(function(i) {
+        if($(this).is(':checked')){
+            val[i] = $(this).attr('id');
+        }
+    });
+
+    PiItemGet(val);   
+    
+});
+
+
+
+function PiItemGet(id = null) {
+
+    $('#tabledata').html(loaderContent);
+    $.ajax({
+        type:'get',
+        url: '{{url("hr/operation/partial-salary-data-load")}}',           
+        data:{
+            'unit1':$('#unit1').val(),
+            'month':$('#month').val()
+        },
+        success:function(data){
+            $('#tabledata').html(data);
+        }
+    });
+}
 
 
 </script>
 @endpush
 @endsection
 {{-- <script type="text/javascript">
+
+    $(document).on('click','.supplier_pi_checkbox',function() {
+        var lc_amount = 0;
+        var val = $(this).val();
+        if($(this).is(":checked")) {
+            checked_pi.push(val);
+            if(checked_pi.length > 0 && ref==true) {
+                $('.btn-info').attr("disabled", false);
+            }
+            var appendItem = '<input class="forwarding_pi" type="hidden" name="forwarding_pi[]" value="'+val+'"></input>';
+            $(this).parent().append(appendItem);
+        }else{
+            $(this).parent().find('.forwarding_pi').remove();
+            checked_pi = jQuery.grep(checked_pi, function(value) {
+                  return value != val;
+                });
+            if(checked_pi.length < 1) {
+                $('.btn-info').attr("disabled", true);
+            }
+        }
+
+
+        //update l/c amount
+        $.each($("input[class='supplier_pi_checkbox']:checked"), function(){
+            var dis = $(this).attr('disabled');
+            if(dis !== 'disabled'){
+                lc_amount += parseFloat($(this).data('pi'));
+            }
+        });
+        $('#lc_amount').val(lc_amount);
+
+    });
+
+
+
 $(document).ready(function(){
     var checked_pi = [];
     var ref = false;
@@ -332,7 +420,6 @@ $(document).ready(function(){
 
 {{--         <div class="page-content">
 
-                  <!-- Display Erro/Success Message -->
                 @include('inc/message')
             <div class="row">
                 <div class="panel panel-info">
@@ -343,7 +430,7 @@ $(document).ready(function(){
                     </h6>
                     </div>
 
-                    <!-- Widget Body -->
+               
                     <div class="panel-body">
 
                         <form class="form-horizontal" role="form" method="post" action="{{ url('commercial/import/pi/pi_forwarding')  }}" enctype="multipart/form-data">
@@ -534,7 +621,7 @@ $(document).ready(function(){
                             
 
 
-                            <!-- SUBMIT -->
+                        
                             <div class="col-sm-12">
                                 <div class="space-4"></div>
                                 <div class="space-4"></div>
@@ -558,4 +645,4 @@ $(document).ready(function(){
                     </div>
                 </div>
             </div>
-        </div><!-- /.page-content --> --}}
+        </div> --}}

@@ -187,7 +187,11 @@
                                                     @endforeach
                                                 </tbody>
                                             </table>
+                                              <div id="tabledata">
+                                                  
+                                              </div>
                                         </div>
+                                    </div>
                                 </form>
                             </div>
                         </div><!-- /.col -->
@@ -224,10 +228,10 @@ function PiItemGet(id = null) {
     $('#tabledata').html(loaderContent);
     $.ajax({
         type:'get',
-        url: '{{url("hr/operation/partial-salary-data-load")}}',           
+        url: '{{url("commercial/import/pi/show-form-pi-dtl-data")}}',           
         data:{
-            'unit1':$('#unit1').val(),
-            'month':$('#month').val()
+            'id':id,
+             // 'id':$('#unit1').val(),
         },
         success:function(data){
             $('#tabledata').html(data);

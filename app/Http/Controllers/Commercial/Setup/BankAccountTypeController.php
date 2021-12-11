@@ -16,7 +16,7 @@ class BankAccountTypeController extends Controller
     public function index()
     {
         //
-        return "HI";
+        return view('commercial.setup.bank_account_type');
     }
 
     /**

@@ -1946,6 +1946,107 @@ module.exports = {
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/BankType.vue?vue&type=script&lang=js&":
+/*!******************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/BankType.vue?vue&type=script&lang=js& ***!
+  \******************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "Dashboard",
+  data: function data() {
+    return {
+      flag: false
+    };
+  },
+  computed: {},
+  methods: {
+    xyz: function xyz() {
+      this.flag = true;
+    }
+  },
+  mounted: function mounted() {
+    console.log("hoi");
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/Dashboard.vue?vue&type=script&lang=js&":
 /*!*******************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/Dashboard.vue?vue&type=script&lang=js& ***!
@@ -59833,6 +59934,219 @@ exports.clearImmediate = (typeof self !== "undefined" && self.clearImmediate) ||
 
 /***/ }),
 
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/BankType.vue?vue&type=template&id=0e3a2140&":
+/*!**********************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/BankType.vue?vue&type=template&id=0e3a2140& ***!
+  \**********************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function() {
+  var _vm = this
+  var _h = _vm.$createElement
+  var _c = _vm._self._c || _h
+  return _vm._m(0)
+}
+var staticRenderFns = [
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "row" }, [
+      _c("div", { staticClass: "col-sm-4" }, [
+        _c("div", { staticClass: "panel panel-info" }, [
+          _c("div", { staticClass: "panel-heading" }, [
+            _c("h6", [_vm._v("Product Type")])
+          ]),
+          _vm._v(" "),
+          _c("div", { staticClass: "panel-body" }, [
+            _c("div", { staticClass: "row" }, [
+              _c("div", { staticClass: "col" }, [
+                _c(
+                  "div",
+                  { staticClass: "form-group has-required has-float-label" },
+                  [
+                    _c("input", {
+                      staticClass: "form-control",
+                      attrs: {
+                        type: "text",
+                        id: "product",
+                        name: "prd_type_name",
+                        placeholder: "Enter Product Type",
+                        autocomplete: "off"
+                      }
+                    }),
+                    _vm._v(" "),
+                    _c("label", { attrs: { for: "product" } }, [
+                      _vm._v(" Product Type ")
+                    ]),
+                    _vm._v(" "),
+                    _c("div", {
+                      staticClass: "msg",
+                      staticStyle: { color: "red" }
+                    })
+                  ]
+                )
+              ])
+            ]),
+            _vm._v(" "),
+            _c("div", { staticClass: "form-group" }, [
+              _c(
+                "button",
+                {
+                  staticClass: "btn btn-outline-success",
+                  attrs: { type: "submit" }
+                },
+                [
+                  _c("i", { staticClass: "fa fa-save" }),
+                  _vm._v(" Save\n                        ")
+                ]
+              )
+            ])
+          ])
+        ])
+      ]),
+      _vm._v(" "),
+      _c("div", { staticClass: "col-sm-8" }, [
+        _c("div", { staticClass: "panel panel-info" }, [
+          _c(
+            "div",
+            {
+              staticClass: "panel-body table-responsive",
+              staticStyle: { "margin-bottom": "5px" }
+            },
+            [
+              _c(
+                "table",
+                {
+                  staticClass: "table table-bordered  table-hover",
+                  attrs: { id: "global-datatable" }
+                },
+                [
+                  _c("thead", [
+                    _c("tr", [
+                      _c("th", [_vm._v("SL.")]),
+                      _vm._v(" "),
+                      _c("th", [_vm._v("Product Type")]),
+                      _vm._v(" "),
+                      _c("th", [_vm._v("Action")])
+                    ])
+                  ]),
+                  _vm._v(" "),
+                  _c("tbody")
+                ]
+              )
+            ]
+          ),
+          _vm._v(" "),
+          _c(
+            "div",
+            {
+              staticClass:
+                "popover bs-popover-left content-section-popover popover-left",
+              staticStyle: {
+                display: "none",
+                position: "absolute",
+                "z-index": "1",
+                width: "100%"
+              },
+              attrs: {
+                id: "content-section-popover popover",
+                role: "tooltip",
+                "x-placement": "left"
+              }
+            },
+            [
+              _c("div", { staticClass: "arrow", staticStyle: { top: "37px" } }),
+              _vm._v(" "),
+              _c("h3", { staticClass: "popover-header" }, [
+                _c("span", { attrs: { id: "popover-header" } }),
+                _vm._v(" "),
+                _c("i", { staticClass: "fa fa-close popover-close" })
+              ]),
+              _vm._v(" "),
+              _c("div", { staticClass: "popover-body" }, [
+                _c("br"),
+                _vm._v(" "),
+                _c("input", {
+                  attrs: { type: "hidden", id: "producttypeid", value: "" }
+                }),
+                _vm._v(" "),
+                _c(
+                  "div",
+                  { staticClass: "form-group has-required has-float-label" },
+                  [
+                    _c("input", {
+                      staticClass: "form-control",
+                      attrs: {
+                        type: "text",
+                        id: "producttype",
+                        name: "prd_type_name",
+                        placeholder: "Enter Product Type",
+                        autocomplete: "off"
+                      }
+                    }),
+                    _vm._v(" "),
+                    _c("label", { attrs: { for: "producttype" } }, [
+                      _vm._v(" Product Type ")
+                    ]),
+                    _vm._v(" "),
+                    _c("div", {
+                      staticClass: "msg",
+                      staticStyle: { color: "red" }
+                    })
+                  ]
+                )
+              ]),
+              _vm._v(" "),
+              _c("div", { staticClass: "popover-footer" }, [
+                _c(
+                  "button",
+                  {
+                    staticClass:
+                      "btn btn-outline-success btn-sm sample-change-btn",
+                    staticStyle: {
+                      "font-size": "13px",
+                      "margin-left": "7px",
+                      "margin-bottom": "8px"
+                    },
+                    attrs: { type: "button", "data-status": "2" }
+                  },
+                  [_c("i", { staticClass: "fa fa-save" }), _vm._v(" Save")]
+                ),
+                _vm._v(" "),
+                _c(
+                  "button",
+                  {
+                    staticClass:
+                      "btn btn-outline-danger btn-sm sample-close-btn",
+                    staticStyle: {
+                      "font-size": "13px",
+                      "margin-left": "7px",
+                      "margin-bottom": "8px"
+                    },
+                    attrs: { type: "button", "data-status": "2" }
+                  },
+                  [_c("i", { staticClass: "fa fa-close" }), _vm._v(" Cancel")]
+                )
+              ])
+            ]
+          )
+        ])
+      ])
+    ])
+  }
+]
+render._withStripped = true
+
+
+
+/***/ }),
+
 /***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/Dashboard.vue?vue&type=template&id=a3b1514c&":
 /*!***********************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/Dashboard.vue?vue&type=template&id=a3b1514c& ***!
@@ -77075,6 +77389,75 @@ window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
 /***/ }),
 
+/***/ "./resources/js/components/Commercial/BankType.vue":
+/*!*********************************************************!*\
+  !*** ./resources/js/components/Commercial/BankType.vue ***!
+  \*********************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _BankType_vue_vue_type_template_id_0e3a2140___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./BankType.vue?vue&type=template&id=0e3a2140& */ "./resources/js/components/Commercial/BankType.vue?vue&type=template&id=0e3a2140&");
+/* harmony import */ var _BankType_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BankType.vue?vue&type=script&lang=js& */ "./resources/js/components/Commercial/BankType.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+  _BankType_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _BankType_vue_vue_type_template_id_0e3a2140___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _BankType_vue_vue_type_template_id_0e3a2140___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  null,
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Commercial/BankType.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/BankType.vue?vue&type=script&lang=js&":
+/*!**********************************************************************************!*\
+  !*** ./resources/js/components/Commercial/BankType.vue?vue&type=script&lang=js& ***!
+  \**********************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_BankType_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib??vue-loader-options!./BankType.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/BankType.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_BankType_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/BankType.vue?vue&type=template&id=0e3a2140&":
+/*!****************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/BankType.vue?vue&type=template&id=0e3a2140& ***!
+  \****************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_BankType_vue_vue_type_template_id_0e3a2140___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../node_modules/vue-loader/lib??vue-loader-options!./BankType.vue?vue&type=template&id=0e3a2140& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/BankType.vue?vue&type=template&id=0e3a2140&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_BankType_vue_vue_type_template_id_0e3a2140___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_BankType_vue_vue_type_template_id_0e3a2140___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/Commercial/Dashboard.vue":
 /*!**********************************************************!*\
   !*** ./resources/js/components/Commercial/Dashboard.vue ***!
@@ -77153,6 +77536,7 @@ __webpack_require__.r(__webpack_exports__);
 
 window.Vue = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.common.js");
 Vue.component('aminul', __webpack_require__(/*! ./../components/Commercial/Dashboard.vue */ "./resources/js/components/Commercial/Dashboard.vue")["default"]);
+Vue.component('bank-type', __webpack_require__(/*! ./../components/Commercial/BankType.vue */ "./resources/js/components/Commercial/BankType.vue")["default"]);
 
 /***/ }),
 

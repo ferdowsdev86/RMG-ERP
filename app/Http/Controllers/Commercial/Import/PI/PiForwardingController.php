@@ -85,15 +85,16 @@ class PiForwardingController extends Controller
                     'a.mr_supplier_sup_id',
                     'a.sup_name' ,
                     'a.unit_id',
-                    'a.hr_unit_name',
+                    'a.hr_unit_short_name as hr_unit_name',
                     'a.file_no_id',
                     'a.file_number',
                     'a.ship_mode',
                     'a.currency_id',
-                    'a.buyer_name'
+                    'a.buyer_name',
+                    'a.pi_category'
                 ])
                   ->where('a.id',$id)
-                ->groupBy('a.id','a.mr_supplier_sup_id','a.sup_name' ,'a.unit_id' ,'a.hr_unit_name' ,'a.file_no_id' ,'a.ship_mode','a.file_number','a.currency_id','a.buyer_name')
+                ->groupBy('a.id','a.mr_supplier_sup_id','a.sup_name' ,'a.unit_id' ,'a.hr_unit_name' ,'a.file_no_id' ,'a.ship_mode','a.file_number','a.currency_id','a.buyer_name','a.pi_category')
                 ->first();
 
 
@@ -125,11 +126,12 @@ class PiForwardingController extends Controller
     public function getpidtldata(Request $request)
     {
        
-
+      if ($request->id!=='null'){
        $PiDetails= DB::table('mbm_hr_merch.mr_pi_details_view AS a')
                   ->whereIn('a.id', $request->id)
                   ->get();
-
+      }
+      // dd($PiDetails);
       return view ('commercial/import/pi/pi_forwarding_create_form_view1',compact('PiDetails'))->render() ;
     }
 
@@ -190,6 +192,8 @@ class PiForwardingController extends Controller
 
     public function saveForm(Request $request)
     {
+      // return($request->file_id);
+      return($request->all());
         $validator= Validator::make($request->all(), [
           'ref_no'         => 'required',
           'cm_file_id'       => 'required',

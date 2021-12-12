@@ -11,4 +11,5 @@
 	Route::get('commercial/import/pi/show-form/{id}', 'Commercial\Import\PI\PiForwardingController@showForm');
 
 	Route::get('commercial/import/pi/show-form-pi-dtl-data', 'Commercial\Import\PI\PiForwardingController@getpidtldata');
+	Route::post('commercial/import/pi/save-form-pi-for-data', 'Commercial\Import\PI\PiForwardingController@saveForm');
 // });

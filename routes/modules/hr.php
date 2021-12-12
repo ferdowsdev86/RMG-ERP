@@ -436,8 +436,8 @@ Route::get('hr/operation/get_maternity_employee_details', 'Hr\Operation\Maternit
 Route::get('hr/operation/save_maternity_salary_disburse', 'Hr\Operation\MaternityPaymentCOntroller@saveMaternityDisburse')->middleware(['permission:Maternity Payment']);
 
 //Operation - Leave Approval
-Route::get('hr/timeattendance/operation/leave_approval',  'Hr\TimeAttendance\LeaveApprovalController@showForm')->middleware(['permission:Leave Approve']);
-Route::post('hr/timeattendance/operation/leave_approval',  'Hr\TimeAttendance\LeaveApprovalController@saveData')->middleware(['permission:Leave Approve']);
+// Route::get('hr/timeattendance/operation/leave_approval',  'Hr\TimeAttendance\LeaveApprovalController@showForm')->middleware(['permission:Leave Approve']);
+// Route::post('hr/timeattendance/operation/leave_approval',  'Hr\TimeAttendance\LeaveApprovalController@saveData')->middleware(['permission:Leave Approve']);
 
 //Operation - Without Pay
 Route::get('hr/timeattendance/operation/without_pay_list', 'Hr\TimeAttendance\WithoutPayController@showList');
@@ -1652,7 +1652,7 @@ Route::post('hr/setup/default_system_setting_update_data','Hr\Setup\SystemSettin
 Route::get('hr/setup/default_system_setting_delete/{id}','Hr\Setup\SystemSettingController@deleteData');
 
 Route::get('hr/att-json', 'Hr\AttArchiveController@index');
-Route::get('hr/line-report', 'Hr\LineReportController@index');
+// Route::get('hr/line-report', 'Hr\LineReportController@index');
 // voucher section
 Route::get('hr/operation/voucher', 'Hr\Operation\VoucherController@index');
 Route::post('hr/operation/voucher', 'Hr\Operation\VoucherController@voucher');
@@ -1730,7 +1730,7 @@ Route::group(['prefix' => 'hrm','namespace' => 'Hr\Buyer'], function(){
 	
 });
 
-Route::get('hr/setup/earn-leave','Hr\Setup\EanrLeaveConfigController@index');
+// Route::get('hr/setup/earn-leave','Hr\Setup\EanrLeaveConfigController@index');
 
 // payroll section 
 Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll'], function(){
@@ -1746,7 +1746,7 @@ Route::group(['prefix' => 'hr/approval', 'namespace' => 'Hr'], function(){
 });
 
 // mmr setup
-Route::get('hr/setup/mmr', 'Hr\Reports\MMRController@setup');
+// Route::get('hr/setup/mmr', 'Hr\Reports\MMRController@setup');
 
 Route::get('hr/fetch/shift-list-checkbox', 'Hr\Reports\AttendanceReportController@fetchShiftListCheckbox');
 

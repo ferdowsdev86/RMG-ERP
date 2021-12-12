@@ -4,7 +4,7 @@
                 
                 <div class="panel panel-info">
                     <div class="panel-heading">
-                        <h6>Product Type</h6>
+                        <h6>Bank Account Type</h6>
                     </div>
                     <div class="panel-body">
                         
@@ -13,16 +13,15 @@
                             <div class="row">
                               <div class="col">
                                 <div class="form-group has-required has-float-label">
-                                  <input type="text" id="product" name="prd_type_name" placeholder="Enter Product Type" class="form-control" autocomplete="off" />
-                                  <label for="product" > Product Type </label>
-                                  <div class="msg" style="color: red"></div>
+                                  <input type="text" id="bank_account_type" name="prd_type_name" placeholder="Enter Bank Account type" class="form-control" v-model="fields.acc_type_name" autocomplete="off" required/>
+                                  <label for="bank_account_type" > Bank Account Type </label>
                                 </div>
                               </div>
                               
                             </div>
                             
                             <div class="form-group">
-                                <button class="btn btn-outline-success" type="submit">
+                                <button class="btn btn-outline-success" @click="save" >
                                     <i class="fa fa-save"></i> Save
                                 </button>
                             </div>                                 
@@ -72,22 +71,47 @@
 
 <script>
 export default {
-    name: "Dashboard",
+    name: "BankType",
     data() {
         return {
-            flag:false
+            fields:{
+                acc_type_name:""
+            }
         };
     },
 
-    computed: {},
-    methods: {
-        xyz(){
-            this.flag = true;
-        }
-
-    },
     mounted() {
         console.log("hoi");
+    },
+    methods: {
+       save(){
+            
+
+            try{
+                axios.post('/commercial/setup/bank_account_type ', this.fields)
+               
+                .then(response => {
+                       
+                        if(response.data.type === 'success'){
+                            this.fields={
+                                acc_type_name:""
+                            };
+                        }
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        deleteTel(id){
+            try{
+                axios.delete(`/api/tel/${id}`)
+                .then(res=>this.fetchAll())
+            }catch(e){
+                console.log(e)
+            }
+        }
+
     }
 };
 </script>

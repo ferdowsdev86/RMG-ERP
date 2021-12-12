@@ -2026,22 +2026,47 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "Dashboard",
+  name: "BankType",
   data: function data() {
     return {
-      flag: false
+      fields: {
+        acc_type_name: ""
+      }
     };
-  },
-  computed: {},
-  methods: {
-    xyz: function xyz() {
-      this.flag = true;
-    }
   },
   mounted: function mounted() {
     console.log("hoi");
+  },
+  methods: {
+    save: function save() {
+      var _this = this;
+
+      try {
+        axios.post('/commercial/setup/bank_account_type ', this.fields).then(function (response) {
+          if (response.data.type === 'success') {
+            _this.fields = {
+              acc_type_name: ""
+            };
+          }
+
+          $.notify(response.data.message, response.data.type);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    deleteTel: function deleteTel(id) {
+      var _this2 = this;
+
+      try {
+        axios["delete"]("/api/tel/".concat(id)).then(function (res) {
+          return _this2.fetchAll();
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    }
   }
 });
 
@@ -59949,194 +59974,216 @@ var render = function() {
   var _vm = this
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
-  return _vm._m(0)
+  return _c("div", { staticClass: "row" }, [
+    _c("div", { staticClass: "col-sm-4" }, [
+      _c("div", { staticClass: "panel panel-info" }, [
+        _vm._m(0),
+        _vm._v(" "),
+        _c("div", { staticClass: "panel-body" }, [
+          _c("div", { staticClass: "row" }, [
+            _c("div", { staticClass: "col" }, [
+              _c(
+                "div",
+                { staticClass: "form-group has-required has-float-label" },
+                [
+                  _c("input", {
+                    directives: [
+                      {
+                        name: "model",
+                        rawName: "v-model",
+                        value: _vm.fields.acc_type_name,
+                        expression: "fields.acc_type_name"
+                      }
+                    ],
+                    staticClass: "form-control",
+                    attrs: {
+                      type: "text",
+                      id: "bank_account_type",
+                      name: "prd_type_name",
+                      placeholder: "Enter Bank Account type",
+                      autocomplete: "off",
+                      required: ""
+                    },
+                    domProps: { value: _vm.fields.acc_type_name },
+                    on: {
+                      input: function($event) {
+                        if ($event.target.composing) {
+                          return
+                        }
+                        _vm.$set(
+                          _vm.fields,
+                          "acc_type_name",
+                          $event.target.value
+                        )
+                      }
+                    }
+                  }),
+                  _vm._v(" "),
+                  _c("label", { attrs: { for: "bank_account_type" } }, [
+                    _vm._v(" Bank Account Type ")
+                  ])
+                ]
+              )
+            ])
+          ]),
+          _vm._v(" "),
+          _c("div", { staticClass: "form-group" }, [
+            _c(
+              "button",
+              {
+                staticClass: "btn btn-outline-success",
+                on: { click: _vm.save }
+              },
+              [
+                _c("i", { staticClass: "fa fa-save" }),
+                _vm._v(" Save\n                        ")
+              ]
+            )
+          ])
+        ])
+      ])
+    ]),
+    _vm._v(" "),
+    _vm._m(1)
+  ])
 }
 var staticRenderFns = [
   function() {
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "row" }, [
-      _c("div", { staticClass: "col-sm-4" }, [
-        _c("div", { staticClass: "panel panel-info" }, [
-          _c("div", { staticClass: "panel-heading" }, [
-            _c("h6", [_vm._v("Product Type")])
-          ]),
-          _vm._v(" "),
-          _c("div", { staticClass: "panel-body" }, [
-            _c("div", { staticClass: "row" }, [
-              _c("div", { staticClass: "col" }, [
-                _c(
-                  "div",
-                  { staticClass: "form-group has-required has-float-label" },
-                  [
-                    _c("input", {
-                      staticClass: "form-control",
-                      attrs: {
-                        type: "text",
-                        id: "product",
-                        name: "prd_type_name",
-                        placeholder: "Enter Product Type",
-                        autocomplete: "off"
-                      }
-                    }),
+    return _c("div", { staticClass: "panel-heading" }, [
+      _c("h6", [_vm._v("Bank Account Type")])
+    ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col-sm-8" }, [
+      _c("div", { staticClass: "panel panel-info" }, [
+        _c(
+          "div",
+          {
+            staticClass: "panel-body table-responsive",
+            staticStyle: { "margin-bottom": "5px" }
+          },
+          [
+            _c(
+              "table",
+              {
+                staticClass: "table table-bordered  table-hover",
+                attrs: { id: "global-datatable" }
+              },
+              [
+                _c("thead", [
+                  _c("tr", [
+                    _c("th", [_vm._v("SL.")]),
                     _vm._v(" "),
-                    _c("label", { attrs: { for: "product" } }, [
-                      _vm._v(" Product Type ")
-                    ]),
+                    _c("th", [_vm._v("Product Type")]),
                     _vm._v(" "),
-                    _c("div", {
-                      staticClass: "msg",
-                      staticStyle: { color: "red" }
-                    })
-                  ]
-                )
-              ])
+                    _c("th", [_vm._v("Action")])
+                  ])
+                ]),
+                _vm._v(" "),
+                _c("tbody")
+              ]
+            )
+          ]
+        ),
+        _vm._v(" "),
+        _c(
+          "div",
+          {
+            staticClass:
+              "popover bs-popover-left content-section-popover popover-left",
+            staticStyle: {
+              display: "none",
+              position: "absolute",
+              "z-index": "1",
+              width: "100%"
+            },
+            attrs: {
+              id: "content-section-popover popover",
+              role: "tooltip",
+              "x-placement": "left"
+            }
+          },
+          [
+            _c("div", { staticClass: "arrow", staticStyle: { top: "37px" } }),
+            _vm._v(" "),
+            _c("h3", { staticClass: "popover-header" }, [
+              _c("span", { attrs: { id: "popover-header" } }),
+              _vm._v(" "),
+              _c("i", { staticClass: "fa fa-close popover-close" })
             ]),
             _vm._v(" "),
-            _c("div", { staticClass: "form-group" }, [
+            _c("div", { staticClass: "popover-body" }, [
+              _c("br"),
+              _vm._v(" "),
+              _c("input", {
+                attrs: { type: "hidden", id: "producttypeid", value: "" }
+              }),
+              _vm._v(" "),
+              _c(
+                "div",
+                { staticClass: "form-group has-required has-float-label" },
+                [
+                  _c("input", {
+                    staticClass: "form-control",
+                    attrs: {
+                      type: "text",
+                      id: "producttype",
+                      name: "prd_type_name",
+                      placeholder: "Enter Product Type",
+                      autocomplete: "off"
+                    }
+                  }),
+                  _vm._v(" "),
+                  _c("label", { attrs: { for: "producttype" } }, [
+                    _vm._v(" Product Type ")
+                  ]),
+                  _vm._v(" "),
+                  _c("div", {
+                    staticClass: "msg",
+                    staticStyle: { color: "red" }
+                  })
+                ]
+              )
+            ]),
+            _vm._v(" "),
+            _c("div", { staticClass: "popover-footer" }, [
               _c(
                 "button",
                 {
-                  staticClass: "btn btn-outline-success",
-                  attrs: { type: "submit" }
+                  staticClass:
+                    "btn btn-outline-success btn-sm sample-change-btn",
+                  staticStyle: {
+                    "font-size": "13px",
+                    "margin-left": "7px",
+                    "margin-bottom": "8px"
+                  },
+                  attrs: { type: "button", "data-status": "2" }
                 },
-                [
-                  _c("i", { staticClass: "fa fa-save" }),
-                  _vm._v(" Save\n                        ")
-                ]
+                [_c("i", { staticClass: "fa fa-save" }), _vm._v(" Save")]
+              ),
+              _vm._v(" "),
+              _c(
+                "button",
+                {
+                  staticClass: "btn btn-outline-danger btn-sm sample-close-btn",
+                  staticStyle: {
+                    "font-size": "13px",
+                    "margin-left": "7px",
+                    "margin-bottom": "8px"
+                  },
+                  attrs: { type: "button", "data-status": "2" }
+                },
+                [_c("i", { staticClass: "fa fa-close" }), _vm._v(" Cancel")]
               )
             ])
-          ])
-        ])
-      ]),
-      _vm._v(" "),
-      _c("div", { staticClass: "col-sm-8" }, [
-        _c("div", { staticClass: "panel panel-info" }, [
-          _c(
-            "div",
-            {
-              staticClass: "panel-body table-responsive",
-              staticStyle: { "margin-bottom": "5px" }
-            },
-            [
-              _c(
-                "table",
-                {
-                  staticClass: "table table-bordered  table-hover",
-                  attrs: { id: "global-datatable" }
-                },
-                [
-                  _c("thead", [
-                    _c("tr", [
-                      _c("th", [_vm._v("SL.")]),
-                      _vm._v(" "),
-                      _c("th", [_vm._v("Product Type")]),
-                      _vm._v(" "),
-                      _c("th", [_vm._v("Action")])
-                    ])
-                  ]),
-                  _vm._v(" "),
-                  _c("tbody")
-                ]
-              )
-            ]
-          ),
-          _vm._v(" "),
-          _c(
-            "div",
-            {
-              staticClass:
-                "popover bs-popover-left content-section-popover popover-left",
-              staticStyle: {
-                display: "none",
-                position: "absolute",
-                "z-index": "1",
-                width: "100%"
-              },
-              attrs: {
-                id: "content-section-popover popover",
-                role: "tooltip",
-                "x-placement": "left"
-              }
-            },
-            [
-              _c("div", { staticClass: "arrow", staticStyle: { top: "37px" } }),
-              _vm._v(" "),
-              _c("h3", { staticClass: "popover-header" }, [
-                _c("span", { attrs: { id: "popover-header" } }),
-                _vm._v(" "),
-                _c("i", { staticClass: "fa fa-close popover-close" })
-              ]),
-              _vm._v(" "),
-              _c("div", { staticClass: "popover-body" }, [
-                _c("br"),
-                _vm._v(" "),
-                _c("input", {
-                  attrs: { type: "hidden", id: "producttypeid", value: "" }
-                }),
-                _vm._v(" "),
-                _c(
-                  "div",
-                  { staticClass: "form-group has-required has-float-label" },
-                  [
-                    _c("input", {
-                      staticClass: "form-control",
-                      attrs: {
-                        type: "text",
-                        id: "producttype",
-                        name: "prd_type_name",
-                        placeholder: "Enter Product Type",
-                        autocomplete: "off"
-                      }
-                    }),
-                    _vm._v(" "),
-                    _c("label", { attrs: { for: "producttype" } }, [
-                      _vm._v(" Product Type ")
-                    ]),
-                    _vm._v(" "),
-                    _c("div", {
-                      staticClass: "msg",
-                      staticStyle: { color: "red" }
-                    })
-                  ]
-                )
-              ]),
-              _vm._v(" "),
-              _c("div", { staticClass: "popover-footer" }, [
-                _c(
-                  "button",
-                  {
-                    staticClass:
-                      "btn btn-outline-success btn-sm sample-change-btn",
-                    staticStyle: {
-                      "font-size": "13px",
-                      "margin-left": "7px",
-                      "margin-bottom": "8px"
-                    },
-                    attrs: { type: "button", "data-status": "2" }
-                  },
-                  [_c("i", { staticClass: "fa fa-save" }), _vm._v(" Save")]
-                ),
-                _vm._v(" "),
-                _c(
-                  "button",
-                  {
-                    staticClass:
-                      "btn btn-outline-danger btn-sm sample-close-btn",
-                    staticStyle: {
-                      "font-size": "13px",
-                      "margin-left": "7px",
-                      "margin-bottom": "8px"
-                    },
-                    attrs: { type: "button", "data-status": "2" }
-                  },
-                  [_c("i", { staticClass: "fa fa-close" }), _vm._v(" Cancel")]
-                )
-              ])
-            ]
-          )
-        ])
+          ]
+        )
       ])
     ])
   }

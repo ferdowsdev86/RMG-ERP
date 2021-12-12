@@ -665,7 +665,7 @@ class LeaveSearchController extends Controller
             $where['as_subsection_id'] = $subSection;
         }
 
-        $monthStart = $month'-01';
+        $monthStart = $month.'-01';
         $monthEnd = \Carbon\Carbon::parse($monthStart)->endOfMonth()->format('Y-m-d');
 
         $where['as_status'] = 1;

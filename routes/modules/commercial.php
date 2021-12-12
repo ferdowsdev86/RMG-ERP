@@ -117,21 +117,21 @@ Route::group(['prefix' => 'commercial'], function(){
 
 		
 	/*----------- Asset Data Entry Routes -------------------*/
-	Route::get('entry', 'AssetController@showForm');
+	// Route::get('entry', 'AssetController@showForm');
 	// Route::get('get_voyage_by_vessel', 'AssetController@getVoyageByVessel');
 	// Route::get('get_unit_name', 'AssetController@getUnitName');
-	Route::get('get_ilc_list', 'AssetController@getIlcList');
-	Route::get('get_pi_list', 'AssetController@getPIList');
-	Route::get('get_pi_date', 'AssetController@getPIDate');
-	Route::get('get_pi_bom_list', 'AssetController@getPIBomList');
-	Route::get('get_pi_bom_list_after_plus_bbtton', 'AssetController@getPIBomAfterPlusButton');
-	Route::get('get_bom_item_data', 'AssetController@getBomItemData');
-	Route::post('store', 'AssetController@storeForm');
-	Route::get('list', 'AssetController@showList');
-	Route::get('list_data', 'AssetController@getData');
-	Route::get('edit/{id}', 'AssetController@editForm');
-	Route::post('edit/{id}', 'AssetController@updateData');
-	Route::post('delete', 'AssetController@destroy');
+	// Route::get('get_ilc_list', 'AssetController@getIlcList');
+	// Route::get('get_pi_list', 'AssetController@getPIList');
+	// Route::get('get_pi_date', 'AssetController@getPIDate');
+	// Route::get('get_pi_bom_list', 'AssetController@getPIBomList');
+	// Route::get('get_pi_bom_list_after_plus_bbtton', 'AssetController@getPIBomAfterPlusButton');
+	// Route::get('get_bom_item_data', 'AssetController@getBomItemData');
+	// Route::post('store', 'AssetController@storeForm');
+	// Route::get('list', 'AssetController@showList');
+	// Route::get('list_data', 'AssetController@getData');
+	// Route::get('edit/{id}', 'AssetController@editForm');
+	// Route::post('edit/{id}', 'AssetController@updateData');
+	// Route::post('delete', 'AssetController@destroy');
 
 
 	Route::get('commercial/export/', 'Commercial\Export\ExportTrackingController@index');
@@ -355,21 +355,21 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::post('comm/chalan/delete','Commercial\Import\NewChalanData\NewChalanController@destroy');
 
 	/*---------------------New Asset and Other Entry Routes-----------------------*/
-	Route::get('comm/asset/newassetother','Commercial\Import\NewAsstOtherData\NewAssetOtherController@index');
-	Route::get('comm/asset/assetcode','Commercial\Import\NewAsstOtherData\NewAssetOtherController@autocode');
-	Route::post('comm/asset/voyage','Commercial\Import\NewAsstOtherData\NewAssetOtherController@vesselVoyage');
-	Route::get('comm/asset/fileUnit','Commercial\Import\NewAsstOtherData\NewAssetOtherController@fileUnit');
-	Route::get('comm/asset/pi_no/{id}','Commercial\Import\NewAsstOtherData\NewAssetOtherController@piNo');
-	Route::get('comm/asset/piNo','Commercial\Import\NewAsstOtherData\NewAssetOtherController@suppFilePi');
-	Route::get('comm/asset/Pi_bom/{id}','Commercial\Import\NewAsstOtherData\NewAssetOtherController@piBom');
-	Route::get('comm/asset/bomdata','Commercial\Import\NewAsstOtherData\NewAssetOtherController@bomData');
-	Route::get('comm/asset/pidate','Commercial\Import\NewAsstOtherData\NewAssetOtherController@piDate');
-	Route::post('comm/asset/store','Commercial\Import\NewAsstOtherData\NewAssetOtherController@store');
-	Route::get('comm/asset/view','Commercial\Import\NewAsstOtherData\NewAssetOtherController@view');
-	Route::get('comm/asset/views','Commercial\Import\NewAsstOtherData\NewAssetOtherController@getData');
-	Route::post('comm/asset/delete','Commercial\Import\NewAsstOtherData\NewAssetOtherController@destroy');
+	// Route::get('comm/asset/newassetother','Commercial\Import\NewAsstOtherData\NewAssetOtherController@index');
+	// Route::get('comm/asset/assetcode','Commercial\Import\NewAsstOtherData\NewAssetOtherController@autocode');
+	// Route::post('comm/asset/voyage','Commercial\Import\NewAsstOtherData\NewAssetOtherController@vesselVoyage');
+	// Route::get('comm/asset/fileUnit','Commercial\Import\NewAsstOtherData\NewAssetOtherController@fileUnit');
+	// Route::get('comm/asset/pi_no/{id}','Commercial\Import\NewAsstOtherData\NewAssetOtherController@piNo');
+	// Route::get('comm/asset/piNo','Commercial\Import\NewAsstOtherData\NewAssetOtherController@suppFilePi');
+	// Route::get('comm/asset/Pi_bom/{id}','Commercial\Import\NewAsstOtherData\NewAssetOtherController@piBom');
+	// Route::get('comm/asset/bomdata','Commercial\Import\NewAsstOtherData\NewAssetOtherController@bomData');
+	// Route::get('comm/asset/pidate','Commercial\Import\NewAsstOtherData\NewAssetOtherController@piDate');
+	// Route::post('comm/asset/store','Commercial\Import\NewAsstOtherData\NewAssetOtherController@store');
+	// Route::get('comm/asset/view','Commercial\Import\NewAsstOtherData\NewAssetOtherController@view');
+	// Route::get('comm/asset/views','Commercial\Import\NewAsstOtherData\NewAssetOtherController@getData');
+	// Route::post('comm/asset/delete','Commercial\Import\NewAsstOtherData\NewAssetOtherController@destroy');
 
-	Route::get('comm/asset/assetdataedit/{id}','Commercial\Import\NewAsstOtherData\NewAssetOtherController@edit');
+	// Route::get('comm/asset/assetdataedit/{id}','Commercial\Import\NewAsstOtherData\NewAssetOtherController@edit');
 
 
 	/*-------------------------------------------

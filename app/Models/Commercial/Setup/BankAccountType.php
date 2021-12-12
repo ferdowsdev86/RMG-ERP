@@ -9,7 +9,7 @@ class BankAccountType extends Model
     // protected $connection = 'mbmcomm';
 	protected $table = 'mbmcomm.setup_bank_account_type';
 	protected $primaryKey = 'id';
-    protected $fillable = ['name'];
+    protected $fillable = ['acc_type_name'];
 
     protected $dates = [
         'created_at', 'updated_at'

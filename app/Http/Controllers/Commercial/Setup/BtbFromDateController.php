@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Commercial\Setup;
 use App\Models\Commercial\Setup\BtbFromDate;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Validator, DB;
 
 class BtbFromDateController extends Controller
 {
@@ -36,7 +37,40 @@ class BtbFromDateController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        // dd($request->all());
+        $validator= Validator::make($request->all(),[
+            'name' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+        }
+        $data['type'] = 'error';
+
+        try {
+            $btb_from_date = new BtbFromDate();
+            $btb_from_date->name = $request->name;
+            $btb_from_date->created_by = auth()->user()->id;
+            $btb_from_date->save();
+            $last_id  = $btb_from_date->id;
+            $this->logFileWrite("BTB From Date Saved", $last_id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Created';
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = 'This BTB From Date already exists, Please choose another';
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            
+            return response($data);
+        }
     }
 
     /**

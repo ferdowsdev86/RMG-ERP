@@ -13,7 +13,7 @@
                             <div class="row">
                               <div class="col">
                                 <div class="form-group has-required has-float-label">
-                                  <input type="text" id="btb_from_date" name="prd_type_name" placeholder="Enter Bank Account type" class="form-control" v-model="fields.acc_type_name" autocomplete="off" required/>
+                                  <input type="text" id="btb_from_date" name="prd_type_name" placeholder="Enter Enter Btb From Date" class="form-control" v-model="fields.name" autocomplete="off" required/>
                                   <label for="btb_from_date" > BTB From Date </label>
                                 </div>
                               </div>
@@ -36,7 +36,7 @@
                             <thead>
                                 <tr>
                                     <th>SL.</th>
-                                    <th>From Date</th>
+                                    <th>BTB From Date</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
@@ -75,7 +75,7 @@ export default {
     data() {
         return {
             fields:{
-                acc_type_name:""
+                name:""
             }
         };
     },
@@ -85,29 +85,19 @@ export default {
     },
     methods: {
        save(){
-            
-
             try{
-                axios.post('/commercial/setup/bank_account_type ', this.fields)
+                axios.post('/commercial/setup/btb_from_date', this.fields)
                
                 .then(response => {
                        
                         if(response.data.type === 'success'){
                             this.fields={
-                                acc_type_name:""
+                                name:""
                             };
                         }
                         $.notify(response.data.message, response.data.type);
                     })
             } catch (e){
-                console.log(e)
-            }
-        },
-        deleteTel(id){
-            try{
-                axios.delete(`/api/tel/${id}`)
-                .then(res=>this.fetchAll())
-            }catch(e){
                 console.log(e)
             }
         }

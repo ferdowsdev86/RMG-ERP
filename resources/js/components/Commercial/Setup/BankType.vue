@@ -88,7 +88,7 @@ export default {
             
 
             try{
-                axios.post('/commercial/setup/bank_account_type ', this.fields)
+                axios.post('/commercial/setup/bank_account_type', this.fields)
                
                 .then(response => {
                        

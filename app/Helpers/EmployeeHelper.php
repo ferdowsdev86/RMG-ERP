@@ -697,6 +697,7 @@ class EmployeeHelper
 				        ->where('leave_ass_id', $employee->associate_id)
 				        ->where('leave_from', '>=', $first_day)
 				        ->where('leave_to', '<=', $salary_date)
+				        ->where('leave_status',1)
 				        ->first()->total??0;
 
 	        // get absent employee wise

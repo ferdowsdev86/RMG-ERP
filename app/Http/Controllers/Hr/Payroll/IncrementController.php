@@ -83,6 +83,7 @@ class IncrementController extends Controller
                     'b.as_oracle_code',
                     'b.as_emp_type_id',
                     'b.as_gender',
+                    'b.as_ot',
                     'b.as_doj',
                     'b.as_section_id',
                     'b.as_department_id',
@@ -128,6 +129,12 @@ class IncrementController extends Controller
             ->addIndexColumn()
             ->addColumn('hr_unit_name', function($data) use ($unit){
                 return $unit[$data->as_unit_id]['hr_unit_name']??'';
+            })
+            ->editColumn('as_ot', function($data){
+                return $data->as_ot == 1?'OT':'Non-OT';
+            })
+            ->editColumn('month', function($data){
+                return date('M', strtotime($data->effective_date));
             })
             ->addColumn('effective_date', function($data){
                 return date('Y-m-d', strtotime($data->effective_date));

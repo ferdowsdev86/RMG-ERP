@@ -51,7 +51,7 @@
                     $ot = ((float)($emp->ot_rate) * $emp->ot_hour);
                     $ot = number_format((float)$ot, 2, '.', '');
                 @endphp
-                <table style="width:100%;margin-bottom: 40px; ">
+                <table style="width:100%;margin-bottom: 15px; ">
                     <tr>
                         <td colspan="2" style="">
                             <br>

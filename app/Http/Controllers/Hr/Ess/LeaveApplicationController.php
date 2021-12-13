@@ -2,109 +2,81 @@
 
 namespace App\Http\Controllers\Hr\Ess;
 
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use App\Models\Hr\Leave;
 use App\Models\Employee;
+use App\Models\Hr\Leave;
+use App\Repository\Hr\LeaveRepository;
 use Auth, DB, Validator, ACL,DateTime, DatePeriod, DateInterval, stdClass;
+use Illuminate\Http\Request;
 
 class LeaveApplicationController extends Controller
 {
+    protected $leaveRepository;
+
+    public function __construct(LeaveRepository $leaveRepository)
+    {
+        $this->leaveRepository = $leaveRepository;
+    }
+
 	public function showForm()
     {
-
-		return view('hr/ess/leave_application');
+        $data['type'] = [
+            'Casual' => 'Casual',
+            'Earned' => 'Earned',
+            'Sick' => 'Sick',
+            'Special' => 'Special'
+        ];
+        $employee = Employee::select('associate_id', 'as_doj', 'as_id')->where('associate_id', auth()->user()->associate_id)->first();
+        if($employee == null){
+            return back();
+        }
+        $data['employee'] = $employee;
+        $data['balance'] = $this->leaveRepository->getLeaveBalance($employee->associate_id, $employee->as_doj);
+		return view('hr/ess/leave_application', $data);
 	}
 
 	public function saveData(Request $request)
     {
 		$validator= Validator::make($request->all(),[
-    		'leave_type'              => 'required',
-    		'leave_from'              => 'required|date',
-    		'leave_to'                => 'max:50',
-    		'leave_applied_date'      => 'required|date',
-            'leave_supporting_file'   => 'mimes:docx,doc,pdf,jpg,png,jpeg|max:1024'
+    		'leave_type' => 'required',
+    		'leave_from' => 'required|date',
+    		'leave_to' => 'max:50',
+    		'send_to' => 'required',
+            'leave_supporting_file' => 'mimes:docx,doc,pdf,jpg,png,jpeg|max:1024'
 		]);
-    	if ($validator->fails())
-    	{
-    		return back()
-    			->withInput()
-    			->withErrors($validator)
-    			->with('error', 'Please fillup all required fields!');
-    	}
-    	else
-    	{
-            $check = new stdClass();
-            $check->associate_id = Auth()->user()->associate_id;
-            $check->leave_type = $request->leave_type;
-            $check->leave_id = $request->hidden_id;
-            $check->from_date = $request->leave_from;
-            $check->to_date = $request->leave_to;
-            $check->sel_days = (int)date_diff(date_create($request->leave_from),date_create($request->leave_to))->format("%a");
-
-            $avail = emp_remain_leave_check($request);
-
-            if($avail['stat'] != 'false'){
-
-                $leave_supporting_file = null;
-                if($request->hasFile('leave_supporting_file')){
-                    $file = $request->file('leave_supporting_file');
-                    $filename = uniqid() . '.' . $file->getClientOriginalExtension();
-                    $dir  = '/assets/files/leaves/';
-                    $file->move( public_path($dir) , $filename );
-                    $leave_supporting_file = $dir.$filename;
-                }
-
-            	// Format Date
-            	$startDate = (!empty($request->leave_from)?date('Y-m-d', strtotime($request->leave_from)):null);
-            	$endDate = (!empty($request->leave_to)?date('Y-m-d', strtotime($request->leave_to)):$startDate);
-
-                //-----------Store Data---------------------
-        		$store = new Leave;
-                $store->leave_ass_id = Auth()->user()->associate_id;
-        		$store->leave_type   = $request->leave_type;
-        		$store->leave_from   = $startDate;
-        		$store->leave_to     = $endDate;
-        		$store->leave_applied_date = (!empty($request->leave_applied_date)?date('Y-m-d', strtotime($request->leave_applied_date)):null);
-        		$store->leave_supporting_file         = $leave_supporting_file;
-                $store->leave_updated_at         = date('Y-m-d H:i:s');
-                $store->leave_updated_by         = "XTQGMOKVJI";
-        		$store->leave_status         = 0;
-        		if ($store->save())
-        		{
-                    $this->logFileWrite("Leave Application Entry Saved", $store->id );
-        			return back()
-        				->with('success', 'Save successful.');
-        		}
-    			else{
-    				return back()
-    				->withInput()
-    				->with('error','Error!!! Please try again!');
-    			}
-            }else{
-                return back()
+    	
+        if ($validator->fails())
+        {
+            return back()
                 ->withInput()
-                ->with('error', $avail['msg']);
-            }
-		}
+                ->withErrors($validator)
+                ->with('error', 'Please fillup all required fields!');
+        }
+        
+        $data = $this->leaveRepository->approvalProcessInitial($request);
+
+        return back()->with($data['type'], $data['msg']);
 	}
 
     public function leaveHistory(Request $request){
-        $history = DB::table('hr_leave')
+        $getLeave = DB::table('hr_leave')
             ->select(
                 "*",
+
                 DB::raw("
                     CASE
                         WHEN leave_status = '0' THEN 'Applied'
                         WHEN leave_status = '1' THEN 'Approved'
                         WHEN leave_status = '2' THEN 'Declined'
-                    END AS leave_status
+                        WHEN leave_status = '3' THEN 'Processing'
+                    END AS leave_status_name
                 ")
             )
             ->where("leave_ass_id", $request->associate_id)
+            ->orderBy('id', 'desc')
             ->get();
-
-        return response()->json($history);
+        return view('hr.ess.leave_list', compact('getLeave'))->render();
+        // return response()->json($history);
     }
     public function getTableName($unit)
     {

@@ -273,7 +273,7 @@
                                 </th>
                             </tr>
                             <tr>
-                                <th style="top:25px;">Time</th>
+                                <th style="top:25px;">Date</th>
                                 <th style="top:25px;">Grade</th>
                             </tr>
                         </thead>
@@ -338,7 +338,16 @@
                                     
                                     <td>
                                         <input type="hidden" value="{{ date('Y-m', strtotime($list->as_doj)) }}" name="assessment['{{ $list->associate_id }}']['doj']">
-                                        <input id="inc_{{$list->associate_id}}" type="text" name="assessment['{{ $list->associate_id }}']['result']" class="form-control result-assessment" style="width:80px;margin:auto;height:25px;font-size: 11px;" value="" data-checked="1" >
+
+                                        <input id="inc_{{$list->associate_id}}" type="hidden" class="form-control result-assessment" style="width:80px;margin:auto;height:25px;font-size: 11px;" value="" data-checked="1" >
+                                        <select name="assessment['{{ $list->associate_id }}']['result']" class="form-control" id="feedback_{{ $list->associate_id }}">
+                                            <option value=""> -Select- </option>
+                                            <option value="A"> A </option>
+                                            <option value="B"> B </option>
+                                            <option value="C"> C </option>
+                                            <option value="D"> D </option>
+                                            <option value="F"> F </option>
+                                        </select>
                                     </td>
                                     <td id="" style="text-align: center;">
                                         <input type='checkbox' class="checkbox-inc" style="margin: 0 auto;" onclick="checkSingle('{{$list->associate_id}}')" name="assessment[{{ $list->associate_id }}][status]" id="check_{{$list->associate_id}}" checked />

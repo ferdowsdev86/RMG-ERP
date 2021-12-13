@@ -59,7 +59,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->bonusArea();
+        return $this->outTimeUpdate();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -4468,5 +4468,34 @@ class TestXYZController extends Controller
         return $this->attSyn->attSynToProcessing();
     }
 
+    public function outTimeUpdate($value='')
+    {
+        $data = [];
 
+        $getEmployee = Employee::whereIn('as_unit_id', [1,4,5])->where('as_ot',0)->pluck('as_id', 'associate_id');
+        $d = [];
+        foreach ($data as $key => $value) {
+            $employee = $getEmployee[$key]??'';
+            if($employee == ''){
+                $d[] = $key;
+            }else{
+                $date = date('Y-m-d', strtotime($value['date']));
+                if($value['out_time'] == 'NULL'){
+                    $outTime = NULL;
+                }else{    
+                    $outTime = date('Y-m-d H:i:s', strtotime($value['out_time']));
+                }
+
+                if($date == '2021-11-18'){
+                  DB::table('hr_attendance_mbm')
+                    ->where('as_id', $employee)
+                    ->where('in_date', $date)
+                    ->update(['out_time'=>$outTime]);  
+                }
+                
+                // dd($outTime);
+            }
+        }
+        return ($d);
+    }
 }

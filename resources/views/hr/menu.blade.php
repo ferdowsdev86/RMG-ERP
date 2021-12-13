@@ -37,7 +37,7 @@
                <a href="{{ url('/hr/recruitment/recruit') }}"><i class="las la-list-ol"></i>Recruit List</a>
             </li>
             @endif
-            @if($user->can('Recruit Approval' ) || $user->hasRole('Super Admin'))
+            @if($user->can('Recruitment Migration HR') || $user->can('Recruitment Migration Management') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'recruitment-approval-process') active @endif"><a href="{{ url('hr/recruitment/recruit-approval') }}"><i class="las la-radiation-alt"></i>Recruitment Approval</a></li>
             @endif
             @if($user->can('New Recruit') || $user->hasRole('Super Admin'))
@@ -111,12 +111,12 @@
                <a href="{{ url('hr/employee/servicebook') }}"><i class="las la-book"></i>Service Book</a>
             </li>
             @endif
-            @if($user->canany(['Assessment']) || $user->hasRole('Super Admin'))
+            @if($user->canany(['Manage Employee']) || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'assessment') active @endif">
                <a href="{{ url('hr/employee/assessment') }}"><i class="las la-gifts"></i> Assessment</a>
             </li>
             @endif
-            @if($user->canany(['Assessment Review']) || $user->hasRole('Super Admin'))
+            @if($user->canany(['Assessment Approval HR']) || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'assessment-approval') active @endif">
                <a href="{{ url('hr/employee/assessment-approval') }}"><i class="las la-gifts"></i> Assessment Approval</a>
             </li>
@@ -240,11 +240,11 @@
          </ul>
       </li>
       @endif
-      @if(auth()->user()->canany(['Recruit Approval','Assessment Review','EOJ Approval']))
+      {{-- @if(auth()->user()->canany(['Recruit Approval','Assessment Review','EOJ Approval'])) --}}
       <li class="{{ $segment2 == 'approval'?'active':'' }}">
          <a href="{{ url('/hr/approval') }}" class="iq-waves-effect"><i class="las la-radiation-alt"></i><span>Approval Process</span></a>
       </li>
-      @endif
+      {{-- @endif --}}
       @if(auth()->user()->canany(['Add Training','Training List','Assign Training','Assigned Employee List']) || $user->hasRole('Super Admin'))
       <li class="@if($segment2 == 'training') active @endif">
          <a href="#training" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-network-wired"></i><span>Training</span><i class="las la-angle-right iq-arrow-right"></i></a>

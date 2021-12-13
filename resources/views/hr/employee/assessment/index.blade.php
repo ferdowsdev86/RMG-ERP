@@ -80,7 +80,15 @@
         <div class="iq-card " id="report-section">
             <div class="iq-card-body p-0">
                 <div class="approval-result" id="result-data">
-                  
+                  <div class="row justify-content-center">
+                      <div class="col-sm-8 text-center">
+                         <div class="iq-comingsoon-info">
+                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Advanced Filter" class="btn filter" style="font-size: 50px; color: #027581;"><i class="fa fa-filter"></i></a>
+                            <h2 class="mb-4">First choose selection from the filter above.</h2>
+                            
+                         </div>
+                      </div>
+                   </div>
                 </div>
             </div>
         </div>

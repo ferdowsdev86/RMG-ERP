@@ -292,6 +292,7 @@ class Employee extends Model
         $leave = Leave::where('leave_from', '=<', $today)
                     ->where('leave_to', '>=', $today)
                     ->where('leave_ass_id', $this->associate_id)
+                    ->where('leave_status', 1)
                     ->first();
 
         // if leave and att both exists

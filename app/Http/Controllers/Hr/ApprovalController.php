@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Hr;
 
 use App\Http\Controllers\Controller;
 use App\Models\Hr\HrAllGivenBenefits;
+use App\Models\Hr\LeaveApproval;
 use App\Models\Hr\MaternityLeave;
 use DB;
 use Illuminate\Http\Request;
@@ -45,7 +46,10 @@ class ApprovalController extends Controller
         });
         $data['maternityCount'] = count($maternityData);
 
-            
+        // leave count
+        $asId = auth()->user()->employee->as_id;
+        $data['leaveCount'] = LeaveApproval::where('user_from', $asId)->where('status', 0)->count();
+        // dd($data);
         return view('hr.approval.index', $data);
     }
 
@@ -63,6 +67,11 @@ class ApprovalController extends Controller
             $data['emp_status'] = $type;
 
             return view('hr.approval.maternity.index', $data);
+        }
+
+        if($type == 'leave'){
+            $data['type'] = $type;
+            return view('hr.approval.leave.index', $data);
         }
         return view('hr.approval.index');
     }

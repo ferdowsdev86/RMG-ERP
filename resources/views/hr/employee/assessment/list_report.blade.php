@@ -76,22 +76,8 @@
 		        				@endphp
 			          		</p>
 			          	</div>
-			          	<div style="width:26%; float:left;">
-				            <table class="table no-border f-14" border="0" style="width:100%;margin-bottom:0;font-size:14px;text-align:left"  cellpadding="5">
-					          	<tr>
-					          		<td class="text-center">
-					          			<p class="subhead-left-text"> <b> Start Month : </b>
-						          			{{ $input['start_month'] }}
-						          		</p>
-						          		<p class="subhead-left-text"> <b> End Month : </b>
-						          			{{ $input['end_month'] }}
-						          		</p>
-					          		</td>
-					          	</tr>
-					        </table>
-			          	</div>
 			          	
-			          	<div style="width:21%; float:left;">
+			          	<div style="width:15%; float:left;">
 			          		<p class="subhead-left-text"> <b> Department : </b>
 			          			@php
 			        				if(isset($input['department']) && $input['department'] != null){  
@@ -120,6 +106,20 @@
 		        				@endphp
 			          		</p>
 			          		
+			          	</div>
+			          	<div style="width:26%; float:left;">
+				            <table class="table no-border f-14" border="0" style="width:100%;margin-bottom:0;font-size:14px;text-align:left"  cellpadding="5">
+					          	<tr>
+					          		<td class="text-center">
+					          			<p class="subhead-left-text"> <b> Start Month : </b>
+						          			{{ $input['start_month'] }}
+						          		</p>
+						          		<p class="subhead-left-text"> <b> End Month : </b>
+						          			{{ $input['end_month'] }}
+						          		</p>
+					          		</td>
+					          	</tr>
+					        </table>
 			          	</div>
 			          	<div style="width:12%;  float:left;">
 			          		
@@ -216,7 +216,7 @@
 			                    <th colspan="2" class="text-center">Last Review</th>
 			                </tr>
 			                <tr>
-			                	<th>Time</th>
+			                	<th>Date</th>
 			                	<th>Grade</th>
 			                </tr>
 			            </thead>
@@ -237,7 +237,7 @@
 					            	<td>{{ $subSection[$employee->as_subsection_id]['hr_subsec_name']??'' }}</td>
 					            	<td style="white-space: nowrap;">
 					            		@php
-                                            $doj = date('d-M-y', strtotime($employee->as_doj));
+                                            $doj = date('d-m-y', strtotime($employee->as_doj));
                                         @endphp
                                         {{ $doj }}
 					            	</td>

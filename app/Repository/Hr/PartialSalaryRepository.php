@@ -252,6 +252,7 @@ class PartialSalaryRepository
 	        ->where('leave_ass_id', $this->employee->associate_id)
 	        ->where('leave_from', '>=', $this->startDate)
 	        ->where('leave_to', '<=', $this->salaryDate)
+            ->where('leave_status', 1)
 	        ->first()->total??0;
 
 	    $this->structure['leave'] = $leave;
@@ -359,7 +360,7 @@ class PartialSalaryRepository
             $response->status = 2;
         }
         $response->salary_flag = 1;
-        if(($response->status == 2 )|| ($this->employee->as_doj == $this->salaryDate) || ($this->status == 6)){
+        if(($response->status == 2 )|| ($this->employee->as_doj == $this->salaryDate)){
             // delete salary if exists
             $response->salary_flag = 0;
             if($salary != null){

@@ -487,6 +487,7 @@ class AssessmentController extends Controller
 
     public function getAssessmentEmployeesData($input)
     {
+        // dd($input);
         $getEmployees = DB::table('hr_as_basic_info as b')
             ->select('b.as_id', 'b.as_name', 'b.associate_id', 'b.as_oracle_code', 'b.as_emp_type_id', 'b.as_unit_id', 'b.as_location', 'b.as_department_id', 'b.as_area_id', 'b.as_pic', 'b.as_gender', 'b.as_floor_id', 'b.as_line_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_designation_id',  'b.as_gender', 'b.as_pic', 'b.as_doj')
             ->whereIn('b.as_status',[1,6])
@@ -605,7 +606,7 @@ class AssessmentController extends Controller
         }
 
         $result['input'] = $input;
-        $result['format'] = $input['report_group'];
+        $result['format'] = $input['report_group']??'';
         $result['un'] = $un;
         $result['unit'] = $unit;
         $result['designation'] = designation_by_id();

@@ -147,7 +147,7 @@
                                 <th rowspan="2"><input type="checkbox" class="checkBoxGroup" onclick="checkAllGroupAssessment(this)" id="check-all"  checked /></th>
                             </tr>
                             <tr>
-                                <th style="top:25px;">Time</th>
+                                <th style="top:25px;">Date</th>
                                 <th style="top:25px;">Grade</th>
                                 <th style="top:25px;">Comment</th>
                                 <th style="top:25px;">Grade</th>
@@ -164,15 +164,18 @@
                             <tr>
                                 <td>{{ ++$i }}</td>
                                 <td>
-                                    <a onClick="selectedGroup(this.id)" id="{{ $assessment->associate_id }}" class="select-group">
+                                    <a id="{{ $assessment->associate_id }}" class="select-group" href='{{ url("hr/recruitment/employee/show/$assessment->associate_id") }}' target="_blank">
                                     {{ $assessment->associate_id }}<br>{{ $assessment->as_name }}
                                     </a>
+                                    {{-- <a onClick="selectedGroup(this.id)" id="{{ $assessment->associate_id }}" class="select-group">
+                                    {{ $assessment->associate_id }}<br>{{ $assessment->as_name }}
+                                    </a> --}}
                                 </td>
                                 <td>{{ $unit[$assessment->as_unit_id]['hr_unit_short_name']??'' }}</td>
                                 <td>{{ $designation[$assessment->as_designation_id]['hr_designation_name']??'' }}</td>
                                 <td>{{ $department[$assessment->as_department_id]['hr_department_name']??'' }}</td>
                                 <td>{{ $section[$assessment->as_section_id]['hr_section_name']??'' }}</td>
-                                <td>{{ date('Y-m-d', strtotime($assessment->as_doj)) }}</td>
+                                <td>{{ date('d-m-y', strtotime($assessment->as_doj)) }}</td>
                                 <td>
                                     @if($assessment->previous_assessment != null)
                                     @if($assessment->previous_assessment->type == 'yearly')
@@ -220,7 +223,16 @@
                                                 
                                                 <input type="hidden" name="assessment[{{ $assessment->associate_id }}][app_emp_type]" value="{{ $l->approval_emp_type }}">
 
-                                                <input id="inc_{{$assessment->associate_id}}" type="text" name="assessment['{{ $assessment->associate_id }}']['result']" class="form-control result-assessment" style="width:60px;margin:auto;height:25px;font-size: 11px;" value="{{ $assessment->final_result }}" data-checked="1" >  
+                                                <input id="inc_{{$assessment->associate_id}}" type="hidden" class="form-control result-assessment" style="width:60px;margin:auto;height:25px;font-size: 11px;" value="{{ $assessment->final_result }}" data-checked="1" > 
+                                                <select name="assessment['{{ $assessment->associate_id }}']['result']" class="form-control" id="resback_{{ $assessment->associate_id }}">
+                                                    <option value=""> -Select- </option>
+                                                    <option value="A" @if($assessment->final_result == 'A') selected @endif> A </option>
+                                                    <option value="B" @if($assessment->final_result == 'B') selected @endif> B </option>
+                                                    <option value="C" @if($assessment->final_result == 'C') selected @endif> C </option>
+                                                    <option value="D" @if($assessment->final_result == 'D') selected @endif> D </option>
+                                                    <option value="F" @if($assessment->final_result == 'F') selected @endif> F </option>
+                                                </select> 
+
                                                 </td>
                                                 <td>
                                                     {{-- <input id="feedback_{{$assessment->associate_id}}" type="text" name="assessment['{{ $assessment->associate_id }}']['feedback']" class="form-control result-assessment" style="width:60px;margin:auto;height:25px;font-size: 11px;" value="">   --}}

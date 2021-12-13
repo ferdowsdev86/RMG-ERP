@@ -25,6 +25,9 @@
         background: #eff7f8;
         display: inline-block;
     }
+    .iq-card-header, .color-bar{
+        display: none !important;
+    }
 </style>
 @endpush
 
@@ -81,6 +84,7 @@
         </div><!-- /.page-content -->
     </div>
 </div>
+@include('hr.common.right-modal')
 @push('js')
 <script type="text/javascript">
 $(document).ready(function(){ 
@@ -236,6 +240,42 @@ $(document).ready(function(){
             });
         }   
     }); 
+});
+
+$(document).on('click', '.process-action', function(event) {
+    event.preventDefault();
+    var name = $(this).data('name');
+    var associate = $(this).data('associate');
+    // var yearMonth = $(this).data('year-month');
+    var id = $(this).data('id');
+    var laid = $(this).data('laid');
+    var as_doj = $(this).data('as-doj');
+    $("#modal-title-common").html(' Leave Process - '+name);
+    $('#right_modal_common').modal('show');
+    $("#content-result-common").html(loaderContent);
+    var url = '';
+    url = "{{ url('hr/timeattendance/leave-approval-single') }}";
+    $.ajax({
+        url: url,
+        type: "GET",
+        data:{
+            id:id,
+            associate:associate,
+            laid: laid,
+            as_doj: as_doj,
+            page_type: 'acknowledge'
+        },
+        success: function(response){
+          console.log(response);
+            if(response !== 'error'){
+              setTimeout(function(){
+                $("#content-result-common").html(response);
+              }, 500);
+            }else{
+              console.log(response);
+            }
+        }
+    });
 });
 </script>
 @endpush

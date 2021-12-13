@@ -807,23 +807,3 @@
 </script>
 @endpush
 @endsection
-            {{-- } --}}
-            // $('#reportType').on("change", function(){
-            //     var type = $(this).val();
-            //     // console.log(type);
-            //     $('input[name="employee"]').val('');
-            //     if(type == 'ot'){
-            //         $('#reportGroupHead').append('<option value="ot_hour">OT Hour</option>');
-            //         $('#reportGroupHead').val('ot_hour');
-            //         $('#reportGroup').val('ot_hour').change();
-            //     }else{
-            //         $("#reportGroupHead option[value='ot_hour']").remove();
-            //         $('#reportGroupHead').val('as_section_id');
-            //         $('#reportGroup').val('as_section_id');
-            //     }
-            // });
-{{-- 
-        </script>
-    @endpush
-@endsection --}}
-

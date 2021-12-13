@@ -56,7 +56,7 @@
                 </li>
                 <li class="active">Approval Process</li>
                 <li class="top-nav-btn">
-                    <a href="" class="btn btn-sm btn-primary pull-right"><i class="fa fa-list"></i> Assessment List</a>
+                    <a href="{{ url('hr/employee/assessment-list') }}" class="btn btn-sm btn-primary pull-right"><i class="fa fa-list"></i> Assessment List</a>
                 </li>
             </ul><!-- /.breadcrumb --> 
         </div>

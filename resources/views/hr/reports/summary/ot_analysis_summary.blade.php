@@ -219,25 +219,20 @@
 			            	<td>{{ $line[$employee->as_line_id]['hr_line_name']??'' }}</td>
 			            	
 			            	<td class="{{ $employee->set_color??'' }}">{{ numberToTimeClockFormat($employee->total_ot) }}</td>
-			            	@if($input['report_format'] == 0)
+			            	
+	                    	@if($input['report_format'] == 0)
 		                    @foreach($date_range as $d)
 		                    <td>
-		                    	@if($input['report_format'] == 0)
-			                    @foreach($date_range as $d)
-			                    <td>
-			                    	@if(isset($employee->att[$d]))
-			                    	
-			                    	@if(!isset($input['export']))
-				            		{{ numberToTimeClockFormat($employee->att[$d]) }}
-				            		@else
-				            		{{ $employee->att[$d] }}
-				            		@endif
-			                    	@else
-			                    	0
-			                    	@endif
-			                    </td>
-			                    @endforeach
-			                    @endif
+		                    	@if(isset($employee->att[$d]))
+		                    	
+		                    	@if(!isset($input['export']))
+			            		{{ numberToTimeClockFormat($employee->att[$d]) }}
+			            		@else
+			            		{{ $employee->att[$d] }}
+			            		@endif
+		                    	@else
+		                    	0
+		                    	@endif
 		                    </td>
 		                    @endforeach
 		                    @endif

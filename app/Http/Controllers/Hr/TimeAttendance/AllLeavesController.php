@@ -64,7 +64,9 @@ class AllLeavesController extends Controller
             ->select([
                'l.id',
                'l.leave_ass_id',
+               'l.laid',
                'b.as_name',
+               'b.as_doj',
                'b.as_oracle_code',
                'b.as_unit_id',
                'l.leave_type',
@@ -80,6 +82,7 @@ class AllLeavesController extends Controller
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             ->whereIn('b.as_location', auth()->user()->location_permissions())
             ->where('l.leave_from','like',$month.'%')
+            ->where('l.leave_status', '!=', 3)
             ->orderBy('l.id','desc')
             ->get();
 
@@ -111,20 +114,25 @@ class AllLeavesController extends Controller
               }elseif($data->leave_status == 2){
                 $leave = '<span class="badge badge-pill badge-danger">Declined</span>';
               }else{
-                $leave = '<span class="badge badge-pill badge-warning">Applied</span> <a class="btn btn-sm btn-outline-success" href="'.url('hr/timeattendance/leave_data/'.$data->id).'/1" onclick=\'return confirm("Are you sure you want to Approved this Leave?");\'><i class="fa fa-check"></i></a> <a class="btn btn-sm btn-outline-danger" href="'.url('hr/timeattendance/leave_data/'.$data->id).'/2" onclick=\'return confirm("Are you sure you want to Declined this Leave?");\'><i class="fa fa-close"></i></a>';
+                $leave = '<span class="badge badge-pill badge-warning">Applied</span>';
+                // $leave = '<span class="badge badge-pill badge-warning">Applied</span> <a class="btn btn-sm btn-outline-success" href="'.url('hr/timeattendance/leave_data/'.$data->id).'/1" onclick=\'return confirm("Are you sure you want to Approved this Leave?");\'><i class="fa fa-check"></i></a> <a class="btn btn-sm btn-outline-danger" href="'.url('hr/timeattendance/leave_data/'.$data->id).'/2" onclick=\'return confirm("Are you sure you want to Declined this Leave?");\'><i class="fa fa-close"></i></a>';
               }
               return $leave;
             })
             ->addColumn('action', function ($data) use ($perm,$sal) {
                 $le = date('Ym',strtotime($data->leave_from)).$data->as_unit_id;
                 if($perm && !in_array($le,$sal)){
-                    
+                    if($data->leave_status == 1){
                       return "<a href=".url('hr/timeattendance/leave_delete/'.$data->id)." class=\"btn btn-sm btn-danger btn-round\" onclick=\"return confirm('Are you sure you want to delete this item?');\" data-toggle=\"tooltip\" title=\"Delete\">
 
                               <i class=\"ace-icon fa fa-trash bigger-120\"></i> 
 
                           </a>";
-                     
+                    }elseif ($data->leave_status == 0) {
+                        return '<a class="btn btn-sm btn-info btn-round process-action" data-toggle="tooltip" title="Process for acknowledge" data-name="'.$data->as_name.'" data-associate="'.$data->leave_ass_id.'" data-laid="'.$data->laid.'" data-id="'.$data->id.'" data-as-doj="'.$data->as_doj.'">
+                              <i class="ace-icon fa fa-external-link-square bigger-120"></i> 
+                          </a>';
+                    }
                   }
                   return '';
             })

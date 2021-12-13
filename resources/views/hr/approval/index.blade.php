@@ -60,48 +60,48 @@
                             <section id="features">
                               <div class="container-fluid p-0">
                                   <div class="row">
-                                      <div class="col-md-4">
+                                      <div class="col-md-3">
                                         <a href="{{ url('hr/approval/process/5') }}" class="">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
                                               <div class="feature-i iq-bg-danger">
                                                 <i class="las la-user-times"></i>
                                               </div>
                                               <div class="feature-icon">
-                                                  <h5>Left Employee Approval</h5>
+                                                  <h5>Left</h5>
                                                   <span class="text-xs text-gray-600">Pending: {{ $typeWiseCount[5]??0 }}</span>
                                               </div>
                                           </div>
                                         </a>
                                       </div>
-                                      <div class="col-md-4 ">
+                                      <div class="col-md-3 ">
                                         <a href="{{ url('hr/approval/process/2') }}" class="">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                             <div class="feature-i iq-bg-primary">
                                               <i class="las la-user-minus"></i>
                                             </div>
                                               <div class="feature-icon">
-                                                  <h5>Resign Employee Approval</h5>
+                                                  <h5>Resign</h5>
                                                   <span class="text-xs text-gray-600">Pending: {{ $typeWiseCount[2]??0 }}</span>
                                               </div>
                                           </div>
                                         </a>
                                       </div>
                                       
-                                      <div class="col-md-4 ">
+                                      <div class="col-md-3 ">
                                         <a href="{{ url('hr/approval/process/6') }}" class="">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                             <div class="feature-i iq-bg-warning">
                                               <i class="las la-female"></i>
                                             </div>
                                               <div class="feature-icon">
-                                                  <h5>Maternity Employee Approval</h5>
+                                                  <h5>Maternity</h5>
                                                   <span class="text-xs text-gray-600">Pending: {{ $maternityCount??0 }}</span>
                                               </div>
                                           </div>
                                         </a>
                                       </div>
                                     {{-- @if($user->can('Attendance Summary Report'))
-                                    <div class="col-md-4 ">
+                                    <div class="col-md-3 ">
                                         <a href="{{ url('hr/employee/assessment-approval') }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
                                               <div class="feature-i iq-bg-info">
@@ -116,7 +116,7 @@
                                       </div>
                                       @endif
                                       @if($user->can('Attendance Report'))
-                                      <div class="col-md-4 ">
+                                      <div class="col-md-3 ">
                                         <a href="{{ url('hr/employee/assessment-approval') }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i iq-bg-success">
@@ -129,22 +129,22 @@
                                           </div>
                                         </a>
                                       </div>
-                                      @endif
+                                      @endif --}}
                                       @if($user->can('Attendance Summary Report'))
-                                      <div class="col-md-4 ">
-                                        <a href="{{ url('hr/reports/summary') }}">
+                                      <div class="col-md-3 ">
+                                        <a href="{{ url('hr/approval/process/leave') }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                               <div class="feature-i iq-bg-warning">
                                                 <i class="las la-user-injured"></i>
                                               </div>
                                               <div class="feature-icon">
-                                                  <h5>Leave Approval</h5>
-                                                  <span class="text-xs text-gray-600">Pending: 0</span>
+                                                  <h5>Leave</h5>
+                                                  <span class="text-xs text-gray-600">Pending: {{ $leaveCount }}</span>
                                               </div>
                                           </div>
                                         </a>
                                       </div>
-                                      @endif --}}
+                                      @endif
                                   </div>
                                 </div>
                             </section>

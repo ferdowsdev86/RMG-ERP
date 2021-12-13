@@ -41,6 +41,7 @@
         </p>
         
         <p class="mb-0" ><b class="h-text-left">Date of Join </b>: {{$employee->as_doj->format('d F, Y')}} </p>
+        <p class="mb-0 capitalize @if($employee->as_status != 1) text-red @endif" ><b class="h-text-left">Status </b>: {{ emp_status_name($employee->as_status) }} </p>
         <p class="text-primary" style="margin-top: 5px">
             Print leave application <i onclick="printDiv('DivIdToPrint')" class="fa fa-print text-danger cursor-pointer f-16"></i>
         </p>

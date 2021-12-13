@@ -7,6 +7,7 @@ use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
 use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\Leave;
+use App\Models\Hr\LeaveApproval;
 use App\Models\Hr\SalaryAdjustDetails;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Repository\Hr\AttendanceRepository;
@@ -399,6 +400,97 @@ class LeaveRepository
         return EarnedLeave::whereIn('associate_id', $asId)
                 ->where('leave_year', date('Y'))
                 ->get();
+    }
+
+    public function approvalProcessInitial($request)
+    {
+        // dd($request->all());
+        DB::beginTransaction();
+        try{
+
+            $associateId = $request->leave_ass_id;
+            $employee = $this->getEmployeeWithBenefit($associateId);
+            // check already exists
+            $check = LeaveApproval::where('as_id', $employee->as_id)->where('start_date', $request->start_date)->where('end_date', $request->end_date)->exists();
+
+            if($check == true){
+                $msg = 'Already Exists!';
+                return (['type'=>'error', 'msg'=>$msg]);
+            }
+            
+            $days    = count($request->leave_days);
+
+            $verify  = $this->verifyLeaveBalance($associateId, $request->leave_type, $days);
+
+            if($verify['success'] ==  false){
+                return (['type'=>'error', 'msg'=>$verify['msg']]);
+            }
+            
+            // leave entry records
+            $leaveEntry = [];
+            $laid = $employee->as_id.date('y', strtotime($request->leave_from)).date('n', strtotime($request->leave_from)).date('d').rand(10,99);
+            
+            // $lastMonth = date('Y-m-d', strtotime('-1 month'));
+            $lastMonth = date('Y-m-d', strtotime($request->leave_from));
+            $lockActivity = monthly_activity_close([
+                'month' => date('m', strtotime($lastMonth)),
+                'year'  => date('Y', strtotime($lastMonth)),
+                'unit_id'  => $employee->as_unit_id
+            ]);
+
+            $leaveProperty = [];
+            if($lockActivity == 0){
+                foreach($request->leave_days as $key => $dt){
+                    // separate entry for leave records
+                    $leaveFData = [
+                        'leave_ass_id' => $associateId,
+                        'leave_type'   => $request->leave_type,
+                        'leave_from'   => $dt,
+                        'leave_to'     => $dt,
+                    ];
+                    $leaveProperty[] = $leaveFData;
+                    $leaveLData = [
+                        'leave_status' => 3, // for approval process
+                        'leave_applied_date' => $request->leave_applied_date??date('Y-m-d'),
+                        'leave_comment'=> $request->leave_comment??'',
+                        'laid'=> $laid,
+                        'created_by' => auth()->user()->id
+                    ];
+                    $leaveData = array_merge($leaveFData, $leaveLData);
+                    // dd($leaveData);
+                    $leaveEntry[$key] = $leaveData;
+                }
+
+                $properties = json_encode($leaveProperty);
+                $userFrom = Employee::where('associate_id', $request->send_to)->pluck('as_id')->first();
+                
+                // if leave exists => insert
+                $leave = Leave::insert($leaveEntry);
+
+                // process for approval
+                LeaveApproval::create([
+                    'as_id' => $employee->as_id,
+                    'laid' => $laid,
+                    'user_to' => $employee->as_id,
+                    'user_from' => $userFrom,
+                    'type' => $request->leave_type,
+                    'start_date' => $request->leave_from,
+                    'end_date' => $request->leave_to,
+                    'comment' => $request->leave_comment,
+                    'properties' => $properties
+                ]);
+                $msg = 'Leave Process for Approval';
+            }else{
+                $msg = 'Leave month activity close!, Please contact HR';
+            }
+
+            DB::commit();
+            return (['type'=>'success', 'msg'=>$msg]);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $msg = $e->getMessage();
+            return (['type'=>'error', 'msg'=>$msg]);
+        }
     }
 
     

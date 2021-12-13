@@ -9,9 +9,9 @@
 
         /*.form-group {overflow: hidden;}*/
         table.header-fixed1 tbody {max-height: 240px;  overflow-y: scroll;}
-        table th:nth-child(2) input{
+        /*table th:nth-child(2) input{
             width: 80px!important;
-        }
+        }*/
         .nav-year{
             font-size: 14px;
             font-weight: bold;
@@ -22,10 +22,13 @@
         .nav-year:last-child{
             border: 0;
         }
-        #dataTables th:nth-child(2) input{
+        #dataTables th:nth-child(3) input{
           width: 70px !important;
         }
-        #dataTables th:nth-child(1) select{
+        #dataTables th:nth-child(5) input, #dataTables th:nth-child(9) input{
+          width: 50px !important;
+        }
+        #dataTables th:nth-child(2) select{
           width: 100px !important;
         } 
 
@@ -74,10 +77,12 @@
                                 <th>Unit Name</th>
                                 <th>Associate ID</th>
                                 <th>Name</th>
-                                <th>Oracle ID</th>
+                                {{-- <th>Oracle ID</th> --}}
+                                <th>OT/Non-OT</th>
                                 <th>Designation</th>
                                 <th>Inc. Type</th>
                                 <th>Inc. Amount</th>
+                                <th>Month</th>
                                 <th>Applied Date</th>
                                 <th>Effective Date</th>
                                 <th>Action</th>
@@ -136,9 +141,6 @@ function printBnLetter(letter2)
         }
 }
 
-
-
-
 function printEnLetter(letter)
 { 
     $('#letter_gender').text(letter.gender);
@@ -172,13 +174,13 @@ function printEnLetter(letter)
 $(document).ready(function(){
     var totalempcount = 0;
     var totalemp = 0;
-    var searchable = [2,3];
+    var searchable = [2,3,4,8];
     var selectable = [1]; //use 4,5,6,7,8,9,10,11,....and * for all
     var dropdownList = {
         '1' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
     };
-    var exportColName = ['SL.','Unit Name','Associate ID','Name','Oracle Code','Designation','Increment Type','Increment Amount','Applied Date','Effective Date'];
-        var exportCol = [0,1,2,3,4,5,6,7,8,9];
+    var exportColName = ['SL.','Unit Name','Associate ID','Name','OT/Non-OT','Designation','Increment Type','Increment Amount', 'Month','Applied Date','Effective Date'];
+        var exportCol = [0,1,2,3,4,5,6,7,8,9,10,11];
     var dt =  $('#dataTables').DataTable({
            order: [], //reset auto order
             lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
@@ -274,10 +276,11 @@ $(document).ready(function(){
                 { data: 'hr_unit_name',  name: 'hr_unit_name' },
                 { data: 'associate_id',  name: 'associate_id' },
                 { data: 'as_name', name: 'as_name'},
-                { data: 'as_oracle_code', name: 'as_oracle_code'},
+                { data: 'as_ot', name: 'as_ot'},
                 { data: 'designation', name: 'designation'},
                 { data: 'increment_type', name: 'increment_type'},
                 { data: 'increment_amount',  name: 'increment_amount' },
+                { data: 'month',  name: 'month' },
                 { data: 'applied_date',  name: 'applied_date' },
                 { data: 'effective_date',  name: 'effective_date' },
                 { data: 'action',  name: 'action' }

@@ -176,9 +176,11 @@ class RecruitApprovalProcessController extends Controller
                 'status' => 'error'
             ]);
         }
+
         DB::beginTransaction();
         try {
             $recruitment = $request->recruitment;
+
             $approvalProcess = collect($request->approval_process)->keyBy('permission');
             $approvalProcessKeys = array_keys($approvalProcess->toArray());
             
@@ -188,7 +190,7 @@ class RecruitApprovalProcessController extends Controller
             $final = [];
             foreach ($recruitment as $key => $v) {
                 if(isset($v['status'])){
-                    $reApprovalProcess = RecruitmentApproval::findOrFail($v['id']);
+                    $reApprovalProcess = RecruitmentApproval::findOrFail($v['rec_process_id']);
                     
                     $appEmpType = $v['app_emp_type'] != null?(explode(',', $v['app_emp_type'])):[];
                     $finalLevel = 0;

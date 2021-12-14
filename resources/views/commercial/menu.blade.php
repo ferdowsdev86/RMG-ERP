@@ -323,6 +323,8 @@ $segment4 = request()->segment(4);
             <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li class="@if($segment2 == 'setup' && $segment3 == 'bank_account_type') active @endif"><a href="{{ url('commercial/setup/bank_account_type') }}"><i class="las la-folder-plus"></i>Bank Account Type</a></li>
                 <li class="@if($segment2 == 'setup' && $segment3 == 'btb_from_date') active @endif"><a href="{{ url('commercial/setup/btb_from_date') }}"><i class="las la-folder-plus"></i>BTB From Date</a></li>
+                <li class="@if($segment2 == 'setup' && $segment3 == 'buyer_address') active @endif"><a href="{{ url('commercial/setup/buyer_address') }}"><i class="las la-folder-plus"></i>Buyer Address</a></li>
+                <li class="@if($segment2 == 'setup' && $segment3 == 'cash_incentive_country') active @endif"><a href="{{ url('commercial/setup/cash_incentive_country') }}"><i class="las la-folder-plus"></i>Cash Incentive Country</a></li>
                 <li><a href="{{ url('commercial/setup/setup') }}"><i class="las la-folder-plus"></i>Setup</a></li>
             </ul>
         </li>

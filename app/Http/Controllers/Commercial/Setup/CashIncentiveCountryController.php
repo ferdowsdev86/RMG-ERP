@@ -15,7 +15,7 @@ class CashIncentiveCountryController extends Controller
      */
     public function index()
     {
-        //
+        return view('commercial.setup.cash_incentive_country');
     }
 
     /**

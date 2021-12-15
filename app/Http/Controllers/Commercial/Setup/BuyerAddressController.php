@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Commercial\Setup;
 use App\Models\Commercial\Setup\BuyerAddress;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use DB;
 
 class BuyerAddressController extends Controller
 {
@@ -14,8 +15,13 @@ class BuyerAddressController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {
-        //
+    {   
+        $country = DB::table('mr_country')
+        ->select('cnt_id', 'cnt_name')
+        ->get();
+
+        // dd($country);
+        return view('commercial.setup.buyer_address',compact('country'));
     }
 
     /**

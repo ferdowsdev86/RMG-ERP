@@ -19,9 +19,12 @@ class BuyerAddressController extends Controller
         $country = DB::table('mr_country')
         ->select('cnt_id', 'cnt_name')
         ->get();
+        $buyer = DB::table('mr_buyer')
+        ->select('b_id', 'b_name')
+        ->get();
 
         // dd($country);
-        return view('commercial.setup.buyer_address',compact('country'));
+        return view('commercial.setup.buyer_address',compact('country','buyer'));
     }
 
     /**
@@ -42,7 +45,7 @@ class BuyerAddressController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        dd($request->all());
     }
 
     /**

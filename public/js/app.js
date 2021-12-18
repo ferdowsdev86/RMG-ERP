@@ -2301,33 +2301,41 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BankType",
   data: function data() {
     return {
       fields: {
-        acc_type_name: "",
-        country: ''
+        buyer: '',
+        country: '',
+        address: ''
       }
     };
   },
-  props: ['attributes'],
-  mounted: function mounted() {
-    console.log(this.attributes);
+  props: ['buyer', 'country'],
+  mounted: function mounted() {// console.log(this.buyer);
+    // console.log(this.country);
   },
   methods: {
     save: function save() {
       var _this = this;
 
       try {
-        axios.post('/commercial/setup/bank_account_type', this.fields).then(function (response) {
+        axios.post('/commercial/setup/buyer_address', this.fields).then(function (response) {
           if (response.data.type === 'success') {
             _this.fields = {
-              acc_type_name: ""
+              buyer: '',
+              country: '',
+              address: ''
             };
-          }
+          } // $.notify(response.data.message, response.data.type);
 
-          $.notify(response.data.message, response.data.type);
         });
       } catch (e) {
         console.log(e);
@@ -60734,9 +60742,58 @@ var render = function() {
                 [
                   _c("v-select", {
                     attrs: {
-                      options: _vm.attributes,
+                      options: _vm.buyer,
+                      label: "b_name",
+                      reduce: function(b_name) {
+                        return b_name.b_id
+                      },
+                      placeholder: "Select Buyer"
+                    },
+                    scopedSlots: _vm._u([
+                      {
+                        key: "option.b_id",
+                        fn: function(option) {
+                          return [
+                            _c(
+                              "div",
+                              {
+                                staticStyle: {
+                                  display: "flex",
+                                  "align-items": "baseline"
+                                }
+                              },
+                              [_c("p", [_vm._v(_vm._s(option.b_name))])]
+                            )
+                          ]
+                        }
+                      }
+                    ]),
+                    model: {
+                      value: _vm.fields.buyer,
+                      callback: function($$v) {
+                        _vm.$set(_vm.fields, "buyer", $$v)
+                      },
+                      expression: "fields.buyer"
+                    }
+                  }),
+                  _vm._v(" "),
+                  _c("label", { attrs: { for: "buyer" } }, [_vm._v(" Buyer ")])
+                ],
+                1
+              ),
+              _vm._v(" "),
+              _c(
+                "div",
+                { staticClass: "form-group has-required has-float-label" },
+                [
+                  _c("v-select", {
+                    attrs: {
+                      options: _vm.country,
                       label: "cnt_name",
-                      placeholder: "Start Time"
+                      reduce: function(cnt_name) {
+                        return cnt_name.cnt_id
+                      },
+                      placeholder: "Select Country"
                     },
                     scopedSlots: _vm._u([
                       {
@@ -60766,12 +60823,12 @@ var render = function() {
                     }
                   }),
                   _vm._v(" "),
-                  _c("label", { attrs: { for: "buyer" } }, [_vm._v(" Buyer ")])
+                  _c("label", { attrs: { for: "buyer" } }, [
+                    _vm._v(" Country ")
+                  ])
                 ],
                 1
               ),
-              _vm._v(" "),
-              _vm._m(1),
               _vm._v(" "),
               _c(
                 "div",
@@ -60782,30 +60839,25 @@ var render = function() {
                       {
                         name: "model",
                         rawName: "v-model",
-                        value: _vm.fields.acc_type_name,
-                        expression: "fields.acc_type_name"
+                        value: _vm.fields.address,
+                        expression: "fields.address"
                       }
                     ],
                     staticClass: "form-control",
                     attrs: {
                       type: "text",
                       id: "buyer_address",
-                      name: "prd_type_name",
                       placeholder: "Enter Bank Account type",
                       autocomplete: "off",
                       required: ""
                     },
-                    domProps: { value: _vm.fields.acc_type_name },
+                    domProps: { value: _vm.fields.address },
                     on: {
                       input: function($event) {
                         if ($event.target.composing) {
                           return
                         }
-                        _vm.$set(
-                          _vm.fields,
-                          "acc_type_name",
-                          $event.target.value
-                        )
+                        _vm.$set(_vm.fields, "address", $event.target.value)
                       }
                     }
                   }),
@@ -60835,7 +60887,7 @@ var render = function() {
       ])
     ]),
     _vm._v(" "),
-    _vm._m(2)
+    _vm._m(1)
   ])
 }
 var staticRenderFns = [
@@ -60846,30 +60898,6 @@ var staticRenderFns = [
     return _c("div", { staticClass: "panel-heading" }, [
       _c("h6", [_vm._v("Buyer Address")])
     ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "div",
-      { staticClass: "form-group has-required has-float-label" },
-      [
-        _c("input", {
-          staticClass: "form-control",
-          attrs: {
-            type: "text",
-            id: "country",
-            name: "prd_type_name",
-            placeholder: "Enter Bank Account type",
-            autocomplete: "off",
-            required: ""
-          }
-        }),
-        _vm._v(" "),
-        _c("label", { attrs: { for: "country" } }, [_vm._v(" Country ")])
-      ]
-    )
   },
   function() {
     var _vm = this

@@ -13,21 +13,27 @@
                             <div class="row">
                               <div class="col">
                                 <div class="form-group has-required has-float-label">
-                                  <v-select v-model="fields.country" :options="attributes" label="cnt_name" placeholder="Start Time">
-                                        <template slot="option.cnt_id" slot-scope="option">
+                                  <v-select v-model="fields.buyer" :options="buyer" label="b_name" :reduce="b_name=>b_name.b_id" placeholder="Select Buyer">
+                                        <template slot="option.b_id" slot-scope="option">
                                           <div style="display: flex; align-items: baseline">
-                                            <p>{{ option.cnt_name }}</p>
+                                            <p>{{ option.b_name }}</p>
                                           </div>
                                         </template>
                                       </v-select>
                                   <label for="buyer" > Buyer </label>
                                 </div>
                                 <div class="form-group has-required has-float-label">
-                                  <input type="text" id="country" name="prd_type_name" placeholder="Enter Bank Account type" class="form-control"  autocomplete="off" required/>
-                                  <label for="country" > Country </label>
+                                  <v-select v-model="fields.country" :options="country" label="cnt_name" :reduce="cnt_name=>cnt_name.cnt_id" placeholder="Select Country">
+                                        <template slot="option.cnt_id" slot-scope="option">
+                                          <div style="display: flex; align-items: baseline">
+                                            <p>{{ option.cnt_name }}</p>
+                                          </div>
+                                        </template>
+                                      </v-select>
+                                  <label for="buyer" > Country </label>
                                 </div>
                                 <div class="form-group has-required has-float-label">
-                                  <input type="text" id="buyer_address" name="prd_type_name" placeholder="Enter Bank Account type" class="form-control" v-model="fields.acc_type_name" autocomplete="off" required/>
+                                  <input type="text" id="buyer_address" placeholder="Enter Bank Account type" class="form-control" v-model="fields.address" autocomplete="off" required/>
                                   <label for="buyer_address" > Buyer Address </label>
                                 </div>
                               </div>
@@ -73,31 +79,35 @@ export default {
     data() {
         return {
             fields:{
-                acc_type_name:"",
-                country:''
+                buyer:'',
+                country:'',
+                address:''
             }
         };
     },
-    props: ['attributes'],
+    props: ['buyer','country'],
 
     mounted() {
-        console.log(this.attributes);
+        // console.log(this.buyer);
+        // console.log(this.country);
     },
     methods: {
        save(){
             
 
             try{
-                axios.post('/commercial/setup/bank_account_type', this.fields)
+                axios.post('/commercial/setup/buyer_address', this.fields)
                
                 .then(response => {
                        
                         if(response.data.type === 'success'){
                             this.fields={
-                                acc_type_name:""
+                                buyer:'',
+                                country:'',
+                                address:''
                             };
                         }
-                        $.notify(response.data.message, response.data.type);
+                        // $.notify(response.data.message, response.data.type);
                     })
             } catch (e){
                 console.log(e)

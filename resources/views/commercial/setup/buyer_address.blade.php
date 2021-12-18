@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <buyer-address :attributes="{{ json_encode($country) }}">
+        <buyer-address :buyer="{{ json_encode($buyer) }}" :country="{{ json_encode($country) }}" >
         <buyer-address/>
 
     </div>

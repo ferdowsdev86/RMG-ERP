@@ -35,7 +35,8 @@
         @endforeach
           <tr style="text-align:right; height:5px; border:1px solid whitesmoke; ">
             <td colspan="5"><b>Total :</b></td>
-            <th style="padding:0px;" scope="row">${{bn_money($total)}}</th>
+            <th style="padding:0px;" scope="row" >${{bn_money($total)}}</th>
+            <th  hidden id="pi_total_value">{{$total}}</th>
         </tr>
     </tbody>
 </table>

@@ -45,7 +45,7 @@
                                     <div class="row">
                                         <div class="col-3">
                                             <div class="form-group has-float-label ">
-                                                <input type="text" id="ref_no" name="ref_no" placeholder="ref_no" class="col-xs-12 form-control" autocomplete="off" />
+                                                <input type="text" id="ref_no" name="ref_no" placeholder="ref_no"  disabled class="col-xs-12 form-control" autocomplete="off" />
                                                 <label for="ref_no" > ref_no </label>
                                             </div>
 
@@ -57,6 +57,11 @@
                                             <div class="form-group has-float-label ">
                                                 <input type="text" id="cm_file_no" name="cm_file_no"  disabled placeholder="cm_file_no" class="col-xs-12 form-control" autocomplete="off" value="{{$PiMasterData->file_number}}-{{$PiMasterData->hr_unit_name}}-{{$PiMasterData->ship_mode}}"/>
                                                 <label for="cm_file_no" >File No. </label>
+                                            </div>
+
+                                            <div class="form-group has-float-label ">
+                                                <input type="text" id="hr_unit_name" name="hr_unit_name"  hidden placeholder="hr_unit_name" disabled class="col-xs-12 form-control" autocomplete="off" value="{{$PiMasterData->hr_unit_name}}-{{$PiMasterData->ship_mode}}"/>
+                                                <label for="hr_unit_name" >xx. </label>
                                             </div>
                                                    
 
@@ -90,7 +95,7 @@
 
 
                                             <div class="form-group has-float-label ">
-                                                <input type="number" id="lc_amount" name="lc_amount" placeholder="lc_amount" class="col-xs-12 form-control" autocomplete="off"  />
+                                                <input type="number" id="lc_amount" name="lc_amount" placeholder="lc_amount" class="col-xs-12 form-control" disabled autocomplete="off"  />
                                                 <label for="lc_amount" > lc_amount </label>
                                             </div>
 
@@ -216,33 +221,29 @@
 @push('js')
 <script type="text/javascript">
 
-var keep = '';
+    var keep = '';
 
-$(document).on('click','.supplier_pi_checkbox', function(){
-   
-    var val = [];
-    keep=[];
-    $('.supplier_pi_checkbox').each(function(i) {
-        if($(this).is(':checked')){
-            val[i] = $(this).attr('id');
-            keep[i] = $(this).attr('id');
-            // supplier_checkbox_value.push($(this).attr('id'));
-        }
+    $(document).on('click','.supplier_pi_checkbox', function(){
+
+        var val = [];
+        keep=[];
+        $('.supplier_pi_checkbox').each(function(i) {
+            if($(this).is(':checked')){
+                val[i] = $(this).attr('id');
+                keep[i] = $(this).attr('id');
+            }
+        });
+        // console.log(keep)
+        PiItemGet(val);   
     });
-    // console.log(keep)
-    PiItemGet(val);   
-    
-    
-});
 
 
 
-function PiItemGet(id = null) {
-     // console.log(id.length);    
-    if (id.length===0){
-        $('#tabledata').html(loaderContent);  
-        $('#tabledata').html('');
-    }
+    function PiItemGet(id = null) {
+        if (id.length===0){
+            $('#tabledata').html(loaderContent);  
+            $('#tabledata').html('');
+        }
         else{
             $('#tabledata').html(loaderContent);
             $.ajax({
@@ -250,14 +251,13 @@ function PiItemGet(id = null) {
                 url: '{{url("commercial/import/pi/show-form-pi-dtl-data")}}',           
                 data:{
                     'id':id,
-                     // 'id':$('#unit1').val(),
                 },
                 success:function(data){
                     $('#tabledata').html(data);
                 }
             });
+        }
     }
-}
 
 
 
@@ -284,40 +284,49 @@ function PiItemGet(id = null) {
 
 
     function btn_save(id = null) {
-// $('#tabledata').html(loaderContent);
-// console.log(keep);
-$.ajax({
-    type:'post',  
-    url: '{{url("commercial/import/pi/save-form-pi-for-data")}}',   
-    data:{
-        '_token': '{{csrf_token()}}',
-        'supplier_sup_id':$('#supplier_sup_id').val(),
-        'shipment_date':$('#shipment_date').val(),
-        'remarks':$('#remarks').val(),
-        'ref_no':$('#ref_no').val(),
-        'period_id':$('#period_id').val(),
-        'payment_type_id':$('#payment_type_id').val(),
-        'lca_no':$('#lca_no').val(),
-        'lc_type_id':$('#lc_type_id').val(),
-        'lc_status':$('#lc_status').val(),
-        'lc_amount':$('#lc_amount').val(),
-        'interest_flag':$('#interest_flag').val(),
-        'insurance_no':$('#insurance_no').val(),
-        'inco_term_id':$('#inco_term_id').val(),
-        'from_date_id':$('#from_date_id').val(),
-        'file_id':$('#file_id').val(),
-        'expiry_date':$('#expiry_date').val(),
-        'currency_id':$('#currency_id').val(),
-        'keep':keep,
-    },
-    success:function(data){
-        console.log(data);
-// $.notify(data.msg, data.type)
-// if (data.type=='success') {
-// }
-}
-});
-}
+         if (keep.length===0){
+            $.notify('Please select a pi..','error');
+         }else{
+        $.ajax({
+            type:'post',  
+            url: '{{url("commercial/import/pi/save-form-pi-for-data")}}',   
+            data:{
+                '_token': '{{csrf_token()}}',
+                'supplier_sup_id':$('#supplier_sup_id').val(),
+                'shipment_date':$('#shipment_date').val(),
+                'remarks':$('#remarks').val(),
+                'ref_no':$('#ref_no').val(),
+                'period_id':$('#period_id').val(),
+                'payment_type_id':$('#payment_type_id').val(),
+                'lca_no':$('#lca_no').val(),
+                'lc_type_id':$('#lc_type_id').val(),
+                'lc_status':$('#lc_status').val(),
+                'lc_amount':$('#lc_amount').val(),
+                'interest_flag':$('#interest_flag').val(),
+                'insurance_no':$('#insurance_no').val(),
+                'inco_term_id':$('#inco_term_id').val(),
+                'from_date_id':$('#from_date_id').val(),
+                'file_id':$('#file_id').val(),
+                'expiry_date':$('#expiry_date').val(),
+                'currency_id':$('#currency_id').val(),
+                'keep':keep,
+                'hr_unit_name':$('#hr_unit_name').val(),
+                'cover_date':$('#cover_date').val(),
+                'pi_total_value':$('#pi_total_value').html()
+            },
+                success:function(data){
+                    // console.log(data);
+                $.notify(data.msg, data.type)
+                if (data.type=='success') {
+                $.notify(data.msg, data.type)
+                window.location.href='{{ url("commercial/import/pi/pi-forwarding-edit")}}'+'/'+data.last_id;
+                }
+            }
+        });
+    }
+    }
+
+
 </script>
 @endpush
 @endsection

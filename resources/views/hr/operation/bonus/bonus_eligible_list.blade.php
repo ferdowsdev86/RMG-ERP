@@ -6,11 +6,11 @@
 		@if(!isset($input['selected']))
 		<div class="row">
 			<div class="col-sm-3">
-				<button class="btn btn-sm btn-danger" id="back-button" data-toggle="tooltip" data-placement="top" title="" data-original-title="Back to bous rule" title="back">
-					<i class="fa fa-arrow-left"></i></button>
+				<a class="btn btn-sm btn-danger" id="back-button" data-toggle="tooltip" data-placement="top" title="Back" data-original-title="Back to bous rule">
+					<i class="fa fa-arrow-left"></i></a>
 				
-				<button class="btn btn-sm btn-primary hidden-print" onclick="printDiv('content_list_section')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" ><i class="las la-print"></i> </button>
-				<a href='{{ url("hr/operation/bonus-process?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" ><i class="fa fa-file-excel-o"></i></a>
+				<a class="btn btn-sm btn-primary hidden-print" onclick="printDiv('content_list_section')" data-toggle="tooltip" data-placement="top" title="Print" data-original-title="Print Report" ><i class="las la-print"></i> </a>
+				<a href='{{ url("hr/operation/bonus-process?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="Excel" data-original-title="Excel Download" ><i class="fa fa-file-excel-o"></i></a>
 			</div>
 			<div class="col-sm-2">
 				<div class="form-group has-float-label select-search-group">
@@ -59,10 +59,10 @@
                     </div>
                     <div class="col-3 pl-0">
                       <div class="text-right">
-                        <a class="btn view grid_view no-padding text-white" data-toggle="tooltip" data-placement="top" title="" data-original-title="Summary Report View" id="1">
+                        <a class="btn view grid_view no-padding text-white" data-toggle="tooltip" data-placement="top" title="Summary Report View" data-original-title="Summary Report View" id="1">
                           <i class="las la-th-large @if($input['report_format'] == 1) btn-primary @endif"></i>
                         </a>
-                        <a class="btn view list_view no-padding " data-toggle="tooltip" data-placement="top" title="" data-original-title="Details Report View" id="0">
+                        <a class="btn view list_view no-padding " data-toggle="tooltip" data-placement="top" title="Details Report View" data-original-title="Details Report View" id="0">
                           <i class="las la-list-ul @if($input['report_format'] == 0) btn-primary @endif"></i>
                         </a>
                         

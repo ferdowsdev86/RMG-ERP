@@ -1,3 +1,6 @@
 window.Vue = require('vue');
 
 Vue.component('aminul', require('./../components/Commercial/Dashboard.vue').default);
+Vue.component('bank-type', require('./../components/Commercial/Setup/BankType.vue').default);
+Vue.component('btb-from-date', require('./../components/Commercial/Setup/BtbFromDate.vue').default);
+Vue.component('buyer-address', require('./../components/Commercial/Setup/BuyerAddress.vue').default);

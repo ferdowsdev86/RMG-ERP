@@ -1489,6 +1489,7 @@ Route::get('hr/setup/bonus_type_edit', 'Hr\Setup\BonusTypeController@editDataFet
 Route::post('hr/setup/bonus_type_update', 'Hr\Setup\BonusTypeController@entryUpdate');
 Route::get('hr/setup/bonus_type_delete/{id}', 'Hr\Setup\BonusTypeController@entryDelete');
 
+
 //----Employee Bonus
 Route::get('hr/operation/employee_bonus', 'Hr\Operation\EmployeeBonusController@index');
 Route::post('hr/operation/employee_bonus_save', 'Hr\Operation\EmployeeBonusController@entrySave');

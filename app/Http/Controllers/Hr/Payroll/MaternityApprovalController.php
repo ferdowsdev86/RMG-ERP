@@ -8,7 +8,7 @@ use App\Models\Hr\MaternityLeave;
 use App\Notifications\Hr\EmployeeNotification;
 use App\User;
 use Carbon\Carbon;
-use DB;
+use DB,Cache;
 use Illuminate\Http\Request;
 
 class MaternityApprovalController extends Controller
@@ -214,7 +214,7 @@ class MaternityApprovalController extends Controller
             if(count($update) > 0){
                 $this->buildUpdateQuery('hr_employee_approval', $update);
             }
-            
+            Cache::forget('maternity_approval_count');
             DB::commit();
             return response([
                 'msg' => 'Successfully Proceeded for Approval!',
@@ -305,6 +305,7 @@ class MaternityApprovalController extends Controller
                 $getBenefit->update(['complete_status' => 1]);
                 $response['message'] = 'Re process done!';
             }
+            Cache::forget('maternity_approval_count');
             DB::commit();
             return $response;
         } catch (\Exception $e) {

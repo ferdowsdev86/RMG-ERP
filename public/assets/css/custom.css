@@ -26,6 +26,9 @@ p.search-title{
     margin:10px 0;
     color: rgba(8, 155, 171, 1);
 }
+.icon-28{
+    font-size: 28px;
+}
 .pricing-box:hover{
     cursor: pointer;
 }
@@ -1562,5 +1565,12 @@ color:#2fa360 ;
 .icon-color-delete {
     color: #f81010;
     }
+.navbar-list li .iq-sub-dropdown .iq-sub-card:hover{
+    background: #daf0f3;
+}
+.nav-item span.dots {
+    top: 2px;
+    right: 16px;
+}
 
 

@@ -9,7 +9,7 @@ use App\Models\Hr\Benefits;
 use App\Repository\Hr\EmployeeRepository;
 use App\Repository\Hr\SalaryRepository;
 use Carbon\Carbon;
-use DB, DataTables;
+use DB, DataTables, DateInterval, DatePeriod;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -358,25 +358,132 @@ class SalaryReportController extends Controller
         
     }
 
-    // public function summeryReport(Request $request)
-    // {
-    //     $getSalary = $this->salary->getSalaryByMonth($request);
-    //     if(count($getSalary) > 0){
-    //         $getEmployee = collect($this->employee->getEmployeeByAssociateId(['associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact']))->keyBy('associate_id');
-    //         $dataRow = $this->salary->getSalaryByFilter($request, $getSalary, $getEmployee);
-            
-    //         $dataRow = collect($dataRow)->sortByDesc(function ($salary, $key) {
-    //                     return $salary->grade_sequence.$salary->gross;
-    //                 })->all();
-    //         $getSalary = $this->employee->getEmployeeByFilterAll($request, $dataRow);
-    //     }
+    public function singleRange(Request $request)
+    {
+        $input = $request->all();
+        // return $input;
+        try {
+            $getSalary = DB::table('hr_monthly_salary')
+                ->select('hr_monthly_salary.*', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'))
+                ->where('as_id', $input['as_id'])
+                ->whereBetween(DB::raw("CONCAT(year,'-',month)"), [$input['form_date'], $input['to_date']])
+                ->whereIn('unit_id', auth()->user()->unit_permissions())
+                ->whereIn('location_id', auth()->user()->location_permissions())
+                ->orderBy('gross', 'desc')
+                ->get();
+            $getEmployee = DB::table('hr_as_basic_info')->select('associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact')->where('associate_id', $input['as_id'])->get()->keyBy('associate_id');
+            $input['year_month'] = $input['form_date'];
+            $dataRow = $this->salary->getSalaryByFilter($input, $getSalary, $getEmployee);
 
-    //     $result = $this->salary->getSalaryReport($request, $getSalary);
-    //     if(isset($request->export)){
-    //         $filename = 'Salary Report - ';
-    //         $filename .= '.xlsx';
-    //         return Excel::download(new SalarySheetExport($result, 'summery_report'), $filename);
-    //     }
-    //     return view('hr.reports.salary_summery.report', $result)->render();
-    // }
+            $getEmpIds = collect($getSalary)->pluck('as_id');
+            $per_page = $request->perpage??6;
+            $com['salaryList'] = collect($getSalary)
+                            ->groupBy('as_unit_id',true)
+                            ->map(function($q) use ($per_page){
+                                return collect($q)->groupBy('as_location',true)
+                                ->map(function($p) use ($per_page) {
+                                    return collect($p)->chunk($per_page);
+                                });
+                            })
+                            ->all();
+            $com['sum'] = $this->salary->makeSummarySalary($getSalary);
+
+            // employee bangla name
+            $com['empBangla'] = DB::table('hr_employee_bengali')
+            ->whereIn('hr_bn_associate_id', $getEmpIds)
+            ->pluck('hr_bn_associate_name', 'hr_bn_associate_id');
+
+            $com['unit']        = unit_by_id();
+            $com['location']    = location_by_id();
+            $com['line']        = line_by_id();
+            $com['floor']       = floor_by_id();
+            $com['department']  = department_by_id();
+            $com['designation'] = designation_by_id();
+            $com['section']     = section_by_id();
+            $com['subSection']  = subSection_by_id();
+            $com['area']        = area_by_id();
+
+            $from_date = date('Y-m-d', strtotime($input['form_date'].'-01'));
+            $to_date = date('Y-m-d', strtotime($input['to_date'].'-01'));
+            $from_month   = new \DateTime($from_date);
+            $to_month     = new \DateTime($to_date);
+            $to_month->modify("+1 month");
+            
+            $interval = DateInterval::createFromDateString('1 month');
+            $period   = new DatePeriod($from_month, $interval, $to_month);
+
+            $getAddDeduct = DB::table('hr_salary_add_deduct')
+                    ->select('*', DB::raw("CONCAT(year,'-',month) as month_year"))
+                    ->where('associate_id', $input['as_id'])
+                    ->whereBetween(DB::raw("CONCAT(year,'-',month)"), [$input['form_date'], $input['to_date']])
+                    ->get()
+                    ->groupBy('month_year', true);
+
+            $salaryIncrement = DB::table('hr_increment')
+                    ->select('associate_id','increment_amount', DB::raw("DATE_FORMAT(effective_date, '%Y-%m') month_year"))
+                    ->where('associate_id', $input['as_id'])
+                    ->whereBetween('effective_date',[$from_date, $to_date])
+                    ->get()
+                    ->groupBy('month_year', true);
+
+            $salaryAdjust = DB::table('hr_salary_adjust_master AS m')
+                ->select(DB::raw("concat(IFNULL(d.date, ''),' ',IFNULL(d.comment, '')) as data"),'m.associate_id','d.*', DB::raw("CONCAT(m.year,'-',m.month) as month_year"))
+                ->where('m.associate_id', $input['as_id'])
+                ->whereBetween(DB::raw("CONCAT(m.year,'-',m.month)"), [$input['form_date'], $input['to_date']])
+                ->leftjoin('hr_salary_adjust_details AS d', 'm.id', 'd.salary_adjust_master_id')
+                ->get()
+                ->groupBy('month_year', true);
+
+            $view = '';
+            foreach ($period as $dt) {
+                $yearMonthDay = $dt->format("Y-m-d");
+                $yearMonth = date('Y-m', strtotime($yearMonthDay));
+                $year = date('Y', strtotime($yearMonthDay));
+                $month = date('m', strtotime($yearMonthDay));
+                $firstDateMonth = date('Y-m-d', strtotime($yearMonthDay));
+                $lastDateMonth = date('Y-m-t', strtotime($firstDateMonth));
+                $salary = collect($getSalary)->where('year', $year)->where('month', $month)->all();
+                if(count($salary) > 0){
+                    $com['salaryList'] = collect($salary)
+                            ->groupBy('as_unit_id',true)
+                            ->map(function($q) use ($per_page){
+                                return collect($q)->groupBy('as_location',true)
+                                ->map(function($p) use ($per_page) {
+                                    return collect($p)->chunk($per_page);
+                                });
+                            })
+                            ->all();
+                    $com['sum'] = $this->salary->makeSummarySalary($salary);
+
+                    // salary adjust
+                    $com['salaryAddDeduct'] = [];
+                    $com['salaryIncrement'] = [];
+                    $com['salaryAdjust'] = [];
+                    if(count($getAddDeduct[$yearMonth]??[]) > 0){
+                        $com['salaryAddDeduct'][$input['as_id']] = $getAddDeduct[$yearMonth]??[];
+                    }
+                    if(count($salaryIncrement[$yearMonth]??[]) > 0){
+                        $com['salaryIncrement'][$input['as_id']] = $salaryIncrement[$yearMonth]??[];
+                    }
+
+                    // salary adjustment
+                    if(count($salaryAdjust[$yearMonth]??[]) > 0){ 
+                        $com['salaryAdjust'][$input['as_id']] = collect($salaryAdjust[$yearMonth]->toArray()??[])->groupBy('type')->map(function($p){
+                                $s = (object) array();
+                                $s->sum = collect($p)->sum('amount');
+                                $s->days = implode(',', collect($p)->pluck('data')->toArray());
+                                return $s;
+                            });
+                    }
+                    $input['year_month'] = $yearMonth;
+                    $com['input'] = $input;
+                    $view .= view('hr.operation.salary.disbursed', $com)->render();
+                }
+            }
+                
+            return response(['type'=>'success', 'view' => $view]);
+        } catch (\Exception $e) {
+            return response(['type'=>'error', 'msg' => $e->getMessage()]);
+        }
+    }
 }

@@ -37,6 +37,11 @@ use Yajra\Datatables\Datatables;
 
 class EmployeeController extends Controller
 {
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+    }
+
     public function showEmployeeForm()
     {
         //ACL::check(["permission" => "hr_recruitment_employer_add"]);
@@ -997,8 +1002,10 @@ class EmployeeController extends Controller
 
     public function show(Request $request)
     {
-        //ACL::check(["permission" => "hr_recruitment_employer_list"]);
-        #-----------------------------------------------------------#
+        if(request()->is('profile')){
+            $request = new Request();
+            $request->associate_id = auth()->user()->associate_id;
+        }
 
         if (!empty($request->associate_id))
         {
@@ -1011,49 +1018,43 @@ class EmployeeController extends Controller
             // $info = Employee::where('associate_id', $request->associate_id)->first();
             $per_complete = $this->getCompleteInfo($request->associate_id);
 
-
             $loans = DB::table("hr_loan_application")
                 ->select(
-                "*",
-                DB::raw("
-                    CASE
-                        WHEN hr_la_status = '0' THEN 'Applied'
-                        WHEN hr_la_status = '1' THEN 'Approved'
-                        WHEN hr_la_status = '2' THEN 'Declined'
-                    END AS hr_la_status
-                ")
-            )
-            ->where("hr_la_as_id", $request->associate_id)
-            ->get();
+                    "*",
+                    DB::raw("
+                        CASE
+                            WHEN hr_la_status = '0' THEN 'Applied'
+                            WHEN hr_la_status = '1' THEN 'Approved'
+                            WHEN hr_la_status = '2' THEN 'Declined'
+                        END AS hr_la_status
+                    ")
+                )
+                ->where("hr_la_as_id", $request->associate_id)
+                ->get();
 
-            $month  = date('m');
-            $year   = date('Y');
-            $day    = date('d');
-            $day    = (int)$day;
+            $month = date('m');
+            $year  = date('Y');
+            $day   = date('d');
+            $day   = (int)$day;
 
-            $shiftRoaster = ShiftRoaster::where([
+            $roasterShift = ShiftRoaster::select('day_'.$day)
+            ->where([
                 'shift_roaster_associate_id' => $request->associate_id,
                 'shift_roaster_year' => (int)$year,
                 'shift_roaster_month' => (int)$month
-            ])->first();
+            ])->pluck('day_'.$day)->first()??null;
+            
+            //get today status
 
-            $roasterShift = null;
-            if($shiftRoaster) {
-                $roasterShift = 'day_'.$day;
-                $roasterShift = $shiftRoaster->$roasterShift;
-            }
+            $tableName = get_att_table($info->hr_unit_id);
+            $tableName = $tableName.' AS a';
 
-            //get todays status
-
-            $tableName    = $this->getTableName($info->hr_unit_id);
-            $daystart=date('Y-m-d')." 00:00:00";
-            $dayend=date('Y-m-d')." 23:59:59";
             $status=[];
-            $attend = DB::table($tableName)->where('as_id',$info->as_id)
-                          ->whereBetween('in_time',[$daystart,$dayend])
-                          ->leftJoin("hr_shift AS s", "a.hr_shift_code", "=", "s.hr_shift_code")
-                          ->first();
-
+            $attend = DB::table($tableName)
+                    ->select('in_time')
+                    ->where('as_id',$info->as_id)
+                    ->where('in_date', date('Y-m-d'))
+                    ->first();
 
             if($attend != null){
                 $status=[
@@ -1062,29 +1063,26 @@ class EmployeeController extends Controller
                 ];
             }else{
                 $leave = DB::table('hr_leave')
-                        ->where('leave_ass_id', $info->associate_id)
-                        ->where('leave_from','<=', date('Y-m-d'))
-                        ->where('leave_to','>=', date('Y-m-d'))
-                        ->where('leave_status','1')
-                        ->first();
+                    ->select('leave_type')
+                    ->where('leave_ass_id', $info->associate_id)
+                    ->where('leave_from','<=', date('Y-m-d'))
+                    ->where('leave_to','>=', date('Y-m-d'))
+                    ->where('leave_status','1')
+                    ->first();
 
-                    //return $leave;
-                    if($leave !=null){
-                        $status=[
-                            'status'=> 2,
-                            'type' => $leave->leave_type
-                        ];
-                    }
-                    else{
-                        $status=[
-                            'status'=> 0
-                        ];
-                    }
-
+                //return $leave;
+                if($leave !=null){
+                    $status=[
+                        'status'=> 2,
+                        'type' => $leave->leave_type
+                    ];
+                }
+                else{
+                    $status=[
+                        'status'=> 0
+                    ];
+                }
             }
-
-            //return $status;
-
 
             $leaves = DB::table('hr_leave')
                 ->select(
@@ -1104,35 +1102,9 @@ class EmployeeController extends Controller
                 ->orderBy('year', 'DESC')
                 ->get();
 
-
-
             //Earned Leave Calculation
 
             $earnedLeaves = get_earned_leave($leaves,$info->as_id,$info->associate_id,$info->as_unit_id);
-
-            //dd($leavesForEarned);
-
-
-            //dd($earnedLeaves);
-
-            $information = DB::table("hr_as_basic_info AS b")
-            ->select(
-              "b.as_id AS id",
-              "b.associate_id AS associate",
-              "b.as_name AS name",
-              "b.as_doj AS doj",
-              "u.hr_unit_id AS unit_id",
-              "u.hr_unit_name AS unit",
-              "s.hr_section_name AS section",
-              "d.hr_designation_name AS designation"
-            )
-            ->leftJoin("hr_unit AS u", "u.hr_unit_id", "=", "b.as_unit_id")
-            ->leftJoin("hr_section AS s", "s.hr_section_id", "=", "b.as_section_id")
-            ->leftJoin("hr_designation AS d", "d.hr_designation_id", "=", "b.as_designation_id")
-            ->where("b.associate_id", "=", $request->associate_id)
-            ->first();
-            //earned leave
-
 
             $records = DB::table('hr_dis_rec AS r')
                 ->select(
@@ -1187,57 +1159,45 @@ class EmployeeController extends Controller
 
             //check current station
             $station= DB::table('hr_station AS s')
-                        ->where('s.associate_id', $request->associate_id)
-                        ->whereDate('s.start_date', "<=", date('Y-m-d'))
-                        ->orWhereDate('s.end_date', ">=", date("Y-m-d"))
-                        ->select([
-                            "s.associate_id",
-                            "s.changed_floor",
-                            "s.changed_line",
-                            "s.start_date",
-                            "s.updated_by",
-                            "s.end_date",
-                            "f.hr_floor_name",
-                            "l.hr_line_name",
-                            "u.name"
-                        ])
-                        ->leftJoin('hr_floor AS f', 'f.hr_floor_id', 's.changed_floor')
-                        ->leftJoin('hr_line AS l', 'l.hr_line_id', 's.changed_line')
-                        ->leftJoin('users AS u', 'u.id', 's.created_by')
-                        ->first();
-            
-
-        $getSalaryList      = HrMonthlySalary::where('as_id', $request->associate_id)
-                            ->where('year',date('Y'))
+                    ->where('s.associate_id', $request->associate_id)
+                    ->whereDate('s.start_date', "<=", date('Y-m-d'))
+                    ->orWhereDate('s.end_date', ">=", date("Y-m-d"))
+                    ->select([
+                        "s.associate_id",
+                        "s.changed_floor",
+                        "s.changed_line",
+                        "s.start_date",
+                        "s.updated_by",
+                        "s.end_date",
+                        "f.hr_floor_name",
+                        "l.hr_line_name",
+                        "u.name"
+                    ])
+                    ->leftJoin('hr_floor AS f', 'f.hr_floor_id', 's.changed_floor')
+                    ->leftJoin('hr_line AS l', 'l.hr_line_id', 's.changed_line')
+                    ->leftJoin('users AS u', 'u.id', 's.created_by')
+                    ->first();
+            // assessment section
+            $getAssessment = DB::table('hr_assessment')
+                            ->where('associate_id', $info->associate_id)
+                            ->orderBy('id', 'desc')
                             ->get();
-        $getEmployee        = Employee::getEmployeeAssociateIdWise($request->associate_id);
-        $title              = 'Unit : '.($getEmployee->unit != null?$getEmployee->unit['hr_unit_name_bn']:'').' - Location : '.($getEmployee->location != null?$getEmployee->location['hr_unit_name_bn']:'');
-        $pageHead['current_date']   = date('d-m-Y');
-        $pageHead['current_time']   = date('H:i');
-        $pageHead['pay_date']       = '';
-        $pageHead['unit_name']      = $getEmployee->unit['hr_unit_name_bn']??'';
-        $pageHead['for_date']       = 'Jan, '.date('Y').' - '.date('M, Y');
-        $pageHead['floor_name']     = ($getEmployee->floor != null?$getEmployee->floor['hr_floor_name_bn']:'');
 
-        $pageHead = (object) $pageHead;
             return view('hr.recruitment.employee', compact(
-                'info',
-                'loans',
-                'leaves',
-                'earnedLeaves',
-                'records',
-                'promotions',
-                'increments',
-                'educations',
-                "station",
-                'getSalaryList',
-                'title',
-                'pageHead',
-                'status',
-                'per_complete',
-                'getEmployee',
-                'roasterShift'
-            ));
+                    'info',
+                    'loans',
+                    'leaves',
+                    'earnedLeaves',
+                    'records',
+                    'promotions',
+                    'increments',
+                    'educations',
+                    "station",
+                    'status',
+                    'per_complete',
+                    'roasterShift',
+                    'getAssessment'
+                ));
         }
         else
         {
@@ -1392,19 +1352,6 @@ class EmployeeController extends Controller
 
         $pageHead = (object) $pageHead;
 
-            /*return view('hr.recruitment.employee', compact(
-                'info',
-                'loans',
-                'leaves',
-                'records',
-                'promotions',
-                'increments',
-                'educations',
-                "station",
-                'getSalaryList',
-                'title',
-                'pageHead'
-            ));*/
             $pdf = PDF::loadView('hr.recruitment.pdf_employee', [
                 'info'           =>$info,
                 'loans'          =>$loans,
@@ -1880,6 +1827,7 @@ class EmployeeController extends Controller
                 'b.temp_id',
                 'b.as_pic',
                 'b.as_gender',
+                'b.as_unit_id',
                 'u.hr_unit_name',
                 'u.hr_unit_name_bn',
                 'u.hr_unit_logo',

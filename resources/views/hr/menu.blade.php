@@ -37,9 +37,9 @@
                <a href="{{ url('/hr/recruitment/recruit') }}"><i class="las la-list-ol"></i>Recruit List</a>
             </li>
             @endif
-            @if($user->can('Recruitment Migration HR') || $user->can('Recruitment Migration Management') || $user->hasRole('Super Admin'))
+            {{-- @if($user->can('Recruitment Migration HR') || $user->can('Recruitment Migration Management') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'recruitment-approval-process') active @endif"><a href="{{ url('hr/recruitment/recruit-approval') }}"><i class="las la-radiation-alt"></i>Recruitment Approval</a></li>
-            @endif
+            @endif --}}
             @if($user->can('New Recruit') || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'recruitment' && $segment3=='files') active @endif">
                <a  href="{{ url('/hr/recruitment/files') }}"><i class="las la-user-plus"></i> Employee Files</a>
@@ -116,11 +116,11 @@
                <a href="{{ url('hr/employee/assessment') }}"><i class="las la-gifts"></i> Assessment</a>
             </li>
             @endif
-            @if($user->canany(['Assessment Approval HR']) || $user->hasRole('Super Admin'))
+            {{-- @if($user->canany(['Assessment Approval HR']) || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'assessment-approval') active @endif">
                <a href="{{ url('hr/employee/assessment-approval') }}"><i class="las la-gifts"></i> Assessment Approval</a>
             </li>
-            @endif
+            @endif --}}
             @if($user->canany(['Cost Distribution']) || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'cost-mapping') active @endif">
                <a href="{{ url('hr/employee/cost-mapping') }}"><i class="las la-gifts"></i> Cost Distribution</a>

@@ -39,7 +39,7 @@
         <div class="iq-card1 iq-card-block iq-card-stretch iq-card-height">
             <div class="iq-card1-body pb-0">
                <div class="row"> 
-                    <div class="col-sm-12">
+                    {{-- <div class="col-sm-12">
                         <div class="iq-card">
                             <div class="iq-card-body bg-primary rounded pt-2 pb-2 pr-2">
                                <div class="d-flex align-items-center justify-content-between">
@@ -50,7 +50,7 @@
                                </div>
                             </div>
                         </div>
-                    </div> 
+                    </div> --}} 
                       
                     <div class="col-lg-12">
                      <div class="iq-card1">
@@ -61,7 +61,7 @@
                               <div class="container-fluid p-0">
                                   <div class="row">
                                       <div class="col-md-3">
-                                        <a href="{{ url('hr/approval/process/5') }}" class="">
+                                        <a class="approval" href="{{ url('hr/approval/process/5') }}" data-count="{{ $typeWiseCount[5]??0 }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
                                               <div class="feature-i iq-bg-danger">
                                                 <i class="las la-user-times"></i>
@@ -74,7 +74,7 @@
                                         </a>
                                       </div>
                                       <div class="col-md-3 ">
-                                        <a href="{{ url('hr/approval/process/2') }}" class="">
+                                        <a class="approval" href="{{ url('hr/approval/process/2') }}" data-count="{{ $typeWiseCount[2]??0 }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                             <div class="feature-i iq-bg-primary">
                                               <i class="las la-user-minus"></i>
@@ -88,7 +88,7 @@
                                       </div>
                                       
                                       <div class="col-md-3 ">
-                                        <a href="{{ url('hr/approval/process/6') }}" class="">
+                                        <a class="approval" href="{{ url('hr/approval/process/6') }}" data-count="{{ $maternityCount??0 }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                             <div class="feature-i iq-bg-warning">
                                               <i class="las la-female"></i>
@@ -100,39 +100,10 @@
                                           </div>
                                         </a>
                                       </div>
-                                    {{-- @if($user->can('Attendance Summary Report'))
-                                    <div class="col-md-3 ">
-                                        <a href="{{ url('hr/employee/assessment-approval') }}">
-                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
-                                              <div class="feature-i iq-bg-info">
-                                                <i class="las la-user-plus"></i>
-                                              </div>
-                                              <div class="feature-icon">
-                                                  <h5>Recruitment Approval</h5>
-                                                  <span class="text-xs text-gray-600">Pending: 0</span>
-                                              </div>
-                                          </div>
-                                        </a>
-                                      </div>
-                                      @endif
-                                      @if($user->can('Attendance Report'))
-                                      <div class="col-md-3 ">
-                                        <a href="{{ url('hr/employee/assessment-approval') }}">
-                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                              <div class="feature-i iq-bg-success">
-                                                <i class="las la-user-tag"></i>
-                                              </div>
-                                              <div class="feature-icon">
-                                                  <h5>Assessment Approval</h5>
-                                                  <span class="text-xs text-gray-600">Pending: 0</span>
-                                              </div>
-                                          </div>
-                                        </a>
-                                      </div>
-                                      @endif --}}
+                                    
                                       @if($user->can('Attendance Summary Report'))
                                       <div class="col-md-3 ">
-                                        <a href="{{ url('hr/approval/process/leave') }}">
+                                        <a class="approval" href="{{ url('hr/approval/process/leave') }}" data-count="{{ $leaveCount }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                               <div class="feature-i iq-bg-warning">
                                                 <i class="las la-user-injured"></i>
@@ -145,6 +116,36 @@
                                         </a>
                                       </div>
                                       @endif
+                                      @if($user->can('Recruitment Migration HR') || $user->can('Recruitment Migration Management'))
+                                      <div class="col-md-3 ">
+                                        <a class="approval" href="{{ url('hr/approval/process/recruitment') }}" data-count="{{ $recruitCount }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i iq-bg-success">
+                                                <i class="las la-user-plus"></i>
+                                              </div>
+                                              <div class="feature-icon">
+                                                  <h5>Recruitment</h5>
+                                                  <span class="text-xs text-gray-600">Pending: {{ $recruitCount }}</span>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                      @endif
+                                      @if($user->canany(['Assessment Approval HR']) || $user->hasRole('Super Admin'))
+                                      <div class="col-md-3 ">
+                                        <a class="approval" href="{{ url('hr/approval/process/assessment') }}" data-count="{{ $assessmentCount }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i iq-bg-info">
+                                                <i class="las la-user-shield"></i>
+                                              </div>
+                                              <div class="feature-icon">
+                                                  <h5>Assessment</h5>
+                                                  <span class="text-xs text-gray-600">Pending: {{ $assessmentCount }}</span>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                      @endif
                                   </div>
                                 </div>
                             </section>
@@ -152,11 +153,22 @@
                         </div>
                      </div>
                     </div>
-                    
                </div>
             </div>
          </div>
       </div>
    </div>
-   
+@push('js')
+  <script>
+    $(document).on('click', '.approval', function(event) {
+      event.preventDefault();
+      var count = $(this).data('count');
+      if(count > 0){
+        window.location.href = $(this).attr('href');
+      }else{
+        $.notify('No Padding Data Found!');
+      }
+    });
+  </script>
+@endpush
 @endsection

@@ -12,7 +12,7 @@ use App\Models\Hr\SalaryAdjustDetails;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Repository\Hr\AttendanceRepository;
 use Carbon\Carbon;
-use DB;
+use DB, Cache;
 
 class LeaveRepository 
 {
@@ -483,7 +483,7 @@ class LeaveRepository
             }else{
                 $msg = 'Leave month activity close!, Please contact HR';
             }
-
+            Cache::forget('leave_approval_count');
             DB::commit();
             return (['type'=>'success', 'msg'=>$msg]);
         } catch (\Exception $e) {

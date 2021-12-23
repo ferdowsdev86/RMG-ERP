@@ -21,6 +21,7 @@
     .feature-effect-box .feature-i i{ font-size: 25px;}
     .feature-effect-box .feature-icon { display: inline-block; }
     .title-box { margin-bottom: 30px;}
+    .speciality-list{height: 280px; overflow: auto;}
   </style>
 @endpush
    @php $user = auth()->user(); @endphp
@@ -31,11 +32,11 @@
                <div class="iq-card-body">
                   <div class="user-details-block">
                      <div class="user-profile text-center">
-                        @if($user->employee)
-                        <img src='{{ $user->employee['as_pic'] != null?asset($user->employee['as_pic'] ):($user->employee['as_gender'] == 'Female'?asset('assets/images/user/1.jpg'):asset('assets/images/user/09.jpg')) }}' class="avatar-130 img-fluid" alt="{{ $user->name }}" onError='this.onerror=null;this.src="{{ ($user->employee['as_gender'] == 'Female'?asset('assets/images/user/1.jpg'):asset('assets/images/user/09.jpg')) }}";'>
-                        @else
-                           <img class="avatar-130 img-fluid" src="{{ asset('assets/images/user/09.jpg') }} ">
-                         @endif
+                        @php
+                            $image = emp_profile_picture($user->employee);
+                        @endphp
+                        <img class="avatar-130 img-fluid" src="{{ asset($image) }} ">
+                        
                      </div>
                      <div class="text-center mt-3">
                         <h4><b>{{ $user->name }}</b></h4>

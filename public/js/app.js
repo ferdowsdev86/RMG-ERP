@@ -3046,7 +3046,7 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _Report__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Report */ "./resources/js/components/Hr/job_card/Report.vue");
+/* harmony import */ var _report__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./report */ "./resources/js/components/Hr/job_card/report.vue");
 /* harmony import */ var vue_router__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! vue-router */ "./node_modules/vue-router/dist/vue-router.esm.js");
 //
 //
@@ -3113,12 +3113,12 @@ var router = new vue_router__WEBPACK_IMPORTED_MODULE_1__["default"]({
   routes: [{
     path: '/hr/operation/job_card?associate=:id&month_year=:month',
     name: 'jobcard',
-    component: _Report__WEBPACK_IMPORTED_MODULE_0__["default"],
+    component: _report__WEBPACK_IMPORTED_MODULE_0__["default"],
     props: true
   }, {
     path: '/hr/operation/job_card?associate=:id&month_year=:month&view=edit',
     name: 'job-card-edit',
-    component: _Report__WEBPACK_IMPORTED_MODULE_0__["default"],
+    component: _report__WEBPACK_IMPORTED_MODULE_0__["default"],
     props: true
   }],
   linkActiveClass: 'active'
@@ -3234,259 +3234,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
 
     this.fields.month_year = this.attributes.month_year;
     this.fields.max_month = this.attributes.max_month;
-  }
-});
-
-/***/ }),
-
-/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/Report.vue?vue&type=script&lang=js&":
-/*!*****************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/job_card/Report.vue?vue&type=script&lang=js& ***!
-  \*****************************************************************************************************************************************************************************/
-/*! exports provided: default */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
-/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var vue_router__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! vue-router */ "./node_modules/vue-router/dist/vue-router.esm.js");
-/* harmony import */ var _Show__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Show */ "./resources/js/components/Hr/job_card/Show.vue");
-/* harmony import */ var _Edit__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Edit */ "./resources/js/components/Hr/job_card/Edit.vue");
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
-
-
-
-var router = new vue_router__WEBPACK_IMPORTED_MODULE_1__["default"]({
-  mode: 'history',
-  routes: [{
-    path: '/hr/operation/job_card?associate=:id&month_year=:month',
-    name: 'jobcard',
-    component: _Show__WEBPACK_IMPORTED_MODULE_2__["default"],
-    props: true
-  }, {
-    path: '/hr/operation/job_card?associate=:id&month_year=:month&view=edit',
-    name: 'job-card-edit',
-    component: _Edit__WEBPACK_IMPORTED_MODULE_3__["default"],
-    props: true
-  }] // linkActiveClass:'active'
-
-});
-var originalPush = vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push; // Rewrite the push method on the prototype and handle the error message uniformly
-
-vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function push(location) {
-  return originalPush.call(this, location)["catch"](function (err) {
-    return err;
-  });
-};
-
-/* harmony default export */ __webpack_exports__["default"] = ({
-  name: "Job-Card-Report",
-  data: function data() {
-    return {
-      fields: {
-        month_year: '',
-        associate: ''
-      },
-      associates: [],
-      errors: {},
-      jobcard: [],
-      loader: true
-    };
-  },
-  props: ['params', 'viewtype'],
-  router: router,
-  computed: {
-    maxMonth: function maxMonth() {
-      var current = new Date();
-      var month = (current.getMonth() + 1 < 10 ? '0' : '') + (current.getMonth() + 1);
-      return current.getFullYear() + '-' + month;
-    }
-  },
-  components: {
-    cardShow: _Show__WEBPACK_IMPORTED_MODULE_2__["default"],
-    cardEdit: _Edit__WEBPACK_IMPORTED_MODULE_3__["default"]
-  },
-  methods: {
-    jobCardPreview: function jobCardPreview() {
-      var _this = this;
-
-      var data = this.params;
-      axios.get('/hr/reports/job-card-report-data', {
-        params: {
-          month_year: this.params.month_year,
-          associate: this.params.associate.associate_id
-        }
-      }).then(function (response) {
-        console.log(response.data);
-        _this.jobcard = response.data;
-
-        if (response.data.lock === 1 && _this.viewtype === 'edit') {
-          $.notify('This monthly activity close', 'error');
-
-          _this.$router.push({
-            name: 'jobcard',
-            params: {
-              id: _this.jobcard.info.associate_id,
-              month: _this.jobcard.info.yearMonth
-            }
-          }); // this.viewtype = 'show';
-
-
-          _this.$emit('viewtype', 'show');
-        }
-
-        setTimeout(function () {
-          return _this.loader = false;
-        }, 200);
-      })["catch"](function (error) {
-        console.log(error);
-        _this.errors = true;
-      });
-    },
-    generate: function generate() {
-      if (this.viewtype === 'show') {
-        this.$emit('viewtype', 'edit');
-      } else {
-        this.$emit('viewtype', 'show');
-      }
-    },
-    reGenerate: function reGenerate() {
-      this.loader = true;
-      this.jobCardPreview();
-    },
-    changeMonth: function changeMonth(type) {
-      var curMonth = this.jobcard.info.yearMonth;
-
-      if (type === 'next') {
-        curMonth = moment__WEBPACK_IMPORTED_MODULE_0___default()(curMonth).add(1, 'months').format("YYYY-MM");
-      } else {
-        curMonth = moment__WEBPACK_IMPORTED_MODULE_0___default()(curMonth).subtract(1, 'months').format("YYYY-MM");
-      }
-
-      this.$emit('monthYear', curMonth);
-    }
-  },
-  mounted: function mounted() {
-    this.loader = true;
-    this.jobCardPreview();
   }
 });
 
@@ -4046,6 +3793,259 @@ __webpack_require__.r(__webpack_exports__);
     //   format:'HH:mm:ss',
     //   allowInputToggle: false
     // });
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/report.vue?vue&type=script&lang=js&":
+/*!*****************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/job_card/report.vue?vue&type=script&lang=js& ***!
+  \*****************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var vue_router__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! vue-router */ "./node_modules/vue-router/dist/vue-router.esm.js");
+/* harmony import */ var _Show__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Show */ "./resources/js/components/Hr/job_card/Show.vue");
+/* harmony import */ var _Edit__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Edit */ "./resources/js/components/Hr/job_card/Edit.vue");
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+
+
+
+var router = new vue_router__WEBPACK_IMPORTED_MODULE_1__["default"]({
+  mode: 'history',
+  routes: [{
+    path: '/hr/operation/job_card?associate=:id&month_year=:month',
+    name: 'jobcard',
+    component: _Show__WEBPACK_IMPORTED_MODULE_2__["default"],
+    props: true
+  }, {
+    path: '/hr/operation/job_card?associate=:id&month_year=:month&view=edit',
+    name: 'job-card-edit',
+    component: _Edit__WEBPACK_IMPORTED_MODULE_3__["default"],
+    props: true
+  }] // linkActiveClass:'active'
+
+});
+var originalPush = vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push; // Rewrite the push method on the prototype and handle the error message uniformly
+
+vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function push(location) {
+  return originalPush.call(this, location)["catch"](function (err) {
+    return err;
+  });
+};
+
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "Job-Card-Report",
+  data: function data() {
+    return {
+      fields: {
+        month_year: '',
+        associate: ''
+      },
+      associates: [],
+      errors: {},
+      jobcard: [],
+      loader: true
+    };
+  },
+  props: ['params', 'viewtype'],
+  router: router,
+  computed: {
+    maxMonth: function maxMonth() {
+      var current = new Date();
+      var month = (current.getMonth() + 1 < 10 ? '0' : '') + (current.getMonth() + 1);
+      return current.getFullYear() + '-' + month;
+    }
+  },
+  components: {
+    cardShow: _Show__WEBPACK_IMPORTED_MODULE_2__["default"],
+    cardEdit: _Edit__WEBPACK_IMPORTED_MODULE_3__["default"]
+  },
+  methods: {
+    jobCardPreview: function jobCardPreview() {
+      var _this = this;
+
+      var data = this.params;
+      axios.get('/hr/reports/job-card-report-data', {
+        params: {
+          month_year: this.params.month_year,
+          associate: this.params.associate.associate_id
+        }
+      }).then(function (response) {
+        console.log(response.data);
+        _this.jobcard = response.data;
+
+        if (response.data.lock === 1 && _this.viewtype === 'edit') {
+          $.notify('This monthly activity close', 'error');
+
+          _this.$router.push({
+            name: 'jobcard',
+            params: {
+              id: _this.jobcard.info.associate_id,
+              month: _this.jobcard.info.yearMonth
+            }
+          }); // this.viewtype = 'show';
+
+
+          _this.$emit('viewtype', 'show');
+        }
+
+        setTimeout(function () {
+          return _this.loader = false;
+        }, 200);
+      })["catch"](function (error) {
+        console.log(error);
+        _this.errors = true;
+      });
+    },
+    generate: function generate() {
+      if (this.viewtype === 'show') {
+        this.$emit('viewtype', 'edit');
+      } else {
+        this.$emit('viewtype', 'show');
+      }
+    },
+    reGenerate: function reGenerate() {
+      this.loader = true;
+      this.jobCardPreview();
+    },
+    changeMonth: function changeMonth(type) {
+      var curMonth = this.jobcard.info.yearMonth;
+
+      if (type === 'next') {
+        curMonth = moment__WEBPACK_IMPORTED_MODULE_0___default()(curMonth).add(1, 'months').format("YYYY-MM");
+      } else {
+        curMonth = moment__WEBPACK_IMPORTED_MODULE_0___default()(curMonth).subtract(1, 'months').format("YYYY-MM");
+      }
+
+      this.$emit('monthYear', curMonth);
+    }
+  },
+  mounted: function mounted() {
+    this.loader = true;
+    this.jobCardPreview();
   }
 });
 
@@ -25379,9 +25379,9 @@ exports.push([module.i, "\n.vs__dropdown-toggle {\n    padding: 3px 0 6px;\n    
 
 /***/ }),
 
-/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css&":
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/report.vue?vue&type=style&index=0&lang=css&":
 /*!************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css& ***!
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/job_card/report.vue?vue&type=style&index=0&lang=css& ***!
   \************************************************************************************************************************************************************************************************************************************************************************************/
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
@@ -78368,15 +78368,15 @@ if(false) {}
 
 /***/ }),
 
-/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css&":
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/report.vue?vue&type=style&index=0&lang=css&":
 /*!****************************************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css& ***!
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/job_card/report.vue?vue&type=style&index=0&lang=css& ***!
   \****************************************************************************************************************************************************************************************************************************************************************************************************************/
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
 
-var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Report.vue?vue&type=style&index=0&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css&");
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./report.vue?vue&type=style&index=0&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/report.vue?vue&type=style&index=0&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -82792,564 +82792,6 @@ render._withStripped = true
 
 /***/ }),
 
-/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/Report.vue?vue&type=template&id=1ec78457&":
-/*!*********************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/job_card/Report.vue?vue&type=template&id=1ec78457& ***!
-  \*********************************************************************************************************************************************************************************************************************/
-/*! exports provided: render, staticRenderFns */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
-var render = function() {
-  var _vm = this
-  var _h = _vm.$createElement
-  var _c = _vm._self._c || _h
-  return _c("div", [
-    _c("div", { staticClass: "panel w-100" }, [
-      _c("div", { staticClass: "panel-body" }, [
-        _c("div", { staticClass: "col-12" }, [
-          _vm.loader == true
-            ? _c("div", { staticClass: "pageload" }, [_vm._m(0)])
-            : _c("div", { staticClass: "job-card-section" }, [
-                _c(
-                  "button",
-                  {
-                    staticClass: "btn btn-outline-success btn-sm re_generate",
-                    staticStyle: {
-                      visibility: "hidden",
-                      width: "1px",
-                      padding: "0",
-                      margin: "0"
-                    },
-                    attrs: { type: "button", id: "re_generate" },
-                    on: {
-                      click: function($event) {
-                        return _vm.reGenerate()
-                      }
-                    }
-                  },
-                  [_c("i", { staticClass: "ace-icon fa fa-save bigger-110" })]
-                ),
-                _vm._v(" "),
-                _c("div", { staticClass: "iq-card" }, [
-                  _c(
-                    "div",
-                    {
-                      staticClass:
-                        "iq-card-header d-flex mb-0 pt-3 customize-header"
-                    },
-                    [
-                      _c("div", { staticClass: "iq-header-title w-100" }, [
-                        _c("div", { staticClass: "row" }, [
-                          _vm._m(1),
-                          _vm._v(" "),
-                          _vm._m(2),
-                          _vm._v(" "),
-                          _c("div", { staticClass: "col-2 pl-0" }, [
-                            _c("div", { staticClass: "text-right" }, [
-                              _c("h4", { staticClass: "inline" }, [
-                                _vm.viewtype === "show"
-                                  ? _c(
-                                      "a",
-                                      {
-                                        staticClass: "btn view prev_btn p-0",
-                                        on: {
-                                          click: function($event) {
-                                            return _vm.changeMonth("prev")
-                                          }
-                                        }
-                                      },
-                                      [
-                                        _c("i", {
-                                          staticClass: "las la-chevron-left"
-                                        })
-                                      ]
-                                    )
-                                  : _vm._e(),
-                                _vm._v(" "),
-                                _vm.viewtype === "show" &&
-                                _vm.params.max_month !==
-                                  _vm.jobcard.info.yearMonth
-                                  ? _c(
-                                      "a",
-                                      {
-                                        staticClass: "btn view next_btn p-0",
-                                        on: {
-                                          click: function($event) {
-                                            return _vm.changeMonth("next")
-                                          }
-                                        }
-                                      },
-                                      [
-                                        _c("i", {
-                                          staticClass: "las la-chevron-right"
-                                        })
-                                      ]
-                                    )
-                                  : _vm._e()
-                              ]),
-                              _vm._v(" "),
-                              _vm.jobcard.lock === 0 &&
-                              _vm.jobcard.info.as_status === "1"
-                                ? _c(
-                                    "h4",
-                                    {
-                                      staticClass:
-                                        "card-title capitalize inline"
-                                    },
-                                    [
-                                      _c(
-                                        "router-link",
-                                        {
-                                          attrs: {
-                                            to: {
-                                              name: "job-card-edit",
-                                              params: {
-                                                id:
-                                                  _vm.jobcard.info.associate_id,
-                                                month:
-                                                  _vm.jobcard.info.yearMonth
-                                              }
-                                            }
-                                          }
-                                        },
-                                        [
-                                          _vm.viewtype === "show"
-                                            ? _c(
-                                                "a",
-                                                {
-                                                  staticClass:
-                                                    "btn view list_view no-padding",
-                                                  attrs: { id: "jobcard-edit" },
-                                                  on: {
-                                                    click: function($event) {
-                                                      return _vm.generate()
-                                                    }
-                                                  }
-                                                },
-                                                [
-                                                  _c("i", {
-                                                    staticClass:
-                                                      "fa fa-edit bigger-120"
-                                                  })
-                                                ]
-                                              )
-                                            : _vm._e()
-                                        ]
-                                      )
-                                    ],
-                                    1
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _c(
-                                "h4",
-                                { staticClass: "card-title capitalize inline" },
-                                [
-                                  _c(
-                                    "router-link",
-                                    {
-                                      attrs: {
-                                        to: {
-                                          name: "jobcard",
-                                          params: {
-                                            id: _vm.jobcard.info.associate_id,
-                                            month: _vm.jobcard.info.yearMonth
-                                          }
-                                        }
-                                      }
-                                    },
-                                    [
-                                      _vm.viewtype === "edit"
-                                        ? _c(
-                                            "a",
-                                            {
-                                              staticClass:
-                                                "btn view list_view no-padding",
-                                              attrs: { id: "jobcard-show" },
-                                              on: {
-                                                click: function($event) {
-                                                  return _vm.generate()
-                                                }
-                                              }
-                                            },
-                                            [
-                                              _c("i", {
-                                                staticClass:
-                                                  "fa fa-eye bigger-120"
-                                              })
-                                            ]
-                                          )
-                                        : _vm._e()
-                                    ]
-                                  )
-                                ],
-                                1
-                              )
-                            ])
-                          ])
-                        ])
-                      ])
-                    ]
-                  ),
-                  _vm._v(" "),
-                  _c("div", { staticClass: "iq-card-body p-0" }, [
-                    _c(
-                      "div",
-                      {
-                        staticClass: "result-data-section",
-                        attrs: { id: "result-data-section" }
-                      },
-                      [
-                        _c(
-                          "div",
-                          {
-                            staticClass: "col-sm-12",
-                            staticStyle: { margin: "0px auto" },
-                            attrs: { id: "html-2-pdfwrapper" }
-                          },
-                          [
-                            _c(
-                              "div",
-                              {
-                                staticClass: "page-header mb-0",
-                                staticStyle: {
-                                  "text-align": "center",
-                                  "border-bottom": "1px double #666"
-                                },
-                                attrs: { id: "brand-head" }
-                              },
-                              [
-                                _c(
-                                  "h4",
-                                  {
-                                    staticClass: "mb-0",
-                                    staticStyle: { margin: "4px 10px" }
-                                  },
-                                  [
-                                    _vm._v(
-                                      "\n                                      " +
-                                        _vm._s(
-                                          _vm.jobcard.unit[
-                                            _vm.jobcard.info.as_unit_id
-                                          ].hr_unit_name
-                                        ) +
-                                        "\n                                    "
-                                    )
-                                  ]
-                                ),
-                                _vm._v(" "),
-                                _c(
-                                  "h5",
-                                  {
-                                    staticClass: "mt-0",
-                                    staticStyle: { margin: "4px 10px" }
-                                  },
-                                  [_vm._v("Job Card Report")]
-                                ),
-                                _vm._v(" "),
-                                _c(
-                                  "h5",
-                                  { staticStyle: { margin: "4px 10px" } },
-                                  [
-                                    _vm._v("For the month of "),
-                                    _c(
-                                      "b",
-                                      {
-                                        staticClass: "f-16",
-                                        attrs: { id: "result-head" }
-                                      },
-                                      [
-                                        _vm._v(
-                                          _vm._s(
-                                            _vm._f("moment")(
-                                              _vm.jobcard.info.yearMonth,
-                                              "MMMM, Y"
-                                            )
-                                          ) + " "
-                                        )
-                                      ]
-                                    )
-                                  ]
-                                )
-                              ]
-                            ),
-                            _vm._v(" "),
-                            _c(
-                              "table",
-                              {
-                                staticClass: "table mb-0",
-                                staticStyle: { width: "100%" },
-                                attrs: { cellpadding: "5" }
-                              },
-                              [
-                                _c("tr", [
-                                  _c(
-                                    "th",
-                                    {
-                                      staticStyle: {
-                                        width: "40%",
-                                        "text-center": "left"
-                                      }
-                                    },
-                                    [
-                                      _c(
-                                        "p",
-                                        {
-                                          staticStyle: { "margin-left": "10px" }
-                                        },
-                                        [
-                                          _vm._v("ID  # "),
-                                          _c("b", {
-                                            domProps: {
-                                              innerHTML: _vm._s(
-                                                _vm.jobcard.info.associate_id
-                                              )
-                                            }
-                                          })
-                                        ]
-                                      ),
-                                      _vm._v(" "),
-                                      _c(
-                                        "p",
-                                        {
-                                          staticStyle: { "margin-left": "10px" }
-                                        },
-                                        [
-                                          _vm._v(
-                                            "Name : " +
-                                              _vm._s(_vm.jobcard.info.as_name)
-                                          )
-                                        ]
-                                      ),
-                                      _vm._v(" "),
-                                      _c(
-                                        "p",
-                                        {
-                                          staticStyle: { "margin-left": "10px" }
-                                        },
-                                        [
-                                          _vm._v(
-                                            "DOJ : " +
-                                              _vm._s(
-                                                _vm._f("moment")(
-                                                  _vm.jobcard.info.as_doj,
-                                                  "DD-MM-YYYY"
-                                                )
-                                              )
-                                          )
-                                        ]
-                                      )
-                                    ]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticStyle: {
-                                        width: "40%",
-                                        "text-center": "left"
-                                      }
-                                    },
-                                    [
-                                      _c("p", [
-                                        _vm._v(
-                                          "Oracle ID : " +
-                                            _vm._s(
-                                              _vm.jobcard.info.as_oracle_code
-                                            ) +
-                                            " "
-                                        )
-                                      ]),
-                                      _vm._v(" "),
-                                      _c("p", [
-                                        _vm._v(
-                                          "Section : " +
-                                            _vm._s(
-                                              _vm.jobcard.section[
-                                                _vm.jobcard.info.as_section_id
-                                              ].hr_section_name
-                                            ) +
-                                            " "
-                                        )
-                                      ]),
-                                      _vm._v(" "),
-                                      _c("p", [
-                                        _vm._v(
-                                          "Designation : " +
-                                            _vm._s(
-                                              _vm.jobcard.designation[
-                                                _vm.jobcard.info
-                                                  .as_designation_id
-                                              ].hr_designation_name
-                                            ) +
-                                            " "
-                                        )
-                                      ])
-                                    ]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    { staticStyle: { "text-center": "left" } },
-                                    [
-                                      _c("p", [
-                                        _vm._v(
-                                          "Total Present : " +
-                                            _vm._s(
-                                              _vm.jobcard.info.totalPresent
-                                            ) +
-                                            " "
-                                        )
-                                      ]),
-                                      _vm._v(" "),
-                                      _c("p", [
-                                        _vm._v(
-                                          "Total Absent : " +
-                                            _vm._s(_vm.jobcard.info.totalAbsent)
-                                        )
-                                      ]),
-                                      _vm._v(" "),
-                                      _vm.jobcard.info.as_ot === "1"
-                                        ? _c("p", [
-                                            _vm._v(
-                                              "Total OT : " +
-                                                _vm._s(
-                                                  _vm.$helpers.numberToTimeClockFormat(
-                                                    _vm.jobcard.info.otHour
-                                                  )
-                                                )
-                                            )
-                                          ])
-                                        : _vm._e()
-                                    ]
-                                  )
-                                ])
-                              ]
-                            ),
-                            _vm._v(" "),
-                            _vm.viewtype === "show"
-                              ? _c("cardShow", {
-                                  attrs: {
-                                    params: _vm.params,
-                                    jobcard: _vm.jobcard
-                                  }
-                                })
-                              : _vm._e(),
-                            _vm._v(" "),
-                            _vm.viewtype === "edit"
-                              ? _c("cardEdit", {
-                                  attrs: {
-                                    params: _vm.params,
-                                    jobcard: _vm.jobcard
-                                  }
-                                })
-                              : _vm._e()
-                          ],
-                          1
-                        )
-                      ]
-                    )
-                  ])
-                ]),
-                _vm._v(" "),
-                _c("div", { staticClass: "overlay" })
-              ])
-        ])
-      ])
-    ])
-  ])
-}
-var staticRenderFns = [
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "animationLoading" }, [
-      _c("div", { attrs: { id: "container-loader" } }, [
-        _c("div", { attrs: { id: "one" } }),
-        _c("div", { attrs: { id: "two" } }),
-        _c("div", { attrs: { id: "three" } })
-      ]),
-      _c("div", { attrs: { id: "four" } }),
-      _c("div", { attrs: { id: "five" } }),
-      _c("div", { attrs: { id: "six" } })
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "col-1" }, [
-      _c("div", { staticClass: "action-section" }, [
-        _c("h4", { staticClass: "card-title capitalize inline" }, [
-          _c(
-            "button",
-            {
-              staticClass: "btn view list_view no-padding",
-              attrs: {
-                type: "button",
-                onClick: "printDiv('result-data-section')",
-                "data-toggle": "tooltip",
-                "data-placement": "top",
-                title: "",
-                "data-original-title": "Print Job Card"
-              }
-            },
-            [_c("i", { staticClass: "fa fa-print" })]
-          )
-        ])
-      ])
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "col-9 p-0 text-center" }, [
-      _c("ul", { staticClass: "color-bar m-0 p-0" }, [
-        _c("li", [
-          _c("span", { staticClass: "color-label bg-default" }),
-          _c("span", { staticClass: "lib-label" }, [_vm._v(" Present ")])
-        ]),
-        _vm._v(" "),
-        _c("li", [
-          _c("span", { staticClass: "color-label bg-danger" }),
-          _c("span", { staticClass: "lib-label" }, [_vm._v(" Absent ")])
-        ]),
-        _vm._v(" "),
-        _c("li", [
-          _c("span", { staticClass: "color-label bg-warning" }),
-          _c("span", { staticClass: "lib-label" }, [_vm._v(" Weekend ")])
-        ]),
-        _vm._v(" "),
-        _c("li", [
-          _c("span", { staticClass: "color-label bg-primary" }),
-          _c("span", { staticClass: "lib-label" }, [_vm._v(" Leave")])
-        ]),
-        _vm._v(" "),
-        _c("li", [
-          _c("span", { staticClass: "color-label bg-success" }),
-          _c("span", { staticClass: "lib-label" }, [_vm._v(" Outside")])
-        ]),
-        _vm._v(" "),
-        _c("li", [
-          _c("span", { staticClass: "color-label bg-dark" }),
-          _c("span", { staticClass: "lib-label" }, [_vm._v(" Extra OT")])
-        ])
-      ])
-    ])
-  }
-]
-render._withStripped = true
-
-
-
-/***/ }),
-
 /***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/Show.vue?vue&type=template&id=7d192460&":
 /*!*******************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/job_card/Show.vue?vue&type=template&id=7d192460& ***!
@@ -83977,6 +83419,564 @@ var render = function() {
   ])
 }
 var staticRenderFns = []
+render._withStripped = true
+
+
+
+/***/ }),
+
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/report.vue?vue&type=template&id=b014af92&":
+/*!*********************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Hr/job_card/report.vue?vue&type=template&id=b014af92& ***!
+  \*********************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function() {
+  var _vm = this
+  var _h = _vm.$createElement
+  var _c = _vm._self._c || _h
+  return _c("div", [
+    _c("div", { staticClass: "panel w-100" }, [
+      _c("div", { staticClass: "panel-body" }, [
+        _c("div", { staticClass: "col-12" }, [
+          _vm.loader == true
+            ? _c("div", { staticClass: "pageload" }, [_vm._m(0)])
+            : _c("div", { staticClass: "job-card-section" }, [
+                _c(
+                  "button",
+                  {
+                    staticClass: "btn btn-outline-success btn-sm re_generate",
+                    staticStyle: {
+                      visibility: "hidden",
+                      width: "1px",
+                      padding: "0",
+                      margin: "0"
+                    },
+                    attrs: { type: "button", id: "re_generate" },
+                    on: {
+                      click: function($event) {
+                        return _vm.reGenerate()
+                      }
+                    }
+                  },
+                  [_c("i", { staticClass: "ace-icon fa fa-save bigger-110" })]
+                ),
+                _vm._v(" "),
+                _c("div", { staticClass: "iq-card" }, [
+                  _c(
+                    "div",
+                    {
+                      staticClass:
+                        "iq-card-header d-flex mb-0 pt-3 customize-header"
+                    },
+                    [
+                      _c("div", { staticClass: "iq-header-title w-100" }, [
+                        _c("div", { staticClass: "row" }, [
+                          _vm._m(1),
+                          _vm._v(" "),
+                          _vm._m(2),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "col-2 pl-0" }, [
+                            _c("div", { staticClass: "text-right" }, [
+                              _c("h4", { staticClass: "inline" }, [
+                                _vm.viewtype === "show"
+                                  ? _c(
+                                      "a",
+                                      {
+                                        staticClass: "btn view prev_btn p-0",
+                                        on: {
+                                          click: function($event) {
+                                            return _vm.changeMonth("prev")
+                                          }
+                                        }
+                                      },
+                                      [
+                                        _c("i", {
+                                          staticClass: "las la-chevron-left"
+                                        })
+                                      ]
+                                    )
+                                  : _vm._e(),
+                                _vm._v(" "),
+                                _vm.viewtype === "show" &&
+                                _vm.params.max_month !==
+                                  _vm.jobcard.info.yearMonth
+                                  ? _c(
+                                      "a",
+                                      {
+                                        staticClass: "btn view next_btn p-0",
+                                        on: {
+                                          click: function($event) {
+                                            return _vm.changeMonth("next")
+                                          }
+                                        }
+                                      },
+                                      [
+                                        _c("i", {
+                                          staticClass: "las la-chevron-right"
+                                        })
+                                      ]
+                                    )
+                                  : _vm._e()
+                              ]),
+                              _vm._v(" "),
+                              _vm.jobcard.lock === 0 &&
+                              _vm.jobcard.info.as_status === "1"
+                                ? _c(
+                                    "h4",
+                                    {
+                                      staticClass:
+                                        "card-title capitalize inline"
+                                    },
+                                    [
+                                      _c(
+                                        "router-link",
+                                        {
+                                          attrs: {
+                                            to: {
+                                              name: "job-card-edit",
+                                              params: {
+                                                id:
+                                                  _vm.jobcard.info.associate_id,
+                                                month:
+                                                  _vm.jobcard.info.yearMonth
+                                              }
+                                            }
+                                          }
+                                        },
+                                        [
+                                          _vm.viewtype === "show"
+                                            ? _c(
+                                                "a",
+                                                {
+                                                  staticClass:
+                                                    "btn view list_view no-padding",
+                                                  attrs: { id: "jobcard-edit" },
+                                                  on: {
+                                                    click: function($event) {
+                                                      return _vm.generate()
+                                                    }
+                                                  }
+                                                },
+                                                [
+                                                  _c("i", {
+                                                    staticClass:
+                                                      "fa fa-edit bigger-120"
+                                                  })
+                                                ]
+                                              )
+                                            : _vm._e()
+                                        ]
+                                      )
+                                    ],
+                                    1
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "h4",
+                                { staticClass: "card-title capitalize inline" },
+                                [
+                                  _c(
+                                    "router-link",
+                                    {
+                                      attrs: {
+                                        to: {
+                                          name: "jobcard",
+                                          params: {
+                                            id: _vm.jobcard.info.associate_id,
+                                            month: _vm.jobcard.info.yearMonth
+                                          }
+                                        }
+                                      }
+                                    },
+                                    [
+                                      _vm.viewtype === "edit"
+                                        ? _c(
+                                            "a",
+                                            {
+                                              staticClass:
+                                                "btn view list_view no-padding",
+                                              attrs: { id: "jobcard-show" },
+                                              on: {
+                                                click: function($event) {
+                                                  return _vm.generate()
+                                                }
+                                              }
+                                            },
+                                            [
+                                              _c("i", {
+                                                staticClass:
+                                                  "fa fa-eye bigger-120"
+                                              })
+                                            ]
+                                          )
+                                        : _vm._e()
+                                    ]
+                                  )
+                                ],
+                                1
+                              )
+                            ])
+                          ])
+                        ])
+                      ])
+                    ]
+                  ),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "iq-card-body p-0" }, [
+                    _c(
+                      "div",
+                      {
+                        staticClass: "result-data-section",
+                        attrs: { id: "result-data-section" }
+                      },
+                      [
+                        _c(
+                          "div",
+                          {
+                            staticClass: "col-sm-12",
+                            staticStyle: { margin: "0px auto" },
+                            attrs: { id: "html-2-pdfwrapper" }
+                          },
+                          [
+                            _c(
+                              "div",
+                              {
+                                staticClass: "page-header mb-0",
+                                staticStyle: {
+                                  "text-align": "center",
+                                  "border-bottom": "1px double #666"
+                                },
+                                attrs: { id: "brand-head" }
+                              },
+                              [
+                                _c(
+                                  "h4",
+                                  {
+                                    staticClass: "mb-0",
+                                    staticStyle: { margin: "4px 10px" }
+                                  },
+                                  [
+                                    _vm._v(
+                                      "\n                                      " +
+                                        _vm._s(
+                                          _vm.jobcard.unit[
+                                            _vm.jobcard.info.as_unit_id
+                                          ].hr_unit_name
+                                        ) +
+                                        "\n                                    "
+                                    )
+                                  ]
+                                ),
+                                _vm._v(" "),
+                                _c(
+                                  "h5",
+                                  {
+                                    staticClass: "mt-0",
+                                    staticStyle: { margin: "4px 10px" }
+                                  },
+                                  [_vm._v("Job Card Report")]
+                                ),
+                                _vm._v(" "),
+                                _c(
+                                  "h5",
+                                  { staticStyle: { margin: "4px 10px" } },
+                                  [
+                                    _vm._v("For the month of "),
+                                    _c(
+                                      "b",
+                                      {
+                                        staticClass: "f-16",
+                                        attrs: { id: "result-head" }
+                                      },
+                                      [
+                                        _vm._v(
+                                          _vm._s(
+                                            _vm._f("moment")(
+                                              _vm.jobcard.info.yearMonth,
+                                              "MMMM, Y"
+                                            )
+                                          ) + " "
+                                        )
+                                      ]
+                                    )
+                                  ]
+                                )
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _c(
+                              "table",
+                              {
+                                staticClass: "table mb-0",
+                                staticStyle: { width: "100%" },
+                                attrs: { cellpadding: "5" }
+                              },
+                              [
+                                _c("tr", [
+                                  _c(
+                                    "th",
+                                    {
+                                      staticStyle: {
+                                        width: "40%",
+                                        "text-center": "left"
+                                      }
+                                    },
+                                    [
+                                      _c(
+                                        "p",
+                                        {
+                                          staticStyle: { "margin-left": "10px" }
+                                        },
+                                        [
+                                          _vm._v("ID  # "),
+                                          _c("b", {
+                                            domProps: {
+                                              innerHTML: _vm._s(
+                                                _vm.jobcard.info.associate_id
+                                              )
+                                            }
+                                          })
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "p",
+                                        {
+                                          staticStyle: { "margin-left": "10px" }
+                                        },
+                                        [
+                                          _vm._v(
+                                            "Name : " +
+                                              _vm._s(_vm.jobcard.info.as_name)
+                                          )
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "p",
+                                        {
+                                          staticStyle: { "margin-left": "10px" }
+                                        },
+                                        [
+                                          _vm._v(
+                                            "DOJ : " +
+                                              _vm._s(
+                                                _vm._f("moment")(
+                                                  _vm.jobcard.info.as_doj,
+                                                  "DD-MM-YYYY"
+                                                )
+                                              )
+                                          )
+                                        ]
+                                      )
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "th",
+                                    {
+                                      staticStyle: {
+                                        width: "40%",
+                                        "text-center": "left"
+                                      }
+                                    },
+                                    [
+                                      _c("p", [
+                                        _vm._v(
+                                          "Oracle ID : " +
+                                            _vm._s(
+                                              _vm.jobcard.info.as_oracle_code
+                                            ) +
+                                            " "
+                                        )
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("p", [
+                                        _vm._v(
+                                          "Section : " +
+                                            _vm._s(
+                                              _vm.jobcard.section[
+                                                _vm.jobcard.info.as_section_id
+                                              ].hr_section_name
+                                            ) +
+                                            " "
+                                        )
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("p", [
+                                        _vm._v(
+                                          "Designation : " +
+                                            _vm._s(
+                                              _vm.jobcard.designation[
+                                                _vm.jobcard.info
+                                                  .as_designation_id
+                                              ].hr_designation_name
+                                            ) +
+                                            " "
+                                        )
+                                      ])
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "th",
+                                    { staticStyle: { "text-center": "left" } },
+                                    [
+                                      _c("p", [
+                                        _vm._v(
+                                          "Total Present : " +
+                                            _vm._s(
+                                              _vm.jobcard.info.totalPresent
+                                            ) +
+                                            " "
+                                        )
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("p", [
+                                        _vm._v(
+                                          "Total Absent : " +
+                                            _vm._s(_vm.jobcard.info.totalAbsent)
+                                        )
+                                      ]),
+                                      _vm._v(" "),
+                                      _vm.jobcard.info.as_ot === "1"
+                                        ? _c("p", [
+                                            _vm._v(
+                                              "Total OT : " +
+                                                _vm._s(
+                                                  _vm.$helpers.numberToTimeClockFormat(
+                                                    _vm.jobcard.info.otHour
+                                                  )
+                                                )
+                                            )
+                                          ])
+                                        : _vm._e()
+                                    ]
+                                  )
+                                ])
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _vm.viewtype === "show"
+                              ? _c("cardShow", {
+                                  attrs: {
+                                    params: _vm.params,
+                                    jobcard: _vm.jobcard
+                                  }
+                                })
+                              : _vm._e(),
+                            _vm._v(" "),
+                            _vm.viewtype === "edit"
+                              ? _c("cardEdit", {
+                                  attrs: {
+                                    params: _vm.params,
+                                    jobcard: _vm.jobcard
+                                  }
+                                })
+                              : _vm._e()
+                          ],
+                          1
+                        )
+                      ]
+                    )
+                  ])
+                ]),
+                _vm._v(" "),
+                _c("div", { staticClass: "overlay" })
+              ])
+        ])
+      ])
+    ])
+  ])
+}
+var staticRenderFns = [
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "animationLoading" }, [
+      _c("div", { attrs: { id: "container-loader" } }, [
+        _c("div", { attrs: { id: "one" } }),
+        _c("div", { attrs: { id: "two" } }),
+        _c("div", { attrs: { id: "three" } })
+      ]),
+      _c("div", { attrs: { id: "four" } }),
+      _c("div", { attrs: { id: "five" } }),
+      _c("div", { attrs: { id: "six" } })
+    ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col-1" }, [
+      _c("div", { staticClass: "action-section" }, [
+        _c("h4", { staticClass: "card-title capitalize inline" }, [
+          _c(
+            "button",
+            {
+              staticClass: "btn view list_view no-padding",
+              attrs: {
+                type: "button",
+                onClick: "printDiv('result-data-section')",
+                "data-toggle": "tooltip",
+                "data-placement": "top",
+                title: "",
+                "data-original-title": "Print Job Card"
+              }
+            },
+            [_c("i", { staticClass: "fa fa-print" })]
+          )
+        ])
+      ])
+    ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col-9 p-0 text-center" }, [
+      _c("ul", { staticClass: "color-bar m-0 p-0" }, [
+        _c("li", [
+          _c("span", { staticClass: "color-label bg-default" }),
+          _c("span", { staticClass: "lib-label" }, [_vm._v(" Present ")])
+        ]),
+        _vm._v(" "),
+        _c("li", [
+          _c("span", { staticClass: "color-label bg-danger" }),
+          _c("span", { staticClass: "lib-label" }, [_vm._v(" Absent ")])
+        ]),
+        _vm._v(" "),
+        _c("li", [
+          _c("span", { staticClass: "color-label bg-warning" }),
+          _c("span", { staticClass: "lib-label" }, [_vm._v(" Weekend ")])
+        ]),
+        _vm._v(" "),
+        _c("li", [
+          _c("span", { staticClass: "color-label bg-primary" }),
+          _c("span", { staticClass: "lib-label" }, [_vm._v(" Leave")])
+        ]),
+        _vm._v(" "),
+        _c("li", [
+          _c("span", { staticClass: "color-label bg-success" }),
+          _c("span", { staticClass: "lib-label" }, [_vm._v(" Outside")])
+        ]),
+        _vm._v(" "),
+        _c("li", [
+          _c("span", { staticClass: "color-label bg-dark" }),
+          _c("span", { staticClass: "lib-label" }, [_vm._v(" Extended OT")])
+        ])
+      ])
+    ])
+  }
+]
 render._withStripped = true
 
 
@@ -106013,93 +106013,6 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./resources/js/components/Hr/job_card/Report.vue":
-/*!********************************************************!*\
-  !*** ./resources/js/components/Hr/job_card/Report.vue ***!
-  \********************************************************/
-/*! exports provided: default */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _Report_vue_vue_type_template_id_1ec78457___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Report.vue?vue&type=template&id=1ec78457& */ "./resources/js/components/Hr/job_card/Report.vue?vue&type=template&id=1ec78457&");
-/* harmony import */ var _Report_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Report.vue?vue&type=script&lang=js& */ "./resources/js/components/Hr/job_card/Report.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _Report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Report.vue?vue&type=style&index=0&lang=css& */ "./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css&");
-/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
-
-
-
-
-
-
-/* normalize component */
-
-var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
-  _Report_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
-  _Report_vue_vue_type_template_id_1ec78457___WEBPACK_IMPORTED_MODULE_0__["render"],
-  _Report_vue_vue_type_template_id_1ec78457___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
-  false,
-  null,
-  null,
-  null
-  
-)
-
-/* hot reload */
-if (false) { var api; }
-component.options.__file = "resources/js/components/Hr/job_card/Report.vue"
-/* harmony default export */ __webpack_exports__["default"] = (component.exports);
-
-/***/ }),
-
-/***/ "./resources/js/components/Hr/job_card/Report.vue?vue&type=script&lang=js&":
-/*!*********************************************************************************!*\
-  !*** ./resources/js/components/Hr/job_card/Report.vue?vue&type=script&lang=js& ***!
-  \*********************************************************************************/
-/*! exports provided: default */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Report.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/Report.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
-
-/***/ }),
-
-/***/ "./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css&":
-/*!*****************************************************************************************!*\
-  !*** ./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css& ***!
-  \*****************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Report.vue?vue&type=style&index=0&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/Report.vue?vue&type=style&index=0&lang=css&");
-/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__);
-/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
-
-
-/***/ }),
-
-/***/ "./resources/js/components/Hr/job_card/Report.vue?vue&type=template&id=1ec78457&":
-/*!***************************************************************************************!*\
-  !*** ./resources/js/components/Hr/job_card/Report.vue?vue&type=template&id=1ec78457& ***!
-  \***************************************************************************************/
-/*! exports provided: render, staticRenderFns */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_template_id_1ec78457___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Report.vue?vue&type=template&id=1ec78457& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/Report.vue?vue&type=template&id=1ec78457&");
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_template_id_1ec78457___WEBPACK_IMPORTED_MODULE_0__["render"]; });
-
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_template_id_1ec78457___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
-
-
-
-/***/ }),
-
 /***/ "./resources/js/components/Hr/job_card/Show.vue":
 /*!******************************************************!*\
   !*** ./resources/js/components/Hr/job_card/Show.vue ***!
@@ -106233,6 +106146,93 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_ViewSingleCard_vue_vue_type_template_id_e5f078c0___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_ViewSingleCard_vue_vue_type_template_id_e5f078c0___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Hr/job_card/report.vue":
+/*!********************************************************!*\
+  !*** ./resources/js/components/Hr/job_card/report.vue ***!
+  \********************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _report_vue_vue_type_template_id_b014af92___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./report.vue?vue&type=template&id=b014af92& */ "./resources/js/components/Hr/job_card/report.vue?vue&type=template&id=b014af92&");
+/* harmony import */ var _report_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./report.vue?vue&type=script&lang=js& */ "./resources/js/components/Hr/job_card/report.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./report.vue?vue&type=style&index=0&lang=css& */ "./resources/js/components/Hr/job_card/report.vue?vue&type=style&index=0&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _report_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _report_vue_vue_type_template_id_b014af92___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _report_vue_vue_type_template_id_b014af92___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  null,
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Hr/job_card/report.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Hr/job_card/report.vue?vue&type=script&lang=js&":
+/*!*********************************************************************************!*\
+  !*** ./resources/js/components/Hr/job_card/report.vue?vue&type=script&lang=js& ***!
+  \*********************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_report_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./report.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/report.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_report_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Hr/job_card/report.vue?vue&type=style&index=0&lang=css&":
+/*!*****************************************************************************************!*\
+  !*** ./resources/js/components/Hr/job_card/report.vue?vue&type=style&index=0&lang=css& ***!
+  \*****************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./report.vue?vue&type=style&index=0&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/report.vue?vue&type=style&index=0&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_report_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Hr/job_card/report.vue?vue&type=template&id=b014af92&":
+/*!***************************************************************************************!*\
+  !*** ./resources/js/components/Hr/job_card/report.vue?vue&type=template&id=b014af92& ***!
+  \***************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_report_vue_vue_type_template_id_b014af92___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./report.vue?vue&type=template&id=b014af92& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/job_card/report.vue?vue&type=template&id=b014af92&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_report_vue_vue_type_template_id_b014af92___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_report_vue_vue_type_template_id_b014af92___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 
@@ -106659,8 +106659,8 @@ Vue.component('shift-edit', __webpack_require__(/*! ./../components/Hr/shift/Shi
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! D:\work\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! D:\work\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! /media/xinnah/Data/work/erpdev/resources/js/app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! /media/xinnah/Data/work/erpdev/resources/sass/app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

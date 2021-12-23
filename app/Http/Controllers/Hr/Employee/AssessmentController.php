@@ -10,7 +10,7 @@ use App\Models\Hr\AssessmentApproval;
 use App\Models\Hr\Benefits;
 use Maatwebsite\Excel\Facades\Excel;
 use Carbon\Carbon;
-use DB;
+use DB, Cache;
 use Illuminate\Http\Request;
 
 class AssessmentController extends Controller
@@ -207,7 +207,7 @@ class AssessmentController extends Controller
             if(count($processInsert) > 0){
                 DB::table('hr_assessment_approval')->insertOrIgnore($processInsert);
             }
-
+            Cache::forget('assessment_approval_count');
             return response([
                 'msg' => 'Successfully Proceeded for Approval!',
                 'status' => 'success'
@@ -434,7 +434,7 @@ class AssessmentController extends Controller
             if(count($update) > 0){
                 $this->buildUpdateQuery('hr_assessment_approval', $update);
             }
-            
+            Cache::forget('assessment_approval_count');
             DB::commit();
             return response([
                 'msg' => 'Successfully Proceeded for Approval!',

@@ -48,8 +48,16 @@ table th {
 .avatar-130 {
     border-radius: 6% !important;
 }
+#unit-info, #result-show button{
+	display: none !important;
+}
+#result-show p{
+	text-align: left !important;
+}
+#attcal .iq-card-header{
+	display: none !important;
+}
 </style>
-<link rel="stylesheet" href="{{ asset('assets/css/fullcalendar.min.css') }}">
 @endpush
 
 <div  class="main-content">
@@ -334,6 +342,12 @@ table th {
 								<a data-toggle="tab" class="nav-link" role="tab" aria-controls="home" aria-selected="true" href="#discipline">
 									<i class="blue ace-icon fa fa-file bigger-120"></i>
 									Disciplinary Record
+								</a>
+							</li>
+							<li class="nav-item">
+								<a data-toggle="tab" class="nav-link" role="tab" aria-controls="home" aria-selected="true" href="#assessment">
+									<i class="blue ace-icon fa fa-file bigger-120"></i>
+									Assessment
 								</a>
 							</li>
 
@@ -886,7 +900,9 @@ table th {
 								</div><!-- /#home -->
 								@if(auth()->user()->canany(['Salary Sheet','Salary Report','Assign Benefit']) || auth()->user()->hasRole('Super Admin'))
 								<div id="benefit" class="tab-pane">
-								    <div class=" transparent">
+									<div class=" transparent">
+										<div class="row">
+											<div class="col-sm-6">
 												<div class="">
 													<h4 class="widget-title smaller border-left-heading mb-3">
 														Benefits
@@ -894,58 +910,109 @@ table th {
 												</div>
 
 												<div class="">
-								                <div class="profile-user-info">
+													<div class="profile-user-info">
 
-												<div class="profile-info-row">
-													<div class="profile-info-name">Joining Salary</div>
-													<div class="profile-info-value">
-														<span> {{ $info->ben_joining_salary }} </span>
-													</div>
-												</div>
-												
-												<div class="profile-info-row">
-													<div class="profile-info-name">Current Salary</div>
-													<div class="profile-info-value">
-														<span> {{ $info->ben_current_salary }} </span>
-													</div>
-												</div>
+														<div class="profile-info-row">
+															<div class="profile-info-name">Joining Salary</div>
+															<div class="profile-info-value">
+																<span> {{ $info->ben_joining_salary }} </span>
+															</div>
+														</div>
+														
+														<div class="profile-info-row">
+															<div class="profile-info-name">Current Salary</div>
+															<div class="profile-info-value">
+																<span> {{ $info->ben_current_salary }} </span>
+															</div>
+														</div>
 
-												<div class="profile-info-row">
-													<div class="profile-info-name">Basic Salary</div>
-													<div class="profile-info-value">
-														<span> {{ $info->ben_basic }} </span>
-													</div>
-												</div>
-												<div class="profile-info-row">
-													<div class="profile-info-name">House Rent</div>
-													<div class="profile-info-value">
-														<span> {{ $info->ben_house_rent }} </span>
-													</div>
-												</div>
+														<div class="profile-info-row">
+															<div class="profile-info-name">Basic Salary</div>
+															<div class="profile-info-value">
+																<span> {{ $info->ben_basic }} </span>
+															</div>
+														</div>
+														<div class="profile-info-row">
+															<div class="profile-info-name">House Rent</div>
+															<div class="profile-info-value">
+																<span> {{ $info->ben_house_rent }} </span>
+															</div>
+														</div>
 
-												<div class="profile-info-row">
-													<div class="profile-info-name">Medical</div>
-													<div class="profile-info-value">
-														<span> {{ $info->ben_medical }} </span>
-													</div>
-												</div>
+														<div class="profile-info-row">
+															<div class="profile-info-name">Medical</div>
+															<div class="profile-info-value">
+																<span> {{ $info->ben_medical }} </span>
+															</div>
+														</div>
 
-												<div class="profile-info-row">
-													<div class="profile-info-name">Transportation</div>
-													<div class="profile-info-value">
-														<span> {{ $info->ben_transport }} </span>
-													</div>
-												</div>
+														<div class="profile-info-row">
+															<div class="profile-info-name">Transportation</div>
+															<div class="profile-info-value">
+																<span> {{ $info->ben_transport }} </span>
+															</div>
+														</div>
 
-												<div class="profile-info-row">
-													<div class="profile-info-name">Food</div>
-													<div class="profile-info-value">
-														<span> {{ $info->ben_food }} </span>
+														<div class="profile-info-row">
+															<div class="profile-info-name">Food</div>
+															<div class="profile-info-value">
+																<span> {{ $info->ben_food }} </span>
+															</div>
+														</div>
 													</div>
+													
 												</div>
 											</div>
-										
-									</div>
+											<div class="col-sm-6">
+												<div class="">
+													<h4 class="widget-title smaller border-left-heading mb-3">
+														Payment Information
+													</h4>
+												</div>
+
+												<div class="">
+													<div class="profile-user-info">
+
+														<div class="profile-info-row">
+															<div class="profile-info-name">Cash Amount</div>
+															<div class="profile-info-value">
+																<span> {{ bn_money($info->ben_cash_amount) }} </span>
+															</div>
+														</div>
+														
+														<div class="profile-info-row">
+															<div class="profile-info-name">Bank Amount</div>
+															<div class="profile-info-value">
+																<span> {{ bn_money($info->ben_bank_amount) }} </span>
+															</div>
+														</div>
+
+														<div class="profile-info-row">
+															<div class="profile-info-name">TDS Amount</div>
+															<div class="profile-info-value">
+																<span> {{ $info->ben_bank_amount > 0?$info->ben_tds_amount:'N/A' }} </span>
+															</div>
+														</div>
+														<div class="profile-info-row">
+															<div class="profile-info-name">Account Name</div>
+															<div class="profile-info-value">
+																<span> {{ $info->ben_bank_amount > 0?$info->bank_name:'N/A' }} </span>
+															</div>
+														</div>
+
+														<div class="profile-info-row">
+															<div class="profile-info-name">Account No</div>
+															<div class="profile-info-value">
+																<span> {{ $info->ben_bank_amount > 0?$info->bank_no:'N/A' }} </span>
+															</div>
+														</div>
+
+														
+													</div>
+													
+												</div>
+											</div>
+										</div>
 									</div>
 									
 								</div><!-- /#feed -->
@@ -953,7 +1020,7 @@ table th {
 								@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || auth()->user()->hasRole('Super Admin'))
 								<div id="attendance" class="tab-pane">
                     				<div class="row"> 
-                    				   <div class="col-sm-offset-2 col-sm-8">
+                    				   <div class="offset-sm-2 col-sm-8">
 										<div class=" transparent">
 											<div class="">
 												<h4 class="widget-title smaller border-left-heading mb-3">
@@ -983,17 +1050,18 @@ table th {
 								<div id="employment" class="tab-pane">
                     						<div class="row"> 
 							                    <div class="col-sm-6">
-													<div class=" transparent">
-												<div class="">
-													<h4 class="widget-title smaller border-left-heading mb-3">
-														Promotion History
-													</h4>
-												</div>
+													<div class=" transparent" id="promotion-history-section">
+														<div class="">
+															<h4 class="widget-title smaller border-left-heading mb-3">
+																Promotion History
+																<a class="pull-right btn btn-outline-primary btn-sm" onclick="printDiv('promotion-history-section')"><i class="fa fa-print"></i></a>
+															</h4>
+														</div>
 
 								                        <div class="">
 								                            <div class="widget-main no-padding">
 								                            
-								                                <table class="table" >
+								                                <table class="table" border="1">
 								                                    <thead>
 									                                    <tr>
 									                                        <th >Current Designation</th>
@@ -1026,17 +1094,18 @@ table th {
 							                    </div>
 							                     
 							                    <div class="col-sm-6">
-													<div class=" transparent">
-												<div class="">
-													<h4 class="widget-title smaller border-left-heading mb-3">
-														Increment History
-													</h4>
-												</div>
+													<div class=" transparent" id="increment-history-section">
+														<div class="">
+															<h4 class="widget-title smaller border-left-heading mb-3">
+																Increment History
+																<a class="pull-right btn btn-outline-primary btn-sm" onclick="printDiv('increment-history-section')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="fa fa-print"></i></a>
+															</h4>
+														</div>
 
-								                        <div class="">
+								                        <div class="increment-section">
 								                            <div class="widget-main no-padding">
 								                            
-								                                <table class="table" >
+								                                <table class="table" border="1">
 								                                    <thead>
 									                                    <tr>
 									                                        <th >Current Salary</th>
@@ -1072,9 +1141,16 @@ table th {
 									                                        <td >{{ date("d-M-Y",strtotime($increment->effective_date)) }}</td>
 									                                    </tr> 
 									                                    @endforeach
-									                                    @else
-											                                <tr><td colspan="5">No records found! </td></tr>      
+									                                    
+									                                         
 											                            @endif
+											                            <tr>
+									                                    	<td>{{ $info->ben_joining_salary }} (Joining)</td>
+									                                    	<td> - </td>
+									                                    	<td> - </td>
+									                                    	<td> - </td>
+									                                    	<td> - </td>
+									                                    </tr>
 								                                    </tbody> 
 								                                </table>
 								                                
@@ -1128,7 +1204,7 @@ table th {
 								</div><!-- /#pictures -->
 
 								<div id="leave" class="tab-pane">
-								     <div class=" transparent">
+								     <div class="transparent">
 												<div class="">
 													<h4 class="widget-title smaller border-left-heading mb-3">
 														Leave History
@@ -1136,7 +1212,7 @@ table th {
 												</div>
 								            @if(!empty($leaves) && count($leaves) >0) 
 												@foreach($leaves as $leave)
-												<div class="row">
+												<div class="">
 													<div class="col-xs-2">
 														<strong>{{ $leave->year }}</strong>
 													</div>
@@ -1148,7 +1224,7 @@ table th {
 																<th >Leave Type</th>
 																<th >Total</th>
 																<th >Taken</th>
-																<th >Due</th>
+																<th >Available</th>
 															</tr>	
 															</thead>
 															<tbody>
@@ -1243,7 +1319,7 @@ table th {
 																<th >Leave Type</th>
 																<th >Total</th>
 																<th >Taken</th>
-																<th >Due</th>
+																<th >Available</th>
 															</tr>	
 															</thead>
 															<tbody>
@@ -1365,54 +1441,98 @@ table th {
 								<div id="salary" class="tab-pane">
 								    <div class=" transparent">
 										
-		                                <div class="">
+		                                {{-- <div class="">
 			                                <h4 class="widget-title text-center">
 												Generate Salary Report
 											</h4>
-										</div>
+										</div> --}}
 
 		                                 <div class="row mt-3" id="choice_1_div" name="choice_1_div">
-						                    <div class="col-sm-2 no-padding">
+						                    <div class="col-sm-3">
 						                       <input type="hidden" value="{{ $info->associate_id }}" id="as_id" name="as_id">
 						                        
 						                    </div>
-						                    <div class="col-sm-3 no-padding">
+						                    <div class="col-sm-2">
 						                    	<div class="form-group has-required has-float-label">
 						                    		
-							                        <input type="month" name="form-date" id="form-date" class="form-control" value="" />
+							                        <input type="month" name="form-date" id="form-date" class="form-control" value="{{ date('Y-m') }}" max="{{ date('Y-m') }}" />
 							                        <label  for="month_number">Form</label>
 						                    	</div>
 						           
 						                    </div>
-						                    <div class="col-sm-3 no-padding">
+						                    <div class="col-sm-2">
 						                    	<div class="form-group has-required has-float-label">
-							                        <label  for="month_number">To</label>
-							                        <input type="month" name="to-date" id="to-date" class="form-control" value="" />
+							                        <label for="month_number">To</label>
+							                        <input type="month" name="to-date" id="to-date" class="form-control" value="{{ date('Y-m') }}" max="{{ date('Y-m') }} "/>
 						                        </div>   
 						                    </div>
 						                    <div class="col-sm-2">
-						                        <button onclick="individual()" class="btn btn-primary choice_1_generate_btn" id="choice_1_generate_btn" name="choice_1_generate_btn" ></span> Generate</button>
+						                        <button onclick="individual()" class="btn btn-primary choice_1_generate_btn" id="choice_1_generate_btn" name="choice_1_generate_btn" ></span> <i class="fa fa-search"></i> Generate</button>
 						                    </div>
-
+						                    <div class="col-sm-3"></div>
 						                </div>
-						                <div class="space-10"></div>
-						                 <div class="progress progress-striped active pos-rel" id="progress_bar_main" data-percent="10%" style="display: none">
-							                <div class="progress-bar" id="progress_bar" style="width:10%;"></div>
-							            </div>
-							            <div class="row text-center" id="loader"></div>
+						                {{-- <div class="space-10"></div> --}}
+						                <hr>
 							            {{-- result of list --}}
-							            <div class="panel no-border" id="salary-sheet-result" >
-							                <div class="panel-heading salary_report_panel" id="salary-sheet-result-inner"><button title='Salary sheet result print' type="button" onClick="printMe('result-show')" class="btn btn-primary btn-xs text-right"><i class="fa fa-print"></i> Print</button></div>
-							                <div class="panel-body" id="result-show">
-							                	
-                                                
-							                </div>
+							            <div class="result-section h-min-400">
+							            	<div class="panel no-border" id="salary-sheet-result" >
+								                {{-- <div class="panel-heading salary_report_panel" id="salary-sheet-result-inner"><button title='Salary sheet result print' type="button" onClick="printDiv('result-show')" class="btn btn-primary btn-xs text-right"><i class="fa fa-print"></i> Print</button></div> --}}
+								                <div class="panel-body" id="result-show">
+								                	<div class="space-10"></div>
+								                </div>
+								            </div>
 							            </div>
-										                            
-										
+							            
+										   
 									</div>
 								</div>
 								@endif
+								<div id="assessment" class="tab-pane">
+								      <div class=" transparent">
+												<div class="">
+													<h4 class="widget-title smaller border-left-heading mb-3">
+														Assessment
+													</h4>
+												</div>
+								            
+											<table class="table ">
+												<thead>
+						                            <tr> 
+						                                <th>SL</th>
+						                                <th>Date</th>
+						                                <th>Comment</th>
+						                                <th>Grade</th>
+						                                <th>Feedback</th>
+						                            </tr>
+												</thead>
+												<tbody>
+												@if(count($getAssessment) > 0)
+												@php $i=0; @endphp
+												@foreach($getAssessment as $assessment)
+						                            <tr> 
+							                            <td>{{ ++$i }}</td>
+							                            <td>
+							                            	@if($assessment->type == 'yearly')
+				                                            Yearly - {{ $assessment->type_category }}
+				                                        @elseif($assessment->type == 'half-year' || $assessment->type == 'quarter-year')
+				                                            {{ $assessment->type_category }} - {{ $assessment->year }}
+				                                        @elseif($assessment->type == 'range')
+				                                            {{ $assessment->start_month }} to {{ $assessment->end_month }}
+				                                        @endif
+							                            </td>
+							                            <td>{{ $assessment->final_comment }}</td>
+							                            <td>{{ $assessment->final_result }}</td>
+							                            <td>{{ $assessment->feedback_result }}</td>
+							                        </tr>
+												@endforeach
+												@else
+					                                <tr><td colspan="6">No records found! </td></tr>      
+					                            @endif  
+												</tbody>
+											</table>
+										
+									  </div>
+								</div>
 							</div>
 						</div>
   					</div>
@@ -1424,7 +1544,6 @@ table th {
 </div>
 @push('js')
 <script src="{{ asset('assets/js/moment.min.js') }}"></script>
-<script src="{{ asset('assets/js/fullcalendar.min.js') }}"></script>
 <script type="text/javascript">
 	var _token = $('input[name="_token"]').val();
 	function errorMsgRepeter(id, check, text){
@@ -1441,49 +1560,69 @@ table th {
     }
 
     $('#attload').on('click', function(){
-	    $('#attcal').html('<center><i class="ace-icon fa fa-spinner fa-spin orange bigger-500" style="font-size:80px;margin-top:100px;"></i></center>');
-		setTimeout(function(){ 
-			$('#attcal').load('{{URL::to("hr/user/attendance_calendar/$info->associate_id")}}');
-		}, 1000);
+	 //    $('#attcal').html('<center><i class="ace-icon fa fa-spinner fa-spin orange bigger-500" style="font-size:80px;margin-top:100px;"></i></center>');
+		// setTimeout(function(){ 
+		// 	$('#attcal').load('{{URL::to("hr/user/attendance_calendar/$info->associate_id")}}');
+		// }, 1000);
+		$('#attcal').html(loaderContent);
+		$.ajax({
+            url: "{{ url('hr/reports/job-card-report') }}",
+            data: {
+                associate: $('input[name="as_id"]').val(),
+                month_year: '{{ date('Y-m') }}'
+            },
+            type: "GET",
+            success: function(response){
+              // console.log(response);
+                if(response !== 'error'){
+                  setTimeout(function(){
+                    $("#attcal").html(response);
+                  }, 500);
+                }else{
+                  console.log(response);
+                }
+            }
+        });
+
     });
 
 	function individual() {
-        var as_id       = $('input[name="as_id"]').val();
-        var form_date   = $('input[name="form-date"]').val();
-        var to_date     = $('input[name="to-date"]').val();
-        var flug        = new Array();
+        var as_id     = $('input[name="as_id"]').val();
+        var form_date = $('input[name="form-date"]').val();
+        var to_date   = $('input[name="to-date"]').val();
+        var flug      = new Array();
         flug.push(errorMsgRepeter('error_ac_id_f', as_id, 'Employee not empty'));
         flug.push(errorMsgRepeter('error_form_date_f', form_date, 'From date not empty'));
         flug.push(errorMsgRepeter('error_to_date_f', to_date, 'To date not empty'));
         //console.log(as_id);
         if(jQuery.inArray(false, flug) === -1){
-            $('.prepend').remove();
             $("#salary-sheet-result").show();
             $("#salary-sheet-result-inner").hide();
-            $("#result-show").html('');
 
             $("#choice_2_generate_btn").attr('disabled','disabled');
             $('html, body').animate({
                 scrollTop: $("#result-show").offset().top
             }, 2000);
-            $("#result-show").html('<div class="loader-cycle"><img src="'+loaderPath+'" /></div>');
+            $("#result-show").html(loaderContent);
 
             setTimeout(() => {
                 $.ajax({
-                    url: url+'/hr/reports/salary-sheet-custom-individual-search',
+                    url: '{{ url("/hr/reports/employee-wise-salary-sheet-range") }}',
                     type: "GET",
                     data: {
-                      _token : _token,
                       as_id : as_id,
                       form_date : form_date,
                       to_date : to_date
                     },
                     success: function(response){
-                        // console.log(response);
+                        console.log(response);
+                        if(response.type !== 'error'){
+                        	$("#result-show").html(response.view);
+                        }else{
+                        	$.notify(response.msg, response.type);
+                        }
                         // remove all append message
-                        $('.prepend').remove();
-                        $("#salary-sheet-result-inner").show();
-                        $("#result-show").html(response);
+                        
                         // remove grnerate button disabled attribute
                         $("#choice_2_generate_btn").removeAttr('disabled');
                     }, else: function() {

@@ -59,7 +59,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->outTimeUpdate();
+        //return $this->outTimeUpdate();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')

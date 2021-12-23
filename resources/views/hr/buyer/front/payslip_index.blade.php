@@ -199,7 +199,7 @@
                     <div class="col-sm-12 align-right no-padding-right no-padding-left">
 
                             @if (!empty(request()->has('unit')))
-                              <button type="button" onClick="printPayslip('html-2-pdfwrapper')" class="btn btn-warning btn-sm" title="Print" style="margin-bottom: 20px;">
+                              <button type="button" onClick="printDiv('html-2-pdfwrapper')" class="btn btn-warning btn-sm" title="Print" style="margin-bottom: 20px;">
                                  <i class="fa fa-print"></i>
                               </button>
                               <button type="button"  id="excel"  class="showprint btn btn-success btn-sm" style="margin-bottom: 20px;">
@@ -216,7 +216,7 @@
             
     </div>
 </div>
-
+@push('js')
 <script type="text/javascript">
     
     var loader = '<div class="progress"><div class="progress-bar progress-bar-info progress-bar-striped active" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width:0%">0%</div></div>';
@@ -441,21 +441,12 @@ $(document).ready(function(){
 
     }
 
-    function printPayslip(divName)
-    {
-        var myWindow=window.open('','PRINT','width=800,height=800');
-        myWindow.document.write('<html><head></head><body>');
-        myWindow.document.write(document.getElementById(divName).innerHTML);
-        myWindow.document.write('</body></html>');
-        myWindow.document.close();
-        myWindow.focus();
-        myWindow.print();
-        myWindow.close();
-    }
+    
 
 
     function attLocation(loc){
-    window.location = loc;
-   }
+        window.location = loc;
+    }
 </script>
+@endpush
 @endsection

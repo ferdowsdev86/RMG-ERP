@@ -2,6 +2,7 @@
 
 namespace App\Models\Hr;
 
+use App\Models\Hr\AssessmentApproval;
 use Illuminate\Database\Eloquent\Model;
 
 class AssessmentApproval extends Model

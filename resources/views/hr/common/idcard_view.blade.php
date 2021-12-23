@@ -44,7 +44,9 @@
                     <strong style="display:block;font-size:9px;">Sec: {{$associate->hr_section_name}}</strong>
                     <strong style="display:block;font-size:9px;">Dept: {{$associate->hr_department_name}}</strong>
                     <span style="display:block;font-size:9px">DOJ: {{date("d-M-Y", strtotime($associate->as_doj))}}</span>
+                    @if(!in_array($associate->as_unit_id, [1,4,5,9]))
                     <span style="display:block;font-size:9px">Previous ID: {{$associate->as_oracle_code}}</span>
+                    @endif
                     <span style="display:block;font-size:9px">Issue Date: {{date("d-M-Y", strtotime($issueDate))}}</span>
                 </td>
             </tr>
@@ -112,7 +114,9 @@
                         {{str_replace($position, $bnValue, (date("d M, Y", strtotime($associate->as_doj))))}} ইং
 
                     </strong>
+                    @if(!in_array($associate->as_unit_id, [1,4,5,9]))
                     <strong style="display:block;font-size:9px;">পূর্বের আইডিঃ {{($associate->as_oracle_code?$associate->as_oracle_code:null)}}</strong>
+                    @endif
                 </td>
             </tr>
             <tr>

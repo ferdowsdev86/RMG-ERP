@@ -11,7 +11,7 @@ use App\Models\Hr\HrMonthlySalary;
 use App\Notifications\Hr\EmployeeNotification;
 use App\User;
 use Carbon\Carbon;
-use DB;
+use DB,Cache;
 use Illuminate\Http\Request;
 
 class BenefitsApprovalController extends Controller
@@ -224,7 +224,7 @@ class BenefitsApprovalController extends Controller
             if(count($update) > 0){
                 $this->buildUpdateQuery('hr_employee_approval', $update);
             }
-            
+            Cache::forget('typewise_approval_count');
             DB::commit();
             return response([
                 'msg' => 'Successfully Proceeded for Approval!',
@@ -325,6 +325,7 @@ class BenefitsApprovalController extends Controller
                 $getBenefit->update(['status' => 1]);
                 $response['message'] = 'Re process done!';
             }
+            Cache::forget('typewise_approval_count');
             DB::commit();
             return $response;
         } catch (\Exception $e) {

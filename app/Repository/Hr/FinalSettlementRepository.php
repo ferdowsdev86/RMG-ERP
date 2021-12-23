@@ -14,7 +14,7 @@ use App\Repository\Hr\JobCardRepository;
 use App\Repository\Hr\PartialSalaryRepository;
 use App\User;
 use Carbon\Carbon;
-use DB;
+use DB,Cache;
 
 class FinalSettlementRepository extends BaseRepository
 {
@@ -442,6 +442,7 @@ class FinalSettlementRepository extends BaseRepository
                 $getBenefit = HrAllGivenBenefits::findOrFail($id);
                 $getBenefit->update(['status' => 1]);
             }
+            Cache::forget('typewise_approval_count');
             DB::commit();
             $response['status'] = 'success';
             $response['value'] = (object)$benefitsData;

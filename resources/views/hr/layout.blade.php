@@ -82,12 +82,7 @@
                             <a href="#" class="iq-waves-effect" id="btnFullscreen"><i class="ri-fullscreen-line"></i></a>
                          </div>
                          <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                            <ul class="navbar-nav ml-auto navbar-list">
-
-                              <li class="nav-item">
-                                 {{-- <a class="iq-waves-effect" title="Shortcut Menu" data-original-title="Shortcut Menu" id="apps_modal_btn" data-toggle="modal" data-target="#appsModal"><i class="fa fa-th-large"></i></a> --}}
-                              </li>
-                            </ul>
+                            @include('common.notification-icon')
                          </div>
                          <ul class="navbar-list">
                            

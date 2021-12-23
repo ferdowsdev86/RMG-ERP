@@ -9,7 +9,7 @@ use App\Models\ApprovalProcessDetails;
 use App\Models\Hr\EducationLevel;
 use App\Models\Hr\RecruitmentApproval;
 use App\Models\Hr\WorkerRecruitment;
-use DB;
+use DB, Cache;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -56,6 +56,8 @@ class RecruitApprovalProcessController extends Controller
                 dispatch($queue);
 
             }
+
+            Cache::forget('recruit_approval_count');
             DB::commit();
             toastr()->success($msg);
             return back();
@@ -251,6 +253,7 @@ class RecruitApprovalProcessController extends Controller
                 $this->buildUpdateQuery('recruitment_approval', $update);
             }
             
+            Cache::forget('recruit_approval_count');
             DB::commit();
             return response([
                 'msg' => 'Successfully Proceeded for Approval!',

@@ -93,7 +93,7 @@
                                         <h2 style="margin:0;text-align:center;font-weight:600;font-size:16px;">{{ $units[$list->as_unit_id]['hr_unit_name_bn']}}</h2>
                                         <h3 style="font-size: 14px;margin: 0">পে-স্লিপঃ <strong>{{ $salmonth }}</strong> </h3>
                                        <p style="color:black;">
-                                            <font style="font-size: 12px;">আইডি  <strong>{{ $list->as_id }}</strong>  </font>
+                                            <font style="font-size: 12px;">আইডি  <strong>{{ $list->associate_id }}</strong>  </font>
                                             </font> (পূর্বের আইডি: {{ $list->as_oracle_code }} )
                                        </p>
 

@@ -8,7 +8,7 @@ use App\Models\Hr\LeaveApproval;
 use App\Repository\Hr\JobCardRepository;
 use App\Repository\Hr\LeaveRepository;
 use Carbon\Carbon;
-use DB;
+use DB, Cache;
 use Illuminate\Http\Request;
 
 class LeaveApprovalController extends Controller
@@ -123,6 +123,7 @@ class LeaveApprovalController extends Controller
             $getLeave = Leave::where('laid', $getLeaveApproval->laid)->update(['leave_status'=>$leaveStatus]);
             // get leave approval
             $getLeaveApproval->update(['status'=>1]);
+            Cache::forget('leave_approval_count');
             DB::commit();
             $msg = 'Successfully Done!';
             return response()->json(['type'=>'success', 'msg'=>$msg]); 

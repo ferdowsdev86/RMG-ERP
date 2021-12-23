@@ -58,7 +58,7 @@
 </template>
 <script>
     
-    import Report from './Report';
+    import Report from './report';
     import VueRouter from 'vue-router';
     const router = new VueRouter({
         mode: 'history',

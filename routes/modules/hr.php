@@ -84,7 +84,7 @@ Route::get('hr/get-associates-by', 'Hr\Recruitment\EmployeeController@getAssocia
 
 Route::get('hr/associate-info', 'Hr\Operation\LocationChangeController@getUnit');
 
-Route::get('hr/reports/salary-sheet-custom-individual-search', 'Hr\Reports\SalarySheetCustomController@individualSearch');
+// Route::get('hr/reports/salary-sheet-custom-individual-search', 'Hr\Reports\SalarySheetCustomController@individualSearch');
 Route::get('hr/reports/salary-sheet-custom-individual-search-buyer', 'Hr\BuyerMode\BmodeSalarySheetController@individualSearch');
 
 Route::get('hr/over-time-report-chart', 'Hr\DashboardController@overTimeChart');
@@ -691,6 +691,9 @@ Route::group(['middleware' => 'permission:Employee List'], function(){
 	Route::post('hr/recruitment/employee/employee_data', 'Hr\Recruitment\EmployeeController@getData');
 	Route::get('hr/recruitment/employee/dropdown_data', 'Hr\Recruitment\EmployeeController@getDropdownData');
 });
+// employee show
+Route::get('hr/employee/show/{associate_id?}', 'EmployeeProfileController@index');
+
 //Route::post('hr/recruitment/employee/employee_data', 'Hr\Recruitment\EmployeeController@getData');
 
 Route::group(['middleware' => 'permission:Manage Employee'], function(){
@@ -1392,7 +1395,7 @@ Route::post('hr/reports/salary-sheet-generate-process', 'Hr\Reports\SalarySheetG
 
 //Multiple Salary Sheet
 
-Route::get('hr/reports/salary-sheet-custom-multi-search', 'Hr\Reports\SalarySheetCustomController@multiSearch');
+// Route::get('hr/reports/salary-sheet-custom-multi-search', 'Hr\Reports\SalarySheetCustomController@multiSearch');
 
 Route::get('hr/reports/salary-sheet-custom_buyer', 'Hr\BuyerMode\BmodeSalarySheetController@index');
 Route::get('hr/reports/salary-sheet-custom-multi-search_buyer', 'Hr\BuyerMode\BmodeSalarySheetController@multiSearch');
@@ -1415,6 +1418,8 @@ Route::group(['prefix' => 'hr/reports','namespace' => 'Hr\Reports'], function(){
 	// for extra ot
 	Route::post('ajax_get_multi_search_result_extra_ot', 'SalarySheetCustomController@ajaxGetMultiSearchResultExtraOtChunk');
 	Route::post('ajax_get_multi_search_result_list', 'SalarySheetCustomController@ajaxGetMultiSearchResultList');
+
+	Route::get('employee-wise-salary-sheet-range', 'SalaryReportController@singleRange');
 });
 
 //Service Book

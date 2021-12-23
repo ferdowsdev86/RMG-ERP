@@ -3,9 +3,13 @@
 namespace App\Http\Controllers\Hr;
 
 use App\Http\Controllers\Controller;
+use App\Models\Hr\Assessment;
+use App\Models\Hr\AssessmentApproval;
 use App\Models\Hr\HrAllGivenBenefits;
 use App\Models\Hr\LeaveApproval;
 use App\Models\Hr\MaternityLeave;
+use App\Models\Hr\RecruitmentApproval;
+use App\Models\Hr\WorkerRecruitment;
 use DB;
 use Illuminate\Http\Request;
 
@@ -14,41 +18,20 @@ class ApprovalController extends Controller
     public function index()
     {
         // benefit count
-        $benefits = HrAllGivenBenefits::with('process')->select('id', 'status', 'benefit_on')->where('status', 0)->get();
-        $assessUnitData = collect($benefits)->map(function($q){
-            if(count($q->process) > 0){
-                foreach($q->process as $pp){
-                    if(auth()->user()->canany([$pp->permission]) && $pp->status == 0){
-                        return json_decode(json_encode((object) $q), FALSE);
-                    }
-                }
-            }
-            return null;
-        });
-        $data['typeWiseCount'] = collect($assessUnitData)
-            ->groupBy('benefit_on', true)
-            ->map(function($q){
-                return $q->count();
-            });
+        $data['typeWiseCount'] = typewise_approval_count();
         
         // maternity count
-        $queryData = MaternityLeave::with('process')->select('id', 'complete_status')
-            ->where('complete_status', 0)->get();  
-        $maternityData = collect($queryData)->map(function($q){
-            if(count($q->process) > 0){
-                foreach($q->process as $pp){
-                    if(auth()->user()->canany([$pp->permission]) && $pp->status == 0){
-                        return json_decode(json_encode((object) $q), FALSE);
-                    }
-                }
-            }
-            return null;
-        });
-        $data['maternityCount'] = count($maternityData);
+        $data['maternityCount'] = maternity_approval_count();
 
         // leave count
-        $asId = auth()->user()->employee->as_id;
-        $data['leaveCount'] = LeaveApproval::where('user_from', $asId)->where('status', 0)->count();
+        $data['leaveCount'] = leave_approval_count();
+
+        // Recruitment count
+        $data['recruitCount'] = recruit_approval_count();
+
+        // Assessment count
+        $data['assessmentCount'] = assessment_approval_count();
+
         // dd($data);
         return view('hr.approval.index', $data);
     }
@@ -72,6 +55,19 @@ class ApprovalController extends Controller
         if($type == 'leave'){
             $data['type'] = $type;
             return view('hr.approval.leave.index', $data);
+        }
+
+        if($type == 'recruitment'){
+            $getProcess = WorkerRecruitment::getProcess();
+            $data['layer'] = $getProcess->active_process??[];
+            return view('hr.recruitment.recruit.process_index', $data);
+        }
+
+        if($type == 'assessment'){
+            $getProcess = Assessment::getProcess();
+
+            $data['layer'] = $getProcess->active_process??[];
+            return view('hr.employee.assessment.process_index', $data);
         }
         return view('hr.approval.index');
     }

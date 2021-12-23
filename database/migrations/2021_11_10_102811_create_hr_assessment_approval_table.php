@@ -13,7 +13,7 @@ class CreateHrAssessmentApprovalTable extends Migration
      */
     public function up()
     {
-        if(!Schema::hasTable('recruitment_approval'))
+        if(!Schema::hasTable('hr_assessment_approval'))
         {
             Schema::create('hr_assessment_approval', function (Blueprint $table) {
                 $table->bigIncrements('id');

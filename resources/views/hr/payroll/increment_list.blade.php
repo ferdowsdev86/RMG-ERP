@@ -180,7 +180,7 @@ $(document).ready(function(){
         '1' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
     };
     var exportColName = ['SL.','Unit Name','Associate ID','Name','OT/Non-OT','Designation','Increment Type','Increment Amount', 'Month','Applied Date','Effective Date'];
-        var exportCol = [0,1,2,3,4,5,6,7,8,9,10,11];
+        var exportCol = [0,1,2,3,4,5,6,7,8,9,10];
     var dt =  $('#dataTables').DataTable({
            order: [], //reset auto order
             lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],

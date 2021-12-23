@@ -52,11 +52,25 @@
                     <a href="#"> Human Resource </a>
                 </li> 
                 <li>
-                    <a href="#"> Recruitment </a>
+                    <a href="{{ url('hr/approval') }}"> Approval </a>
                 </li>
-                <li class="active">Approval Process</li>
+                <li class="active">Recruitment Approval Process</li>
+                {{-- <li class="top-nav-btn">
+                    <a href="{{ url('hr/recruitment/recruit') }}" class="btn btn-sm btn-primary "><i class="fa fa-list"></i> Recruitment List</a>
+                </li> --}}
                 <li class="top-nav-btn">
-                    <a href="{{ url('hr/recruitment/recruit') }}" class="btn btn-sm btn-primary pull-right"><i class="fa fa-list"></i> Recruitment List</a>
+                    <div id="unit-summery" class="inline"></div>
+                    <button type="button" class="btn btn-sm btn-primary hidden-print print-hidden eligible-print" onclick="printDiv('print-section')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="display:none"><i class="las la-print"></i> </button>
+                    <a class="btn view no-padding clear-filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Clear Filter">
+                        <i class="las la-redo-alt" style="color: #f64b4b; border-color:#be7979"></i>
+                    </a>
+                      
+                    <a class="btn view no-padding filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Advanced Filter">
+                        <i class="fa fa-filter"></i>
+                    </a>
+                    <a target="_blank" href="{{ url('hr/recruitment/recruit') }}" class="btn view no-padding filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Recruitment List">
+                        <i class="las la-list"></i>
+                    </a>
                 </li>
             </ul><!-- /.breadcrumb --> 
         </div>
@@ -65,8 +79,8 @@
             <div class="col">
               <form role="form" method="get" action="{{ url("hr/recruitment/recruit-approval-list") }}" id="formReport">
                 
-                <div class="iq-card" id="result-section">
-                  <div class="iq-card-header d-flex pb-3">
+                <div class="iq-card m-0" id="result-section">
+                  {{-- <div class="iq-card-header d-flex pb-3">
                      <div class="iq-header-title w-100">
                         <div class="row">
                           <div style="width: 25%; float: left; margin-left: 15px; margin-top: 2px;">
@@ -103,7 +117,7 @@
                           </div>
                         </div>
                      </div>
-                  </div>
+                  </div> --}}
                   
                 </div>
               </form>

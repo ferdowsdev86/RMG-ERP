@@ -631,7 +631,7 @@ class MaternityPaymentController extends Controller
 		            }else{
 		                $leave->update(['complete_status' => 1]);
 		            }
-
+		            Cache::forget('maternity_approval_count');
 					DB::commit();
 
 					$processPartialSalary   = $this->partialSalaryRepository->process(
@@ -650,7 +650,7 @@ class MaternityPaymentController extends Controller
 			return response(['view' => $view]);
 		}catch(\Exception $e){
 			DB::rollback();
-			dd($e);
+			// dd($e);
 			return response(['view' => $e->getMessage()]);
 		}
 	}

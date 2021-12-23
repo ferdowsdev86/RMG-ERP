@@ -69,6 +69,9 @@ $segment4 = request()->segment(4);
                     class="las la-tshirt"></i><span>Import</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="import" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li><a href="{{ url('commercial/import/pi/pi_forwarding') }}"><i class="las la-folder-plus"></i>PI Forwarding</a></li>
+
+                   <li><a href="{{ url('commercial/import/pi/pi_forwarding_list') }}"><i class="las la-folder-plus"></i>PI Forwarding List</a></li>
+
                 <li>
                     <ul>
                         <li>

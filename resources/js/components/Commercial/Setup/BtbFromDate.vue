@@ -4,7 +4,7 @@
                 
                 <div class="panel panel-info">
                     <div class="panel-heading">
-                        <h6>Product Type</h6>
+                        <h6>BTB From Date</h6>
                     </div>
                     <div class="panel-body">
                         
@@ -13,16 +13,15 @@
                             <div class="row">
                               <div class="col">
                                 <div class="form-group has-required has-float-label">
-                                  <input type="text" id="product" name="prd_type_name" placeholder="Enter Product Type" class="form-control" autocomplete="off" />
-                                  <label for="product" > Product Type </label>
-                                  <div class="msg" style="color: red"></div>
+                                  <input type="text" id="btb_from_date" name="prd_type_name" placeholder="Enter Enter Btb From Date" class="form-control" v-model="fields.name" autocomplete="off" required/>
+                                  <label for="btb_from_date" > BTB From Date </label>
                                 </div>
                               </div>
                               
                             </div>
                             
                             <div class="form-group">
-                                <button class="btn btn-outline-success" type="submit">
+                                <button class="btn btn-outline-success" @click="save" >
                                     <i class="fa fa-save"></i> Save
                                 </button>
                             </div>                                 
@@ -37,7 +36,7 @@
                             <thead>
                                 <tr>
                                     <th>SL.</th>
-                                    <th>Product Type</th>
+                                    <th>BTB From Date</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
@@ -72,22 +71,37 @@
 
 <script>
 export default {
-    name: "Dashboard",
+    name: "BankType",
     data() {
         return {
-            flag:false
+            fields:{
+                name:""
+            }
         };
     },
 
-    computed: {},
-    methods: {
-        xyz(){
-            this.flag = true;
-        }
-
-    },
     mounted() {
         console.log("hoi");
+    },
+    methods: {
+       save(){
+            try{
+                axios.post('/commercial/setup/btb_from_date', this.fields)
+               
+                .then(response => {
+                       
+                        if(response.data.type === 'success'){
+                            this.fields={
+                                name:""
+                            };
+                        }
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        }
+
     }
 };
 </script>

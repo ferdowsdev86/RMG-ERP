@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Commercial\Setup;
 use App\Models\Commercial\Setup\BankAccountType;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Validator, DBname;
 
 class BankAccountTypeController extends Controller
 {
@@ -37,7 +38,40 @@ class BankAccountTypeController extends Controller
      */
     public function store(Request $request)
     {
-        //
+
+        $validator= Validator::make($request->all(),[
+            'acc_type_name' =>'required'
+    	]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+
+        }
+        $data['type'] = 'error';
+        try {
+            $bank_acc_type = new BankAccountType();
+            $bank_acc_type->acc_type_name = $request->acc_type_name;
+            $bank_acc_type->created_by = auth()->user()->id;
+            $bank_acc_type->save();
+            $last_id = $bank_acc_type->id;
+            $this->logFileWrite("Bank Account Type Saved", $last_id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Created';
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = 'This account type already exists, Please choose another';
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            
+            return response($data);
+        }
     }
 
     /**

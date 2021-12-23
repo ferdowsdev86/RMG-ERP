@@ -15,6 +15,14 @@
     @php $chunkedEm = array_chunk($employees->toArray(), 8); @endphp
     @foreach($chunkedEm as $key1 => $emps)
         @foreach($emps as $key =>$associate )
+
+        @php
+            if($input['issue'] == 'doj'){
+                $issueDate = $associate->as_doj;
+            }else{
+                $issueDate = $input['disburse_date'];
+            }
+        @endphp
         <table border="0" style="float:left;margin: 20px 10px;width: 200px;height: 290px;background:white;border:1px solid #333;margin-right: 0;">
             <tr>
                 <td style="padding-left: 5px;">
@@ -37,7 +45,7 @@
                     <strong style="display:block;font-size:9px;">Dept: {{$associate->hr_department_name}}</strong>
                     <span style="display:block;font-size:9px">DOJ: {{date("d-M-Y", strtotime($associate->as_doj))}}</span>
                     <span style="display:block;font-size:9px">Previous ID: {{$associate->as_oracle_code}}</span>
-                    <span style="display:block;font-size:9px">Issue Date: {{date("d-M-Y")}}</span>
+                    <span style="display:block;font-size:9px">Issue Date: {{date("d-M-Y", strtotime($issueDate))}}</span>
                 </td>
             </tr>
             <tr>
@@ -73,7 +81,13 @@
     @php $chunkedEm = array_chunk($employees->toArray(), 4); @endphp
     @foreach($chunkedEm as $key1 => $emps)
         @foreach($emps as $key =>$associate )
-
+        @php
+            if($input['issue'] == 'doj'){
+                $issueDate = $associate->as_doj;
+            }else{
+                $issueDate = $input['disburse_date'];
+            }
+        @endphp
         <table border="0" style="float:left;margin: 20px 10px;width: 200px;height: 290px;background:white;border:1px solid #333;margin-right: 0;">
             <tr>
                 <td style="padding-left: 5px;">
@@ -181,7 +195,7 @@
                         টেলিফোন নং: {{$associate->hr_unit_telephone??''}}
                     </strong>
                     <strong style="display:block;font-size:9px;text-align: center;">প্রদানের তারিখ: 
-                        {{str_replace($position, $bnValue, (date("d M, Y")))}} ইং
+                        {{str_replace($position, $bnValue, (date("d M, Y", strtotime($issueDate))))}} ইং
 
                     </strong>
                 </td>

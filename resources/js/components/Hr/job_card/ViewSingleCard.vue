@@ -45,7 +45,7 @@
                 
                 <span v-if="date == card.info.lastDayMonth && card.info.as_doj | moment('YYYY-MM') == card.yearMonth" style="height: auto;float:right;" class="label label-danger pull-right">Joining</span>
                 
-                <span v-if="Object.keys(card.generalDate).includes(date)" style="height: auto;float:right;" class="label label-warning pull-right">Weekend-General</span>
+                <span v-if="Object.keys(card.generalDate).includes(date)" style="height: auto;float:right;" class="label label-warning pull-right">General</span>
                 
                 <span v-if="ot_day !== 0 && card.info.as_ot === '1'" style="height: auto;float:right;" class="label label-warning pull-right">OT</span>
 
@@ -79,7 +79,7 @@
                 <button v-if="saveMode === true && saveLoader === false" class="btn btn-outline-primary btn-sm single_row" type="button" @click="singleRow(date)" :id="'modify-'+date" data-toggle="tooltip" data-placement="top" title="" data-original-title="Save Attendance">
                   <i class="ace-icon fa fa-check bigger-110"></i>
                 </button>
-                <button v-if="saveLoader === true" class="btn btn-outline-primary btn-sm single_row" type="button" data-toggle="tooltip" data-placement="top" title="" data-original-title="Saving Process">
+                <button v-if="saveLoader === true" class="btn btn-outline-primary btn-sm" type="button" data-toggle="tooltip" data-placement="top" title="" data-original-title="Saving Process">
                   <i class="ace-icon fa fa-spin fa-spinner bigger-110"></i>
                 </button>
                 <button v-if="attDisable === false" class="btn btn-outline-success btn-sm single_date" type="button" style="visibility: hidden;width: 1px; padding: 0; margin: 0;" @click="singleSave(date)">
@@ -139,24 +139,32 @@
                 }
                 data.lineId = data.info.as_line_id??'';
                 data.floorId = data.info.as_floor_id??'';
+                
                 if(Object.keys(data.leaveDate).includes(self.date)){
                     self.attStatus = data.leaveDate[self.date];
                     self.bgColor = 'bg-primary';
                     self.attDisable = true;
                 }else if(Object.keys(data.holidayDate).includes(self.date)){
-                    self.attStatus = data.holidayDate[self.date] == null?'Weekend':data.holidayDate[self.date];
+                    self.attStatus = (data.holidayDate[self.date] == null || data.holidayDate[self.date] == '')?'Weekend':data.holidayDate[self.date];
                     self.bgColor = 'bg-warning';
-                    self.attDisable = true;
+                    if(Object.keys(data.otDate).includes(self.date) && self.mode === 'edit'){
+                        self.attStatus = 'OT';
+                        self.attDisable = false;
+                    }else{
+                        self.attDisable = true;
+                    }
                 }else if(Object.keys(data.outsideDate).includes(self.date)){
                     self.attStatus = data.outsideDate[self.date] == 'WFHOME'?'Work From Home':data.outsideDate[self.date];
                     self.bgColor = 'bg-success';
                     self.attDisable = true;
                 }else if(Object.keys(data.presentDate).includes(self.date)){
+                    
                     self.attStatus = "Present";
                     self.bgColor = 'bg-default';
                     self.attDisable = false;
                     self.attId = '';
                     if(data.presentDate[self.date].in_time != null && data.presentDate[self.date].in_time != '' && data.presentDate[self.date].remarks != 'DSI'){
+                        
                         self.intime = moment(data.presentDate[self.date].in_time).format('HH:mm:ss');
                         self.attId = data.presentDate[self.date].id;
                     }
@@ -177,8 +185,12 @@
                     }
 
                     if(data.presentDate[self.date].line_id != null){
-                        data.lineId = data.presentDate[self.date].line_id??'';
-                        data.floorId = data.line[data.lineId].hr_line_floor_id??'';
+                        data.lineId = data.presentDate[self.date] !== undefined? data.presentDate[self.date].line_id:'';
+                        if(data.lineId !== ''){
+                            data.floorId = data.line[data.lineId] !== undefined?data.line[data.lineId].hr_line_floor_id:'';
+                        }else{
+                            data.floorId = '';
+                        }
                     }
                 }else{
                     self.openStatus = 0;
@@ -208,12 +220,21 @@
 
                 // special attendance
                 if(Object.keys(data.specialAttDate).includes(self.date)){
+                    let spInTime = '';
+                    if(data.specialAttDate[self.date].in_time != null){
+                        spInTime = moment(data.specialAttDate[self.date].in_time).format('HH:mm:ss');
+                    }
+                    let spOutTime = '';
+                    if(data.specialAttDate[self.date].out_time != null){
+                        spOutTime = moment(data.specialAttDate[self.date].out_time).format('HH:mm:ss');
+                    }
+                    
                     self.specialAtt = {
                         id: data.specialAttDate[self.date].id,
                         as_id: data.specialAttDate[self.date].as_id,
                         in_date: self.date,
-                        in_time: moment(data.specialAttDate[self.date].in_time).format('HH:mm:ss'),
-                        out_time: moment(data.specialAttDate[self.date].out_time).format('HH:mm:ss'),
+                        in_time: spInTime,
+                        out_time: spOutTime,
                         ot: self.$helpers.numberToTimeClockFormat(data.specialAttDate[self.date].ot_hour),
                         hr_shift_code:data.specialAttDate[self.date].hr_shift_code,
                         editStatus:0
@@ -244,7 +265,11 @@
             },
             singleRow(date){
                 this.saveLoader = true;
-                this.singleSave(date, 'individual');
+                if($('.single_row').length > 1){
+                    this.singleSave(date, '');
+                }else{
+                    this.singleSave(date, 'individual');
+                }
             },
             singleSave(date, type=''){
                 // console.log(date);
@@ -261,7 +286,7 @@
                 })
                 .then(response => {
                     // console.log(response.data)
-                    this.saveLoader = false;
+                    
                     if(response.data.type === 'success'){
                         this.saveMode = false;
                         if(response.data.status !== 0){
@@ -293,6 +318,7 @@
                         self.card.info.totalAbsent = response.data.value.absentCount;
                         self.card.info.totalPresent = response.data.value.presentCount;
                     }
+                    this.saveLoader = false;
                     
                 })
                 .catch(error => {
@@ -326,7 +352,7 @@
             attendanceUndo(date){
                 let self = this;
                 $('.app-loader').show();
-                axios.post('/hr/operation/attendance-undo', {
+                axios.post('/hr/operation/attendance-undo-history', {
                     date:date,
                     as_id: self.card.info.as_id
                 })
@@ -350,12 +376,13 @@
                 let shiftData = {
                     shift_roaster_associate_id: this.card.info.associate_id,
                     shift_code: this.shift.code,
+                    shift: this.shift.name,
                     date: date,
                     as_unit_id: this.card.info.as_unit_id,
                     as_id: this.card.info.as_id
                 };
+                // console.log(shiftData)
                 this.$emit('modalShift', shiftData);
-                this.$emit('selectedShift', this.shift.code);
                 $("#shiftModal").modal('show')
             },
             extraOTClickEvent(date){
@@ -380,6 +407,7 @@
             }
         },
         mounted(){
+
             this.timeCardPreview();
             $('[data-toggle="tooltip"]').tooltip();
             // $('.intime,.outtime,.friday').datetimepicker({

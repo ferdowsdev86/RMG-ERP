@@ -277,7 +277,6 @@ class BTBEntryController extends Controller
 
     //BTB List data
     public function btbListData(){
-
         //get list data from cm_btb table
         $data= DB::table('cm_btb AS b')
                 ->select([

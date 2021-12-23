@@ -441,7 +441,7 @@ class NewStyleController extends Controller
       $data->stl_type         = $stl_type;
       $data->unit_id          = auth()->user()->unit_permissions()[0];
       $data->mr_buyer_b_id    = $request->b_id;
-      $data->local_agent    = $request->localAgent;
+      $data->local_agent    = $request->agent_id;
       $data->prd_type_id      = $request->prd_type_id;
       $data->stl_product_name = $this->quoteReplaceHtmlEntry($request->stl_product_name);
       $data->stl_smv          = $this->quoteReplaceHtmlEntry($request->stl_smv);
@@ -458,7 +458,7 @@ class NewStyleController extends Controller
 
       //$data->mr_sample_style   = $request->mr_sample_style;
 
-      //dd($data);
+      // dd($data);
 
       if ($data->save()) {
         $stl_id = $data->id;
@@ -585,6 +585,7 @@ class NewStyleController extends Controller
     $getSeason = season_by_id();
     $getBrand = brand_by_id();
     $getProductType = product_type_by_id();
+    $getAgents = agents_by_id();
 
     $data = Style::getStyleInfo(["stl_id", "stl_type", "prd_type_id", "stl_img_link", "mr_buyer_b_id", "mr_brand_br_id", "prd_type_id", "stl_no", "stl_product_name", "stl_smv", "mr_season_se_id", 'stl_year', 'bom_status', 'costing_status','local_agent']);
     $stlIds = collect($data)->pluck('stl_id');
@@ -617,12 +618,15 @@ class NewStyleController extends Controller
             return $getProductType[$data->prd_type_id]->prd_type_name??'';
         })
         ->editColumn('se_name', function ($data) use ($getSeason) {
-            // return $getSeason[$data->mr_season_se_id]->se_name.'-'.date('y', strtotime($data->stl_year))??'';
-            return $getSeason[$data->mr_season_se_id]->se_name??'';
+            return $getSeason[$data->mr_season_se_id]->se_name.'-'.$data->stl_year??'';
+            // return $getSeason[$data->mr_season_se_id]->se_name??'';
         })
         ->editColumn('agent_fob', function ($data) use ($styleFOB) {
             return $styleFOB[$data->stl_id]??0;
         })
+        ->editColumn('agent_name', function ($data) use ($getAgents) {
+          return $getAgents[$data->local_agent]->agent_name??'';
+      })
 
         ->editColumn('action', function ($data) use ($styleOrder) {
           $return = "<center><div class=\"btn-group \">
@@ -1045,7 +1049,7 @@ class NewStyleController extends Controller
   # Update Style data
   public function styleUpdate(Request $request)
   {
-    // dd($request->all());
+    //  dd($request->all());
     $request->merge([
       'mr_buyer_b_id' => $request->b_id,
       'mr_season_se_id' => $request->se_id,
@@ -1150,7 +1154,7 @@ class NewStyleController extends Controller
       $style_record = Style::where('stl_id', $request->style_id)->update([
         'stl_type'         => $stl_type,
         'mr_buyer_b_id'    => $request->b_id,
-        'local_agent'    => $request->localAgent,
+        'local_agent'    => $request->agent_id,
         'prd_type_id'      => $request->prd_type_id,
         'stl_product_name' => $this->quoteReplaceHtmlEntry($request->stl_product_name),
         'stl_smv'          => $this->quoteReplaceHtmlEntry($request->stl_smv),
@@ -2440,7 +2444,7 @@ class NewStyleController extends Controller
   # store New copy data
   public function storeNewCopy(Request $request)
   {
-    //dd($request->all());exit;
+    // dd($request->all());exit;
     $request->merge([
       'mr_buyer_b_id' => $request->b_id,
       'mr_season_se_id' => $request->se_id,
@@ -2517,6 +2521,7 @@ class NewStyleController extends Controller
       $data->stl_year         = $request->stl_year;
       $data->stl_type         = $request->stl_order_type;
       $data->mr_buyer_b_id    = $request->b_id;
+      $data->local_agent    = $request->agent_id;
       $data->prd_type_id      = $request->prd_type_id;
       $data->stl_product_name = $this->quoteReplaceHtmlEntry($request->stl_product_name);
       $data->stl_smv          = $this->quoteReplaceHtmlEntry($request->stl_smv);
@@ -2801,6 +2806,7 @@ class NewStyleController extends Controller
     $buyer            = Buyer::pluck('b_name', 'b_id');
     $brand            = Brand::pluck('br_name', 'br_id');
     $wash             = WashType::pluck('wash_name','id');
+    $agents           = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
     
     $machineList      = special_machine_by_id();
     $spSelectedMachine = DB::table('mr_style_sp_machine')
@@ -3066,6 +3072,7 @@ class NewStyleController extends Controller
     $style_id = $id;
     return view('merch/style/style_new_copy_form', compact(
       'stylelist',
+      'agents',
       'buyerList',
       'country',
       'productTypeList',

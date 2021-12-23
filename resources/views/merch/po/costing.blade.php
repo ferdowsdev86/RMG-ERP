@@ -43,11 +43,11 @@
             <input type="hidden" id="blade_type" value="po">
             <div class="row">
               <div class="col-12">
-                <div class="panel panel-success">
+               <!--  <div class="panel panel-success">
                     <div class="panel-body pb-2">
                         @include('merch.common.order_po_info')
                     </div>
-                </div>
+                </div> -->
                 <div class="panel panel-info table-list-section">
                         <form class="form-horizontal" role="form" method="post" id="costingForm">
                             <input type="hidden" name="stl_id" value="{{ $order->mr_style_stl_id }}">
@@ -82,8 +82,8 @@
                                                     <th width="110" class="vertical-align">FOB</th>
                                                     <th width="110" class="vertical-align">L/C</th>
                                                     <th width="110" class="vertical-align">Freight</th>
-                                                    <th width="110" class="vertical-align">Unit Price</th>
-                                                    <th width="80" class="vertical-align">Total Price</th>
+                                                    <th width="110" class="vertical-align">Total Price</th>
+                                                    <th width="80" class="vertical-align">Unit Price</th>
                                                     <th width="80" class="vertical-align">Order Cost</th>
                                                     <th width="80" class="vertical-align">Style Cost</th>
                                                     <th width="80" class="vertical-align">Req. Qty</th>

@@ -54,7 +54,7 @@ class sampleRequisitionController extends Controller
         $data['artical']=DB::table('mr_article')->pluck('art_name','id')->toArray();
         $data['sample_man']=DB::table('hr_as_basic_info as spl')
                                       ->select('spl.as_name' ,'spl.associate_id')
-                                      ->whereIn('spl.as_designation_id', array('278'))
+                                      ->whereIn('spl.as_section_id', array('181','131','173'))
                                        ->pluck('as_name','associate_id');
 
         // $data['artical']=collect(DB::Select('call mrf_artical("'.'14'.'")'))->pluck('art_name','id')->toArray();
@@ -195,7 +195,7 @@ class sampleRequisitionController extends Controller
                 return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('style',function($data){
-                    return '<button type="button"  class="splTrack btn btn-link" 
+                    return '<button type="button"  class="splTrack btn btn-link btn-primary" 
                     data-spltrackingid="'.$data->req_id.'"
                     data-spltestsenddt="'.$data->test_send_date.'"
                     data-splteststatus="'.$data->test_status.'">'.$data->style.'</button>';
@@ -286,10 +286,12 @@ class sampleRequisitionController extends Controller
             $data['selectedWahsData'] .= '<tbody>';
 
             foreach ($selectedWashes as $k=>$selW) {
-                $wname=DB::table('mr_wash_type')->select('wash_name')->where('id',$selW)->first();
-                // dd($wname);
+                $wname=DB::table('mr_wash_type')->where('id',$selW)->first()->wash_name??'';
+
+                // $wname=DB::table('mr_wash_type')->where('id',$selW)->pluck('wash_name','id');
+                // dd($wname->wash_name);
             // $tr_end1 = $k+1;
-            $data['selectedWahsData'] .= '<td style="border-bottom: 1px solid lightgray;">'.$wname->wash_name.'</td>';
+            $data['selectedWahsData'] .= '<td style="border-bottom: 1px solid lightgray;">'.($wname).'</td>';
             $data['selectedWahsData'] .= '<input class="washType" type="hidden" name="wash[]" value="'.$selW.'"></input>';
 
             if($tr_end1 == 1 || $tr_end1 == 2 || $tr_end1 == 4) {
@@ -671,6 +673,12 @@ class sampleRequisitionController extends Controller
                     
                 }
 
+        }
+
+        public function getArtical(Request $request){
+            $artical=collect(DB::Select('call mrf_artical("'.$request->sup_id.'")'))->pluck('art_name','id')->toArray();
+
+            return json_encode($artical);
         }
 
 }

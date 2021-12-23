@@ -44,8 +44,10 @@ class OrderPoBookingController extends Controller
 			$buyerList = collect(buyer_by_id())->pluck('b_name', 'b_id');
 
 			$prdtypList = ProductType::pluck('prd_type_name', 'prd_type_id');
+			$bookingList = DB::table('mr_booking')->distinct('mr_booking_id')->pluck('mr_booking_id','mr_booking_id');
+			//  dd($bookingList);
 
-			return view("merch.order_booking.order_po_booking.order_po_booking_list", compact('unitList','buyerList','prdtypList'));
+			return view("merch.order_booking.order_po_booking.order_po_booking_list", compact('unitList','buyerList','prdtypList','bookingList'));
 
 		} catch(\Exception $e) {
 			return $e->getMessage();
@@ -74,12 +76,14 @@ where b.order_id = a.order_id
 
         return ['result' => view('merch.order_booking.order_po_booking.ajax_get_supplier_order', compact('supplier_order_list'))->render()];*/
 
+        // dd($request->all());
+
 		$team =[];
 
-		$unitId = $request->unit_id;
+		$unitId  = $request->unit_id;
 		$orderId = $request->order_id;
-		$buyerId  = $request->buyer_id;
-		$supId  = $request->sup_id;
+		$buyerId = $request->buyer_id;
+		$supId   = $request->sup_id;
 		$exOrderList  = $request->ex_order_list;
 
 		$buyerOrderList = DB::table('mr_order_entry as a')->select([
@@ -131,6 +135,97 @@ where b.order_id = a.order_id
 		->orderBy('a.order_delivery_date','ASC')
 		->get();
 
+
+
+/*select  a.order_code,c.sup_name ,d.item_name,a.order_delivery_date, b.garments_qty as req_qty
+from mr_order_entry a,
+mr_order_bom_costing_booking b,
+mr_supplier c,
+mr_cat_item d
+where a.order_id =b.order_id  
+and b.mr_supplier_sup_id =c.sup_id 
+and b.mr_cat_item_id=d.id
+order by  a.order_code*/ 
+
+// dd($unitId,$buyerId,$supId) ;
+    // return $buyerId;
+
+$bookrequired = DB::table('mr_order_entry as a')
+    ->select('a.unit_id',
+    	     'a.mr_buyer_b_id',
+    	     'b.mr_supplier_sup_id',
+    	     'a.order_id',
+    	      'b.id as mr_order_bom_costing_booking_id',
+    	     'b.mr_material_category_mcat_id',
+    	     'b.mr_cat_item_id',
+    	     'a.order_code',
+    	     'b.clr_id',
+    	     'b.size',
+    	     'b.mr_article_id',
+    	     'b.precost_req_qty',
+    	     'c.sup_name',
+    	     'd.item_name',
+    	     'a.order_delivery_date',
+    	     'b.garments_qty as req_qty')
+    ->leftJoin('mr_order_bom_costing_booking as b', 'a.order_id','b.order_id')
+    ->leftJoin('mr_supplier as c', 'b.mr_supplier_sup_id','c.sup_id')
+    ->leftJoin('mr_cat_item as d', 'b.mr_cat_item_id','d.id')
+    ->when($unitId != null , function($x)use($unitId) {
+			return $x->where('a.unit_id',$unitId);
+		})
+    // ->where('a.mr_buyer_b_id',$buyerId)
+    // ->where('b.mr_supplier_sup_id',$supId)
+    ->when($buyerId != null, function($y) use ($buyerId) {
+			return $y->where('a.mr_buyer_b_id',$buyerId);
+		})
+    ->when($supId != null, function($x)use($supId) {
+			return $x->where('b.mr_supplier_sup_id',$supId);
+		})
+    ->where('b.garments_qty','>',0)
+    ->get();
+
+    // dd($bookrequired);
+
+    $booked=DB::table('mr_booking as a')
+            ->select('b.unit_id','b.mr_buyer_b_id','a.mr_supplier_sup_id','a.order_id','a.mr_order_bom_costing_booking_id',
+            	'a.mr_cat_item_mcat_id','a.mr_cat_item_id',
+            	DB::raw('sum(booking_qty) as total_booked'))
+            ->leftjoin('mr_order_entry as b','a.order_id','b.order_id')
+            ->groupBy(['b.unit_id','b.mr_buyer_b_id','a.mr_supplier_sup_id','a.order_id','a.mr_order_bom_costing_booking_id',
+            	'a.mr_cat_item_mcat_id','a.mr_cat_item_id'])
+             ->get()
+             ->toArray();
+
+    foreach ($bookrequired as $key => $b) {
+     	foreach ($booked as $key1 => $bs) {
+     		 // dd($b,$bs);
+     		if($b->mr_supplier_sup_id == $bs->mr_supplier_sup_id 
+     			&& $b->mr_cat_item_id == $bs->mr_cat_item_id
+     			&& $b->unit_id == $bs->unit_id
+     			&& $b->mr_buyer_b_id == $bs->mr_buyer_b_id
+     			&& $b->order_id == $bs->order_id
+				&& $b->mr_order_bom_costing_booking_id == $bs->mr_order_bom_costing_booking_id
+     			&& $b->mr_material_category_mcat_id == $bs->mr_cat_item_mcat_id
+     		  ){
+
+     			$b->totalBook = $bs->total_booked;
+     			$b->percentage = round(($bs->total_booked*100)/$b->req_qty,2);
+     			break;
+     		}else{
+     			$b->totalBook = 0;
+     			$b->percentage = 0;
+     		}
+     	}
+     }         
+
+
+   
+       // dd($bookrequired);
+
+
+
+		
+
 		$orderListData = DB::table('mr_order_entry')->select([
 			'order_id',
 			'order_code'
@@ -144,25 +239,130 @@ where b.order_id = a.order_id
 		->pluck('order_code','order_id')
 		->toArray();
 		$orderList = '<option value="">Select Order</option>';
+
 		foreach($orderListData as $oId=>$oOrder) {
 			$orderList .= '<option value="'.$oId.'">';
 			$orderList .= $oOrder;
 			$orderList .= '</option>';
 		}
 
-		return ['orderList' => $orderList, 'result' => view("merch.order_booking.order_po_booking.ajax_get_supplier_order", compact('buyerOrderList','exOrderList','supId','orderId'))->render()];
+		// dd($buyerOrderList);
 
+		// return response()->json($bookrequired);
+
+		return view('merch.order_booking.order_po_booking.required_booking',
+			compact('bookrequired','orderId'))->render();
+
+		// return ['orderList' => $orderList, 'result' => view("merch.order_booking.order_po_booking.requrdbooking", compact('buyerOrderList','exOrderList','supId','orderId','bookrequired'))->render()];
+
+		// return ['orderList' => $orderList, 'result' => view("merch.order_booking.order_po_booking.ajax_get_supplier_order", compact('buyerOrderList','exOrderList','supId','orderId'))->render()];
+
+	}
+
+    public function getPoOrderItem2(Request $request)
+	{
+      // dd($request->all());
+
+        $unitId  = $request->unit_id;
+		$orderId = $request->orderId;
+		$buyerId = $request->buyer_id;
+		$supId   = $request->sup_id;
+		$maincategoryId = $request->maincategory_id;
+		$itemId   = $request->item_id;
+		$articalId   = $request->articalId;
+		$colorId   = $request->colorId;
+		$SizeId   = $request->SizeId;
+		$requiredqtyId   = $request->requiredqtyId;
+
+     $bookingdetais = DB::table('mr_order_entry as a')
+    ->select('a.unit_id',
+    	'h.stl_description',
+    	'b.id as mr_order_bom_costing_booking_id',
+    	'b.mr_material_category_mcat_id',
+    	'g.clr_id',
+    	'b.mr_cat_item_id',
+    	'a.mr_buyer_b_id',
+    	'b.order_id',
+    	'f.id as art_id',
+    	'b.mr_supplier_sup_id',
+    	'a.order_id',
+    	'a.order_code',
+    	'e.mcat_name',
+    	'c.sup_name' ,
+    	'd.item_name',
+    	'b.size',
+    	'g.clr_name',
+    	'f.art_name',
+    	'f.composition',
+    	'f.construction',
+		'b.uom',
+		'b.bom_term',
+		'b.precost_unit_price',
+		'b.garments_qty as req_qty',
+		'b.precost_req_qty',
+		'b.pertotal as unit_price',
+		DB::raw('round(b.pertotal*b.precost_req_qty,4) as Total_Price'),
+		'a.order_delivery_date')
+    ->leftJoin('mr_order_bom_costing_booking as b', 'a.order_id','b.order_id')
+    ->leftJoin('mr_supplier as c', 'b.mr_supplier_sup_id','c.sup_id')
+    ->leftJoin('mr_cat_item as d', 'b.mr_cat_item_id','d.id')
+    ->leftJoin('mr_material_category as e', 'b.mr_material_category_mcat_id','e.mcat_id')
+    ->leftJoin('mr_article as f', 'b.mr_article_id','f.id')
+    ->leftJoin('mr_material_color as g', 'b.clr_id','g.clr_id')
+    ->leftJoin('mr_style as h', 'a.mr_style_stl_id','h.stl_id')
+    ->where('a.unit_id',$unitId)
+    ->where('a.mr_buyer_b_id',$buyerId)
+    ->where('b.mr_supplier_sup_id',$supId)
+    ->where('b.order_id',$orderId)
+    ->where('b.mr_material_category_mcat_id',$maincategoryId)
+    ->where('b.mr_cat_item_id',$itemId)
+    ->where('b.precost_req_qty',$requiredqtyId)
+    ->when($articalId != null, function($y) use ($articalId) {
+			return $y->where('b.mr_article_id',$articalId);
+		  })
+    ->when($colorId != null, function($y) use ($colorId) {
+			return $y->where('b.clr_id',$colorId);
+		  })
+    ->when($SizeId != null, function($y) use ($SizeId) {
+			return $y->where('b.size',$SizeId);
+		  })
+    // ->where('b.mr_article_id',$articalId)
+    // ->where('b.clr_id',$colorId)
+    // ->where('b.size',$SizeId)
+    // ->where('b.precost_req_qty',$requiredqtyId)
+  //   ->when($unitId != null , function($x)use($unitId) {
+		// 	return $x->where('a.unit_id',$unitId);
+		// })
+  //   ->when($buyerId != null, function($y) use ($buyerId) {
+		// 	return $y->where('a.mr_buyer_b_id',$buyerId);
+		// })
+  //   ->when($supId != null, function($x)use($supId) {
+		// 	return $x->where('b.mr_supplier_sup_id',$supId);
+		// })
+  //   ->when($orderId != null, function($x)use($orderId) {
+		// 	return $x->where('b.order_id',$orderId);
+		// })
+    ->where('b.garments_qty','>',0)
+    ->get();
+
+    // dd($bookingdetais);
+
+
+    return view('merch.order_booking.order_po_booking.booking_details',
+			compact('bookingdetais','orderId'))->render();
+	
 	}
 
 	public function showForm()
 	{
 		try {
 
-			$orderList = DB::table('mr_order_entry as a')
-				->whereNotIn('a.order_status',['Completed','Inactive'])
-				->pluck('order_code','order_id')->toArray();
+			$unitList = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id');
+
+			// dd($unitList);
 
 			$buyer_permissions = auth()->user()->buyer_permissions;
+
 			$buyerOrderList = DB::table('mr_order_entry as a')
 				->select([
 					'bu.b_name',
@@ -173,28 +373,69 @@ where b.order_id = a.order_id
 				->groupBy('bu.b_id')
 				->pluck('bu.b_name','bu.b_id')->toArray();
 
-			$poBookingList = PoBooking::pluck('booking_ref_no','id')->toArray();
+				// dd($buyerOrderList);
 
-			$orderBomCostingBookingList = OrderBomCostingBooking::select([
+			
+
+			$orderBomCostingBookingList = OrderBomCostingBooking::
+			with('supplier')
+			->select([
 				'mr_supplier_sup_id',
 				'order_id',
 				'po_no'
 			])
 			->groupBy('mr_supplier_sup_id')->get();
 
+			// dd ($orderBomCostingBookingList);
+
 			$supplierList = [];
 			foreach($orderBomCostingBookingList as $single) {
+				// dd($single->supplier);
 				if($single->supplier != null) {
 					$supplierList[$single->mr_supplier_sup_id] = $single->supplier->sup_name;
 				}
 			}
+        
+           // dd($supplierList);
 
-			$unitList = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id');
+			$orderList = DB::table('mr_order_entry as a')
+				->whereNotIn('a.order_status',['Completed','Inactive'])
+				->pluck('order_code','order_id')->toArray();
 
-			return view("merch.order_booking.order_po_booking.order_po_booking_form", compact('supplierList','unitList','poBookingList','buyerOrderList','orderList'));
+			
+
+			$poBookingList = PoBooking::pluck('booking_ref_no','id')->toArray();
+
+
+
+		return view("merch.order_booking.order_po_booking.order_po_booking_form", compact('supplierList','unitList','poBookingList','buyerOrderList','orderList'));
 		} catch(\Exception $e) {
 			return $e->getMessage();
 		}
+	}
+
+	//get Supplier list as par buyer
+
+	public function getSupplier($id){
+		// dd($id);
+
+		 $data['status'] = 'error';
+        try {
+            $supplier = DB::table('mr_order_bom_costing_booking as a')
+                        ->select('a.mr_supplier_sup_id','c.sup_name')
+                        ->distinct('a.mr_supplier_sup_id')
+                        ->join('mr_style as b','a.mr_style_stl_id','b.stl_id')
+                        ->join('mr_supplier as c','a.mr_supplier_sup_id','c.sup_id')
+                        ->where('b.mr_buyer_b_id',$id)
+                        ->get();
+                        // dd($supplier);
+            $data['status'] = 'success';
+            $data['value'] = $supplier;
+            return response()->json($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
 	}
 
 		// for generate uniqe referance number for po booking table
@@ -216,182 +457,59 @@ where b.order_id = a.order_id
 		return implode('', $ans);
 	}
 
+ // Booking store 
+
 	public function store(Request $request)
 	{
-	    //dd($request->all());
-		try {
-			$costingBookingIdList = $request->mr_order_bom_costing_booking_id;
-			$orderIdOrderWise = $request->order_id;
-			$supId = $request->mr_supplier_sup_id;
-			$supplierList = $request->mr_supplier;
-			$buyerId = $request->mr_buyer_b_id;
-			$unitId = $request->unit_id;
-			$deliveryDate = $request->delivery_date;
-			$orderIdList = $request->mr_order_entry_order_id;
-			$orderPoIdList = $request->mr_purchase_order_po_id;
-			$orderClrList = $request->mr_material_color_clr_id;
-			$orderSizeList = $request->size;
-			$orderQtyList = $request->qty;
-			$orderReQtyList = $request->req_qty;
-			$orderBoQtyList = $request->booking_qty;
-			$result = [];
-			$poTable = [];
-			$poTableDetailC = [];
-			$poTableDetailS = [];
-			$poTableDetailCS = [];
-			$poTableDetailN = [];
-			if($costingBookingIdList != null) {
-				foreach($supplierList as $supplier_id) {
-					$poBookingTable = PoBooking::get();
-										// insert first time
-					if($poBookingTable->isEmpty()) {
-						$poTable['booking_ref_no'] = $this->encode($supplier_id);
-					} else {
-						$poBookingLastRow = DB::table('mr_po_booking')->orderBy('id', 'desc')->first();
-						$poTable['booking_ref_no'] = $this->encode($poBookingLastRow->id.$supplier_id);
-					}
-					$poTable['mr_supplier_sup_id'] = $supplier_id;
-					$poTable['mr_buyer_b_id'] = $buyerId;
-					$poTable['unit_id'] = $unitId;
-					$poTable['delivery_date'] = $deliveryDate;
-					$poTable['created_by'] = auth()->user()->associate_id;
-					$poTableId = PoBooking::insertGetId($poTable);
 
-										// loop one
-                    foreach($costingBookingIdList  as $costingBookingIdK=>$costingBookingId) {
-												// loop two
-						foreach($orderPoIdList[$costingBookingId] as $orderIdK=>$orderList) {
-														// loop three
-							foreach($orderIdList[$orderIdK][$supplier_id] as $poIdK=>$cosBookingIdList) {
-																// loop four
-								foreach($cosBookingIdList as $cosBookingIdListK=>$dependOn){
+		//  dd($request->all());
+		try{
+			$randOrder = rand(0,10000);
+			 for ($i=0; $i<count($request->itemid); $i++) {
 
-									if($dependOn == 1) {
-																				// $result2[$cosBookingIdListK][$orderIdK][$poIdK][] = $dependOn;
-										if(!isset($result[$cosBookingIdListK][$supplier_id][$poIdK])) {
-																				// isset one
-											$poTableDetailC['mr_order_entry_order_id'] = $orderIdK;
-											$poTableDetailC['mr_purchase_order_po_id'] = $poIdK;
-											$poTableDetailC['mr_order_bom_costing_booking_id'] = $cosBookingIdListK;
-																						// po details table ref id
-											$poTableDetailC['mr_po_booking_id'] = $poTableId;
-																						// isset two
-											if(isset($orderClrList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK])){
-												foreach($orderClrList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK] as $clrIdK=>$clrId) {
-													$poTableDetailC['mr_material_color_clr_id'] = $clrId;
-													$poTableDetailC['qty'] = $orderQtyList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK][$clrId];
-													$poTableDetailC['req_qty'] = $orderReQtyList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK][$clrId];
-													$poTableDetailC['booking_qty'] = $orderBoQtyList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK][$clrId];
-													$poTableDetailC['created_by'] = auth()->user()->associate_id;
-													$result[$cosBookingIdListK][$supplier_id][$poIdK][] = $poTableDetailC;
-													PoBookingDetail::insert($poTableDetailC);
-												}
-											}
-																						// end isset two
-										}
-																				// end isset one
-									} else if($dependOn == 2) {
-																				// $result2[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK][] = $dependOn;
-										if(!isset($result[$cosBookingIdListK][$supplier_id][$poIdK])) {
-																				// isset one
-											$poTableDetailS['mr_order_entry_order_id'] = $orderIdK;
-											$poTableDetailS['mr_purchase_order_po_id'] = $poIdK;
-											$poTableDetailS['mr_order_bom_costing_booking_id'] = $cosBookingIdListK;
-																						// po details table ref id
-											$poTableDetailS['mr_po_booking_id'] = $poTableId;
-																						// isset two
-											if(isset($orderSizeList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK])){
-												foreach($orderSizeList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK] as $sizeIdK=>$sizeName) {
-													$poTableDetailS['size'] = $sizeIdK;
-													$poTableDetailS['qty'] = $orderQtyList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK][$sizeIdK];
-													$poTableDetailS['req_qty'] = $orderReQtyList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK][$sizeIdK];
-													$poTableDetailS['booking_qty'] = $orderBoQtyList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK][$sizeIdK];
-													$poTableDetailS['created_by'] = auth()->user()->associate_id;
-													$result[$cosBookingIdListK][$supplier_id][$poIdK][] = $poTableDetailS;
-													PoBookingDetail::insert($poTableDetailS);
-												}
-											}
-																						// end isset two
-										}
-																				// end isset one
-									} else if($dependOn == 3) {
-																				// $poTableDetail[$orderIdK][$supplier_id][$poIdK][] = $dependOn;
-										if(!isset($result[$cosBookingIdListK][$supplier_id][$poIdK])) {
-																				// isset one
-											$poTableDetailCS['mr_order_entry_order_id'] = $orderIdK;
-											$poTableDetailCS['mr_purchase_order_po_id'] = $poIdK;
-											$poTableDetailCS['mr_order_bom_costing_booking_id'] = $cosBookingIdListK;
-																						// po details table ref id
-											$poTableDetailCS['mr_po_booking_id'] = $poTableId;
-																						// isset two
-											if(isset($orderClrList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK])){
-												foreach($orderClrList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK] as $clrIdK=>$clrId) {
-													$poTableDetailCS['mr_material_color_clr_id'] = $clrId;
-																										// isset three
-													if(isset($orderSizeList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK][$clrId])){
-														foreach($orderSizeList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK][$clrId] as $sizeIdK=>$sizeName) {
-															$poTableDetailCS['size'] = $sizeIdK;
-															$poTableDetailCS['qty'] = $orderQtyList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK][$clrId][$sizeIdK];
-															$poTableDetailCS['req_qty'] = $orderReQtyList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK][$clrId][$sizeIdK];
-															$poTableDetailCS['booking_qty'] = $orderBoQtyList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK][$clrId][$sizeIdK];
-															$poTableDetailCS['created_by'] = auth()->user()->associate_id;
-															$result[$cosBookingIdListK][$supplier_id][$poIdK][] = $poTableDetailCS;
-															PoBookingDetail::insert($poTableDetailCS);
-														}
-													}
-																										// end isset three
-												}
-											}
-																						// end isset two
-										}
-																				// end isset one
-									} else if($dependOn == 0) {
-																				// $result2[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK][] = $dependOn;
+			 	$bomId = $request->bomid[$i];
+			 	$itemid = $request->itemid[$i];
 
-                                    if(!isset($result[$cosBookingIdListK][$supplier_id][$poIdK])) {
-																				// isset one
-											$poTableDetailN['mr_order_entry_order_id'] = $orderIdK;
-											$poTableDetailN['mr_purchase_order_po_id'] = $poIdK;
-																						// po details table ref id
-											$poTableDetailN['mr_po_booking_id'] = $poTableId;
-											$poTableDetailN['mr_order_bom_costing_booking_id'] = $cosBookingIdListK;
-											$poTableDetailN['qty'] = $orderQtyList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK][0];
-											$poTableDetailN['req_qty'] = $orderReQtyList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK][0];
-											$poTableDetailN['booking_qty'] = $orderBoQtyList[$cosBookingIdListK][$orderIdK][$supplier_id][$poIdK][0];
-											$poTableDetailN['created_by'] = auth()->user()->associate_id;
-											$result[$cosBookingIdListK][$supplier_id][$poIdK][] = $poTableDetailN;
-											PoBookingDetail::insert($poTableDetailN);
-										}
-																				// end isset one
-									}
-								}
-																// end loop four
-							}
-														// end loop three
-						}
-												// end loop two
-					}
-					$orderWiseBookingCheck = [];
-					if($orderIdOrderWise != null) {
-						$orderWiseBookingCheck[] = $this->oneClickOrderWiseBookingConfirm($poTableId);
-					}
-				}
-								// end loop one
-/*				if($orderIdOrderWise != null) {*/
-					return redirect('merch/order_po_booking')->with('success','Order place success.');
-/*				} else {
-					return redirect('merch/order_po_booking/confirm/'.$poTableId)->with('success','Please Confirm Purchase Order.');
-				}*/
-			} else {
-				return redirect()->back()->with('error','No purchase order found.');
-			}
-						// dd($poTable, $poTableDetail);
+			 	if(isset($bomId)){
+			 	$bookingID = $randOrder.$request->mr_supplier_sup_id;
+                }
+
+                $insert= DB::table('mr_booking')
+				->insert([
+				'mr_booking_id' =>$bookingID,
+				'mr_order_bom_costing_booking_id' => $bomId,
+				'mr_cat_item_id' => $itemid,
+				'mr_cat_item_mcat_id' => $request->maincatid[$i],
+				'mr_material_color_id' => $request->color[$i],
+				'size' => $request->size[$i],
+				'qty'=>$request->gmtqty[$i],
+				'req_qty'=>$request->req_qty[$i],
+				'booking_qty' => $request->bookqty[$i],
+				// 'booking_value' => $request->booking_total_Price[$i],
+				'mr_supplier_sup_id' => $request->mr_supplier_sup_id,
+				'delivery_date' => $request->delivery_date,
+				'order_id' => $request->orderid[$i],
+				// 'booking_unit_price'=>$request->bookunitprice[$i],
+				'currency'=>$request->currency[$i],
+				'art_id'=>$request->aritcal_id[$i],
+				'created_by'=>auth()->user()->id,
+
+				]);
+				
+ 			}
+
+
+            toastr()->success('Successfully Saved');
+
+		   return redirect('merch/order_po_booking/booking_report/'.$bookingID);
 		} catch(\Exception $e) {
 			$bug = $e->getMessage();
 			return $bug;
 			return redirect()->back()->with('error',$e->getMessage());
 		}
 	}
+
+
 
 	public function oneClickOrderWiseBookingForm($order,$boms,$colors,$sizes,$care_label,$filter,$poSizeQtyList,$poSizeQtyListC,$poSizeQtyListS,$poList, $itemUnique, $catCount,$poSizeQtyListN,$poSizeQtyListCN,$poSizeQtyListSN,$poBookingId,$poColorQtyList,$poColorQtyListC,$poColorQtyListN,$poColorQtyListCN)
 	{
@@ -1008,154 +1126,7 @@ where b.order_id = a.order_id
 		}
 	}
 
-	public function update(Request $request)
-	{
-		try {
-			$costingBookingIdList = $request->mr_order_bom_costing_booking_id;
-			$supId = $request->mr_supplier_sup_id;
-			$buyerId = $request->mr_buyer_b_id;
-			$unitId = $request->unit_id;
-			$deliveryDate = $request->delivery_date;
-			$orderIdList = $request->mr_order_entry_order_id;
-			$orderPoIdList = $request->mr_purchase_order_po_id;
-			$orderClrList = $request->mr_material_color_clr_id;
-			$orderSizeList = $request->size;
-			$orderQtyList = $request->qty;
-			$orderReQtyList = $request->req_qty;
-			$orderBoQtyList = $request->booking_qty;
-			$result = [];
-			$result2 = [];
-			$poTable = [];
-			$poTableDetailC = [];
-			$poTableDetailS = [];
-			$poTableDetailCS = [];
-			$poTableDetailN = [];
-			if($costingBookingIdList != null) {
-				PoBookingDetail::where('mr_po_booking_id',$request->po_booking_id)->delete();
-								// update deliver date
-				PoBooking::where('id',$request->po_booking_id)->update(['delivery_date'=>$deliveryDate]);
-								// loop one
-				foreach($costingBookingIdList  as $costingBookingIdK=>$costingBookingId) {
-										// loop two
-					foreach($orderPoIdList[$costingBookingId] as $orderIdK=>$orderList) {
-												// loop three
-						foreach($orderIdList[$orderIdK] as $poIdK=>$cosBookingIdList) {
-														// loop four
-							foreach($cosBookingIdList as $cosBookingIdListK=>$dependOn){
-								if($dependOn == 1) {
-																		// $result2[$cosBookingIdListK][$orderIdK][$poIdK][] = $dependOn;
-									if(!isset($result[$cosBookingIdListK][$poIdK])) {
-																		// isset one
-										$poTableDetailC['mr_order_entry_order_id'] = $orderIdK;
-										$poTableDetailC['mr_purchase_order_po_id'] = $poIdK;
-										$poTableDetailC['mr_order_bom_costing_booking_id'] = $cosBookingIdListK;
-																				// po details table ref id
-										$poTableDetailC['mr_po_booking_id'] = $request->po_booking_id;
-																				// isset two
-										if(isset($orderClrList[$cosBookingIdListK][$orderIdK][$poIdK])){
-											foreach($orderClrList[$cosBookingIdListK][$orderIdK][$poIdK] as $clrIdK=>$clrId) {
-												$poTableDetailC['mr_material_color_clr_id'] = $clrId;
-												$poTableDetailC['qty'] = $orderQtyList[$cosBookingIdListK][$orderIdK][$poIdK][$clrId];
-												$poTableDetailC['req_qty'] = $orderReQtyList[$cosBookingIdListK][$orderIdK][$poIdK][$clrId];
-												$poTableDetailC['booking_qty'] = $orderBoQtyList[$cosBookingIdListK][$orderIdK][$poIdK][$clrId];
-												$poTableDetailC['created_by'] = auth()->user()->associate_id;
-												$result[$cosBookingIdListK][$poIdK][] = $poTableDetailC;
-												PoBookingDetail::insert($poTableDetailC);
-											}
-										}
-																				// end isset two
-									}
-																		// end isset one
-								} else if($dependOn == 2) {
-																		// $result2[$cosBookingIdListK][$orderIdK][$poIdK][] = $dependOn;
-									if(!isset($result[$cosBookingIdListK][$poIdK])) {
-																		// isset one
-										$poTableDetailS['mr_order_entry_order_id'] = $orderIdK;
-										$poTableDetailS['mr_purchase_order_po_id'] = $poIdK;
-										$poTableDetailS['mr_order_bom_costing_booking_id'] = $cosBookingIdListK;
-										$poTableDetailS['mr_material_color_clr_id'] = '';
-																				// po details table ref id
-										$poTableDetailS['mr_po_booking_id'] = $request->po_booking_id;
-																				// isset two
-										if(isset($orderSizeList[$cosBookingIdListK][$orderIdK][$poIdK])){
-											foreach($orderSizeList[$cosBookingIdListK][$orderIdK][$poIdK] as $sizeIdK=>$sizeName) {
-												$poTableDetailS['size'] = $sizeIdK;
-												$poTableDetailS['qty'] = $orderQtyList[$cosBookingIdListK][$orderIdK][$poIdK][$sizeIdK];
-												$poTableDetailS['req_qty'] = $orderReQtyList[$cosBookingIdListK][$orderIdK][$poIdK][$sizeIdK];
-												$poTableDetailS['booking_qty'] = $orderBoQtyList[$cosBookingIdListK][$orderIdK][$poIdK][$sizeIdK];
-												$poTableDetailS['created_by'] = auth()->user()->associate_id;
-												$result[$cosBookingIdListK][$poIdK][] = $poTableDetailS;
-												PoBookingDetail::insert($poTableDetailS);
-											}
-										}
-																				// end isset two
-									}
-																		// end isset one
-								} else if($dependOn == 3) {
-																		// $result2[$cosBookingIdListK][$orderIdK][$poIdK][] = $dependOn;
-									if(!isset($result[$cosBookingIdListK][$poIdK])) {
-																		// isset one
-										$poTableDetailCS['mr_order_entry_order_id'] = $orderIdK;
-										$poTableDetailCS['mr_purchase_order_po_id'] = $poIdK;
-										$poTableDetailCS['mr_order_bom_costing_booking_id'] = $cosBookingIdListK;
-																				// po details table ref id
-										$poTableDetailCS['mr_po_booking_id'] = $request->po_booking_id;
-																				// isset two
-										if(isset($orderClrList[$cosBookingIdListK][$orderIdK][$poIdK])){
-											foreach($orderClrList[$cosBookingIdListK][$orderIdK][$poIdK] as $clrIdK=>$clrId) {
-												$poTableDetailCS['mr_material_color_clr_id'] = $clrId;
-																								// isset three
-												if(isset($orderSizeList[$cosBookingIdListK][$orderIdK][$poIdK][$clrId])){
-													foreach($orderSizeList[$cosBookingIdListK][$orderIdK][$poIdK][$clrId] as $sizeIdK=>$sizeName) {
-														$poTableDetailCS['size'] = $sizeIdK;
-														$poTableDetailCS['qty'] = $orderQtyList[$cosBookingIdListK][$orderIdK][$poIdK][$clrId][$sizeIdK];
-														$poTableDetailCS['req_qty'] = $orderReQtyList[$cosBookingIdListK][$orderIdK][$poIdK][$clrId][$sizeIdK];
-														$poTableDetailCS['booking_qty'] = $orderBoQtyList[$cosBookingIdListK][$orderIdK][$poIdK][$clrId][$sizeIdK];
-														$poTableDetailCS['created_by'] = auth()->user()->associate_id;
-														$result[$cosBookingIdListK][$poIdK][] = $poTableDetailCS;
-														PoBookingDetail::insert($poTableDetailCS);
-													}
-												}
-																								// end isset three
-											}
-										}
-																				// end isset two
-									}
-																		// end isset one
-								} else if($dependOn == 0) {
-																		// $result2[$cosBookingIdListK][$orderIdK][$poIdK][] = $dependOn;
-									if(!isset($result[$cosBookingIdListK][$poIdK])) {
-																		// isset one
-										$poTableDetailN['mr_order_entry_order_id'] = $orderIdK;
-										$poTableDetailN['mr_purchase_order_po_id'] = $poIdK;
-																				// po details table ref id
-										$poTableDetailN['mr_po_booking_id'] = $request->po_booking_id;
-										$poTableDetailN['mr_order_bom_costing_booking_id'] = $cosBookingIdListK;
-										$poTableDetailN['qty'] = $orderQtyList[$cosBookingIdListK][$orderIdK][$poIdK][0];
-										$poTableDetailN['req_qty'] = $orderReQtyList[$cosBookingIdListK][$orderIdK][$poIdK][0];
-										$poTableDetailN['booking_qty'] = $orderBoQtyList[$cosBookingIdListK][$orderIdK][$poIdK][0];
-										$poTableDetailN['created_by'] = auth()->user()->associate_id;
-										$result[$cosBookingIdListK][$poIdK][] = $poTableDetailN;
-										PoBookingDetail::insert($poTableDetailN);
-									}
-																		// end isset one
-								}
-							}
-														// end loop four
-						}
-												// end loop three
-					}
-										// end loop two
-				}
-								// end loop one
-				return redirect('merch/order_po_booking/confirm/'.$request->po_booking_id)->with('success','Please Confirm Purchase Order.');
-			} else {
-				return redirect()->back()->with('error','No purchase order found.');
-			}
-		} catch(\Exception $e) {
-			return $e->getMessage();
-		}
-	}
+	
 
 	public function confirm(Request $request)
 	{
@@ -1486,128 +1457,110 @@ where b.order_id = a.order_id
 		}
 	}
 
-	public function poBookingEdit(Request $request)
-	{
-		try {
-			if($request->poBookingId != null) {
-				if(PoBooking::find($request->poBookingId) != null) {
-					$tableData      = '';
-					$supplierList   = [];
-										// po order information
-					$poBooking = PoBooking::where('id',$request->poBookingId)->first();
-					$poBookingDetails = PoBookingDetail::where('mr_po_booking_id',$request->poBookingId)
-					->groupBy('mr_order_entry_order_id')
-					->pluck('mr_order_entry_order_id','id')
-					->toArray();
 
-					// get order wise po data
-					if(!empty($poBookingDetails)) {
-						foreach($poBookingDetails as $k=>$orderId) {
-							$tableData .= $this->getPoOrderItemForEdit($orderId, $poBooking->mr_supplier_sup_id,$poBooking->unit_id, $request->poBookingId);
-						}
-					} else {
-						$tableData .= '<td colspan="16">No Data Found</td>';
-					}
-										// order booking
-					$orderBooking = MrOrderBooking::where('mr_po_booking_id',$request->poBookingId)->count();
-					$orderBookingExist = false;
-					if($orderBooking > 0) {
-						$orderBookingExist = true;
-					}
-										// get unit wise order
-					$unitOrderData = $this->getSupOrderListForEdit($poBooking->unit_id,$poBooking->mr_supplier_sup_id, $poBooking->mr_buyer_b_id, $poBookingDetails,$orderBookingExist);
-										// included
-					$orderBomCostingBookingList = OrderBomCostingBooking::select([
-						'mr_supplier_sup_id',
-						'order_id',
-						'po_no'
-					])
-					->groupBy('mr_supplier_sup_id')->get();
-					$buyer_permissions = auth()->user()->buyer_permissions;
-					$buyerOrderList = DB::table('mr_order_entry as a')->select([
-						'bu.b_name',
-						'bu.b_id'
-					])
-					->whereIn('a.mr_buyer_b_id', explode(',',$buyer_permissions))
-					->join('mr_buyer as bu', 'bu.b_id', 'a.mr_buyer_b_id')
-					->groupBy('bu.b_id')
-					->orderBy('order_delivery_date','ASC')
-					->pluck('bu.b_name','bu.b_id')
-					->toArray();
-					foreach($orderBomCostingBookingList as $single) {
-						if($single->supplier != null) {
-							$supplierList[$single->mr_supplier_sup_id] = $single->supplier->sup_name;
-						}
-					}
-					$unitList= Unit::whereIn('hr_unit_id', auth()->user()->unit_permissions())->pluck('hr_unit_name', 'hr_unit_id');
-					return view("merch.order_booking.order_po_booking.order_po_booking_edit", compact('supplierList','unitList','poBooking','tableData','unitOrderData','poBookingDetails','buyerOrderList','orderBookingExist'));
-				} else {
-					return redirect('merch/order_po_booking')->with('error','Purchase Order Not Found.');
-				}
-			} else {
-				return redirect('merch/order_po_booking')->with('error','Purchase Order Error.');
-			}
-		} catch(\Exception $e) {
-			return $e->getMessage();
-		}
-	}
+
+
+///// Booking List ///////////
 
 	public function getPoOrderListData()
 	{
-		$team = [];
+		// $team = [];
 
 
-		$queryD = PoBooking::with(['getSupplierInfo','getUnitInfo','buyer','orderBooking']);
-		if(!empty($team)) {
-			$queryD->whereIn('created_by', $team);
-		}
-		$data = $queryD->orderBy('id','desc')->get();
-		return DataTables::of($data)->addIndexColumn()
-		->addColumn('supplier', function($data){
-			return isset($data->getSupplierInfo->sup_name)?$data->getSupplierInfo->sup_name:'';
-		})
-		->addColumn('unit', function($data){
-			return isset($data->getUnitInfo['hr_unit_name'])?$data->getUnitInfo['hr_unit_name']:'';
-		})
-		->addColumn('buyer', function($data){
-			return isset($data->buyer->b_name)?$data->buyer->b_name:'';
-		})
-		->addColumn('bookingQty', function($data){
+		// $queryD = PoBooking::with(['getSupplierInfo','getUnitInfo','buyer','orderBooking']);
+		// if(!empty($team)) {
+		// 	$queryD->whereIn('created_by', $team);
+		// }
+		// $data = $queryD->orderBy('id','desc')->get();
+		// return DataTables::of($data)->addIndexColumn()
+		// ->addColumn('supplier', function($data){
+		// 	return isset($data->getSupplierInfo->sup_name)?$data->getSupplierInfo->sup_name:'';
+		// })
+		// ->addColumn('unit', function($data){
+		// 	return isset($data->getUnitInfo['hr_unit_name'])?$data->getUnitInfo['hr_unit_name']:'';
+		// })
+		// ->addColumn('buyer', function($data){
+		// 	return isset($data->buyer->b_name)?$data->buyer->b_name:'';
+		// })
+		// ->addColumn('bookingQty', function($data){
 
-			$returnNumber = 0;
-			if(!$data->poDetails->isEmpty()){
-				if(is_numeric($data->poDetails->sum('booking_qty'))) {
-					$returnNumber = number_format((float)$data->poDetails->sum('booking_qty'), 2, '.', '');
-					if(fmod($returnNumber, 1) == 0.00){
-						$returnNumber = round($data->poDetails->sum('booking_qty'), 0);
-					}
-				}
-			}else{
-                $returnNumber = $data->poDetails->sum('booking_qty');
-            }
+		// 	$returnNumber = 0;
+		// 	if(!$data->poDetails->isEmpty()){
+		// 		if(is_numeric($data->poDetails->sum('booking_qty'))) {
+		// 			$returnNumber = number_format((float)$data->poDetails->sum('booking_qty'), 2, '.', '');
+		// 			if(fmod($returnNumber, 1) == 0.00){
+		// 				$returnNumber = round($data->poDetails->sum('booking_qty'), 0);
+		// 			}
+		// 		}
+		// 	}else{
+  //               $returnNumber = $data->poDetails->sum('booking_qty');
+  //           }
 
-			return $returnNumber;
-		})
-		->addColumn('deliveryDate', function($data){
-			return isset($data->delivery_date)?$data->delivery_date:'';
-		})
+		// 	return $returnNumber;
+		// })
+		// ->addColumn('deliveryDate', function($data){
+		// 	return isset($data->delivery_date)?$data->delivery_date:'';
+		// })
+
+		 // if($request->ajax())
+   //          {
+         $data=DB::table('mr_booking as a')
+             ->select(
+             'a.mr_booking_id',
+             'f.b_name',
+    	     'd.sup_name',
+             'b.order_code',
+    	     'e.item_name',
+    	     'a.booking_unit_price',
+    	     'a.booking_value',
+    	     'b.order_delivery_date',
+    	     'a.req_qty',
+    	 	 'a.booking_qty')
+            ->leftJoin('mr_order_entry as b', 'b.order_id','a.order_id')
+			->leftJoin('mr_order_bom_costing_booking as c', 'a.mr_order_bom_costing_booking_id','c.id')
+			->leftJoin('mr_supplier as d', 'a.mr_supplier_sup_id','d.sup_id')
+			->leftJoin('mr_cat_item as e', 'a.mr_cat_item_id','e.id')
+			->leftJoin('mr_buyer as f', 'b.mr_buyer_b_id','f.b_id')
+			->get();
+        return DataTables::of($data)
+        ->addIndexColumn()
 		->addColumn('action', function($data){
-			$action_buttons= "<div class=\"btn-group\">
-			<a href=".url('merch/order_po_booking/edit/'.$data->id)." class=\"btn btn-xs btn-success\" data-toggle=\"tooltip\" title=\"Edit\">
-			<i class=\"ace-icon fa fa-pencil bigger-120\"></i>
-			</a> ";
-			if(!$data->orderBooking->isEmpty()){
-				$action_buttons .= "
-				<a href=".url('merch/order_po_booking/confirm/'.$data->id.'?mode=edit')." class=\"btn btn-xs btn-warning\" data-toggle=\"tooltip\" title=\"Confirm\">
-				<i class=\"ace-icon fa fa-list bigger-120\"></i>
-				</a> ";
-			}
-			$action_buttons.= "</div>";
+			$action_buttons=" <center><div class=\"btn-group \">
+               
+                                <a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
+                                <i class=\"las la-cog icon-action action-icon-group\"></i>  
+                                </a>
+
+                               
+                            <div class=\"dropdown-menu \">
+                            
+								
+                                <a href=".url('merch/order_po_booking/booking_report/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+                                <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
+                                  
+                                </a>
+								<a href=".url('merch/order_po_booking/edit/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+								<center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
+								
+								</a>
+
+                            </div>
+                           
+                        </div></center>";
+
+                        // <a href=".url('merch/sample/sample_requisition_edit/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+                                // <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
+                                  
+                                // </a>
 			return $action_buttons;
 		})
-		->rawColumns(['action','supplier','unit','orderPo','bookingQty','deliveryDate'])
+		->rawColumns(['action','mr_booking_id','b_name','sup_name','order_code','item_name','order_delivery_date',
+			'req_qty','booking_qty'])
 		->make(true);
 	}
+
+
+
 
 	public function getPoOrderInfo(Request $request)
 	{
@@ -1652,7 +1605,7 @@ where b.order_id = a.order_id
 		}
 	}
 
-	public function getPoOrderItemGlobal($orderId, $supplierId,  $flag = '', $unitId = '', $poBookingId = '')
+	public function getPoOrderItemGlobal( $orderId, $supplierId,  $flag = '', $unitId = '', $poBookingId = '')
 	{
 		$order = DB::table('mr_order_entry')
 			->leftjoin('hr_unit','mr_order_entry.unit_id','=','hr_unit.hr_unit_id')
@@ -1938,6 +1891,283 @@ where b.order_id = a.order_id
 			}
 
 			return view("merch.order_booking.order_po_booking.ajax_get_supplier_order_for_edit", compact('buyerOrderList','orderList','orderBookingExist'))->render();
+		} catch(\Exception $e) {
+			return $e->getMessage();
+		}
+	}
+
+	public function bookingReport($booking_id){
+		$bookingDetails = DB::table('mr_booking as a')
+		->select([
+			'a.mr_booking_id',
+			'a.created_by',
+			'a.booking_qty',
+			'a.booking_unit_price',
+			'a.currency',
+			'a.size',
+			'a.booking_value',
+			'k.hr_unit_name',
+			'k.hr_unit_address',
+			'k.hr_unit_telephone',
+			'c.stl_no',
+			'c.stl_id',
+			'd.sup_id',
+			'd.sup_name',
+			'mscpi.scp_details',
+			'f.b_name',
+			'b.order_code',
+			'g.item_name',
+			'c.stl_description',
+			'i.construction',
+			'j.clr_name',
+			'h.bom_term',
+			'h.bom_term',
+			'h.uom'
+
+		])
+		->leftJoin('mr_order_entry as b', 'a.order_id','b.order_id')
+		->leftJoin('mr_style as c', 'b.mr_style_stl_id','c.stl_id')
+		->leftJoin('mr_supplier as d', 'a.mr_supplier_sup_id','d.sup_id')
+		->leftJoin('mr_sup_contact_person_info as mscpi', 'd.sup_id','mscpi.sup_id')
+		->leftJoin('mr_buyer as f', 'b.mr_buyer_b_id','f.b_id')
+		->leftJoin('mr_cat_item as g', 'a.mr_cat_item_id','g.id')
+		->leftJoin('mr_order_bom_costing_booking as h', 'a.mr_order_bom_costing_booking_id','h.id')
+		->leftJoin('mr_article as i', 'h.mr_article_id','i.id')
+		->leftJoin('mr_material_color as j', 'a.mr_material_color_id','j.clr_id')
+		->leftJoin('hr_unit as k', 'b.unit_id','k.hr_unit_id')
+
+		->where('a.mr_booking_id',$booking_id)
+	
+		->get();
+		$styleId = $bookingDetails[0]->stl_id;
+
+		$styleWash = DB::table('mr_stl_wash_type as a')
+		->select([
+			'b.wash_name'
+		])
+		->leftJoin('mr_wash_type as b', 'b.id','a.mr_wash_type_id')
+		->where('a.mr_style_stl_id',$styleId)
+		->get()->pluck('wash_name')->toArray();
+		$styleWash = implode(',', $styleWash);
+
+		$supplier_id = $bookingDetails[0]->sup_id;
+		$bookingTerms = DB::table('mr_booking_terms')
+		->select([
+			'term_title',
+			'term_details',
+			'status'
+		])
+		->where('supplier_id',$supplier_id)
+		->get();
+
+		$findUser =  DB::table('users as a')
+		->select([
+			'a.name'
+		])
+		->where('a.id',$bookingDetails[0]->created_by)
+	
+		->get();
+		$userName = $findUser[0]->name;
+
+
+		
+		
+		$totalBooking =0;
+		$totalPrice =0;
+        
+		
+		foreach($bookingDetails as $booking){
+			
+			$totalBooking +=$booking->booking_qty;
+			$totalPrice +=$booking->booking_value;
+		}
+		
+		$currency = $bookingDetails[0]->currency;
+		
+		switch ($currency) {
+			case "USD":
+			$currency_1 = ' dollar';
+			$cuSymbol = '$';
+			break;
+			case "GBP":
+				$currency_1 = ' pound';
+				$cuSymbol = '£';
+			break;
+			case "EUR":
+				$currency_1 = ' euro';
+				$cuSymbol = '€';
+			break;
+			case "TK":
+				$currency_1 = ' taka';
+				$cuSymbol = '৳';
+				break;
+			}
+		$words = convert_number_to_words(round($totalPrice, 2),$currency);
+		if(strpos($words, ' and ')){
+			$words = explode(" and",$words);
+			$amountInWords = $words[0]. ' ' . $currency_1 .' and '.$words[1];
+
+		}else{
+			$amountInWords = $words. ' ' . $currency_1;
+		}
+
+		$amountInWords = ucfirst($amountInWords);
+        $uniqueBooking = array_unique(collect($bookingDetails)->sortBy('order_code')->pluck('order_code')->toArray());                        
+		
+
+		//    dd($bookingDetails);
+
+		return view("merch.order_booking.order_po_booking.order_po_booking_report",compact('bookingDetails','styleWash','bookingTerms','userName','amountInWords','totalBooking','totalPrice','currency','cuSymbol', 'uniqueBooking'));
+	}
+
+	public function poBookingEdit($booking_id)
+	{ 
+		// dd($booking_id);
+		try {
+
+			$bookingDetails = DB::table('mr_booking as a')
+			->select([
+				'a.id',
+				'a.mr_booking_id',
+				'a.created_by',
+				'a.booking_qty',
+				'a.booking_unit_price',
+				'a.currency',
+				'a.size',
+				'a.booking_value',
+				'a.delivery_date',
+				'a.qty',
+				'a.order_id',
+				'a.art_id',
+				'b.unit_id',
+				'b.order_delivery_date',
+				'k.hr_unit_name',
+				'k.hr_unit_address',
+				'k.hr_unit_telephone',
+				'c.stl_no',
+				'c.stl_id',
+				'd.sup_id',
+				'd.sup_name',
+				'mscpi.scp_details',
+				'f.b_name',
+				'b.order_code',
+				'g.item_name',
+				'c.stl_description',
+				'i.construction',
+				'j.clr_name',
+				'h.bom_term',
+				'h.uom',
+				'h.pertotal as unit_price',
+				'h.precost_req_qty',
+				'h.garments_qty as req_qty',
+				'l.mcat_name',
+				'h.mr_material_category_mcat_id',
+				'i.art_name'
+				// DB::raw('SUM(a.booking_qty) as totalBookQty')
+			])
+			->leftJoin('mr_order_entry as b', 'a.order_id','b.order_id')
+			->leftJoin('mr_style as c', 'b.mr_style_stl_id','c.stl_id')
+			->leftJoin('mr_supplier as d', 'a.mr_supplier_sup_id','d.sup_id')
+			->leftJoin('mr_sup_contact_person_info as mscpi', 'd.sup_id','mscpi.sup_id')
+			->leftJoin('mr_buyer as f', 'b.mr_buyer_b_id','f.b_id')
+			->leftJoin('mr_cat_item as g', 'a.mr_cat_item_id','g.id')
+			->leftJoin('mr_order_bom_costing_booking as h', 'a.mr_order_bom_costing_booking_id','h.id')
+			->leftJoin('mr_article as i', 'h.mr_article_id','i.id')
+			->leftJoin('mr_material_color as j', 'a.mr_material_color_id','j.clr_id')
+			->leftJoin('hr_unit as k', 'b.unit_id','k.hr_unit_id')
+			->leftJoin('mr_material_category as l', 'h.mr_material_category_mcat_id','l.mcat_id')
+
+			// ->where('a.mr_booking_id',$booking_id)
+			//->groupBy(['a.order_id', 'a.mr_supplier_sup_id'])
+			->get();
+			
+			$bookingIdWise = collect($bookingDetails)->where('mr_booking_id', $booking_id)->toArray();
+
+			$bookingQtySupOrderwise = collect($bookingDetails)->groupBy(function($item){
+				return $item->order_id.'-'.$item->sup_id;
+			});
+			$totalBookingQty = collect($bookingQtySupOrderwise)->map(function($q){
+				return $q->sum('booking_qty');
+			});
+			//   dd(reset($bookingIdWise)->b_name);
+			//   dd(reset($bookingIdWise)->b_name);
+			
+
+			$unitList = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id');
+			
+			//    dd($orderSupWiseBooking);
+
+			$buyer_permissions = auth()->user()->buyer_permissions;
+
+			$buyerOrderList = DB::table('mr_order_entry as a')
+				->select([
+					'bu.b_name',
+					'bu.b_id'
+				])
+				->whereIn('a.mr_buyer_b_id', explode(',',$buyer_permissions))
+				->join('mr_buyer as bu', 'bu.b_id', 'a.mr_buyer_b_id')
+				->groupBy('bu.b_id')
+				->pluck('bu.b_name','bu.b_id')->toArray();
+
+				//  dd($buyerOrderList);
+
+			
+
+			$orderBomCostingBookingList = OrderBomCostingBooking::
+			with('supplier')
+			->select([
+				'mr_supplier_sup_id',
+				'order_id',
+				'po_no'
+			])
+			->groupBy('mr_supplier_sup_id')->get();
+
+			// dd ($orderBomCostingBookingList);
+
+			$supplierList = [];
+			foreach($orderBomCostingBookingList as $single) {
+				// dd($single->supplier);
+				if($single->supplier != null) {
+					$supplierList[$single->mr_supplier_sup_id] = $single->supplier->sup_name;
+				}
+			}
+        
+            // dd($supplierList);
+
+			$orderList = DB::table('mr_order_entry as a')
+				->whereNotIn('a.order_status',['Completed','Inactive'])
+				->pluck('order_code','order_id')->toArray();
+
+			
+
+			$poBookingList = PoBooking::pluck('booking_ref_no','id')->toArray();
+
+//   dd($poBookingList);
+
+		return view("merch.order_booking.order_po_booking.order_po_booking_edit", compact('supplierList','unitList','poBookingList','buyerOrderList','orderList','bookingIdWise','totalBookingQty'));
+		} catch(\Exception $e) {
+			return $e->getMessage();
+		}
+		
+	}
+
+	public function update(Request $request)
+	{ 
+		// dd($request->all());
+		try {
+
+			for ($i = 0; $i < sizeof($request->id); $i++) {
+		
+				DB::table('mr_booking')->where('id', $request->id[$i])
+					->update([
+						'currency' => $request->currency[$i],
+						'booking_qty' => $request->bookqty[$i],
+						'updated_by' => auth()->user()->id
+					]);
+			}
+				toastr()->success('Booking Updated.');
+				return redirect()->back();
+			
 		} catch(\Exception $e) {
 			return $e->getMessage();
 		}

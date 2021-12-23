@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Merch\Orders;
 
+use App\Exports\Merch\OrderBomExport;
 use App\Http\Controllers\Controller;
 use App\Models\Hr\Unit;
 use App\Models\Merch\Brand;
@@ -17,9 +18,8 @@ use App\Models\UOM;
 use App\Packages\QueryExtra\QueryExtra;
 use DB;
 use Illuminate\Http\Request;
-use Yajra\DataTables\DataTables;
-use App\Exports\Merch\OrderBomExport;
 use Maatwebsite\Excel\Facades\Excel;
+use Yajra\DataTables\DataTables;
 
 class BOMController extends Controller
 {
@@ -280,9 +280,9 @@ class BOMController extends Controller
             			'mr_style_stl_id' => $input['stl_id'],
             			'mr_material_category_mcat_id' => $input['itemcatid'][$i],
             			'mr_cat_item_id' => $itemId,
-            			'item_description' => $input['description'][$i],
+            			'item_description' =>preg_replace('/[^A-Za-z0-9\-]/', '', $input['description'][$i]),
             			'clr_id' => $input['color'][$i],
-            			'size' => $input['size_width'][$i],
+            			'size' => preg_replace('/[^A-Za-z0-9\-]/', '',$input['size_width'][$i]),
             			'mr_supplier_sup_id' => $input['supplierid'][$i],
             			'mr_article_id' => $input['articleid'][$i],
             			'uom' => $input['uomname'][$i],

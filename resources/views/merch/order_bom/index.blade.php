@@ -37,6 +37,8 @@
                         <a href="#">Order</a>
                     </li>
                     <li class="active">Order BOM</li>
+                    <li ><span style="display: inline-block; margin-left: 350px"> @include('merch.common.order_info')
+                    </span>   </li>
                     <li class="top-nav-btn">
                         <a href='{{ url("merch/order/costing/$order->order_id")}}'
                            class="btn btn-outline-success btn-sm pull-right"> <i class="fa fa-plus"></i> Add Costing</a>
@@ -53,6 +55,7 @@
                         {{-- /merch/sample/sample_requisition_view/{{ $id }}?export=excel --}}
                     </li>
                 </ul><!-- /.breadcrumb -->
+                
             </div>
 
             <div class="page-content">
@@ -60,11 +63,7 @@
                 <input type="hidden" id="blade_type" value="order">
                 <div class="row">
                     <div class="col-12">
-                        <div class="panel panel-success">
-                            <div class="panel-body pb-2">
-                                @include('merch.common.order_info')
-                            </div>
-                        </div>
+                       
                         <div class="panel panel-info table-list-section" id='bomdetail'>
                             <form class="form-horizontal" role="form" method="post" id="bomForm">
                                 <input type="hidden" name="stl_id" value="{{ $order->mr_style_stl_id }}">

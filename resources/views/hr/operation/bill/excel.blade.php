@@ -28,10 +28,13 @@
                 
                     <thead>
                         <tr class="text-center">
+                            <th>Unit</th>
                             <th>Name</th>
+                            <th>OT/Non-OT</th>
                             <th>DOJ</th>
                             <th>Designation</th>
                             <th>ID</th>
+                            <th>Oracle</th>
                             <th>Account No.</th>
                             <th>Total Days</th>
                             <th>Total Amount</th>
@@ -40,10 +43,13 @@
                     <tbody>
                         @foreach($getBillList as $value)
                         <tr>
+                            <td>{{ $unit[$value->as_unit_id]['hr_unit_short_name']??'' }}</td>
                             <td>{{ $value->as_name }}</td>
+                            <td>{{ $value->as_ot==1?'OT':'Non-OT' }}</td>
                             <td>{{ $value->as_doj }}</td>
                             <td>{{ $designation[$value->as_designation_id]['hr_designation_name'] }}</td>
                             <td>{{ $value->associate_id }}</td>
+                            <td>{{ $value->as_oracle_code }}</td>
                             <td>{{ ($value->ben_bank_amount > 0)?$value->bank_no:'' }}</td>
                             <td>{{ $value->totalDay }}</td>
                             <td>{{ $value->totalAmount }}</td>

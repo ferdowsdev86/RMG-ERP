@@ -223,7 +223,8 @@ class CostingController extends Controller
 
     	$input = $request->all();
     	$data['type'] = 'error';
-    	 //return $input;
+    	 // return $input;
+    	// dd($input);
     	DB::beginTransaction();
     	try {
     		// BOM costing update
@@ -241,7 +242,8 @@ class CostingController extends Controller
             			'precost_fob' => $input['precost_fob'][$i],
             			'precost_lc' => $input['precost_lc'][$i],
             			'precost_freight' => $input['precost_freight'][$i],
-            			'precost_unit_price' => $input['precost_unit_price'][$i]
+            			'precost_unit_price' => $input['precost_unit_price'][$i],
+            			'pertotal' => $input['pertotal'][$i]
             		];
 
             		$updateCosting[] =
@@ -457,7 +459,7 @@ class CostingController extends Controller
 				// dd($excelVieworder);
 
 			    $data['excelView']= DB::table('mr_order_bom_costing_booking AS b')
-                 ->select('j.hr_unit_name','c.order_code','h.stl_no','g.b_name','e.item_name','f.art_name','d.sup_name','b.id', 'b.mr_material_category_mcat_id AS mcat_id', 'b.mr_cat_item_id', 'c.order_qty', 'b.item_description', 'b.clr_id', 'b.size', 'b.mr_supplier_sup_id','b.thread_brand', 'b.mr_article_id', 'b.uom', 'b.consumption', 'b.garments_qty', 'b.extra_percent', DB::raw('(consumption/100)*extra_percent AS qty'), DB::raw('((consumption/100)*extra_percent)+consumption AS total'),'b.bom_term','b.precost_fob','b.precost_lc','b.precost_freight',DB::raw('round(b.precost_fob+b.precost_lc+b.precost_freight,4) AS unitPrice'),
+                 ->select('j.hr_unit_name','c.order_code','h.stl_no','g.b_name','e.item_name','d.sup_name','b.id', 'b.mr_material_category_mcat_id AS mcat_id', 'b.mr_cat_item_id','f.art_name', 'c.order_qty', 'b.item_description', 'b.clr_id', 'b.size', 'b.mr_supplier_sup_id','b.thread_brand', 'b.mr_article_id', 'b.uom', 'b.consumption', 'b.garments_qty', 'b.extra_percent', DB::raw('(consumption/100)*extra_percent AS qty'), DB::raw('((consumption/100)*extra_percent)+consumption AS total'),'b.bom_term','b.precost_fob','b.precost_lc','b.precost_freight',DB::raw('round(b.precost_fob+b.precost_lc+b.precost_freight,4) AS unitPrice'),
                  	DB::raw('round((b.precost_fob+b.precost_lc+b.precost_freight)*(((consumption/100)*extra_percent)+consumption),4) AS totalPrice'),
 					DB::raw('(((consumption/100)*extra_percent)+consumption)*c.order_qty as required_qty'),DB::raw('((((consumption/100)*extra_percent)+consumption)*c.order_qty)*round((b.precost_fob+b.precost_lc+b.precost_freight)*(((consumption/100)*extra_percent)+consumption),4) as totalvalue'),'b.sl', 'b.depends_on', 'b.order_id', 'b.stl_bom_id')
 				->where('b.order_id', $id)
@@ -471,8 +473,10 @@ class CostingController extends Controller
 				->orderBy('b.sl', 'asc')
 				->get();
 
+				// ,'f.art_name'
+
 				// $data['costexcelview']=DB::table(mr_order_bom_costing_booking)
-				// dd($excelView);
+				// dd($data['excelView']);
                
                // dd($request->export);
                /// For Order download

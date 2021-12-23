@@ -16,6 +16,21 @@
       <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">  
       <!-- Responsive CSS -->
       <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}">
+      <style>
+          .sign-in-page{
+            position: absolute;
+            top: 35%;
+            transform: translate(0, -35%);
+            padding: 10px;
+            width: 100%;
+            height: auto;
+          }
+          .sign-in-detail {
+            max-width: 100%;
+            height: 100%;
+          }
+      </style>
+
 </head>
    <body>
       <!-- loader END -->

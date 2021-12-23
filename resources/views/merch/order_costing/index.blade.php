@@ -27,6 +27,8 @@
                         <a href="#">Order</a>
                     </li>
                     <li class="active">Order Costing</li>
+                    <li ><span style="display: inline-block; margin-left: 350px"> @include('merch.common.order_info')
+                    </span>   </li>
                     <li class="top-nav-btn">
 
                         <a href='{{ url("merch/order/bom/$order->order_id") }}'
@@ -50,11 +52,7 @@
                 <input type="hidden" id="blade_type" value="order">
                 <div class="row">
                     <div class="col-12">
-                        <div class="panel panel-success">
-                            <div class="panel-body pb-2">
-                                @include('merch.common.order_info')
-                            </div>
-                        </div>
+                       
                         <div class="panel panel-info table-list-section">
                             <form class="form-horizontal" role="form" method="post" id="costingForm">
                                 <input type="hidden" name="stl_id" value="{{ $order->mr_style_stl_id }}">
@@ -85,8 +83,8 @@
                                                     <th width="110" class="vertical-align">FOB</th>
                                                     <th width="110" class="vertical-align">L/C</th>
                                                     <th width="110" class="vertical-align">Freight</th>
-                                                    <th width="110" class="vertical-align">Unit Price</th>
-                                                    <th width="80" class="vertical-align">Total Price</th>
+                                                    <th width="80" class="vertical-align">Unit Price</th>
+                                                    <th width="90" class="vertical-align">Total Price</th>
                                                     <th width="80" class="vertical-align">Style Cost</th>
                                                     <th width="80" class="vertical-align">Req. Qty</th>
                                                     <th width="80" class="vertical-align">Total Value</th>
@@ -268,6 +266,7 @@
                                                                            class="form-control pertotalcosting catTotalCost-{{ $itemBom->mcat_id}}"
                                                                            autocomplete="off" value="0">
                                                                 </td>
+                                                                   
                                                                 <td class="table-warning">
                                                                     <p class="text-right fwb">
                                                                         {{ number_format((float)$itemStyleUnitPrice, 4, '.', '') }}
@@ -581,8 +580,8 @@
 
         <script src="{{ asset('assets/js/costing.js')}}"></script>
         <script>
-            let test = '{{json_encode($groupBom)}}';
-            console.log(JSON.parse(test))
+            let test = @json($groupBom);
+            
             function saveCosting(savetype) {
                 if (savetype == 'manual') $(".app-loader").show();
                 var curStep = $(this).closest("#costingForm"),

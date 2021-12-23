@@ -114,11 +114,17 @@
 
                                         </div>
                                         
-                                        <div class="form-group has-float-label select-search-group  ">
+                                        {{-- <div class="form-group has-float-label select-search-group  ">
                                              <input type="text" id="localAgent" name="localAgent" value="" readonly="readonly" class="form-control">
 
                                             <label for="mr_brand_br_id" >Local Agent </label>
-                                        </div>
+                                        </div> --}}
+
+                                        <div class="form-group has-float-label select-search-group  ">
+                                            {{ Form::select('agent_id', $agents,null, ['placeholder'=>'Select Agents', 'class'=> 'col-xs-12 form-control', 'id'=>"agent_id"]) }}
+
+                                           <label for="agent_id" >Local Agent </label>
+                                       </div>
 
                                          <div class="form-group has-float-label select-search-group has-required">
 
@@ -153,7 +159,8 @@
                                                 </div>
 
                                                 <div class="col-sm-3 pl-0">
-                                                    <input type="year" class=" form-control" id="year" name="stl_year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" onClick="this.select()">
+                                                    <input type="year" class=" form-control" id="year" name="stl_year" placeholder="{{ date('Y') }}" required="required" value="{{ date('Y') }}"  autocomplete="off" onClick="this.select()">
+                                                    <label for="year"> Year </label>
                                                 </div>
                                             </div>
                                         </div>
@@ -195,8 +202,8 @@
 
 
                                         <div class="form-group has-float-label ">
-                                            <textarea name="stl_description" id="stl_description" placeholder="Enter Remarks"  class="form-control" ></textarea>
-                                            <label for="stl_description" > Remarks</label>
+                                            <textarea name="stl_description" id="stl_description" placeholder="Enter Style Description"  class="form-control" ></textarea>
+                                            <label for="stl_description" > Description</label>
                                         </div>
 
                                         <div class="form-group has-float-label select-search-group">
@@ -512,21 +519,21 @@ $(document).ready(function()
             url : "{{ url('merch/style/fetchwashgroup') }}",
             type: 'post',
             data: {
-             checkedWash: checkedWashList
-         },
-         headers: {
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-        },
-        dataType: 'json',
-        success: function(data)
-        {
-         $('#washTypeModalBody').html(data);
-     },
-     error: function()
-     {
-        alert('failed...');
-    }
-});
+                checkedWash: checkedWashList
+            },
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            dataType: 'json',
+            success: function(data)
+            {
+                $('#washTypeModalBody').html(data);
+            },
+            error: function()
+            {
+                alert('failed...');
+            }
+        });
     });
 
 
@@ -955,6 +962,7 @@ $(document).ready(function()
         smodal.modal('hide');
         $("#show_selected_machines").html(data);
     });
+    
     //Add More  buyer modal
     var data_b = $("#contactPersonData").html();
     $('body').on('click', '.AddBtn_bu', function(){

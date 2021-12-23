@@ -11,13 +11,13 @@ class CreateHrBillTypeTable extends Migration
     	if(!Schema::hasTable('hr_bill_type'))
         {
 	        Schema::create('hr_bill_type', function (Blueprint $table) {
-				$table->id();
+				$table->bigIncrements('id');
 				$table->text('name')->unique();
 				$table->string('bangla_name',100)->nullable();
-				$table->tinyInteger('status',4)->default('1');
+				$table->tinyInteger('status')->default('1');
 				$table->timestamp('deleted_at')->nullable();
-				$table->integer('created_by',11)->nullable();
-				$table->integer('updated_by',11)->nullable();
+				$table->integer('created_by')->nullable();
+				$table->integer('updated_by')->nullable();
 				$table->timestamps();
 
 	        });

@@ -218,7 +218,7 @@
                                         </div>
                                     </div>
 
-                                    
+
 
                                     <!-- Modal -->
                                     <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -256,7 +256,7 @@
                                                                 <label  for="totalQty"> Total Quantity </label>
                                                             </div>
                                                         </div>
-                                                        
+
                                                     </div>
                                                 </div>
                                                 <div class="modal-footer">
@@ -274,7 +274,7 @@
                                                     Click To Show Respective Size
                                                 </button></div>
                                                 <div class="col-sm-2">
-                                                    
+
                                                 </div>
                                                 <div class="col-sm-4">
 
@@ -328,7 +328,7 @@
         </div>
     </div>
     @push('js')
-        <script src="{{ asset('assets/js/po.js')}}"></script>
+{{--        <script src="{{ asset('assets/js/po.js')}}"></script>--}}
 
         @if(session()->has('message'))
             <script type="text/javascript">
@@ -394,9 +394,13 @@
                 }
                 // total quantity check PO quantity
                 var poQuantity = $("#quantity").val(), totalQuantity = $("#totalQty").val();
-                if(parseInt(poQuantity) !== parseInt(totalQuantity)){
+
+
+
+                if(totalQuantity > 0 && (parseInt(poQuantity) !== parseInt(totalQuantity))){
                     isValid = false;
                     $("#totalQty").notify("The total Quantity of PO Quantity does not match!", 'error');
+                    $("#quantity").notify("The total Quantity of\nPO Quantity\n does not match!", 'error');
                     $(".app-loader").hide();
                     return false;
                 }
@@ -425,18 +429,19 @@
                             $.notify(response.message, response.type);
                             console.log(response);
                             if(response.type === 'success'){
-                                // if(savetype =='manual' ){
-                                //  		$.notify(response.message, response.type);
-                                // }
-                                $.each(sizeQty, function(i, v) {
-                                    $("#size-"+i).val('0');
-                                    $("#size-"+i).parent().removeClass('highlight');
-                                    sizeQty[i] = '0';
-                                });
-                                $("#totalQty").val('0');
-                                $("#total-po-order").val(response.poqty);
-
-                                $("#po_qty_total").html(response.poqty);
+/*                                if(savetype =='manual' ){
+                                 		$.notify(response.message, response.type);
+                                }*/
+                                //console.log(sizeQty)
+                                // $.each(sizeQty, function(i, v) {
+                                //     $("#size-"+i).val('0');
+                                //     $("#size-"+i).parent().removeClass('highlight');
+                                //     sizeQty[i] = '0';
+                                // });
+                                // $("#totalQty").val('0');
+                                // $("#total-po-order").val(response.poqty);
+                                //
+                                // $("#po_qty_total").html(response.poqty);
 
                             }
                             $(".app-loader").hide();
@@ -451,7 +456,7 @@
                             }else if(reject.status === 422){
                                 var data = $.parseJSON(reject.responseText);
                                 var errors = data.errors;
-                                // console.log(errors);
+                                 // console.log(errors);
                                 for (var key in errors) {
                                     var value = errors[key];
                                     $.notify(value[0], 'error');
@@ -493,6 +498,10 @@
                 // 	$("#totalQty").val(total);
                 // }
                 $("#totalQty").val(total);
+
+                if(total > 0){
+                    $("#quantity").val(total);
+                }
 
             });
             @if(isset($order) && $order != null)

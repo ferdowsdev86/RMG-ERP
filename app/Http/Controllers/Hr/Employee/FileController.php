@@ -34,7 +34,8 @@ class FileController extends Controller
         	'nominee' => 'Nominee',
         	'background_verification' => 'Background Verification',
             'night_concern'=> 'Night Concern',
-            'inc_promo_his'=> 'Increment Promotion History'
+            'inc_promo_his'=> 'Increment Promotion History',
+            'rocket_requisition'=> 'Rocket Account Requisition'
         ];
 
         return view('hr.employee.files.index', $data);
@@ -72,7 +73,10 @@ class FileController extends Controller
 	                "pres_dist.dis_name AS present_district",
 	                "pres_dist.dis_name_bn AS present_district_bn",
 	                "pres_upz.upa_name AS present_upazilla",
-	                "pres_upz.upa_name_bn AS present_upazilla_bn"
+	                "pres_upz.upa_name_bn AS present_upazilla_bn",
+	                'hr_shift.hr_shift_start_time',
+	                'hr_shift.hr_shift_end_time',
+	                'hr_shift.hr_shift_break_time'
             	)
 	            ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
 	            ->whereIn('b.as_location', auth()->user()->location_permissions())
@@ -112,6 +116,7 @@ class FileController extends Controller
 	            ->when(!empty($input['doj_to']), function ($q) use($input){
 	               return $q->where('b.as_doj','<=',$input['doj_to']);
 	            })
+
 	            //->where('b.as_status', 1)
 	            ->leftJoin("hr_as_adv_info AS a", "a.emp_adv_info_as_id", "=", "b.associate_id")
 	            ->leftJoin('hr_employee_bengali AS bn', 'bn.hr_bn_associate_id', '=', 'b.associate_id')
@@ -122,6 +127,11 @@ class FileController extends Controller
 	            #present district & upazilla
 	            ->leftJoin('hr_dist AS pres_dist', 'pres_dist.dis_id', '=', 'a.emp_adv_info_pres_dist')
 	            ->leftJoin('hr_upazilla AS pres_upz', 'pres_upz.upa_id', '=', 'a.emp_adv_info_pres_upz')
+	            ->leftJoin('hr_shift', function($join)
+                 {
+                     $join->on('hr_shift.hr_shift_name', 'b.as_shift_id')
+                        ->on('hr_shift.hr_shift_id', DB::raw("(select max(hr_shift_id) from hr_shift WHERE hr_shift.hr_shift_name = b.as_shift_id AND hr_shift.hr_shift_unit_id = b.as_unit_id )"));
+                 })
 	            ->orderBy('b.as_oracle_sl')
 	            ->orderBy('b.temp_id');
 
@@ -147,11 +157,31 @@ class FileController extends Controller
 		    }else if($input['files'] == 'job_application'){
 		        $view = view('hr.employee.files.job_application', $data)->render();
 		    }else if($input['files'] == 'appointment_letter'){
-		        $view = view('hr.employee.files.appointment_letter_bn', $data)->render();
+		    	// divide into two group
+		    	$bangla = collect($data['employees'])->filter(function($q){
+		    		return $q->as_emp_type_id ==3;
+		    	});
+		    	if(count($bangla) > 0){
+		    		$data['employees'] = $bangla;
+			        $view = view('hr.employee.files.appointment_letter_bn', $data)->render();
+		    	}
+
+		    	$english = collect($data['employees'])->filter(function($q){
+		    		return $q->as_emp_type_id !=3;
+		    	});
+		    	
+		    	
+		    	if(count($english) > 0){
+		    		$data['employees'] = $english;
+			        $view .= view('hr.employee.files.appointment_letter_en', $data)->render();
+		    	}
+
 		    }else if($input['files'] == 'nominee'){
 		        $view = view('hr.employee.files.nominee', $data)->render();
 		    }else if($input['files'] == 'background_verification'){
 		        $view = view('hr.employee.files.background_verification', $data)->render();
+		    }else if($input['files'] == 'rocket_requisition'){
+		        $view = view('hr.employee.files.rocket_requisition', $data)->render();
 		    }
 
 	        return response([
@@ -159,6 +189,7 @@ class FileController extends Controller
 	        ]);
 
         }catch(\Exception $e){
+        	dd($e);
         	return response(['msg' => $e->getMessage()]);
         }
 

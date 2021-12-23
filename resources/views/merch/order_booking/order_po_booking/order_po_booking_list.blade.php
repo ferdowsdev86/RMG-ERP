@@ -4,12 +4,22 @@
 @section('main-content')
 @push('css')
 <style type="text/css">
-    {{-- removing the links in print and adding each page header --}}
-    a[href]:after { content: none !important; }
-    thead {display: table-header-group;}
+    {
+            {
+            -- removing the links in print and adding each page header --
+        }
+    }
+
+    a[href]:after {
+        content: none !important;
+    }
+
+    thead {
+        display: table-header-group;
+    }
 
     /*making place holder custom*/
-    input::-webkit-input-placeholder {
+    /* input::-webkit-input-placeholder {
         color: black;
         font-weight: bold;
         font-size: 12px;
@@ -23,27 +33,68 @@
         color: black;
         font-weight: bold;
         font-size: 12px;
+    } */
+    /* .select2 {
+        width: 130px !important;
+    } */
+
+    .input-group .select2-container--default{
+        width: 135px !important;
     }
-    th{
+    .input-group span .selection .select2-selection {
+        border-radius: 5px 0px 0px 5px !important;
+
+    }
+
+    th {
         font-size: 12px;
         font-weight: bold;
+    }
+
+    .dropdown-menu {
+        min-width: 60px !important;
+    }
+
+    .dropdown-toggle::after {
+        display: none;
+        content: "none";
     }
 </style>
 @endpush
 <div class="main-content">
-	<div class="main-content-inner">
-		<div class="breadcrumbs ace-save-state" id="breadcrumbs">
-			<ul class="breadcrumb">
-				<li>
-					<i class="ace-icon fa fa-home home-icon"></i>
-					<a href="#">Order Booking</a>
-				</li>
-				<li class="active">Order Booking List</li>
-                <li class="top-nav-btn">
-                    <a type="button" class="btn btn-primary btn-xs" href="{{ url('merch/order_po_booking/showForm') }}">Add Order Booking</a>
+    <div class="main-content-inner">
+        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+            <ul class="breadcrumb" style="padding-bottom:10px;">
+                <li>
+                    <i class="ace-icon fa fa-home home-icon"></i>
+                    <a href="#">Order Booking</a>
                 </li>
-			</ul><!-- /.breadcrumb -->
-		</div>
+                <li class="active">Order Booking List</li>
+                {{-- <li class="top-nav-btn"><a type="button" class="btn btn-primary las la-plus"
+                    href="{{ url('merch/order_po_booking/showForm') }}" data-toggle="tooltip"
+                    data-placement="bottom" title="Create Booking" style="font-size:17px; "></a></li> --}}
+                <li class="top-nav-btn">
+                    <div class="input-group">
+                        {{ Form::select('bookin_no', $bookingList, null, ['placeholder'=>'Booking Number',
+                        'id'=>'booking_no', 'class'=> 'select2-selection-custom', 'id'=>'booking_no']) }}
+                        
+                        <div class="input-group-append">
+                            <button class="btn btn-info fa fa-eye" id="booking_view" type="button" style="font-size:14px;"
+                                data-toggle="tooltip" data-placement="bottom" title="View"></button>
+                            <button class="btn btn-success fa fa-pencil" id="booking_edit" type="button" style="font-size:14px;"
+                                data-toggle="tooltip" data-placement="bottom" title="Edit"></button>
+                            <a type="button" class="btn btn-primary las la-plus"
+                                href="{{ url('merch/order_po_booking/showForm') }}" data-toggle="tooltip"
+                                data-placement="bottom" title="Create Booking" style="font-size:17px; "></a>
+                        </div>
+                    </div>
+                </li>
+
+
+
+            </ul><!-- /.breadcrumb -->
+
+        </div>
 
         @include('inc/message')
         <div class="panel">
@@ -51,18 +102,22 @@
             <div class="panel-body">
 
                 <div class="worker-list">
-                    <table id="dataTables" class="table table-striped table-bordered table-responsive" style="display: block; white-space: nowrap; overflow-x: auto; width: 100%;">
+                    <table id="dataTables" class="table table-striped table-bordered table-responsive"
+                        style="display: block; white-space: nowrap; overflow-x: auto; width: 100%;">
                         <thead>
                             <tr class="warning">
-                                <th width="5%">Sl</th>
-                                <th width="10%">Booking Reference</th>
-                                <th>Buyer</th>
-                                <th>Supplier</th>
-                                <th>Unit</th>
-                                {{-- <th>Order & PO</th> --}}
-                                <th>Booking Quantity</th>
-                                <th>Delivery Date</th>
-                                <th>Action</th>
+                                <th width="15%">Sl</th>
+                                <th width="15%">Booking Reference</th>
+                                <th width="15%">Buyer</th>
+                                <th width="15%">Supplier</th>
+                                <th width="15%">Order & PO</th>
+                                <th width="15%">Item</th>
+                                <th width="15%">Required <br>Quantity</th>
+                                <th width="15%">Booking <br>Quantity</th>
+                                {{-- <th width="15%">Booking <br>Unit Price</th>
+                                <th width="15%">Booking <br>Value</th> --}}
+                                <th width="15%">Delivery Date</th>
+                              
                             </tr>
                         </thead>
 
@@ -70,10 +125,13 @@
                 </div>
             </div><!-- /.Widget Body -->
         </div><!-- /.row -->
-	</div>
+    </div>
 </div>
 <script type="text/javascript">
 $(document).ready(function() {
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip()
+    })
     var searchable = [1,2,3];
     // var selectable = [2];
 
@@ -144,14 +202,17 @@ $(document).ready(function() {
         ],
         columns: [
             { data: 'DT_RowIndex', name: 'DT_RowIndex' },
-            { data: 'booking_ref_no', name: 'booking_ref_no' },
-            { data: 'buyer', name: 'buyer' },
-            { data: 'supplier', name: 'supplier' },
-            { data: 'unit', name: 'unit' },
-            // { data: 'orderPo', name: 'orderPo' },
-            { data: 'bookingQty', name: 'bookingQty' },
-            { data: 'deliveryDate', name: 'deliveryDate' },
-            { data: 'action', name: 'action', orderable: false, searchable: false }
+            { data: 'mr_booking_id', name: 'mr_booking_id' },
+            { data: 'b_name', name: 'b_name' },
+            { data: 'sup_name', name: 'sup_name' },
+            { data: 'order_code', name: 'order_code' },
+            // { data: 'unit', name: 'unit' },
+            { data: 'item_name', name: 'item_name' },
+            { data: 'req_qty', name: 'req_qty' },
+            { data: 'booking_qty', name: 'booking_qty' },
+            // { data: 'booking_unit_price', name: 'booking_unit_price' },
+            // { data: 'booking_value', name: 'booking_value' },
+            { data: 'order_delivery_date', name: 'order_delivery_date' }
         ],
         initComplete: function () {
             var api =  this.api();
@@ -189,6 +250,26 @@ $(document).ready(function() {
             // });
         }
     });
+
+    $("#booking_view").click(function(){
+        if (!$("#booking_no").val()) {
+            alert('Please select any booking no');
+        }else{
+            var booking_no = $("#booking_no").val();
+            window.location.href = "{{ url('merch/order_po_booking/booking_report/')}}"+'/'+booking_no;
+        }
+        
+    });
+    $("#booking_edit").click(function(){
+        if (!$("#booking_no").val()) {
+            alert('please enter booking no');
+        }else{
+            var booking_no = $("#booking_no").val(); 
+            window.location.href = "{{ url('merch/order_po_booking/edit/')}}"+'/'+booking_no;
+        }
+    });
+
+    
 });
 </script>
 @endsection

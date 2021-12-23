@@ -716,32 +716,47 @@ class StationController extends Controller
 
                     if($stationId != null){
                         $station = Station::where('station_id', $stationId)->first();
+                        // return $station;
                         if($station != null){
                             $checkStation = Station::where('associate_id', $value['associate_id'])->where('changed_line', $value['changed_line'])->where('start_date', $value['start_date'])->where('end_date', $value['end_date'])->first();
+                            
                             if($checkStation != null){
                                 $data['message'][] = $value['associate_id'].' is already assigned.';
                                 continue;
                             }
-                            if($station->end_date == '' && strtotime(date('Y-m-d', strtotime($station->start_date))) < strtotime(date('Y-m-d', strtotime($value['start_date'])))){
 
+                            if($station->end_date == '' && strtotime(date('Y-m-d', strtotime($station->start_date))) < strtotime(date('Y-m-d', strtotime($value['start_date'])))){
+                                
                                 $previousDate = date('Y-m-d', strtotime('-1 day', strtotime($value['start_date'])));
                                 Station::where('station_id', $station->station_id)->update([
                                     'end_date' => $previousDate
                                 ]);
                                 $newIn = 1;
                             }else{
+                                
                                 $checkNull = Station::where('station_id', $station->station_id)->whereNull('end_date')->first();
-
+                                
                                 if($checkNull != null){
-                                    $att = DB::table($table)
-                                    ->where('as_id', $as_id)
-                                    ->where('in_date','>', $value['end_date'])
-                                    ->update(['line_id' => $defaultLine]);
+                                    if($value['end_date'] == ''){
+                                        $att = DB::table($table)
+                                        ->where('as_id', $as_id)
+                                        ->where('in_date','>=', date('Y-m-d', strtotime($value['start_date'])))
+                                        ->update(['line_id' => $defaultLine]);
+                                    }else{
+                                        $att = DB::table($table)
+                                        ->where('as_id', $as_id)
+                                        ->where('in_date','>=', date('Y-m-d', strtotime($value['start_date'])))
+                                        ->where('in_date','<=', date('Y-m-d', strtotime($value['end_date'])))
+                                        ->update(['line_id' => $defaultLine]);
+                                    }
+                                    
                                 }
 
                                 $value['updated_by'] = auth()->user()->id;
+                                
                                 $getStation = Station::where('station_id', $station->station_id)->update($value);
                                 $flag = 1;
+                                
                             }
                             
                         }

@@ -71,6 +71,9 @@
         top: 0;
         right: 0;
     }
+    .table thead th {
+        vertical-align: inherit;
+    }
 </style>
 
 @endpush
@@ -187,7 +190,7 @@
                                             <label for="otnonot">OT/Non-OT</label>
                                         </div>
                                         <input type="hidden" id="reportformat" name="report_format" value="1">
-                                        <input type="hidden" id="reportGroup" name="report_group" value="as_section_id">
+                                        <input type="hidden" id="reportGroup" name="report_group" value="as_department_id">
                                     </div>
                                     <div class="col-3">
                                       
@@ -295,7 +298,7 @@
                                         <?php
                                             $type = ['as_unit_id'=>'Unit','as_designation_id'=>'Designation','as_line_id'=>'Line','as_floor_id'=>'Floor','as_department_id'=>'Department','as_section_id'=>'Section','as_subsection_id'=>'Sub Section'];
                                         ?>
-                                        {{ Form::select('report_group_select', $type, 'as_section_id', ['class'=>'form-control capitalize', 'id'=>'reportGroupHead']) }}
+                                        {{ Form::select('report_group_select', $type, 'as_department_id', ['class'=>'form-control capitalize', 'id'=>'reportGroupHead']) }}
                                         <label for="reportGroupHead">Report Format</label>
                                     </div>
                                   </div>
@@ -650,8 +653,8 @@ $(document).ready(function(){
         $('#reportGroup').val('ot_hour').change();
       }else{
         $("#reportGroupHead option[value='ot_hour']").remove();
-        $('#reportGroupHead').val('as_section_id');
-        $('#reportGroup').val('as_section_id');
+        $('#reportGroupHead').val('as_department_id');
+        $('#reportGroup').val('as_department_id');
 
       }
       if(type == 'executive_attendance'){
@@ -661,8 +664,8 @@ $(document).ready(function(){
         $('#reportGroup').val('as_area_id');
       }else{
         $("#reportGroupHead option[value='as_area_id']").remove();
-        $('#reportGroupHead').val('as_section_id');
-        $('#reportGroup').val('as_section_id');
+        $('#reportGroupHead').val('as_department_id');
+        $('#reportGroup').val('as_department_id');
 
       }
       var date = "{{ date('Y-m-d') }}";

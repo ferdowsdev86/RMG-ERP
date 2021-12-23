@@ -265,7 +265,7 @@
 
                         <div class="result-data" id="result-data">
                             <ul class="breadcrumb">
-                                   <button class="btn btn-sm btn-primary modal-print" onclick="printDiv('result')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
+                                   <button type="button" class="btn btn-sm btn-primary modal-print" onclick="printDiv('result')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
                                </ul>
 
                               <div id="result">

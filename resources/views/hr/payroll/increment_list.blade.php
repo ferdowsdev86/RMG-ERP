@@ -67,7 +67,7 @@
             <div class="panel panel-success">
                 <div class="panel-body">
                     
-                    <table id="dataTables" class="table table-striped table-bordered table-responsive" style="width: 100% !important;">
+                    <table id="dataTables" class="table table-striped table-bordered" style="width: 100% !important;">
                         <thead>
                             <tr>
                                 <th>Sl.</th>
@@ -106,7 +106,7 @@
 @push('js')
 <script type="text/javascript"> 
   
-function printLetter(letter2)
+function printBnLetter(letter2)
 { 
     if (letter2.type==='single'){
             $('#bn_letter_name').text(letter2.name);

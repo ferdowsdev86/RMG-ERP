@@ -202,11 +202,14 @@ $(document).ready(function(){
         get_benefit(associate_id) 
     }
     $(document).on('change','#ben_as_id', function(){
-        // $('#bank_input').show();
-        // $('#cash_input').show();
         $('#ben_cash_amount').val('').attr('required',true);
         $('#ben_bank_amount').val('').attr('required',false);
         $('input[name="salary_type"][value="Cash"]').prop('checked', 'checked');
+        $('#ben_tds_amount').val(0);
+        $('#bank_no').val('');
+        $('#bank_name').val('').change();
+        $('#bank_input').hide();
+        $('#cash_input').show();
         get_benefit($(this).val());
     });
 

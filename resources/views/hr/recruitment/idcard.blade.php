@@ -77,12 +77,13 @@
                                     {{ Form::select('as_id[]', [],'', ['id'=>'as_id', 'class'=> 'associates form-control select-search no-select filter', 'multiple'=>"multiple",'style', 'data-validation'=>'required']) }}
                                     <label for="as_id">Employees</label>
                                 </div>
+                                
 							</div>
 							
 							
 							
 							<div class="col-sm-4">
-								<div class="form-group">
+								<div class="form-group mt-10">
 									<select id="print-layout" class="form-control">
 										<option value="landscape" selected>Landscape</option>
 										<option value="portrait">Portrait</option>
@@ -90,31 +91,39 @@
 								</div>
 								<br>
 								<div class="btn-group">
-	                                <button type="submit" class="btn btn-primary " type="button">
+	                                <button class="btn btn-primary " type="submit">
 	                                     Generate
 	                                </button> 
-									
 	                            </div>
-								
 							</div>
-							<div class="col-sm-6 ">
+							<div class="col-sm-3 ">
 	    						{{ Form::radio('type', 'en',true, ['id'=>'en']) }}  
 								<label for="en">English</label> <br>
 	    						{{ Form::radio('type', 'bn', false, ['id'=>'bn']) }}
 								<label for="bn">Bengali</label>
-
-								
 							</div>
-							
-
-								
-
+							<div class="col-sm-2 p-0">
+								<div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline ">
+									{{ Form::radio('issue', 'custom', true, ['id'=>'custom', 'class'=>'issue-type']) }}
+									<label for="custom">Replace</label>
+									
+									{{ Form::radio('issue', 'doj',false, ['id'=>'doj', 'class'=>'issue-type']) }}  
+									<label for="doj">DOJ</label>
+		    						
+								</div>
+							</div>
+							<div class="col-sm-3 ">
+	    						<div class="form-group has-float-label mt-10">
+                                    <input type="date" class="form-control" name="disburse_date" id="disburse_date" value="{{ date('Y-m-d') }}">
+                                    <label for="disburse_date">Disburse Date</label>
+                                </div>
+							</div>
 						</div>
 					</div>
 
 					<div class="col-sm-6 id_card_table" style="height: 400px; overflow: auto;"> 
 	                    <table id="AssociateTable" class="table header-fixed1 table-compact table-bordered col-sm-12">
-	                        <tehad>
+	                        <thead>
 	                            <tr>
 	                                <th class="sticky-th"><input type="checkbox" id="checkAll"/></th>
 	                                <th class="sticky-th">Associate ID</th>
@@ -124,7 +133,7 @@
 	                            <tr>
 	                                <th class="sticky-th" colspan="4" id="user_filter" style="top: 40px;"></th>
 	                            </tr>
-	                        </tehad>
+	                        </thead>
 	                        <tbody id="associateList">
 								
 	                        </tbody>
@@ -305,6 +314,7 @@ $(document).ready(function(){
 			data : formdata,
 			success:function(data)
 			{
+				// console.log(data);
 				printBtn.html(data.printbutton);
 				idCardPrint.html(data.idcard).removeAttr('hidden'); 
 				$('.app-loader').hide();
@@ -319,6 +329,14 @@ $(document).ready(function(){
 			}
 		});
 	});
+});
+
+$(document).on('click', '.issue-type', function(event) {
+	if($(this).val() === 'doj'){
+		$("#disburse_date").attr('disabled', true);
+	}else{
+		$("#disburse_date").attr('disabled', false);
+	}
 });
 
 </script>

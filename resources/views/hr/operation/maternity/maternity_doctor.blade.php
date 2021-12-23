@@ -41,7 +41,7 @@
                                     @else
                                         Doctors
                                     @endif
-                                    Clearence
+                                    Clearance
                                 </a>
                             @endif
                          @endif
@@ -57,7 +57,7 @@
                                     @else
                                         Proceed to  
                                     @endif
-                                    <b>Doctors Clearence</b>
+                                    <b>Doctors Clearance</b>
                                 </a>
                             </p>
                             @endif

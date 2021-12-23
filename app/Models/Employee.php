@@ -2,12 +2,13 @@
 
 namespace App\Models;
 use App\Models\Employee;
+use App\Models\Hr\Benefits;
 use App\Models\Hr\Leave;
 use App\Models\Hr\Shift;
 use Awobaz\Compoships\Compoships;
-use Spatie\Activitylog\Traits\LogsActivity;
 use DB;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Employee extends Model
 {

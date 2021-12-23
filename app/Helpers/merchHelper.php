@@ -261,3 +261,181 @@ if(!function_exists('style_picture')){
         return $image;
     }
 }
+
+if(!function_exists('agents_by_id')){
+    function agents_by_id(){
+        return Cache::remember('agents_by_id', Carbon::now()->addHour(12), function(){
+            return DB::table('mr_agents')
+            ->get()->keyBy('id')->toArray();
+        });
+    }
+}
+
+if(!function_exists('convert_number_to_words')){
+    function convert_number_to_words($number,$currency) {
+
+        $hyphen      = '-';
+        $conjunction = ' and ';
+        $separator   = ', ';
+        $negative    = 'negative ';
+        $decimal     = ' point ';
+        
+        switch ($currency) {
+            case "USD":
+            $cents     = ' cent';
+              break;
+            case "GBP":  
+                $cents     = ' cent';
+              break;
+            case "EUR":
+                $cents     = ' cent';
+              break;
+            case "TK":
+                $cents     = ' poysha';
+                break;
+            }
+                
+            
+        $dictionary  = array(
+            0                   => 'zero',
+            1                   => 'one',
+            2                   => 'two',
+            3                   => 'three',
+            4                   => 'four',
+            5                   => 'five',
+            6                   => 'six',
+            7                   => 'seven',
+            8                   => 'eight',
+            9                   => 'nine',
+            10                  => 'ten',
+            11                  => 'eleven',
+            12                  => 'twelve',
+            13                  => 'thirteen',
+            14                  => 'fourteen',
+            15                  => 'fifteen',
+            16                  => 'sixteen',
+            17                  => 'seventeen',
+            18                  => 'eighteen',
+            19                  => 'nineteen',
+            20                  => 'twenty',
+            30                  => 'thirty',
+            40                  => 'fourty',
+            50                  => 'fifty',
+            60                  => 'sixty',
+            70                  => 'seventy',
+            80                  => 'eighty',
+            90                  => 'ninety',
+            100                 => 'hundred',
+            1000                => 'thousand',
+            1000000             => 'million',
+            1000000000          => 'billion',
+            1000000000000       => 'trillion',
+            1000000000000000    => 'quadrillion',
+            1000000000000000000 => 'quintillion'
+        );
+    
+        if (!is_numeric($number)) {
+            return false;
+        }
+    
+        if (($number >= 0 && (int) $number < 0) || (int) $number < 0 - PHP_INT_MAX) {
+            // overflow
+            trigger_error(
+                'convert_number_to_words only accepts numbers between -' . PHP_INT_MAX . ' and ' . PHP_INT_MAX,
+                E_USER_WARNING
+            );
+            return false;
+        }
+    
+        if ($number < 0) {
+            return $negative . convert_number_to_words(abs($number));
+        }
+    
+        $string=  $fraction = null;
+    
+        if (strpos($number, '.') !== false) {
+            list($number, $fraction) = explode('.', $number);
+        }
+    
+        switch (true) {
+            case $number < 21:
+                $string = $dictionary[$number];
+                break;
+            case $number < 100:
+                $tens   = ((int) ($number / 10)) * 10;
+                $units  = $number % 10;
+                $string = $dictionary[$tens];
+                if ($units) {
+                    $string .= $hyphen . $dictionary[$units];
+                }
+                break;
+            case $number < 1000:
+                $hundreds  = $number / 100;
+                $remainder = $number % 100;
+                $string = $dictionary[$hundreds] . ' ' . $dictionary[100];
+                if ($remainder) {
+                    $string .= ' ' . convert_number_to_words($remainder,$currency);
+                }
+                break;
+            default:
+                $baseUnit = pow(1000, floor(log($number, 1000)));
+                $numBaseUnits = (int) ($number / $baseUnit);
+                $remainder = $number % $baseUnit;
+                $string = convert_number_to_words($numBaseUnits,$currency) . ' ' . $dictionary[$baseUnit];
+                if ($remainder) {
+                    $string .= $separator;
+                    $string .= convert_number_to_words($remainder,$currency);
+                }
+                
+                break;
+        }
+
+        if (null !== $fraction && is_numeric($fraction)) {
+            // $string .= $decimal;
+            $string .= $conjunction;
+            $is_zero = substr("$fraction",0,1);
+            
+            if($is_zero == 0){
+                $words = array();
+                foreach (str_split((string) $fraction) as $number) {
+                    $words[] = $dictionary[$number];
+                }
+                $string .= implode(' ', $words);
+            }else{
+                switch (true) {
+                    case $fraction < 21:
+                        $string .= $dictionary[$fraction];
+                        break;
+                    case $fraction < 100:
+                        $tens   = ((int) ($fraction / 10)) * 10;
+                        $units  = $fraction % 10;
+                        $string .= $dictionary[$tens];
+                        if ($units) {
+                            $string .= $hyphen . $dictionary[$units];
+                        }
+                        break;
+                    
+                }
+            }
+            
+
+            // $string .= implode(' ', $words);
+
+            if($currency !='TK'){
+                if($fraction <10){
+                    $string .=$cents;
+                }else{
+                    $string .=$cents.'s';
+                }
+            }else{
+                $string .=$cents;
+            }
+            
+             
+        }
+
+        
+    
+        return $string;
+    }
+}

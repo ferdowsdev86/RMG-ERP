@@ -362,6 +362,7 @@ class Custom
                     // ->pluck('b.item_name','a.id')
                     ->get()
                     ->toArray();
+                    
         $poBookingDetails = PoBookingDetail::where(['mr_order_entry_order_id' => $orderId])->pluck('mr_order_bom_costing_booking_id','id')->toArray();
         $result = [];
 /*       if(empty($poBookingDetails)) {
@@ -405,7 +406,8 @@ class Custom
             //$mr_booking_qty = PoBookingDetail::where(['mr_order_bom_costing_booking_id' => $cosBooking->cosId])->first();
             $booking_qty = $mr_booking_qty->booking_qty??0;
             $reqQty = /*$mr_booking_qty->req_qty??*/$precost_reqQty;
-            $precentage = round(ceil((($booking_qty/$reqQty)*100)))??0;
+            // $precentage = round(ceil((($booking_qty/$reqQty)*100)))??0;
+            $precentage = 0;
 
             $result[] = $cosBooking->sup_name.' ('.$cosBooking->item_name.')'.'~'.$booking_qty.'|'.$reqQty.'|'.$precentage.'%';
         }

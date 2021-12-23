@@ -63,7 +63,8 @@ class ReportController extends Controller
 
             $unit[$u]['present'] = array_sum($present[$u]);
             $unit[$u]['name'] = $all_unit[$u]['hr_unit_name'];
-            $op = ($present[$u][138]??0)+($present[$u][219]??0)+($present[$u][214]??0)+($present[$u][306]??0);
+            // 138,214,219,229,231,306,343,349,353,351,356,378
+            $op = ($present[$u][138]??0)+($present[$u][214]??0)+($present[$u][219]??0)+($present[$u][229]??0)+($present[$u][231]??0)+($present[$u][306]??0)+($present[$u][343]??0)+($present[$u][349]??0)+($present[$u][351]??0)+($present[$u][353]??0)+($present[$u][356]??0)+($present[$u][378]??0);
             $unit[$u]['operator'] = $op;
 
             $mmr = round(($unit[$u]['present']/($op < 1?1:$op)),2);
@@ -81,6 +82,7 @@ class ReportController extends Controller
 
     public function monthlyOT(Request $request)
     {
+
         $unitList = Unit::whereIn('hr_unit_id', auth()->user()->unit_permissions())
                 ->orderBy('hr_unit_name', 'desc')->pluck('hr_unit_short_name','hr_unit_id');
         unset($unitList[4], $unitList[5]);
@@ -514,7 +516,7 @@ class ReportController extends Controller
     
 
 
-    public function otEmpAttendance($unit = null, $date = null, $ot)
+    public function otEmpAttendance($unit = null, $date = null, $ot=null)
     {
 		$tablename = get_att_table($unit).' AS a';
 		

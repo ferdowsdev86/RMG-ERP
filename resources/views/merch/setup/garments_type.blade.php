@@ -8,46 +8,46 @@
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#"> Merchandising </a>
-                </li> 
+                </li>
                 <li>
                     <a href="#"> Setup </a>
                 </li>
                 <li class="active"> Garments Type </li>
-            </ul><!-- /.breadcrumb --> 
+            </ul><!-- /.breadcrumb -->
         </div>
         @include('inc/message')
         <div class="row">
             <div class="col-sm-4">
-                
+
                 <div class="panel panel-info">
                     <div class="panel-heading">
                         <h6>Garments Type</h6>
                     </div>
                     <div class="panel-body">
                         <form class="form-horizontal" role="form" method="post" action="{{ url('merch/setup/garments_type_store')}}" enctype="multipart/form-data">
-                            {{ csrf_field() }} 
+                            {{ csrf_field() }}
                             <div class="form-group has-required has-float-label select-search-group">
-                                
+
                                 {{ Form::select('prd_id', $productList, null, ['placeholder'=>'Select Product Type','id'=>'prd_type_id','class'=> 'form-control', 'required']) }}
                                 <label for="prd_type_id"> Product Type  </label>
                             </div>
                             <div class="form-group has-required has-float-label">
                                 <input type="text" id="gmt_name" name="gmt_name" placeholder="Enter Garments Type" class="form-control" autocomplete="off" />
                                 <label for="gmt_name" > Garments Type </label>
-                                
+
                             </div>
                             <div class="form-group has-required has-float-label">
                                 <input type="text" id="gmt_remarks" name="gmt_remarks" placeholder="Enter Garments Remarks" class="form-control" autocomplete="off" />
                                 <label for="gmt_remarks" > Remarks </label>
-                                
+
                             </div>
-                            
+
                             <div class="form-group">
                                 <button class="btn btn-outline-success" type="submit">
                                     <i class="fa fa-save"></i> Save
                                 </button>
-                            </div>                                 
-                        </form>  
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -84,8 +84,9 @@
                                 @endforeach
                             </tbody>
                         </table>
-
                     </div>
+
+
                     <div class="popover bs-popover-left content-section-popover popover-left" id="content-section-popover" role="tooltip" id="popover" x-placement="left" style="display:none;position:absolute;z-index:1; width: 100%; box-shadow: 0px 1px 7px 1px;">
                         <div class="arrow" style="top: 37px;"></div>
                         <h3 class="popover-header"><span id="popover-header"></span>  <i class="fa fa-close popover-close"></i></h3>
@@ -106,7 +107,7 @@
                             </div>
                         </div>
                         <div class="popover-footer">
-                            
+
                             <button type="button" class="btn btn-outline-success btn-sm sample-change-btn" data-status="2" style="font-size: 13px; margin-left: 7px; margin-bottom: 8px;"><i class="fa fa-save"></i> Save</button>
                             <button type="button" class="btn btn-outline-danger btn-sm sample-close-btn" data-status="2" style="font-size: 13px; margin-left: 7px; margin-bottom: 8px;"><i class="fa fa-close"></i> Cancel</button>
                         </div>
@@ -131,7 +132,7 @@
       var top = e.pageY-165;
       var left = e.pageX-1000;
       var id = $(this).data('id');
-      
+
       var gmtName = $("#sample-click-"+id).attr('data-gmtname');
       var gmtRemarks = $("#sample-click-"+id).attr('data-gmtremark');
       var prdtypeid = $("#sample-click-"+id).attr('data-prdtype');
@@ -146,7 +147,7 @@
          top: top + "px",
          left: left + "px"
       });
-      
+
       return false;
     });
     $(document).on("click", ".popover-close, .sample-close-btn", function(e) {
@@ -180,7 +181,7 @@
               $("#sample-click-"+gmt_id).attr('data-gmtname', $("#garment").val());
               $("#sample-click-"+gmt_id).attr('data-gmtremark', $("#garmentremark").val());
               $("#sample-click-"+gmt_id).attr('data-prdtype', $("#productTypeId").val());
-              
+
               setTimeout(function() {
                 $("#row-"+gmt_id).addClass('highlight');
                 $(".content-section-popover").hide();

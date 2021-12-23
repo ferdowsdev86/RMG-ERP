@@ -7,6 +7,7 @@ use App\Models\Hr\BonusType;
 use App\Models\Hr\Department;
 use App\Models\Hr\Designation;
 use App\Models\Hr\EarnedLeave;
+use App\Models\Hr\EmpType;
 use App\Models\Hr\Floor;
 use App\Models\Hr\HrMonthlySalary;
 use App\Models\Hr\Leave;
@@ -80,6 +81,8 @@ if(!function_exists('get_att_model')){
         }
         else if($unit==8){
             $modelName= "\App\Models\Hr\AttCEW";
+        }else if($unit==9){
+            $modelName= "\App\Models\Hr\Attendace";
         }
 
         return $modelName;
@@ -282,6 +285,8 @@ if(!function_exists('num_to_word')){
 }
 
 
+
+
 if(!function_exists('number_to_time_format')){
     function number_to_time_format($number)
     {
@@ -306,7 +311,7 @@ if(!function_exists('log_file_write')){
         file_put_contents("assets/log.txt", $log_message);
 
         // store user log
-        $logs = UserLog::where('log_as_id', auth()->id())->orderBy('updated_at','ASC')->get();
+        $logs = UserLog::where('log_as_id', auth()->user()->associate_id)->orderBy('updated_at','ASC')->get();
 
         if(count($logs)<3){
             $user_log= new UserLog();
@@ -314,7 +319,7 @@ if(!function_exists('log_file_write')){
             $user_log = $logs->first();
             $user_log->id = $logs->first()->id;
         }
-            $user_log->log_as_id = auth()->id();
+            $user_log->log_as_id = auth()->user()->associate_id;
             $user_log->log_message = $message;
             $user_log->log_table = '';
             $user_log->log_row_no = $event_id;
@@ -974,6 +979,16 @@ if(!function_exists('designation_by_id')){
     }
 }
 
+if(!function_exists('designation_grade_by_id')){
+    function designation_grade_by_id()
+    {
+        return  Cache::remember('grade_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('hr_grade')->orderBy('grade_sequence', 'asc')->get()->keyBy('id')->toArray();
+        });
+
+    }
+}
+
 if(!function_exists('shortdesignation_by_id')){
     function shortdesignation_by_id()
     {
@@ -1275,6 +1290,15 @@ if(!function_exists('bill_type_by_id')){
     }
 }
 
+if(!function_exists('emp_type_by_id')){
+    function emp_type_by_id()
+    {
+        return  Cache::remember('emp_type_by_id', Carbon::now()->addHour(24), function () {
+            return EmpType::get()->keyBy('emp_type_id')->toArray();
+        });
+    }
+}
+
 
 if(!function_exists('cached_shift_code')){
     function cached_shift_code()
@@ -1300,7 +1324,8 @@ if(!function_exists('attendance_table')){
             '3'=>'hr_attendance_aql', 
             '4'=>'hr_attendance_mbm',
             '5'=>'hr_attendance_mbm',
-            '8'=>'hr_attendance_cew'
+            '8'=>'hr_attendance_cew',
+            '9'=>'hr_attendance'
         ];
     }
 }
@@ -1333,5 +1358,23 @@ if(!function_exists('unit_authorization_by_id')){
     }
 }
 
+if(!function_exists('bank_routing')){
+    function bank_routing()
+    {
+       return  Cache::remember('bank_routing', Carbon::now()->addHour(12), function () {
+            return DB::table('bank_branch')->get()->keyBy('branch_code')->toArray();
+        });
 
+    }
+}
+
+if(!function_exists('module_name')){
+    function module_name()
+    {
+        return [
+            'HR'=>'HR',
+            'Merchandising'=>'Merchandising'
+        ];
+    }
+}
 

@@ -36,13 +36,14 @@
                 @php
                     $empBanglaName = $empBangla[$emp->as_id]??'';
                     ++$sl;
+                    
                     $listdeduct = 0;
-                    if(($emp->salary_add_deduct_id != null)){
-                        $adv = $salaryAddDeduct[$emp->as_id]['advp_deduct']??0;
-                        $cg = $salaryAddDeduct[$emp->as_id]['cg_product']??0;
-                        $fd = $salaryAddDeduct[$emp->as_id]['food_deduct']??0;
-                        $other = $salaryAddDeduct[$emp->as_id]['others_deduct']??0;
-
+                    if(($emp->salary_add_deduct_id != null) && isset($salaryAddDeduct[$emp->as_id])){
+                        $adv = $salaryAddDeduct[$emp->as_id]->advp_deduct??0;
+                        $cg = $salaryAddDeduct[$emp->as_id]->cg_product??0;
+                        $fd = $salaryAddDeduct[$emp->as_id]->food_deduct??0;
+                        $other = $salaryAddDeduct[$emp->as_id]->others_deduct??0;
+                        
                         $listdeduct = $adv+$cg+$fd+$other;
                     }
                     $deduct = $emp->absent_deduct+$emp->half_day_deduct+$listdeduct;
@@ -166,6 +167,9 @@
                             @if(isset($salaryAdjust[$emp->as_id][3]))
                             <p>বর্ধিত বেতন সমন্বয়&nbsp;&nbsp;&nbsp;</p>
                             @endif
+                            @if(isset($salaryAdjust[$emp->as_id][4]))
+                            <p>বর্ধিত বোনাস সমন্বয়&nbsp;&nbsp;&nbsp;</p>
+                            @endif
                             <p>ছুটি সমন্বয়&nbsp;&nbsp;&nbsp;</p>
                             <p style="border-top:1px solid #999">মোট প্রদেয়&nbsp;&nbsp;&nbsp;</p>
                         </td>
@@ -208,6 +212,11 @@
                             @if(isset($salaryAdjust[$emp->as_id][3]))
                             <p>&nbsp;&nbsp;&nbsp;
                                 {{ eng_to_bn(number_format($salaryAdjust[$emp->as_id][3]->sum, 2) ??'0.00') }}
+                            =/টঃ</p>
+                            @endif
+                            @if(isset($salaryAdjust[$emp->as_id][4]))
+                            <p>&nbsp;&nbsp;&nbsp;
+                                {{ eng_to_bn(number_format($salaryAdjust[$emp->as_id][4]->sum, 2) ??'0.00') }}
                             =/টঃ</p>
                             @endif
                             <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->leave_adjust) }} =/টঃ</p>

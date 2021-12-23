@@ -196,10 +196,6 @@
                                                     <label for="floor">Floor</label>
                                                 </div>
                                                 
-                                                
-                                                
-                                                
-                                                
                                             </div>
                                             <div class="col-3">
                                                 <div class="form-group has-float-label has-required select-search-group">
@@ -331,35 +327,35 @@
         }else
         {
 
-                        if(employee.length > 0 && files !== ''){
-                            $("#result-show").show().html(loader);
-                            $.ajax({
-                                type: "post",
-                                url: '{{ url("hr/employee/get-file")}}',
-                                headers: {
-                                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                                },
-                                data: form.serialize(), // serializes the form's elements.
-                                success: function(response)
-                                {
-                                    if(response.view !== 'error'){
-                                        setTimeout(() => {
-                                            $("#result-show").html(response.view);
-                                        }, 1000);
-                                    }
-                                },
-                                error: function (reject) {
-                                }
-                            });
-                        }else{
-                            console.log(files);
-                            if(employee.length === 0){
-                                $.notify("Please Select At Least One Employee", 'error');
-                            }
-                            if(files === ''){
-                                $.notify("Please Select a file type", 'error');
-                            }
+            if(employee.length > 0 && files !== ''){
+                $("#result-show").show().html(loader);
+                $.ajax({
+                    type: "post",
+                    url: '{{ url("hr/employee/get-file")}}',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    },
+                    data: form.serialize(), // serializes the form's elements.
+                    success: function(response)
+                    {
+                        if(response.view !== 'error'){
+                            setTimeout(() => {
+                                $("#result-show").html(response.view);
+                            }, 1000);
                         }
+                    },
+                    error: function (reject) {
+                    }
+                });
+            }else{
+                console.log(files);
+                if(employee.length === 0){
+                    $.notify("Please Select At Least One Employee", 'error');
+                }
+                if(files === ''){
+                    $.notify("Please Select a file type", 'error');
+                }
+            }
         }            
     
     }

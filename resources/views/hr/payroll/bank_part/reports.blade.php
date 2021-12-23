@@ -5,7 +5,7 @@
 			$urldata = http_build_query($input) . "\n";
 		@endphp
 
-		<a href='{{ url("hr/reports/bank-part-salary-report?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 19px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
+		<a href='{{ url("hr/reports/bank-part-salary-report?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 21px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
 		@endif
 		<div id="report_section" class="report_section">
 			@if(!isset($input['export']))
@@ -63,6 +63,7 @@
 		                    <th class="capitalize">{{ $input['pay_status']}} Account No.</th>
 		                    <th>Unit</th>
 		                    <th>Location</th>
+		                    <th>Department</th>
 		                    <th>Routing Number</th>
 		                </tr>
 		            </thead>
@@ -86,7 +87,15 @@
 				            	</td>
 				            	<td>{{ $unit[$employee->as_unit_id]['hr_unit_short_name']??'' }}</td>
 				            	<td>{{ $location[$employee->as_location]['hr_location_short_name']??'' }}</td>
-				            	<td></td>
+				            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
+				            	<td>
+				            		@php
+				            			// $accNoExplode = explode('.', $employee->bank_no);
+				            			// $branchCode = $accNoExplode[0];
+				            			$branchCode = substr($employee->bank_no,0,3);
+				            		@endphp
+				            		{{ $routing[$branchCode]->routing_no??'' }}
+				            	</td>
 			            	</tr>
 			            @endforeach
 			            	<tr>
@@ -94,11 +103,11 @@
 
 			            		<td style="text-align:right;"><b>{{ ($salarySum) }}</b></td>
 			            		<td style="text-align:right;"><b>{{ ($tds) }}</b></td>
-			            		<td colspan="4"> &nbsp;</td>
+			            		<td colspan="5"> &nbsp;</td>
 			            	</tr>
 		            @else
 			            <tr>
-			            	<td colspan="10" class="text-center">No Employee Found!</td>
+			            	<td colspan="11" class="text-center">No Employee Found!</td>
 			            </tr>
 		            @endif
 		            </tbody>

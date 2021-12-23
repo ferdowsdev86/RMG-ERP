@@ -41,4 +41,9 @@ class SalaryAdjustMaster extends Model
     {
         return $this->hasMany(SalaryAdjustDetails::class, 'salary_adjust_master_id', 'id')->where('type',1);
     }
+
+    public function adjusts()
+    {
+        return $this->hasMany(SalaryAdjustDetails::class, 'salary_adjust_master_id', 'id');
+    }
 }

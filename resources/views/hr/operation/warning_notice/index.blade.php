@@ -150,8 +150,8 @@
                                                         {{ Form::select('manager', [$firstManager => $firstManager], $firstManager, ['placeholder'=>'Select Manager Associate\'s ID', 'id'=>'manager', 'class'=> 'associates no-select col-xs-12','style', 'required'=>'required']) }}
                                                         <label  for="manager"> Manager ID </label>
                                                         @else
-                                                        <input type="text" id="f_manager" class="form-control" value="{{ $firstManager}}" readonly />
-                                                        <label for="f_manager"> Manager ID </label>
+                                                        <input type="text" id="manager" class="form-control" value="{{ $firstManager}}" readonly />
+                                                        <label for="manager"> Manager ID </label>
                                                         @endif
                                                     </div>
                                                 </div>
@@ -195,8 +195,8 @@
                                                             {{ Form::select('second_manager', [$secondManager => $secondManager], $secondManager, ['placeholder'=>'Select Manager Associate\'s ID', 'id'=>'second_manager', 'class'=> 'associates no-select col-xs-12','style', 'required'=>'required']) }}
                                                             <label  for="second_manager"> Manager ID </label>
                                                             @else
-                                                            <input type="text" id="s_manager" class="form-control" value="{{ $secondManager}}" readonly />
-                                                            <label for="s_manager"> Manager ID </label>
+                                                            <input type="text" id="second_manager" class="form-control" value="{{ $secondManager}}" readonly />
+                                                            <label for="second_manager"> Manager ID </label>
                                                             @endif
                                                         </div>
                                                     </div>
@@ -296,9 +296,9 @@
             <div class="panel">
                 <div class="panel-heading report-print-section hide">
                     <h6 class="">
-                        <button type="button" onClick="printDiv('result-data')" class="btn btn-success" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="fa fa-print"></i>
+                        <button type="button" onClick="printLetter('result-data')" class="btn btn-success" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="fa fa-print"></i>
                         </button>
-                        <button type="button" onClick="printDiv('result-data-cover',11)" class="btn btn-info" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Envelope"><i class="las la-envelope"></i>
+                        <button type="button" onClick="printLetter('result-data-cover',11)" class="btn btn-info" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Envelope"><i class="las la-envelope"></i>
                         </button>
                     </h6>
                 </div>
@@ -310,7 +310,7 @@
 
                             </style>
                             <div class="step_one" id="step_one" style="display: none">
-                                <div class="stepLetter" id="letter" style="font-size: 12px;">
+                                <div class="stepLetter" id="letter" style="font-size: 12px;padding:60pt 36pt">
                                     <style type="text/css">p{margin: 0;}</style>
                                     <p>
                                     <center><h3 class="underline" style="font-size:16px;">“রেজিস্ট্রি ডাক যোগে প্রেরিত”</h3></center>
@@ -320,7 +320,7 @@
                                     <p>নামঃ {{ $info->hr_bn_associate_name??'' }}</p>
                                     <p>পিতাঃ {{ $info->hr_bn_father_name??'' }} </p>
                                     <p>পদবীঃ {{ $info->designation['hr_designation_name_bn']?$info->designation['hr_designation_name_bn']:'' }}</p>
-                                    <p>আইডিঃ {{ $info->associate_id??'' }}</p>
+                                    <p>আইডিঃ {{ $info->associate_id??'' }} /{{ $info->as_oracle_code??''}}</p>
                                     <br>
                                     <div class="address_section" style="display: flex;">
                                         <div class="address_left" style="width:250px;">
@@ -353,9 +353,9 @@
                                     <br>
                                     <br>
                                     <br>
-                                    <b id="firsrtManagerName"> </b>
-                                    <p id="firsrtManagerDeg"></p>
-                                    <p id="firsrtManagerUnit"></p>
+                                    <b id="firsrtManagerName"> {{$firstManagerBan->name??''}}</b>
+                                    <p id="firsrtManagerDeg">{{$firstManagerBan->designation??''}}, {{ $firstManagerBan->department??''}}</p>
+                                    <p id="firsrtManagerUnit">{{$firstManagerBan->unit??''}}</p>
                                     <br>
                                     <p>অনুলিপিঃ </p>
                                     <p><small>১। মাননীয় ব্যবস্থাপনা পরিচালক মহোদয় (সদয় অবগণ)</small></p>
@@ -369,7 +369,7 @@
                                 </div>
                             </div>
                             <div class="step_two" id="step_two" style="display: none">
-                                <div class="stepLetter" id="letter" style="font-size: 12px;">
+                                <div class="stepLetter" id="letter" style="font-size: 12px;padding:60pt 36pt">
                                     <p>
                                     <center><h3 class="underline" style="font-size:16px;">“রেজিস্ট্রি ডাক যোগে প্রেরিত”</h3></center>
                                     <p>তারিখ :&nbsp; <b id="secondIssueDate">@if($notice != null){{ eng_to_bn(date('d-m-Y', strtotime($notice->second_step_date))) }} @endif</b> ইং</p>
@@ -377,7 +377,7 @@
                                     <p>নামঃ {{ $info->hr_bn_associate_name??'' }}</p>
                                     <p>পিতাঃ {{ $info->hr_bn_father_name??'' }} </p>
                                     <p>পদবীঃ {{ $info->designation['hr_designation_name_bn']?$info->designation['hr_designation_name_bn']:'' }}</p>
-                                    <p>আইডিঃ {{ $info->associate_id??'' }}</p>
+                                    <p>আইডিঃ {{ $info->associate_id??'' }} /{{ $info->as_oracle_code??''}}</p>
                                     <br>
                                     <div class="address_section" style="display: flex;">
                                         <div class="address_left" style="width:250px;">
@@ -411,9 +411,9 @@
                                     <br>
                                     <br>
                                     <br>
-                                    <b id="secondManagerName"> </b>
-                                    <p id="secondManagerDeg"></p>
-                                    <p id="secondManagerUnit"></p>
+                                    <b id="secondManagerName"> {{ $secondManagerBan->name??''}}</b>
+                                    <p id="secondManagerDeg">{{ $secondManagerBan->designation??''}},{{ $secondManagerBan->department??''}}</p>
+                                    <p id="secondManagerUnit">{{ $secondManagerBan->unit??''}}</p>
                                     <br>
                                     <p>অনুলিপিঃ </p>
                                     <p><small>১। মাননীয় ব্যবস্থাপনা পরিচালক মহোদয় (সদয় অবগণ),</small></p>
@@ -427,7 +427,7 @@
                                 </div>
                             </div>
                             <div class="step_three" id="step_three" style="display: none">
-                                <div class="stepLetter" id="letter" style="font-size: 12px;">
+                                <div class="stepLetter" id="letter" style="font-size: 12px;padding:60pt 36pt">
                                     <p>
                                     <center><h3 class="underline" style="font-size:16px;">“রেজিস্ট্রি ডাক যোগে প্রেরিত”</h3></center>
                                     <p>তারিখ :&nbsp; <b id="thirdIssueDate"></b> ইং</p>
@@ -435,7 +435,7 @@
                                     <p>নামঃ {{ $info->hr_bn_associate_name??'' }}</p>
                                     <p>পিতাঃ {{ $info->hr_bn_father_name??'' }} </p>
                                     <p>পদবীঃ {{ $info->designation['hr_designation_name_bn']?$info->designation['hr_designation_name_bn']:'' }}</p>
-                                    <p>আইডিঃ {{ $info->associate_id??'' }}</p>
+                                    <p>আইডিঃ {{ $info->associate_id??'' }} /{{ $info->as_oracle_code??''}}</p>
                                     <br>
                                     <div class="address_section" style="display: flex;">
                                         <div class="address_left" style="width:250px;">
@@ -533,7 +533,6 @@
 </div>
 @push('js')
 <script type="text/javascript">
-    
     function stepOne() {
         let issueDate = $('#first_step_date').val();
         let startDate = $('#absent_start_date').val();

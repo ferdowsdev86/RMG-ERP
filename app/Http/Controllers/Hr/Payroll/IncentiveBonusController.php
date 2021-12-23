@@ -184,11 +184,19 @@ class IncentiveBonusController extends Controller
                 ->select('b.as_id', 'b.associate_id','b.as_name','b.as_designation_id','b.as_department_id', 'b.as_line_id', 'b.as_floor_id', 'b.as_oracle_code')
                 ->where('b.as_status', '!=', 0)
                 ->when(!empty($input['keyvalue']), function ($query) use($input){
-                    return $query->where('b.associate_id','LIKE','%'.$input['keyvalue'].'%')->orWhere('b.as_oracle_code','LIKE','%'.$input['keyvalue'].'%')->orWhere('b.as_name','LIKE','%'.$input['keyvalue'].'%');
+                    if($input['type'] == 'associateid'){
+                        return $query->where('b.associate_id','LIKE','%'.$input['keyvalue'].'%');
+                    }else if($input['type'] == 'oracleid'){
+                        return $query->where('b.as_oracle_code','LIKE','%'.$input['keyvalue'].'%');
+                    }else{
+                        return $query->where('b.as_name','LIKE','%'.$input['keyvalue'].'%');
+                    }
+                    
                 })
                 ->whereIn('b.as_location', auth()->user()->location_permissions())
                 ->whereIn('b.as_unit_id', auth()->user()->unit_permissions());
             $getEmployee = $queryData->limit(10)->get();
+            
             $empIds = collect($getEmployee)->pluck('as_id');
             $department = department_by_id();
             $designation = designation_by_id();

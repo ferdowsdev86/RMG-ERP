@@ -7,6 +7,8 @@ use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
 use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\Leave;
+use App\Models\Hr\SalaryAdjustDetails;
+use App\Models\Hr\SalaryAdjustMaster;
 use App\Repository\Hr\AttendanceRepository;
 use Carbon\Carbon;
 use DB;
@@ -85,7 +87,8 @@ class LeaveRepository
 
             $minDay = min($request->leave_days);
 
-            $lastMonth = date('Y-m-d', strtotime('-1 month'));
+            // $lastMonth = date('Y-m-d', strtotime('-1 month'));
+            $lastMonth = date('Y-m-d', strtotime($request->leave_from));
             $lockActivity = monthly_activity_close([
                 'month' => date('m', strtotime($lastMonth)),
                 'year'  => date('Y', strtotime($lastMonth)),
@@ -103,7 +106,8 @@ class LeaveRepository
                     'leave_to'     => $dt,
                     'leave_status' => 1,
                     'leave_applied_date' => $request->leave_applied_date??date('Y-m-d'),
-                    'leave_comment'=> $request->leave_comment??''
+                    'leave_comment'=> $request->leave_comment??'',
+                    'created_by' => auth()->user()->id
                 ];
 
                 // check leave is previous month
@@ -113,7 +117,7 @@ class LeaveRepository
                         $processLastMonthSalary = true;
                     }else{
                         // add leave adjustment comment
-                        $leaveEntry[$key]['leave_comment']   = 'Adjustment for '.date('F, Y', strtotime($dt));
+                        $leaveEntry[$key]['leave_comment']   = 'Adjustment for '.date('F, Y', strtotime($request->leave_applied_date));
                         // should not generate salary and make adjustment
                         $leaveAdjustment[] = $dt; 
 
@@ -123,15 +127,17 @@ class LeaveRepository
                 }
             }
             //dd($leaveEntry);
-
+            
             // if leave exists => insert
             $leave = Leave::insert($leaveEntry);
 
             if($leave){
                 if(count($leaveAdjustment) > 0){
                     // first check is there any present exists
-
-                    $this->leaveAdjust($associate_id, $month, $year, $basic ,$adjust_days);
+                    $basic = ($employee->ben_basic/30);
+                    $month = date('m', strtotime($request->leave_applied_date));
+                    $year = date('Y', strtotime($request->leave_applied_date));
+                    $this->leaveAdjust($associateId, $month, $year, $basic ,$leaveAdjustment);
                 }
 
                 // remove absent data
@@ -152,7 +158,7 @@ class LeaveRepository
             }
 
             DB::commit();
-            return back()->with('success', 'Leave succesfully entry');
+            return back()->with('success', 'Leave successfully entry');
         } catch (\Exception $e) {
             DB::rollback();
             $bug = $e->getMessage();
@@ -194,7 +200,7 @@ class LeaveRepository
         $year  = date('Y', strtotime($nMonth));
         $days  = ($date == null)?date('d'):date('t',strtotime($nMonth));
 
-        return (new ProcessUnitWiseSalary($table, $month, $year, $as_id, $days))
+        $queue = (new ProcessUnitWiseSalary($table, $month, $year, $as_id, $days))
             ->onQueue('salarygenerate')
             ->delay(Carbon::now()->addSeconds(2));
             dispatch($queue);
@@ -282,7 +288,7 @@ class LeaveRepository
             $balance  = $this->getLeaveBalance($asId);
             
             $availNow = $balance->{$type}->total - $balance->{$type}->enjoyed;
-            $availNow = ($type == 'earned')?($availNow/2):$availNow;
+            //$availNow = ($type == 'earned' )?($availNow/2):$availNow;
             if($day > $availNow){
                 return [
                     'success' => false,

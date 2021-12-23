@@ -232,6 +232,23 @@ class BuyerSalaryController extends Controller
                 $locationList = array_column($locationDataSet, 'unit_id');
                 $uniqueLocation = array_unique($locationList);
             }
+
+            $salaryAdjust = DB::table('hr_salary_adjust_master AS m')
+            ->select(DB::raw("concat(IFNULL(d.date, ''),' ',IFNULL(d.comment, '')) as data"),'m.associate_id','d.*')
+            ->where('m.month', date('m', strtotime($request->month_year)))
+            ->where('m.year', date('Y', strtotime($request->month_year)))
+            ->leftjoin('hr_salary_adjust_details AS d', 'm.id', 'd.salary_adjust_master_id')
+            ->get()
+            ->groupBy('associate_id', true)
+            ->map(function($q){
+                return collect($q)->groupBy('type')
+                    ->map(function($p){
+                        $s = (object) array();
+                        $s->sum = collect($p)->sum('amount');
+                        $s->days = implode(',', collect($p)->pluck('data')->toArray());
+                        return $s;
+                    });
+            });
             
             $perPage = $input['perpage']??6;
             $locationDataSet = array_chunk($locationDataSet, $perPage, true);
@@ -254,7 +271,7 @@ class BuyerSalaryController extends Controller
 
             /*if($input['unit'] == null){*/
                 
-                $view =  view('hr.buyer.front.salary_sheet_group', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer'))->render();
+                $view =  view('hr.buyer.front.salary_sheet_group', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer', 'salaryAdjust'))->render();
             /*}else{
                 $view = view('hr.operation.salary.salary_sheet_group', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input'))->render();
             }*/
@@ -314,6 +331,25 @@ class BuyerSalaryController extends Controller
                 ->where('month', $input['month'])
                 ->whereIn('associate_id', $employeeAssociates)
                 ->get()->keyBy('associate_id')->toArray();
+
+            $salaryAdjust = DB::table('hr_salary_adjust_master AS m')
+            ->select(DB::raw("concat(IFNULL(d.date, ''),' ',IFNULL(d.comment, '')) as data"),'m.associate_id','d.*')
+            ->whereIn('m.associate_id', $employeeAssociates)
+            ->where('m.month', $input['month'])
+            ->where('m.year', $input['year'])
+            ->leftjoin('hr_salary_adjust_details AS d', 'm.id', 'd.salary_adjust_master_id')
+            ->get()
+            ->groupBy('associate_id', true)
+            ->map(function($q){
+                return collect($q)->groupBy('type')
+                    ->map(function($p){
+                        $s = (object) array();
+                        $s->sum = collect($p)->sum('amount');
+                        $s->days = implode(',', collect($p)->pluck('data')->toArray());
+                        return $s;
+                    });
+            });
+
             // employee designation
             $designation = designation_by_id();
             $getSection = section_by_id();
@@ -338,7 +374,7 @@ class BuyerSalaryController extends Controller
             /*}else{
                 $viewPage = 'hr.operation.salary.load_salary_sheet';
             }*/
-            return view($viewPage, compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer'));
+            return view($viewPage, compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer', 'salaryAdjust'));
         } catch (\Exception $e) {
             $bug = $e->getMessage();
             return $bug;

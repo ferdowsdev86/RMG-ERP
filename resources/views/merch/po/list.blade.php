@@ -99,7 +99,7 @@
                             <thead>
                                 <tr class="success">
                                     <th width="5%">SL.</th>
-                                    <th width="10%">Internal Order No</th>
+                                    <th width="10%">Order No</th>
                                     <th width="10%">Unit</th>
                                     <th width="10%">Buyer</th>
                                     <th width="10%">Style No</th>
@@ -156,12 +156,11 @@ $(document).on('click', '.add-new', function() {
 });
 $(document).ready(function(){
 
-    var searchable = [1,4,5, 6, 7,10];
-    var selectable = [2,3];
+    var searchable = [1,3,4,5, 6, 7,10];
+    var selectable = [2];
     var exportColName = ['Order No','Unit','Buyer', 'Style No','PO Number', 'Color', 'Country', 'Quantity', 'Ex-fty Date'];
     var dropdownList = {
-        '2' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach],
-        '3' :[@foreach($buyerList as $e) <?php echo "'$e'," ?> @endforeach],
+        '2' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
     };
     var exportCol = [0,1,2,3,4,5,6,7];
     var dt = $('#example').DataTable({

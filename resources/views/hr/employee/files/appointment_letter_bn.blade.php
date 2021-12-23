@@ -80,8 +80,6 @@
             <center style="padding-top: 20px;"><u> {{$un['address']}} </u> </center>
             <br>
             <br>
-            <br>
-            <br>
             <p>তারিখঃ&nbsp; {{ $date }} ইং</p>
             <p>
                @if($emp->as_gender == 'Female') জনাবাঃ @else জনাবঃ @endif

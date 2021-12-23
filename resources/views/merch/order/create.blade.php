@@ -107,7 +107,7 @@
 						    <input type="hidden" id="page-type" value="reservation-store" />
 						    <input type="hidden" name="mr_style_stl_id" value="{{ $style->stl_id}}">
 						    <input type="hidden" name="mr_season_se_id" value="{{ $style->mr_season_se_id}}">
-						    <input type="hidden" name="unit_id" value="{{ $style->unit_id}}">
+						    {{-- <input type="hidden" name="unit_id" value="{{ $style->unit_id}}"> --}}
 						    <input type="hidden" name="mr_buyer_b_id" value="{{ $style->mr_buyer_b_id}}">
 						    <input type="hidden" name="prd_type_id" value="{{ $style->prd_type_id}}">
 						    <input type="hidden" id="res_id" name="res_id" value="{{ $reservation->id??0}}">
@@ -116,7 +116,8 @@
 						    <div class="row">
 						    	<div class="col-sm-4">
 						    		<div class="form-group has-required has-float-label select-search-group">
-								      <input type="text" class="form-control" id="unit" placeholder="Unit Name" value="{{ $unitList[$style->unit_id]['hr_unit_name']??'' }}" readonly autocomplete="off" />
+								      {{-- <input type="text" class="form-control" id="unit" placeholder="Unit Name" value="{{ $unitList[$style->unit_id]['hr_unit_name']??'' }}" readonly autocomplete="off" /> --}}
+									  {{ Form::select('hr_unit_id', $unitList,'hr_unit_id', ['id'=> 'unit', 'placeholder' => 'Select unit', 'required' => 'required']) }}
 								      <label for="unit" > Unit Name </label>
 								    </div>
 						    	</div>
@@ -165,7 +166,8 @@
 						    	</div>
 						    	<div class="col-sm-4">
 						    		<div class="form-group has-required has-float-label">
-						    			<input type="number" id="res-quantity" name="res_quantity" placeholder="Enter Quantity" class="form-control sah_cal" autocomplete="off" value="{{ $reservation->resbalance??0 }}" onClick="this.select()" required min="0"  />
+						    			{{-- <input type="number" id="res-quantity" name="res_quantity" placeholder="Enter Quantity" class="form-control sah_cal" autocomplete="off" value="{{ $reservation->resbalance??0 }}" onClick="this.select()" required min="0"  /> --}}
+						    			<input type="number" id="res-quantity" name="res_quantity" placeholder="Enter Quantity" class="form-control sah_cal" autocomplete="off" value="0" onClick="this.select()" required min="0"  />
 						    			{{-- {{ $attr }} --}}
 						    			<label for="res-quantity" > Reservation Quantity </label>
 						    		</div>
@@ -175,7 +177,7 @@
 						    			<div class="col">
 						    				<div class="form-group has-required has-float-label">
 						    					<input type="number" id="res-smv" name="res_sewing_smv" placeholder="Enter Sewing SMV " class="form-control sah_cal" autocomplete="off" value="{{ $reservation->res_sewing_smv??0 }}" step="any" onClick="this.select()" required min="0" {{ $attr }} />
-						    					<label for="res-smv" > Sewing SMV </label>
+						    					<label for="res-smv" > Researvation SMV </label>
 						    				</div>
 						    			</div>
 						    			<div class="col">
@@ -202,11 +204,27 @@
 								        <label for="order-qty" > Order Quantity </label>
 								    </div>
 						    	</div>
-						    	<div class="col-sm-4">
+						    	{{-- <div class="col-sm-4">
 						    		<div class="form-group has-required has-float-label">
 								        <input type="month" class="form-control" id="month" name="order_year_month" placeholder=" Month-Year"required="required" value="{{ $yearMonth }}"autocomplete="off" @if($reservation != null) min="{{ $resYearMonth }}" @endif />
 								        <label for="month" >Order Year-Month </label>
 								    </div>
+						    	</div> --}}
+								<div class="col-sm-4">
+						    		<div class="row">
+						    			<div class="col">
+						    				<div class="form-group has-required has-float-label">
+						    					<input type="number" id="stl-smv" name="stl_sewing_smv" placeholder="Enter Sewing SMV " class="form-control sah_cal" autocomplete="off" value="{{ $style->stl_smv??'' }}" readonly />
+						    					<label for="stl-smv" > Style SMV </label>
+						    				</div>
+						    			</div>
+						    			<div class="col">
+						    				<div class="form-group has-required has-float-label">
+												<input type="month" class="form-control" id="month" name="order_year_month" placeholder=" Month-Year"required="required" value="{{ $yearMonth }}"autocomplete="off" @if($reservation != null) min="{{ $resYearMonth }}" @endif />
+												<label for="month" >Order Year-Month </label>
+											</div>
+						    			</div>
+						    		</div>
 						    	</div>
 
 						    </div>
@@ -280,7 +298,7 @@
 	        success: function(response)
 	        {
 	          $("#app-loader").hide();
-	          console.log(response)
+	          $.notify(response.message, response.type);
 
 	          if(response.type === 'success'){
 	            setTimeout(function(){
@@ -328,20 +346,47 @@
 
 	});
 
-
-
 	$(document).on('change', '#xxx', function(){
-		var mnthyr = $(this).val();
+		checkResearvation();
+	});
+
+	$(document).on('change', '#unit', function(){
+		checkResearvation();
+	});
+	
+	
+	function checkResearvation(){
+		
+		var mnthyr = $("#xxx").val();
 		var stl_id = $("#xxx").data('style-id');
+		var unit = $("#unit").val();
+		console.log(unit);
 		$.ajax({
      	url:'{{url("merch/monthReservatiionCheck")}}',
      	type: 'GET',
      	data:{
      		  mnthyr,
-     		 stl_id
+     		 stl_id,
+			  unit
      	},
      	dataType:'json',
      })
+
+	//  $(document).on('change', '#unit', function(){
+	// 	var mnthyr = $(this).val();
+	// 	var stl_id = $("#xxx").data('style-id');
+	// 	var unit = $("#unit").val();
+	// 	console.log(unit);
+	// 	$.ajax({
+    //  	url:'{{url("merch/monthReservatiionCheck")}}',
+    //  	type: 'GET',
+    //  	data:{
+    //  		  mnthyr,
+    //  		 stl_id,
+	// 		  unit
+    //  	},
+    //  	dataType:'json',
+    //  })
 
      .done(function(response) {
      	  // dd(response);
@@ -366,7 +411,11 @@
       .fail(function(response) {
           console.log(response);
        });
-	});
+	}
+
+
+
+	
 	
 </script>
 @endpush

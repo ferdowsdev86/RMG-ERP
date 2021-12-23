@@ -395,7 +395,7 @@ Route::post('merch/setup/item_tab_index_store', 'Merch\Setup\MaterialController@
 
 
 //Article & Dimension Booking
-Route::get('merch/setup/articledimension', 'Merch\Setup\articledimensionController@article');
+// Route::get('merch/setup/articledimension', 'Merch\Setup\articledimensionController@article');
 
 
 

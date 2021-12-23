@@ -96,7 +96,7 @@
                                               <div class="btn-group">
                                                 
                                                 {!! Form::open(array('route'=> ['bill-type.destroy',$type->id],'method'=>'DELETE','class'=>'form_delete')) !!}
-                                                    <button type="submit" onclick="return confirm('Are you sure you want to delete this type?');" class="btn btn-sm btn-outline-danger">
+                                                    <button type="submit" onclick="return confirm('Are you sure you want to delete this type?');" class="btn btn-sm btn-outline-danger"data-toggle="tooltip" data-placement="top" title="Delete">
                                                       <i class="ace-icon fa fa-trash"></i>
                                                     </button>
                                                 {!! Form::close() !!}

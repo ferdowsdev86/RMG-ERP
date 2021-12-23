@@ -36,7 +36,7 @@
                      <a class="nav-link" id="pills-profile-tab" data-toggle="pill" href="#area_mapping_tab" role="tab" aria-controls="area_mapping_tab" aria-selected="false">Area Mapping</a>
                   </li>
                </ul>
-               <a href="{{url('hr/employee/cost_mapping_list')}}" class="btn btn-primary pull pull-right"><i class="las la-list"></i></a>
+               <a href="{{url('hr/employee/cost_mapping_list')}}" class="btn btn-primary pull pull-right" data-toggle="tooltip" data-placement="top" title="List" ><i class="las la-list"></i></a>
             </div>
             <div class="panel-body">
                 

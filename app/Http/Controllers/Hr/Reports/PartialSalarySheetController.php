@@ -327,7 +327,7 @@ public function updatedata(Request $request)
                             'to_date' => 'required',
                             'otgiven' => 'required',
                             'salary' => 'required|numeric|min:10000'  
-                        ]);
+                            ]);
 
 
                            if($validator->fails()){
@@ -441,8 +441,6 @@ public function updatedata(Request $request)
 
           DB::beginTransaction();
           try {
-
-            // dd();
                      DB::table('hr_partial_salary_master')
                         ->where('id', $id)
                         ->update([

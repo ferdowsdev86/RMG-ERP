@@ -85,10 +85,10 @@
                                                     <div class="button-group">
                                                         
                                                         <input type="hidden" id="edit_data_id" value="{{$bt->id}}">
-                                                        <button class="btn btn-sm btn-success edit_modal_button" data-toggle="modal" data-target="#edit-modal" data-toggle="tooltip" title="Edit" style="padding: 0px 4px 0px 4px;">
+                                                        <a class="btn btn-sm btn-success edit_modal_button" data-toggle="modal" data-target="#edit-modal" style="padding: 0px 4px 0px 4px;" data-placement="top" title="Edit">
                                                             <i class="fa fa-pencil"></i>
-                                                            </button>
-                                                        <a href="{{url('hr/setup/bonus_type_delete/'.$bt->id)}}" style="padding: 0px 4px 0px 4px;" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this?');"><i class="fa fa-trash" ></i></a>
+                                                            </a>
+                                                        <a href="{{url('hr/setup/bonus_type_delete/'.$bt->id)}}" style="padding: 0px 4px 0px 4px;" class="btn btn-sm btn-danger" data-toggle="tooltip" data-placement="top" title="Delete" onclick="return confirm('Are you sure you want to delete this?');"><i class="fa fa-trash" ></i></a>
                                                         
                                                     </div>
                                                 </td>

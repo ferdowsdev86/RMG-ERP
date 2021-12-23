@@ -56,7 +56,7 @@
                 <li class="active"> Shift </li>
                 <li class="top-nav-btn">
                     
-                    <a class="btn btn-primary  btn-sm" href="{{ url('hr/operation/shift/list') }}"><i class="fa fa-list"></i></a>
+                    <a class="btn btn-primary  btn-sm" href="{{ url('hr/operation/shift/list') }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="List"><i class="fa fa-list"></i></a>
                     <a class="btn btn-primary btn-sm" href="{{ url('hr/operation/shift_assign') }}"><i class="fa fa-users"></i> Shift Assign</a>
                 </li>
             </ul>

@@ -1,9 +1,9 @@
 
-<button class="btn btn-sm btn-primary hidden-print" onclick="printDiv('bill-print')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
+<button class="btn btn-sm btn-primary hidden-print" onclick="printDiv('bill-print')" data-toggle="tooltip" data-placement="top" title="Print" data-original-title="Print Report"><i class="las la-print"></i> </button>
 @php
     $urldata = http_build_query($input) . "\n";
 @endphp
-<a href='{{ url("hr/operation/filter-wise-incentive-sheet?$urldata&output=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 20px; left: 80px;"><i class="fa fa-file-excel-o"></i></a>
+<a href='{{ url("hr/operation/filter-wise-incentive-sheet?$urldata&output=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="Excel" data-original-title="Excel Download" style="position: absolute; top: 20px; left: 80px;"><i class="fa fa-file-excel-o"></i></a>
 <button class="btn btn-sm btn-outline-success pull-right hidden-print">
    Check All <input type="checkbox" id="checkAll"/>
 </button>

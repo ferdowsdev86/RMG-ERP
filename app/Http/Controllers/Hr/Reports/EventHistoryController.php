@@ -99,7 +99,7 @@ class EventHistoryController extends Controller
                 })
                 ->addColumn('action', function($data){
                     $action_button= "<div class=\"btn-group\">  
-                        <button data-book-id=".$data->id." class=\"btn btn-sm btn-success log-details\">
+                        <button data-book-id=".$data->id." class=\"btn btn-sm btn-success log-details\" data-toggle=\"tooltip\" data-placement=\"top\" title=\"View\">
                             <i class=\"ace-icon fa fa-eye bigger-120\"></i>
                         </button> ";
                     $action_button.= "</div>";

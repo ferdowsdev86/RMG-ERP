@@ -30,37 +30,37 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	// BTB Entry
 
-	Route::get('import/ilc/btb_entry', 'Commercial\Import\ILC\BTBEntryController@showForm');
-	Route::post('import/ilc/unique_lc', 'Commercial\Import\ILC\BTBEntryController@CheckUniqueLc');
-	Route::post('import/ilc/btb_entry', 'Commercial\Import\ILC\BTBEntryController@saveForm');
-	Route::get('import/ilc/pi_btb_form', 'Commercial\Import\ILC\BTBEntryController@piBtbForm');
-	Route::get('import/ilc/cancel_close_info', 'Commercial\Import\ILC\BTBEntryController@cancelCloseInfo');
-	Route::get('import/ilc/pi_bom_info', 'Commercial\Import\ILC\BTBEntryController@piBomInfo');
-	Route::get('import/ilc/asset_pi_bom_info', 'Commercial\Import\ILC\BTBEntryController@piBomInfoAsset');
+	
+	// Route::post('import/ilc/unique_lc', 'Commercial\Import\ILC\BTBEntryController@CheckUniqueLc');
+	// Route::post('import/ilc/btb_entry', 'Commercial\Import\ILC\BTBEntryController@saveForm');
+	// Route::get('import/ilc/pi_btb_form', 'Commercial\Import\ILC\BTBEntryController@piBtbForm');
+	// Route::get('import/ilc/cancel_close_info', 'Commercial\Import\ILC\BTBEntryController@cancelCloseInfo');
+	// Route::get('import/ilc/pi_bom_info', 'Commercial\Import\ILC\BTBEntryController@piBomInfo');
+	// Route::get('import/ilc/asset_pi_bom_info', 'Commercial\Import\ILC\BTBEntryController@piBomInfoAsset');
 
 
-	Route::get('import/ilc/btb_list', 'Commercial\Import\ILC\BTBEntryController@btbList');
-	Route::get('import/ilc/btb_list_data', 'Commercial\Import\ILC\BTBEntryController@btbListData');
+	// Route::get('import/ilc/btb_list', 'Commercial\Import\ILC\BTBEntryController@btbList');
+	// Route::get('import/ilc/btb_list_data', 'Commercial\Import\ILC\BTBEntryController@btbListData');
 
-	Route::get('import/ilc/btb/{id}/delete', 'Commercial\Import\ILC\BTBEntryController@btbDelete');
+	// Route::get('import/ilc/btb/{id}/delete', 'Commercial\Import\ILC\BTBEntryController@btbDelete');
 
-	Route::get('import/ilc/btb/{id}/edit', 'Commercial\Import\ILC\BTBEntryController@btbEdit');
+	// Route::get('import/ilc/btb/{id}/edit', 'Commercial\Import\ILC\BTBEntryController@btbEdit');
 
-	Route::get('import/ilc/btb/{id}/amend', 'Commercial\Import\ILC\BTBEntryController@btbAmend');
+	// Route::get('import/ilc/btb/{id}/amend', 'Commercial\Import\ILC\BTBEntryController@btbAmend');
 
-	Route::post('import/ilc/btb_update', 'Commercial\Import\ILC\BTBEntryController@btbUpdate');
+	// Route::post('import/ilc/btb_update', 'Commercial\Import\ILC\BTBEntryController@btbUpdate');
 
 	// BTB Asset/ Others
 
-	Route::get('import/ilc/btb_asset', 'Commercial\Import\ILC\BTBAssetController@showForm');
-	Route::post('import/ilc/btb_asset', 'Commercial\Import\ILC\BTBAssetController@saveForm');
-	Route::get('import/ilc/asset_list', 'Commercial\Import\ILC\BTBAssetController@showList');
-	Route::get('import/ilc/asset_list_data', 'Commercial\Import\ILC\BTBAssetController@assetListData');
-	Route::get('import/ilc/get_file_info', 'Commercial\Import\ILC\BTBAssetController@getFileInfo');
+	// Route::get('import/ilc/btb_asset', 'Commercial\Import\ILC\BTBAssetController@showForm');
+	// Route::post('import/ilc/btb_asset', 'Commercial\Import\ILC\BTBAssetController@saveForm');
+	// Route::get('import/ilc/asset_list', 'Commercial\Import\ILC\BTBAssetController@showList');
+	// Route::get('import/ilc/asset_list_data', 'Commercial\Import\ILC\BTBAssetController@assetListData');
+	// Route::get('import/ilc/get_file_info', 'Commercial\Import\ILC\BTBAssetController@getFileInfo');
 
-	Route::get('import/ilc/btb_asset/{id}/delete', 'Commercial\Import\ILC\BTBAssetController@deleteForm');
-	Route::get('import/ilc/btb_asset/{id}/edit', 'Commercial\Import\ILC\BTBAssetController@editForm');
-	Route::post('import/ilc/btb_asset_update', 'Commercial\Import\ILC\BTBAssetController@assetUpdate');
+	// Route::get('import/ilc/btb_asset/{id}/delete', 'Commercial\Import\ILC\BTBAssetController@deleteForm');
+	// Route::get('import/ilc/btb_asset/{id}/edit', 'Commercial\Import\ILC\BTBAssetController@editForm');
+	// Route::post('import/ilc/btb_asset_update', 'Commercial\Import\ILC\BTBAssetController@assetUpdate');
 
   });
 
@@ -117,21 +117,21 @@ Route::group(['prefix' => 'commercial'], function(){
 
 		
 	/*----------- Asset Data Entry Routes -------------------*/
-	Route::get('entry', 'AssetController@showForm');
+	// Route::get('entry', 'AssetController@showForm');
 	// Route::get('get_voyage_by_vessel', 'AssetController@getVoyageByVessel');
 	// Route::get('get_unit_name', 'AssetController@getUnitName');
-	Route::get('get_ilc_list', 'AssetController@getIlcList');
-	Route::get('get_pi_list', 'AssetController@getPIList');
-	Route::get('get_pi_date', 'AssetController@getPIDate');
-	Route::get('get_pi_bom_list', 'AssetController@getPIBomList');
-	Route::get('get_pi_bom_list_after_plus_bbtton', 'AssetController@getPIBomAfterPlusButton');
-	Route::get('get_bom_item_data', 'AssetController@getBomItemData');
-	Route::post('store', 'AssetController@storeForm');
-	Route::get('list', 'AssetController@showList');
-	Route::get('list_data', 'AssetController@getData');
-	Route::get('edit/{id}', 'AssetController@editForm');
-	Route::post('edit/{id}', 'AssetController@updateData');
-	Route::post('delete', 'AssetController@destroy');
+	// Route::get('get_ilc_list', 'AssetController@getIlcList');
+	// Route::get('get_pi_list', 'AssetController@getPIList');
+	// Route::get('get_pi_date', 'AssetController@getPIDate');
+	// Route::get('get_pi_bom_list', 'AssetController@getPIBomList');
+	// Route::get('get_pi_bom_list_after_plus_bbtton', 'AssetController@getPIBomAfterPlusButton');
+	// Route::get('get_bom_item_data', 'AssetController@getBomItemData');
+	// Route::post('store', 'AssetController@storeForm');
+	// Route::get('list', 'AssetController@showList');
+	// Route::get('list_data', 'AssetController@getData');
+	// Route::get('edit/{id}', 'AssetController@editForm');
+	// Route::post('edit/{id}', 'AssetController@updateData');
+	// Route::post('delete', 'AssetController@destroy');
 
 
 	Route::get('commercial/export/', 'Commercial\Export\ExportTrackingController@index');
@@ -355,21 +355,21 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::post('comm/chalan/delete','Commercial\Import\NewChalanData\NewChalanController@destroy');
 
 	/*---------------------New Asset and Other Entry Routes-----------------------*/
-	Route::get('comm/asset/newassetother','Commercial\Import\NewAsstOtherData\NewAssetOtherController@index');
-	Route::get('comm/asset/assetcode','Commercial\Import\NewAsstOtherData\NewAssetOtherController@autocode');
-	Route::post('comm/asset/voyage','Commercial\Import\NewAsstOtherData\NewAssetOtherController@vesselVoyage');
-	Route::get('comm/asset/fileUnit','Commercial\Import\NewAsstOtherData\NewAssetOtherController@fileUnit');
-	Route::get('comm/asset/pi_no/{id}','Commercial\Import\NewAsstOtherData\NewAssetOtherController@piNo');
-	Route::get('comm/asset/piNo','Commercial\Import\NewAsstOtherData\NewAssetOtherController@suppFilePi');
-	Route::get('comm/asset/Pi_bom/{id}','Commercial\Import\NewAsstOtherData\NewAssetOtherController@piBom');
-	Route::get('comm/asset/bomdata','Commercial\Import\NewAsstOtherData\NewAssetOtherController@bomData');
-	Route::get('comm/asset/pidate','Commercial\Import\NewAsstOtherData\NewAssetOtherController@piDate');
-	Route::post('comm/asset/store','Commercial\Import\NewAsstOtherData\NewAssetOtherController@store');
-	Route::get('comm/asset/view','Commercial\Import\NewAsstOtherData\NewAssetOtherController@view');
-	Route::get('comm/asset/views','Commercial\Import\NewAsstOtherData\NewAssetOtherController@getData');
-	Route::post('comm/asset/delete','Commercial\Import\NewAsstOtherData\NewAssetOtherController@destroy');
+	// Route::get('comm/asset/newassetother','Commercial\Import\NewAsstOtherData\NewAssetOtherController@index');
+	// Route::get('comm/asset/assetcode','Commercial\Import\NewAsstOtherData\NewAssetOtherController@autocode');
+	// Route::post('comm/asset/voyage','Commercial\Import\NewAsstOtherData\NewAssetOtherController@vesselVoyage');
+	// Route::get('comm/asset/fileUnit','Commercial\Import\NewAsstOtherData\NewAssetOtherController@fileUnit');
+	// Route::get('comm/asset/pi_no/{id}','Commercial\Import\NewAsstOtherData\NewAssetOtherController@piNo');
+	// Route::get('comm/asset/piNo','Commercial\Import\NewAsstOtherData\NewAssetOtherController@suppFilePi');
+	// Route::get('comm/asset/Pi_bom/{id}','Commercial\Import\NewAsstOtherData\NewAssetOtherController@piBom');
+	// Route::get('comm/asset/bomdata','Commercial\Import\NewAsstOtherData\NewAssetOtherController@bomData');
+	// Route::get('comm/asset/pidate','Commercial\Import\NewAsstOtherData\NewAssetOtherController@piDate');
+	// Route::post('comm/asset/store','Commercial\Import\NewAsstOtherData\NewAssetOtherController@store');
+	// Route::get('comm/asset/view','Commercial\Import\NewAsstOtherData\NewAssetOtherController@view');
+	// Route::get('comm/asset/views','Commercial\Import\NewAsstOtherData\NewAssetOtherController@getData');
+	// Route::post('comm/asset/delete','Commercial\Import\NewAsstOtherData\NewAssetOtherController@destroy');
 
-	Route::get('comm/asset/assetdataedit/{id}','Commercial\Import\NewAsstOtherData\NewAssetOtherController@edit');
+	// Route::get('comm/asset/assetdataedit/{id}','Commercial\Import\NewAsstOtherData\NewAssetOtherController@edit');
 
 
 	/*-------------------------------------------
@@ -830,19 +830,16 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/export/invoicedatamore/{id}','Commercial\Export\Exportbill\ExportbillController@invoiceDataMore');
 
 
-	// PI forwarding
-
-	Route::get('commercial/import/pi/pi_forwarding', 'Commercial\Import\PI\PiForwardingController@showForm');
 	Route::get('commercial/import/pi/pi_forwarding/edit/{id}', 'Commercial\Import\PI\PiForwardingController@edit');
-	Route::post('commercial/import/pi/pi_forwarding', 'Commercial\Import\PI\PiForwardingController@saveForm');
+
 	Route::post('commercial/import/pi/pi-forwarding-update', 'Commercial\Import\PI\PiForwardingController@update');
 	Route::get('commercial/import/pi/pi-forwarding-list', 'Commercial\Import\PI\PiForwardingController@showList');
-	Route::get('commercial/import/pi/pi_forwarding-list-data', 'Commercial\Import\PI\PiForwardingController@getListData');
+
 	Route::get('commercial/import/pi/pi_forwarding/cancel_close_info', 'Commercial\Import\PI\PiForwardingController@cancelCloseInfo');
 
 	Route::get('commercial/import/pi/pi_forwarding/pi_master_info', 'Commercial\Import\PI\PiForwardingController@piMasterInfo');
 	Route::post('commercial/import/pi/pi_forwarding/check-forward-pi', 'Commercial\Import\PI\PiForwardingController@CheckForwardPi');
-	Route::get('commercial/import/pi/pi_forwarding/delete/{id}', 'Commercial\Import\PI\PiForwardingController@delete');
+
 
 
 
@@ -882,5 +879,10 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	Route::get('commercial/export/file_profile/{file_id}/{sc_id}', 'Commercial\Export\ExportLc\FileProfileController@fileProfileView');
 	Route::get('commercial/export/file_profile/btb_data', 'Commercial\Export\ExportLc\FileProfileController@btbData');
+	
+		@include 'aminul.php';
+		@include 'ferdows.php';
+		@include 'zinnah.php';
+		@include 'mahfuz.php';
 
 // });

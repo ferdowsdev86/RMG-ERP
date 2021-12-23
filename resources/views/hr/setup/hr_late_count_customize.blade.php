@@ -132,11 +132,11 @@ $lcc_single = $lateCountCustomizeSingle;
                                         <td>{{ $lateCountCustomize->comment }}</td>
                                         <td>
                                             @if($lcc_single->id !== $lateCountCustomize->id)
-                                            <a href="{{ url('hr/setup/edit_late_count_customize/'.$lateCountCustomize->id) }}" class="btn btn-primary btn-xs">
+                                            <a href="{{ url('hr/setup/edit_late_count_customize/'.$lateCountCustomize->id) }}" class="btn btn-primary btn-xs" data-toggle="tooltip" data-placement="top" title="Edit">
                                                 <span class="fa fa-pencil"></span>
                                             </a>
                                             @endif
-                                            <a href="{{ url('hr/setup/delete_late_count_customize/'.$lateCountCustomize->id) }}" class="btn btn-danger btn-xs" onclick="return confirm('Are you sure, you want to delete?')">
+                                            <a href="{{ url('hr/setup/delete_late_count_customize/'.$lateCountCustomize->id) }}" class="btn btn-danger btn-xs" data-toggle="tooltip" data-placement="top" title="Delete" onclick="return confirm('Are you sure, you want to delete?')">
                                                 <span class="fa fa-trash"></span>
                                             </a>
                                         </td>

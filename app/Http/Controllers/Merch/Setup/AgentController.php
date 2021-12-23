@@ -78,8 +78,8 @@ class AgentController extends Controller
             $data['url'] = url()->previous();
             DB::commit();
 
-            if (Cache::has('buyer_by_id')) {
-                Cache::forget('buyer_by_id');
+            if (Cache::has('agents_by_id')) {
+                Cache::forget('agents_by_id');
             }
 
             return response()->json($data);
@@ -140,7 +140,9 @@ class AgentController extends Controller
             $data['message'] = "Agent successfully Updated.";
             
             DB::commit();
-            
+            if (Cache::has('agents_by_id')) {
+                Cache::forget('agents_by_id');
+            }
             return response()->json($data);
         } catch (\Exception $e) {
             DB::rollback();

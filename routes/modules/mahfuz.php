@@ -12,3 +12,4 @@
     Route::resource('commercial/setup/export_hub_name', 'Commercial\Setup\ExportHubNameController');
     Route::resource('commercial/setup/inco_term', 'Commercial\Setup\IncoTermController');
     Route::resource('commercial/setup/insurance_company_name', 'Commercial\Setup\InsuranceCompanyNameController');
+    Route::resource('commercial/setup/lc_payment_type', 'Commercial\Setup\LcPaymentTypeController');

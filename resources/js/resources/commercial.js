@@ -10,3 +10,4 @@ Vue.component('currency', require('./../components/Commercial/Setup/Currency.vue
 Vue.component('export-hub-name', require('./../components/Commercial/Setup/ExportHubName.vue').default);
 Vue.component('inco-term', require('./../components/Commercial/Setup/IncoTerm.vue').default);
 Vue.component('insurance-company-name', require('./../components/Commercial/Setup/InsuranceCompanyName.vue').default);
+Vue.component('lc_payment_type', require('./../components/Commercial/Setup/LcPaymentType.vue').default);

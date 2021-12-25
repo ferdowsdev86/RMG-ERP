@@ -15,7 +15,7 @@ class CnfAgentController extends Controller
      */
     public function index()
     {
-        return view('commercial.setup.cash_incentive_country');
+        return view('commercial.setup.cnf_agent');
     }
 
     /**

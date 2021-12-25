@@ -4,3 +4,4 @@ Vue.component('aminul', require('./../components/Commercial/Dashboard.vue').defa
 Vue.component('bank-type', require('./../components/Commercial/Setup/BankType.vue').default);
 Vue.component('btb-from-date', require('./../components/Commercial/Setup/BtbFromDate.vue').default);
 Vue.component('buyer-address', require('./../components/Commercial/Setup/BuyerAddress.vue').default);
+Vue.component('cnf-agent', require('./../components/Commercial/Setup/CnfAgent.vue').default);

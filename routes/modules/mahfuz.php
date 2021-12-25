@@ -6,3 +6,4 @@
     Route::resource('commercial/setup/btb_from_date', 'Commercial\Setup\BtbFromDateController');
     Route::resource('commercial/setup/buyer_address', 'Commercial\Setup\BuyerAddressController');
     Route::resource('commercial/setup/cash_incentive_country', 'Commercial\Setup\CashIncentiveCountryController');
+    Route::resource('commercial/setup/cnf_agent', 'Commercial\Setup\CnfAgentController');

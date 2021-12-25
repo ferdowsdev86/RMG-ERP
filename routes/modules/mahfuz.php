@@ -7,3 +7,4 @@
     Route::resource('commercial/setup/buyer_address', 'Commercial\Setup\BuyerAddressController');
     Route::resource('commercial/setup/cash_incentive_country', 'Commercial\Setup\CashIncentiveCountryController');
     Route::resource('commercial/setup/cnf_agent', 'Commercial\Setup\CnfAgentController');
+    Route::resource('commercial/setup/courier_service_name', 'Commercial\Setup\CourierServiceNameController');

@@ -9,3 +9,4 @@
     Route::resource('commercial/setup/cnf_agent', 'Commercial\Setup\CnfAgentController');
     Route::resource('commercial/setup/courier_service_name', 'Commercial\Setup\CourierServiceNameController');
     Route::resource('commercial/setup/currency', 'Commercial\Setup\CurrencyController');
+    Route::resource('commercial/setup/export_hub_name', 'Commercial\Setup\ExportHubNameController');

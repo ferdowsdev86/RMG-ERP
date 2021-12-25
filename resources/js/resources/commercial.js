@@ -7,3 +7,4 @@ Vue.component('buyer-address', require('./../components/Commercial/Setup/BuyerAd
 Vue.component('cnf-agent', require('./../components/Commercial/Setup/CnfAgent.vue').default);
 Vue.component('courier-service-name', require('./../components/Commercial/Setup/CourierServiceName.vue').default);
 Vue.component('currency', require('./../components/Commercial/Setup/Currency.vue').default);
+Vue.component('export-hub-name', require('./../components/Commercial/Setup/ExportHubName.vue').default);

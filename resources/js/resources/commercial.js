@@ -9,3 +9,4 @@ Vue.component('courier-service-name', require('./../components/Commercial/Setup/
 Vue.component('currency', require('./../components/Commercial/Setup/Currency.vue').default);
 Vue.component('export-hub-name', require('./../components/Commercial/Setup/ExportHubName.vue').default);
 Vue.component('inco-term', require('./../components/Commercial/Setup/IncoTerm.vue').default);
+Vue.component('insurance-company-name', require('./../components/Commercial/Setup/InsuranceCompanyName.vue').default);

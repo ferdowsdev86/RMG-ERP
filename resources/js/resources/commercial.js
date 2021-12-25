@@ -8,3 +8,4 @@ Vue.component('cnf-agent', require('./../components/Commercial/Setup/CnfAgent.vu
 Vue.component('courier-service-name', require('./../components/Commercial/Setup/CourierServiceName.vue').default);
 Vue.component('currency', require('./../components/Commercial/Setup/Currency.vue').default);
 Vue.component('export-hub-name', require('./../components/Commercial/Setup/ExportHubName.vue').default);
+Vue.component('inco-term', require('./../components/Commercial/Setup/IncoTerm.vue').default);

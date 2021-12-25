@@ -10,3 +10,4 @@
     Route::resource('commercial/setup/courier_service_name', 'Commercial\Setup\CourierServiceNameController');
     Route::resource('commercial/setup/currency', 'Commercial\Setup\CurrencyController');
     Route::resource('commercial/setup/export_hub_name', 'Commercial\Setup\ExportHubNameController');
+    Route::resource('commercial/setup/inco_term', 'Commercial\Setup\IncoTermController');

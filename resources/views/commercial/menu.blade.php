@@ -332,7 +332,7 @@ $segment4 = request()->segment(4);
                 <li class="@if($segment2 == 'setup' && $segment3 == 'courier_service_name') active @endif"><a href="{{ url('commercial/setup/courier_service_name') }}"><i class="las la-folder-plus"></i>Courier Service Name</a></li>
                 <li class="@if($segment2 == 'setup' && $segment3 == 'currency') active @endif"><a href="{{ url('commercial/setup/currency') }}"><i class="las la-folder-plus"></i>Currency</a></li>
                 <li class="@if($segment2 == 'setup' && $segment3 == 'export_hub_name') active @endif"><a href="{{ url('commercial/setup/export_hub_name') }}"><i class="las la-folder-plus"></i>Export Hub Name</a></li>
-                <li class="@if($segment2 == 'setup' && $segment3 == 'cash_incentive_country') active @endif"><a href="{{ url('commercial/setup/inco_term') }}"><i class="las la-folder-plus"></i>Inco Term</a></li>
+                <li class="@if($segment2 == 'setup' && $segment3 == 'inco_term') active @endif"><a href="{{ url('commercial/setup/inco_term') }}"><i class="las la-folder-plus"></i>Inco Term</a></li>
                 <li class="@if($segment2 == 'setup' && $segment3 == 'cash_incentive_country') active @endif"><a href="{{ url('commercial/setup/insurance_company_name') }}"><i class="las la-folder-plus"></i>Insurance Company Name</a></li>
                 <li class="@if($segment2 == 'setup' && $segment3 == 'cash_incentive_country') active @endif"><a href="{{ url('commercial/setup/lc_payment_type') }}"><i class="las la-folder-plus"></i>LC Payment Type</a></li>
                 <li class="@if($segment2 == 'setup' && $segment3 == 'cash_incentive_country') active @endif"><a href="{{ url('commercial/setup/lc_type') }}"><i class="las la-folder-plus"></i>LC Type</a></li>

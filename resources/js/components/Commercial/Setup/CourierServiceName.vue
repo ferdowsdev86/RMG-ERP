@@ -10,15 +10,24 @@
                         
                            
                             
-                            <!-- <div class="row">
+                            <div class="row">
                               <div class="col">
                                 <div class="form-group has-required has-float-label">
-                                  <input type="text" id="btb_from_date" name="prd_type_name" placeholder="Enter Enter Btb From Date" class="form-control" v-model="fields.name" autocomplete="off" required/>
-                                  <label for="btb_from_date" > BTB From Date </label>
+                                  <input type="text" id="courier_service_name" name="prd_type_name" placeholder="Enter Courier Service Name" class="form-control" v-model="fields.name" autocomplete="off" required/>
+                                  <label for="courier_service_name" > Name</label>
                                 </div>
                               </div>
                               
-                            </div> -->
+                            </div>
+                            <div class="row">
+                              <div class="col">
+                                <div class="form-group has-required has-float-label">
+                                  <input type="text" id="short_name" name="prd_type_name" placeholder="Enter Short Name" class="form-control" v-model="fields.short_name" autocomplete="off" required/>
+                                  <label for="short_name" > Short name</label>
+                                </div>
+                              </div>
+                              
+                            </div>
                             
                             <div class="form-group">
                                 <button class="btn btn-outline-success" @click="save" >
@@ -59,7 +68,8 @@ export default {
     data() {
         return {
             fields:{
-                name:""
+                name:"",
+                short_name:""
             }
         };
     },
@@ -70,13 +80,14 @@ export default {
     methods: {
        save(){
             try{
-                axios.post('/commercial/setup/btb_from_date', this.fields)
+                axios.post('/commercial/setup/courier_service_name', this.fields)
                
                 .then(response => {
                        
                         if(response.data.type === 'success'){
                             this.fields={
-                                name:""
+                                name:"",
+                                short_name:""
                             };
                         }
                         $.notify(response.data.message, response.data.type);

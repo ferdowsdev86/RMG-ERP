@@ -9,7 +9,7 @@
 
 <nav class="iq-sidebar-menu">
    <ul id="iq-sidebar-toggle" class="iq-menu">
-       <li>
+      <li>
          <a style="background: #daf0f3;color: #000;">
             <i class="las la-city "></i>  <span> {!!permitted_units()!!} </span>
 
@@ -21,6 +21,43 @@
       <li class="{{ $segment2 == ''?'active':'' }}">
          <a href="{{ url('/hr') }}" class="iq-waves-effect"><i class="las la-users"></i><span>HR Dashboard</span></a>
       </li>
+      @if($user->hasRole('Account Executive 1'))
+      
+      <li class="@if($segment2 == 'payroll') active @endif">
+         <a href="#payroll" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-money-check-alt"></i><span>Payroll</span><i class="las la-angle-right iq-arrow-right"></i></a>
+         <ul id="payroll" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+            
+            @if($user->can('Incentive Bonus Operation') || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'incentive-bonus') active @endif">
+               <a href="{{ url('hr/payroll/incentive-bonus') }}"><i class="las la-file-invoice-dollar"></i>Incentive Bonus</a>
+            </li>
+            @endif
+           
+         </ul>
+      </li>
+      <li class="@if($segment2 == 'operation') active @endif">
+         <a href="#operation1" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Operation</span><i class="las la-angle-right iq-arrow-right"></i></a>
+         <ul id="operation1" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+            
+            @if($user->can('Incentive Bonus'))
+            <li class="@if($segment3 == 'incentive-bonus') active @endif">
+               <a href="{{ url('hr/operation/incentive-bonus') }}"><i class="las la-address-card"></i>Incentive Bonus</a>
+            </li>
+            @endif
+           
+         </ul>
+      </li>
+      <li class="@if($segment2 == 'reports') active @endif">
+         <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-file-invoice"></i><span>Reports</span><i class="las la-angle-right iq-arrow-right"></i></a>
+         <ul id="report" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+            
+            @if($user->can('Incentive Bonus'))
+            <li class="@if($segment3 == 'incentive-bonus') active @endif"><a href="{{ url('hr/reports/incentive-bonus') }}"><i class="las la-file-alt"></i>Incentive Bonus </a></li>
+            @endif
+            
+         </ul>
+      </li>
+      @endif
       <!-- Recruitment Sub menu start -->
       @if(auth()->user()->canany(['New Recruit','Recruit List','Medical List','IE List','Nominee','Background Verification','Job Application','Appointment Letter','Job Posting','Job Posting List','Interview Notes','Print File Tag','Interview Notes List','ID Card']) || $user->hasRole('Super Admin'))
 

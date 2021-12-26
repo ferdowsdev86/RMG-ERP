@@ -1,15 +1,17 @@
+@php
+   $typeWiseCount = typewise_approval_count();
+   $leftCount = $typeWiseCount[5]??0;
+   $resignCount = $typeWiseCount[2]??0;
+   $maternityCount = maternity_approval_count();
+   $leaveCount = leave_approval_count();
+   $recruitCount = recruit_approval_count();
+   $assessmentCount = assessment_approval_count();
+   
+   $countApproval = ($leftCount+$resignCount+$maternityCount+$leaveCount+$recruitCount+$assessmentCount);
+@endphp
+@if($countApproval > 0)
 <ul class="navbar-nav ml-auto navbar-list">
-   @php
-      $typeWiseCount = typewise_approval_count();
-      $leftCount = $typeWiseCount[5]??0;
-      $resignCount = $typeWiseCount[2]??0;
-      $maternityCount = maternity_approval_count();
-      $leaveCount = leave_approval_count();
-      $recruitCount = recruit_approval_count();
-      $assessmentCount = assessment_approval_count();
-      
-      $countApproval = ($leftCount+$resignCount+$maternityCount+$leaveCount+$recruitCount+$assessmentCount);
-   @endphp
+   
    <li class="nav-item">
        <a href="#" class="search-toggle iq-waves-effect inline">
        {{-- <i class="fa fa-bell"></i> --}}
@@ -189,3 +191,4 @@
        </div>
     </li> --}}
 </ul>
+@endif

@@ -324,18 +324,7 @@ $(document).ready(function(){
 });
 
 
-function printContent(el)
-{
-	var data = document.getElementById(el).innerHTML;
-	var mywindow = window.open('', 'ID CARD', 'height=800,width=800');
-	mywindow.document.write('<html><head><title></title></head>');
-	mywindow.document.write('<body>');
-	mywindow.document.write(data);
-	mywindow.document.write('<body></html>');
-	mywindow.focus();
-	mywindow.print();
-	mywindow.close();  
-}
+
 </script>
 @endpush
 @endsection

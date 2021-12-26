@@ -1336,7 +1336,7 @@ if(!function_exists('attendance_table')){
 if(!function_exists('typewise_approval_count')){
     function typewise_approval_count()
     {
-        return  Cache::remember('typewise_approval_count', Carbon::now()->addHour(12), function () {
+        // return  Cache::remember('typewise_approval_count', Carbon::now()->addHour(12), function () {
             $benefits = HrAllGivenBenefits::with('process')->select('id', 'status', 'benefit_on')->where('status', 0)->get();
             $assessUnitData = collect($benefits)->map(function($q){
                 if(count($q->process) > 0){
@@ -1348,19 +1348,20 @@ if(!function_exists('typewise_approval_count')){
                 }
                 return null;
             });
+            $assessUnitData = array_filter($assessUnitData->toArray());
             return collect($assessUnitData)
                 ->groupBy('benefit_on', true)
                 ->map(function($q){
                     return $q->count();
                 });
-        });
+        // });
     }
 }
 
 if(!function_exists('maternity_approval_count')){
     function maternity_approval_count()
     {
-        return  Cache::remember('maternity_approval_count', Carbon::now()->addHour(12), function () {
+        // return  Cache::remember('maternity_approval_count', Carbon::now()->addHour(12), function () {
             $queryData = MaternityLeave::with('process')->select('id', 'complete_status')
                 ->where('complete_status', 0)->get();  
             $maternityData = collect($queryData)->map(function($q){
@@ -1373,25 +1374,26 @@ if(!function_exists('maternity_approval_count')){
                 }
                 return null;
             });
+            $maternityData = array_filter($maternityData->toArray());
             return count($maternityData);
-        });
+        // });
     }
 }
 
 if(!function_exists('leave_approval_count')){
     function leave_approval_count()
     {
-        return  Cache::remember('leave_approval_count', Carbon::now()->addHour(12), function () {
+        // return  Cache::remember('leave_approval_count', Carbon::now()->addHour(12), function () {
             $asId = auth()->user()->employee->as_id;
             return LeaveApproval::where('user_from', $asId)->where('status', 0)->count();
-        });
+        // });
     }
 }
 
 if(!function_exists('recruit_approval_count')){
     function recruit_approval_count()
     {
-        return  Cache::remember('recruit_approval_count', Carbon::now()->addHour(12), function () {
+        // return  Cache::remember('recruit_approval_count', Carbon::now()->addHour(12), function () {
             $recruitData = WorkerRecruitment::with('process')
                 ->select('worker_id', 'process_status')
                 ->where('process_status', 1)
@@ -1408,15 +1410,17 @@ if(!function_exists('recruit_approval_count')){
                 }
                 return null;
             });
+            $recruitData = array_filter($recruitData->toArray());
+
             return count($recruitData);
-        });
+        // });
     }
 }
 
 if(!function_exists('assessment_approval_count')){
     function assessment_approval_count()
     {
-        return  Cache::remember('assessment_approval_count', Carbon::now()->addHour(12), function () {
+        // return  Cache::remember('assessment_approval_count', Carbon::now()->addHour(12), function () {
             $assessmentData = Assessment::with('process')
                 ->select('id', 'status')
                 ->where('status', 0)
@@ -1431,8 +1435,9 @@ if(!function_exists('assessment_approval_count')){
                 }
                 return null;
             });
+            $assessmentData = array_filter($assessmentData->toArray());
             return count($assessmentData);
-        });
+        // });
     }
 }
 

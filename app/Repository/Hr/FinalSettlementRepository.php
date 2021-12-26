@@ -103,7 +103,7 @@ class FinalSettlementRepository extends BaseRepository
         	$years = 0; $months = 0;
         	$jobDuration = $this->getJobDuration($employee->as_doj, $benefits->status_date);
             
-            if($benefits->status == 1){
+            if($benefits->status == 1 && $benefits->benefit_on != 5){
                 $benefitPage = 'hr.common.end_of_job_final_pay';
             }else{
                 $benefitPage = 'hr.common.end_of_job_preview';
@@ -415,7 +415,7 @@ class FinalSettlementRepository extends BaseRepository
                 
             // check approval process
             $getProcess = HrAllGivenBenefits::getProcess();
-            if($getProcess != null && count($getProcess->active_process) > 0 && $salaryFlag == 1){
+            if($getProcess != null && count($getProcess->active_process) > 0 && $salaryFlag == 1 && $status != 5){
                 $firstStage = $getProcess->active_process[0];
                 $approval = [
                     'as_id' => $asId,

@@ -206,7 +206,7 @@
             },
             success: function(data)
             {
-                console.log(data);
+                // console.log(data);
                 $.notify(data.message, data.status);
                 if(data.status == 'success'){
                     window.location.href = data.url

@@ -52,6 +52,7 @@ Route::group(['middleware' => 'auth'], function(){
 	// employee search
 	Route::get('/search', 'SearchController@search');
 	Route::post('/search/suggestion', 'SearchController@suggestion');
+	Route::get('/employee-basic-info', 'UserDashboardController@getEmployee');
 
 });
 

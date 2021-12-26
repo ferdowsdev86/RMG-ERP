@@ -15,12 +15,12 @@
     <!-- Styles -->
     <link href="{{ asset('css/app.css') }}" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ asset('assets/css/all.css') }}" media="all">
+    <link rel="stylesheet" href="{{ asset('assets/css/all.css?v=2.0') }}" media="all">
     @stack('css')
     {{-- Custom CSS --}}
-    <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/custom.css?v=2.0') }}">
     <!-- Responsive CSS -->
-    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.0') }}">
     <script src="{{ asset('js/app.js') }}"></script>
     <script>
         var count = 0;

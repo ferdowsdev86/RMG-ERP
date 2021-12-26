@@ -46,9 +46,9 @@
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
-                                        <div class="form-group has-float-label has-required has-float-label select-search-group">
-                                            {{ Form::select('send_to', [], null, ['placeholder'=>'Select Associate\'s ID', 'id'=>'send_to', 'class'=> 'associates form-control', 'required'=>'required']) }}
-                                            <label for="send_to"> Send for approval </label>
+                                        <div class="form-group has-float-label">
+                                            <label for="leave_comment"> Note </label>
+                                            <textarea name="leave_comment" id="leave_comment" class="form-control" placeholder="Description" rows="1"></textarea>
                                         </div>
                                     </div>
                                 </div>  
@@ -93,19 +93,16 @@
 
                                 </div>
 
-                                <div class="form-group has-float-label">
-                                    <label for="leave_comment"> Note </label>
-                                    <textarea name="leave_comment" id="leave_comment" class="form-control" placeholder="Description" rows="1"></textarea>
+                                <div class="form-group has-float-label has-required has-float-label select-search-group">
+                                    {{ Form::select('send_to', [], null, ['placeholder'=>'Select Associate\'s ID', 'id'=>'send_to', 'class'=> 'associates form-control', 'required'=>'required']) }}
+                                    <label for="send_to"> Send for approval </label>
                                 </div>
-                                
+                                <div id="basic-info"></div>
                                 <div class="form-group">
-                                    <button class="btn btn-primary" type="submit" id="leave_entry" disabled="disabled">
+                                    <button class="btn btn-primary pull-right" type="submit" id="leave_entry" disabled="disabled">
                                         <i class="fa fa-check bigger-110"></i> Submit
                                     </button>
-                                    &nbsp; &nbsp; &nbsp;
-                                    <button class="btn " type="reset">
-                                        <i class="fa fa-undo bigger-110"></i> Reset
-                                    </button>
+                                    
                                 </div>
                                 {{ Form::close() }}
                                 </div>
@@ -398,6 +395,30 @@ $(document).ready(function()
             $('#leave_from').val(''),$('#leave_to').val(''),$('#leave-date').html('')
         }
     });
+
+    $("#send_to").on("change", function(e){
+
+        var associateid = $("#send_to").val();
+        console.log('hi')
+        $("#basic-info").html(loaderContent);
+        if(associateid){
+            $.ajax({
+                url: '{{ url("employee-basic-info") }}',
+                type: 'get',
+                data: {
+                    associate: associateid
+                },
+                success: function(res)
+                {
+                    if(res !== 'error'){
+                        $("#basic-info").html(res);
+                    }
+                },
+                error: function(xhr)
+                {}
+            });
+        }
+    });  
 
 });
 </script>

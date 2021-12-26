@@ -64,16 +64,16 @@ class TestController extends Controller
     {
         
 
-        return $this->makeHoliday();
+        //return $this->activeMaternity();
         return '';
         
     }
     
     public function activeMaternity()
     {
-        return '';
+        //return '';
         // $firstDate = date('Y-m').'-01';
-        $firstDate = '2021-07-31';
+        $firstDate = '2021-12-05';
         $today = date('Y-m-d');
         
         $leaveEnd = DB::table('hr_maternity_leave')
@@ -91,6 +91,162 @@ class TestController extends Controller
             ]);
         }
         return $leaveEnd;
+    }
+    
+    public function processLeftSalary()
+    {
+        $data = DB::table('hr_attendance_aql as a')
+        ->select('b.associate_id', DB::raw('max(in_date) as in_date'))
+        ->leftJoin('hr_as_basic_info as b','b.as_id','a.as_id')
+        ->where('in_date', '>=', '2021-11-01')
+        ->where('in_date', '<=', '2021-11-31')
+        ->whereIn('b.as_status',[2,5])
+        ->where('b.as_status_date', '<=', '2021-11-31')
+        //->whereIn('b.associate_id',['21H115043N'])
+        ->groupBy('a.as_id')
+        ->pluck('in_date','associate_id');
+        
+        //return $data;
+        //$data = ['20F025016D' =>  '2021-08-31'];
+        
+        $leave = DB::table('hr_leave')
+         ->select('leave_ass_id', DB::raw('max(leave_to) as in_date'))
+         ->where('leave_to','>=', '2021-11-01')
+         ->whereIn('leave_ass_id', collect($data)->keys()->toArray())
+         ->groupBy('leave_ass_id')
+         ->pluck('in_date', 'leave_ass_id');
+         
+        
+        $datas = Employee::whereIn('associate_id', collect($data)->keys()->toArray())
+            ->leftJoin('hr_benefits as ben', 'hr_as_basic_info.associate_id','ben.ben_as_id')
+            ->get();
+            
+            
+        $ids = collect($datas)->pluck('associate_id');
+
+        $ben = DB::table('hr_all_given_benefits')
+                ->whereIn('associate_id',$ids)
+                ->groupBy('associate_id')
+                ->get()
+                ->keyBy('associate_id');
+        $h = [];
+        foreach ($datas as $key => $v) {
+            $dt = $data[$v->associate_id];
+            if(isset($leave[$v->associate_id])){
+                if($leave[$v->associate_id] >  $dt ){
+                     $dt = $leave[$v->associate_id];
+                }
+            }
+            // check holiday
+            $dt = $this->isHoliday($v->associate_id, $dt);
+            
+            if($v->shift_roaster_status == 0){
+                $dt = $this->isGlobalHoliday($v->as_unit_id, $dt);
+            }
+            
+            //return $dt;
+            $sp = clone $this->partialSalaryRepository;
+            $pq = $sp->process($v, $dt ,$v->as_status);
+             $h[$v->associate_id] = $pq->status.'-'.$dt;
+            //dd($pq);
+
+            if(isset($ben[$v->associate_id])){
+                $ldt = $ben[$v->associate_id]->status_date??$dt;
+
+                if($dt >=  $ldt || $v->as_status == 2){
+
+                    $ldt = Carbon::parse($dt)->addDay()->toDateString();
+    
+
+                }
+                DB::table('hr_as_basic_info')
+                    ->where('as_id', $v->as_id)
+                    ->update(['as_status_date' => $ldt]);
+
+               
+               DB::table('hr_all_given_benefits')
+                    ->where('associate_id', $v->associate_id)
+                    ->update(
+                        [
+                            'status_date' => $ldt,
+                            'salary_date' => $dt 
+                        ]
+                    );
+
+            }
+        }
+        
+        return ( $h);
+    }
+    
+    public function makeHoliday()
+    {
+        $first_day = date('Y-12-31');
+        $year = date('Y', strtotime($first_day));
+        $yearMonth = date('Y/m', strtotime($first_day));
+        
+        $month = date('m', strtotime($first_day));
+        $day_count = 31;
+        $date_by_day = [];
+        for ($i = 1; $i <= $day_count; $i++) {
+            $date = $yearMonth.'/'.$i;
+            
+            $date = date('Y-m-d', strtotime($date));
+            $day = date('D', strtotime($date));
+            $date_by_day[$day][] = $date;
+            //$date_by_day[] = $date;
+        }
+
+           
+        $holiday = DB::table('hr_roaster_holiday as r')
+            ->select('r.*','b.associate_id')
+            ->where('b.shift_roaster_status', 1)
+            //->whereIn('b.as_unit_id', [2])
+            ->leftJoin('hr_as_basic_info as b','b.as_id','r.as_id')
+            ->get();
+
+        $holidays = collect($holiday)
+                        ->groupBy('day');
+       
+                        
+        //return $holidays;
+        $exists = DB::table('holiday_roaster')
+            ->select(
+                DB::raw("CONCAT(date,as_id) AS pp"),
+                'remarks'
+            )
+            ->where('month', $month)
+            ->where('year', $year)
+            ->get()
+            ->keyBy('pp');
+
+        foreach ($holidays as $key => $emp) {
+            $ins = [];
+            foreach ($emp as $k1 => $h) {
+                if(isset($date_by_day[$key])){ 
+                    
+                    foreach ($date_by_day[$key] as $k => $v) {
+                        
+                        if(!isset($exists[$v.$h->associate_id])){
+
+                            $ins[$v.$h->associate_id] = array(
+                                'year'  => $year,
+                                'month' => $month,
+                                'as_id' => $h->associate_id,
+                                'date'  =>  $v,
+                                'remarks'   => 'Holiday',
+                                'status' => 1
+                            );
+                            
+                            DB::table('hr_absent')->where('associate_id',$h->associate_id)->where('date', $v)->delete();
+                        }
+                    }
+                }
+            }
+            DB::table('holiday_roaster')->insertOrIgnore($ins);
+        }
+
+        return 'done';
     }
     
     public function makeholidayE()
@@ -295,6 +451,8 @@ class TestController extends Controller
     }
 
 
+    
+
     public function processSalaryLeft()
     {
         $datas = DB::table('hr_as_basic_info as b')
@@ -341,6 +499,9 @@ class TestController extends Controller
 
         return 'hi';
     }
+
+   
+
 
     public function migrateemployee()
     {
@@ -595,6 +756,10 @@ class TestController extends Controller
         return view('common.employee-record');
     }
 
+
+
+
+
     public function bulkManualStore($request)
     {
         // dd($request->all());
@@ -776,6 +941,8 @@ class TestController extends Controller
         }
     }
 
+
+
     public function getLateStatus($unit,$shift_id,$date,$intime,$shift_start)
     {
         $getLateCount = HrLateCount::getUnitShiftIdWiseCheckExists($unit, $shift_id);
@@ -796,6 +963,8 @@ class TestController extends Controller
         }
         return $late;
     }
+
+    
 
     public function noMacth()
     {
@@ -822,6 +991,7 @@ class TestController extends Controller
 
         return ($nomatch);
     }
+
 
     public function check()
     {
@@ -1152,6 +1322,8 @@ class TestController extends Controller
         }
 
     }
+
+    
 
     public function insertRoaster()
     {
@@ -1504,26 +1676,6 @@ class TestController extends Controller
         return 'dd';
     }
     
-    /*public function processLeftSalary()
-    {
-        $data = [];
-        DB::table('hr_monthly_salary')
-            ->where('month','02')
-            ->where('unit_id', 2)
-            ->where('emp_status',5)
-            ->whereNotIn('as_id', array_keys($data))
-            ->delete();
-        $datas = DB::table('hr_as_basic_info as b')
-            ->whereIn('b.associate_id', array_keys($data))
-            ->leftJoin('hr_benefits as ben', 'b.associate_id','ben.ben_as_id')
-            ->where('b.as_unit_id', 2)
-            ->where('b.as_status', '!=', 1)
-            ->get();
-        foreach ($datas as $key => $v) {
-            \App\Helpers\EmployeeHelper::processPartialSalary($v, $data[$v->associate_id]['DATE'],5);
-        }
-        return 'done';
-    }*/
     
     public function isHoliday($associateId, $date){
         $ndate = Carbon::parse($date)->addDay()->toDateString(); 
@@ -1555,120 +1707,15 @@ class TestController extends Controller
         }
     }
     
-    public function processLeftSalary()
-    {
-        $data = DB::table('hr_attendance_ceil as a')
-        ->select('b.associate_id', DB::raw('max(in_date) as in_date'))
-        ->leftJoin('hr_as_basic_info as b','b.as_id','a.as_id')
-        ->where('in_date', '>=', '2021-04-01')
-        ->where('in_date', '<=', '2021-04-30')
-        ->whereIn('b.as_status',[2,5])
-        ->where('b.as_status_date', '<=', '2021-08-31')
-        ->where('b.associate_id','21C501366O')
-        ->groupBy('a.as_id')
-        ->pluck('in_date','associate_id');
-        
-        //return $data;
-        $data = ['18J500500O' =>  '2021-08-13'];
-        
-        $leave = DB::table('hr_leave')
-         ->select('leave_ass_id', DB::raw('max(leave_to) as in_date'))
-         ->where('leave_to','>=', '2021-04-01')
-         ->whereIn('leave_ass_id', collect($data)->keys()->toArray())
-         ->groupBy('leave_ass_id')
-         ->pluck('in_date', 'leave_ass_id');
-         
-        //return ($data);
-        /*$ids = DB::table('hr_monthly_salary')
-            ->where('month','05')
-            ->where('year','2021')
-            ->whereIn('unit_id', 2)
-            ->whereIn('emp_status',[2,5])
-            ->whereIn('as_id', array_keys($data))
-            ->pluck('as_id');
-        */
-        
-        $datas = Employee::whereIn('associate_id', collect($data)->keys()->toArray())
-            ->leftJoin('hr_benefits as ben', 'hr_as_basic_info.associate_id','ben.ben_as_id')
-            ->get();
-            
-            
-        $ids = collect($datas)->pluck('associate_id');
-
-        $ben = DB::table('hr_all_given_benefits')
-                ->whereIn('associate_id',$ids)
-                ->groupBy('associate_id')
-                ->get()
-                ->keyBy('associate_id');
-        $h = [];
-        foreach ($datas as $key => $v) {
-            $dt = $data[$v->associate_id];
-            if(isset($leave[$v->associate_id])){
-                if($leave[$v->associate_id] >  $dt ){
-                     $dt = $leave[$v->associate_id];
-                }
-            }
-            // check holiday
-            $dt = $this->isHoliday($v->associate_id, $dt);
-            
-            if($v->shift_roaster_status == 0){
-                $dt = $this->isGlobalHoliday($v->as_unit_id, $dt);
-            }
-            
-           
-            
-            //return $dt;
-            $sp = clone $this->partialSalaryRepository;
-            $pq = $sp->process($v, $dt ,$v->as_status);
-             $h[$v->associate_id] = $pq->status.'-'.$dt;
-            //dd($pq);
-            
-            
-            
-
-            if(isset($ben[$v->associate_id])){
-                $ldt = $ben[$v->associate_id]->status_date??$dt;
-
-                if($dt >=  $ldt || $v->as_status == 2){
-
-                    $ldt = Carbon::parse($dt)->addDay()->toDateString();
     
-
-                }
-                DB::table('hr_as_basic_info')
-                    ->where('as_id', $v->as_id)
-                    ->update(['as_status_date' => $ldt]);
-
-               
-               DB::table('hr_all_given_benefits')
-                    ->where('associate_id', $v->associate_id)
-                    ->update(
-                        [
-                            'status_date' => $ldt,
-                            'salary_date' => $dt 
-                        ]
-                    );
-
-            }
-        }
-        
-        /*$p = DB::table('hr_monthly_salary')
-          ->where('unit_id', 2)
-          ->whereIn('emp_status',[2,5])
-          ->where('month', '06')
-          ->where('year', 2021)
-          ->whereNotIn('as_id', collect($data)->keys()->toArray())
-          ->get();*/
-        return ( $h);
-    }
     
     public function processBuyerLeftSalary()
     {
-        $month = '08'; $table = 'hr_buyer_salary_ceil2'; $attTable = 'hr_buyer_att_ceil2';
-        $unit = 2;
-        $monthStart = '2021-08-01';
-        $monthEnd = '2021-08-31';
-        $dayCount = 31;
+        $month = '09'; $table = 'hr_buyer_salary_aql'; $attTable = 'hr_buyer_att_aql';
+        $unit = 3;
+        $monthStart = '2021-09-01';
+        $monthEnd = '2021-09-30';
+        $dayCount = 30;
         $datas = DB::table('hr_monthly_salary as s')
             ->select('s.*','b.as_id as ass')
             ->leftJoin('hr_as_basic_info as b', 'b.associate_id','s.as_id')
@@ -1676,7 +1723,7 @@ class TestController extends Controller
             ->where('s.month',$month)
             ->whereIn('s.emp_status',[2,5])
             ->whereNull('s.disburse_date')
-            ->where('s.location_id',7)
+            ->where('s.location_id',9)
             ->get();
 
         $as_id = collect($datas)->pluck('ass');
@@ -1951,6 +1998,9 @@ class TestController extends Controller
         DB::table('hr_benefits')->insert($ins);
     }
 
+
+
+    
     public function gross2pay()
     {
 
@@ -2117,74 +2167,7 @@ class TestController extends Controller
         
     }
     
-    public function makeHoliday()
-    {
-        $first_day = date('Y-11-30');
-        $year = date('Y', strtotime($first_day));
-        $yearMonth = date('Y/m', strtotime($first_day));
-        $month = date('m', strtotime($first_day));
-        $day_count = 30;
-        $date_by_day = [];
-        for ($i = 1; $i <= $day_count; $i++) {
-            $date = $yearMonth.'/'.$i;
-            
-            $date = date('Y-m-d', strtotime($date));
-            $day = date('D', strtotime($date));
-            $date_by_day[$day][] = $date;
-            //$date_by_day[] = $date;
-        }
-
-           
-        $holiday = DB::table('hr_roaster_holiday as r')
-            ->select('r.*','b.associate_id')
-            ->where('b.shift_roaster_status', 1)
-            //->whereIn('b.as_unit_id', [2])
-            ->leftJoin('hr_as_basic_info as b','b.as_id','r.as_id')
-            ->get();
-
-        $holidays = collect($holiday)
-                        ->groupBy('day');
-       
-                        
-        return $holidays;
-        $exists = DB::table('holiday_roaster')
-            ->select(
-                DB::raw("CONCAT(date,as_id) AS pp"),
-                'remarks'
-            )
-            ->where('month', $month)
-            ->where('year', $year)
-            ->get()
-            ->keyBy('pp');
-
-        foreach ($holidays as $key => $emp) {
-            $ins = [];
-            foreach ($emp as $k1 => $h) {
-                if(isset($date_by_day[$key])){ 
-                    
-                    foreach ($date_by_day[$key] as $k => $v) {
-                        
-                        if(!isset($exists[$v.$h->associate_id])){
-
-                            $ins[$v.$h->associate_id] = array(
-                                'year'  => $year,
-                                'month' => $month,
-                                'as_id' => $h->associate_id,
-                                'date'  =>  $v,
-                                'remarks'   => 'Holiday',
-                                'status' => 1
-                            );
-                            
-                            DB::table('hr_absent')->where('associate_id',$h->associate_id)->where('date', $v)->delete();
-                        }
-                    }
-                }
-            }
-            DB::table('holiday_roaster')->insertOrIgnore($ins);
-        }
-
-        return 'done';
-    }
+    
     
     public function rfidpx(){
         
@@ -2205,42 +2188,42 @@ class TestController extends Controller
             
             return $errors;
     
-    }
+}
 
     public function setIncrementMonth()
     {
-            $data = DB::table('hr_as_basic_info')
-                ->select('associate_id','as_doj','as_emp_type_id')
-                ->get();
+        $data = DB::table('hr_as_basic_info')
+            ->select('associate_id','as_doj','as_emp_type_id')
+            ->get();
 
-            $insert = [];
+        $insert = [];
 
-            foreach ($data as $key => $v) {
-                if($v->as_doj){
-                    if($v->as_emp_type_id == 3 && $v->as_doj < '2018-12-01'){
-                        $insert[$v->associate_id] = array(
-                            'associate_id' => $v->associate_id,
-                            'month' => 'Dec',
-                            'remarks' => 'G'
-                        );
-                    }else{
-                        $insert[$v->associate_id] = array(
-                            'associate_id' => $v->associate_id,
-                            'month' => date('M', strtotime($v->as_doj)),
-                            'remarks' => null
-                        );
-                    }
+        foreach ($data as $key => $v) {
+            if($v->as_doj){
+                if($v->as_emp_type_id == 3 && $v->as_doj < '2018-12-01'){
+                    $insert[$v->associate_id] = array(
+                        'associate_id' => $v->associate_id,
+                        'month' => 'Dec',
+                        'remarks' => 'G'
+                    );
+                }else{
+                    $insert[$v->associate_id] = array(
+                        'associate_id' => $v->associate_id,
+                        'month' => date('M', strtotime($v->as_doj)),
+                        'remarks' => null
+                    );
                 }
             }
+        }
 
-            $d = array_chunk($insert, 300);
+        $d = array_chunk($insert, 300);
 
-            foreach ($d as $key => $in) {
-                DB::table('hr_increment_month')
-                        ->insertOrIgnore($in);
-            }
+        foreach ($d as $key => $in) {
+            DB::table('hr_increment_month')
+                    ->insertOrIgnore($in);
+        }
 
-            return count($d);
+        return count($d);
     }
     
     public function updateDept()
@@ -2499,17 +2482,6 @@ class TestController extends Controller
         }
         return $k;
 
-    }
-
-    public function textMail()
-    {
-        $details = [
-            'title' => 'Mail from',
-            'body' => 'This is for testing email using smtp'
-        ];
-       
-        \Mail::send(new \App\Mail\TestMail($details));
-        return "done!";
     }
 
 }

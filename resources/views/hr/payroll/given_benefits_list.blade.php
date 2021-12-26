@@ -73,6 +73,7 @@
                 <div class="col-md-12 ml-auto mr-auto">
                     <div class="form-group has-required has-float-label select-search-group operation">
                         <select id="benefit_on" name="benefit_on" class="form-control operation" required="required">
+                           <option value="1">Active</option>
                            <option value="5">Left</option>
                            <option value="2">Resign</option>
                            <option value="4">Dismiss</option>

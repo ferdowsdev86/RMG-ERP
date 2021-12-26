@@ -1,81 +1,52 @@
 <?php
 
 namespace App\Http\Controllers;
-
-use App\Helpers\EmployeeHelper;
-use App\Http\Controllers\Controller;
 use App\Jobs\ProcessAttendanceIntime;
-use App\Jobs\ProcessAttendanceOuttime;
-use App\Jobs\ProcessBuyerSalary;
-use App\Jobs\ProcessDailyActivity;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use App\Jobs\ProcessUnitWiseSalary;
+use App\Jobs\ProcessBuyerSalary;
+use App\Jobs\ProcessAttendanceOuttime;
 use App\Models\Employee;
-use App\Models\Hr\AttendanceBonusConfig;
-use App\Models\Hr\Benefits;
-use App\Models\Hr\Bills;
 use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\HrMonthlySalary;
 use App\Models\Hr\Leave;
+use App\Models\Hr\Bills;
 use App\Models\Hr\SalaryAddDeduct;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\YearlyHolyDay;
-use App\Repository\Hr\AttDataProcessRepository;
-use App\Repository\Hr\AttendacneSynRepository;
-use App\Repository\Hr\AttendanceProcessRepository;
-use App\Repository\Hr\RecruitmentRepository;
-use App\Repository\Hr\SalaryRepository;
-use App\Repository\Hr\ShiftRepository;
-use Carbon\Carbon;
-use Carbon\CarbonImmutable;
-use DB, File;
-use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
-use Spatie\Activitylog\Models\Activity;
+use App\Jobs\ProcessDailyActivity;
+use App\Helpers\EmployeeHelper;
+use Carbon\Carbon;
+use DB;
 
 class TestXYZController extends Controller
 {
-    public $attProcess;
-    public $salary;
-    public $shiftRepository;
-    public $attDataProcess;
-    public $recruit;
-    public $attSyn;
-
-    function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository, AttDataProcessRepository $attDataProcess, RecruitmentRepository $recruit, AttendacneSynRepository $attSyn)
-    {
-        $this->attProcess = $attProcess;
-        $this->salary = $salary;
-        $this->shiftRepository = $shiftRepository;
-        $this->attDataProcess = $attDataProcess;
-        $this->recruit = $recruit;
-        $this->attSyn = $attSyn;
-    }
     public function rfidUpdate()
     {
-        
-
         // $queue = (new ProcessDailyActivity())
         //         ->delay(Carbon::now()->addSeconds(2));
         //         dispatch($queue);
         // return "success";
         
-        //return $this->outTimeUpdate();
+        //return $this->tiffinBillCheck();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
         ->select('as_id', 'as_rfid_code', 'as_oracle_code', 'as_unit_id')
         ->whereIn('as_unit_id', [3,8])
-         // ->where('as_rfid_code', 'LIKE', '#%')
+        //->where('as_rfid_code', 'LIKE', '#%')
         ->whereRaw('LENGTH(as_rfid_code) < 10')
         ->get();
-         // ->pluck('as_oracle_code');
+        //->pluck('as_oracle_code');
         return ($getBasic);
         foreach ($getBasic as $emp) {
             $rfid = ltrim($emp->as_rfid_code,'#');
-             // $rfid = str_pad($emp->as_rfid_code, 10, "0", STR_PAD_LEFT); 
-       //     if($rfid == '0000000000'){
-       //       $rfid = null;
-       //     }
+            //$rfid = str_pad($emp->as_rfid_code, 10, "0", STR_PAD_LEFT); 
+            //if($rfid == '0000000000'){
+                //$rfid = null;
+            //}
             $check = DB::table('hr_as_basic_info')->where('as_rfid_code', $rfid)->first();
             if($check == null){
                 $data[$emp->as_id] = DB::table('hr_as_basic_info')
@@ -88,13 +59,13 @@ class TestXYZController extends Controller
         
         return $data;
     }
-
-    public function otNewCheck($value='')
+    
+    public function otNewCheck()
     {
-        $tb = 'hr_attendance_mbm';
+        $date = '2021-08-14';
+        $tb = 'hr_attendance_aql';
         $get = DB::table($tb)
-        ->where('in_date','>=', '2021-08-01')
-        ->where('in_date','<=', '2021-08-31')
+        ->where('in_date', $date)
         ->where('ot_hour', '>', 0)
         ->get();
 
@@ -102,14 +73,14 @@ class TestXYZController extends Controller
         foreach($get as $d){
             $ex = explode('.', $d->ot_hour);
             if($ex[1] > 0 && $ex[1] < 170){
-                if($v->in_time && $v->out_time){
-                    $queue = (new ProcessAttendanceOuttime($tb, $d->id, 1))
+                
+                    $queue = (new ProcessAttendanceOuttime($tb, $d->id, 2))
                         ->delay(Carbon::now()->addSeconds(2));
                         dispatch($queue);
-                } 
+                
             }
         }
-        return $da;
+        return 'success';
     }
 
     public function shiftUpdate()
@@ -126,7 +97,7 @@ class TestXYZController extends Controller
     public function monthlyCheck(){
         
 
-        // $user = DB::table('hr_as_basic_info')->where('as_doj', '>=','2021-03-01')->get();
+        // $user = DB::table('hr_as_basic_info')->where('as_doj', '>=','2021-11-01')->get();
         //     $data = [];
         // foreach ($user as $key => $e) {
         //     $query = DB::table('holiday_roaster')
@@ -136,25 +107,25 @@ class TestXYZController extends Controller
             
         // }
         // return ($query);
-        // $user = DB::table('hr_as_basic_info')->where('as_doj', '>=','2021-03-01')->get();
+        // $user = DB::table('hr_as_basic_info')->where('as_doj', '>=','2021-11-01')->get();
         //     $data = [];
         // foreach ($user as $key => $e) {
         //     $query = DB::table('hr_absent')
-        //                               ->where('date', 'like', '2021-03%')
+        //                               ->where('date', 'like', '2021-11%')
         //                               ->where('associate_id', $e->associate_id)
         //                               ->where('date','<',$e->as_doj)
-        //                               ->get();
-        //     if(count($query) > 0){
-        //         $data[$e->associate_id] = $query;
-        //     }
+        //                               ->delete();
+        //     // if(count($query) > 0){
+        //     //     $data[$e->associate_id] = $query;
+        //     // }
         // }
-        // return ($data);
+        return ($data);
         // $leave_array = [];
         //         $absent_array = [];
         //         for($i=1; $i<=31; $i++) {
-        //         $date = date('Y-m-d', strtotime('2021-03-'.$i));
-        //         $leave = DB::table('hr_attendance_cew AS a')
-        //                 ->where('a.in_time', 'like', $date.'%')
+        //         $date = date('Y-m-d', strtotime('2021-10-'.$i));
+        //         $leave = DB::table('hr_attendance_mbm AS a')
+        //                 ->where('a.in_date', $date)
         //                 // ->where('a.as_id', 8958)
         //                 ->leftJoin('hr_as_basic_info AS b', function($q){
         //                     $q->on('b.as_id', 'a.as_id');
@@ -206,58 +177,36 @@ class TestXYZController extends Controller
                 //         ->whereIn('as_id', $leave)
                 //         ->get()->toArray();
                 // }
+                
                 // dump($leave_array,$absent_array);
                 // dd('end');
             // $leave_array = [];
             // $absent_array = [];
-            // for($i=20; $i<=31; $i++) {
-            // $date = date('Y-m-d', strtotime('2021-03-'.$i));
+            // for($i=1; $i<=30; $i++) {
+            // $date = date('Y-m-d', strtotime('2021-09-'.$i));
             // $leave = DB::table('hr_leave AS l')
             //         ->where('l.leave_from', '<=', $date)
             //         ->where('l.leave_to',   '>=', $date)
             //         ->where('l.leave_status', '=', 1)
-            //         ->whereIn('b.as_unit_id', [1, 4, 5])
+            //         ->whereIn('b.as_unit_id', [2])
             //         ->leftJoin('hr_as_basic_info AS b', function($q){
             //             $q->on('b.associate_id', 'l.leave_ass_id');
             //         })
             //         ->pluck('b.as_id', 'b.associate_id');
             // $leave_array[] = $leave;
-            // $absent_array[] = DB::table('hr_attendance_mbm')
+            // $absent_array[] = DB::table('hr_attendance_ceil')
             //         ->whereDate('in_time', $date)
             //         ->whereIn('as_id', $leave)
             //         ->get()->toArray();
-            // }
-            // return "done";
-            // dump($leave_array,$absent_array);
-            // dd('end');
-
-            // $leave_array = [];
-            // $absent_array = [];
-            // for($i=1; $i<=31; $i++) {
-            // $date = date('Y-m-d', strtotime('2021-03-'.$i));
-            // $leave = DB::table('hr_leave AS l')
-            //         ->where('l.leave_from', '<=', $date)
-            //         ->where('l.leave_to',   '>=', $date)
-            //         ->where('l.leave_status', '=', 1)
-            //         ->leftJoin('hr_as_basic_info AS b', function($q){
-            //             $q->on('b.associate_id', 'l.leave_ass_id');
-            //         })
-            //         ->pluck('b.associate_id','b.as_id');
-            // $leave_array[] = $leave;
-            // $absent_array[] = DB::table('hr_absent')
-            //         ->whereDate('date', $date)
-            //         ->whereIn('associate_id', $leave)
-            //         ->get();
             // }
             // return $absent_array;
             // dump($leave_array,$absent_array);
             // dd('end');
 
-        
-        $leave_array = [];
-        $absent_array = [];
-        for($i=1; $i<=31; $i++) {
-            $date = date('Y-m-d', strtotime('2021-03-'.$i));
+            $leave_array = [];
+            $absent_array = [];
+            for($i=1; $i<=31; $i++) {
+            $date = date('Y-m-d', strtotime('2021-11-'.$i));
             $leave = DB::table('hr_leave AS l')
                     ->where('l.leave_from', '<=', $date)
                     ->where('l.leave_to',   '>=', $date)
@@ -270,51 +219,35 @@ class TestXYZController extends Controller
             $absent_array[] = DB::table('hr_absent')
                     ->whereDate('date', $date)
                     ->whereIn('associate_id', $leave)
-                    ->get()->toArray();
-        }
-        return $absent_array;
-        // return ($absent_array);
-        // exit;
+                    //->whereIn('hr_unit', [1,4,5])
+                    ->delete();
+            }
+            return $absent_array;
+            
+
     }
     public function otHourCheck()
     {
         $section = section_by_id();
         $department = department_by_id();
         $d = [];
-        // $getData = DB::table('hr_attendance_ceil AS m')
-        //     ->select('ba.associate_id', 'ba.as_oracle_code', 'ba.as_department_id', 'ba.as_section_id', 'ba.as_name','m.*', 'b.hr_shift_end_time', 'b.hr_shift_break_time')
-        //     ->whereIn('m.in_date', ['2021-03-12', '2021-03-19'])
-        //     // ->whereIn('m.as_id', $getBasic)
-        //     ->leftJoin('hr_shift AS b', function($q){
-        //         $q->on('b.hr_shift_code', 'm.hr_shift_code');
-        //     })
-        //     ->leftJoin('hr_as_basic_info AS ba', function($q){
-        //         $q->on('ba.as_id', 'm.as_id');
-        //     })
-        //     ->whereNotNull('m.out_time')
-        //     ->whereNotNull('m.in_time')
-        //     ->where('m.ot_hour', 0)
-        //     ->where('ba.as_ot', 1)
-        //     ->get();
-        // $d = [];
-        // foreach ($getData as $att) {
-        //     $d[] = array(
-        //         'Oracle Id' => $att->as_oracle_code,
-        //         'Associate Id' => $att->associate_id,
-        //         'Name' => $att->as_name,
-        //         'Department' => $department[$att->as_department_id]['hr_department_name']??'',
-        //         'Section' => $section[$att->as_section_id]['hr_section_name']??'',
-        //         'Date' =>  date('m/d/Y', strtotime($att->in_date)),
-        //         'In Time' => date('H:i:s', strtotime($att->in_time)),
-        //         'Out Time' => date('H:i:s', strtotime($att->out_time)),
-        //     );
-        // }
-        // return (new FastExcel(collect($d)))->download('Ot missing(12 19).xlsx');
-        // dd($getData);
-        $tb = 'hr_attendance_cew AS m';
-        $tb1 = 'hr_attendance_cew';
-        $uniti = [8];
-        $aunit = 8;
+        
+        $aunit = 1;
+        
+        if($aunit == 1){
+            $uniti = [1,4,5];
+        }elseif($aunit == 2){
+            $uniti = [2];
+        }elseif($aunit == 3){
+            $uniti = [3];
+        }elseif($aunit == 8){
+            $uniti = [8];
+        }
+        
+        $tb = get_att_table($aunit);
+        $tbm =  $tb.' AS m';
+        
+        
         $getBasic = DB::table('hr_as_basic_info')
         ->where('as_ot', 1)
         ->whereIn('as_unit_id', $uniti)
@@ -322,9 +255,9 @@ class TestXYZController extends Controller
         ->pluck('as_id');
         $getat = [];
         for($i=1; $i<=31; $i++) {
-            $getData = DB::table($tb)
+            $getData = DB::table($tbm)
             ->select('ba.associate_id', 'ba.as_oracle_code', 'ba.as_department_id', 'ba.as_section_id', 'ba.as_name','m.*', 'b.hr_shift_end_time', 'b.hr_shift_break_time')
-            ->where('m.in_date', '2021-07-'.$i)
+            ->where('m.in_date', '2021-11-'.$i)
             ->whereIn('m.as_id', $getBasic)
             ->leftJoin('hr_shift AS b', function($q){
                 $q->on('b.hr_shift_code', 'm.hr_shift_code');
@@ -367,22 +300,156 @@ class TestXYZController extends Controller
                 'Out Time' => date('H:i:s', strtotime($att->out_time)),
             );
         }
-        return (new FastExcel(collect($d)))->download('Ot missing.xlsx');
+        return $d;
+        return (new FastExcel(collect($d)))->download($aunit.'-Ot missing.xlsx');
         
     }
+    public function shiftProblemCheck()
+    {
+        $section = section_by_id();
+        $department = department_by_id();
+        $d = [];
+        
+        $aunit = 1;
+        
+        if($aunit == 1){
+            $uniti = [1,4,5];
+        }elseif($aunit == 2){
+            $uniti = [2];
+        }elseif($aunit == 3){
+            $uniti = [3];
+        }elseif($aunit == 8){
+            $uniti = [8];
+        }
+        
+        $tb = get_att_table($aunit);
+        $tbm =  $tb.' AS m';
+        
+        $getBasic = DB::table('hr_as_basic_info')
+        //->where('as_ot', 1)
+        ->whereIn('as_unit_id', $uniti)
+        ->where('as_status', 1)
+        ->pluck('as_id');
+        $getat = [];
+        for($i=1; $i<=31; $i++) {
+            $getData = DB::table($tbm)
+            ->select('ba.associate_id', 'ba.as_oracle_code', 'ba.as_department_id', 'ba.as_section_id', 'ba.as_name','m.*', 'b.hr_shift_end_time', 'b.hr_shift_start_time', 'b.hr_shift_break_time')
+            ->where('m.in_date', '2021-11-'.$i)
+            ->whereIn('m.as_id', $getBasic)
+            ->leftJoin('hr_shift AS b', function($q){
+                $q->on('b.hr_shift_code', 'm.hr_shift_code');
+            })
+            ->leftJoin('hr_as_basic_info AS ba', function($q){
+                $q->on('ba.as_id', 'm.as_id');
+            })
+            ->whereNotNull('m.out_time')
+            ->whereNotNull('m.in_time')
+            ->where('m.remarks', '!=', 'DSI')
+            // ->where('m.ot_hour', 0)
+            ->get();
 
+            
+            foreach ($getData as $data) {
+                
+                $punchIn = $data->in_time;
+                $shiftIntime = date('Y-m-d', strtotime($punchIn)).' '.$data->hr_shift_start_time;
+                $otDiff = (strtotime($punchIn)) - (strtotime($shiftIntime));
+                if($otDiff > 18000){
+                    $getat[$data->as_id.' '.$data->in_date] = $data;
+                }
+            }
+           
+        }
+
+        foreach ($getat as $att) {
+            
+            
+            $d[] = array(
+                'Oracle Id' => $att->as_oracle_code,
+                'Associate Id' => $att->associate_id,
+                'Name' => $att->as_name,
+                'Department' => $department[$att->as_department_id]['hr_department_name']??'',
+                'Section' => $section[$att->as_section_id]['hr_section_name']??'',
+                'Date' =>  date('m/d/Y', strtotime($att->in_date)),
+                'In Time' => date('H:i:s', strtotime($att->in_time)),
+                'Out Time' => date('H:i:s', strtotime($att->out_time)),
+            );
+        }
+        return $d;
+        return (new FastExcel(collect($d)))->download($aunit.'-Shift Problem.xlsx');
+        
+    }
     public function lateCheck()
     {
         $section = section_by_id();
         $department = department_by_id();
         $d = [];
-        $tb = 'hr_attendance_mbm';
-        $tableName = $tb.' AS m';
-        $asUnit = [1,4,5];
         $aunit = 1;
-        $yearMonth = '2021-07-';
+        
+        if($aunit == 1){
+            $uniti = [1,4,5];
+        }elseif($aunit == 2){
+            $uniti = [2];
+        }elseif($aunit == 3){
+            $uniti = [3];
+        }elseif($aunit == 8){
+            $uniti = [8];
+        }
+        
+        $tb = get_att_table($aunit);
+        $tableName =  $tb.' AS m';
+        $yearMonth = '2021-11-';
         $getat = [];
-        for($i=1; $i<=1; $i++) {
+        for($i=1; $i<=31; $i++) {
+            $getData = DB::table($tableName)
+            ->select('ba.associate_id', 'ba.as_oracle_code', 'ba.as_department_id', 'ba.as_section_id', 'ba.as_name','m.*', 'b.hr_shift_start_time')
+            ->leftJoin('hr_shift AS b', function($q){
+                $q->on('b.hr_shift_code', 'm.hr_shift_code');
+            })
+            ->leftJoin('hr_as_basic_info AS ba', function($q){
+                $q->on('ba.as_id', 'm.as_id');
+            })
+            ->where('m.in_date', $yearMonth.$i)
+            ->where('m.late_status', 1)
+            ->where('ba.as_ot', 1)
+            ->get();
+
+            
+            foreach ($getData as $data) {
+                    
+                $queue = (new ProcessAttendanceIntime($tb, $data->id, $aunit))
+                        ->delay(Carbon::now()->addSeconds(2));
+                        dispatch($queue);
+                
+
+            }
+        }
+        
+        return "success";
+        
+    }
+    public function nolateCheck()
+    {
+        $section = section_by_id();
+        $department = department_by_id();
+        $d = [];
+        $aunit = 1;
+        
+        if($aunit == 1){
+            $uniti = [1,4,5];
+        }elseif($aunit == 2){
+            $uniti = [2];
+        }elseif($aunit == 3){
+            $uniti = [3];
+        }elseif($aunit == 8){
+            $uniti = [8];
+        }
+        
+        $tb = get_att_table($aunit);
+        $tableName =  $tb.' AS m';
+        $yearMonth = '2021-11-';
+        $getat = [];
+        for($i=1; $i<=31; $i++) {
             $getData = DB::table($tableName)
             ->select('ba.associate_id', 'ba.as_oracle_code', 'ba.as_department_id', 'ba.as_section_id', 'ba.as_name','m.*', 'b.hr_shift_start_time')
             ->leftJoin('hr_shift AS b', function($q){
@@ -398,7 +465,7 @@ class TestXYZController extends Controller
             
             foreach ($getData as $data) {
                 $flag = 0;
-                $shiftIntime = date('Y-m-d H:i:s', strtotime('+2 minute', strtotime($data->in_date.' '.$data->hr_shift_start_time)));
+                $shiftIntime = date('Y-m-d H:i:s', strtotime('+3 minute', strtotime($data->in_date.' '.$data->hr_shift_start_time)));
                 $intime = date('Y-m-d H:i:s', strtotime($data->in_time));
                 if(strtotime($intime) > strtotime($shiftIntime)){
                     $flag = 1;
@@ -407,8 +474,11 @@ class TestXYZController extends Controller
                     $flag = 1;
                     $getat[$data->as_id.' '.$data->in_date] = $data;
                 }
+                
+                
 
                 if($flag == 1){
+                    
                     $queue = (new ProcessAttendanceIntime($tb, $data->id, $aunit))
                             ->delay(Carbon::now()->addSeconds(2));
                             dispatch($queue);
@@ -430,6 +500,7 @@ class TestXYZController extends Controller
                 'late' => $att->late_status
             );
         }
+        return $d;
         return (new FastExcel(collect($d)))->download('late missing.xlsx');
         
     }
@@ -493,14 +564,27 @@ class TestXYZController extends Controller
         return ($ge);
     }
     public function indiviBillEntry(){
-        $date = '2021-04-';
-        for($i=14; $i<=24; $i++){
+        $date = '2021-05-';
+        $getEmp = DB::table('hr_as_basic_info')
+        ->whereIn('associate_id', [])->get();
+
+        foreach($getEmp as $emp){
             DB::table('hr_bill')
-            ->insert([
-                'as_id' => 2990,
-                'bill_date' => $date.$i,
+            ->insertOrIgnore([
+                'as_id' => $emp->as_id,
+                'bill_date' => '2021-05-07',
                 'bill_type' => 4,
-                'amount' => 30,
+                'amount' => 30
+            ]);
+        }
+        return 'success';
+        for($i=7; $i<=7; $i++){
+            DB::table('hr_bill')
+            ->insertOrIgnore([
+                'as_id' => 12182,
+                'bill_date' => $date.$i,
+                'bill_type' => 1,
+                'amount' => 20,
                 'pay_status' => 0
             ]);
         }
@@ -509,28 +593,43 @@ class TestXYZController extends Controller
     public function billEntry()
     {
         $data = [];
-        $date = '2021-04-24';
-    
+        $date = '2021-06-01';
+        // $asId= DB::table('hr_outside')
+        //     ->select('hr_as_basic_info.as_id', 'hr_outside.start_date', 'hr_outside.end_date', 'hr_as_basic_info.as_unit_id')
+        //     ->where('start_date','>',$date)
+        //     //->where('status',1)
+        //     ->where('requested_location','WFHOME')
+        //     ->join('hr_as_basic_info', 'hr_outside.as_id', 'hr_as_basic_info.associate_id')
+        //     //->where('as_unit_id', 2)
+        //     ->pluck('as_id');
+        
         $getTable = DB::table('hr_attendance_mbm AS m')
-        ->select('m.as_id', 'm.in_date', 'm.out_time', 'm.hr_shift_code', 's.hr_shift_night_flag')
-        ->join('hr_shift AS s', 'm.hr_shift_code', 's.hr_shift_code')
-        ->where('m.in_date', $date)
-        //->where('s.hr_shift_night_flag',1)
+        ->select('m.as_id', 'm.in_date', 'm.out_time', 'm.hr_shift_code', 'b.as_unit_id', 'b.as_location')
+        ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
+        //->where('m.in_date', $date)
+        ->whereBetween('m.in_date', ['2021-05-01', '2021-05-31'])
+        ->where('b.as_designation_id', 230)
+        ->where('b.as_location', '!=', 12)
+        //->whereNotIn('m.as_id', $asId)
         ->get();
-
         DB::beginTransaction();
         $insert = [];
         try {
             foreach ($getTable as $key => $value) {
-                $insert[] = [
-                    'as_id' => $value->as_id,
-                    'bill_date' => $date,
-                    'bill_type' => 4,
-                    'amount' => 30,
-                    'pay_status' => 0
-                ];
+                $outTime = $value->out_time;
+                $d = $value->in_date; 
+                if($outTime > $d.' 20:45:00'){
+                    $insert[] = [
+                        'as_id' => $value->as_id,
+                        'bill_date' => $d,
+                        'bill_type' => 1,
+                        'amount' => 20,
+                        'pay_status' => 0
+                    ];
+                }
+                
             }
-
+            //return $insert;
             if(count($insert) > 0){
                 $chunk = collect($insert)->chunk(200);
                 foreach ($chunk as $key => $n) {        
@@ -606,7 +705,7 @@ class TestXYZController extends Controller
 
         }
 
-        return ($insert);
+        //return ($insert);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(200);
             foreach ($chunk as $key => $n) {        
@@ -615,23 +714,23 @@ class TestXYZController extends Controller
         }
         return 'success';
     }
-    public function annaBillCheck()
+    public function mbmBillProcess()
     {
-        $date = '2021-07-';
+        $date = '2021-12-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2021-07-01', '2021-07-31'])
+            ->whereBetween('bill_date', ['2021-12-01', '2021-12-15'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=01; $i <= 31; $i++) { 
+        for ($i=1; $i <= 15; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_mbm AS m')
-            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'b.associate_id')
             ->join('hr_as_basic_info AS b', function($q){
                 $q->on('b.as_id', 'm.as_id');
             })
@@ -640,21 +739,15 @@ class TestXYZController extends Controller
             })
             ->where('m.in_date', $day)
             //->where('m.out_time', '>', $addEndDate.' 00:00:59')
+            //->where('m.out_time', '>', $day.' 20:29:59')
             ->where('m.out_time', '>', $day.' 20:44:59')
-            //->where('m.out_time', '<', $day.' 23:59:59')
-            ->where('in_time', '<', $day.' 11:00:00')
+            ->where('m.in_time', '<', $day.' 11:00:00')
             ->where('s.hr_shift_night_flag', 0)
-            //->whereIn('b.as_location', [9])
-            //->whereNotIn('b.as_location', [12,13])
-            //->where('b.as_subsection_id', '!=', 108)
-            //->where('b.as_subsection_id', '!=', 190)
-            //->where('b.as_section_id', '!=', 127)
-            //->where('b.as_designation_id', '!=', 354)
-            //->where('b.as_designation_id', '!=', 225)
-            //->where('b.as_designation_id', '!=', 432)
-            //->where('b.as_designation_id', '!=', 436)
-            // ->whereIn('b.as_designation_id', [436, 432, 225, 354])
-            //->whereIn('s.hr_shift_code', ['THREEDA'])
+            ->whereNotIn('b.as_location', [12,13])
+            ->where('m.remarks', '!=', 'DSI')
+            ->whereNotIn('b.as_subsection_id', [185,108])
+            ->whereNotIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
+            ->whereNotIn('b.as_department_id', [53,56])
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -662,18 +755,18 @@ class TestXYZController extends Controller
             foreach ($getatt as $att) {
                 if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
 
-                     $data[] = $att;
-                    // $insert[] = [
-                    //     'as_id' => $att->as_id,
-                    //     'bill_date' => $att->in_date,
-                    //     'bill_type' => 1,
-                    //     'amount' => 20,
-                    //     'pay_status' => 0
-                    // ];
+                    $data[] = $att;
+                    $insert[] = [
+                        'as_id' => $att->as_id,
+                        'bill_date' => $att->in_date,
+                        'bill_type' => 1,
+                        'amount' => 20,
+                        'pay_status' => 0
+                    ];
                 
                 }
                 elseif(isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type == 1){
-                   // $data[] = $att;
+                    //$data[] = $att;
                     // DB::table('hr_bill')
                     // ->where('bill_date', $att->in_date)
                     // ->where('as_id', $att->as_id)
@@ -689,7 +782,8 @@ class TestXYZController extends Controller
             }
 
         }
-        return ($data);
+        
+        //return ($data);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(200);
             foreach ($chunk as $key => $n) {        
@@ -725,19 +819,116 @@ class TestXYZController extends Controller
         }
         return ($data);
     }
-
-    public function ceilBill(){
-        $date = '2021-07-';
+    public function aqlBillCheck()
+    {
+        $date = '2021-11-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2021-07-01', '2021-07-18'])
+            ->whereBetween('bill_date', ['2021-11-11', '2021-11-30'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=01; $i <= 18; $i++) { 
+        for ($i=11; $i <= 30; $i++) { 
+            $day = date('Y-m-d', strtotime($date.$i));
+            $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+            $getatt = DB::table('hr_attendance_aql AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location')
+            ->join('hr_as_basic_info AS b', function($q){
+                $q->on('b.as_id', 'm.as_id');
+            })
+            ->join('hr_shift AS s', function($q){
+                $q->on('s.hr_shift_code', 'm.hr_shift_code');
+            })
+            ->where('m.in_date', $day)
+            //->where('m.out_time', '<', $addEndDate.' 00:59:59')
+            ->where('m.out_time', '>', $day.' 21:59:59')
+            ->where('m.out_time', '<', $day.' 23:59:59')
+            //->where('m.in_time', '>', $day.' 11:00:00')
+            ->where('s.hr_shift_night_flag', 0)
+            ->whereIn('b.as_location', [9])
+            //->whereNotIn('b.as_location', [12,13])
+            ->where('b.as_subsection_id', '!=', 108)
+            ->whereIn('s.hr_shift_code', ['THREEDS']) // THREEDETHREEDE // THREEDA THREEDS
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+            //return $getatt;
+            foreach ($getatt as $att) {
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
+
+                    $data[] = $att;
+                    $insert[] = [
+                        'as_id' => $att->as_id,
+                        'bill_date' => $att->in_date,
+                        'bill_type' => 1,
+                        'amount' => 15,
+                        'pay_status' => 0
+                    ];
+                
+                }
+                elseif(isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type == 1){
+                    // $data[] = $att;
+                    // DB::table('hr_bill')
+                    // ->where('bill_date', $att->in_date)
+                    // ->where('as_id', $att->as_id)
+                    // ->delete();
+                    
+                }
+            }
+
+        }
+        
+        //return ($data);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        return 'success';
+        // dd($data);
+
+        for ($i=14; $i <= 30; $i++) { 
+            $getBill = DB::table('hr_bill')
+            ->select('b.as_id as bas_id', 'hr_bill.as_id', DB::raw("CONCAT(hr_bill.bill_date,hr_bill.as_id) AS asdate"), 'hr_bill.bill_date', 'hr_bill.bill_type')
+            ->where('hr_bill.bill_date', date('Y-m-d', strtotime($date.$i)))
+            ->join('hr_as_basic_info AS b', 'hr_bill.as_id', 'b.as_id')
+            ->whereIn('b.as_unit_id', [1,4,5])
+            ->where('hr_bill.bill_type', 4)
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+
+            $getatt = DB::table('hr_attendance_mbm')
+            ->select(DB::raw("CONCAT(in_date,as_id) AS asdate"), 'in_date', 'in_time', 'out_time', 'as_id')
+            ->where('in_date', date('Y-m-d', strtotime($date.$i)))
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+            
+            foreach ($getatt as $att) {
+                if(!isset($getBill[$att->in_date.$att->as_id])){
+                    $data[] = $att;
+                }
+            }
+        }
+        return ($data);
+    }
+    public function ceilBill(){
+        $date = '2021-11-';
+        $data = [];
+        $insert = [];
+        $getBill = DB::table('hr_bill')
+            ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
+            ->whereBetween('bill_date', ['2021-11-01', '2021-11-30'])
+            ->where('bill_type', 1)
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+        for ($i=01; $i <= 30; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_ceil AS m')
@@ -749,16 +940,18 @@ class TestXYZController extends Controller
                 $q->on('s.hr_shift_code', 'm.hr_shift_code');
             })
             ->where('m.in_date', $day)
-            //->where('m.out_time', '>', $addEndDate.' 00:00:59')
-            //->where('m.out_time', '>', $day.' 22:59:59')
-            ->where('m.out_time', '<', $day.' 20:29:59')
+            //->where('m.out_time', '>', $addEndDate.' 04:44:59')
+            ->where('m.out_time', '>', $day.' 22:59:59')
+            //->where('m.out_time', '<', $day.' 22:59:59')
             //->where('in_time', '<', $day.' 11:00:00')
             ->where('s.hr_shift_night_flag', 0)
-            ->whereIn('b.as_location', [7])
+            ->where('b.as_location', 7)
             //->whereNotIn('b.as_location', [12,13])
+            ->where('m.remarks', '!=', 'DSI')
             ->where('b.as_subsection_id', '!=', 108)
+            ->whereNotIn('b.as_department_id', [53,64])
             // ->whereIn('b.as_designation_id', [436, 432, 225, 354])
-            //->whereIn('s.hr_shift_code', ['C1'])
+            ->where('s.hr_shift_code', 'C1')  // TWODETWODE C1
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -766,18 +959,18 @@ class TestXYZController extends Controller
             foreach ($getatt as $att) {
                 if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
 
-                    //$data[] = $att;
-                    // $insert[] = [
-                    //     'as_id' => $att->as_id,
-                    //     'bill_date' => $att->in_date,
-                    //     'bill_type' => 1,
-                    //     'amount' => 30,
-                    //     'pay_status' => 0
-                    // ];
+                    $data[] = $att;
+                    $insert[] = [
+                        'as_id' => $att->as_id,
+                        'bill_date' => $att->in_date,
+                        'bill_type' => 1,
+                        'amount' => 30,
+                        'pay_status' => 0
+                    ];
                 
                 }
                 elseif(isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type == 1){
-                    $data[] = $getBill[$att->in_date.$att->as_id];
+                    //$data[] = $getBill[$att->in_date.$att->as_id];
                     // DB::table('hr_bill')
                     // ->where('bill_date', $att->in_date)
                     // ->where('as_id', $att->as_id)
@@ -793,9 +986,9 @@ class TestXYZController extends Controller
             }
 
         }
-        return ($data);
+        //return ($data);
         if(count($insert) > 0){
-            $chunk = collect($insert)->chunk(200);
+            $chunk = collect($insert)->chunk(100);
             foreach ($chunk as $key => $n) {        
                 DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
             }
@@ -804,70 +997,99 @@ class TestXYZController extends Controller
     }
     public function tiffinBillCheck()
     {
-        $date = '2021-04-';
+        $date = '2021-12-';
         $data = [];
-        for ($i=1; $i <= 31; $i++) { 
+        for ($i=1; $i <= 15; $i++) { 
             $getBill = DB::table('hr_bill')
+            ->select('hr_bill.id', 'hr_bill.as_id', 'hr_bill.bill_type', 'hr_bill.bill_date', 'b.as_unit_id')
             ->where('bill_date', date('Y-m-d', strtotime($date.$i)))
+            ->join('hr_as_basic_info AS b', 'hr_bill.as_id', 'b.as_id')
+            ->whereIn('b.as_unit_id', [1,4,5])
+            ->where('bill_type', 1)
             ->get()
             ->toArray();
-            // $getatt = DB::table('hr_attendance_mbm')
-            // ->select(DB::raw("CONCAT(in_date,as_id) AS asdate"))
-            // ->where('in_date', date('Y-m-d', strtotime($date.$i)))
-            // ->get()
-            // ->keyBy('asdate')
-            // ->toArray();
+            
             $getatt = DB::table('hr_attendance_mbm')
-            ->select(DB::raw("CONCAT(in_date,as_id) AS asdate"), 'in_date', 'in_time', 'out_time')
+            ->select(DB::raw("CONCAT(in_date,as_id) AS asdate"), 'in_date', 'in_time', 'out_time', 'remarks')
             ->where('in_date', date('Y-m-d', strtotime($date.$i)))
-            ->where('hr_shift_code', 'HH3')
+            //->where('hr_shift_code', 'HH3')
             ->get()
             ->keyBy('asdate')
             ->toArray();
             
             foreach ($getBill as $value) {
                 if(isset($getatt[$value->bill_date.$value->as_id])){
-                    // $data[] = $value;
-                    $data[] = DB::table('hr_bill')->where('id', $value->id)->delete();
+                    //$data[] = $value;
+                    $attendance = $getatt[$value->bill_date.$value->as_id];
+                    if($attendance->out_time == '' || $attendance->out_time == null || $attendance->remarks == 'DSI'){
+                        DB::table('hr_bill')->where('id', $value->id)->delete();
+                        $data[] = $value;
+                    }
+                    // $outPunch = $attendance->out_time;
+                    // $eligibleTime = $attendance->in_date.' 20:45:00';
+                    // if(strtotime($outPunch) < strtotime($eligibleTime)){
+                    //     //$data[] = $attendance;
+                    //     $data[] = DB::table('hr_bill')->where('id', $value->id)->delete();
+                    // }
+                    
+                    // $inPunch = $attendance->in_time;
+                    // $eligibleInTime = $attendance->in_date.' 11:00:00';
+                    // if(strtotime($inPunch) > strtotime($eligibleInTime)){
+                    //     $data[] = $attendance;
+                    //     //$data[] = DB::table('hr_bill')->where('id', $value->id)->delete();
+                    // }
+                    
+                    
+                }
+                else{
+                    $data[] = $value;
+                    //DB::table('hr_bill')->where('id', $value->id)->delete();
                 }
             }
         }
+        
         return ($data);
     }
     public function workFromHomeBill()
     {
+        // $data = [];
+        // $outsideCheck= DB::table('hr_outside')
+        //     ->select('hr_as_basic_info.as_id', 'hr_outside.start_date', 'hr_outside.end_date', 'hr_as_basic_info.as_unit_id')
+        //     ->where('start_date','>','2021-04-13')
+        //     ->where('requested_location','WFHOME')
+        //     ->join('hr_as_basic_info', 'hr_outside.as_id', 'hr_as_basic_info.associate_id')
+        //     ->get();
+        // foreach($outsideCheck as $outside){
+        //     $tableName = get_att_table($outside->as_unit_id);
+        //     $data[] = DB::table($tableName)
+        //     ->where('as_id', $outside->as_id)
+        //     ->whereNotNull('in_unit')
+        //     ->whereBetween('in_date', [$outside->start_date, $outside->end_date])
+        //     ->get();
+        // }
+        // return ($data);
         $data = [];
-        $outsideCheck= DB::table('hr_outside')
-            ->select('hr_as_basic_info.as_id', 'hr_outside.start_date', 'hr_outside.end_date', 'hr_as_basic_info.as_unit_id')
-            ->where('start_date','>','2021-04-13')
-            ->where('requested_location','WFHOME')
-            ->join('hr_as_basic_info', 'hr_outside.as_id', 'hr_as_basic_info.associate_id')
-            ->get();
-        foreach($outsideCheck as $outside){
-            $tableName = get_att_table($outside->as_unit_id);
-            $data[] = DB::table($tableName)
-            ->where('as_id', $outside->as_id)
-            ->whereNotNull('in_unit')
-            ->whereBetween('in_date', [$outside->start_date, $outside->end_date])
-            ->get();
-        }
-        return ($data);
-
-        $data = [];
+        $check = [];
         $outsideCheck= DB::table('hr_outside')
             ->select('hr_as_basic_info.as_id', 'hr_outside.start_date', 'hr_outside.end_date')
-            ->where('start_date','>','2021-04-13')
+            ->where('start_date','>','2021-05-01')
             //->where('status',1)
             ->where('requested_location','WFHOME')
             ->join('hr_as_basic_info', 'hr_outside.as_id', 'hr_as_basic_info.associate_id')
             ->get();
         foreach($outsideCheck as $outside){
-            $data[] = DB::table('hr_bill')
+            $data = DB::table('hr_bill')
             ->where('as_id', $outside->as_id)
             ->whereBetween('bill_date', [$outside->start_date, $outside->end_date])
-            ->delete();
+            ->get();
+            
+            foreach($data as $v){
+                $check[] = DB::table('hr_bill')
+                ->where('id', $v->id)
+                ->delete();
+            }
         }
-        return ($data);
+        return ($check);
     }
     public function hoLocationbillEntry()
     {
@@ -875,7 +1097,7 @@ class TestXYZController extends Controller
         $date = '2021-04-14';
         $getEmployee = DB::table('hr_as_basic_info AS b')
         ->select('b.as_id', 'b.as_unit_id', 'b.as_name')
-        ->whereIn('b.as_unit_id', [3])
+        ->whereIn('b.as_unit_id', [2])
         ->where('b.as_location', 12)
         ->where('b.as_status', 1)
         ->pluck('as_id');
@@ -915,59 +1137,7 @@ class TestXYZController extends Controller
         }
 
     }
-    public function billRemove()
-    {
-        $data = DB::table("hr_bill AS t")
-        ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id')
-        ->leftJoin('hr_as_basic_info AS b', function($q){
-            $q->on('b.as_id', 't.as_id');
-        })
-        ->where('t.bill_date', '2021-04-13')
-        ->whereNotIn('b.as_department_id', [67])
-        ->where('t.bill_type', 2)
-        ->get();
-
-        return count($data);
-
-        $getBill = DB::table("hr_bill AS t")
-        ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id')
-        ->leftJoin('hr_as_basic_info AS b', function($q){
-            $q->on('b.as_id', 't.as_id');
-        })
-        //->whereIn('b.as_location', [12,13])
-        // ->whereIn('b.as_subsection_id', [185,108])
-        // ->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,230,470,407,221,293,375,449,196,454,402,463])
-        //->whereIn('b.as_department_id', [53,56])
-        ->get();
-        return $getBill;
-
-    }
-    public function billUpdate()
-    {
-        $getBill = DB::table("hr_bill AS t")
-        ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_section_id', 'b.as_ot')
-        ->leftJoin('hr_as_basic_info AS b', function($q){
-            $q->on('b.as_id', 't.as_id');
-        })
-        ->where('t.bill_type', 1)
-        ->whereBetween('t.bill_date', ['2021-07-01', '2021-07-31'])
-        ->whereIn('b.as_unit_id', [2])
-        //->where('b.as_ot', 1)
-        ->whereIn('b.as_section_id', [127,171])
-        ->whereIn('b.as_designation_id', [255,256, 271, 272, 302, 315, 355, 371])
-        //->whereIn('b.as_section_id', [124,170])
-        //->whereIn('b.as_designation_id', [225,354, 432, 436])
-        //->where('t.pay_status', 1)
-        
-        //->groupBy('as_id', true);
-        ->whereIn('b.as_location', [7])
-        ->where('t.amount', 30)
-        //->get();
-        ->update(['amount' => 40]);
-        return ($getBill);
-
-    }
-    public function summaryReport()
+    public function billSummaryReport()
     {
         $getEmployee = DB::table('hr_as_basic_info AS b')
         ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
@@ -978,7 +1148,7 @@ class TestXYZController extends Controller
 
         $empId = collect($getEmployee)->pluck('as_id');
 
-        $getBill = DB::table('hr_bill')
+        $getBill = DB::table('hr_bill_extra')
         ->select(DB::raw('sum(amount) AS empTotal'), 'as_id')
         ->whereIn('as_id', $empId)
         ->whereBetween('bill_date', ['2021-04-15', '2021-04-22'])
@@ -1001,14 +1171,80 @@ class TestXYZController extends Controller
         $sum->nonOtEmp      = $data->where('as_ot', 0)->count();
         print_r($sum);exit;
     }
+    public function billRemove()
+    {
+        // $data = DB::table("hr_bill AS t")
+        // ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_unit_id')
+        // ->leftJoin('hr_as_basic_info AS b', function($q){
+        //     $q->on('b.as_id', 't.as_id');
+        // })
+        // //->where('t.bill_date', '2021-04-13')
+        // //->whereNotIn('b.as_department_id', [67])
+        // ->whereIn('b.as_unit_id', [1,4,5])
+        // //->whereIn('b.as_location', [11])
+        // ->where('t.bill_type', 4)
+        // ->delete();
+
+        // return ($data);
+        $getBill = DB::table("hr_bill AS t")
+        ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_unit_id', 'b.associate_id')
+        ->leftJoin('hr_as_basic_info AS b', function($q){
+            $q->on('b.as_id', 't.as_id');
+        })
+        //->whereIn('b.associate_id', ['10L000398A','10M000397A','15H000395A','17L090029M','18K000392A','21A090031M','19J000390A','18L000391A','18K000393A','21A090030M'])
+        ->whereIn('t.bill_type', [1,2])
+        ->whereIn('b.as_unit_id', [1,4,5])
+        //->where('b.as_subsection_id', 108)
+        //->whereIn('b.as_location', [7])
+        //->whereIn('b.as_location', [12,13])
+        ->where('t.bill_date', '>=', '2021-12-01')
+        ->where('t.bill_date', '<=', '2021-12-31')
+        //->where('t.created_at', '>', '2021-06-02 15:00:00')
+        //->whereIn('b.as_subsection_id', [185,108])
+        //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
+        //->whereIn('b.as_department_id', [53,56]) //mbm
+        //->whereIn('b.as_department_id', [53,64])// ceil
+        ->delete();
+        return ($getBill);
+
+    }
+    public function billUpdate()
+    {
+        
+        $getBill = DB::table("hr_bill AS t")
+        ->select('t.*', 'b.as_designation_id', 'b.as_location', 'b.as_subsection_id', 'b.as_department_id', 'b.as_section_id', 'b.as_ot')
+        ->leftJoin('hr_as_basic_info AS b', function($q){
+            $q->on('b.as_id', 't.as_id');
+        })
+        ->where('t.bill_type', 1)
+        ->whereBetween('t.bill_date', ['2021-11-01', '2021-11-31'])
+        ->whereIn('b.as_unit_id', [2])
+        //->where('b.as_ot', 1)
+        ->whereIn('b.as_section_id', [127,171])
+        ->whereIn('b.as_designation_id', [255,256, 271, 272, 302, 315, 355, 371])
+        //->whereIn('b.as_section_id', [124,170])
+        //->whereIn('b.as_designation_id', [225,354, 432, 436])
+        //->where('t.pay_status', 1)
+        //->groupBy('as_id', true);
+        ->whereIn('b.as_location', [7])
+        ->where('t.amount', 30)
+        //->get();
+        ->update(['amount' => 40]);
+        return ($getBill);
+
+    }
     public function employeeCheck()
     {
+        $location = location_by_id();
+        $department = department_by_id();
+        $designation = designation_by_id();
+        
         $getEmployee = DB::table('hr_as_basic_info AS b')
         ->select('b.as_oracle_code', 'b.associate_id', 'ben.hr_bn_associate_name', 'b.as_status', 'b.as_name')
         ->leftJoin('hr_employee_bengali AS ben', 'b.associate_id', 'ben.hr_bn_associate_id')
-        ->where('b.as_unit_id', 2)
+        ->whereIn('b.as_unit_id', [2])
         ->whereNull('ben.hr_bn_associate_name')
-        ->whereIn('b.as_status', [1,6])
+        ->whereIn('b.as_status', [1])
         ->get();
         $d = [];
         foreach ($getEmployee as $emp) {
@@ -1021,6 +1257,31 @@ class TestXYZController extends Controller
             );
         }
         return (new FastExcel(collect($d)))->download('Employee Bangla info missing.xlsx');
+        
+        $getEmployee = DB::table('hr_as_basic_info AS b')
+        //->select('b.as_oracle_code', 'b.associate_id', 'ben.hr_bn_associate_name', 'b.as_status', 'b.as_name')
+        ->leftJoin('hr_employee_bengali AS ben', 'b.associate_id', 'ben.hr_bn_associate_id')
+        ->whereIn('b.as_unit_id', [1,4,5])
+        //->whereNull('ben.hr_bn_associate_name')
+        ->whereIn('b.as_status', [1])
+        ->where('as_location', 12)
+        ->where('as_shift_id', '!=', 'Day Head Office')
+        ->get();
+        $d = [];
+        foreach ($getEmployee as $emp) {
+            $d[] = array(
+                'Associate Id' => $emp->associate_id,
+                'Oracle Id' => $emp->as_oracle_code,
+                'Location' => $location[$emp->as_location]['hr_location_name'],
+                'Shift' => $emp->as_shift_id,
+                'Name' => $emp->as_name,
+                'Department' => $department[$emp->as_department_id]['hr_department_name'],
+                'Designation' => $designation[$emp->as_designation_id]['hr_designation_name'],
+                'Status' =>  $emp->as_status == 1?'Active':'Maternity'
+                
+            );
+        }
+        return (new FastExcel(collect($d)))->download('Employee info HO missing.xlsx');
         dd($getEmployee);
     }
     
@@ -1159,20 +1420,7 @@ class TestXYZController extends Controller
         return 'success';
     }
     public function checkHoliday(){
-        // $getBasic = DB::table('hr_as_basic_info AS b')
-        // ->select('b.associate_id', 'b.shift_roaster_status')
-        // ->where('b.shift_roaster_status', 0)
-        // //->whereIn('b.as_status', [1,6])
-        // ->whereIn('b.as_unit_id', [1,4,5])
-        // ->pluck('associate_id');
-        // $hoaster = DB::table('holiday_roaster')
-        // ->where('date', '2021-04-02')
-        // ->whereIn('as_id', $getBasic)
-        // ->where('remarks', 'General')
-        // ->delete();
-        // return ($hoaster);
-        $getEmployee = DB::table('hr_as_basic_info')->where('associate_id', '10F020020C')->first();
-
+        $getEmployee = DB::table('hr_as_basic_info')->where('associate_id', '21C700686P')->first();
         $firstDateMonth = '2021-04-01';
         $lastDateMonth = '2021-04-30';
         $month = '04';
@@ -1182,81 +1430,6 @@ class TestXYZController extends Controller
         $empdojMonth = date('Y-m', strtotime($getEmployee->as_doj));
         $empdojDay = date('d', strtotime($getEmployee->as_doj));
         $tableName = get_att_table($getEmployee->as_unit_id);
-
-        $rosterStatus = HolidayRoaster::select('remarks','date')
-        ->where('year', $year)
-        ->where('month', $month)
-        ->where('as_id', $getEmployee->associate_id)
-        ->where('date','>=', $firstDateMonth)
-        ->where('date','<=', $lastDateMonth)
-        ->get();
-        $rosterDate = collect($rosterStatus)->groupBy('remarks', true)->map(function($q){
-            return collect($q)->pluck('date');
-        });
-
-        $plannerDate = [];
-        if($getEmployee->shift_roaster_status == 0){
-            $query = YearlyHolyDay::select('hr_yhp_open_status', 'hr_yhp_dates_of_holidays')
-                ->where('hr_yhp_unit', $getEmployee->as_unit_id)
-                ->where('hr_yhp_dates_of_holidays','>=', $firstDateMonth)
-                ->where('hr_yhp_dates_of_holidays','<=', $lastDateMonth);
-                if($empdojMonth == $yearMonth){
-                    $query->where('hr_yhp_dates_of_holidays','>=', $empdoj);
-                }
-
-            $plannerStatus = $query->get();
-            $plannerDate = collect($plannerStatus)->groupBy('hr_yhp_open_status', true)->map(function($q){
-                return collect($q)->pluck('hr_yhp_dates_of_holidays');
-            });
-        }
-
-        // Planner List
-        $plannerHoliday = isset($plannerDate[0])?$plannerDate[0]->toArray():[];
-        $plannerGeneral = isset($plannerDate[1])?$plannerDate[1]->toArray():[];
-        $plannerOT = isset($plannerDate[2])?$plannerDate[2]->toArray():[];
-        // Roster List
-        $rosterHoliday = isset($rosterDate['Holiday'])?$rosterDate['Holiday']->toArray():[];
-        $rosterHoliday = array_diff($rosterHoliday, $plannerHoliday);
-
-        $rosterGeneral = isset($rosterDate['General'])?$rosterDate['General']->toArray():[];
-        $rosterGeneral = array_diff($rosterGeneral, $plannerGeneral);
-
-        $rosterOT = isset($rosterDate['OT'])?$rosterDate['OT']->toArray():[];
-        $rosterOT = array_diff($rosterOT, $plannerOT);
-
-        // get Holiday 
-        $plannerHoliday = array_diff($plannerHoliday, $rosterGeneral);
-        $plannerHoliday = array_diff($plannerHoliday, $rosterOT);
-        $holidayMerge = array_merge($rosterHoliday, $plannerHoliday);
-        $getHoliday = array_unique($holidayMerge);
-
-        // get General
-        // $plannerGeneral = array_diff($plannerGeneral, $rosterHoliday);
-        // $plannerGeneral = array_diff($plannerGeneral, $rosterOT);
-        // $generalMerge = array_merge($rosterGeneral, $plannerGeneral);
-        // $getGeneral = array_unique($generalMerge);
-
-        // get OT 
-        $plannerOT = array_diff($plannerOT, $rosterHoliday);
-        $plannerOT = array_diff($plannerOT, $rosterGeneral);
-        $otMerge = array_merge($rosterOT, $plannerOT);
-        $getOT = array_unique($otMerge);
-        if(count($getOT)){
-            $attDate = DB::table($tableName)
-            ->where('as_id', $getEmployee->as_id)
-            ->whereIn('in_date', $getOT)
-            ->pluck('in_date');
-            $getOT = array_diff($getOT, $attDate->toArray());
-        }
-
-        $holidayCount = count($getHoliday) + count($getOT);
-        $holidayCount = $holidayCount < 0 ? 0:$holidayCount;
-        return $holidayCount;
-        // dd($plannerHoliday, $plannerGeneral, $plannerOT);
-        dd($rosterHoliday, $rosterGeneral, $rosterOT);
-
-        
-
         $rosterOTCount = HolidayRoaster::where('year', $year)
         ->where('month', $month)
         ->where('as_id', $getEmployee->associate_id)
@@ -1264,6 +1437,7 @@ class TestXYZController extends Controller
         ->where('date','<=', $lastDateMonth)
         ->where('remarks', 'OT')
         ->get();
+        
         $rosterOtData = $rosterOTCount->pluck('date');
 
         $otDayCount = 0;
@@ -1275,10 +1449,10 @@ class TestXYZController extends Controller
             ->where('in_date', $otc->date)
             ->first();
             if($checkAtt != null){
+                $data[] = $checkAtt; 
                 $otDayCount += 1;
             }
         }
-
         if($getEmployee->shift_roaster_status == 1){
             // check holiday roaster employee
             $getHoliday = HolidayRoaster::where('year', $year)
@@ -1298,6 +1472,7 @@ class TestXYZController extends Controller
             ->where('date','<=', $lastDateMonth)
             ->where('remarks', 'Holiday')
             ->count();
+            return $RosterHolidayCount;
             // check General roaster employee
             $RosterGeneralCount = HolidayRoaster::where('year', $year)
             ->where('month', $month)
@@ -1425,7 +1600,11 @@ class TestXYZController extends Controller
                     ->first();
                     
                 if($dat != null){
+                    
                     $data[$va->associate_id] = $dat;
+                    DB::table('hr_attendance_cew')
+                    ->where('id', $dat->id)
+                    ->delete();
                 }
             }
             //}
@@ -1434,7 +1613,7 @@ class TestXYZController extends Controller
         return $data;
         
         $getEmployee = DB::table('hr_as_basic_info')
-        ->whereIn('as_unit_id', [3])
+        ->whereIn('as_unit_id', [2])
         ->where('as_status', 1)
         ->where('shift_roaster_status', 0)
         ->select('associate_id', 'as_id', 'as_unit_id')
@@ -1442,9 +1621,9 @@ class TestXYZController extends Controller
 
         $data = [];
         $roasterData = YearlyHolyDay::
-        whereIn('hr_yhp_unit', [3])
-        ->where('hr_yhp_dates_of_holidays','>=', '2021-03-01')
-        ->where('hr_yhp_dates_of_holidays','<=', '2021-03-31')
+        whereIn('hr_yhp_unit', [2])
+        ->where('hr_yhp_dates_of_holidays','>=', '2021-04-01')
+        ->where('hr_yhp_dates_of_holidays','<=', '2021-04-31')
         ->where('hr_yhp_open_status', 0)
         ->get();
             foreach ($getEmployee as $key => $va) {
@@ -1472,9 +1651,11 @@ class TestXYZController extends Controller
                 $fd = HolidayRoaster::select('date','remarks')
                 ->where('as_id', $key)
                 ->where('date', $value->in_date)
-                ->where('remarks', '!=', 'General')
+                ->where('remarks', 'Holiday')
                 ->first();
-                if($fd == null){
+                
+                
+                if($fd != null){
                     $fj[$key] = $value;
                 }
             }
@@ -1572,25 +1753,30 @@ class TestXYZController extends Controller
     {
         $section = section_by_id();
         $department = department_by_id();
-
+        
         $getEmployee = DB::table('hr_attendance_mbm AS m')
         ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
         ->whereIn('m.in_date', ['2021-04-09', '2021-04-23'])
+        //->where('b.as_doj', '>', '2021-02-21')
         ->where('b.as_ot', 1)
         ->where('m.ot_hour', 0)
         ->get();
-        return $getEmployee;
         $d = [];
         foreach ($getEmployee as $att) {
             $d[] = array(
                 'Associate Id' => $att->associate_id,
                 'Name' => $att->as_name,
                 'DOJ' => $att->as_doj,
+                'Date' => $att->in_date,
                 'Department' => $department[$att->as_department_id]['hr_department_name']??'',
                 'Section' => $section[$att->as_section_id]['hr_section_name']??''
             );
             
         }
+
+        return (new FastExcel(collect($d)))->download('general 23,09.xlsx');
+        return $getEmployee;
+        
         // $check = DB::table('hr_attendance_mbm AS a')
         // ->select('a.as_id', 'b.associate_id', 'b.as_name', 'b.as_section_id', 'b.as_department_id', DB::raw('COUNT(*) AS count'))
         // ->whereIn('a.in_date', ['2021-03-29', '2021-03-30'])
@@ -1620,30 +1806,30 @@ class TestXYZController extends Controller
         // })
         // ->groupBy('a.as_id')
         // ->get();
-        // $check = DB::table('holiday_roaster AS a')
-        // ->select('a.as_id', 'b.associate_id', 'b.as_name', 'b.as_section_id', 'b.as_department_id', DB::raw('COUNT(*) AS count'))
-        // // ->select('as_id', DB::raw('COUNT(*) AS count'))
-        // ->whereIn('a.date', ['2021-03-29', '2021-03-30'])
-        // ->where('a.comment', 'Shab-e-Barat')
-        // ->leftJoin('hr_as_basic_info AS b', function($q){
-        //     $q->on('b.associate_id', 'a.as_id');
-        // })
-        // ->groupBy('as_id')
-        // ->get();
+        $check = DB::table('holiday_roaster AS a')
+        ->select('a.as_id', 'b.associate_id', 'b.as_name', 'b.as_section_id', 'b.as_department_id', DB::raw('COUNT(*) AS count'))
+        // ->select('as_id', DB::raw('COUNT(*) AS count'))
+        ->whereIn('a.date', ['2021-03-29', '2021-03-30'])
+        ->where('a.comment', 'Shab-e-Barat')
+        ->leftJoin('hr_as_basic_info AS b', function($q){
+            $q->on('b.associate_id', 'a.as_id');
+        })
+        ->groupBy('as_id')
+        ->get();
 
-        // $d = [];
-        // foreach ($check as $att) {
-        //     if($att->count == 2){
-        //         $d[] = array(
-        //             'Associate Id' => $att->associate_id,
-        //             'Name' => $att->as_name,
-        //             'Department' => $department[$att->as_department_id]['hr_department_name']??'',
-        //             'Section' => $section[$att->as_section_id]['hr_section_name']??''
-        //         );
-        //     }
-        // }
+        $d = [];
+        foreach ($check as $att) {
+            if($att->count == 2){
+                $d[] = array(
+                    'Associate Id' => $att->associate_id,
+                    'Name' => $att->as_name,
+                    'Department' => $department[$att->as_department_id]['hr_department_name']??'',
+                    'Section' => $section[$att->as_section_id]['hr_section_name']??''
+                );
+            }
+        }
 
-        return (new FastExcel(collect($d)))->download('general 02.xlsx');
+        return (new FastExcel(collect($d)))->download('two days holiday(29,30).xlsx');
         return ($check);
     }
     
@@ -1652,12 +1838,11 @@ class TestXYZController extends Controller
             
         
         $data = [];
-        
         $emp = DB::table('hr_as_basic_info as b')
                 ->select('b.as_id','b.associate_id','ben.ben_current_salary','b.as_oracle_code', 'ben.bank_no')
                 ->leftJoin('hr_benefits as ben','b.associate_id','ben.ben_as_id')
-                ->whereIn('b.as_unit_id', [1,4,5])
-                // ->where('b.as_location', 7)
+                ->whereIn('b.as_unit_id', [2])
+                ->where('b.as_location', 7)
                 ->where('b.as_status',1)
                 ->whereIn('b.associate_id', array_keys($data))
                 ->get()->keyBy('associate_id');
@@ -1671,19 +1856,22 @@ class TestXYZController extends Controller
                         'ben_bank_amount' => $emp[$key]->ben_current_salary,
                         'ben_cash_amount' => 0,
                         'bank_name' => 'rocket',
-                        'bank_no' => $d['Rocket Account Number']
+                        'bank_no' => $d['Account']
                       ]);
                   
-                $queue = (new ProcessUnitWiseSalary('hr_attendance_mbm', '06', 2021, $emp[$key]->as_id, 30))
+                $queue = (new ProcessUnitWiseSalary('hr_attendance_ceil', '11', 2021, $emp[$key]->as_id, 30))
                     ->onQueue('salarygenerate')
                     ->delay(Carbon::now()->addSeconds(2));
                     dispatch($queue);
             }else{
-                $dp[] = $key;
+                // $dp[] = $key;
+                $dp[] = array(
+                    'Associate Id' => $key
+                );
             }
         }
-        return $dp;
-        return (new FastExcel(collect($dp)))->download('Rocket.xlsx');
+        //return $dp;
+        return (new FastExcel(collect($dp)))->download('Rocket account issue.xlsx');
     }
     
     public function attSpecialCheck($value='')
@@ -1770,7 +1958,14 @@ class TestXYZController extends Controller
     public function bonusUploadExcel()
     {
         $getData = array(
-            '98K102533N' => 12796
+            '16K101440N' => 21715,
+            '16D101397N' => 10215,
+            '15J075019L' => 18500,
+            '15J075024L' => 12786,
+            '16E075022L' => 12429,
+            '16K065037K' => 12786,
+            '17L000121A' => 8858,
+            '18K000107A' => 7786,
         );
     
         $getId = array_keys($getData);
@@ -1827,7 +2022,7 @@ class TestXYZController extends Controller
         
         $tb = 'hr_attendance_mbm';
         $data = DB::table($tb)
-            ->where('in_date','2021-04-23')
+            ->whereIn('in_date',['2021-11-28'])
             ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
@@ -1836,7 +2031,7 @@ class TestXYZController extends Controller
         foreach ($data as $key => $v) 
         {
             if($v->in_time && $v->out_time){
-                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 1))
+                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 8))
                         ->delay(Carbon::now()->addSeconds(2));
                         dispatch($queue);
             } 
@@ -1895,442 +2090,7 @@ class TestXYZController extends Controller
 
         return 'success';
         
-    } 
-
-    public function salaryCheck()
-    {
-        $asId = 1278;
-        $tableName = 'hr_attendance_mbm';
-        $getEmployee = Employee::where('as_id', $asId)->first();
-        // return $getEmployee;
-        $year = 2021;
-        $month = '04';
-        $yearMonth = $year.'-'.$month;
-        $monthDayCount  = Carbon::parse($yearMonth)->daysInMonth;
-        $partial = 0;
-        $totalDay = 30;
-        try {
-            if($getEmployee != null && date('Y-m', strtotime($getEmployee->as_doj)) <= $yearMonth){
-                // check lock month
-                $checkL['month'] = $month;
-                $checkL['year'] = $year;
-                $checkL['unit_id'] = $getEmployee->as_unit_id;
-                $checkLock = monthly_activity_close($checkL);
-                if($checkLock == 1){
-                    return 'error';
-                }
-                //  get benefit employee associate id wise
-                $getBenefit = Benefits::
-                where('ben_as_id', $getEmployee->associate_id)
-                ->first();
-
-                $empdoj = $getEmployee->as_doj;
-                $empdojMonth = date('Y-m', strtotime($getEmployee->as_doj));
-                $empdojDay = date('d', strtotime($getEmployee->as_doj));
-
-                $totalDay = $totalDay;
-                $today = $yearMonth.'-01';
-                $firstDateMonth = Carbon::parse($today)->startOfMonth()->toDateString();
-                if($empdojMonth == $yearMonth){
-                    $totalDay = $totalDay - ((int) $empdojDay-1);
-                    $firstDateMonth = $getEmployee->as_doj;
-                }
-
-                if($getBenefit != null){
-                    
-                    if($getEmployee->as_status_date != null){
-                        $sDate = $getEmployee->as_status_date;
-                        $sYearMonth = Carbon::parse($sDate)->format('Y-m');
-                        $sDay = Carbon::parse($sDate)->format('d');
-
-
-                        if($yearMonth == $sYearMonth){
-                            $firstDateMonth = $getEmployee->as_status_date;
-                            $totalDay = $totalDay - ((int) $sDay-1);
-
-                            if($sDay > 1){
-                                $partial = 1;
-                            }
-                        }
-                    }
-
-                    
-                    if($monthDayCount > $totalDay){
-                        $lastDateMonth = $yearMonth.'-'.$totalDay;
-                    }else{
-                        $lastDateMonth = Carbon::parse($today)->endOfMonth()->toDateString();
-                    }
-                    // get exists check this month data employee wise
-                    $getSalary = HrMonthlySalary::
-                    where('as_id', $getEmployee->associate_id)
-                    ->where('month', $month)
-                    ->where('year', $year)
-                    ->first();
-
-                    // get absent employee wise
-                    $getPresentOT = DB::table($tableName)
-                        ->select([
-                            DB::raw('count(as_id) as present'),
-                            DB::raw('SUM(ot_hour) as ot'),
-                            DB::raw('COUNT(CASE WHEN late_status =1 THEN 1 END) AS late'),
-                            DB::raw('COUNT(CASE WHEN remarks ="HD" THEN 1 END) AS halfday')
-
-                        ])
-                        ->where('as_id', $asId)
-                        ->where('in_date','>=',$firstDateMonth)
-                        ->where('in_date','<=', $lastDateMonth)
-                        ->first();
-                    
-                    $lateCount = 0;
-                    $halfCount = 0;
-                    $presentOt = 0;
-                    $present = 0;
-                    $overtime_rate = 0;
-                    if($getPresentOT){
-                        $present = $getPresentOT->present??0;
-                        $lateCount = $getPresentOT->late??0;
-                        $halfCount = $getPresentOT->halfday??0;
-                    }
-
-                    // for ot holder
-
-                    if($getEmployee->as_ot == 1){
-                        $presentOt = $getPresentOT->ot??0;
-
-                        // check if friday has extra ot
-                        if($getEmployee->shift_roaster_status == 1 ){
-                            $friday_ot = DB::table('hr_att_special')
-                                            ->where('as_id', $getEmployee->as_id)
-                                            ->where('in_date','>=', $firstDateMonth)
-                                            ->where('in_date','<=', $lastDateMonth)
-                                            ->get()
-                                            ->sum('ot_hour');
-
-                            $presentOt = $presentOt + $friday_ot;
-                        }
-
-                        $diffExplode = explode('.', $presentOt);
-                        $minutes = (isset($diffExplode[1]) ? $diffExplode[1] : 0);
-                        $minutes = floatval('0.'.$minutes);
-                        if($minutes > 0 && $minutes != 1){
-                            $min = (int)round($minutes*60);
-                            $minOT = min_to_ot();
-                            $minutes = $minOT[$min]??0;
-                        }
-
-                        $presentOt = $diffExplode[0]+$minutes;
-                        $overtime_rate = number_format((($getBenefit->ben_basic/208)*2), 2, ".", "");
-                    }
-
-
-                    
-                    
-
-                    // check OT roaster employee
-                    $roasterData = HolidayRoaster::select('date','remarks')
-                            ->where('year', $year)
-                            ->where('month', $month)
-                            ->where('as_id', $getEmployee->associate_id)
-                            ->where('date','>=', $firstDateMonth)
-                            ->where('date','<=', $lastDateMonth)
-                            ->get();
-
-                    $rosterOtData = collect($roasterData)
-                        ->where('remarks', 'OT')
-                        ->pluck('date');
-
-                    $otDayCount = 0;
-                    $totalOt = count($rosterOtData);
-                    // return $rosterOTCount;
-                    $otDayCount = DB::table($tableName)
-                        ->where('as_id', $getEmployee->as_id)
-                        ->whereIn('in_date', $rosterOtData)
-                        ->count();
-
-                    
-                    if($getEmployee->shift_roaster_status == 1){
-                        // check holiday roaster employee
-                        $getHoliday = collect($roasterData)
-                            ->where('remarks', 'Holiday')
-                            ->count();
-                        $getHoliday = $getHoliday + ($totalOt - $otDayCount);
-                    }else{
-                        // check holiday roaster employee
-                        $RosterHolidayCount = collect($roasterData)
-                            ->where('remarks', 'Holiday')
-                            ->count();
-                        // check General roaster employee
-                        $RosterGeneralCount = collect($roasterData)
-                            ->where('remarks', 'General')
-                            ->count();
-                        
-                        // check holiday shift employee
-                        $query = YearlyHolyDay::
-                            where('hr_yhp_unit', $getEmployee->as_unit_id)
-                            ->where('hr_yhp_dates_of_holidays','>=', $firstDateMonth)
-                            ->where('hr_yhp_dates_of_holidays','<=', $lastDateMonth)
-                            ->where('hr_yhp_open_status', 0);
-                            if($empdojMonth == $yearMonth){
-                                $query->where('hr_yhp_dates_of_holidays','>=', $empdoj);
-                            }
-
-                            if(count($rosterOtData) > 0){
-                                $query->whereNotIn('hr_yhp_dates_of_holidays', $rosterOtData);
-                            }
-                        $shiftHolidayCount = $query->count();
-                        // OT check 
-                        $queryOt = YearlyHolyDay::
-                            where('hr_yhp_unit', $getEmployee->as_unit_id)
-                            ->where('hr_yhp_dates_of_holidays','>=', $firstDateMonth)
-                            ->where('hr_yhp_dates_of_holidays','<=', $lastDateMonth)
-                            ->where('hr_yhp_open_status', 2);
-                            if($empdojMonth == $yearMonth){
-                                $query->where('hr_yhp_dates_of_holidays','>=', $empdoj);
-                            }
-                            
-                            if(count($rosterOtData) > 0){
-                                $queryOt->whereNotIn('hr_yhp_dates_of_holidays', $rosterOtData);
-                            }
-                        $getShiftOt = $queryOt->get();
-                        $shiftOtCount = $getShiftOt->count();
-                        $shiftOtDayCout = 0;
-
-                        foreach ($getShiftOt as $shiftOt) {
-                            $checkAtt = DB::table($tableName)
-                            ->where('as_id', $getEmployee->as_id)
-                            ->where('in_date', $shiftOt->hr_yhp_dates_of_holidays)
-                            ->first();
-                            if($checkAtt != null){
-                                $shiftOtDayCout += 1;
-                            }
-                        }
-                        
-                        $shiftHolidayCount = $shiftHolidayCount + ($totalOt - $otDayCount) + ($shiftOtCount - $shiftOtDayCout);
-
-                        if($RosterHolidayCount > 0 || $RosterGeneralCount > 0){
-                            $getHoliday = ($RosterHolidayCount + $shiftHolidayCount) - $RosterGeneralCount;
-                        }else{
-                            $getHoliday = $shiftHolidayCount;
-                        }
-                    }
-
-                    $getHoliday = $getHoliday < 0 ? 0:$getHoliday;
-
-
-                    $leaveCount = DB::table('hr_leave')
-                    ->select(
-                        DB::raw("SUM(DATEDIFF(leave_to, leave_from)+1) AS total")
-                    )
-                    ->where('leave_ass_id', $getEmployee->associate_id)
-                    ->where('leave_status', 1)
-                    ->where('leave_from', '>=', $firstDateMonth)
-                    ->where('leave_to', '<=', $lastDateMonth)
-                    ->first()->total??0;
-
-                    
-
-                    $getAbsent = $totalDay - ($present + $getHoliday + $leaveCount);
-                    if($getAbsent < 0){
-                        $getAbsent = 0;
-                    }
-                    // get salary add deduct id form salary add deduct table
-                    $getAddDeduct = SalaryAddDeduct::
-                    where('associate_id', $getEmployee->associate_id)
-                    ->where('month', '=', $month)
-                    ->where('year', '=', $year)
-                    ->first();
-                    if($getAddDeduct != null){
-                        $deductCost = ($getAddDeduct->advp_deduct + $getAddDeduct->cg_deduct + $getAddDeduct->food_deduct + $getAddDeduct->others_deduct);
-                        $deductSalaryAdd = $getAddDeduct->salary_add;
-                        $productionBonus = $getAddDeduct->bonus_add;
-                        $deductId = $getAddDeduct->id;
-                    }else{
-                        $deductCost = 0;
-                        $deductSalaryAdd = 0;
-                        $deductId = null;
-                        $productionBonus = 0;
-                    }
-                    
-                    //get add absent deduct calculation
-                    $perDayBasic = $getBenefit->ben_basic / 30;
-                    $getAbsentDeduct = (int)($getAbsent * $perDayBasic);
-                    $getHalfDeduct = (int)($halfCount * ($perDayBasic / 2));
-
-                    $stamp = 10;
-                    $payStatus = 1; // cash pay
-                    if($getBenefit->ben_bank_amount != 0 && $getBenefit->ben_cash_amount != 0){
-                        $payStatus = 3; // partial pay
-                    }elseif($getBenefit->ben_bank_amount != 0){
-                        $payStatus = 2; // bank pay
-                    }
-
-                    if($getBenefit->ben_cash_amount == 0 && $getEmployee->as_emp_type_id == 3){
-                        $stamp = 0;
-                    }
-
-                    
-                    // get unit wise att bonus calculation 
-                    $attBonus = 0;
-                    
-                    /*
-                     *get unit wise bonus rules 
-                     *if employee joined this month, employee will get bonus 
-                      only he/she joined at 1
-                    */ 
-                      if(($empdojMonth == $yearMonth && date('d', strtotime($getEmployee->as_doj)) > 1) || $partial == 1 ){
-                        $attBonus = 0;
-                      }else{
-                        
-                        $getBonusRule = AttendanceBonusConfig::
-                        where('unit_id', $getEmployee->as_unit_id)
-                        ->first();
-                        if($getBonusRule != null){
-                            $lateAllow = $getBonusRule->late_count;
-                            $leaveAllow = $getBonusRule->leave_count;
-                            $absentAllow = $getBonusRule->absent_count;
-                        }else{
-                            $lateAllow = 3;
-                            $leaveAllow = 1;
-                            $absentAllow = 1;
-                        }
-                        
-                        if ($lateCount <= $lateAllow && $leaveCount <= $leaveAllow && $getAbsent <= $absentAllow && $getEmployee->as_emp_type_id == 3) {
-                            $lastMonth = Carbon::parse($today);
-                            $lastMonth = $lastMonth->startOfMonth()->subMonth()->format('m');
-                            if($lastMonth == '12'){
-                                $year = $year - 1;
-                            }
-                            $getLastMonthSalary = HrMonthlySalary::
-                                where('as_id', $getEmployee->associate_id)
-                                ->where('month', $lastMonth)
-                                ->where('year', $year)
-                                ->first();
-                            if (($getLastMonthSalary != null) && ($getLastMonthSalary->attendance_bonus > 0)) {
-                                if(isset($getBonusRule->second_month)) {
-                                    $attBonus = $getBonusRule->second_month;
-                                }
-                            } else {
-                                if(isset($getBonusRule->first_month)) {
-                                    $attBonus = $getBonusRule->first_month;
-                                }
-                            }
-                        }
-                    }
-
-                    // leave adjust calculate
-                    $salaryAdjust = SalaryAdjustMaster::getCheckEmployeeIdMonthYearWise($getEmployee->associate_id, $month, $year);
-
-                    $leaveAdjust = 0.00;
-                    $incrementAdjust = 0;
-                    $salaryAdd = 0;
-                    if($salaryAdjust != null){
-                        $adj = DB::table('hr_salary_adjust_details')
-                            ->where('salary_adjust_master_id', $salaryAdjust->id)
-                            ->get();
-
-                        $leaveAdjust = collect($adj)->where('type',1)->sum('amount');
-                        $incrementAdjust = collect($adj)->where('type',3)->sum('amount');
-                        $salaryAdd = collect($adj)->where('type',2)->sum('amount');
-                        
-                    }
-
-                    $leaveAdjust = ceil((float) $leaveAdjust);
-                    $incrementAdjust = ceil((float) $incrementAdjust);
-
-                    if(($empdojMonth == $yearMonth && date('d', strtotime($getEmployee->as_doj)) > 1) || $monthDayCount > $totalDay || $partial == 1){
-                        $perDayGross   = $getBenefit->ben_current_salary/$monthDayCount;
-                        $totalGrossPay = ($perDayGross * $totalDay);
-                        $salaryPayable = $totalGrossPay - ($getAbsentDeduct + $getHalfDeduct + $deductCost + $stamp);
-                    }else{
-
-                        $salaryPayable = $getBenefit->ben_current_salary - ($getAbsentDeduct + $getHalfDeduct + $deductCost + $stamp);
-                    }
-
-                    $ot = ((float)($overtime_rate) * ($presentOt));
-                    
-                    $totalPayable = ceil((float)($salaryPayable + $ot + $deductSalaryAdd + $attBonus + $productionBonus + $leaveAdjust + $salaryAdd + $incrementAdjust));
-
-                    // cash & bank part
-                    $tds = $getBenefit->ben_tds_amount??0;
-                    if($payStatus == 1){
-                        $tds = 0;
-                        $cashPayable = $totalPayable;
-                        $bankPayable = 0; 
-                    }elseif($payStatus == 2){
-                        $cashPayable = 0;
-                        $bankPayable = $totalPayable;
-                    }else{
-                        if($getBenefit->ben_bank_amount <= $totalPayable){
-                            $cashPayable = $totalPayable - $getBenefit->ben_bank_amount;
-                            $bankPayable = $getBenefit->ben_bank_amount;
-                        }else{
-                            $cashPayable = 0;
-                            $bankPayable = $totalPayable;
-                        }
-                    }
-
-                    if($bankPayable > 0 && $tds > 0 && $bankPayable > $tds){
-                        $bankPayable = $bankPayable - $tds;
-                    }else{
-                        $tds = 0;
-                    }
-
-                    $salary = [
-                        'ot_status' => $getEmployee->as_ot,
-                        'unit_id' => $getEmployee->as_unit_id,
-                        'designation_id' => $getEmployee->as_designation_id,
-                        'sub_section_id' => $getEmployee->as_subsection_id,
-                        'location_id' => $getEmployee->as_location,
-                        'pay_type' => $getBenefit->bank_name,
-                        'gross' => $getBenefit->ben_current_salary,
-                        'basic' => $getBenefit->ben_basic,
-                        'house' => $getBenefit->ben_house_rent,
-                        'medical' => $getBenefit->ben_medical,
-                        'transport' => $getBenefit->ben_transport,
-                        'food' => $getBenefit->ben_food,
-                        'late_count' => $lateCount,
-                        'present' => $present,
-                        'holiday' => $getHoliday,
-                        'absent' => $getAbsent,
-                        'leave' => $leaveCount,
-                        'absent_deduct' => $getAbsentDeduct,
-                        'half_day_deduct' => $getHalfDeduct,
-                        'salary_add_deduct_id' => $deductId,
-                        'salary_payable' => $salaryPayable,
-                        'ot_rate' => $overtime_rate,
-                        'ot_hour' => $presentOt,
-                        'attendance_bonus' => $attBonus,
-                        'production_bonus' => $productionBonus,
-                        'leave_adjust' => $leaveAdjust,
-                        'stamp' => $stamp,
-                        'pay_status' => $payStatus,
-                        'emp_status' => $getEmployee->as_status,
-                        'total_payable' => $totalPayable,
-                        'cash_payable' => $cashPayable,
-                        'bank_payable' => $bankPayable,
-                        'tds' => $tds,
-                        'roaster_status' => $getEmployee->shift_roaster_status
-                    ];
-
-                    
-                }
-            }
-            return $salary;
-
-        } catch (\Exception $e) {
-            return $e->getMessage();
-            
-        }
     }
-    public function slaryjob()
-    {
-        $asId =19663; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
-        $year = 2021;
-        $month = '09';
-        $totalDay = 23;
-        return $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
-    }
-
     public function holidayRoasterUpload(){
         $data = '2021-08-15';
 
@@ -2489,21 +2249,25 @@ class TestXYZController extends Controller
         // }
         return $a;
     }
-
+    
     public function checkNoData(){
         $getEmployee = DB::table('hr_as_basic_info')
         ->where('as_unit_id', 8)
         ->where('as_status', 1)
+        ->where('as_doj','<', '2021-05-18')
+        ->where('associate_id', '21A000535A')
         ->get();
-        $date = '2021-05-15';
+        $date = '2021-05-16';
+        $a = [];
         foreach($getEmployee as $emp){
-            $flag = 0;
-            $checkAtt = DB::table('hr_attendance_ceil')
+            $flag = 1;
+            $checkAtt = DB::table('hr_attendance_cew')
             ->where('as_id', $emp->as_id)
             ->where('in_date', $date)
             ->first();
-            if($checkAtt == ''){
-                $flag = 1;
+            if($checkAtt){
+                $flag = 0;
+                return 'att'.$emp->associate_id;
             }
             // 
             $getLeave = DB::table('hr_leave')
@@ -2512,13 +2276,24 @@ class TestXYZController extends Controller
             ->where('leave_to', '>=', $date)
             ->where('leave_status',1)
             ->first();
-            if($getLeave == ''){
-                $flag = 1;
+            if($getLeave){
+                $flag = 0;
+                return 'leave'.$emp->associate_id;
             }
 
             $getHoliday = HolidayRoaster::getHolidayYearMonthAsIdDateWise(2021, '05', $emp->associate_id, $date);
-            if($getHoliday != null && $getHoliday->remarks == 'Holiday'){
-                $flag = 1;
+            if($getHoliday){
+                return 'holi'.$emp->associate_id;
+                $flag = 0;
+            }
+            
+            $absent = DB::table('hr_absent')
+                        ->where('associate_id', $emp->associate_id)
+                        ->where('date', $date)
+                        ->first();
+            if($absent){
+                return $emp->associate_id;
+                $flag = 0;
             }
 
             if($flag == 0){
@@ -2528,11 +2303,10 @@ class TestXYZController extends Controller
 
         return $a;
     }
-
     public function unitTransfer(){
         $getData = [];
-        $unit = 5;
-        $location = 10;
+        $unit = 1;
+        $location = 6;
         $da = [];
         foreach($getData as $key=> $data){
             $associate = $key;
@@ -2577,14 +2351,14 @@ class TestXYZController extends Controller
         }
         return $da;
     }
-
+    
     public function attendanceEmployeeList()
     {
         $getatt = DB::table('hr_attendance_mbm AS a')
             ->leftJoin('hr_shift AS s', 'a.hr_shift_code', 's.hr_shift_code')
-            ->where('a.in_date', '2021-06-02')
+            ->where('a.in_date', '2021-06-03')
             ->whereNotNull('a.out_time')
-            ->where('a.out_time', '>', '2021-06-03 12:59:59')
+            ->where('a.out_time', '>', '2021-06-04 00:59:59')
             ->where('s.hr_shift_night_flag', 0)
             ->get();
         $getEmployee = DB::table('hr_as_basic_info')
@@ -2610,30 +2384,68 @@ class TestXYZController extends Controller
             );
         }
         return (new FastExcel(collect($d)))->download('Employee.xlsx');
-    }
-
-    public function lateCountUpdate(){
-        $getatt = DB::table('hr_attendance_cew AS a')
-            //->leftJoin('hr_shift AS s', 'a.hr_shift_code', 's.hr_shift_code')
-            ->where('a.late_status', 1)
-            ->whereBetween('a.in_date', ['2021-05-01', '2021-05-31'])
-            ->where('a.in_time', 'LIKE', '%04:%')
+        
+        $getatt = DB::table('hr_attendance_mbm AS a')
+            ->leftJoin('hr_as_basic_info AS b', 'a.as_id', 'b.as_id')
+            ->leftJoin('hr_shift AS s', 'a.hr_shift_code', 's.hr_shift_code')
+            ->whereBetween('a.in_date', ['2021-05-01', '2021-05-11'])
+            //->whereNotNull('a.out_time')
+            //->where('a.out_time', '>', '2021-06-03 00:59:59')
+            ->where('b.as_ot', 1)
+            ->where('s.hr_shift_night_flag', 0)
+            ->where('b.as_subsection_id', '!=', 108)
+            ->where('b.as_department_id','!=', 67 )
+            //->where('b.as_section_id', '!=', 124)
             ->get();
+        // $getEmployee = DB::table('hr_as_basic_info')
+        // ->whereIn('as_unit_id', [1,4,5])
+        // ->where('as_status', 1)
+        // ->get()
+        // ->keyBy('as_id');
+        $department = department_by_id();
+        $designation = designation_by_id();
+        $d = [];
+        foreach ($getatt as $att) {
+            
+            $d[] = array(
+                'Associate Id' => $att->associate_id,
+                'Oracle Id' => $att->as_oracle_code,
+                'Name' => $att->as_name,
+                'Designation' => $designation[$att->as_designation_id]['hr_designation_name']??'',
+                'Department' => $department[$att->as_department_id]['hr_department_name']??'',
+                'Employee Type' => $att->as_emp_type_id==3?'Worker':'Staff',
+                'Date' => $att->in_date,
+                'In Time' => $att->in_time,
+                'Out Time' =>$att->out_time,
+                'Shift' => $att->hr_shift_name
+                
+            );
+        }
+        return (new FastExcel(collect($d)))->download('Employee.xlsx');
+    }
+    
+    public function lateCountUpdate(){
+        $getatt = DB::table('hr_attendance_cew')
+            ->where('late_status', 1)
+            ->whereBetween('in_date', ['2021-05-01', '2021-05-31'])
+            ->where('in_time', 'LIKE', '%04:%')
+            ->update([
+                'late_status'=> 0
+            ]);
         return $getatt;
     }
-
     public function auditHistory()
     {
         $month = '05';
         $year = '2021';
-        $unit = 1;
+        $unitId = 1;
         $getEmployee = DB::table("hr_as_basic_info")
-        ->where('as_unit_id', $unit)
+        //->where('as_unit_id', $unitId)
         ->get()
         ->keyBy('as_id');
 
         $getAudit = DB::table('salary_audit_individual')
-        ->where('unit_id', $unit)
+        //->where('unit_id', $unitId)
         ->where('month', $month)
         ->where('year', $year)
         ->get();
@@ -2651,202 +2463,15 @@ class TestXYZController extends Controller
                 'Designation' => $designation[$emp->as_designation_id]['hr_designation_name']??'',
                 'Department' => $department[$emp->as_department_id]['hr_department_name']??'',
                 'Unit' => $unit[$emp->as_unit_id]['hr_unit_name']??'',
-                'Audited' => $getEmployee[$att->audit_by]->as_name??''
+                'Year' => $year,
+                'Month' => $month
             );
         }
-        $file = 'Salary Audit History - ('.$unit[$emp->as_unit_id]['hr_unit_short_name']??''.' - '.$year.'-'.$month.')';
+        $unitName = $unit[$unitId]['hr_unit_short_name']??'';
+        $file = 'Salary Audit History - ('.$year.'-'.$month.')';
         return (new FastExcel(collect($d)))->download($file.'.xlsx');
     }
-
-    public function incentiveBonus($value='')
-    {
-        $getData = [];
-        // $getEmployee = DB::table('hr_as_basic_info')
-        // ->whereIn('as_unit_id', [1,4,5])
-        // ->get()
-        // ->keyBy('associate_id');
-        $d = [];
-        $ud = [];
-        foreach($getData as $data){
-            $employee = $getEmployee[$data['id']]??'';
-            $associate_id = $getEmployee[$data['id']]??'';
-            if($associate_id != '' && $associate_id != null){
-                $d[] = [
-                    'as_id' => $employee->as_id,
-                    'date' => date('Y-m-d', strtotime($data['date'])),
-                    'amount' => $data['amount'],
-                    'line_id' => $data['Lineno']
-                ];
-            }else{
-                $ud[] = $data;
-            }
-        }
-        return $d;
-        if(count($d) > 0){
-            $chunk = collect($d)->chunk(200);
-            foreach ($chunk as $key => $n) {        
-                DB::table('hr_incentive_bonus')->insertOrIgnore(collect($n)->toArray());
-            }
-        }
-        return ($ud);
-        return count($d);
-    }
-    public function incentiveBonusAql($value='')
-    {
-        $getData = array(
-            0 => array('ID' => '1309', 'amount' => '40'),
-        );
-        $d = [];
-        $ud = [];
-        foreach($getData as $data){
-            $query = DB::table('hr_as_basic_info')
-            ->where('as_unit_id', 3);
-            if(strlen($data['ID']) > 4){
-                $query->where('associate_id', 'LIKE', '%'.$data['ID'].'%');
-            }else{
-                $query->where('as_oracle_code', 'LIKE', '%'.$data['ID'].'%');
-            }
-            $employee = $query->first();
-            dd($employee);
-            $date = '2021-08-11';
-            $line = 'A07';
-            if($employee != '' && $employee->as_id != '' && $data['amount'] != ''){
-                $d[] = [
-                    'as_id' => $employee->as_id,
-                    'date' => date('Y-m-d', strtotime($date)),
-                    'amount' => $data['amount'],
-                    'line_id' => $line
-                ];
-            }else{
-                $ud[] = $data;
-            }
-        }
-        return $ud;
-        if(count($d) > 0){
-            $chunk = collect($d)->chunk(200);
-            foreach ($chunk as $key => $n) {        
-                DB::table('hr_incentive_bonus')->insertOrIgnore(collect($n)->toArray());
-            }
-        }
-        return ($ud);
-        return count($d);
-    }
-
-    public function workingWorkReport()
-    {
-        //         $day = date('w');
-        // echo $week_start = date('m-d-Y', strtotime('-'.$day.' days')); echo " ";
-        // echo $week_end = date('m-d-Y', strtotime('+'.(6-$day).' days'));
-        // exit;
-
-                
-            
-        $en = CarbonImmutable::now()->locale('en_US');
-        $ar = CarbonImmutable::now()->locale('ar');
-
-
-        // dd($en->firstWeekDay);                           // int(0)
-        // dd($en->lastWeekDay);                            // int(6)
-        // dd($en->startOfWeek()->format('Y-m-d H:i'));     // string(16) "2021-05-16 00:00"
-        // dd($en->endOfWeek()->format('Y-m-d H:i'));       // string(16) "2021-05-22 23:59"
-
-
-
-        // We still can force to use an other day as start/end of week
-        $start = $en->startOfWeek(Carbon::SATURDAY);
-        $end = $en->endOfWeek(Carbon::FRIDAY);
-        // dd($start->format('Y-m-d'));                 // string(16) "2021-05-18 00:00"
-        // var_dump($end->format('Y-m-d'));                   // string(16) "2021-05-24 23:59"
- 
-
-
-
-
-
-
-
-
-        $month = '03';
-        $year = '2021';
-        date_default_timezone_set('Asia/Dhaka');
-        $startDate = date('Y-m-d', strtotime($year.'-'.$month.'-01'));
-        $endDate = date('Y-m-t', strtotime($year.'-'.$month.'-01'));
-        // max working work 
-        // $getAtt = DB::table('hr_attendance_mbm AS m')
-        // ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
-        // ->join('hr_monthly_salary AS sa', 'b.associate_id', 'sa.as_id')
-        // ->join('hr_shift AS s', 's.hr_shift_code', 'm.hr_shift_code')
-        // ->select('m.as_id', 'b.associate_id', 'b.as_name', DB::raw('count(*) as total'), DB::raw('sum((TIMESTAMPDIFF(minute, concat(in_date," ",hr_shift_start_time), out_time) - s.hr_shift_break_time) / 60) as groupHourDuration'))
-        // ->whereBetween('m.in_date', [$startDate, $endDate])
-        // ->where('sa.month', $month)
-        // ->where('sa.year', $year)
-        // ->where('sa.ot_status', 1)
-        // ->orderBy('groupHourDuration', 'desc')
-        // ->groupBy('m.as_id')
-        // ->get()
-        // // ->max('groupHourDuration');
-        // ->where('associate_id', '', '21D111214N');
-        // dd($getAtt);
-
-        // weekly
-        $getAtt = DB::table('hr_attendance_mbm AS m')
-        ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
-        ->join('hr_monthly_salary AS sa', 'b.associate_id', 'sa.as_id')
-        ->join('hr_shift AS s', 's.hr_shift_code', 'm.hr_shift_code')
-        ->select('m.as_id', 'm.in_date', DB::raw('((TIMESTAMPDIFF(minute, in_time, out_time) - s.hr_shift_break_time) / 60) as groupHourDuration'))
-        ->whereBetween('m.in_date', [$startDate, $endDate])
-        ->where('sa.month', $month)
-        ->where('sa.year', $year)
-        ->where('sa.ot_status', 1)
-        ->orderBy('groupHourDuration', 'desc')
-        ->get()
-        ->groupBy(function($date) {
-            return Carbon::parse($date->in_date)->format('W');
-        })->map(function($q){
-            return collect($q)->sum('groupHourDuration');
-        });
-        dd($getAtt);
-        // $getAtt = DB::table('hr_attendance_mbm AS m')
-        // ->join('hr_shift AS s', 's.hr_shift_code', 'm.hr_shift_code')
-        // ->select('as_id', 'in_date', DB::raw('((TIMESTAMPDIFF(minute, in_time, out_time) - s.hr_shift_break_time) / 60) as groupHourDuration'))
-        // ->whereBetween('m.in_date', [$startDate, $endDate])
-        // ->orderBy('groupHourDuration', 'desc')
-        // ->get()
-        // ->groupBy(function($date) {
-        //     return Carbon::parse($date->in_date)->format('W');
-        // })->map(function($q){
-        //     return collect($q)->groupBy('as_id')
-        //             ->map(function($p){
-        //                 return $p->sum('groupHourDuration');
-        //             })
-        //             ->filter(function($w){
-        //                 return $w > 72;
-        //             })->count();
-        // });
-        //->where('groupHourDuration', '>', 72);
-        
-        
-        // monthly done
-        $getAtt = DB::table('hr_attendance_mbm AS m')
-        ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
-        ->join('hr_monthly_salary AS sa', 'b.associate_id', 'sa.as_id')
-        ->join('hr_shift AS s', 's.hr_shift_code', 'm.hr_shift_code')
-        ->select('m.as_id' , DB::raw('count(*) as total'), DB::raw('sum((TIMESTAMPDIFF(minute, in_time, out_time) - s.hr_shift_break_time) / 60) as groupHourDuration'))
-        ->whereBetween('m.in_date', [$startDate, $endDate])
-        ->where('sa.month', $month)
-        ->where('sa.year', $year)
-        ->where('sa.ot_status', 1)
-        ->orderBy('groupHourDuration', 'desc')
-        ->groupBy('m.as_id')
-        ->get()
-        ->where('groupHourDuration', '>', 260);
-        // $d = collect($getAtt)->map(function($q){
-
-        // });
-
-        dd($getAtt);
-    }
-
+    
     public function manualLateRemove()
     {
         $startDate = '2021-06-01';
@@ -2858,15 +2483,14 @@ class TestXYZController extends Controller
         ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
         ->join('hr_monthly_salary AS sa', 'b.associate_id', 'sa.as_id')
         ->join('hr_shift AS s', 's.hr_shift_code', 'm.hr_shift_code')
-        ->select('m.*', 's.hr_shift_start_time')
+        ->select('m.*', 's.hr_shift_start_time', 's.hr_shift_night_flag', 'sa.ot_status')
         ->whereBetween('m.in_date', [$startDate, $endDate])
         ->where('s.hr_shift_night_flag', 0)
         ->where('m.late_status', 1)
-        ->where('sa.month', $month)
-        ->where('sa.year', $year)
         ->where('sa.ot_status', 1)
         ->get();
         $d = [];
+        return $getAtt;
         foreach ($getAtt as $v) {
             
             DB::table('hr_attendance_mbm')
@@ -2886,9 +2510,9 @@ class TestXYZController extends Controller
     }
     public function manualInPunch()
     {
-        $startDate = '2021-06-01';
-        $endDate = '2021-06-30';
-        $month = '06';
+        $startDate = '2021-10-16';
+        $endDate = '2021-10-31';
+        $month = '10';
         $year = 2021;
         $tb = 'hr_attendance_mbm';
         $getAtt = DB::table('hr_attendance_mbm AS m')
@@ -2904,7 +2528,9 @@ class TestXYZController extends Controller
         ->where('sa.month', $month)
         ->where('sa.year', $year)
         ->where('sa.ot_status', 1)
+        ->whereNotIn('b.as_subsection_id', [185,108])
         ->get();
+        //return $getAtt;
         $d = [];
         foreach ($getAtt as $v) {
             $inDate = $v->in_date.' '.$v->hr_shift_start_time;
@@ -2926,7 +2552,48 @@ class TestXYZController extends Controller
         }
         return $d;
     }
-
+    
+    public function incentiveBonusAql($value='')
+    {
+        $getData = [];
+        $d = [];
+        $ud = [];
+        foreach($getData as $data){
+            $query = DB::table('hr_as_basic_info')
+            ->where('as_unit_id', 3)
+            ->where('as_status', 1);
+            if(strlen($data['ID']) > 4){
+                $query->where('associate_id', 'LIKE', '%'.$data['ID'].'%');
+            }else{
+                $query->where('as_oracle_code', 'LIKE', '%'.$data['ID'].'%');
+            }
+            $employee = $query->first();
+            
+            $date = '2021-07-10';
+            $line = 'A04';
+            $amount = $data['10-Jul'];
+            if($employee != '' && $employee->as_id != '' && $amount != ''){
+                $d[] = [
+                    'as_id' => $employee->as_id,
+                    'date' => date('Y-m-d', strtotime($date)),
+                    'amount' => $amount,
+                    'line_id' => $line
+                ];
+            }else{
+                $ud[] = $data;
+            }
+        }
+        //return $ud;
+        if(count($d) > 0){
+            $chunk = collect($d)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_incentive_bonus')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        return ($ud);
+        return count($d);
+    }
+    
     public function inactiveEmpSalaryRemove()
     {
         $getEmployee = DB::table('hr_as_basic_info')
@@ -2936,63 +2603,19 @@ class TestXYZController extends Controller
         $year = '2021';
         $d = [];
         foreach($getEmployee as $emp){
-            $d[] = DB::table('hr_monthly_salary')
+            $b = DB::table('hr_monthly_salary')
             ->where('month', $month)
             ->where('year', $year)
             ->where('as_id', $emp->associate_id)
             ->where('emp_status', 1)
             ->get();
+            if(count($b) > 0){
+                $d[] = $b;
+            }
         }
 
         return $d;
     }
-
-    public function attendanceDateTime($value='')
-    {
-        $getData = [];
-        $re = [];
-        foreach($getData as $data){
-            $l = explode(',', $data);
-            // 3,4
-            $date = date('Y-m-d H:i:s', strtotime('-9 hour', strtotime($l[3].' '.$l[4])));
-            $nDate = date('Y/m/d', strtotime($date));
-            $nTime = date('H:i:s', strtotime($date));
-            $re[] = ',,'.$l[2].','.$nDate.','.$nTime;
-
-        }
-        return $re;
-    }
-
-    public function defaultPunch()
-    {
-        $getData = [];
-        $re = [];
-        foreach($getData as $data){
-            $as_info = Employee::where('as_rfid_code', $data)->first();
-            $today = date('Y-m-d', strtotime('2021-08-01'));
-            $getShift = $this->shiftRepository->getEmployeeShiftByDate($as_info->associate_id, $today);
-
-            $shift = $getShift->time;
-            $shift_start_time   = $shift->hr_shift_start_time;
-            $intime = date('Y-m-d H:i:s', strtotime('-5 minute', strtotime($today.' '.$shift_start_time)));
-            $nDate = date('Y/m/d', strtotime($intime));
-            $nTime = date('H:i:s', strtotime($intime));
-            $re[] = ',,'.$data.','.$nDate.','.$nTime;
-            // $tableName = get_att_table($as_info->as_unit_id);
-            // DB::table($tableName)->insertOrIgnore([
-            //     'as_id' => $as_info->as_id,
-            //     'in_date' => $today,
-            //     'remarks' => 'BM',
-            //     'in_time' => $intime,
-            //     'late_status' => 0,
-            //     'hr_shift_code' => $shift->hr_shift_code,
-            //     'in_unit' => $as_info->as_unit_id
-            // ]);
-            // DB::table('hr_absent')->where('associate_id', $as_info->associate_id)->where('date', $today)->delete();
-        }
-        return $re;
-    }
-
     public function holidayEntry()
     {
         $getEmployee = DB::table('hr_as_basic_info')
@@ -3063,7 +2686,6 @@ class TestXYZController extends Controller
         }
         return 'success';
     }
-
     public function holidayRosterEntry()
     {
         $getEmployee = DB::table('hr_as_basic_info')
@@ -3166,179 +2788,78 @@ class TestXYZController extends Controller
         }
         return $d;
     }
+    public function absentListBeforeHoliday()
+    {
+        $getEmployee = DB::table('hr_as_basic_info')
+        ->whereIn('as_unit_id', [2])
+        ->where('as_location', 7)
+        // ->where('as_department_id', '!=', 67)
+        // ->where('as_subsection_id', '!=', 108)
+        ->where('as_status', 1)
+        ->get()
+        ->keyBy('associate_id');
 
+        $getData = [];
+        $d = [];
+        foreach($getData as $key=> $value){
+            if(isset($getEmployee[$key])){
+                $date = date('Y-m-d', strtotime('-1 days',strtotime($value['Leave Date'])));
+                
+                $a = DB::table('hr_absent')
+                    ->where('associate_id', $getEmployee[$key]->associate_id)
+                    ->where('date', $date)
+                    ->first();
+                if($a != null){
+                    $d[] = [
+                        'Name' => $getEmployee[$key]->as_name,
+                        'Associate id' => $getEmployee[$key]->associate_id,
+                        'Date' => $date
+                        ];
+                }
+               
+                
+            }
+            
+        }
+        return (new FastExcel(collect($d)))->download('absent.xlsx');
+        return $d;
+    }
+    
     public function designationGradeUpdate()
     {
-        $getData = [
-            'CLEANER',
-            'COOK',
-            'DRIVER',
-            'JUNIOR SECURITY GUARD',
-            'JUNIOR WELFARE OFFICER',
-            'JUNIOR OFFICER',
-            'MEDICAL ASSISTANT',
-            'MESSENGER',
-            'NURSE',
-            'OFFICE ASSISTANT',
-            'PAINTER',
-            'SECURITY GUARD',
-            'SENIOR WELFARE OFFICER',
-            'SWEEPER',
-            'WELFARE OFFICER',
-            'ASSISTANT',
-            'MANAGEMENT TRAINEE',
-            'JUNIOR EXECUTIVE',
-            'EXECUTIVE',
-            'OFFICER',
-            'SENIOR EXECUTIVE',
-            'SENIOR OFFICER',
-            'ASSISTANT MANAGER',
-            'DEPUTY MANAGER',
-            'MANAGER',
-            'SENIOR MANAGER',
-            'ASSISTANT GENERAL MANAGER',
-            'DEPUTY GENERAL MANAGER',
-            'GENERAL MANAGER',
-            'SENIOR GENERAL MANAGER',
-            'ASSISTANT VICE PRESIDENT',
-            'CHIEF OPERATING OFFICER',
-            'CHIEF EXECUTIVE OFFICER',
-            'ASSISTANT MANAGING DIRECTOR',
-            'STORE ASSISTANT',
-            'BABY SITTER',
-            'CAREGIVER',
-            'FORK LIFT OPERATOR',
-            'PHOTOCOPY MACHINE OPERATOR',
-            'PRODUCTION REPORTER',
-            'SENIOR CUTTERMAN',
-            'SENIOR IRONMAN',
-            'SENIOR OPERATOR',
-            'SENIOR QUALITY INSPECTOR',
-            'SENIOR SAMPLEMAN',
-            'SENIOR SPOTMAN',
-            'ASSISTANT ETP OPERATOR',
-            'ASSISTANT LIFT OPERATOR',
-            'ASSISTANT PRODUCTION REPORTER',
-            'AUTO SPREADER',
-            'BUNDLINGMAN',
-            'CANTEEN BOY',
-            'CHECKER',
-            'CUTTERMAN',
-            'DISTRIBUTOR',
-            'FOLDINGMAN',
-            'GARDENER',
-            'INPUTMAN',
-            'IRONMAN',
-            'ISSUEMAN',
-            'LOADER',
-            'NEEDLEMAN',
-            'NUMBERINGMAN',
-            'OPERATOR',
-            'ORDINARY ELECTRICIAN',
-            'PACKINGMAN',
-            'PEON',
-            'POLYMAN',
-            'PRINTER',
-            'QUALITY INSPECTOR',
-            'SAMPLEMAN',
-            'SCISSORMAN',
-            'SPOTMAN',
-            'TAGMAN',
-            'JUNIOR BUNDLINGMAN',
-            'JUNIOR CUTTERMAN',
-            'JUNIOR DISTRIBUTOR',
-            'JUNIOR FOLDINGMAN',
-            'JUNIOR INPUTMAN',
-            'JUNIOR IRONMAN',
-            'JUNIOR LAYMAN',
-            'JUNIOR NIDDLEMAN',
-            'JUNIOR NUMBERINGMAN',
-            'JUNIOR OPERATOR',
-            'JUNIOR PACKER',
-            'JUNIOR QUALITY INSPECTOR',
-            'JUNIOR SAMPLEMAN',
-            'JUNIOR SCISSORMAN',
-            'JUNIOR SPOTMAN',
-            'JUNIOR TAGMAN',
-            'ORDENARY SAMPLE MAN',
-            'ORDINARY BUNDLINGMAN',
-            'ORDINARY CUTTERMAN',
-            'ORDINARY FOLDINGMAN',
-            'ORDINARY INPUTMAN',
-            'ORDINARY IRONMAN',
-            'ORDINARY LAYMAN',
-            'ORDINARY MARKERMAN',
-            'ORDINARY NEEDLEMAN',
-            'ORDINARY NUMBERINGMAN',
-            'ORDINARY OPERATOR',
-            'ORDINARY PACKER',
-            'ORDINARY POLYMAN',
-            'ORDINARY PRINTER',
-            'ORDINARY QUALITY INSPECTOR',
-            'ORDINARY RECEIVEMAN',
-            'ORDINARY SCISSORMAN',
-            'ORDINARY SHADEMAN',
-            'ORDINARY SPOTMAN',
-            'ORDINARY TAGMAN',
-            'ASSISTANT PRINTER',
-            'LINE IRONMAN'
-        ];
+        
+        $getData = [];
         $getDesignation = DB::table('hr_designation')
         ->whereNotIn('hr_designation_name', $getData)
         ->update(['hr_designation_status'=> 0]);
         // ->get();
         dd($getDesignation);
+        
         $getData = [];
         $r = [];
         $m = [];
         foreach($getData as $d){
             $getDesignation = DB::table("hr_designation")
             ->where('hr_designation_name', $d['CORRECTED DESIGNATION'])
-            ->first();
-            if($getDesignation != null){
-                $r[] = $d;
-            }else{
-                $m[] = $d;
-            }
+            ->update(['hr_designation_grade'=>$d['Grade']]);
+            // ->first();
+            // if($getDesignation != null){
+            //     $r[] = $d;
+            // }else{
+            //     $m[] = $d;
+            // }
         }
         return $m;
     }
-
+    
     public function employeeDesignationUpdate()
     {
+        
         $getEmployee = DB::table('hr_as_basic_info AS b')
         ->whereIn('b.associate_id', [])
         ->pluck('as_id', 'associate_id');
         // return $getEmployee;
-        $getDesignation = array(
-            '17E065067K' => array('designation' => 'DELIVERY MAN'),
-            '18L065064K' => array('designation' => 'DELIVERY MAN'),
-            '20K000529A' => array('designation' => 'DELIVERY MAN'),
-            '17D101418N' => array('designation' => 'DESIGNER'),
-            '21C700686P' => array('designation' => 'DYEING INCHARGE'),
-            '16M101437N' => array('designation' => 'DYING SHIFT INCHARGE'),
-            '20K075136L' => array('designation' => 'ECR'),
-            '15M101463N' => array('designation' => 'INCHARGE'),
-            '21D111550N' => array('designation' => 'INCHARGE'),
-            '17M101444N' => array('designation' => 'INCHARGE'),
-            '21C111132N' => array('designation' => 'LAB TECHNICIAN'),
-            '21D111551N' => array('designation' => 'LAB TECHNICIAN'),
-            '19A101417N' => array('designation' => 'LAB TECHNICIAN'),
-            '19G101540N' => array('designation' => 'ORDINARY QUALITY INSPECTOR'),
-            '15K101454N' => array('designation' => 'QUALITY IN CHARGE'),
-            '16D101399N' => array('designation' => 'SENIOR INCHARGE'),
-            '20A109513N' => array('designation' => 'SENIOR INCHARGE'),
-            '21A700607P' => array('designation' => 'SENIOR INCHARGE'),
-            '16D101407N' => array('designation' => 'SENIOR INCHARGE'),
-            '16K101440N' => array('designation' => 'SHIFT INCHARGE (DRY PRC)'),
-            '16A101464N' => array('designation' => 'SR. SHIFT INCHARGE'),
-            '20L700617P' => array('designation' => 'SR. SUPERVISOR'),
-            '17A065036K' => array('designation' => 'SR. SUPERVISOR'),
-            '17A065038K' => array('designation' => 'SR. SUPERVISOR'),
-            '17B065042K' => array('designation' => 'SR. SUPERVISOR'),
-            '17D065044K' => array('designation' => 'SR. SUPERVISOR'),
-            '20M109488N' => array('designation' => 'SUPERVISOR')
-        );
+        $getDesignation = [];
         $d = [];
         foreach($getEmployee as $key => $emp){
             $designation = DB::table('hr_designation')
@@ -3351,7 +2872,7 @@ class TestXYZController extends Controller
             }
         }
         return $d;
-        return "success";
+        
         $getDesignationD = [];
         
         $getEmployee = DB::table('hr_as_basic_info AS b')
@@ -3360,9 +2881,10 @@ class TestXYZController extends Controller
         ->where('d.hr_designation_status', 0)
         ->get();
         //->limit(10)->get();
-        dd($getEmployee);
+        //return ($getEmployee);
+        $m = [];
         foreach($getEmployee as $emp){
-            if($getDesignationD[$emp->hr_designation_name]){
+            if(isset($getDesignationD[$emp->hr_designation_name])){
                 $designation = DB::table('hr_designation')
                 ->where('hr_designation_name', $getDesignationD[$emp->hr_designation_name]['new_des'])
                 ->pluck('hr_designation_id')
@@ -3371,10 +2893,11 @@ class TestXYZController extends Controller
                     DB::table('hr_as_basic_info')->where('as_id', $emp->as_id)->update(['as_designation_id'=>$designation]);
                 }
 
+            }else{
+                $m[] = $emp->as_id;
             }
         }
-        return 'success';
-        
+        return count($m);
         $getData = [];
         $getEmployee = DB::table('hr_as_basic_info')
         ->select('as_id', 'associate_id', 'as_designation_id')
@@ -3388,28 +2911,28 @@ class TestXYZController extends Controller
             ->pluck('hr_designation_id')
             ->first()??'';
             if($designation != ''){
-                $dd[] = $designation;
-                // DB::table('hr_as_basic_info')
-                // ->where('associate_id', $d['Associate ID'])
-                // ->update(['as_designation_id'=>$designation]);
+                //$dd[] = $designation;
+                DB::table('hr_as_basic_info')
+                ->where('associate_id', $d['Associate ID'])
+                ->update(['as_designation_id'=>$designation]);
             }else{
                 $m[] = $d['CORRECTED DESIGNATION'];
             }
         }
-        return $dd;
+        return $m;
     }
-
+    
     public function empAbsentStart()
     {
         $getData = [];
         
         $getAtt = DB::table('hr_attendance_aql AS m')
-        ->select('m.*', 'b.associate_id', 'b.as_department_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_oracle_code', 'b.as_name', 'b.as_designation_id')
+        ->select('m.*', 'b.associate_id', 'b.as_department_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_oracle_code', 'b.as_name', 'b.as_designation_id', DB::raw('max(m.in_date) AS max_date'))
         ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
         ->whereIn('b.associate_id', $getData)
         ->where('m.in_date', '>', '2021-07-31')
+        ->orderBy(DB::raw('max(m.in_date)'), 'desc')
         ->groupBy('m.as_id')
-        ->orderBy('m.in_date', 'desc')
         ->get();
 
         $designation = designation_by_id();
@@ -3430,171 +2953,65 @@ class TestXYZController extends Controller
                 'Department' => $department[$emp->as_department_id]['hr_department_name']??'',
                 'Section' => $section[$emp->as_section_id]['hr_section_name'],
                 'Sub section' => $subSection[$emp->as_subsection_id]['hr_subsec_name'],
-                'Last Present Date' => $emp->in_date
+                'Last Present Date' => $emp->max_date
             );
         }
         return (new FastExcel(collect($d)))->download('last present list.xlsx');
 
     }
-
-    public function bankRoutingNumer()
-    {
-        $getData = [];
-        $b = [];
-        foreach($getData as $d){
-            $b = [
-                'bank_id' => 3,
-                'branch_code' => $d['DBBL Branch Code'],
-                'branch_name' => $d['Branch Name'], 
-                'routing_no' => $d['Routing Number']
-            ];
-            // DB::table('bank_branch')->updateOrInsert(
-            //     [
-            //         'bank_id' => 3,
-            //         'branch_code' => $d['DBBL Branch Code']
-            //     ],
-            //     [
-            //         'branch_name' => $d['Branch Name'], 
-            //         'routing_no' => $d['Routing Number']
-            //     ]
-            // );
-
-
+    
+    public function desUpdateEmp(){
+        $getValue = [];
+        
+        foreach($getValue as $key => $value){
+            $designation = DB::table('hr_designation')
+                ->where('hr_designation_name', $value['designation'])
+                ->pluck('hr_designation_id')
+                ->first()??'';
+                if($designation != ''){
+                    DB::table('hr_as_basic_info')->where('associate_id', $key)->update(['as_designation_id'=>$designation]);
+                }
         }
-
-        // DB::table('bank_branch')->insertOrIgnore($b);
-
-
+        
+        return 'success';
     }
-
+    
     public function benefitCheck($value='')
     {
         $get = DB::table('hr_benefits as ben')
         ->join('hr_as_basic_info as b', 'ben.ben_as_id', 'b.associate_id')
         ->where('b.as_ot', 1)
-        ->whereNotNull('ben.bank_no')
+        ->where('b.as_doj', '>', '2021-07-31')
+        //->whereIn('b.as_unit_id', [1,4,5])
+        ->where('ben.bank_name', 'dbbl')
+        // ->update([
+        //         'bank_no' => '',
+        //         'bank_name' => ''
+        //     ]);
         ->get();
         return $get;
     }
-
+    
     public function attRemove($value='')
     {
-        $get = DB::table('hr_attendance_aql AS m')
+        $get = DB::table('hr_attendance_ceil AS m')
         ->join('hr_as_basic_info AS b', 'm.as_id', 'b.as_id')
         ->where('b.as_subsection_id', '!=', 108)
-        ->where('m.in_date', '2021-08-15')
-        ->get();
+        ->whereIn('m.in_date', ['2021-08-06', '2021-08-13', '2021-08-20', '2021-08-27'])
+        ->delete();
         return $get;
     }
-
-    public function salaryRemoveAndStatusChange($value='')
-    {
-        // $getEmployee = DB::table('hr_as_basic_info')
-        // ->where('')
-    }
-
-    public function otFastivalPayment()
-    {
-
-        $getAtt = DB::table('hr_attendance_mbm as m')
-        ->select('b.as_id', 'b.as_name', 'b.associate_id', 'b.shift_roaster_status', 'b.as_ot', 'b.as_unit_id', 'm.in_date')
-        ->join('hr_as_basic_info as b', 'm.as_id', 'b.as_id')
-        ->whereIn('b.as_unit_id', [1,4,5])
-        ->where('b.as_status', 1)
-        ->where('b.as_ot', 1)
-        ->get();
-
-        $getEmployee = DB::table('hr_as_basic_info')
-        ->select('as_id', 'as_name', 'associate_id', 'shift_roaster_status', 'as_ot', 'as_unit_id')
-        ->whereIn('as_unit_id', [1,4,5])
-        ->where('as_status', 1)
-        ->where('as_ot', 1)
-        ->get();
-        return $getEmployee;
-
-
-        $date = '2021-07-20';
-        $month =  date('m', strtotime($date));
-        $year  = date('Y', strtotime($date));
-        $gr = 2;
-        $day_count = cal_days_in_month(CAL_GREGORIAN,$month,$year);
-        
-        $ex = DB::table('hr_salary_adjust_details as d')
-                    ->select(DB::raw('concat(m.associate_id,d.date) as d'), 'd.amount')
-                    ->leftJoin('hr_salary_adjust_master as m', 'm.id','d.salary_adjust_master_id')
-                    ->where('m.month', date('n', strtotime($date)))
-                    ->where('d.type', 2)
-                    ->get()
-                    ->pluck('amount','d');
-        
-        
-        $data = DB::table('hr_attendance_mbm as a')
-                 ->select(
-                    'b.as_id','b.associate_id','b.as_unit_id', 
-                    DB::raw('ben.ben_current_salary/'.$day_count.' as gs')
-                )
-                 ->leftJoin('hr_as_basic_info as b', 'b.as_id', 'a.as_id')
-                 //->leftJoin('holiday_roaster as h', 'h.as_id', 'b.associate_id')
-                 ->leftJoin('hr_benefits as ben', 'ben.ben_as_id', 'b.associate_id')
-                 //->whereIn('b.associate_id',['19C101174N'])
-                 ->where('b.as_subsection_id',108)
-                 //->where('h.remarks','OT')
-                 //->where('b.as_ot',1)
-                 //->where('b.shift_roaster_status', 0)
-                 //->where('b.as_doj','>','2021-05-17')
-                 ->whereIn('b.as_unit_id',[1,4,5])
-                 ->where('a.in_date', $date)
-                 //->where('h.date', $date)
-                 ->get();
-                 
-                 
-                 
-        //return count($data); 
-        $chk = [];
-        foreach($data as $d){
-            $tableName = get_att_table($d->as_unit_id);
-            
-            if(isset($ex[$d->associate_id.$date])){
-                
-            }else{
-               $chk[] =  $d->associate_id.$date;
-            
-                $master = SalaryAdjustMaster::firstOrNew([
-                    'associate_id' => $d->associate_id,
-                    'month' => $month,
-                    'year' => $year
-                ]);
-                $master->save();
-
-                $detail = new SalaryAdjustDetails();
-                $detail->salary_adjust_master_id = $master->id;
-                $detail->date                    = $date;
-                $detail->amount                  = round($d->gs * $gr,2);
-                $detail->type                    = 2;
-                $detail->comment                 = '';
-                $detail->save();
-                
-                $queue = (new ProcessUnitWiseSalary($tableName, $month, $year, $d->as_id, $day_count))
-                    ->onQueue('salarygenerate')
-                    ->delay(Carbon::now()->addSeconds(2));
-                    dispatch($queue);
-            }
-        }
-        
-        return $chk;
-    }
-
+    
     public function getEmployee(Request $request)
     {
         
         try {
-            $query = Employee::select('as_id', 'as_name', 'as_unit_id', 'as_location', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_ot', 'as_status', 'as_oracle_code');
+            $query = Employee::select('as_id', 'as_name', 'as_unit_id', 'as_location', 'as_ot')->where('as_status',1);
 
             if(count($request->all()) > 0){
                 foreach ($request->all() as $key => $value) {
                     $values = explode(',', $value);
-                    $keys = trim($key);
-                    $query->whereIn($keys, $values);
+                    $query->whereIn($key, $values);
                 }
             }
             $getEmployee = $query->get();
@@ -3611,87 +3028,22 @@ class TestXYZController extends Controller
             ], 400);
         }
     }
-
-    public function getAttendance(Request $request)
-    {
-        
-        try {
-            $date = $request->date??date('Y-m-d');
-
-            $responseRequest = $request->only('as_id', 'associate_id', 'as_name', 'as_unit_id', 'as_location', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_ot', 'as_status', 'as_oracle_code');
-            $query = Employee::select('as_id', 'associate_id', 'as_name', 'as_unit_id', 'as_location', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_ot', 'as_status', 'as_oracle_code');
-            if(count($responseRequest) > 0){
-                foreach ($responseRequest as $key => $value) {
-                    $values = explode(',', $value);
-                    $keys = trim($key);
-                    $query->whereIn($keys, $values);
-                }
-            }
-            $getEmployee = $query->get()->keyBy('as_id');
-
-            // 
-            if(isset($request->as_unit_id)){
-                $units = explode(',', $request->as_unit_id);
-            }else{
-                $units = DB::table('hr_unit')->orderBy('hr_unit_name','DESC')->pluck('hr_unit_id');
-            }
-
-            $att = [];
-            foreach($units as $u){
-                $tableName = get_att_table($u);
-                $d = DB::table($tableName)
-                ->select('as_id', 'in_date', 'in_time', 'out_time')
-                ->where('in_date', $date)
-                ->get()->toArray();
-                if(count($d) > 0){
-                    if(count($att) > 0){
-                        $att = array_merge($att, $d);
-                    }else{
-                        $att = $d;
-                    }
-                }
-            }
-            $getData = collect($att)->map(function($q) use ($getEmployee){
-                $emp = $getEmployee[$q->as_id]??'';
-                if($emp != ''){
-                    $q->associate_id = $emp->associate_id;
-                    $q->as_name = $emp->as_name;
-                    $q->as_unit_id = $emp->as_unit_id;
-                    $q->as_location = $emp->as_location;
-                    unset($q->as_id);
-                    return $q;
-                }
-            });
-            $getData = array_filter($getData->toArray());
-
-            return response()->json([
-                    'success' => true,
-                    'data' => $getData
-                ], 200);
-            
-        } catch (\Exception $e) {
-            $bug = $e->getMessage();
-            return response()->json([
-                'success' => false,
-                'message' => 'Sorry, '.$bug
-            ], 400);
-        }
-    }
-
+    
     public function getExtraGrossList(){
         $getData = DB::table('hr_salary_adjust_master AS m')
-        ->select('m.associate_id', 'b.as_status', 'm.month', 'm.year', 'd.date', 'd.amount', 'b.as_unit_id', 'b.as_id')
+        ->select('m.associate_id', 'b.as_status', 'm.month', 'm.year', 'd.date', 'd.amount', 'b.as_unit_id')
         ->join('hr_as_basic_info AS b', 'm.associate_id', 'b.associate_id')
         ->join('hr_salary_adjust_details AS d', 'm.id', 'd.salary_adjust_master_id')
-        ->where('m.month', '09')
-        ->where('m.year', '2021')
+        ->where('m.month', '11')
+        ->where('m.year', 2021)
+        ->where('b.as_status', 1)
+        ->where('d.type', 2)
         ->whereIn('b.as_unit_id', [1,4,5])
         ->get();
         $d = [];
         foreach ($getData as $data) {
             
             $d[] = array(
-                'As Id' => $data->as_id,
                 'Associate Id' => $data->associate_id,
                 'Date' => $data->date,
                 'amount' => $data->amount,
@@ -3702,14 +3054,15 @@ class TestXYZController extends Controller
 
         return $getData;
     }
-
+    
     public function getExtraGrossAttCheck(){
         $getData = DB::table('hr_salary_adjust_master AS m')
         ->select('m.associate_id', 'b.as_status', 'm.month', 'm.year', 'd.date', 'd.amount', 'b.as_unit_id', 'b.as_id')
         ->join('hr_as_basic_info AS b', 'm.associate_id', 'b.associate_id')
         ->join('hr_salary_adjust_details AS d', 'm.id', 'd.salary_adjust_master_id')
-        ->where('m.month', '09')
+        ->where('m.month', '10')
         ->where('m.year', '2021')
+        ->where('d.type', 2)
         ->whereIn('b.as_unit_id', [1,4,5])
         ->get();
         $d = [];
@@ -3723,45 +3076,27 @@ class TestXYZController extends Controller
             //     'Status' => $data->as_status,
             // );
             $a = DB::table('hr_attendance_mbm')
+            ->select('id')
             ->where('as_id', $data->as_id)
             ->where('in_date', $data->date)
             ->first();
             if($a == null) {
-                $d[] = array(
-                    'As Id' => $data->as_id,
-                    'Associate Id' => $data->associate_id,
-                    'Date' => $data->date,
-                    'amount' => $data->amount,
-                    'Status' => $data->as_status,
-                );
+                // $d[] = array(
+                //     'As Id' => $data->as_id,
+                //     'Associate Id' => $data->associate_id,
+                //     'Date' => $data->date,
+                //     'amount' => $data->amount,
+                //     'Status' => $data->as_status,
+                // );
+                $d[] = $data;
             }
         }
+        return $d;
         return (new FastExcel(collect($d)))->download('extra payment issue.xlsx');
 
         return $getData;
     }
-
-    public function logFileDownloadAndRead($value='')
-    {
-        // $directory = 'assets/file/'.date("Y").'/'.date("m").'/'.date("d").'/';
-        // //If the directory doesn't already exists.
-        // if(!is_dir($directory)){
-        //     //Create our directory.
-        //     mkdir($directory, 755, true);
-        // }
-
-        $data = json_encode(['Element 1','Element 2','Element 3','Element 4','Element 5']);
-        $file = time() .rand(). '_file.text';
-        $destinationPath=public_path()."/upload/";
-        if (!is_dir($destinationPath)) {  mkdir($destinationPath,0777,true);  }
-
-        File::put($destinationPath.$file,$data);
-        
-        return "success";
-
-
-    }
-
+    
     public function extraGrossAmount($value='')
     {
         $getEmployee = DB::table('hr_as_basic_info')
@@ -3789,7 +3124,7 @@ class TestXYZController extends Controller
 
         return 'success';
     }
-
+    
     public function specialOTCheck()
     {
         $getAtt = DB::table('hr_att_special')
@@ -3804,7 +3139,6 @@ class TestXYZController extends Controller
 
         return $getAtt;
     }
-
     public function specialOTCheckAbsent()
     {
         $getAtt = DB::table('hr_att_special')
@@ -3812,7 +3146,7 @@ class TestXYZController extends Controller
         ->join('hr_as_basic_info', 'hr_att_special.as_id', 'hr_as_basic_info.as_id')
         //->where('hr_as_basic_info.as_department_id', '!=', 67)
         // ->where('hr_as_basic_info.as_subsection_id', '!=', 108)
-        ->whereIn('hr_att_special.in_date', ['2021-09-03', '2021-09-10', '2021-09-17', '2021-09-24'])
+        ->whereIn('hr_att_special.in_date', ['2021-10-01', '2021-10-08', '2021-10-15', '2021-10-22', '2021-10-29'])
         ->where('hr_as_basic_info.as_status', 1)
         ->whereIn('hr_as_basic_info.as_unit_id', [1,4,5])
         ->where('hr_as_basic_info.as_ot', 1)
@@ -3854,29 +3188,44 @@ class TestXYZController extends Controller
 
         // return $getSalary;
         $get = DB::table('hr_bill AS b')
-        ->whereNotIn('b.as_id', $getSalary)
+        //->whereNotIn('b.as_id', $getSalary)
         ->whereBetween('b.bill_date', ['2021-08-01', '2021-08-31'])
         ->where('b.bill_type', 1)
-        ->pluck('id')->chunk(100);
-        // return ($get);
+        ->get()->chunk(100);
+        return ($get);
         foreach($get as $bill){
             DB::table('hr_bill')->whereIn('id', $bill)->delete();
         }
         return 'success';
     }
-
+    
     public function buyerSalaryProcess($value='')
     {
-        $buyerId = 3; //3 = ceil2, 4 = ceil4
+        $buyerId = 4; //3 = ceil2, 4 = ceil4
         
         $insert = [
-            '21H113890N', '21H113895N'
+            21877,
+            22057,
+            22058,
+            22100,
+            22104,
+            22152,
+            22202,
+            22216,
+            22218,
+            22219,
+            22224,
+            22233,
+            22237,
+            22248,
+            22165,
+            22249
         ];
-        $date = '2021-08-01';
+        $date = '2021-11-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
 
-        $queue = (new ProcessBuyerSalary($buyer, date('m', strtotime($date)), date('Y', strtotime($date)), array_keys($insert)))
+        $queue = (new ProcessBuyerSalary($buyer, date('m', strtotime($date)), date('Y', strtotime($date)), ($insert)))
         ->onQueue('buyersalary')
         ->delay(Carbon::now()->addSeconds(2));
         dispatch($queue);
@@ -3910,36 +3259,234 @@ class TestXYZController extends Controller
         // dd($excel);
         return (new FastExcel(collect($excel)))->download('ot-to-nonot.xlsx');
     }
+    
+    public function getEmployeeListWithService(){
+        $request = (object)[];
+        $request->emp_type =3;
+        $request->as_status =1;
+        $data = DB::table('hr_as_basic_info AS b')
+            ->select([
+                DB::raw('b.as_id AS serial_no'),
+                'b.associate_id',
+                'b.as_name',
+                'e.hr_emp_type_name AS hr_emp_type_name',
+                'u.hr_unit_short_name',
+                'f.hr_floor_name',
+                'l.hr_line_name',
+                'lc.hr_location_name',
+                'dp.hr_department_name',
+                'dg.hr_designation_name',
+                'dg.hr_designation_position',
+                'dg.hr_designation_grade',
+                'b.as_gender',
+                'b.as_ot',
+                'b.as_doj',
+                'b.as_dob',
+                'b.as_status',
+                'b.as_oracle_code',
+                'b.as_rfid_code',
+                'b.as_contact',
+                'sec.hr_section_name',
+                'subsec.hr_subsec_name',
+                'b.as_shift_id',
+                'ben.ben_current_salary',
+                'adv.emp_adv_info_per_vill',
+                'adv.emp_adv_info_per_po',
+                'adv.emp_adv_info_pres_house_no',
+                'adv.emp_adv_info_pres_road',
+                'adv.emp_adv_info_pres_po',
+                'adv.emp_adv_info_per_dist',
+                'adv.emp_adv_info_per_upz',
+                'adv.emp_adv_info_spouse',
+                'adv.emp_adv_info_nid',
+                'adv.emp_adv_info_fathers_name',
+                'adv.emp_adv_info_mothers_name',
+                'adv.emp_adv_info_religion'
+            ])
+            ->leftJoin('hr_area AS a', 'a.hr_area_id', '=', 'b.as_area_id')
+            ->leftJoin('hr_emp_type AS e', 'e.emp_type_id', '=', 'b.as_emp_type_id')
+            ->leftJoin('hr_unit AS u', 'u.hr_unit_id', '=', 'b.as_unit_id')
+            ->leftJoin('hr_floor AS f', 'f.hr_floor_id', '=', 'b.as_floor_id')
+            ->leftJoin('hr_line AS l', 'l.hr_line_id', '=', 'b.as_line_id')
+            ->leftJoin('hr_location AS lc', 'lc.hr_location_id', '=', 'b.as_location')
+            ->leftJoin('hr_department AS dp', 'dp.hr_department_id', '=', 'b.as_department_id')
+            ->leftJoin('hr_designation AS dg', 'dg.hr_designation_id', '=', 'b.as_designation_id')
+            ->leftJoin('hr_section AS sec', 'sec.hr_section_id', '=', 'b.as_section_id')
+            ->leftJoin('hr_subsection AS subsec', 'subsec.hr_subsec_id', '=', 'b.as_subsection_id')
+            ->leftJoin('hr_benefits AS ben', 'b.associate_id', '=', 'ben.ben_as_id')
+            ->leftJoin('hr_as_adv_info AS adv', 'b.associate_id', '=', 'adv.emp_adv_info_as_id')
+            ->whereIn('b.as_location', auth()->user()->location_permissions())
+            ->where('b.as_status', '=', 1)
+            ->where('b.as_emp_type_id', '=', 3)
+            ->whereNotIn('as_id', auth()->user()->management_permissions())
+            ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
+            ->orderBy('ben.ben_current_salary','DESC')
+            ->get();
+            
+            foreach($data as $d){
+                $excel[] = [
+                    'Associate ID' => $d->associate_id,
+                    'Oracle ID' => $d->as_oracle_code,
+                    'status' => '',
+                    'Name' => $d->as_name,
+                    'Unit' => $d->hr_unit_short_name,
+                    'Location' => $d->hr_location_name,
+                    'Salary' => $d->ben_current_salary,
+                    'Department' => $d->hr_department_name,
+                    'Section' => $d->hr_section_name,
+                    'Subsection' => $d->hr_subsec_name,
+                    'Designation' => $d->hr_designation_name,
+                    'DOJ' => $d->as_doj,
+                    'Service Length' => Carbon::createFromFormat('Y-m-d', $d->as_doj)->diff(Carbon::now())->format('%y years')
+                ];
+            }
+            
+            return (new FastExcel(collect($excel)))->download('Employee List.xlsx');
+            
+    }
+    
+    public function lineChangeDefult()
+    {
+        // $getEmployee = DB::table('hr_as_basic_info')
+        // ->whereIn('as_unit_id', [1,4,5])
+        // //->where('as_location', 7)
+        // // ->where('as_department_id', '!=', 67)
+        // // ->where('as_subsection_id', '!=', 108)
+        // ->where('as_status', 1)
+        // ->get()
+        // ->keyBy('associate_id');
 
+        $getData = [];
+        $d = [];
+        $e=[];
+        foreach($getData as $key=> $value){
+            
+            $query = DB::table('hr_as_basic_info')
+            ->whereIn('as_unit_id', [1,4,5]);
+            if(strlen($key) > 4){
+                $query->where('associate_id', 'LIKE', '%'.$key.'%');
+            }else{
+                $query->where('as_oracle_code', 'LIKE', '%'.$key.'%');
+            }
+            $emp = $query->first();
+            
+            if($emp != null){
+                
+                // check line and floor
+                
+                $line = DB::table('hr_line')
+                ->where('hr_line_unit_id', $emp->as_unit_id)
+                ->where('hr_line_name', $value['Line'])
+                ->first();
+                if($line == null){
+                    $d[] = $key;
+                }
+                else{
+                    DB::table('hr_as_basic_info')
+                    ->where('as_id', $emp->as_id)
+                    ->update([
+                        'as_line_id' => $line->hr_line_id,
+                        'as_floor_id' => $line->hr_line_floor_id
+                    ]);
+                    
+                    DB::table('hr_station')
+                    ->where('associate_id', $emp->associate_id)
+                    ->whereNull('end_date')
+                    ->update(['end_date' => '2021-10-03 00:00:00']);
+                    
+                    DB::table('hr_attendance_mbm')
+                    ->where('as_id', $emp->as_id)
+                    ->where('in_date','>', '2021-10-03')
+                    ->update(['line_id'=>$line->hr_line_id]);
+                }
+            }else{
+                $e[] = $key;
+            }
+            
+        }
+        return $d;
+    }
+    
     public function afterLeftSalaryCheck($value='')
     {
-        $yearMonth = '2021-08';
+        $yearMonth = '2021-11';
         $yearMonthExp = explode('-', $yearMonth);
         $year = $yearMonthExp[0];
         $month = $yearMonthExp[1];
 
         $currentYear = '2021';
-        $currentMonth = '09';
+        $currentMonth = '11';
 
         $getEmployee = DB::table('hr_as_basic_info')
         ->where(DB::raw('DATE_FORMAT(as_status_date, "%Y-%m")'), $yearMonth)
         ->whereIn('as_status', [2,5])
         ->pluck('as_status', 'associate_id');
+        
+        // status change
+        
+        // $getEmployee = DB::table('hr_as_basic_info')
+        // ->where('as_status_date','<=', '2021-11-01')
+        // ->whereIn('as_status', [2,5])
+        // //->whereIn('associate_id', [])
+        // ->pluck('associate_id');
+        //return $getEmployee;
+        // if(count($getEmployee) > 0){
+        //     $d = DB::table('hr_monthly_salary')
+        //         ->whereIn('as_id', $getEmployee)
+        //         ->where('month', '11')
+        //         ->where('year', 2021)
+        //         //->where('unit_id', 3)
+        //         //->where('emp_status', '!=', 1)
+        //         ->pluck('as_id');
+        //         //->delete();
+        //     //return $d;
+        // }
+        //return 'hi';
+        // before end still list
+        // $getSalary = DB::table('hr_monthly_salary')
+        // ->select('id', 'as_id', 'emp_status', 'month', 'year', 'unit_id')
+        // ->where('year', $currentYear)
+        // ->where('month', '10')
+        // ->whereNotIn('emp_status', [1,6])
+        // ->pluck('as_id');
+        // if(count($getSalary) > 0){
+        //     $getSalary = DB::table('hr_monthly_salary')
+        //     ->select('id', 'as_id', 'emp_status', 'month', 'year', 'unit_id')
+        //     ->where('year', $currentYear)
+        //     ->where('month', $currentMonth)
+        //     ->whereIn('emp_status', [2,5])
+        //     ->whereIn('as_id', $getSalary)
+        //     ->get();
+            
+        //     return $getSalary;
+        // }
+        // return 'hi';
+        
+        
+        // $getEmployee = DB::table('hr_all_given_benefits')
+        // ->select('hr_as_basic_info.associate_id', 'hr_all_given_benefits.benefit_on')
+        // ->leftJoin('hr_as_basic_info', 'hr_all_given_benefits.associate_id', 'hr_as_basic_info.associate_id')
+        // ->where('hr_all_given_benefits.salary_date', '>', '2021-09-31')
+        // ->where('hr_as_basic_info.as_status_date', '<', '2021-10-31')
+        // ->whereIn('hr_as_basic_info.as_status', [2,5])
+        // ->pluck('benefit_on', 'associate_id');
+        //return $getEmployee;
         $empIds = array_keys($getEmployee->toArray());
-
+        //return $getEmployee;
         $getSalary = DB::table('hr_monthly_salary')
-        ->select('id', 'as_id', 'emp_status', 'month', 'year')
+        ->select('id', 'as_id', 'emp_status', 'month', 'year', 'unit_id')
         ->where('year', $currentYear)
         ->where('month', $currentMonth)
         ->whereIn('emp_status', [1])
         ->whereIn('as_id', $empIds)
         ->get();
-
+        return $getSalary;
         $d = [];
         foreach($getSalary as $salary){
             $empStatus = $getEmployee[$salary->as_id]??'';
 
             if($empStatus != ''){
+                //$d[] = $salary->as_id;
                 DB::table('hr_monthly_salary')
                 ->where('id', $salary->id)
                 ->update([
@@ -3951,106 +3498,52 @@ class TestXYZController extends Controller
             
         }
         return $d;
-        dd($getSalary);
-
 
 
     }
-
-    public function salaryAbsentIssue($value='')
-    {
-        $startDate = '2021-10-01';
-        $endDate = date('Y-m-t', strtotime($startDate));
-        $year = date('Y', strtotime($startDate));; 
-        $month = date('m', strtotime($startDate));;
-        $getSalary = DB::table('hr_monthly_salary AS s')
-        ->select('s.as_id', 's.year', 's.month', 'b.as_doj', 'b.as_status_date', 's.present', 's.absent', 's.leave', 's.holiday')
-        ->join('hr_as_basic_info AS b', 's.as_id', 'b.associate_id')
-        ->where('s.year', $year)
-        ->where('s.month', $month)
-        ->where('s.absent', '>', 0)
-        ->where('s.emp_status', 1)
-        //->whereIn('s.unit_id', [1,4,5])
-        //->where('b.as_doj', '>=', '2021-09-01')
-        ->get()
-        ->keyBy('as_id');
-
-        $getAbsent = DB::table('hr_absent')
-        ->whereBetween('date', [$startDate, $endDate])
-        ->get()
-        ->groupBy('associate_id');
-
-        $absenta = [];
-        foreach($getSalary as $key=> $salary){
-            if(!isset($getAbsent[$key])){
-                $absenta[] = $key;
-            }
-        }
-        return $absenta;
-    }
-
-    public function salaryDayCheck($value='')
-    {
-        
-        $getSalary = DB::table('hr_monthly_salary AS s')
-        ->select('s.as_id', 's.year', 's.month', 'b.as_doj', 'b.as_status_date', 's.present', 's.absent', 's.leave', 's.holiday')
-        ->join('hr_as_basic_info AS b', 's.as_id', 'b.associate_id')
-        ->where('s.year', 2021)
-        ->where('s.month', '09')
-        ->whereIn('s.unit_id', [1,4,5])
-        ->where('b.as_doj', '>=', '2021-09-01')
-        ->get();
-        return $getSalary;
-        return $getSalary;
-    }
-
-    public function attendanceReCal($value='')
-    {
-        $data = ['14M500090O',
-            '21D501377O',
-            '21C501308O',
-            '21H501823O',
-            '21C501309O',
-            '21H501854O',
-        ];
-
-        foreach ($data as $value) {
-            $getEmployee = DB::table('hr_as_basic_info')
-            ->where('associate_id', $value)
-            ->pluck('as_id')
-            ->first();
-
-            $this->attDataProcess->attendanceReCallHistory($getEmployee, '2021-09-10');
-        }
-
-        return "success";
-    }
-
     public function exlkd($value='')
     {
         $data = [];
-        $getEmployee = DB::table('hr_as_basic_info')
+
+
+         $getEmployee = DB::table('hr_as_basic_info')
         ->select('associate_id', 'as_id')
-        ->whereIn('as_unit_id', [1,4,5])
-        ->where('as_status', 1)
+        ->whereIn('associate_id', array_keys($data))
+        //->where('as_status', 1)
         ->get()
-        ->keyBy('associate_id');
+        ->keyBy('associate_id')
+        ->toArray();
+        
+        
         $d = [];
         foreach ($data as $key => $value) {
-            $emp = $getEmployee[$key];
-            $att = DB::table('hr_attendance_mbm')
-            ->where('as_id', $emp->as_id)
-            ->where('in_date', $value['Date'])
-            ->first();
-
-            if($att == null){
-                $d[] = $key;
+            $emp = $getEmployee[$key]??'';
+            //print_r( $value['Date']);exit;
+            if($emp != ''){
+                $att = DB::table('hr_attendance_mbm')
+                ->where('as_id', $emp->as_id)
+                ->where('in_date', $value['Date'])
+                ->first();
+                // $att = DB::table('hr_leave')
+                // ->where('leave_ass_id', $key)
+                // ->where('leave_from','>=', $value['Date'])
+                // ->where('leave_to','<=', $value['Date'])
+                // ->first();
+                //print_r($att);exit;
+                if($att == null){
+                    
+                    $d[] = $emp->associate_id.'-'.$value['Date'];
+                }
+                //return $d;
+            }else{
+                //$d[] = $key;
             }
+            
         }
         return $d;
 
     }
-
+    
     public function designationGradeOnUpdate($value='')
     {
         
@@ -4073,15 +3566,8 @@ class TestXYZController extends Controller
         }
         
         return $d;
-    }
-
-    public function recruitmentProcess()
-    {
-        $id = 1;
-        $d = $this->recruit->recruitmentApprovalProcess($id);
-        return $d;
-    }
-
+    } 
+    
     public function bonusArea()
     {
         $month = '11';
@@ -4089,23 +3575,17 @@ class TestXYZController extends Controller
         // $data = array(
         //     '16F075016L' => array('amount' => '11424'),
         // );
-        $ruleId = 6;
+        $ruleId = 7;
         $associateId = [
-                '11G027018E',
-                '11G010009B',
-                '09G100052N',
-                '13G101944N',
-                '97G065014K',
-                '18G000009A',
-                '17G000037A',
-                '11F000139A',
-                '03F000144A',
-                '12F010011B',
-                '08F101322N',
-                '12F500059O',
-                '01F500246O',
-                '14F000004A',
-                '09G000402A'
+                '17D065044K',
+                '09G000097A',
+                '16G101393N',
+                '18G101413N',
+                '17G101425N',
+                '16G101433N',
+                '16G101450N',
+                '12G000381A',
+                '19G000525A'
             ];
         $data = DB::table('hr_bonus_sheet')
             ->select('associate_id', 'net_payable as amount')
@@ -4151,18 +3631,18 @@ class TestXYZController extends Controller
             }
         }
         
-        return ($insert);
+        //return ($insert);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(10);
             foreach ($chunk as $key => $n) {        
                 DB::table('hr_salary_adjust_details')->insertOrIgnore(collect($n)->toArray());
             }
         }
-
+        return $e;
         return "success";
         
     }
-
+    
     public function joinDateAbsent()
     {
         $startDate = '2021-10-01';
@@ -4190,7 +3670,7 @@ class TestXYZController extends Controller
         return (new FastExcel(collect($d)))->download('Joining date Absent.xlsx');
         return $d;
     }
-
+    
     public function salaryBankCashStatus($value='')
     {
         $data = DB::table('hr_monthly_salary')
@@ -4244,9 +3724,52 @@ class TestXYZController extends Controller
             }
         }
         return (new FastExcel(collect($ge)))->download('Partial Salary.xlsx');
-        dd($ge);
     }
+    
+    public function bloodGroupUpdate($value='')
+    {
+        $getData = [];
+        
+        foreach($getData as $k => $d){
+            DB::table('hr_med_info')
+            ->where('med_as_id', $k)
+            ->update(['med_blood_group'=>$d['Blood Group']]);
+        }
+        
+        return "success";
+            
+    }
+    public function salaryAbsentIssue($value='')
+    {
+        $startDate = '2021-11-01';
+        $endDate = date('Y-m-t', strtotime($startDate));
+        $year = date('Y', strtotime($startDate));
+        $month = date('m', strtotime($startDate));
+        $getSalary = DB::table('hr_monthly_salary AS s')
+        ->select('s.as_id', 's.year', 's.month', 'b.as_doj', 'b.as_status_date', 's.present', 's.absent', 's.leave', 's.holiday')
+        ->join('hr_as_basic_info AS b', 's.as_id', 'b.associate_id')
+        ->where('s.year', $year)
+        ->where('s.month', $month)
+        ->where('s.absent', '>', 0)
+        ->where('s.emp_status', 1)
+        //->whereIn('s.unit_id', [1,4,5])
+        //->where('b.as_doj', '>=', '2021-09-01')
+        ->get()
+        ->keyBy('as_id');
 
+        $getAbsent = DB::table('hr_absent')
+        ->whereBetween('date', [$startDate, $endDate])
+        ->get()
+        ->groupBy('associate_id');
+
+        $absenta = [];
+        foreach($getSalary as $key=> $salary){
+            if(!isset($getAbsent[$key])){
+                $absenta[] = $key;
+            }
+        }
+        return $absenta;
+    }
     public function absentProcess($value='')
     {
         
@@ -4338,10 +3861,10 @@ class TestXYZController extends Controller
             }
         }
     }
-
+    
     public function outsidePresentIssue($value='')
     {
-        $startDate = '2021-10-01';
+        $startDate = '2021-11-01';
         $endDate = date('Y-m-t', strtotime($startDate));
         $year = date('Y', strtotime($startDate));
         $month = date('m', strtotime($startDate));
@@ -4447,6 +3970,7 @@ class TestXYZController extends Controller
         }
         
     }
+    
     private function generateDateRange(Carbon $start_date, Carbon $end_date)
     {
         $dates = [];
@@ -4457,17 +3981,7 @@ class TestXYZController extends Controller
 
         return $dates;
     }
-
-    public function getBiostarData()
-    {
-        return $this->attSyn->deviceToDataSyn();
-    }
-
-    public function processBiostarData()
-    {
-        return $this->attSyn->attSynToProcessing();
-    }
-
+    
     public function outTimeUpdate($value='')
     {
         $data = [];
@@ -4491,6 +4005,8 @@ class TestXYZController extends Controller
                     ->where('as_id', $employee)
                     ->where('in_date', $date)
                     ->update(['out_time'=>$outTime]);  
+                }else{
+                    $d[] = $key;
                 }
                 
                 // dd($outTime);
@@ -4498,4 +4014,5 @@ class TestXYZController extends Controller
         }
         return ($d);
     }
-}
+    
+} 

@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Commercial\Setup;
 use App\Models\Commercial\Setup\BuyerAddress;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use DB;
+use Validator,DB;
 
 class BuyerAddressController extends Controller
 {
@@ -16,13 +16,11 @@ class BuyerAddressController extends Controller
      */
     public function index()
     {   
-        $country = DB::table('mr_country')
-        ->select('cnt_id', 'cnt_name')
-        ->get();
-        $buyer = DB::table('mr_buyer')
-        ->select('b_id', 'b_name')
-        ->get();
-
+        
+        
+        $country = collect(country_by_id())->values();
+        $buyer = collect(buyer_by_id())->values();
+        
         // dd($country);
         return view('commercial.setup.buyer_address',compact('country','buyer'));
     }
@@ -45,7 +43,37 @@ class BuyerAddressController extends Controller
      */
     public function store(Request $request)
     {
-        dd($request->all());
+        $validator= Validator::make($request->all(),[
+            'buyer' => 'required',
+            'country' => 'required',
+            'address' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+        }
+        $data['type'] = 'error';
+
+        try {
+            $buyer_address = new BuyerAddress();
+            $buyer_address->mr_buyer_id = $request->buyer;
+            $buyer_address->mr_country_id = $request->country;
+            $buyer_address->address = $request->address;
+            $buyer_address->created_by = auth()->user()->id;
+            $buyer_address->save();
+            $last_id  = $buyer_address->id;
+            $this->logFileWrite("Buyer Address Saved", $last_id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Created';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 
     /**

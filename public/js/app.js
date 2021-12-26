@@ -2319,7 +2319,7 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   props: ['buyer', 'country'],
-  mounted: function mounted() {// console.log(this.buyer);
+  mounted: function mounted() {//  console.log(this.buyer);
     // console.log(this.country);
   },
   methods: {
@@ -2334,8 +2334,9 @@ __webpack_require__.r(__webpack_exports__);
               country: '',
               address: ''
             };
-          } // $.notify(response.data.message, response.data.type);
+          }
 
+          $.notify(response.data.message, response.data.type);
         });
       } catch (e) {
         console.log(e);
@@ -61842,7 +61843,7 @@ var render = function() {
                     }
                   }),
                   _vm._v(" "),
-                  _c("label", { attrs: { for: "buyer" } }, [
+                  _c("label", { attrs: { for: "country" } }, [
                     _vm._v(" Country ")
                   ])
                 ],

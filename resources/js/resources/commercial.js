@@ -3,6 +3,7 @@ window.Vue = require('vue');
 Vue.component('aminul', require('./../components/Commercial/Dashboard.vue').default);
 Vue.component('bank-type', require('./../components/Commercial/Setup/BankType.vue').default);
 Vue.component('btb-from-date', require('./../components/Commercial/Setup/BtbFromDate.vue').default);
+Vue.component('cash-incentive-country', require('./../components/Commercial/Setup/CashIncentiveCountry.vue').default);
 Vue.component('buyer-address', require('./../components/Commercial/Setup/BuyerAddress.vue').default);
 Vue.component('cnf-agent', require('./../components/Commercial/Setup/CnfAgent.vue').default);
 Vue.component('courier-service-name', require('./../components/Commercial/Setup/CourierServiceName.vue').default);

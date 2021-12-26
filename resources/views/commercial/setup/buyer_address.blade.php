@@ -8,23 +8,23 @@
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#"> Commercial </a>
-                </li>
+                </li> 
                 <li>
                     <a href="#"> Setup </a>
                 </li>
                 <li class="active"> Buyer Address </li>
-            </ul><!-- /.breadcrumb -->
+            </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <buyer-address :buyer="{{ json_encode($buyer) }}" :country="{{ json_encode($country) }}">
-            <buyer-address />
+        <buyer-address :buyer="{{ json_encode($buyer) }}" :country="{{ json_encode($country) }}" >
+        <buyer-address/>
 
     </div>
 </div>
 
 @push('js')
-<script type="text/javascript">
-
-</script>
+    <script type="text/javascript">
+    
+    </script>
 @endpush
 @endsection

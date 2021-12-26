@@ -1,5 +1,5 @@
 @extends('commercial.layout')
-@section('title', 'Btb From Date')
+@section('title', 'Cash Incentive Country')
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
@@ -16,7 +16,8 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <btb-from-date/>
+        <cash-incentive-country :country="{{ json_encode($country) }}">
+        <cash-incentive-country />
 
     </div>
 </div>

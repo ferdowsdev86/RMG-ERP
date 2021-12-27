@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Carbon\Carbon;
 
-class SchemaCreate
+class BuyerSchema
 {
    protected  $table;
 

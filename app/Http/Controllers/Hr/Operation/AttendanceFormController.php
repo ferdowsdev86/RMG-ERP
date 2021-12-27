@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\hr\Operation;
+namespace App\Http\Controllers\Hr\Operation;
 
 use App\Http\Controllers\Controller;
 use App\Models\Hr\Benefits;

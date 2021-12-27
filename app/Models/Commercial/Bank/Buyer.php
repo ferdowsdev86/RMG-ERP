@@ -4,7 +4,7 @@ namespace App\Models\Commercial\Bank;
 
 use Illuminate\Database\Eloquent\Model;
 
-class ImportDataEntryBuyer extends Model
+class Buyer extends Model
 {
 	protected $table = "mr_buyer";
 

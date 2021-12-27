@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Currency extends Model
 {
-	protected $table = '';
+	protected $table = 'mbmcomm.setup_currency';
 	protected $primaryKey = 'id';
-    protected $guarded = [];
+    protected $fillable = ['courier_service_name','short_name'];
 
     protected $dates = [
         'created_at', 'updated_at'

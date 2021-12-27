@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\commercial\rubel;
+namespace App\Http\Controllers\commercial\Rubel;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;

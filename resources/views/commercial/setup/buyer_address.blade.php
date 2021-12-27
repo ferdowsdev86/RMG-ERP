@@ -1,5 +1,5 @@
 @extends('commercial.layout')
-@section('title', 'Btb From Date')
+@section('title', 'Buyer Address')
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">

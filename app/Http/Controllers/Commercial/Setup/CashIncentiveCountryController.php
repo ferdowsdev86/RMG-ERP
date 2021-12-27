@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Commercial\Setup;
 use App\Models\Commercial\Setup\CashIncentiveCountry;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Validator,DB;
 
 class CashIncentiveCountryController extends Controller
 {
@@ -14,8 +15,9 @@ class CashIncentiveCountryController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {
-        return view('commercial.setup.cash_incentive_country');
+    {   
+        $country = collect(country_by_id())->values();
+        return view('commercial.setup.cash_incentive_country',compact('country'));
     }
 
     /**
@@ -36,7 +38,36 @@ class CashIncentiveCountryController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        // dd($request->all());
+        $validator= Validator::make($request->all(),[
+            'country' => 'required',
+            'percentage' => 'required|numeric'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+        }
+        $data['type'] = 'error';
+
+        try {
+            $cash_incentive_country = new CashIncentiveCountry();
+            $cash_incentive_country->country_id = $request->country;
+            $cash_incentive_country->insentive_percentage = $request->percentage;
+            $cash_incentive_country->created_by = auth()->user()->id;
+            $cash_incentive_country->save();
+            $last_id  = $cash_incentive_country->id;
+            $this->logFileWrite("Cash Incentive Country Saved", $last_id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Created';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 
     /**

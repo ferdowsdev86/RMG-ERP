@@ -13,7 +13,7 @@
                             <div class="row">
                               <div class="col">
                                 <div class="form-group has-required has-float-label">
-                                  <input type="text" id="btb_from_date" name="prd_type_name" placeholder="Enter Enter Btb From Date" class="form-control" v-model="fields.name" autocomplete="off" required/>
+                                  <input type="text" id="btb_from_date" name="prd_type_name" placeholder="Enter Btb From Date" class="form-control" v-model="fields.name" autocomplete="off" required/>
                                   <label for="btb_from_date" > BTB From Date </label>
                                 </div>
                               </div>

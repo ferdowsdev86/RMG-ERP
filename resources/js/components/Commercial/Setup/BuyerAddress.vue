@@ -30,7 +30,7 @@
                                           </div>
                                         </template>
                                       </v-select>
-                                  <label for="buyer" > Country </label>
+                                  <label for="country" > Country </label>
                                 </div>
                                 <div class="form-group has-required has-float-label">
                                   <input type="text" id="buyer_address" placeholder="Enter Bank Account type" class="form-control" v-model="fields.address" autocomplete="off" required/>
@@ -88,7 +88,7 @@ export default {
     props: ['buyer','country'],
 
     mounted() {
-        // console.log(this.buyer);
+        //  console.log(this.buyer);
         // console.log(this.country);
     },
     methods: {
@@ -107,7 +107,7 @@ export default {
                                 address:''
                             };
                         }
-                        // $.notify(response.data.message, response.data.type);
+                         $.notify(response.data.message, response.data.type);
                     })
             } catch (e){
                 console.log(e)

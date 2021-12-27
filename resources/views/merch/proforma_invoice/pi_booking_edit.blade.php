@@ -164,7 +164,7 @@ input[type=number]{border:1px solid #d1d1d1;}
 												<td>{{ $booking->booking_id }}</td>
 												<td>{{ $booking->sup_name }} ( {{ $booking->item_name }})</td>
 												<td class="bg-primary" style="text-align: center; color: black;"> <b>{{ $booking->total_booked??0 }}</b></td>
-												<td class="bg-success" style="text-align: center; color: black;"><b>{{ $booking->req_qty - $booking->total_booked }}</b></td>
+												<td class="bg-success" style="text-align: center; color: black;"><b>{{ $booking->req_qty - $booking->pi_qty }}</b></td>
 												<td>{{ $booking->delivery_date }}</td>
 											</tr>
 										@endforeach
@@ -201,14 +201,14 @@ input[type=number]{border:1px solid #d1d1d1;}
 		                                    <th>Currency</th>
 		                                    <th>Booking Qty</th>
 		                                    <th>PI Qty</th>
+		                                    <th>PI Unit Price</th>
 		                                    <th>PI Value</th>
-		                                    <th>Ship Date</th>
 										</tr>
 		                            </thead>
 		                            {{-- fabric category --}}
 		                            <tbody id="">
 		                            	@foreach ($piDetails as $pi)
-                                            <tr>
+                                            <tr class="tr_pi_id_{{$pi->id}}">
                                                 <td>{{ $pi->booking_id??'' }}</td>
                                                 <td>{{ $pi->mcat_name??'' }}</td>
                                                 <td>{{ $pi->item_name??'' }}</td>
@@ -221,7 +221,7 @@ input[type=number]{border:1px solid #d1d1d1;}
                                                 <td>{{ $pi->clr_name??'' }}</td>
                                                 <td>{{ $pi->size??'' }}</td>
                                                 <td>{{ $pi->currency??'' }}</td>
-                                                <td class="
+                                                <td class=" changesNoBook 
                                                     @if($pi->mcat_name == 'Fabric')
                                                         fab_booking_qty
                                                     @elseif ($pi->mcat_name == 'Sewing Accessories')
@@ -229,8 +229,8 @@ input[type=number]{border:1px solid #d1d1d1;}
                                                     @elseif ($pi->mcat_name == 'Finishing Accessories')
                                                     fin_booking_qty
                                                     @endif
-                                                    ">{{ $pi->booking_qty??'' }}</td>
-                                                <td class="
+                                                    " id="bookingQty_{{$pi->id}}">{{ $pi->booking_qty??'' }}</td>
+                                                {{-- <td class="changesNoBook
                                                     @if($pi->mcat_name == 'Fabric')
                                                         fab_pi_qty
                                                     @elseif ($pi->mcat_name == 'Sewing Accessories')
@@ -238,8 +238,18 @@ input[type=number]{border:1px solid #d1d1d1;}
                                                     @elseif ($pi->mcat_name == 'Finishing Accessories')
                                                         fin_pi_qty
                                                     @endif
-                                                    ">{{ $pi->total_booked??'' }}</td>
-                                                <td class="
+                                                    ">{{ $pi->pi_qty??'' }}</td> --}}
+													<td>
+														<input type="text" name="piQty[]" class="form-control changesNoBook  
+														@if($pi->mcat_name == 'Fabric')
+                                                        fab_pi_qty
+                                                    @elseif ($pi->mcat_name == 'Sewing Accessories')
+                                                        sw_pi_qty
+                                                    @elseif ($pi->mcat_name == 'Finishing Accessories')
+                                                        fin_pi_qty
+                                                    @endif"  style="background:#FFFFFF;" onkeypress="return IsNumeric(event);" class="form-control" data-id = "{{ $pi->id }}"  id="piQty_{{$pi->id}}" value="{{ $pi->pi_qty??'' }}">
+													</td>
+                                                {{-- <td class="changesNoBook
                                                     @if($pi->mcat_name == 'Fabric')
                                                         fab_pi_value
                                                     @elseif ($pi->mcat_name == 'Sewing Accessories')
@@ -247,8 +257,28 @@ input[type=number]{border:1px solid #d1d1d1;}
                                                     @elseif ($pi->mcat_name == 'Finishing Accessories')
                                                         fin_pi_value
                                                     @endif
-                                                    ">{{ $pi->booking_value??'' }}</td>
-                                                <td>{{ $pi->delivery_date??'' }}</td>
+                                                    ">{{ $pi->pi_unit_price??'' }}</td> --}}
+													<td>
+														<input type="text" name="piUnitPrice[]" class="form-control changesNoBook bookunitprice 
+														@if($pi->mcat_name == 'Fabric')
+                                                        fab_pi_value
+                                                    @elseif ($pi->mcat_name == 'Sewing Accessories')
+                                                        sw_pi_value
+                                                    @elseif ($pi->mcat_name == 'Finishing Accessories')
+                                                        fin_pi_value
+                                                    @endif"  style="background:#FFFFFF;" onkeypress="return IsNumeric(event);" class="form-control" data-id = "{{ $pi->id }}"  id="piUnitPrice_{{$pi->id}}" value="{{ $pi->pi_unit_price??'' }}" onclick="this.select()">
+													</td>
+													<td  class="vertical-align-center changesNoBook 
+													@if($pi->mcat_name == 'Fabric')
+                                                        fab_pi_value
+                                                    @elseif ($pi->mcat_name == 'Sewing Accessories')
+                                                        sw_pi_value
+                                                    @elseif ($pi->mcat_name == 'Finishing Accessories')
+                                                        fin_pi_value
+                                                    @endif" id="piValue_{{$pi->id}}">{{ $pi->pi_value??'' }}</td>
+													<input type="hidden" id="pi-value-input_{{$pi->id}}" name="pi_value[]" value="{{ $pi->pi_value }}">
+													<input type="hidden" name="id[]" value="{{$pi->id}}">
+                                                
                                             </tr>
                                         @endforeach
 		                            </tbody>
@@ -257,33 +287,37 @@ input[type=number]{border:1px solid #d1d1d1;}
 			                               <td colspan="11" style="text-align: right;">Total Fabric</td>
 			                               <td id="fab_total_booking_qty">0</td>
 			                               <td id="fab_total_pi_qty">0</td>
+										   <td></td>
 			                               <td id="fab_total_pi_value">0</td>
-			                               <td></td>
+			                               
 			                            </tr>
 		                            	<tr class="tr_visible" style="text-align: right;"> 
 			                               <td colspan="11" style="text-align: right;">Total Sewing Accessories</td>
 			                               <td id="sw_total_booking_qty">0</td>
 			                               <td id="sw_total_pi_qty">0</td>
+										   <td></td>
 			                               <td id="sw_total_pi_value">0</td>
-			                               <td></td>
+			                               
 			                            </tr>
 		                            	<tr class="tr_visible" style="text-align: right;">
 			                               <td colspan="11" style="text-align: right;">Total Finishing Accessories</td>
 			                               <td id="fin_total_booking_qty">0</td>
 			                               <td id="fin_total_pi_qty">0</td>
+										   <td></td>
 			                               <td id="fin_total_pi_value">0</td>
-			                               <td></td>
+			                               
 			                            </tr>
 
 			                            <tr class="tr_visible" style="text-align: right;">
 			                               <td colspan="11" style="text-align: right;">Grand Total</td>
 			                               <td id="grand_total_booking_qty">0</td>
 			                               <td id="grand_total_pi_qty">0</td>
+										   <td>
+												<input type="hidden" id="total-pi-qty" name="total_pi_qty" value="0">
+												<input type="hidden" id="total-pi-value" name="total-pi-value" value="0">
+											</td>
 			                               <td id="grand_total_pi_value">0 </td>
-			                               <td>
-                                               <input type="hidden" id="total-pi-qty" name="total_pi_qty" value="0">
-                                               <input type="hidden" id="total-pi-value" name="total-pi-value" value="0">
-                                           </td>
+			                               
 			                            </tr>
 		                            </tfoot>
 		                        </table>
@@ -304,205 +338,172 @@ input[type=number]{border:1px solid #d1d1d1;}
 
 @push('js')
 <script type="text/javascript">
-
-// if(booking_list.length > 0) {
-//     $('#submit_btn').show();
-// }
-// console.log(booking_list);
-
-$(document).on('click','.supplier_order_checkbox',function() {
-	var booking_id = $(this).data('bookid');
-	var supplier_id = $(this).data('supid');
-	var pi_id = $(this).data('pi');
-	if($(this).is(":checked")) {
-		booking_list.push(booking_id+'_'+supplier_id);
-		if(booking_list.length == 1) {
-			$('#submit_btn').show();
-		}
-		$.ajax({
-			url: '<?= url('merch/proforma_invoice/getbookingitem'); ?>',
-			type: 'get',
-			data: {
-				booking_id: booking_id,
-				supplier_id: supplier_id,
-				pi_id: pi_id
-			},
-			success: function(res){
-				$('#supplier_order_item_list').hide().fadeIn('slow').append(res);
-				$('.ship-date').datepicker({
-					dateFormat: 'yy-mm-dd'
-				});
-				calculateSubTotal();
-			},
-			error: function() {
-				console.log('error occured.');
-			}
-		});
-	} else {
-		$('.tr_booking_id_'+booking_id).remove();
-		booking_list = jQuery.grep(booking_list, function(value) {
-			  return value != booking_id+'_'+supplier_id;
-			});
+	$( document ).ready(function() {
 		calculateSubTotal();
-		if(booking_list.length < 1) {
-			$('#submit_btn').hide();
-		}
+		calculateBom();
+});
+
+
+	function calculateSubTotal() {
+
+	var fab_total_booking_qty = 0;
+	var sw_total_booking_qty = 0;
+	var fin_total_booking_qty = 0;
+
+
+	var fab_pi_qty = 0;
+	var sw_pi_qty  = 0;
+	var fin_pi_qty = 0;
+
+	var fab_pi_unit_price = 0;
+	var sw_pi_unit_price = 0;
+	var fin_pi_unit_price = 0;
+
+	var fab_pi_value = 0;
+	var sw_pi_value = 0;
+	var fin_pi_value = 0;
+
+	// grand total
+	var grand_total_booking_qty = 0;
+	var grand_total_pi_qty = 0;
+	var grand_total_pi_value = 0;
+
+	//fabric booking total quantity
+	$(".fab_booking_qty").each(function (i, v) {
+		let thisValue = (isNaN($(this).text()) || $(this).text() == '')?'0':$(this).text();
+		// console.log(thisValue);
+		fab_total_booking_qty = isNaN(fab_total_booking_qty)?'0':parseFloat(parseFloat(fab_total_booking_qty) + parseFloat(thisValue)).toFixed(2);
+	});
+
+	//sewing booking total quantity
+	$(".sw_booking_qty").each(function (i, v) {
+		let thisValue = (isNaN($(this).text()) || $(this).text() == '')?'0':$(this).text();
+		sw_total_booking_qty = isNaN(sw_total_booking_qty)? '0':parseFloat(parseFloat(sw_total_booking_qty) + parseFloat(thisValue)).toFixed(2);
+	});
+
+	//finishing booking total quantity
+	$(".fin_booking_qty").each(function (i, v) {
+		let thisValue = (isNaN($(this).text()) || $(this).text() == '')?'0':$(this).text();
+		fin_total_booking_qty = isNaN(fin_total_booking_qty)? '0': parseFloat(parseFloat(fin_total_booking_qty) + parseFloat(thisValue)).toFixed(4);
+	});
+
+	//fabric PI total quantity
+
+	$(".fab_pi_qty").each(function (i, v) {
+		let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
+		fab_pi_qty = isNaN(fab_pi_qty)? '0' :parseFloat(parseFloat(fab_pi_qty) + parseFloat(thisValue)).toFixed(2);
+		// var checkIfNan = isNaN(fab_pi_unit_price);
+		// console.log(fab_pi_unit_price);
+	});
+
+	// $(".fab_pi_unit_price").each(function (i, v) {
+	//     let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
+	//     fab_pi_unit_price = isNaN(fab_pi_unit_price)? '0' :parseFloat(parseFloat(fab_pi_unit_price) + parseFloat(thisValue)).toFixed(2);
+	//     // var checkIfNan = isNaN(fab_pi_unit_price);
+	//     // console.log(fab_pi_unit_price);
+	// });
+
+
+
+
+	//sewing PI total quantity
+	$(".sw_pi_qty").each(function (i, v) {
+		let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
+		sw_pi_qty = isNaN(sw_pi_qty)? '0': parseFloat(parseFloat(sw_pi_qty) + parseFloat(thisValue)).toFixed(2);
+	});
+
+	// $(".sw_pi_unit_price").each(function (i, v) {
+	//     let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
+	//     sw_pi_unit_price = isNaN(sw_pi_unit_price)? '0': parseFloat(parseFloat(sw_pi_unit_price) + parseFloat(thisValue)).toFixed(2);
+	// });
+
+	//finishing PI total quantity
+	$(".fin_pi_qty").each(function (i, v) {
+		let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
+		fin_pi_unit_price = isNaN(fin_pi_qty)? '0': parseFloat(parseFloat(fin_pi_qty) + parseFloat(thisValue)).toFixed(4);
+	});
+
+	// $(".fin_pi_unit_price").each(function (i, v) {
+	//     let thisValue = (isNaN($(this).val()) || $(this).val() == '')?'0':$(this).val();
+	//     fin_pi_unit_price = isNaN(fin_pi_unit_price)? '0': parseFloat(parseFloat(fin_pi_unit_price) + parseFloat(thisValue)).toFixed(4);
+	// });
+
+	//fabric PI total value
+	$(".fab_pi_value").each(function (i, v) {
+		let thisValue = (isNaN($(this).text()) || $(this).text() == '')?'0':$(this).text();
+		fab_pi_value = isNaN(fab_pi_value)? '0' :parseFloat(parseFloat(fab_pi_value) + parseFloat(thisValue)).toFixed(2);
+		
+	});
+
+	//sewing PI total value
+	$(".sw_pi_value").each(function (i, v) {
+		let thisValue = (isNaN($(this).text()) || $(this).text() == '')?'0':$(this).text();
+		sw_pi_value = isNaN(sw_pi_value)? '0': parseFloat(parseFloat(sw_pi_value) + parseFloat(thisValue)).toFixed(2);
+	});
+
+	//finishing PI total value
+	$(".fin_pi_value").each(function (i, v) {
+		let thisValue = (isNaN($(this).text()) || $(this).text() == '')?'0':$(this).text();
+		fin_pi_value = isNaN(fin_pi_value)? '0': parseFloat(parseFloat(fin_pi_value) + parseFloat(thisValue)).toFixed(4);
+	});
+
+	//grand
+	grand_total_booking_qty = parseFloat(parseFloat(fab_total_booking_qty) + parseFloat(sw_total_booking_qty) + parseFloat(fin_total_booking_qty)).toFixed(2);
+	grand_total_pi_qty = parseFloat(parseFloat(fab_pi_qty) + parseFloat(sw_pi_qty) + parseFloat(fin_pi_qty)).toFixed(2);
+	// grand_total_pi_qty = parseFloat(parseFloat(fab_pi_unit_price) + parseFloat(sw_pi_unit_price) + parseFloat(fin_pi_unit_price)).toFixed(2);
+	grand_total_pi_value = parseFloat(parseFloat(fab_pi_value) + parseFloat(sw_pi_value) + parseFloat(fin_pi_value)).toFixed(4);
+
+	$("#grand_total_booking_qty").text(grand_total_booking_qty);
+	$("#grand_total_pi_qty").text(grand_total_pi_qty);
+	$("#grand_total_pi_value").text(grand_total_pi_value);
+
+	//sub
+	$("#fab_total_booking_qty").text(fab_total_booking_qty);
+	$("#sw_total_booking_qty").text(sw_total_booking_qty);
+	$("#fin_total_booking_qty").text(fin_total_booking_qty);
+
+	$("#fab_total_pi_qty").text(fab_pi_qty);
+	$("#sw_total_pi_qty").text(sw_pi_qty);
+	$("#fin_total_pi_qty").text(fin_pi_qty);
+
+	// $("#fab_total_pi_qty").text(fab_pi_unit_price);
+	// $("#sw_total_pi_qty").text(sw_pi_unit_price);
+	// $("#fin_total_pi_qty").text(fin_pi_unit_price);
+
+	$("#fab_total_pi_value").text(fab_pi_value);
+	$("#sw_total_pi_value").text(sw_pi_value);
+	$("#fin_total_pi_value").text(fin_pi_value);
+
+	$("#total-pi-qty").val(grand_total_pi_qty);
+	$("#total-pi-value").val(grand_total_pi_value);
 	}
 
-});
-
-$('#buyer_id, #unit_id, #mr_supplier_sup_id').ready( function () {
-                var buyerId = $('#buyer_id').val();
-                var unitId = $('#unit_id').val();
-                var supId = $('#mr_supplier_sup_id').val();
-                console.log(supId);
-                if (buyerId != '' && unitId != '') {
-                    // order div empty
-                    $("#order_list2").html('');
-                    $("#supplier_order_item_list").html('');
-                    // button hide
-                    $('#submit_btn').hide();
-                    // empty orderList var
-                    booking_list = [];
-                    $.ajax({
-                        url: '<?= url('merch/proforma_invoice/getbookinglist'); ?>',
-                        type: 'get',
-                        data: {
-                            buyer_id: buyerId,
-                            unit_id: unitId,
-                            sup_id: supId
-                        },
-                        success: function (res) {
-                            // console.log(buyerId, unitId);
-                            $('#order_list2').hide().fadeIn('slow').html(res);
-
-                        },
-                        error: function () {
-                            console.log('error occured.');
-                        }
-                    });
-                }
-            });
-$( document ).ready(function() {
-	calculateSubTotal();
-});
-
-
-
-
-function calculateSubTotal(){
-
-    var fab_total_booking_qty= 0;
-    var sw_total_booking_qty= 0;
-    var fin_total_booking_qty= 0;
-
-    var fab_pi_qty= 0;
-    var sw_pi_qty= 0;
-    var fin_pi_qty= 0;
-
-    var fab_pi_value= 0;
-    var sw_pi_value= 0;
-    var fin_pi_value= 0;
-
-    // grand total
-    var grand_total_booking_qty = 0;
-    var grand_total_pi_qty = 0;
-    var grand_total_pi_value = 0;
-    //fabric booking total quantity
-    $(".fab_booking_qty").each(function(i, v) {
-        fab_total_booking_qty = parseFloat(parseFloat(fab_total_booking_qty)+parseFloat($(this).text())).toFixed(6);
-    });
-
-    //sewing booking total quantity
-    $(".sw_booking_qty").each(function(i, v) {
-        sw_total_booking_qty = parseFloat(parseFloat(sw_total_booking_qty)+parseFloat($(this).text())).toFixed(6);
-    });
-
-    //finishing booking total quantity
-    $(".fin_booking_qty").each(function(i, v) {
-        fin_total_booking_qty = parseFloat(parseFloat(fin_total_booking_qty)+parseFloat($(this).text())).toFixed(6);
-    });
-
-    //fabric PI total quantity
-    $(".fab_pi_qty").each(function(i, v) {
-        fab_pi_qty = parseFloat(parseFloat(fab_pi_qty)+parseFloat($(this).text())).toFixed(6);
-    });
-
-    //sewing PI total quantity
-    $(".sw_pi_qty").each(function(i, v) {
-        sw_pi_qty = parseFloat(parseFloat(sw_pi_qty)+parseFloat($(this).text())).toFixed(6);
-    });
-
-    //finishing PI total quantity
-    $(".fin_pi_qty").each(function(i, v) {
-        fin_pi_qty = parseFloat(parseFloat(fin_pi_qty)+parseFloat($(this).text())).toFixed(6);
-    });
-
-    //fabric PI total value
-    $(".fab_pi_value").each(function(i, v) {
-        fab_pi_value = parseFloat(parseFloat(fab_pi_value)+parseFloat($(this).text())).toFixed(6);
-    });
-
-    //sewing PI total value
-    $(".sw_pi_value").each(function(i, v) {
-        sw_pi_value = parseFloat(parseFloat(sw_pi_value)+parseFloat($(this).text())).toFixed(6);
-    });
-
-    //finishing PI total value
-    $(".fin_pi_value").each(function(i, v) {
-        fin_pi_value = parseFloat(parseFloat(fin_pi_value)+parseFloat($(this).text())).toFixed(6);
-    });
-
-    //grand
-    grand_total_booking_qty= parseFloat(parseFloat(fab_total_booking_qty)+parseFloat(sw_total_booking_qty)+parseFloat(fin_total_booking_qty)).toFixed(6);
-    grand_total_pi_qty= parseFloat(parseFloat(fab_pi_qty)+parseFloat(sw_pi_qty)+parseFloat(fin_pi_qty)).toFixed(6);
-    grand_total_pi_value= parseFloat(parseFloat(fab_pi_value)+parseFloat(sw_pi_value)+parseFloat(fin_pi_value)).toFixed(6);
-
-    $("#grand_total_booking_qty").text(grand_total_booking_qty);
-    $("#grand_total_pi_qty").text(grand_total_pi_qty);
-    $("#grand_total_pi_value").text(grand_total_pi_value);
-
-    //sub
-    $("#fab_total_booking_qty").text(fab_total_booking_qty);
-    $("#sw_total_booking_qty").text(sw_total_booking_qty);
-    $("#fin_total_booking_qty").text(fin_total_booking_qty);
-
-    $("#fab_total_pi_qty").text(fab_pi_qty);
-    $("#sw_total_pi_qty").text(sw_pi_qty);
-    $("#fin_total_pi_qty").text(fin_pi_qty);
-
-    $("#fab_total_pi_value").text(fab_pi_value);
-    $("#sw_total_pi_value").text(sw_pi_value);
-    $("#fin_total_pi_value").text(fin_pi_value);
-
-    $("#total-pi-qty").val(grand_total_pi_qty);
-    $("#total-pi-value").val(grand_total_pi_value);
-}
+	
 
 //for on key up  event
-$("body").on("keyup", ".sw_pi_qty,.fin_pi_qty,.fab_pi_qty", function(){
-    var x=parseFloat($(this).data('cost'));
-    var y= parseFloat($(this).val());
-    var z= parseFloat((parseFloat(x)*parseFloat(y)).toFixed(6));
-    $(this).parent().next().children().val(z);
-    calculateSubTotal();
-});
+// $("body").on("keyup", ".sw_pi_qty,.fin_pi_qty,.fab_pi_qty", function(){
+//     var x=parseFloat($(this).data('cost'));
+//     var y= parseFloat($(this).val());
+//     var z= parseFloat((parseFloat(x)*parseFloat(y)).toFixed(6));
+//     $(this).parent().next().children().val(z);
+//     calculateSubTotal();
+// });
 
-$("body").on("keyup", ".new-price", function(){
-	    var target = $(this).data('target');
-	    var value = parseFloat($(this).val());
-	    if(isNaN(value)){
-	    	value = 0;
-	    }
-	    $('.'+target).each(function(i) {
-	    	$(this).data('cost',value);
-	    	var qty = parseFloat($(this).val());
-	    	var cost = parseFloat($(this).data('cost'));
-	    	var pivalue = parseFloat((cost*qty).toFixed(6));
-	    	$(this).parent().next().children().val(pivalue);
-		});
-	    calculateSubTotal();
-});
+// $("body").on("keyup", ".new-price", function(){
+// 	    var target = $(this).data('target');
+// 	    var value = parseFloat($(this).val());
+// 	    if(isNaN(value)){
+// 	    	value = 0;
+// 	    }
+// 	    $('.'+target).each(function(i) {
+// 	    	$(this).data('cost',value);
+// 	    	var qty = parseFloat($(this).val());
+// 	    	var cost = parseFloat($(this).data('cost'));
+// 	    	var pivalue = parseFloat((cost*qty).toFixed(6));
+// 	    	$(this).parent().next().children().val(pivalue);
+// 		});
+// 	    calculateSubTotal();
+// });
 
 //for on mouse wheel event
 /*$(".sw_pi_qty,.fin_pi_qty,.fab_pi_qty").on('mousewheel', function() {
@@ -515,24 +516,55 @@ $("body").on("keyup", ".new-price", function(){
 */
 
 
-$('#booking_id').on('change', function() {
-	if($(this).val()){
-		var poBookingId = $(this).val();
-		$.ajax({
-			url: '<?= url('merch/order_po_booking/getPoOrderInfo'); ?>',
-			type: 'get',
-			data: {
-				po_booking_id: poBookingId
-			},
-			success: function(res){
-				console.log(res);
-			},
-			error: function() {
-				console.log('error occured.');
-			}
-		});
-	}
-});
+// $('#booking_id').on('change', function() {
+// 	if($(this).val()){
+// 		var poBookingId = $(this).val();
+// 		$.ajax({
+// 			url: '<?= url('merch/order_po_booking/getPoOrderInfo'); ?>',
+// 			type: 'get',
+// 			data: {
+// 				po_booking_id: poBookingId
+// 			},
+// 			success: function(res){
+// 				console.log(res);
+// 			},
+// 			error: function() {
+// 				console.log('error occured.');
+// 			}
+// 		});
+// 	}
+// });
+
+function calculateBom(){
+	$(document).on('change keyup blur', '.changesNoBook', function(event) {
+            var id = $(this).data('id');
+            var bookingQtyId = "#bookingQty_"+id;
+            var piUnitpriceId = "#piUnitPrice_"+id;
+            var piQtyID = "#piQty_"+id;
+            var piValueId = "#piValue_"+id;
+            var piValueInputId = "#pi-value-input_"+id;
+            var bookingQty = parseFloat($(bookingQtyId).text());
+            var piQty = parseFloat($(piQtyID).val());
+            // console.log(piQty);
+            var piUnitprice = $(piUnitpriceId).val();
+            if (isNaN(piQty) || isNaN(piUnitprice)) {
+                
+                bookingQty = 0;
+                piUnitprice = 0;
+                }
+            var piValue = parseFloat(parseFloat(piQty)*parseFloat(piUnitprice)).toFixed(2);
+            $(piValueId).html(piValue);
+            $(piValueInputId).val(piValue);
+            
+            
+            calculateSubTotal();
+            
+
+
+        });
+}
+
+
 </script>
 @endpush
 @endsection

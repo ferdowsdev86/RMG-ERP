@@ -5,7 +5,7 @@
     $date = str_replace($en, $bn, date('Y-m-d H:i:s'));
 @endphp
 <div class="col-sm-10">
-    <button class="btn btn-sm btn-primary hidden-print" onclick="printDiv('bonus_content')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" ><i class="las la-print"></i> </button>
+    <button class="btn btn-sm btn-primary hidden-print" onclick="printDiv('bonus_content')" data-toggle="tooltip" data-placement="top" title="Print" data-original-title="Print Report" ><i class="las la-print"></i> </button>
 </div>
 <div class="col-sm-10" style="margin:20px auto;border:1px solid #ccc">
     

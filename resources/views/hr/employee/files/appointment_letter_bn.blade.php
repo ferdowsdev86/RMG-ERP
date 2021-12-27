@@ -3,7 +3,7 @@
 <div class="row justify-content-center">
    <div class="col-sm-12 mt-2">
 
-        <button class="btn btn-sm btn-primary hidden-print" onclick="printDiv('print-area')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
+        <button class="btn btn-sm btn-primary hidden-print" onclick="printDiv('print-area')" data-toggle="tooltip" data-placement="top" title="Print" data-original-title="Print Report"><i class="las la-print"></i> </button>
 
     </div>
     <?php
@@ -78,8 +78,6 @@
 
             <center><b style="font-size: 18px; line-height: 16px;">{{ $un['name'] }} </b></center>
             <center style="padding-top: 20px;"><u> {{$un['address']}} </u> </center>
-            <br>
-            <br>
             <br>
             <br>
             <p>তারিখঃ&nbsp; {{ $date }} ইং</p>

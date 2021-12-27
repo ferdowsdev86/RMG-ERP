@@ -87,7 +87,8 @@ class LeaveRepository
 
             $minDay = min($request->leave_days);
 
-            $lastMonth = date('Y-m-d', strtotime('-1 month'));
+            // $lastMonth = date('Y-m-d', strtotime('-1 month'));
+            $lastMonth = date('Y-m-d', strtotime($request->leave_from));
             $lockActivity = monthly_activity_close([
                 'month' => date('m', strtotime($lastMonth)),
                 'year'  => date('Y', strtotime($lastMonth)),

@@ -63,8 +63,13 @@ Route::group(['middleware' => 'auth'], function(){
 	@include 'modules/hr.php';
 	@include 'modules/merchandising.php';
 	@include 'modules/commercial.php';
+
 });
 
 Route::get('test-check', 'TestXYZController@rfidUpdate');
+
+Route::get('test-mail', 'TestController@textMail');
+
+
 
 

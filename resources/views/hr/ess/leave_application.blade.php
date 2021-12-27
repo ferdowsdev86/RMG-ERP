@@ -148,9 +148,6 @@ $(document).ready(function()
         }
     });
 
-
-   
-
     $("#leave_type").on("change", function(e){
         $.ajax({
             url: '{{ url("hr/ess/leave_check") }}',

@@ -59,7 +59,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->getBiostarData();
+        return $this->bonusArea();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -3957,6 +3957,38 @@ class TestXYZController extends Controller
 
     }
 
+    public function salaryAbsentIssue($value='')
+    {
+        $startDate = '2021-10-01';
+        $endDate = date('Y-m-t', strtotime($startDate));
+        $year = date('Y', strtotime($startDate));; 
+        $month = date('m', strtotime($startDate));;
+        $getSalary = DB::table('hr_monthly_salary AS s')
+        ->select('s.as_id', 's.year', 's.month', 'b.as_doj', 'b.as_status_date', 's.present', 's.absent', 's.leave', 's.holiday')
+        ->join('hr_as_basic_info AS b', 's.as_id', 'b.associate_id')
+        ->where('s.year', $year)
+        ->where('s.month', $month)
+        ->where('s.absent', '>', 0)
+        ->where('s.emp_status', 1)
+        //->whereIn('s.unit_id', [1,4,5])
+        //->where('b.as_doj', '>=', '2021-09-01')
+        ->get()
+        ->keyBy('as_id');
+
+        $getAbsent = DB::table('hr_absent')
+        ->whereBetween('date', [$startDate, $endDate])
+        ->get()
+        ->groupBy('associate_id');
+
+        $absenta = [];
+        foreach($getSalary as $key=> $salary){
+            if(!isset($getAbsent[$key])){
+                $absenta[] = $key;
+            }
+        }
+        return $absenta;
+    }
+
     public function salaryDayCheck($value='')
     {
         
@@ -4052,12 +4084,39 @@ class TestXYZController extends Controller
 
     public function bonusArea()
     {
-        $month = '10';
+        $month = '11';
         $year = '2021';
-        $data = array(
-            '16F075016L' => array('amount' => '11424'),
-        );
+        // $data = array(
+        //     '16F075016L' => array('amount' => '11424'),
+        // );
+        $ruleId = 6;
+        $associateId = [
+                '11G027018E',
+                '11G010009B',
+                '09G100052N',
+                '13G101944N',
+                '97G065014K',
+                '18G000009A',
+                '17G000037A',
+                '11F000139A',
+                '03F000144A',
+                '12F010011B',
+                '08F101322N',
+                '12F500059O',
+                '01F500246O',
+                '14F000004A',
+                '09G000402A'
+            ];
+        $data = DB::table('hr_bonus_sheet')
+            ->select('associate_id', 'net_payable as amount')
+            ->where('bonus_rule_id', $ruleId)
+            ->whereIn('associate_id', $associateId)
+            ->get()
+            ->keyBy('associate_id')
+            ->toArray();
+
         $getEmpId = array_keys($data);
+        // dd($getEmpId);
         
         // get benefit data
         $getBenefit = DB::table('hr_benefits')
@@ -4065,14 +4124,14 @@ class TestXYZController extends Controller
         ->select('ben_basic', 'ben_as_id')
         ->get()
         ->keyBy('ben_as_id');
-        // dd($getBenefit);
+
         // store data bonus area
         $insert = [];
         $e = [];
         foreach($data as $key=>$a){
             $currentBasic = $getBenefit[$key]->ben_basic??0;
-            $remaining = ((int)$currentBasic - ((int)$a['amount'] + 10));
-            
+            $remaining = ((int)$currentBasic - ((int)$a->amount + 10));
+
             if($remaining > 0){
                 $master = SalaryAdjustMaster::firstOrNew([
                     'associate_id' => $key,
@@ -4088,11 +4147,11 @@ class TestXYZController extends Controller
                     'comment' => 'Bonus Area'
                 ];
             }else{
-                $e[$key] = $currentBasic.' '.$a['amount'];
+                $e[$key] = $currentBasic.' '.$a->amount;
             }
         }
         
-        // return ($insert);
+        return ($insert);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(10);
             foreach ($chunk as $key => $n) {        
@@ -4188,6 +4247,217 @@ class TestXYZController extends Controller
         dd($ge);
     }
 
+    public function absentProcess($value='')
+    {
+        
+        $getEmp = DB::table('hr_as_basic_info')
+            ->select('as_id')
+            ->where('as_status', 1)
+            ->whereIn('as_unit_id', [1,4,5])
+            ->pluck('as_id')
+            ->toArray();  
+        $dates = ['2021-11-19'];
+        $tableName = 'hr_attendance_mbm';
+        $getYearMonth = [];
+        foreach($dates as $date){
+            $year = Carbon::parse($date)->format('Y');
+            $month = Carbon::parse($date)->format('m');
+            $getYearMonth[] = $year.'-'.$month;
+            $getData = DB::table($tableName)
+            ->select('as_id')
+            ->where('in_date', $date)
+            ->pluck('as_id')
+            ->toArray(); 
+            $arrayDiff = array_diff($getEmp, $getData);
+            foreach ($arrayDiff as $key => $value) {
+                $getEmployee = Employee::where('as_id', $value)->first();
+                if($getEmployee != null){
+                    $flag = 0;
+                    $eligible = 1;
+                    $shiftFlag = 0;
+
+                    // check rejoin date for maternity/left employee
+                    if($getEmployee->as_status_date != null){
+                        $sDate = $getEmployee->as_status_date;
+                        $sYear = Carbon::parse($sDate)->format('Y');
+                        $sMonth = Carbon::parse($sDate)->format('m');
+
+                        if($sYear == $year && $month == $sMonth){
+                            if($date < $sDate){
+                                $eligible = 0;
+                            }
+                        }
+                    }
+                    if($eligible  == 1){
+
+                        if($date >= $getEmployee->as_doj && $shiftFlag == 0){
+                            $getHoliday = HolidayRoaster::getHolidayYearMonthAsIdDateWiseRemarkMulti($year, $month, $getEmployee->associate_id, $date, ['Holiday', 'OT']);
+                            if($getHoliday == null && $getEmployee->shift_roaster_status == 0){
+                                $getHoliday = YearlyHolyDay::getCheckUnitDayWiseHolidayStatusMulti($getEmployee->as_unit_id, $date, [0, 2]);
+                            }
+                            
+                            if($getHoliday == null){
+                                $getLeave = DB::table('hr_leave')
+                                ->where('leave_ass_id', $getEmployee->associate_id)
+                                ->where('leave_from', '<=', $date)
+                                ->where('leave_to', '>=', $date)
+                                ->where('leave_status',1)
+                                ->first();
+                                //
+                                $getAbsent = DB::table('hr_absent')
+                                ->where('associate_id', $getEmployee->associate_id)
+                                ->where('hr_unit', $getEmployee->as_unit_id)
+                                ->where('date', $date)
+                                ->first();
+
+                                if($getLeave == '' && $getAbsent == ''){
+                                    
+                                    DB::table('hr_absent')
+                                    ->insertOrIgnore([
+                                        'associate_id' => $getEmployee->associate_id,
+                                        'hr_unit'  => $getEmployee->as_unit_id,
+                                        'date'  => $date
+                                    ]);
+                                    $yearMonth = $year.'-'.$month; 
+                                    if($month == date('m')){
+                                        $totalDay = date('d');
+                                    }else{
+                                        $totalDay = Carbon::parse($yearMonth)->daysInMonth;
+                                    }
+                                    $queue = (new ProcessUnitWiseSalary($tableName, $month, $year, $getEmployee->as_id, $totalDay))
+                                                ->onQueue('salarygenerate')
+                                                ->delay(Carbon::now()->addSeconds(2));
+                                                dispatch($queue);
+                                    
+                                }
+                            }
+                        } 
+                    }
+
+                }
+            }
+        }
+    }
+
+    public function outsidePresentIssue($value='')
+    {
+        $startDate = '2021-10-01';
+        $endDate = date('Y-m-t', strtotime($startDate));
+        $year = date('Y', strtotime($startDate));
+        $month = date('m', strtotime($startDate));
+        $getOutSide = DB::table('hr_outside')
+        ->where('start_date', '>=', $startDate)
+        // ->where('end_date', '<=', $endDate)
+        ->get();
+        // dd($getOutSide);
+        foreach($getOutSide as $outside){
+            $start_date = $outside->start_date;
+            $end_date = $outside->end_date;
+            $employee = Employee::where('associate_id',$outside->as_id)->first();
+            $table = get_att_table($employee->as_unit_id);
+
+            $totalDays  = (date('d', strtotime($end_date))-date('d', strtotime($start_date)));
+
+            if($employee->shift_roaster_status == 1){
+                // check holiday roaster employee
+                $getHoliday = HolidayRoaster::where('as_id', $employee->associate_id)
+                ->where('date','>=', $start_date)
+                ->where('date','<=', $end_date)
+                ->where('remarks', 'Holiday')
+                ->pluck('date','date')->toArray();
+            }else{
+                // check holiday roaster employee
+                $RosterHolidayCount = HolidayRoaster::where('as_id', $employee->associate_id)
+                ->where('date','>=', $start_date)
+                ->where('date','<=', $end_date)
+                ->where('remarks', 'Holiday')
+                ->pluck('date','date')->toArray();
+                // check General roaster employee
+                $RosterGeneralCount = HolidayRoaster::where('as_id', $employee->associate_id)
+                ->where('date','>=', $start_date)
+                ->where('date','<=', $end_date)
+                ->where('remarks', 'General')
+                ->pluck('date','date')->toArray();
+                 // check holiday shift employee
+                
+                $shiftHolidayCount = YearlyHolyDay::
+                    where('hr_yhp_unit', $employee->as_unit_id)
+                    ->where('hr_yhp_dates_of_holidays','>=', $start_date)
+                    ->where('hr_yhp_dates_of_holidays','<=', $end_date)
+                    ->where('hr_yhp_open_status', 0)
+                    ->pluck('hr_yhp_dates_of_holidays','hr_yhp_dates_of_holidays')->toArray();
+                
+                
+                if(count($RosterHolidayCount) > 0 || count($RosterGeneralCount) > 0){
+                    $all = array_merge($RosterHolidayCount,$shiftHolidayCount);
+
+                    $getHoliday = array_diff($all, $RosterGeneralCount);
+                }else{
+                    $getHoliday = $shiftHolidayCount;
+                }
+            }
+
+            $attendance = DB::table($table)->where('in_date', '>=', $start_date)
+                            ->where('in_date','<=', $end_date)
+                            ->where('as_id', $employee->as_id)
+                            ->pluck('in_date','in_date')->toArray();
+
+            $leave = DB::table('hr_leave')
+                      ->where('leave_ass_id', $employee->associate_id)
+                      ->where('leave_status',1)
+                      ->whereYear('leave_from',date('Y', strtotime($start_date)))
+                      ->get();
+            $leave_date = [];
+            foreach ($leave as $key => $l) {
+                $l_date =  $this->generateDateRange(Carbon::parse($l->leave_from),Carbon::parse($l->leave_to));
+                $leave_date = array_merge($leave_date, $l_date);
+            }
+
+            for($j=0; $j<=$totalDays; $j++) {
+
+                $date = date('Y-m-d', strtotime("+".$j." day", strtotime($start_date)));
+
+                if(!in_array($date, $getHoliday) && !in_array($date, $attendance) && !in_array($date, $leave_date)){
+                    $outtime = date('H:i:s',strtotime($employee->shift['hr_shift_end_time'])+($employee->shift['hr_shift_break_time']*60));
+
+                    $attData = array(
+                         'as_id' => $employee->as_id,
+                         'in_date' => $date,
+                         'hr_shift_code' => $employee->shift['hr_shift_code'],
+                         'ot_hour' => 0,
+                         'late_status' => 0,
+                         'remarks'=>'BM',
+                         'updated_by' => auth()->user()->associate_id,
+                         'updated_at' => NOW()
+                    );
+
+                    $attData['in_time'] = $date.' '.$employee->shift['hr_shift_start_time'];
+                    $attData['out_time'] = $date.' '.$outtime;
+                    
+                    $lastPunchId = DB::table($table)
+                                     ->insertGetId($attData);
+
+                    $queue = (new ProcessAttendanceOuttime($table, $lastPunchId, $employee->as_unit_id))
+                        ->delay(Carbon::now()->addSeconds(2));
+                        dispatch($queue);
+                }
+
+            }
+            
+        }
+        
+    }
+    private function generateDateRange(Carbon $start_date, Carbon $end_date)
+    {
+        $dates = [];
+
+        for($date = $start_date->copy(); $date->lte($end_date); $date->addDay()) {
+            $dates[] = $date->format('Y-m-d');
+        }
+
+        return $dates;
+    }
+
     public function getBiostarData()
     {
         return $this->attSyn->deviceToDataSyn();
@@ -4197,4 +4467,6 @@ class TestXYZController extends Controller
     {
         return $this->attSyn->attSynToProcessing();
     }
+
+
 }

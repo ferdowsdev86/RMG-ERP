@@ -188,8 +188,8 @@
 										<th>Req Qty</th>
 										<th>Currency</th>
 										<th>Booking <br>Qty</th>
-										<th>Booking <br>Unit Price</th>
-										<th>Total Value</th>
+										{{-- <th>Booking <br>Unit Price</th>
+										<th>Total Value</th> --}}
 										 
 									</tr>
 	                            </thead>
@@ -221,14 +221,14 @@
 											class="form-control changesNoBook bookqty" id='bookqty' value="{{ $bookingdetais->booking_qty }}">
 										</td>
 										
-										<td>
+										{{-- <td>
 											<input type="text" name="bookunitprice[]" class="form-control changesNoBook bookunitprice"  style="background:#FFFFFF;" class="form-control" id='bookunitprice' value="{{ $bookingdetais->booking_unit_price }}">
 										</td>
 										
 										<td>
 											<input type="text" name="booking_total_Price[]" style="background:#FFFFFF;" 
 											class="form-control booking_total_Price" redonly id='booking_total_Price' value="{{ $bookingdetais->booking_value }}">
-										</td>
+										</td> --}}
 
 										
 										<input type="hidden" name="id[]" id='req_qty' value="{{ $bookingdetais->id }}">

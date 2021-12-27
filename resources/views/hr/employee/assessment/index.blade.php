@@ -56,7 +56,7 @@
                 </li>
                 <li class="active">Assessment</li>
                 <li class="top-nav-btn">
-                  <a href="{{ url('hr/employee/assessment-pending-list') }}" class="btn btn-sm btn-outline-warning text-black" data-toggle="tooltip" data-placement="top" title="" data-original-title="Assessment pending list" style="font-size: 13px; line-height: 20px;"><i class="lar la-pause-circle"></i> On Pending</a>
+                  <a href="{{ url('hr/employee/assessment-on-approval-pending') }}" class="btn btn-sm btn-outline-warning text-black" data-toggle="tooltip" data-placement="top" title="" data-original-title="Assessment pending list" style="font-size: 13px; line-height: 20px;"><i class="lar la-pause-circle"></i> On Pending</a>
                   <a href="{{ url('hr/employee/assessment-list') }}" class="btn btn-sm btn-outline-primary " data-toggle="tooltip" data-placement="top" title="" data-original-title="Assessment List" style="font-size: 13px; line-height: 20px;"><i class="fa fa-list"></i> List</a>
                   <a class="btn view no-padding clear-filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Clear Filter">
                     <i class="las la-redo-alt" style="color: #f64b4b; border-color:#be7979"></i>

@@ -68,9 +68,11 @@ class JobCardRepository
         $outsideDate = $this->attProcess->getEmployeeOutsideInfo($value);
         // present info
         $getPresent = $this->attProcess->getEmployeePresentInfo($value);
+
         $presentInDate = collect($getPresent)->keyBy('in_date');
         $presentDiffDate = array_diff_key($presentInDate->toArray(), $offDay);
         $presentDate = array_diff_key($presentDiffDate, $outsideDate);
+        $presentKeyDate = array_keys($presentDiffDate);
         $otHour = 0;
         if($value['as_ot']==1){
             $otHour = collect($presentDate)->sum('ot_hour');
@@ -109,6 +111,7 @@ class JobCardRepository
         $data['offDay'] = $offDay;
         $data['presentDate'] = $presentDate;
         $data['outsideDate'] = $outsideDate;
+        $data['presentKeyDate'] = $presentKeyDate;
         $data['specialAttDate'] = $specialAttDate;
         $data['absentDate'] = $absentDate;
         $data['unit'] = unit_by_id();

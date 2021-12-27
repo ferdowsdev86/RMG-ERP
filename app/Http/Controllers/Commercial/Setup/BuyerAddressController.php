@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Http\Controllers\Commercial\Setup;
+
+use App\Models\Commercial\Setup\BuyerAddress;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Validator,DB;
+
+class BuyerAddressController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {   
+        
+        
+        $country = collect(country_by_id())->values();
+        $buyer = collect(buyer_by_id())->values();
+        
+        // dd($country);
+        return view('commercial.setup.buyer_address',compact('country','buyer'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        $validator= Validator::make($request->all(),[
+            'buyer' => 'required',
+            'country' => 'required',
+            'address' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+        }
+        $data['type'] = 'error';
+
+        try {
+            $buyer_address = new BuyerAddress();
+            $buyer_address->mr_buyer_id = $request->buyer;
+            $buyer_address->mr_country_id = $request->country;
+            $buyer_address->address = $request->address;
+            $buyer_address->created_by = auth()->user()->id;
+            $buyer_address->save();
+            $last_id  = $buyer_address->id;
+            $this->logFileWrite("Buyer Address Saved", $last_id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Created';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Models\Commercial\Setup\BuyerAddress  $buyerAddress
+     * @return \Illuminate\Http\Response
+     */
+    public function show(BuyerAddress $buyerAddress)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  \App\Models\Commercial\Setup\BuyerAddress  $buyerAddress
+     * @return \Illuminate\Http\Response
+     */
+    public function edit(BuyerAddress $buyerAddress)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Commercial\Setup\BuyerAddress  $buyerAddress
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, BuyerAddress $buyerAddress)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\Models\Commercial\Setup\BuyerAddress  $buyerAddress
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy(BuyerAddress $buyerAddress)
+    {
+        //
+    }
+}

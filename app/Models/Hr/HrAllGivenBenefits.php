@@ -2,16 +2,20 @@
 
 namespace App\Models\Hr;
 
+use App\Models\ApprovalProcess;
+use App\Models\Hr\EmployeeApproval;
 use Illuminate\Database\Eloquent\Model;
 
 class HrAllGivenBenefits extends Model
 {
 	protected $table = "hr_all_given_benefits";
+    protected $guarded = [];
 
 	public $timestamps = false;
 
     protected $appends = ['type'];
 
+    protected static $process = ['module'=>'HR', 'name'=>'EOJ Approval'];
 
     public function getTypeAttribute()
     {
@@ -57,5 +61,17 @@ class HrAllGivenBenefits extends Model
     public function employee()
     {
         return $this->belongsTo('App\Models\Employee','associate_id','associate_id');
+    }
+
+    public function process()
+    {
+        return $this->hasMany(EmployeeApproval::class, 'subject_id', 'id');
+    }
+
+    public static function getProcess()
+    {
+        $module = HrAllGivenBenefits::$process;
+        return ApprovalProcess::getApprovalProcessByNameModule($module);
+
     }
 }

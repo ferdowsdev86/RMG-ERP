@@ -84,7 +84,7 @@ class POController extends Controller
         $styleSqlData = $styleData->toSql();
 
         $queryData = DB::table('mr_purchase_order AS po')
-            ->select(["o.order_id","o.order_code","o.mr_buyer_b_id","o.unit_id","o.created_by",'po.po_no','po.po_qty', 'po.po_ex_fty', 'po.po_delivery_country', 'po.country_fob', 'po.clr_id', 'po.po_id', 'stl.stl_no'
+            ->select(["o.order_id","o.order_code","o.mr_buyer_b_id","o.unit_id","o.created_by",'po.po_no','po.po_qty','po.remarks', 'po.po_ex_fty', 'po.po_delivery_country', 'po.country_fob', 'po.clr_id', 'po.po_id', 'stl.stl_no'
             ])
             ->whereIn('o.mr_buyer_b_id', auth()->user()->buyer_permissions());
         if(!empty($team)){
@@ -97,7 +97,7 @@ class POController extends Controller
         })->orderBy('o.order_id', 'DESC')->orderBy('po.po_id', 'desc');
 
         $data = $queryData->get();
-
+// dd($data);
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('b_name', function ($data) use ($getBuyer){
@@ -110,7 +110,9 @@ class POController extends Controller
                 return $getColor[$data->clr_id]->clr_name??'';
             })
             ->addColumn('po_country', function ($data) use ($getCountry){
-                return $getCountry[$data->po_delivery_country]->cnt_name??'';
+                $country =$getCountry[$data->po_delivery_country]->cnt_name??'';
+                $remarks = $data->remarks?'-'.$data->remarks:'';
+                return $country.$remarks;
             })
 
             ->editColumn('po_ex_fty', function($data){

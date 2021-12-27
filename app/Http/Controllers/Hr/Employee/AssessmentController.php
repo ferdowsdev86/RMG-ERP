@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Hr\Employee;
 
+use App\Exports\Hr\DailyReportExport;
 use App\Http\Controllers\Controller;
 use App\Models\ApprovalProcess;
 use App\Models\Hr\Assessment;
 use App\Models\Hr\AssessmentApproval;
 use App\Models\Hr\Benefits;
+use Maatwebsite\Excel\Facades\Excel;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
@@ -18,99 +20,63 @@ class AssessmentController extends Controller
         return view('hr.employee.assessment.index');
     }
 
+    public function list(Request $request)
+    {
+        return view('hr.employee.assessment.list');
+    }
+
+    public function listReport(Request $request)
+    {
+        $input = $request->all();
+
+        if($input['type'] == 'yearly'){
+            $input['start_month'] = date('Y-01');
+            $input['end_month'] = date('Y-12');
+            if($input['year'] == null){
+                $input['year'] = date('Y');
+            }
+            $input['type_category'] = $input['year'];
+        }else{
+            $year = $input['year'];
+            if($input['type'] == 'half-year'){
+                if($input['half_year'] == 'first_half'){
+                    $input['start_month'] = date('Y-m', strtotime($year.'-01'));
+                    $input['end_month'] = date('Y-m', strtotime($year.'-06'));
+                }else{
+                    $input['start_month'] = date('Y-m', strtotime($year.'-06'));
+                    $input['end_month'] = date('Y-m', strtotime($year.'-12'));
+                }
+                $input['type_category'] = $input['half_year'];
+            }
+
+            if($input['type'] == 'quarter-year'){
+                if($input['quarter_year'] == 'first_quarter'){
+                    $input['start_month'] = date('Y-m', strtotime($year.'-01'));
+                    $input['end_month'] = date('Y-m', strtotime($year.'-04'));
+                }else if($input['quarter_year'] == 'second_quarter'){
+                    $input['start_month'] = date('Y-m', strtotime($year.'-04'));
+                    $input['end_month'] = date('Y-m', strtotime($year.'-08'));
+                }else{
+                    $input['start_month'] = date('Y-m', strtotime($year.'-08'));
+                    $input['end_month'] = date('Y-m', strtotime($year.'-12'));
+                }
+            }
+        }
+        $result = $this->getAssessmentEmployeesData($input);
+        if(isset($input['export'])){
+            $filename = 'assessment report - '.$request['date'];
+            $filename .= '.xlsx';
+            return Excel::download(new DailyReportExport($result, 'assessment_list'), $filename);
+        }
+        return view('hr.employee.assessment.list_report', $result);
+    }
+
     public function onReview(Request $request)
     {
         $input = $request->all();
         // return $input;
-        $getAssessment = DB::table('hr_assessment')
-                ->distinct('associate_id')
-                // ->where('status', 0)
-                ->orderBy('id', 'desc')
-                ->get()
-                ->keyBy('associate_id');
-
-        $getEmployees = DB::table('hr_as_basic_info as b')
-            ->select('b.as_id', 'b.as_name', 'b.associate_id', 'b.as_oracle_code', 'b.as_emp_type_id', 'b.as_unit_id', 'b.as_location', 'b.as_department_id', 'b.as_area_id', 'b.as_pic', 'b.as_gender', 'b.as_floor_id', 'b.as_line_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_designation_id',  'b.as_gender', 'b.as_pic', 'b.as_doj')
-            ->whereIn('b.as_status',[1,6])
-            ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
-            ->whereIn('b.as_location', auth()->user()->location_permissions())
-            ->when(!empty($input['unit']), function ($query) use($input){
-                return $query->whereIn('b.as_unit_id',$input['unit']);
-            })
-            ->when(!empty($input['location']), function ($query) use($input){
-                return $query->whereIn('b.as_location',$input['location']);
-            })
-            ->when(!empty($input['area']), function ($query) use($input){
-               return $query->where('b.as_area_id',$input['area']);
-            })
-            ->when(!empty($input['department']), function ($query) use($input){
-               return $query->where('b.as_department_id',$input['department']);
-            })
-            ->when(!empty($input['line_id']), function ($query) use($input){
-               return $query->where('b.as_line_id', $input['line_id']);
-            })
-            ->when(!empty($input['floor_id']), function ($query) use($input){
-               return $query->where('b.as_floor_id',$input['floor_id']);
-            })
-            ->when($input['otnonot']!=null, function ($query) use($input){
-               return $query->where('b.as_ot',$input['otnonot']);
-            })
-            ->when($input['emp_type']!=null, function ($query) use($input){
-               return $query->whereIn('b.as_emp_type_id',$input['emp_type']);
-            })
-            ->when(!empty($input['section']), function ($query) use($input){
-               return $query->where('b.as_section_id', $input['section']);
-            })
-            ->when(!empty($input['subSection']), function ($query) use($input){
-               return $query->where('b.as_subsection_id', $input['subSection']);
-            })
-            ->get()
-            ->keyBy('associate_id');
-
-        $getGrade = designation_grade_by_id();
-        $designation = designation_by_id();
-        $unit = unit_by_id();
-        $department = department_by_id();
-        $section = section_by_id();
         
-        $employees = collect($getEmployees)->map(function($q) use ($getGrade, $designation, $getAssessment) {
-            $designationGrade = $designation[$q->as_designation_id]['grade_id']??'';
-            if($designationGrade == ''){
-                $gradeSequence = 0;
-                $gradeName = $designation[$q->as_designation_id]['hr_designation_grade']??'';
-            }else{
-                $gradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
-                $gradeName = $getGrade[$designationGrade]->grade_name??'';
-            }
-            $q->previous_status = $getAssessment[$q->associate_id]->status??1;
-            $q->previous_assessment = $getAssessment[$q->associate_id]??[];
-            $doj = date('Y-m-d', strtotime($q->as_doj));
-
-            $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y.%m years');
-            $q->grade_sequence = $gradeSequence;
-            $q->grade_name = $gradeName;
-            return $q;
-        });
-        
-        $data = collect($employees)->sortByDesc(function ($d) {
-            return $d->grade_sequence;
-        })->toArray();
-        // dd($data);
-        $un = 'MBM Group';
-        if(in_array($input['unit'], [1,4,5])){
-            $un = 'MBM Garments Ltd.';
-        }else if(count($input['unit']) == 1){
-            $un = $unit[$input['unit']]['hr_unit_name']??'';
-        }
-
-        $result['data'] = $data;
-        $result['input'] = $input;
-        $result['un'] = $un;
-        $result['unit'] = $unit;
-        $result['designation'] = $designation;
-        $result['department'] = $department;
-        $result['section'] = $section;
-        // dd($data);
+        $result = $this->getAssessmentEmployeesData($input);
         return view('hr.employee.assessment.on_review', $result);
     }
 
@@ -254,14 +220,9 @@ class AssessmentController extends Controller
         }
     }
 
-    public function pendingList()
+    public function approvalPending()
     {
-        $getAssessment = DB::table('hr_assessment')
-                ->where('status', 0)
-                ->orderBy('id', 'desc')
-                ->get()
-                ->keyBy('associate_id');
-        dd($getAssessment);
+        return view('hr.employee.assessment.pending');
     }
 
     public function approvalIndex($value='')
@@ -522,5 +483,136 @@ class AssessmentController extends Controller
 
         return 'success';
 
+    }
+
+    public function getAssessmentEmployeesData($input)
+    {
+        $getEmployees = DB::table('hr_as_basic_info as b')
+            ->select('b.as_id', 'b.as_name', 'b.associate_id', 'b.as_oracle_code', 'b.as_emp_type_id', 'b.as_unit_id', 'b.as_location', 'b.as_department_id', 'b.as_area_id', 'b.as_pic', 'b.as_gender', 'b.as_floor_id', 'b.as_line_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_designation_id',  'b.as_gender', 'b.as_pic', 'b.as_doj')
+            ->whereIn('b.as_status',[1,6])
+            ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
+            ->whereIn('b.as_location', auth()->user()->location_permissions())
+            ->when(!empty($input['unit']), function ($query) use($input){
+                return $query->whereIn('b.as_unit_id',$input['unit']);
+            })
+            ->when(!empty($input['location']), function ($query) use($input){
+                return $query->whereIn('b.as_location',$input['location']);
+            })
+            ->when(!empty($input['area']), function ($query) use($input){
+               return $query->where('b.as_area_id',$input['area']);
+            })
+            ->when(!empty($input['department']), function ($query) use($input){
+               return $query->where('b.as_department_id',$input['department']);
+            })
+            ->when(!empty($input['line_id']), function ($query) use($input){
+               return $query->where('b.as_line_id', $input['line_id']);
+            })
+            ->when(!empty($input['floor_id']), function ($query) use($input){
+               return $query->where('b.as_floor_id',$input['floor_id']);
+            })
+            ->when(isset($input['otnonot']) && $input['otnonot']!=null, function ($query) use($input){
+               return $query->where('b.as_ot',$input['otnonot']);
+            })
+            ->when($input['emp_type']!=null, function ($query) use($input){
+               return $query->whereIn('b.as_emp_type_id',$input['emp_type']);
+            })
+            ->when(!empty($input['section']), function ($query) use($input){
+               return $query->where('b.as_section_id', $input['section']);
+            })
+            ->when(!empty($input['subSection']), function ($query) use($input){
+               return $query->where('b.as_subsection_id', $input['subSection']);
+            })
+            ->get()
+            ->keyBy('associate_id');
+
+        $getGrade = designation_grade_by_id();
+        $designation = designation_by_id();
+        $query = DB::table('hr_assessment')
+                ->distinct('associate_id');
+            if(isset($input['report_by']) && $input['report_by'] == 'list'){
+                $query->where('start_month', '>=', $input['start_month'])
+                    ->where('end_month', '<=', $input['end_month'])
+                    ->where('status', 1);
+            }
+            if(isset($input['report_by']) && $input['report_by'] == 'pending-list'){
+                $query->where('start_month', '>=', $input['start_month'])
+                    ->where('end_month', '<=', $input['end_month'])
+                    ->where('status', 0);
+            }
+        $getAssessment = $query->orderBy('id', 'desc')->get()->keyBy('associate_id');
+
+        $employees = collect($getEmployees)->map(function($q) use ($getGrade, $designation, $getAssessment, $input) {
+            $designationGrade = $designation[$q->as_designation_id]['grade_id']??'';
+            if($designationGrade == ''){
+                $gradeSequence = 0;
+                $gradeName = $designation[$q->as_designation_id]['hr_designation_grade']??'';
+            }else{
+                $gradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
+                $gradeName = $getGrade[$designationGrade]->grade_name??'';
+            }
+            $q->previous_status = $getAssessment[$q->associate_id]->status??1;
+            $q->previous_assessment = $getAssessment[$q->associate_id]??[];
+            $q->previous_review = $getAssessment[$q->associate_id]->status??0;
+            $doj = date('Y-m-d', strtotime($q->as_doj));
+
+            $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y.%m years');
+            $q->grade_sequence = $gradeSequence;
+            $q->grade_name = $gradeName;
+            if(isset($input['report_by']) && $input['report_by'] == 'pending-list'){
+                if(isset($getAssessment[$q->associate_id]) && $getAssessment[$q->associate_id]->status == 0){
+                    return $q;
+                }
+            }else{
+                return $q;
+            }
+        });
+        $employees = array_filter($employees->toArray());
+
+        $data = collect($employees)->sortByDesc(function ($d) {
+            return $d->grade_sequence;
+        })->toArray();
+
+        // report group section
+        if(isset($input['report_format']) && isset($input['report_group'])){
+            // dd($input);
+            if(isset($input['report_cat']) && $input['report_cat'] != ''){
+                $data = collect($data)->where('previous_review', $input['report_cat']);
+            }
+            $list = collect($data)
+                ->groupBy($input['report_group'],true);
+            if($input['report_format'] == 1){
+                $list = $list->map(function($q){
+                    $q = collect($q);
+                    $sum  = (object)[];
+                    $sum->total = $q->count();
+                    $sum->assessmentCount = $q->where('previous_review', 1)->count();
+                    $sum->pendingCount = $q->where('previous_review', 0)->count();
+                    return $sum;
+                })->all();
+            }
+
+            $result['data'] = $list;
+        }else{
+            $result['data'] = $data;
+        }
+
+        $unit = unit_by_id();
+        $un = 'MBM Group';
+        if(in_array($input['unit'], [1,4,5])){
+            $un = 'MBM Garments Ltd.';
+        }else if(count($input['unit']) == 1){
+            $un = $unit[$input['unit']]['hr_unit_name']??'';
+        }
+
+        $result['input'] = $input;
+        $result['format'] = $input['report_group'];
+        $result['un'] = $un;
+        $result['unit'] = $unit;
+        $result['designation'] = designation_by_id();
+        $result['department'] = department_by_id();
+        $result['section'] = section_by_id();
+        $result['subSection'] = subSection_by_id();
+        $result['location'] = location_by_id();
+        return $result;
     }
 }

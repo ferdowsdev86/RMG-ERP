@@ -52,14 +52,14 @@
                                     @if (!empty($info->associate))
                                     <div id="print_pdf" class="custom-control-inline">
                                          
-                                        <button type="button" onClick="printDiv('PrintArea')" class="inline btn btn-warning btn-sm" title="Print">
+                                        <button type="button" onClick="printDiv('PrintArea')" class="inline btn btn-warning btn-sm" title="Print" data-toggle="tooltip" data-placement="top">
                                             <i class="fa fa-print"></i> 
                                         </button> 
                                         
-                                        <button type="button" onclick="window.location.href='{{request()->fullUrl()}}&pdf=true'" target="_blank" class="inline btn btn-danger btn-sm" title="PDF">
+                                        <button type="button" onclick="window.location.href='{{request()->fullUrl()}}&pdf=true'" target="_blank" class="inline btn btn-danger btn-sm" title="PDF" data-toggle="tooltip" data-placement="top">
                                           <i class="fa fa-file-pdf-o"></i> 
                                       </button>
-                                        <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
+                                        <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel" data-toggle="tooltip" data-placement="top"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
                                        </button>
                                        
                                     </div>

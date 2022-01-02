@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Commercial\Setup;
 use App\Models\Commercial\Setup\LcPaymentType;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Validator;
 
 class LcPaymentTypeController extends Controller
 {
@@ -36,7 +37,38 @@ class LcPaymentTypeController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validator= Validator::make($request->all(),[
+            'name' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+        }
+        $data['type'] = 'error';
+
+        try {
+            $lc_payment_type = new LcPaymentType();
+            $lc_payment_type->type_name = $request->name;
+            $lc_payment_type->created_by = auth()->user()->id;
+            $lc_payment_type->save();
+            $last_id  = $lc_payment_type->id;
+            $this->logFileWrite("LC Payment Type Saved", $last_id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Created';
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = $e->errorInfo[2];
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            return response($data);
+        }
     }
 
     /**

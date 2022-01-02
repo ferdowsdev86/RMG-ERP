@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Commercial\Setup;
 use App\Models\Commercial\Setup\IncoTerm;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Validator;
 
 class IncoTermController extends Controller
 {
@@ -36,7 +37,38 @@ class IncoTermController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validator= Validator::make($request->all(),[
+            'name' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+        }
+        $data['type'] = 'error';
+
+        try {
+            $inco_term = new IncoTerm();
+            $inco_term->name = $request->name;
+            $inco_term->created_by = auth()->user()->id;
+            $inco_term->save();
+            $last_id  = $inco_term->id;
+            $this->logFileWrite("Inco Term Saved", $last_id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Created';
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = $e->errorInfo[2];
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            return response($data);
+        }
     }
 
     /**

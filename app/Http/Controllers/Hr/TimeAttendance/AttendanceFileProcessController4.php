@@ -16,7 +16,7 @@ use App\Models\Hr\Bills;
 use DB, Validator, Input, FastExcel, File;
 use Illuminate\Http\Request;
 
-class AttendanceFileProcessController extends Controller
+class AttendanceFileProcessController4 extends Controller
 {
     public function importFile(Request $request)
     {

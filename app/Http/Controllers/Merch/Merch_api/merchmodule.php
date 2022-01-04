@@ -8,13 +8,9 @@ use DB,File;
 
 class merchmodule extends Controller
 {
-    
-
-
     public function operation(Request $request){
 
          $operation= Db::table('mr_style_operation_n_cost AS s')
-        // ->where('mr_style_stl_id', $id)
         ->select([
           's.style_op_id',
           'o.opr_id',
@@ -82,39 +78,7 @@ class merchmodule extends Controller
 
     }
 
-       public function po(){
-            //   $po=DB::table('mr_style as a')
-            // ->select('a.stl_no',
-            //     'a.stl_product_name',
-            //     'a.mr_buyer_b_id',
-            //     'a.stl_description',
-            //     'c.hr_unit_short_name',
-            //     'a.stl_smv','a.gender',
-            //     'e.br_name',
-            //     'd.se_name',
-            //     'f.order_code',
-            //     'f.order_qty',
-            //     'f.order_month',
-            //     'f.order_year',
-            //     'f.order_delivery_date',
-            //     'g.po_no',
-            //     'g.po_qty',
-            //     'g.po_ex_fty',
-            //     'g.clr_id'
-            // )
-            // ->leftJoin('mr_buyer as b','a.mr_buyer_b_id','=','b.b_id')
-            // ->leftJoin('mr_season as d','a.mr_season_se_id','=','d.se_id')
-            // ->leftJoin('mr_brand as e','a.mr_brand_br_id','=','e.br_id')
-            // ->leftJoin('mr_order_entry as f','a.stl_id','=','f.mr_style_stl_id')
-            // ->leftJoin('mr_purchase_order as g','f.order_id','=','g.mr_order_entry_order_id')
-            // ->leftJoin('hr_unit as c','f.unit_id', '=','c.hr_unit_id')
-            // ->where('g.po_qty','>',0)
-            // ->get();
-
-// select a.order_code mbm_order, CONCAT(a.order_code,'-',b.po_no)  po_code,b.po_no,b.po_ex_fty,sum(b.po_qty)  po_qty 
-// from mr_order_entry a, mr_purchase_order b 
-// where b.mr_order_entry_order_id=a.order_id 
-// group by a.order_code, CONCAT(a.order_code,'-',b.po_no),b.po_no,b.po_ex_fty
+    public function po(){
         
         $po=DB::table('mr_order_entry as a')
             ->select('a.order_code as mbm_order', 
@@ -137,11 +101,6 @@ class merchmodule extends Controller
     }
 
      public function color(){
-//         select a.order_code mbm_order,CONCAT(a.order_code,'-',b.po_no)  po_code,CONCAT(b.po_id,'-',b.clr_id) color_id,b.po_no,b.clr_id,sum(b.po_qty)  po_qty 
-// from mr_order_entry a, mr_purchase_order b 
-// where b.mr_order_entry_order_id=a.order_id 
-// group by a.order_code ,CONCAT(a.order_code,'-',b.po_no)  ,CONCAT(b.po_id,'-',b.clr_id),b.po_no,b.clr_id
-
         $color=DB::table('mr_order_entry as a')
             ->select('a.order_code as mbm_order',
                 // DB::raw("CONCAT(a.order_code,'-',b.po_no) as po_code"),

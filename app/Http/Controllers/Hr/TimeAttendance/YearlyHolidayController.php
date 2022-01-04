@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Hr\Timeattendance;
+namespace App\Http\Controllers\Hr\TimeAttendance;
 use Illuminate\Http\Request;
 
 use App\Http\Controllers\Controller;

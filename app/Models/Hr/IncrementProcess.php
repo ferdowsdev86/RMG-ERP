@@ -4,7 +4,7 @@ namespace App\Models\Hr;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Increment extends Model
+class IncrementProcess extends Model
 {
     protected $table = "hr_increment_process";
 

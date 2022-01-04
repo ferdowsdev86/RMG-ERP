@@ -2561,15 +2561,63 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "BankType",
+  name: "CnfAgent",
   data: function data() {
     return {
       fields: {
-        name: ""
+        name: "",
+        agent_type: ""
+      },
+      agents: ['C&F', 'Export'],
+      contacts: {
+        agent_master_id: "",
+        person_name: "",
+        contact_no: "",
+        address: ""
       }
     };
   },
+  props: ['agent'],
   mounted: function mounted() {
     console.log("hoi");
   },
@@ -2578,10 +2626,31 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios.post('/commercial/setup/btb_from_date', this.fields).then(function (response) {
+        axios.post('/commercial/setup/cnf_agent', this.fields).then(function (response) {
           if (response.data.type === 'success') {
             _this.fields = {
-              name: ""
+              name: "",
+              agent_type: 'Cnf'
+            };
+          }
+
+          $.notify(response.data.message, response.data.type);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    contactSave: function contactSave() {
+      var _this2 = this;
+
+      try {
+        axios.post('/commercial/setup/cnf_agent_contact', this.contacts).then(function (response) {
+          if (response.data.type === 'success') {
+            _this2.contacts = {
+              agent_master_id: "",
+              person_name: "",
+              contact_no: "",
+              address: ""
             };
           }
 
@@ -62229,6 +62298,94 @@ var render = function() {
         _vm._m(0),
         _vm._v(" "),
         _c("div", { staticClass: "panel-body" }, [
+          _c("div", { staticClass: "row" }, [
+            _c("div", { staticClass: "col" }, [
+              _c(
+                "div",
+                {
+                  staticClass: "form-group has-float-label select-search-group"
+                },
+                [
+                  _c(
+                    "v-select",
+                    {
+                      attrs: {
+                        options: _vm.agents,
+                        label: "agents",
+                        placeholder: "Select Agent"
+                      },
+                      model: {
+                        value: _vm.fields.agent_type,
+                        callback: function($$v) {
+                          _vm.$set(_vm.fields, "agent_type", $$v)
+                        },
+                        expression: "fields.agent_type"
+                      }
+                    },
+                    [
+                      [
+                        _c(
+                          "div",
+                          {
+                            staticStyle: {
+                              display: "flex",
+                              "align-items": "baseline"
+                            }
+                          },
+                          [_c("p", [_vm._v(_vm._s(_vm.agents))])]
+                        )
+                      ]
+                    ],
+                    2
+                  ),
+                  _vm._v(" "),
+                  _c("label", { attrs: { for: "cnfAgent" } }, [
+                    _vm._v("Agent Type")
+                  ])
+                ],
+                1
+              ),
+              _vm._v(" "),
+              _c(
+                "div",
+                { staticClass: "form-group has-required has-float-label" },
+                [
+                  _c("input", {
+                    directives: [
+                      {
+                        name: "model",
+                        rawName: "v-model",
+                        value: _vm.fields.name,
+                        expression: "fields.name"
+                      }
+                    ],
+                    staticClass: "form-control",
+                    attrs: {
+                      type: "text",
+                      id: "agent_name",
+                      placeholder: "Enter Agent Name",
+                      autocomplete: "off",
+                      required: ""
+                    },
+                    domProps: { value: _vm.fields.name },
+                    on: {
+                      input: function($event) {
+                        if ($event.target.composing) {
+                          return
+                        }
+                        _vm.$set(_vm.fields, "name", $event.target.value)
+                      }
+                    }
+                  }),
+                  _vm._v(" "),
+                  _c("label", { attrs: { for: "agent_name" } }, [
+                    _vm._v(" Agent Name ")
+                  ])
+                ]
+              )
+            ])
+          ]),
+          _vm._v(" "),
           _c("div", { staticClass: "form-group" }, [
             _c(
               "button",
@@ -62243,10 +62400,204 @@ var render = function() {
             )
           ])
         ])
+      ]),
+      _vm._v(" "),
+      _c("div", { staticClass: "panel panel-info" }, [
+        _vm._m(1),
+        _vm._v(" "),
+        _c("div", { staticClass: "panel-body" }, [
+          _c("div", { staticClass: "row" }, [
+            _c("div", { staticClass: "col" }, [
+              _c(
+                "div",
+                { staticClass: "form-group has-required has-float-label" },
+                [
+                  _c("v-select", {
+                    attrs: {
+                      options: _vm.agent,
+                      label: "agent_name",
+                      reduce: function(agent_name) {
+                        return agent_name.id
+                      },
+                      placeholder: "Select Agent"
+                    },
+                    scopedSlots: _vm._u([
+                      {
+                        key: "option.id",
+                        fn: function(option) {
+                          return [
+                            _c(
+                              "div",
+                              {
+                                staticStyle: {
+                                  display: "flex",
+                                  "align-items": "baseline"
+                                }
+                              },
+                              [_c("p", [_vm._v(_vm._s(option.agent_name))])]
+                            )
+                          ]
+                        }
+                      }
+                    ]),
+                    model: {
+                      value: _vm.contacts.agent_master_id,
+                      callback: function($$v) {
+                        _vm.$set(_vm.contacts, "agent_master_id", $$v)
+                      },
+                      expression: "contacts.agent_master_id"
+                    }
+                  }),
+                  _vm._v(" "),
+                  _c("label", { attrs: { for: "agent" } }, [
+                    _vm._v(" Agent Name ")
+                  ])
+                ],
+                1
+              ),
+              _vm._v(" "),
+              _c(
+                "div",
+                { staticClass: "form-group has-required has-float-label" },
+                [
+                  _c("input", {
+                    directives: [
+                      {
+                        name: "model",
+                        rawName: "v-model",
+                        value: _vm.contacts.person_name,
+                        expression: "contacts.person_name"
+                      }
+                    ],
+                    staticClass: "form-control",
+                    attrs: {
+                      type: "text",
+                      id: "personName",
+                      placeholder: "Enter Contact Person Name",
+                      autocomplete: "off",
+                      required: ""
+                    },
+                    domProps: { value: _vm.contacts.person_name },
+                    on: {
+                      input: function($event) {
+                        if ($event.target.composing) {
+                          return
+                        }
+                        _vm.$set(
+                          _vm.contacts,
+                          "person_name",
+                          $event.target.value
+                        )
+                      }
+                    }
+                  }),
+                  _vm._v(" "),
+                  _c("label", { attrs: { for: "personName" } }, [
+                    _vm._v(" Person Name ")
+                  ])
+                ]
+              ),
+              _vm._v(" "),
+              _c(
+                "div",
+                { staticClass: "form-group has-required has-float-label" },
+                [
+                  _c("input", {
+                    directives: [
+                      {
+                        name: "model",
+                        rawName: "v-model",
+                        value: _vm.contacts.contact_no,
+                        expression: "contacts.contact_no"
+                      }
+                    ],
+                    staticClass: "form-control",
+                    attrs: {
+                      type: "text",
+                      id: "contactNo",
+                      placeholder: "Enter Contact No",
+                      autocomplete: "off",
+                      required: ""
+                    },
+                    domProps: { value: _vm.contacts.contact_no },
+                    on: {
+                      input: function($event) {
+                        if ($event.target.composing) {
+                          return
+                        }
+                        _vm.$set(
+                          _vm.contacts,
+                          "contact_no",
+                          $event.target.value
+                        )
+                      }
+                    }
+                  }),
+                  _vm._v(" "),
+                  _c("label", { attrs: { for: "contactNo" } }, [
+                    _vm._v(" Contact No ")
+                  ])
+                ]
+              ),
+              _vm._v(" "),
+              _c(
+                "div",
+                { staticClass: "form-group has-required has-float-label" },
+                [
+                  _c("textarea", {
+                    directives: [
+                      {
+                        name: "model",
+                        rawName: "v-model",
+                        value: _vm.contacts.address,
+                        expression: "contacts.address"
+                      }
+                    ],
+                    staticClass: "form-control",
+                    attrs: {
+                      type: "text",
+                      id: "address",
+                      placeholder: "Enter Address",
+                      autocomplete: "off",
+                      required: ""
+                    },
+                    domProps: { value: _vm.contacts.address },
+                    on: {
+                      input: function($event) {
+                        if ($event.target.composing) {
+                          return
+                        }
+                        _vm.$set(_vm.contacts, "address", $event.target.value)
+                      }
+                    }
+                  }),
+                  _vm._v(" "),
+                  _c("label", { attrs: { for: "address" } }, [
+                    _vm._v(" Address ")
+                  ])
+                ]
+              )
+            ])
+          ]),
+          _vm._v(" "),
+          _c("div", { staticClass: "form-group" }, [
+            _c(
+              "button",
+              {
+                staticClass: "btn btn-outline-success",
+                on: { click: _vm.contactSave }
+              },
+              [
+                _c("i", { staticClass: "fa fa-save" }),
+                _vm._v(" Save Contact\n                        ")
+              ]
+            )
+          ])
+        ])
       ])
     ]),
     _vm._v(" "),
-    _vm._m(1)
+    _vm._m(2)
   ])
 }
 var staticRenderFns = [
@@ -62256,6 +62607,14 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("div", { staticClass: "panel-heading" }, [
       _c("h6", [_vm._v("CNF Agent")])
+    ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "panel-heading" }, [
+      _c("h6", [_vm._v("Agent Contact")])
     ])
   },
   function() {
@@ -62291,99 +62650,6 @@ var staticRenderFns = [
                 _c("tbody")
               ]
             )
-          ]
-        ),
-        _vm._v(" "),
-        _c(
-          "div",
-          {
-            staticClass:
-              "popover bs-popover-left content-section-popover popover-left",
-            staticStyle: {
-              display: "none",
-              position: "absolute",
-              "z-index": "1",
-              width: "100%"
-            },
-            attrs: {
-              id: "content-section-popover popover",
-              role: "tooltip",
-              "x-placement": "left"
-            }
-          },
-          [
-            _c("div", { staticClass: "arrow", staticStyle: { top: "37px" } }),
-            _vm._v(" "),
-            _c("h3", { staticClass: "popover-header" }, [
-              _c("span", { attrs: { id: "popover-header" } }),
-              _vm._v(" "),
-              _c("i", { staticClass: "fa fa-close popover-close" })
-            ]),
-            _vm._v(" "),
-            _c("div", { staticClass: "popover-body" }, [
-              _c("br"),
-              _vm._v(" "),
-              _c("input", {
-                attrs: { type: "hidden", id: "producttypeid", value: "" }
-              }),
-              _vm._v(" "),
-              _c(
-                "div",
-                { staticClass: "form-group has-required has-float-label" },
-                [
-                  _c("input", {
-                    staticClass: "form-control",
-                    attrs: {
-                      type: "text",
-                      id: "producttype",
-                      name: "prd_type_name",
-                      placeholder: "Enter Product Type",
-                      autocomplete: "off"
-                    }
-                  }),
-                  _vm._v(" "),
-                  _c("label", { attrs: { for: "producttype" } }, [
-                    _vm._v(" Product Type ")
-                  ]),
-                  _vm._v(" "),
-                  _c("div", {
-                    staticClass: "msg",
-                    staticStyle: { color: "red" }
-                  })
-                ]
-              )
-            ]),
-            _vm._v(" "),
-            _c("div", { staticClass: "popover-footer" }, [
-              _c(
-                "button",
-                {
-                  staticClass:
-                    "btn btn-outline-success btn-sm sample-change-btn",
-                  staticStyle: {
-                    "font-size": "13px",
-                    "margin-left": "7px",
-                    "margin-bottom": "8px"
-                  },
-                  attrs: { type: "button", "data-status": "2" }
-                },
-                [_c("i", { staticClass: "fa fa-save" }), _vm._v(" Save")]
-              ),
-              _vm._v(" "),
-              _c(
-                "button",
-                {
-                  staticClass: "btn btn-outline-danger btn-sm sample-close-btn",
-                  staticStyle: {
-                    "font-size": "13px",
-                    "margin-left": "7px",
-                    "margin-bottom": "8px"
-                  },
-                  attrs: { type: "button", "data-status": "2" }
-                },
-                [_c("i", { staticClass: "fa fa-close" }), _vm._v(" Cancel")]
-              )
-            ])
           ]
         )
       ])

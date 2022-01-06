@@ -196,7 +196,7 @@
 
         $.ajax({
             url : "{{ url('hr/payroll/store_benefit_data') }}",
-            type: 'get',
+            type: 'post',
             dataType : 'json',
             headers: {
                 'X-CSRF-TOKEN': '{{ csrf_token() }}',

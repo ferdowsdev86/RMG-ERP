@@ -65,7 +65,7 @@ class ProcessDailyActivity implements ShouldQueue
 
                 // check previous record 
                 if(isset($previousLeave[$associateId])){
-                    // organise data for bulk update
+                    // organist data for bulk update
                     $update[$associateId] = [
                         'data'  => [
                             'earned' => $EL
@@ -98,7 +98,7 @@ class ProcessDailyActivity implements ShouldQueue
                 ->bulkup($up); 
         }
 
-        // bulk insett
+        // bulk insert
         $insert = collect($insert)->chunk(200)->toArray();
 
         foreach($insert as $key => $ins){

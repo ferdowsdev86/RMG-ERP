@@ -181,7 +181,7 @@ class BenefitController extends Controller
             if(auth()->user()->canany(['Assign Benifit']) || auth()->user()->hasRole('Super Admin') ){
                 $perm = true;
             }
-
+            $routing = bank_routing();
             return DataTables::of($data)
 
             ->addColumn('payment_method', function($data){
@@ -199,6 +199,15 @@ class BenefitController extends Controller
                     $no = "";
                 }else{
                     $no = $data->bank_no;
+                }
+                return $no;
+            })
+            ->addColumn('routing_number', function ($data) use ($routing){
+                if($data->ben_bank_amount == 0 && $data->ben_cash_amount > 0){
+                    $no = "";
+                }else{
+                    $branchCode = substr($data->bank_no,0,3);
+                    $no = $routing[$branchCode]->routing_no??'';
                 }
                 return $no;
             })

@@ -2,6 +2,7 @@
 
 namespace App\Models\Hr;
 
+use App\Models\Employee;
 use App\Models\Hr\Leave;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -29,5 +30,10 @@ class Leave extends Model
         ->where('leave_to', '>=', $date)
         ->where('leave_status', $status)
         ->first();
+    }
+
+    public function approval_by()
+    {
+        return $this->belongsTo(Employee::class, 'leave_updated_by', 'associate_id');
     }
 }

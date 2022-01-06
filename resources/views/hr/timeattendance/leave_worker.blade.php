@@ -330,6 +330,42 @@ $(document).ready(function()
         }
     });
 
+    $(document).on('change','#leave_from', function(){
+        var leave_from = sel_from.val(),
+            associate_id = sel_associate.val(),
+            type = sel_type.val().toLowerCase();
+        if(associate_id && type && leave_from){
+            var dateSp = leave_from.split('-');
+            var month = dateSp[1],
+                year = dateSp[0],
+                currentYear = '{{ date("Y") }}';
+            if(year !== currentYear){
+                $.ajax({
+                    url: '{{ url("hr/timeattendance/get-leave-balance-by-year") }}',
+                    type: 'get',
+                    data: {
+                        associate_id: associate_id,
+                        date: leave_from
+                    },
+                    success: function(res)
+                    {
+                        balance = res.balance
+                        $('.leave-balance-table').html(res.view)
+                        // sel_type.val('').trigger('change')
+                        // resetForm()
+                    },
+                    error: function(xhr)
+                    {
+                    }
+                });
+            }
+                
+        }else{
+            sel_associate.notify('Please select Associate ID and Leave type')
+            $('#leave_from').val(''),$('#leave_to').val(''),$('#leave-date').html('')
+        }
+    });
+
 });
 
 </script>

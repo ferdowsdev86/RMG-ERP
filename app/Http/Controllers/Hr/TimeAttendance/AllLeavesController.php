@@ -48,10 +48,6 @@ class AllLeavesController extends Controller
             $max = $max->subMonth(1);
         }
 
-        
-
-        
-
    	    return view('hr/timeattendance/all_leaves', compact('unit','month','months'));
    }
 
@@ -59,7 +55,7 @@ class AllLeavesController extends Controller
    {
 
         $month = $request->month??date('Y-m');
-      
+        $unit = unit_by_id();
         $data = DB::table('hr_leave AS l')
             ->select([
                'l.id',
@@ -74,11 +70,9 @@ class AllLeavesController extends Controller
                'l.leave_from',
                'l.leave_to',
                'l.created_at',
-               'u.hr_unit_short_name as hr_unit_name',
                DB::raw("(DATEDIFF(leave_to, leave_from)+1 ) AS days")
             ])
             ->leftJoin('hr_as_basic_info AS b', 'l.leave_ass_id', '=', 'b.associate_id')
-            ->leftJoin('hr_unit AS u', 'b.as_unit_id', '=', 'u.hr_unit_id' )
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             ->whereIn('b.as_location', auth()->user()->location_permissions())
             ->where('l.leave_from','like',$month.'%')
@@ -99,14 +93,17 @@ class AllLeavesController extends Controller
 
         return DataTables::of($data)
             ->addColumn('leave_duration', function ($data) {
-             $start= (!empty($data->leave_from)?(date("d-M-Y", strtotime($data->leave_from))):null);
-             $end= (!empty($data->leave_to)?(date("d-M-Y", strtotime($data->leave_to))):null);
-             if($start==$end){
-                $leave_duration=$start;
-             }else{
-                $leave_duration= $start. " to " . $end;
-             }
-             return $leave_duration;
+                $start= (!empty($data->leave_from)?(date("d-M-Y", strtotime($data->leave_from))):null);
+                $end= (!empty($data->leave_to)?(date("d-M-Y", strtotime($data->leave_to))):null);
+                if($start==$end){
+                    $leave_duration=$start;
+                }else{
+                    $leave_duration= $start. " to " . $end;
+                }
+                return $leave_duration;
+            })
+            ->editColumn('hr_unit_name', function($data) use ($unit){
+                return $unit[$data->as_unit_id]['hr_unit_short_name']??'';
             })
             ->addColumn('leave_status', function($data){
               if($data->leave_status == 1){
@@ -121,20 +118,23 @@ class AllLeavesController extends Controller
             })
             ->addColumn('action', function ($data) use ($perm,$sal) {
                 $le = date('Ym',strtotime($data->leave_from)).$data->as_unit_id;
+                $btn = '';
+                if($data->leave_status == 1 && $data->laid != null){
+                    $btn .= '<a class="btn btn-sm btn-success btn-round leave_view" data-toggle="tooltip" title="View Print" data-name="'.$data->as_name.'" data-associate="'.$data->leave_ass_id.'" data-laid="'.$data->laid.'" data-id="'.$data->id.'" data-as-doj="'.$data->as_doj.'">
+                              <i class="ace-icon fa fa-print bigger-120"></i> 
+                          </a> ';
+                }
                 if($perm && !in_array($le,$sal)){
                     if($data->leave_status == 1){
-                      return "<a href=".url('hr/timeattendance/leave_delete/'.$data->id)." class=\"btn btn-sm btn-danger btn-round\" onclick=\"return confirm('Are you sure you want to delete this item?');\" data-toggle=\"tooltip\" title=\"Delete\">
-
-                              <i class=\"ace-icon fa fa-trash bigger-120\"></i> 
-
-                          </a>";
+                      $btn .= " <a href=".url('hr/timeattendance/leave_delete/'.$data->id)." class=\"btn btn-sm btn-danger btn-round\" onclick=\"return confirm('Are you sure you want to delete this item?');\" data-toggle=\"tooltip\" title=\"Delete\"> <i class=\"ace-icon fa fa-trash bigger-120\"></i></a>";
                     }elseif ($data->leave_status == 0) {
-                        return '<a class="btn btn-sm btn-info btn-round process-action" data-toggle="tooltip" title="Process for acknowledge" data-name="'.$data->as_name.'" data-associate="'.$data->leave_ass_id.'" data-laid="'.$data->laid.'" data-id="'.$data->id.'" data-as-doj="'.$data->as_doj.'">
+                        $btn .= '<a class="btn btn-sm btn-info btn-round process-action" data-toggle="tooltip" title="Process for acknowledge" data-name="'.$data->as_name.'" data-associate="'.$data->leave_ass_id.'" data-laid="'.$data->laid.'" data-id="'.$data->id.'" data-as-doj="'.$data->as_doj.'">
                               <i class="ace-icon fa fa-external-link-square bigger-120"></i> 
                           </a>';
                     }
-                  }
-                  return '';
+                }
+
+                return $btn;
             })
             ->rawColumns(['serial_no', 'leave_status','action'])
             ->make(true);

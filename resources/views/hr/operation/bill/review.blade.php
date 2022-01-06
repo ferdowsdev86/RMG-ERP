@@ -185,7 +185,7 @@
                                                 </div>
                                             </td>
                                             <td>
-                                                {{ $list->bank_no }}
+                                                {{ ($list->ben_bank_amount > 0)?$list->bank_no:'' }}
                                             </td>
                                             <td>
                                                 <p style="margin:0;padding:0">

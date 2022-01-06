@@ -69,10 +69,10 @@ class LeaveRepository
 
             $days    = count($request->leave_days);
 
-            $verify  = $this->verifyLeaveBalance($associateId, $request->leave_type, $days);
+            $verify  = $this->verifyLeaveBalanceByYear($associateId, $request->leave_type, date('Y', strtotime($request->leave_from)), $days);
 
             if($verify['success'] ==  false){
-                return back()->withInput()->with('error', $verify['msg']);
+                return back()->withInput()->with('error', $verify['message']);
             }
 
             // store leave data
@@ -304,6 +304,37 @@ class LeaveRepository
     }
 
     /**
+     * verify leave balance Employee
+     *
+     * @param  string  $asId 
+     * @param  string  $type 
+     * @param  int     $day 
+     * @param  int     $year 
+     * @return array
+     */
+
+    public function verifyLeaveBalanceByYear($asId, $type, $year, $day = 0)
+    {
+        $type     = strtolower($type);
+        if($type != 'special'){
+            $balance  = $this->getLeaveBalanceByYear($asId, $year);
+            
+            $availNow = $balance->{$type}->total - $balance->{$type}->enjoyed;
+            //$availNow = ($type == 'earned' )?($availNow/2):$availNow;
+            if($day > $availNow){
+                return [
+                    'success' => false,
+                    'message' => 'This employee has only '.$availNow.' day(s) of '.ucwords($type).' leave'  
+                ];
+            }
+        }
+
+        return [
+            'success' => true
+        ];
+    }
+
+    /**
      * get leave balance of an Employee
      *
      * @param  string  $asId 
@@ -322,6 +353,49 @@ class LeaveRepository
         $bl = json_decode(json_encode($this->leaveBalanceStructure));
 
         // if a employee joined current year ovverride default amount
+        if($as_doj){
+            if($as_doj > date('Y-01-01') ){
+                $month = date('m', strtotime($as_doj));
+                $bl->sick->total    = ceil((self::SICK_LEAVE/12)*(12-($month-1)));
+                $bl->casual->total  = ceil((self::CASUAL_LEAVE/12)*(12-($month-1)));
+            }
+        }
+
+        if($enjoyed){
+            $bl->sick->enjoyed    = $enjoyed->sick;
+            $bl->casual->enjoyed  = $enjoyed->casual;
+            $bl->special          = $enjoyed->special;
+        }
+
+        if(count($earned)>0){
+            $bl->earned->total   = $earned->first()->total; 
+            $bl->earned->enjoyed = $earned->first()->enjoyed; 
+        }
+
+        return $bl;
+
+    }
+
+    /**
+     * get leave balance of an Employee
+     *
+     * @param  string  $asId 
+     * @param  string  $type 
+     * @param  int     $day 
+     * @param  int     $year 
+     * @return array   of balance sheet ref to $this->leaveBalanceStructure
+     */
+    public function getLeaveBalanceByYear($asId, $year, $as_doj=null)
+    {
+
+
+        $enjoyed = $this->getEnjoyedLeaveByYear($asId, $year);
+        $earned  = $this->getEarnedLeaveBalance($asId, $year);
+
+        // convert array to object
+        $bl = json_decode(json_encode($this->leaveBalanceStructure));
+
+        // if a employee joined current year override default amount
         if($as_doj){
             if($as_doj > date('Y-01-01') ){
                 $month = date('m', strtotime($as_doj));
@@ -393,12 +467,13 @@ class LeaveRepository
      * @param  string  $asId 
      * @return collection   of leave amount 
      */
-    public function getEarnedLeaveBalance($asId)
+    public function getEarnedLeaveBalance($asId, $year = null)
     {
+        $year = ($year == null)?date('Y'):$year;
         $asId = is_array($asId)?$asId:[$asId];
         
         return EarnedLeave::whereIn('associate_id', $asId)
-                ->where('leave_year', date('Y'))
+                ->where('leave_year', $year)
                 ->get();
     }
 
@@ -423,7 +498,7 @@ class LeaveRepository
             $verify  = $this->verifyLeaveBalance($associateId, $request->leave_type, $days);
 
             if($verify['success'] ==  false){
-                return (['type'=>'error', 'msg'=>$verify['msg']]);
+                return (['type'=>'error', 'msg'=>$verify['message']]);
             }
             
             // leave entry records

@@ -71,7 +71,7 @@
             <div class="page-content">
                 <div class="row">
                     <div class="col-12">
-                        <form class="" role="form" id="activityReport" method="get" action="">
+                        <form role="form" id="activityReport" method="get" action="#">
                             <div class="panel">
                                 <div class="panel-body pb-0">
                                     @php
@@ -802,7 +802,12 @@
     }
     });
     }
-
+    $(document).keypress(
+      function(event){
+        if (event.which == '13') {
+          event.preventDefault();
+        }
+    });
 
 </script>
 @endpush

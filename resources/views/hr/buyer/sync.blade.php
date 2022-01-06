@@ -136,14 +136,26 @@
                                  </div>
                               </div>
                            </div>
-                           <ul class="patient-role list-inline d-flex align-items-center p-0 mt-4 mb-0">
+                           
+                        </div>
+                        <form id="holiday-buyer" method="post">
+                            <ul class="patient-role list-inline d-flex align-items-center p-0 mt-4 mb-0">
+                              <li class="text-left m-0 w-100">
+                                 {{-- <h6 class="text-primary">Set OT Hour</h6> --}}
+                                 <b class="red"> * Set dynamic OT hour based on this month - {{$reqMonth->copy()->format('F, Y')}}</b>
+                              </li>
+                            </ul>
+                            <hr>
+                            <div class="form-group has-float-label has-required">
+                                <input type="number" step="any" class="form-control" id="ot_hour" name="ot_hour" placeholder="Enter OT hour" required="required" value="{{ $otHour}}" autocomplete="off" />
+                                <label  for="ot_hour"> OT Hour </label>
+                            </div>
+                            <ul class="patient-role list-inline d-flex align-items-center p-0 mt-4 mb-0">
                               <li class="text-left m-0">
                                  <h6 class="text-primary">Holidays</h6>
                               </li>
                            </ul>
                             <hr>
-                        </div>
-                        <form id="holiday-buyer" method="post">
                             @csrf
                             <input type="hidden" name="month" value="{{$reqMonth->copy()->format('m')}}">
                             <input type="hidden" name="year" value="{{$reqMonth->copy()->format('Y')}}">
@@ -235,6 +247,7 @@
 
 @push('js')
 <script type="text/javascript">
+    var tempId = '{{ $tempId }}';
     var loaderContent = '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>';
 
     var newdate = '<div class="row"> <div class="col-sm-5 pr-0"> <input min="{{$start_date}}" max="{{$end_date}}" type="date" name="holidays[]" class="custom-form-control " placeholder="Y-m-d" > </div><div class="col-sm-5 pr-0"> <input type="text" name="title[]" class="custom-form-control col-sm-5 " placeholder="Holiday Name"> </div><div class="col-sm-2 pr-0 buttons-area"> <i class="fa fa-trash" area-hidden="true"></i> </div></div>';
@@ -251,6 +264,7 @@
     {
         // apply promise for one after one request
         var promises = [];
+        $(".app-loader").show();
         $('.checkbox-sync').each(function() {
             if ($(this).is(":checked") && !$(this).is(":disabled")) {
                 var date = $(this).val(),
@@ -259,6 +273,7 @@
                         type: "POST",
                         data : {
                             _token: "{{ csrf_token() }}", 
+                            temp_id: tempId,
                             date: date,
                         },
                         beforeSend: function() {
@@ -291,7 +306,8 @@
                 beforeSend: function() {
                 },
                 success: function(res){
-                    $.notify('Data synced successfuly! Now salary is being processed');
+                    $(".app-loader").hide();
+                    $.notify('Data synced successfully! Now salary is being processed');
                 },
                 error: function (reject) {
                 }
@@ -314,7 +330,9 @@
             type: "POST",
             data : $('#holiday-buyer').serializeArray(),
             success: function(res){
+                // console.log(res);
                 if(res.status == 1){
+                    tempId = res.temp_id;
                     $('#sync-area').removeClass('disabled-row');
                     $.notify(res.msg, 'success');
                 }else{
@@ -335,10 +353,6 @@
         syncAll();
     });
 
-        
-
-
-    
     function sync(date)
     {
         
@@ -348,6 +362,7 @@
             data : {
                 _token: "{{ csrf_token() }}", 
                 date: date,
+                temp_id: tempId,
                 process: 1
             },
             beforeSend: function() {

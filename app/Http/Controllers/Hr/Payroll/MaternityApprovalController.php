@@ -79,16 +79,19 @@ class MaternityApprovalController extends Controller
             $doj = date('Y-m-d', strtotime($q->as_doj));
             $q->grade_sequence = $gradeSequence;
             $q->grade_name = $gradeName;
-            $q->process = $benefitApproval[$q->as_id]??[];
-            $processData = collect($benefitApproval[$q->as_id])->where('status',0)->first();
-            if($processData != null){
-                $q->process_name = collect($processData)->only('permission')->values()->first();
-                $q->approval_id = collect($processData)->only('id')->values()->first();
-                $q->process_id = collect($processData)->only('process_id')->values()->first();
+            if(isset($benefitApproval[$q->as_id])){
+                $q->process = $benefitApproval[$q->as_id]??[];
+                $processData = collect($benefitApproval[$q->as_id])->where('status',0)->first();
+                if($processData != null){
+                    $q->process_name = collect($processData)->only('permission')->values()->first();
+                    $q->approval_id = collect($processData)->only('id')->values()->first();
+                    $q->process_id = collect($processData)->only('process_id')->values()->first();
+                }
+                $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y.%m Years');
+                return $q;
             }
-            $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y.%m Years');
-            return $q;
-        });
+        })->all();
+        $getBenefit = array_filter($getBenefit);
         $getBenefit = collect($getBenefit)->sortByDesc(function ($d) {
             return $d->grade_sequence;
         });
@@ -113,8 +116,9 @@ class MaternityApprovalController extends Controller
                 }
             }
             return null;
-        });
+        })->all();
 
+        $assessUnitData = array_filter($assessUnitData);
         $data['unitGroupCount'] = collect($assessUnitData)
             ->groupBy('as_unit_id', true)
             ->map(function($q){

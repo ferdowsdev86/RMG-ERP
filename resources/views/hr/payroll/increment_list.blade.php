@@ -123,6 +123,7 @@ function printBnLetter(letter2)
             $('#bn_present_salary').text(letter2.new_salary);
             $('#bn_effective_date').text(letter2.effective_date);
             $('#dearStatus2').text(letter2.dearStatus2);
+            $('#signature').text(letter2.signature);
             printDiv('increment_letter_bn');
         }else{
             $('#bn_letter_name_both').text(letter2.name);

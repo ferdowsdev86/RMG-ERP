@@ -4,9 +4,9 @@
 	</div>
 	<div class="col-6">
 		<div class="section">
-			<div class="leave-balance">
+			<div class="leave-balance" style="margin-top: 60px;">
 				<div class="panel">
-					<div class="panel-heading">
+					<div class="panel-heading" style="border-bottom: 2px solid #666">
 						<h4>Leave history</h4>
 					</div>
 					<div class="panel-body pb-0">

@@ -53,6 +53,23 @@ class LeaveWorkerController extends Controller
         }
     }
 
+    public function yearLeaveBalance(Request $request)
+    {
+        try{
+
+            $employee = Employee::where('associate_id', $request->associate_id)->first();
+            $balance  = $this->leaveRepository->getLeaveBalanceByYear($request->associate_id, date('Y', strtotime($request->date)), $employee->as_doj);
+            $view = view('hr.timeattendance.leave.leave-balance-table', compact('employee','balance'))->render();
+
+            return [
+                'view' => $view,
+                'balance' => $balance
+            ];
+        }catch(\Exception $e){
+
+        }
+    }
+
     
 
     public function splitDays(Request $request, AttendanceRepository $att)
@@ -96,7 +113,11 @@ class LeaveWorkerController extends Controller
         DB::beginTransaction();
         try {
             $leave = Leave::findOrFail($id);
-            $leave->update(['leave_status'=>$type]);
+            $leave->update([
+                'leave_status' => $type,
+                'leave_updated_by' => auth()->user()->associate_id,
+                'updated_by' => auth()->user()->id
+            ]);
             if($type == 1){
                 // remove absent data
                 // $absent = $this->attendanceRepository->removeAbsent($associateId, $request->leave_days);

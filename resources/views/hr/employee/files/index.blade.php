@@ -87,8 +87,8 @@
                                                 </div>
                                                 <div class="col-sm-3">
                                                     <div class="form-group has-float-label has-required select-search-group">
-
-                                                    {{ Form::select('files', $files, 1, ['placeholder'=>'Select File', 'class'=>'form-control capitalize select-search', 'id'=>'files1', 'required']) }}
+                                                    
+                                                    {{ Form::select('files', $singleFiles, 1, ['placeholder'=>'Select File', 'class'=>'form-control capitalize select-search', 'id'=>'files1', 'required']) }}
                                                       <label for="files1">File</label>
                                                     </div>
                                                     
@@ -185,27 +185,12 @@
                                                     </select>
                                                     <label for="otnonot">OT/Non-OT</label>
                                                 </div>
-                                                <div class="form-group has-float-label">
-                                                      <input type="date" class=" form-control" id="doj_from" name="doj_from"  value="" max="{{date('Y-m-d')}}" autocomplete="off" />
-                                                      <label for="doj_from">DOJ From</label>
-                                                </div>
+                                                
                                                 <div class="form-group has-float-label select-search-group">
                                                     <select name="floor" class="form-control capitalize select-search" id="floor" disabled >
                                                         <option selected="" value="">Choose...</option>
                                                     </select>
                                                     <label for="floor">Floor</label>
-                                                </div>
-                                                
-                                            </div>
-                                            <div class="col-3">
-                                                <div class="form-group has-float-label has-required select-search-group">
-
-                                                {{ Form::select('files', $files, 1, ['placeholder'=>'Select File', 'class'=>'form-control capitalize select-search', 'id'=>'files', 'required']) }}
-                                                  <label for="files">File</label>
-                                                </div>
-                                                <div class="form-group has-float-label">
-                                                      <input type="date" class=" form-control" id="doj_to" name="doj_to"  value="" max="{{date('Y-m-d')}}" autocomplete="off" />
-                                                      <label for="doj_to">DOJ To</label>
                                                 </div>
                                                 <div class="form-group has-float-label select-search-group">
                                                     <select name="line" class="form-control capitalize select-search" id="line" disabled >
@@ -213,6 +198,30 @@
                                                     </select>
                                                     <label for="line">Line</label>
                                                 </div>
+                                            </div>
+                                            <div class="col-3">
+                                                <div class="form-group has-float-label has-required select-search-group">
+
+                                                {{ Form::select('files', $files, 1, ['placeholder'=>'Select File', 'class'=>'form-control capitalize select-search file_type', 'id'=>'files', 'required']) }}
+                                                  <label for="files">File</label>
+                                                </div>
+                                                <div id="range-section">
+                                                    <div class="form-group has-float-label">
+                                                      <input type="date" class=" form-control" id="doj_from" name="doj_from"  value="" max="{{date('Y-m-d')}}" autocomplete="off" />
+                                                      <label for="doj_from">DOJ From</label>
+                                                    </div>
+                                                    <div class="form-group has-float-label">
+                                                          <input type="date" class=" form-control" id="doj_to" name="doj_to"  value="" max="{{date('Y-m-d')}}" autocomplete="off" />
+                                                          <label for="doj_to">DOJ To</label>
+                                                    </div>
+                                                </div>
+                                                <div id="month-section" class="hide">
+                                                    <div class="form-group has-float-label has-required">
+                                                        <input type="month" id="yearMonth" name="year_month" placeholder=" Month-Year" required="required" value="{{ date('Y-m') }}" max="{{ date('Y-m') }}" autocomplete="off" class="report_date form-control month-report"> 
+                                                        <label for="yearMonth">Month</label>
+                                                    </div>
+                                                </div>
+                                                
                                                 <div class="form-group">
                                                   <button onclick="multiple()" class="btn btn-primary nextBtn btn-lg pull-right" type="button" id="unitFromBtn"><i class="fa fa-save"></i> Preview</button>
                                                 </div>
@@ -314,6 +323,18 @@
         ajaxOnChange('{{ url('hr/setup/getSubSectionListBySectionID') }}', 'get', {area_id: area.val(), department_id: department.val(), section_id: $(this).val()}, subSection);
     });
 
+    $(document).on('change', '.file_type', function(event) {
+        event.preventDefault();
+        var type = $(this).val();
+        if(type == 'increment'){
+            $("#month-section").removeClass('hide');
+            $("#range-section").addClass('hide');
+        }else{
+            $("#month-section").addClass('hide');
+            $("#range-section").removeClass('hide');
+        }
+    });
+
     //individual salary sheet
     function individual() {
         var form = $("#employeeWiseSalary");
@@ -358,15 +379,14 @@
             }
         }            
     
-    }
-            
+    }      
 
     //multiple salary sheet
     function multiple() {
         var form = $("#unitWiseSalary");
         var files = $("#files").val();
         if (files == 'inc_promo_his'){
-        $.notify("Increment Promotion Hostory only for single employee", 'error'); 
+        $.notify("Increment Promotion History only for single employee", 'error'); 
         }else{
         if(files !== ''){
             $("#result-show").show().html(loader);
@@ -396,27 +416,25 @@
         }
     }
     
-
-
     function indi_history(id = null) {
         // console.log(id.length);
         // dd(id);
-if (id.length==2){
-    $.notify("Please select only single employee", 'error');
+        if (id.length==2){
+            $.notify("Please select only single employee", 'error');
 
-}else{
-     $("#result-show").show().html(loader);
-    $.ajax({
-    type:'get',  
-    url: '{{url("hr/employee/get-history/")}}/'+id,   
-    data:{
-    'month':$('#month').val(),
-    },
-    success:function(data){
-    $("#result-show").html(data);
-    }
-    });
-    }
+        }else{
+           $("#result-show").show().html(loader);
+           $.ajax({
+            type:'get',  
+            url: '{{url("hr/employee/get-history/")}}/'+id,   
+            data:{
+                'month':$('#month').val(),
+            },
+            success:function(data){
+                $("#result-show").html(data);
+            }
+        });
+       }
     }
 
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Hr\TimeAttendance;
 
 use App\Http\Controllers\Controller;
+use App\Models\Employee;
 use App\Models\Hr\Leave;
 use App\Models\Hr\LeaveApproval;
 use App\Repository\Hr\JobCardRepository;
@@ -120,7 +121,11 @@ class LeaveApprovalController extends Controller
                 // leave for reject
                 $leaveStatus = 2;
             }
-            $getLeave = Leave::where('laid', $getLeaveApproval->laid)->update(['leave_status'=>$leaveStatus]);
+            $getLeave = Leave::where('laid', $getLeaveApproval->laid)
+                ->update([
+                    'leave_status'=>$leaveStatus,
+                    'updated_by' => auth()->user()->id
+                ]);
             // get leave approval
             $getLeaveApproval->update(['status'=>1]);
             Cache::forget('leave_approval_count');
@@ -168,6 +173,28 @@ class LeaveApprovalController extends Controller
             $bug = $e->getMessage();
             return $bug;
             return 'error';
+        }
+    }
+
+    public function view(Request $request)
+    {
+        $input = $request->all();
+
+        $data['type'] = 'success';
+        try {
+            $data['employee'] = Employee::getEmployeeAssIdWiseSelectedField($input['associate'], ['associate_id', 'as_name', 'as_designation_id', 'as_department_id', 'as_unit_id', 'as_doj']);
+            $data['leave'] = Leave::where('id', $input['id'])->first();
+            $data['leaveApproval'] = LeaveApproval::with('userfrom')->where('laid', $input['laid'])->orderby('id', 'asc')->get();
+            $data['unit'] = unit_by_id();
+            $data['department'] = department_by_id();
+            $data['designation'] = designation_by_id();
+            $data['section'] = section_by_id();
+            return view('hr.approval.leave.view', $data);
+            return ($data['leaveApproval']);
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
         }
     }
 }

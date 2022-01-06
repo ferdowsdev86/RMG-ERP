@@ -69,7 +69,7 @@
                         <i class="fa fa-filter"></i>
                     </a>
 
-                    <a href="{{ url('hr/timeattendance/all_leaves') }}" class="btn btn-sm btn-primary pull-right" style="padding:4px;"><i class="fa fa-list"></i> List</a>
+                    {{-- <a href="{{ url('hr/timeattendance/all_leaves') }}" class="btn btn-sm btn-primary pull-right" style="padding:4px;"><i class="fa fa-list"></i> List</a> --}}
                 </li>
             </ul><!-- /.breadcrumb --> 
         </div>

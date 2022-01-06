@@ -64,18 +64,18 @@
             <div class="panel panel-info"> 
                 <div class="panel-body">
 
-                    <table id="dataTables" class="table table-striped table-bordered" style="width: 100%; overflow-x: auto; display: block; ">
+                    <table id="dataTables" class="table table-striped table-bordered w-100">
                         <thead>
                             <tr>
-                                <th width="10%">Associate ID</th>
-                                <th width="10%">Oracle ID</th>
-                                <th width="20%">Name</th>
-                                <th width="20%">Unit</th>
-                                <th width="10%">Leave Type</th>
-                                <th width="20%">Duration</th>
-                                <th width="10%" style="text-align: center;"> Day(s)</th>
-                                <th width="10%"> Status</th>
-                                <th width="20%">Action</th>
+                                <th width="10">Associate ID</th>
+                                <th width="10">Oracle ID</th>
+                                <th width="20">Name</th>
+                                <th width="10">Unit</th>
+                                <th width="10">Leave Type</th>
+                                <th width="20">Duration</th>
+                                <th width="10" style="text-align: center;"> Day(s)</th>
+                                <th width="10"> Status</th>
+                                <th width="25">Action</th>
                             </tr>
                         </thead>  
                     </table>
@@ -266,8 +266,41 @@ $(document).on('click', '.process-action', function(event) {
             page_type: 'acknowledge'
         },
         success: function(response){
-          console.log(response);
+          // console.log(response);
             if(response !== 'error'){
+              setTimeout(function(){
+                $("#content-result-common").html(response);
+              }, 500);
+            }else{
+              console.log(response);
+            }
+        }
+    });
+});
+$(document).on('click', '.leave_view', function(event) {
+    event.preventDefault();
+    var name = $(this).data('name');
+    var associate = $(this).data('associate');
+    // var yearMonth = $(this).data('year-month');
+    var id = $(this).data('id');
+    var laid = $(this).data('laid');
+    var as_doj = $(this).data('as-doj');
+    $("#modal-title-common").html(' Leave view - '+name+' ');
+    $('#right_modal_common').modal('show');
+    $("#content-result-common").html(loaderContent);
+    var url = '';
+    url = "{{ url('hr/timeattendance/leave-approved-view') }}";
+    $.ajax({
+        url: url,
+        type: "GET",
+        data:{
+            id:id,
+            associate:associate,
+            laid: laid
+        },
+        success: function(response){
+            // console.log(response);
+            if(response.type !== 'error'){
               setTimeout(function(){
                 $("#content-result-common").html(response);
               }, 500);

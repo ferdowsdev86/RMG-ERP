@@ -1,5 +1,5 @@
 
-<button class="btn btn-sm btn-primary hidden-print" onclick="printPayslip('salary-print')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
+<button class="btn btn-sm btn-primary hidden-print" onclick="printDiv('salary-print')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button>
 <div id="salary-print">
     <style>
         @media print {

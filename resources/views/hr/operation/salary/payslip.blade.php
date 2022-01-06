@@ -130,6 +130,9 @@
                             @if($emp->ot_status>0)
                             <p>অতিরিক্ত কাজের মজুরী হার </p>
                             @endif
+                            @if(isset($salaryIncrement[$emp->as_id]) && $salaryIncrement[$emp->as_id] != null)
+                               <p><b>বর্ধিত বেতন </b></p>
+                            @endif
                         </td>
                         <td style="width: 9%;text-align: right;color:hotpink;">
                             <p></p>
@@ -150,6 +153,11 @@
                             </p>
                             @if($emp->ot_status>0)
                             <p > {{ eng_to_bn($emp->ot_rate) }} </p>
+                            @endif
+                            @if(isset($salaryIncrement[$emp->as_id]) && $salaryIncrement[$emp->as_id] != null)
+                                <p>
+                                    <b>{{ eng_to_bn($salaryIncrement[$emp->as_id]->increment_amount??'0.00') }}</b>
+                                </p>
                             @endif
                         </td>
                         <td style="width: 32%;padding-left: 15px; ">

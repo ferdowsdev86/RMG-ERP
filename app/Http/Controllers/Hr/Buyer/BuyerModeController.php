@@ -269,7 +269,7 @@ class BuyerModeController extends Controller
     public function syncIndex(Request $request, $id)
     {
         $month = $request->month??date('Y-m');
-
+        $lastMonth = date('Y-m', strtotime('-1 month', strtotime($month)));
 
         $instance = Carbon::parse($month.'-01');
         $reqMonth = $instance->copy();
@@ -310,7 +310,8 @@ class BuyerModeController extends Controller
                      ->where('year', $reqMonth->copy()->format('Y'))
                      ->where('buyer_template_id', $id)
                      ->first();
-
+        $otHour = $buyer->base_ot;
+        $tempId = null;
         if($temp_info == null){
             $holidays = DB::table('hr_yearly_holiday_planner')
                         ->where('hr_yhp_unit', $buyer->hr_unit_id)
@@ -318,10 +319,19 @@ class BuyerModeController extends Controller
                         ->where('hr_yhp_dates_of_holidays','<=', $end_date)
                         ->where('hr_yhp_open_status', 0)
                         ->get();
+            $lastTempInfo = DB::table('hr_buyer_template_detail')
+                    ->where(DB::raw("CONCAT(year,'-',month)"), $lastMonth)
+                    ->where('buyer_template_id', $id)
+                    ->first();
+            if($lastTempInfo != null){
+                $otHour = $lastTempInfo->ot_hour;
+            }
         }else{
             $holidays = json_decode($temp_info->holidays);
+            $otHour = $temp_info->ot_hour;
+            $tempId = $temp_info->id;
         }
-       
+
         $getSynced = DB::table('hr_buyer_att_'.$buyer->table_alias)
                      ->select(DB::raw('count(*) as count'), 'in_date')
                      ->whereBetween('in_date', [$start_date, $end_date])
@@ -330,12 +340,21 @@ class BuyerModeController extends Controller
 
         $unit = unit_list();
 
-        return view('hr.buyer.sync', compact('buyer','unit','getSynced','date_array','reqMonth','temp_info','holidays','start_date','end_date','months'));
+        return view('hr.buyer.sync', compact('buyer','unit','getSynced','date_array','reqMonth','temp_info','holidays','start_date','end_date','months', 'otHour', 'tempId'));
     }
 
     public function sync(Request $request, $id)
     {
         $buyer = DB::table('hr_buyer_template')->where('id', $id)->first();
+        if(isset($request->temp_id) && $request->temp_id != null){
+            $tempOtHour = DB::table('hr_buyer_template_detail')
+                ->where('id', $request->temp_id)
+                ->pluck('ot_hour')
+                ->first();
+            if($tempOtHour != null){
+                $buyer->base_ot = $tempOtHour;
+            }
+        }
 
         $this->buyer = $buyer;
         $this->date  = $request->date;
@@ -367,27 +386,35 @@ class BuyerModeController extends Controller
                      ->where('year',  $request->year)
                      ->where('buyer_template_id', $id)
                      ->first();
-
+            $otHour = $buyer->base_ot;
+            if($request->ot_hour != null && $request->ot_hour > 0){
+                $otHour = $request->ot_hour;
+            }
+            
             if($temp_info){
                 DB::table('hr_buyer_template_detail')
                 ->where('id', $temp_info->id)
                 ->update([
                     'holidays' => json_encode($holidays),
+                    'ot_hour' => $otHour,
                     'updated_by' => auth()->user()->id
                 ]);
+                $temp_id = $temp_info->id;
             }else{
-                DB::table('hr_buyer_template_detail')
-                ->insert([
+                $temp_id = DB::table('hr_buyer_template_detail')
+                ->insertGetId([
                     'buyer_template_id' => $id,
                     'month' => $request->month,
                     'year'  => $request->year,
+                    'ot_hour' => $otHour,
                     'holidays' => json_encode($holidays),
                     'created_by' => auth()->user()->id
                 ]);
             }
             return response([
                 'status' => 1,
-                'msg' => 'Proceed to sync!'
+                'msg' => 'Proceed to sync!',
+                'temp_id' => $temp_id
             ]);
         }
 
@@ -483,27 +510,27 @@ class BuyerModeController extends Controller
         $location = explode(',',$buyer->hr_location);
 
         return DB::table('hr_as_basic_info')
-                    ->select('as_id','associate_id','shift_roaster_status','as_shift_id','as_line_id','as_unit_id','as_ot','as_subsection_id','as_designation_id')
-                    ->where('as_unit_id', $buyer->hr_unit_id)
-                    ->whereIn('as_location', $location)
-                    //->where('associate_id', '21A109489N')
-                    ->whereNotIn('as_id', $ignore)
-                    ->where(function($q) use ($date){
-                        $q->where(function($qa) use ($date){
-                            $qa->where('as_status',1);
-                            $qa->where('as_doj' , '<=', $date);
-                            $qa->where(function($p) use ($date){
-                                $p->where('as_status_date','<=', $date);
-                                $p->orWhereNull('as_status_date');
-                            });
+                ->select('as_id','associate_id','shift_roaster_status','as_shift_id','as_line_id','as_unit_id','as_ot','as_subsection_id','as_designation_id')
+                ->where('as_unit_id', $buyer->hr_unit_id)
+                ->whereIn('as_location', $location)
+                //->where('associate_id', '21A109489N')
+                ->whereNotIn('as_id', $ignore)
+                ->where(function($q) use ($date){
+                    $q->where(function($qa) use ($date){
+                        $qa->where('as_status',1);
+                        $qa->where('as_doj' , '<=', $date);
+                        $qa->where(function($p) use ($date){
+                            $p->where('as_status_date','<=', $date);
+                            $p->orWhereNull('as_status_date');
                         });
-                        $q->orWhere(function($qa) use ($date){
-                            $qa->whereIn('as_status',[2,3,4,5,6,7,8]);
-                            $qa->where('as_status_date' , '>', $date);
-                        });
+                    });
+                    $q->orWhere(function($qa) use ($date){
+                        $qa->whereIn('as_status',[2,3,4,5,6,7,8]);
+                        $qa->where('as_status_date' , '>', $date);
+                    });
 
-                    })
-                    ->get();
+                })
+                ->get();
 
     }
 
@@ -616,15 +643,13 @@ class BuyerModeController extends Controller
     {
         $ignore_subsec = explode(',', $buyer->ignore_subsec);
 
-        
-
         $this->shift = $this->getShift();
 
-
         $toDayEmps = $this->getTodayEmployee($date, $buyer);
-        $emplist = collect($toDayEmps)->keyBy('as_id', true);
 
-     
+        // check diff as id record remove 
+        
+        $emplist = collect($toDayEmps)->keyBy('as_id', true);
 
         // modify with line and shift of this day
         $emplist = $this->getlineShift($emplist, $date, $buyer->hr_unit_id);
@@ -638,14 +663,12 @@ class BuyerModeController extends Controller
         // roaster data
         $roaster = $this->roaster($toDayAs, $date);
 
-
         // roaster data
         $absent = DB::table('hr_absent as h')
                     ->leftJoin('hr_as_basic_info as b', 'b.associate_id','h.associate_id')
                     ->where('h.date', $date)
                     ->whereIn('b.as_id', $toDayAs)
                     ->pluck('b.as_id')->toArray();
-
 
         $r_general = collect($roaster)->where('remarks', 'General')
                         ->pluck('as_id')->toarray();
@@ -661,7 +684,6 @@ class BuyerModeController extends Controller
                     ->where('in_date', $date)
                     ->get()->keyBy('as_id');
 
-
         // get att data 
         $table = get_att_table($buyer->hr_unit_id);
         $attendance = DB::table($table)
@@ -669,7 +691,6 @@ class BuyerModeController extends Controller
                 ->where('in_date', $date)
                 ->get()->keyBy('as_id');
 
-        
         // get planner data
         $planner = DB::table('hr_buyer_template_detail')
                     ->where([
@@ -680,7 +701,6 @@ class BuyerModeController extends Controller
 
         $globalHoliday = collect(json_decode($planner->holidays))
                             ->keyBy('date')->toArray();
-
 
         $ins = []; $inserts = []; $updates = [];
         $attprocess = []; 
@@ -697,16 +717,12 @@ class BuyerModeController extends Controller
             'created_by' => null
         ];
 
-
-
         if(in_array($date, array_keys($globalHoliday))){
 
             // for shift employees
 
             $sf_holiday = array_diff($shiftAs, $r_general);
             $sf_holiday = array_diff($sf_holiday, $r_ot);
-
-
 
             foreach ($sf_holiday as $key => $w) {
                 $ins[$w]                    = $common;
@@ -737,7 +753,6 @@ class BuyerModeController extends Controller
             $holiday_emp = array_merge($sf_holiday, $sf_roaster);
             $attprocess = array_diff($toDayAs, $holiday_emp);
 
-
         }else{
 
             // for non holiday
@@ -745,9 +760,6 @@ class BuyerModeController extends Controller
 
             $sf_roaster = $r_holiday;
         }
-
-        
-
 
         // assign day off for employees
         foreach ($sf_roaster as $key => $w) {
@@ -782,8 +794,6 @@ class BuyerModeController extends Controller
             ->get()
             ->keyBy('as_id')->toArray();
 
-
-
         foreach ($attprocess as $key => $w) {
             $ins[$w]            = $common;
             $ins[$w]['as_id']   = $w;
@@ -802,8 +812,6 @@ class BuyerModeController extends Controller
                 $emp = $emplist[$w];
 
                 $sftdata =  $this->shift[$attendance[$w]->hr_shift_code];
-
-                
 
                 $ins[$w]['att_status']      = 'p';
                 $ins[$w]['hr_shift_code']   =  $attendance[$w]->hr_shift_code; // att shift
@@ -826,7 +834,6 @@ class BuyerModeController extends Controller
                     
 
                     if(( $attendance[$w]->in_time >= $shift_in_limit ||  $attendance[$w]->in_time == null)  && ( $attendance[$w]->out_time <= $shift_out_limit ||  $attendance[$w]->out_time == null) ){
-
 
                         // no changes needed
                             $ins[$w]['in_time']     =  $attendance[$w]->in_time;
@@ -853,8 +860,6 @@ class BuyerModeController extends Controller
                         $ins[$w]['ot_hour']     =  $attendance[$w]->ot_hour;
 
                     }
-
-
 
                     // if full day ot
                     if($ins[$w]['in_time'] != null && $ins[$w]['out_time'] != null && $ins[$w]['remarks'] == 'OT' && $emplist[$w]->as_ot == 1){
@@ -912,11 +917,7 @@ class BuyerModeController extends Controller
                     $ins[$w]['line_id']         = $emplist[$w]->as_line_id;
                     $ins[$w]['att_status']      = 'a';
                 }
-
-
             }
-
-            
 
             if(isset($synced[$w])){
                 $atn = $synced[$w];
@@ -932,11 +933,8 @@ class BuyerModeController extends Controller
                 $inserts[$w] = $ins[$w];
             } 
             $sftdata = null;
-
         }
         
-        
-
         if(count($inserts) > 0){
             $chunked = array_chunk($inserts, 300);
             foreach ($chunked as $key => $insert) {
@@ -945,12 +943,8 @@ class BuyerModeController extends Controller
                     ->insertOrIgnore($insert);
 
                 $insertIds = collect($insert)->pluck('as_id')->toArray();
-
-                
             }
-
         }
-
 
         // build update query
         $this->buildUpdateQuery('hr_buyer_att_'.$buyer->table_alias, $updates);
@@ -1002,7 +996,7 @@ class BuyerModeController extends Controller
 
 
 
-            $chunked = collect($data)->chunk(30);
+            $chunked = collect($data)->chunk(20);
 
             foreach ($chunked as $key => $insert) {
                 

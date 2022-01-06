@@ -463,7 +463,7 @@ class SalaryReportController extends Controller
                         $com['salaryAddDeduct'][$input['as_id']] = $getAddDeduct[$yearMonth]??[];
                     }
                     if(count($salaryIncrement[$yearMonth]??[]) > 0){
-                        $com['salaryIncrement'][$input['as_id']] = $salaryIncrement[$yearMonth]??[];
+                        $com['salaryIncrement'][$input['as_id']] = $salaryIncrement[$yearMonth][0]??[];
                     }
 
                     // salary adjustment
@@ -475,6 +475,7 @@ class SalaryReportController extends Controller
                                 return $s;
                             });
                     }
+                    
                     $input['year_month'] = $yearMonth;
                     $com['input'] = $input;
                     $view .= view('hr.operation.salary.disbursed', $com)->render();

@@ -56,7 +56,7 @@
                   </h6>
             </div>
             <div class="panel-body">
-               <table id="recruit" class="table table-striped table-bordered table-head w-100">
+               <table id="recruit" class="table table-striped table-bordered table-head w-100 table-responsive">
                   <thead>
                      <tr>
                         <th width="5%">Sl</th>

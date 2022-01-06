@@ -77,6 +77,7 @@ class BenefitsApprovalController extends Controller
         $designation = designation_by_id();
 
         $benefitApproval = EmployeeApproval::where('approval_name', 'eoj')->get()->groupBy('as_id', true);
+       
         $getBenefit = collect($getBenefit)->map(function($q) use ($getGrade, $designation, $benefitApproval) {
             $designationGrade = $designation[$q->as_designation_id]['grade_id']??'';
             if($designationGrade == ''){
@@ -89,17 +90,21 @@ class BenefitsApprovalController extends Controller
             $doj = date('Y-m-d', strtotime($q->as_doj));
             $q->grade_sequence = $gradeSequence;
             $q->grade_name = $gradeName;
-            $q->process = $benefitApproval[$q->as_id]??[];
-            $processData = collect($benefitApproval[$q->as_id])->where('status',0)->first();
-            if($processData != null){
-                $q->process_name = collect($processData)->only('permission')->values()->first();
-                $q->approval_id = collect($processData)->only('id')->values()->first();
-                $q->process_id = collect($processData)->only('process_id')->values()->first();
+            if(isset($benefitApproval[$q->as_id])){
+                $q->process = $benefitApproval[$q->as_id]??[];
+                $processData = collect($benefitApproval[$q->as_id])->where('status',0)->first();
+                if($processData != null){
+                    $q->process_name = collect($processData)->only('permission')->values()->first();
+                    $q->approval_id = collect($processData)->only('id')->values()->first();
+                    $q->process_id = collect($processData)->only('process_id')->values()->first();
+                }
+                $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y.%m Years');
+                return $q;
             }
-            $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y.%m Years');
-            return $q;
-        });
-
+            
+        })->all();
+        $getBenefit = array_filter($getBenefit);
+        // dd($getBenefit);
         $getBenefit = collect($getBenefit)->sortByDesc(function ($d) {
             return $d->grade_sequence;
         });
@@ -123,13 +128,15 @@ class BenefitsApprovalController extends Controller
                 }
             }
             return null;
-        });
-
+        })->all();
+        $assessUnitData = array_filter($assessUnitData);
+        
         $data['unitGroupCount'] = collect($assessUnitData)
             ->groupBy('as_unit_id', true)
             ->map(function($q){
                 return $q->count();
             });
+        
         $getBenefit = array_filter($benefitData->toArray());
         $employeeCount = collect($getBenefit)->count();
         $totalPayment = collect($getBenefit)->sum('total_amount');
@@ -289,7 +296,7 @@ class BenefitsApprovalController extends Controller
             if($input['benefit_on'] == 1){
                 $getEmployee = Employee::select('as_id', 'as_unit_id')->where('associate_id', $getBenefit->associate_id)->first();
                 // check previous status 5 or left
-                if($getBenefit->benefit_on == 5){
+                if($getBenefit->benefit_on == 5 || $getBenefit->benefit_on == 2){
                     // check salary lock
                     $row['unit_id'] = $getEmployee->as_unit_id;
                     $row['month'] = date('m');
@@ -298,7 +305,7 @@ class BenefitsApprovalController extends Controller
                     $checkLock = monthly_activity_close($row);
                     if($checkLock == 1){
                         $flag = 1;
-                        $response['message'] = 'Salary month already close!';
+                        $response['message'] = 'This employee cannot be activated at this time, please contact the IT department';
                     }else{
                         $flag = 2;
                         $response['message'] = 'Successfully this employee On boarding, please reload/save job card';

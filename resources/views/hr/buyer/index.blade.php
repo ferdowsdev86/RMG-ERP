@@ -15,8 +15,8 @@
                 <li>
                     <a href="#">Buyer Mode</a>
                 </li>
-                @if(auth()->user()->hasRole('Super Admin'))
-                <li class="top-nav-btn" data-toggle="modal" data-target="#right_modal_template"> <a class=" btn btn-sm btn-outline-primary"><i class="fa fa-plus"></i> Create Template </a></li>
+                @if(auth()->user()->can('Buyer Template') || auth()->user()->hasRole('Super Admin'))
+                <li class="top-nav-btn" data-toggle="modal" data-target="#right_modal_template"> <a class=" btn btn-sm btn-outline-primary"><i class="fa fa-plus"></i> Template </a></li>
                 @endif
             </ul>
         </div>
@@ -96,10 +96,10 @@
                                             <label  for="table_alias"> Username </label>
                                         </div>
                                         <div class="form-group has-float-label has-required">
-                                            <input type="base_ot" class="form-control" id="base_ot" name="base_ot" placeholder="Enter Template Name" required="required" value="" autocomplete="off" />
+                                            <input type="base_ot" class="form-control" id="base_ot" name="base_ot" placeholder="Enter OT Hour" required="required" value="" autocomplete="off" />
                                             <label  for="base_ot"> Base OT </label>
                                         </div>
-                                        <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-save"></i> Create Template</button>
+                                        <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-save"></i> Save</button>
                                     </div>
                                 </div>
                             </div>

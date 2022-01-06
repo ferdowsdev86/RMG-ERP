@@ -125,6 +125,15 @@ class ProcessBuyerSalary implements ShouldQueue
                            $end_date = $start_date;
                         }
 
+                        // remove att doj previous record
+                        $monthStart = $this->year.'-'.$this->month.'-01';
+                        if($getEmployee->as_doj > date('Y-m-d', strtotime($monthStart))){
+                            DB::table($this->attTable)
+                                ->where('as_id', $getEmployee->as_id)
+                                ->where('in_date', '<', $getEmployee->as_doj)
+                                ->delete();
+                        }
+
                         $att = DB::table($this->attTable)
                                 ->select(
                                     DB::raw('SUM(ot_hour) as ot'),

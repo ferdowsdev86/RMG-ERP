@@ -543,6 +543,9 @@ if(!function_exists('num_to_time')){
 if(!function_exists('emp_profile_picture')){
     function emp_profile_picture($employee)
     {
+        if($employee == null){
+            return '/assets/images/user/09.jpg';
+        }
         $default = ($employee->as_gender == 'Female'?'/assets/images/user/1.jpg':'/assets/images/user/09.jpg');
 
         if($employee->as_pic != null && file_exists(public_path($employee->as_pic))){

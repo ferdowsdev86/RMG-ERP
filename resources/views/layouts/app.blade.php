@@ -106,7 +106,9 @@
                             <a href="#" class="iq-waves-effect" id="btnFullscreen"><i class="ri-fullscreen-line"></i></a>
                          </div>
                          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                           @if(auth()->user()->employee)
                             @include('common.notification-icon')
+                           @endif
                          </div>
                          <ul class="navbar-list">
                             <li>

@@ -56,9 +56,9 @@
 		                		@endif
 		            			@if(isset($input['set_ot_value']) && $input['set_ot_value'] > 0)
 		                		<ul class="color-bar m-0 p-0" style="">
-		                			<li><span class="color-label bg-danger"></span><span class="lib-label"> {{ $setCategoryWise['bg-danger']??0 }} </span></li> 
-		                			<li><span class="color-label bg-warning"></span><span class="lib-label"> {{ $setCategoryWise['bg-warning']??0 }} </span></li> 
-		                			<li><span class="color-label bg-default"></span><span class="lib-label"> {{ $setCategoryWise['bg-default']??0 }} </span></li> 
+		                			<li><span class="color-label bg-danger" data-toggle="tooltip" data-placement="top" title="" data-original-title="100% +" ></span><span class="lib-label"> {{ $setCategoryWise['bg-danger']??0 }} </span></li> 
+		                			<li><span class="color-label bg-warning" data-toggle="tooltip" data-placement="top" title="" data-original-title="80% > 99%"></span><span class="lib-label"> {{ $setCategoryWise['bg-warning']??0 }} </span></li> 
+		                			<li><span class="color-label bg-default" data-toggle="tooltip" data-placement="top" title="" data-original-title="0% > 79%"></span><span class="lib-label"> {{ $setCategoryWise['bg-default']??0 }} </span></li> 
 		                		</ul>
 		                		@endif
 		            			@if($input['floor_id'] != null)

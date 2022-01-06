@@ -324,7 +324,7 @@ class Employee extends Model
 
     public static function getActiveEmployeeAsId()
     {
-        return self::where('as_status',1)->pluck('associate_id','as_id');
+        return self::whereIn('as_status',[1,6])->pluck('associate_id','as_id');
     }
 
    

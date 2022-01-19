@@ -299,7 +299,11 @@
 						            		{{ bn_money($totalNet) }}
 						            	</td>
 						            	<td>
+						            		@if(auth()->user()->hasRole('Buyer Mode'))
+
+						            		@else
 						            		<button type="button" class="btn btn-primary btn-sm yearly-activity" data-id="{{ $employee->as_id}}" data-eaid="{{ $employee->associate_id }}" data-ename="{{ $employee->as_name }}" data-edesign="{{ $designationName }}" data-yearmonth="{{ $input['month'] }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Employee Salary Report' ><i class="fa fa-eye"></i></button>
+						            		@endif
 						            	</td>
 					            	</tr>
 				            	@else
@@ -354,7 +358,11 @@
 						            		{{ bn_money($totalNet) }}
 						            	</td>
 						            	<td>
+						            		@if(auth()->user()->hasRole('Buyer Mode'))
+
+						            		@else
 						            		<button type="button" class="btn btn-primary btn-sm yearly-activity" data-id="{{ $employee->as_id}}" data-eaid="{{ $employee->associate_id }}" data-ename="{{ $employee->as_name }}" data-edesign="{{ $designationName }}" data-yearmonth="{{ $input['month'] }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Employee Salary Report' ><i class="fa fa-eye"></i></button>
+						            		@endif
 						            	</td>
 					            	</tr>
 				            	

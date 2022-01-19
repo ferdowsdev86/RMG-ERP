@@ -368,7 +368,7 @@
                <a href="{{ url('hrm/operation/payslip') }}"><i class="las la-file-invoice-dollar"></i>Pay Slip</a>
             </li>
             @endif --}}
-
+            
             @if($user->can('Bill Announcement') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'bill-announcement') active @endif">
                <a href="{{ url('hr/operation/bill-announcement') }}"><i class="las la-address-card"></i>Bill Announcement</a>
@@ -565,6 +565,11 @@
 
             @if($user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'employee-cross-analysis') active @endif"><a href="{{ url('hr/reports/employee-cross-analysis') }}"><i class="las la-calendar-alt"></i>Employee Cross Analysis</a></li>
+            @endif
+            @if($user->buyer_template_permission == 1)
+            <li class="@if($segment3 == 'maternity-leave') active @endif">
+               <a href="{{ url('hr/operation/maternity-leave/list') }}"><i class="las la-file-invoice-dollar"></i>Maternity Leave</a>
+            </li>
             @endif
          </ul>
       </li>

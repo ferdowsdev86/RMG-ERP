@@ -62,16 +62,27 @@
                                 <th style=" font-weight: bold; font-size:13px;">Oracle ID</th>
                                 <th style=" font-weight: bold; font-size:13px;">Associate ID</th>
                                 <th style=" font-weight: bold; font-size:13px;">Name</th>
+                                <th style=" font-weight: bold; font-size:13px;">Gender</th>
                                 <th style=" font-weight: bold; font-size:13px;">OT Status</th>
                                 <th style=" font-weight: bold; font-size:13px;">Designation</th>
                                 <th style=" font-weight: bold; font-size:13px;">Department</th>
+                                <th style=" font-weight: bold; font-size:13px;">Section</th>
+                                <th style=" font-weight: bold; font-size:13px;">Sub Section</th>
                                 <th style=" font-weight: bold; font-size:13px;">DOJ</th>
+                                <th style=" font-weight: bold; font-size:13px;">Status</th>
+                                <th style=" font-weight: bold; font-size:13px;">EOJ Date</th>
                                 <th style=" font-weight: bold; font-size:13px;">Gross</th>
                                 <th style=" font-weight: bold; font-size:13px;">Basic</th>
                                 <th style=" font-weight: bold; font-size:13px;">House Rent</th>
                                 <th style=" font-weight: bold; font-size:13px;">Other Part</th>
                                 <th style=" font-weight: bold; font-size:13px;">Present</th>
                                 <th style=" font-weight: bold; font-size:13px;">Absent</th>
+                                <th style=" font-weight: bold; font-size:13px;">Holiday</th>
+                                <th style=" font-weight: bold; font-size:13px;">Total Leave</th>
+                                <th style=" font-weight: bold; font-size:13px;">Casual Leave</th>
+                                <th style=" font-weight: bold; font-size:13px;">Sick Leave</th>
+                                <th style=" font-weight: bold; font-size:13px;">Earn Leave</th>
+                                <th style=" font-weight: bold; font-size:13px;">Special Leave</th>
                                 <th style=" font-weight: bold; font-size:13px;">Salary/Wages</th>
                                 <th style=" font-weight: bold; font-size:13px;">OT Hour</th>
                                 <th style=" font-weight: bold; font-size:13px;">OT Amount</th>
@@ -93,6 +104,7 @@
                                 <th style=" font-weight: bold; font-size:13px;">Payment Method</th>
                                 <th style=" font-weight: bold; font-size:13px;">Account No.</th>
                                 <th style=" font-weight: bold; font-size:13px;">Location</th>
+                                <th style=" font-weight: bold; font-size:13px;">Working Day</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -104,6 +116,7 @@
                                     $otHour = ($employee->ot_hour);
                                     $otAmount = ((float)($employee->ot_rate) * $employee->ot_hour);
                                     $otAmount = number_format((float)$otAmount, 2, '.', '');
+                                    $leaveType = $leave_type[$employee->as_id]??'';
                                 @endphp
                                 @if($head == '')
                                 <tr>
@@ -114,17 +127,32 @@
                                     <td>
                                         <b>{{ $employee->as_name }}</b>
                                     </td>
+                                    <td>{{ $employee->as_gender }}</td>
                                     <td>{{ $employee->ot_status == 1?'OT':'Non OT'}}</td>
                                     <td>{{ $designationName }}</td>
 
                                     <td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
+                                    <td>{{ $section[$employee->as_section_id]['hr_section_name']??'' }}</td>
+                                    <td>{{ $subSection[$employee->as_subsection_id]['hr_subsec_name']??'' }}</td>
                                     <td>{{ date('m/d/Y', strtotime($employee->as_doj)) }}</td>
+                                    <td>{{ emp_status_name($employee->emp_status) }}</td>
+                                    <td>
+                                        @if($employee->emp_status != 1)
+                                            {{ date('m/d/Y', strtotime($employee->as_status_date)) }}
+                                        @endif
+                                    </td>
                                     <td>{{ $employee->gross }}</td>
                                     <td>{{ $employee->basic }}</td>
                                     <td>{{ $employee->house }}</td>
                                     <td>{{ ($employee->medical + $employee->transport + $employee->food) }}</td>
                                     <td>{{ $employee->present }}</td>
                                     <td>{{ $employee->absent }}</td>
+                                    <td>{{ $employee->holiday }}</td>
+                                    <td>{{ $employee->leave }}</td>
+                                    <td>{{ $leaveType['casual']??0 }}</td>
+                                    <td>{{ $leaveType['sick']??0 }}</td>
+                                    <td>{{ $leaveType['earn']??0 }}</td>
+                                    <td>{{ $leaveType['special']??0 }}</td>
                                     <td>{{ $employee->salary_payable }}</td>
                                     <td><b>{{ number_format($otHour,2) }}</b></td>
                                     <td><b>{{ $otAmount }}</b></td>
@@ -186,6 +214,9 @@
                                     <td>
                                         {{ $location[$employee->as_location]['hr_location_name']??'' }}
                                     </td>
+                                    <td>
+                                        {{ ($employee->present + $employee->absent + $employee->leave) }}
+                                    </td>
                                 </tr>
                                 @else
                                 @if($group == $employee->$format)
@@ -196,16 +227,32 @@
                                     <td>
                                         <b>{{ $employee->as_name }}</b>
                                     </td>
+                                    <td>{{ $employee->as_gender }}</td>
                                     <td>{{ $employee->ot_status == 1?'OT':'Non OT'}}</td>
                                     <td>{{ $designationName }}</td>
+
                                     <td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
+                                    <td>{{ $section[$employee->as_section_id]['hr_section_name']??'' }}</td>
+                                    <td>{{ $subSection[$employee->as_subsection_id]['hr_subsec_name']??'' }}</td>
                                     <td>{{ date('m/d/Y', strtotime($employee->as_doj)) }}</td>
+                                    <td>{{ emp_status_name($employee->emp_status) }}</td>
+                                    <td>
+                                        @if($employee->emp_status != 1)
+                                            {{ date('m/d/Y', strtotime($employee->as_status_date)) }}
+                                        @endif
+                                    </td>
                                     <td>{{ $employee->gross }}</td>
                                     <td>{{ $employee->basic }}</td>
                                     <td>{{ $employee->house }}</td>
                                     <td>{{ ($employee->medical + $employee->transport + $employee->food) }}</td>
                                     <td>{{ $employee->present }}</td>
                                     <td>{{ $employee->absent }}</td>
+                                    <td>{{ $employee->holiday }}</td>
+                                    <td>{{ $employee->leave }}</td>
+                                    <td>{{ $leaveType['casual']??0 }}</td>
+                                    <td>{{ $leaveType['sick']??0 }}</td>
+                                    <td>{{ $leaveType['earn']??0 }}</td>
+                                    <td>{{ $leaveType['special']??0 }}</td>
                                     <td>{{ $employee->salary_payable }}</td>
                                     <td><b>{{ number_format($otHour,2) }}</b></td>
                                     <td><b>{{ $otAmount }}</b></td>
@@ -266,6 +313,9 @@
                                     <td>
                                         {{ $location[$employee->as_location]['hr_location_name']??'' }}
                                     </td>
+                                    <td>
+                                        {{ ($employee->present + $employee->absent + $employee->leave) }}
+                                    </td>
                                 </tr>
                                 @endif
                                 @endif
@@ -273,11 +323,11 @@
                         @else
                             <tr>
                                 @if($input['pay_status'] == 'cash')
-                                <td colspan="20" class="text-center">No Employee Found!</td>
+                                <td colspan="32" class="text-center">No Employee Found!</td>
                                 @elseif($input['pay_status'] != 'cash' && $input['pay_status'] != 'all')
-                                <td colspan="20" class="text-center">No Employee Found!</td>
+                                <td colspan="32" class="text-center">No Employee Found!</td>
                                 @else
-                                <td colspan="20" class="text-center">No Employee Found!</td>
+                                <td colspan="32" class="text-center">No Employee Found!</td>
                                 @endif
                             </tr>
                         @endif

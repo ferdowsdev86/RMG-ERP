@@ -1717,6 +1717,7 @@ Route::get('hr/employee/get-history/{id}', 'Hr\Employee\FileController@gethistor
 Route::group(['prefix' => 'hr/buyer','namespace' => 'Hr\Buyer'], function(){
 	Route::get('/','BuyerModeController@index');
 	Route::post('/generate','BuyerModeController@generate');
+	Route::post('/monthly-advance-setup/{id}','BuyerModeController@advanceSetup');
 	Route::post('/holidays/{id}','BuyerModeController@holidays');
 	Route::get('/sync/{id}','BuyerModeController@syncIndex');
 	Route::post('/sync/{id}','BuyerModeController@sync');
@@ -1742,6 +1743,9 @@ Route::group(['prefix' => 'hrm','namespace' => 'Hr\Buyer'], function(){
 	Route::get('reports/monthly-salary-excel', 'BuyerSalaryController@salaryReportExcel');
 	Route::get('/reports/group-salary-sheet-details', 'BuyerSalaryController@groupSalary');
 
+	// maternity
+	// Route::get('reports/maternity-leave/list', 'BuyerMaternityLeaveController@index');
+	Route::get('/operation/maternity-leave/{id}', 'BuyerMaternityLeaveController@process');
 	
 });
 

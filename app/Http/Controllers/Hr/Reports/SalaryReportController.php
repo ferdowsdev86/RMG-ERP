@@ -6,6 +6,7 @@ use App\Exports\Hr\SalarySheetExport;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\Hr\Benefits;
+use App\Models\Hr\Leave;
 use App\Repository\Hr\EmployeeRepository;
 use App\Repository\Hr\SalaryRepository;
 use Carbon\Carbon;
@@ -59,6 +60,15 @@ class SalaryReportController extends Controller
                         return $s;
                     });
             });
+            // type wise leave
+            $result['leave_type'] = Leave::
+                select('leave_ass_id', DB::raw('DATE_FORMAT(leave_to, "%Y-%m") as month_year'), DB::raw("SUM(CASE WHEN leave_type = 'Casual' THEN DATEDIFF(leave_to, leave_from)+1 END) AS casual"), DB::raw("SUM(CASE WHEN leave_type = 'Sick' THEN DATEDIFF(leave_to, leave_from)+1 END) AS sick"), DB::raw("SUM(CASE WHEN leave_type = 'Earned' THEN DATEDIFF(leave_to, leave_from)+1 END) AS earn"), DB::raw("SUM(CASE WHEN leave_type = 'Special' THEN DATEDIFF(leave_to, leave_from)+1 END) AS special"))
+                ->where('leave_from', '>=', date('Y-m-d', strtotime($request->year_month.'-01')))
+                ->where('leave_to', '<=', date('Y-m-t', strtotime($request->year_month.'-01')))
+                ->groupBy('leave_ass_id', 'month_year')
+                ->get()
+                ->keyBy('leave_ass_id');
+
 
             $filename = 'Salary Report - ';
             $filename .= '.xlsx';
@@ -71,7 +81,7 @@ class SalaryReportController extends Controller
     {
         $getSalary = $this->salary->getSalaryByMonth($request);
         if(count($getSalary) > 0){
-            $getEmployee = collect($this->employee->getEmployeeByAssociateId(['associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact']))->keyBy('associate_id');
+            $getEmployee = collect($this->employee->getEmployeeByAssociateId(['associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact', 'as_gender', 'as_status_date']))->keyBy('associate_id');
             $dataRow = $this->salary->getSalaryByFilter($request, $getSalary, $getEmployee);
             $getSalary = $this->employee->getEmployeeByFilter($request, $dataRow);
         }
@@ -371,7 +381,7 @@ class SalaryReportController extends Controller
                 ->whereIn('location_id', auth()->user()->location_permissions())
                 ->orderBy('gross', 'desc')
                 ->get();
-            $getEmployee = DB::table('hr_as_basic_info')->select('associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact')->where('associate_id', $input['as_id'])->get()->keyBy('associate_id');
+            $getEmployee = DB::table('hr_as_basic_info')->select('associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact', 'as_gender', 'as_status_date')->where('associate_id', $input['as_id'])->get()->keyBy('associate_id');
             $input['year_month'] = $input['form_date'];
             $dataRow = $this->salary->getSalaryByFilter($input, $getSalary, $getEmployee);
 

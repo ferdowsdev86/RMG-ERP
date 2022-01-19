@@ -64,7 +64,7 @@ class TestController extends Controller
     {
         
 
-        //return $this->activeMaternity();
+        return $this->processLeftSalary();
         return '';
         
     }
@@ -95,14 +95,14 @@ class TestController extends Controller
     
     public function processLeftSalary()
     {
-        $data = DB::table('hr_attendance_aql as a')
+        $data = DB::table('hr_attendance_mbm as a')
         ->select('b.associate_id', DB::raw('max(in_date) as in_date'))
         ->leftJoin('hr_as_basic_info as b','b.as_id','a.as_id')
         ->where('in_date', '>=', '2021-11-01')
         ->where('in_date', '<=', '2021-11-31')
         ->whereIn('b.as_status',[2,5])
         ->where('b.as_status_date', '<=', '2021-11-31')
-        //->whereIn('b.associate_id',['21H115043N'])
+        ->whereIn('b.associate_id',['19E101159N'])
         ->groupBy('a.as_id')
         ->pluck('in_date','associate_id');
         

@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <bank-type/>
+        <bank-type :bank="{{ json_encode($bank_account) }}"/>
 
     </div>
 </div>

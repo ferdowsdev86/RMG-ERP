@@ -32,38 +32,53 @@
             <div class="col-sm-8">
                 <div class="panel panel-info">
                     <div class="panel-body table-responsive"  style="margin-bottom: 5px;">
-                        <table id="global-datatable" class="table table-bordered  table-hover">
-                            <thead>
-                                <tr>
-                                    <th>SL.</th>
-                                    <th>Product Type</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                
-                                
-                            </tbody>
-                        </table>
+                        
+                        <v-app>
+                            <v-main>
+                                <v-container>
+                                        <v-row>
+                                            <v-col>
+                                                <v-card>
+                                                    <v-card-title class="custom-header table-info">
+                                                    Bank Account Type
+                                                    <v-spacer></v-spacer>
+                                                    <v-text-field
+                                                        v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
+                                                    ></v-text-field>
+                                                    </v-card-title>
+                                                    <v-data-table
+                                                        :headers="headers"
+                                                        :items="bank_account"
+                                                        :items-per-page="10"
+                                                        :search="search"
+                                                        class="elevation-1"
+                                                    >
+                                                    <template #item.index="{ item }">
+                                                        {{ bank_account.indexOf(item) +1 }}
+                                                    </template>
+                                                    <template v-slot:item.actions="{ item }">
+
+                                                        <v-icon  style="color:#089bab"
+                                                            small
+                                                            @click="deleteCountry(item)"
+                                                        >
+                                                            mdi-delete
+                                                        </v-icon>
+                                                    </template>
+                                                    </v-data-table>
+                                                </v-card>
+                                            </v-col>
+                                            
+                                        </v-row>
+                                        
+                                </v-container>
+                            </v-main>
+                        </v-app>
+
+
 
                     </div>
-                    <div class="popover bs-popover-left content-section-popover popover-left" id="content-section-popover popover" role="tooltip"  x-placement="left" style="display:none;position:absolute;z-index:1; width: 100%;">
-                        <div class="arrow" style="top: 37px;"></div>
-                        <h3 class="popover-header"><span id="popover-header"></span>  <i class="fa fa-close popover-close"></i></h3>
-                        <div class="popover-body">
-                            <br>
-                            <input type="hidden" id="producttypeid" value="">
-                            <div class="form-group has-required has-float-label">
-                              <input type="text" id="producttype" name="prd_type_name" placeholder="Enter Product Type" class="form-control" autocomplete="off"/>
-                              <label for="producttype" > Product Type </label>
-                              <div class="msg" style="color: red"></div>
-                            </div>
-                        </div>
-                        <div class="popover-footer">
-                            <button type="button" class="btn btn-outline-success btn-sm sample-change-btn" data-status="2" style="font-size: 13px; margin-left: 7px; margin-bottom: 8px;"><i class="fa fa-save"></i> Save</button>
-                            <button type="button" class="btn btn-outline-danger btn-sm sample-close-btn" data-status="2" style="font-size: 13px; margin-left: 7px; margin-bottom: 8px;"><i class="fa fa-close"></i> Cancel</button>
-                        </div>
-                    </div>
+                    
                 </div>
             </div>
         </div><!-- /.page-content -->
@@ -76,13 +91,37 @@ export default {
         return {
             fields:{
                 acc_type_name:""
-            }
+            },
+            search:"",
+            headers: [
+                {
+                    text: '#',
+                    align: 'center',
+                    sortable: false,
+                    value: 'index',
+                    width: '20%',
+                    divider: true,
+                    class: 'custom-header'
+
+                },
+                { text: 'Name', value: 'acc_type_name',width: '60%',filterable: true ,divider: true},
+                { text: 'Actions', value: 'actions',width: '20%', sortable: false ,divider: true},
+                
+                
+                
+            ],
+            bank_account:[]
         };
     },
-
+    props: ['bank'],
     mounted() {
-        console.log("hoi");
+        // console.log(this.bank);
     },
+    created() {
+            this.bank_account = this.bank;
+            console.log(this.bank_account);
+
+        },
     methods: {
        save(){
             
@@ -91,11 +130,13 @@ export default {
                 axios.post('/commercial/setup/bank_account_type', this.fields)
                
                 .then(response => {
-                       
+                       console.log(response.data);
                         if(response.data.type === 'success'){
+                            this.bank.unshift(response.data.value)
                             this.fields={
                                 acc_type_name:""
                             };
+                            
                         }
                         $.notify(response.data.message, response.data.type);
                     })
@@ -115,3 +156,13 @@ export default {
     }
 };
 </script>
+
+<style>
+.v-application--wrap{
+    min-height: 0vh !important;
+}
+.custom-header{
+    font-weight: bold !important;
+    
+}
+</style>

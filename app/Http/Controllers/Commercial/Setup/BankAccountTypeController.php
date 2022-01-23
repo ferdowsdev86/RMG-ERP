@@ -17,7 +17,8 @@ class BankAccountTypeController extends Controller
     public function index()
     {
         //
-        return view('commercial.setup.bank_account_type');
+        $bank_account = BankAccountType::orderBy('id', 'desc')->get();
+        return view('commercial.setup.bank_account_type',compact('bank_account'));
     }
 
     /**
@@ -61,6 +62,7 @@ class BankAccountTypeController extends Controller
             $this->logFileWrite("Bank Account Type Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $data['value'] = $bank_acc_type;
             return response($data);
         } catch (\Exception $e) {
             $errorCode = $e->errorInfo[1];

@@ -57,6 +57,11 @@ table th {
 #attcal .iq-card-header{
 	display: none !important;
 }
+#brand-head{ display:none; }
+
+#employee-info-jobcard{
+    display: none;
+}
 </style>
 @endpush
 
@@ -1028,16 +1033,29 @@ table th {
 													Attendance History
 												</h4>
 											</div>
-
+											<div class="row mt-3">
+							                    <div class="col-sm-3">
+							                       
+							                        
+							                    </div>
+							                    <div class="col-sm-3">
+							                    	<div class="form-group has-required has-float-label">
+							                    		
+								                        <input type="month" name="jobcard-month" id="jobcard-month" class="form-control" value="{{ date('Y-m') }}" max="{{ date('Y-m') }}" />
+								                        <label for="jobcard-month">Month</label>
+							                    	</div>
+							           
+							                    </div>
+							                    
+							                    <div class="col-sm-3">
+							                        <button class="btn btn-primary" id="jobcard-generate"> <i class="fa fa-search"></i> Generate</button>
+							                    </div>
+							                    <div class="col-sm-3"></div>
+							                </div>
 					                        <div class="">
 					                            <div id="attcal" class="widget-main no-padding">
 					                            <br>
 					                            <br>
-					                            
-					                            
-
-
-
 					                            
 					                            </div>
 					                        </div>
@@ -1467,7 +1485,7 @@ table th {
 						                        </div>   
 						                    </div>
 						                    <div class="col-sm-2">
-						                        <button onclick="individual()" class="btn btn-primary choice_1_generate_btn" id="choice_1_generate_btn" name="choice_1_generate_btn" ></span> <i class="fa fa-search"></i> Generate</button>
+						                        <button onclick="individual()" class="btn btn-primary choice_1_generate_btn" id="choice_1_generate_btn" name="choice_1_generate_btn" > <i class="fa fa-search"></i> Generate</button>
 						                    </div>
 						                    <div class="col-sm-3"></div>
 						                </div>
@@ -1564,12 +1582,21 @@ table th {
 		// setTimeout(function(){ 
 		// 	$('#attcal').load('{{URL::to("hr/user/attendance_calendar/$info->associate_id")}}');
 		// }, 1000);
-		$('#attcal').html(loaderContent);
+		
+		jobCard();
+    });
+
+    $('#jobcard-generate').on('click', function(){
+		jobCard();
+    });
+
+    function jobCard() {
+    	$('#attcal').html(loaderContent);
 		$.ajax({
             url: "{{ url('hr/reports/job-card-report') }}",
             data: {
                 associate: $('input[name="as_id"]').val(),
-                month_year: '{{ date('Y-m') }}'
+                month_year: $('#jobcard-month').val()
             },
             type: "GET",
             success: function(response){
@@ -1583,8 +1610,7 @@ table th {
                 }
             }
         });
-
-    });
+    }
 
 	function individual() {
         var as_id     = $('input[name="as_id"]').val();

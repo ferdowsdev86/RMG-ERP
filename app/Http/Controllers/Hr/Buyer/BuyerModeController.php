@@ -924,8 +924,6 @@ class BuyerModeController extends Controller
         $r_holiday = collect($roaster)->where('remarks', 'Holiday')
                         ->pluck('as_id')->toarray();
         // dd($r_holiday);
-        $r_ot = collect($roaster)->where('remarks', 'OT')
-                    ->pluck('as_id')->toarray();
 
         // get synced data
         $synced = DB::table('hr_buyer_att_'.$buyer->table_alias)
@@ -953,6 +951,13 @@ class BuyerModeController extends Controller
         // $globalOt = collect($buyerHoliday)->where('type', 2);
 
         $holidayType = $buyerHoliday[$date]->type??1;
+        $roster_ot = collect($roaster)->where('remarks', 'OT')
+                    ->pluck('as_id')->toarray();
+        if(isset($globalHoliday[$date])){
+            $r_ot = [];
+        }else{
+            $r_ot = $roster_ot;
+        }
         // dd($buyerHoliday, $holidayType);
         $ins = []; $inserts = []; $updates = [];
         $attprocess = []; 
@@ -1158,7 +1163,7 @@ class BuyerModeController extends Controller
 
             }else{
                 
-                if($emplist[$w]->shift_roaster_status == 0 && $holidayPlanner != null && !in_array($w, $r_general)){
+                if($emplist[$w]->shift_roaster_status == 0 && $holidayPlanner != null && !in_array($w, $r_general) || in_array($w, $roster_ot)){
                     $ins[$w]['in_time']         = null;
                     $ins[$w]['out_time']        = null;
                     $ins[$w]['ot_hour']         = null;

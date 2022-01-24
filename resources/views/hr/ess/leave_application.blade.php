@@ -4,6 +4,20 @@
 @push('css')
     <style>
         .leave-balance-table{width: 100% !important;}
+        #attcal .iq-card-header{
+            display: none !important;
+        }
+        #brand-head{ display:none; }
+        #attcal .panel .panel-body{
+            padding: 0;
+        }
+        #result-data-section {
+            height: 470px;
+            overflow: auto;
+        }
+        #employee-info-jobcard{
+            display: none;
+        }
     </style>
 @endpush
 <div class="main-content">
@@ -14,6 +28,11 @@
 					<a href="#"> ESS </a>
 				</li>
 				<li class="active"> Leave Application</li>
+                <li class="top-nav-btn">
+                    <a class="btn btn-sm btn-primary pull-right" id="leave-list" rel='tooltip' data-tooltip-location='left' data-tooltip='Leave List'>
+                            <i class="fa fa-list"> List </i>
+                        </a>
+                </li>
 			</ul><!-- /.breadcrumb --> 
 		</div>
 
@@ -108,8 +127,29 @@
                                 </div>
                             </div>
                             <!-- /.col -->
-                        <div class="col-sm-7 ">
-                            <div id="leaveHistory"></div>
+                        <div class="col-sm-7 pl-0 pr-0">
+                            {{-- <div id="leaveHistory"></div> --}}
+                            <div class="row">
+                                <div class="col-sm-3"></div>
+                                <div class="col-sm-3">
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="month" name="jobcard-month" id="jobcard-month" class="form-control" value="{{ date('Y-m') }}" max="{{ date('Y-m') }}" />
+                                        <label for="jobcard-month">Month</label>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-sm-3">
+                                    <button class="btn btn-primary" id="jobcard-generate"> <i class="fa fa-search"></i> Generate</button>
+                                </div>
+                                <div class="col-sm-3"></div>
+                            </div>
+                            <div class="">
+                                <div id="attcal" class="widget-main no-padding">
+                                <br>
+                                <br>
+                                
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -117,28 +157,13 @@
 		</div><!-- /.page-content -->
 	</div>
 </div>
+@include('hr.common.right-modal')
 @push('js')
 <script type="text/javascript">
 $(document).ready(function()
 {        
     var urlD = '{{ url("/") }}';
-    // console.log(urlD);
-    var associate_id = '{{ auth()->user()->associate_id }}';
-    $.ajax({
-        url: '{{ url("hr/ess/leave_history") }}',
-        //dataType: 'json',
-        data: {associate_id: associate_id},
-        success: function(res)
-        {
-            $("#leaveHistory").html(res);
-
-        },
-        error: function(xhr)
-        {
-            console.log(xhr);
-        }
-    });
-
+    jobCard();
     $("#leave_type").on("change", function(e){
         $.ajax({
             url: '{{ url("hr/ess/leave_check") }}',
@@ -360,8 +385,6 @@ $(document).ready(function()
 
     })
         
-
-
     $(document).on('change','#leave_from,#leave_to', function(){
         var leave_from = sel_from.val(),
             leave_to = sel_to.val(),
@@ -420,6 +443,56 @@ $(document).ready(function()
         }
     });  
 
+});
+
+function leaveList() {
+    var associate_id = '{{ auth()->user()->associate_id }}';
+    $('#content-result-common').html(loaderContent);
+    $.ajax({
+        url: '{{ url("hr/ess/leave_history") }}',
+        //dataType: 'json',
+        data: {associate_id: associate_id},
+        success: function(res)
+        {
+            setTimeout(function(){
+                $("#content-result-common").html(res);
+            }, 500);
+        },
+        error: function(xhr)
+        {
+            console.log(xhr);
+        }
+    });
+}
+$('#jobcard-generate').on('click', function(){
+    jobCard();
+});
+
+function jobCard() {
+    $('#attcal').html(loaderContent);
+    $.ajax({
+        url: "{{ url('hr/reports/job-card-report') }}",
+        data: {
+            associate: '{{ auth()->user()->associate_id }}',
+            month_year: $('#jobcard-month').val()
+        },
+        type: "GET",
+        success: function(response){
+            if(response !== 'error'){
+              setTimeout(function(){
+                $("#attcal").html(response);
+              }, 500);
+            }else{
+              console.log(response);
+            }
+        }
+    });
+}
+$(document).on("click", "#leave-list", function(e) {
+    $("#modal-title-common").html(' Leave History ');
+    $('#right_modal_common').modal('show');
+    $("#content-result-common").html(loaderContent);
+    leaveList();
 });
 </script>
 

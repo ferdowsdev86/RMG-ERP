@@ -163,6 +163,11 @@
 $(document).ready(function()
 {        
     var urlD = '{{ url("/") }}';
+    const sel_type = $("#leave_type"),
+          sel_from = $('#leave_from'),
+          sel_to   = $('#leave_to'),
+          sel_day  = $('#select_day'),
+          sel_associate = '{{ auth()->user()->associate_id }}';
     jobCard();
     $("#leave_type").on("change", function(e){
         $.ajax({
@@ -171,7 +176,7 @@ $(document).ready(function()
             dataType: 'json',
             data: {
                 "_token": "{{ csrf_token() }}",
-                associate_id: associate_id, 
+                associate_id: sel_associate, 
                 leave_type: $(this).val()
             },
             success: function(data)
@@ -206,7 +211,7 @@ $(document).ready(function()
         var formval = $('#leave_from').val();
         var lv_to_date = $('#leave_to').val();
         var l_type = $('#leave_type').val();
-        if(associate_id && l_type){
+        if(sel_associate && l_type){
             //validate date format
             if((/[12]\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])/).test(formval) && (/[12]\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])/).test(lv_to_date) && formval && lv_to_date){
                 
@@ -237,7 +242,7 @@ $(document).ready(function()
                             dataType: 'json',
                             data: {
                                 "_token": "{{ csrf_token() }}",
-                                associate_id: associate_id, 
+                                associate_id: sel_associate, 
                                 leave_type: l_type,
                                 sel_days: diffDays+1,
                                 from_date: $('#leave_from').val(),
@@ -297,11 +302,7 @@ $(document).ready(function()
 
     $.notify.defaults({globalPosition: 'bottom right'})
     var balance = @json($balance);
-    const sel_type = $("#leave_type"),
-          sel_from = $('#leave_from'),
-          sel_to   = $('#leave_to'),
-          sel_day  = $('#select_day'),
-          sel_associate = '{{ auth()->user()->associate_id }}';
+    
 
     function resetForm()
     {

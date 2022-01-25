@@ -980,7 +980,7 @@ class BuyerModeController extends Controller
 
             $sf_holiday = array_diff($shiftAs, $r_general);
             $sf_holiday = array_diff($sf_holiday, $r_ot);
-
+            
             foreach ($sf_holiday as $key => $w) {
 
                 $ins[$w]                  = $common;
@@ -1011,6 +1011,7 @@ class BuyerModeController extends Controller
             $sf_roaster = array_intersect($shiftAs, $r_holiday);
 
             $sf_roaster = array_merge($sf_roaster, $r_holiday);
+            $sf_roaster = array_merge($sf_roaster, $roster_ot);
             $holiday_emp = array_merge($sf_holiday, $sf_roaster);
             $attprocess = array_diff($toDayAs, $holiday_emp);
         }else{
@@ -1020,6 +1021,7 @@ class BuyerModeController extends Controller
             
             $sf_roaster = $r_holiday;
         }
+        
         // assign day off for employees
         foreach ($sf_roaster as $key => $w) {
 
@@ -1058,6 +1060,7 @@ class BuyerModeController extends Controller
             ->keyBy('as_id')->toArray();
 
         foreach ($attprocess as $key => $w) {
+            
             $ins[$w]            = $common;
             $ins[$w]['as_id']   = $w;
             $ins[$w]['remarks'] = '';
@@ -1214,7 +1217,7 @@ class BuyerModeController extends Controller
             
             $sftdata = null;
         }
-        
+
         if(count($inserts) > 0){
             $chunked = array_chunk($inserts, 300);
             foreach ($chunked as $key => $insert) {

@@ -139,11 +139,11 @@ class LoadVsCapacity extends Controller
 	}
 
 	public function orderDetailsReport(Request $request){
-          // dd($request->all());
+            // dd($request->all());
 		$input= $request->all();
 
 		$monthlyOrder=DB::table('mr_order_entry as a')
-		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no', 'c.stl_smv',DB::raw('0 as styleCM '),
+		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no','f.br_name', 'c.stl_smv',DB::raw('0 as styleCM '),
 			'a.pcd',DB::raw('substring(a.order_year,3,2) as order_year'),
 		\DB::raw('(CASE 
             WHEN a.order_month = "1" THEN "Jan" 
@@ -165,14 +165,21 @@ class LoadVsCapacity extends Controller
 		->join('mr_style as c','a.mr_style_stl_id','=','c.stl_id')
 		->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
 		->join('hr_unit as e','a.unit_id','=','e.hr_unit_id')
+		->join('mr_brand as f','a.mr_brand_br_id','=','f.br_id')
 		->when($request->month != null, function($q) use($request){
                 $q->where('a.order_month',$request->month);
             })
 		->when($request->buyer_id != null, function($q) use($request){
                 $q->where('a.mr_buyer_b_id',$request->buyer_id);
             })
+		->when($request->br_id != null, function($q) use($request){
+				$q->where('a.mr_brand_br_id',$request->br_id);
+			})
 		->when($request->style_id != null, function($q) use($request){
                 $q->where('a.mr_style_stl_id',$request->style_id);
+            })
+		->when($request->exFactory != null, function($q) use($request){
+                $q->where('a.order_delivery_date',$request->exFactory);
             })
 		->where('a.order_year','=',$request->year)
 		->where('e.hr_unit_short_name','=',$request->unit)
@@ -184,7 +191,7 @@ class LoadVsCapacity extends Controller
 
 		$MonthlyOracleOrders=DB::table('mbm_orders as a')
          ->select('a.company','a.mbm_order as order_code','a.qty as order_qty','a.gdd as order_delivery_date','a.ssn as se_name','a.br1 as stl_no','a.smv as stl_smv','a.pcd','a.yr as order_year','a.mon as order_mon','a.byr as b_name','a.cm as styleCM',
-         DB::raw('null as order_id'),DB::raw('null as stl_id'),
+         DB::raw('null as order_id'),DB::raw('null as br_name'),DB::raw('null as stl_id'),
          DB::raw('round((a.qty*a.smv)/60) as sah'))
          ->join('mr_buyer as b','a.mbm_byrID','=','b.b_id')
          ->when(substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3) != null, function($q) use($request){
@@ -228,7 +235,7 @@ class LoadVsCapacity extends Controller
 
 		// select mr_style_stl_id,opr_type,mr_operation_opr_id,unit_price  from mr_style_operation_n_cost where mr_style_stl_id=35 and mr_operation_opr_id=9
 
-		 // dd($monthlyOrder);
+		//  dd($monthlyOrder);
 
 		$monthlyOrder = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob,$washCost){
 			$q->styleCM =  $q->styleCM != null?$q->styleCM:($styleFob[$q->stl_id]->styleCM??0);
@@ -269,10 +276,11 @@ class LoadVsCapacity extends Controller
 
 		$buyer=DB::table('mr_buyer')->pluck('b_name','b_id');
 		$style=DB::table('mr_style')->pluck('stl_no','stl_id');
+		$brand=DB::table('mr_brand')->pluck('br_name','br_id');
 
-		// dd($style);
+		//  dd($monthlyOrder);
 
-		return view('merch.report.orderDetails',compact('monthlyOrder','unit','totalOrder','styleFob','orderFob','buyer','style', 'input'));
+		return view('merch.report.orderDetails',compact('monthlyOrder','unit','totalOrder','styleFob','orderFob','buyer','style', 'input','brand'));
 	}
 
 	/// style 

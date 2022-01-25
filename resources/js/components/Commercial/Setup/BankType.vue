@@ -49,20 +49,75 @@
                                                     <v-data-table
                                                         :headers="headers"
                                                         :items="bank_account"
-                                                        :items-per-page="10"
+                                                        :items-per-page="5"
                                                         :search="search"
                                                         class="elevation-1"
                                                     >
+                                                     <template v-slot:top>
+                                                        
+                                                            
+                                                            <v-dialog
+                                                            v-model="dialog"
+                                                            max-width="500px"
+                                                            >
+                                                            
+                                                            <v-card>
+                                                                <v-card-title>
+                                                                <span class="text-h5">Edit Bank Account Type</span>
+                                                                </v-card-title>
+
+                                                                    <v-card-text>
+                                                                        <v-container>
+                                                                            <v-row>
+                                                                            <v-col
+                                                                                cols="12"
+                                                                                sm="12"
+                                                                                md="12"
+                                                                            >
+                                                                                <v-text-field
+                                                                                
+                                                                                label="Bank Account Type"
+                                                                                placeholder="Enter Bank Account Type"
+                                                                                ></v-text-field>
+                                                                            </v-col>
+                                                                            
+                                                                            
+                                                                            </v-row>
+                                                                        </v-container>
+                                                                    </v-card-text>
+
+                                                                <v-card-actions>
+                                                                <v-spacer></v-spacer>
+                                                                <v-btn
+                                                                    color="blue darken-1"
+                                                                    text
+                                                                    @click="close"
+                                                                >
+                                                                    Cancel
+                                                                </v-btn>
+                                                                <!-- <v-btn
+                                                                    color="blue darken-1"
+                                                                    text
+                                                                    @click="save"
+                                                                >
+                                                                    Save
+                                                                </v-btn> -->
+                                                                </v-card-actions>
+                                                            </v-card>
+                                                            </v-dialog>
+                                                            
+                                                        
+                                                        </template>
                                                     <template #item.index="{ item }">
                                                         {{ bank_account.indexOf(item) +1 }}
                                                     </template>
                                                     <template v-slot:item.actions="{ item }">
 
                                                         <v-icon  style="color:#089bab"
-                                                            small
-                                                            @click="deleteCountry(item)"
+                                                            medium
+                                                            @click="EditAccountType(item)"
                                                         >
-                                                            mdi-delete
+                                                            mdi-pencil
                                                         </v-icon>
                                                     </template>
                                                     </v-data-table>
@@ -89,13 +144,15 @@ export default {
     name: "BankType",
     data() {
         return {
+            dialog: false,
+            dialogDelete: false,
             fields:{
                 acc_type_name:""
             },
             search:"",
             headers: [
                 {
-                    text: '#',
+                    text: 'SL',
                     align: 'center',
                     sortable: false,
                     value: 'index',
@@ -104,8 +161,8 @@ export default {
                     class: 'custom-header'
 
                 },
-                { text: 'Name', value: 'acc_type_name',width: '60%',filterable: true ,divider: true},
-                { text: 'Actions', value: 'actions',width: '20%', sortable: false ,divider: true},
+                { text: 'Name', value: 'acc_type_name', align: 'center', width: '60%',filterable: true ,divider: true},
+                { text: 'Actions', value: 'actions',width: '20%',align: 'center', sortable: false ,divider: true},
                 
                 
                 
@@ -119,7 +176,7 @@ export default {
     },
     created() {
             this.bank_account = this.bank;
-            console.log(this.bank_account);
+            // console.log(this.bank_account);
 
         },
     methods: {
@@ -144,6 +201,17 @@ export default {
                 console.log(e)
             }
         },
+        EditAccountType(data){
+            console.log(data.id);
+            this.dialog = true;
+        },
+        close () {
+        this.dialog = false
+        // this.$nextTick(() => {
+        //   this.editedItem = Object.assign({}, this.defaultItem)
+        //   this.editedIndex = -1
+        // })
+      },
         deleteTel(id){
             try{
                 axios.delete(`/api/tel/${id}`)

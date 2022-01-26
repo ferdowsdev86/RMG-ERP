@@ -153,6 +153,22 @@ class BankAccountTypeController extends Controller
      */
     public function destroy(BankAccountType $bankAccountType)
     {
-        //
+        // 
+
+        $data['type'] = 'error';
+        try {
+            
+            $bank_acc_type = BankAccountType::findOrFail($bankAccountType->id);
+            
+            $bank_acc_type->delete();
+            
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            $data['value'] = $bank_acc_type;
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

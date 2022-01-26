@@ -63,12 +63,13 @@
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
 
-                                                            <v-icon  style="color:#089bab"
-                                                                small
-                                                                @click="EditAccountType(item, bank_account.indexOf(item))"
-                                                            >
-                                                                mdi-pencil
-                                                            </v-icon>
+                                                            
+
+                                                            
+                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="EditAccountType(item, bank_account.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                                               
+                                                                <a  class='btn btn-xs btn-danger text-white' @click="DeleteAccountType(item, bank_account.indexOf(item))" ><i class="fa fa-trash"></i></a>
+                                                            
                                                             
                                                         </template>
                                                         </v-data-table>
@@ -79,12 +80,26 @@
                                             
                                         </v-row>
                                         
+                                        
                                 <!-- </v-container> -->
                             </v-main>
                         </v-app>
                     
                     
                 </div>
+                <!-- delete modal -->
+                <v-dialog v-model="dialogDelete" max-width="500px">
+                    <v-card>
+                        <v-card-title class="text-h5">Are you sure you want to delete this item?</v-card-title>
+                        <v-card-actions>
+                        <v-spacer></v-spacer>
+                        <!-- <v-btn color="blue darken-1" text @click="closeDelete">Cancel</v-btn>
+                        <v-btn color="blue darken-1" text @click="deleteItemConfirm">OK</v-btn> -->
+                        <v-spacer></v-spacer>
+                        </v-card-actions>
+                    </v-card>
+                </v-dialog>
+                <!-- delete modal -->
                 <!-- modal -->
                     <div class="modal fade apps-modal" id="editModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
                         <div class="modal-dialog modal-dialog-centered" role="document">
@@ -120,7 +135,7 @@ export default {
     name: "BankType",
     data() {
         return {
-            dialog: false,
+            
             dialogDelete: false,
             fields:{
                 acc_type_name:""
@@ -196,9 +211,8 @@ export default {
                 .then(response => {
                        console.log(response.data);
                         if(response.data.type === 'success'){
-                            //var x = this.bank.map(data => this.bank).indexOf(this.fieldsEdit);
+      
                             var k = this.fieldsEdit.index;
-                            console.log(this.bank[k])
                             this.bank[k].acc_type_name = response.data.value.acc_type_name;
                             this.fieldsEdit={
                                 acc_type_name:"",
@@ -215,11 +229,20 @@ export default {
         },
         
         
-        deleteTel(id){
+        DeleteAccountType(data, k){
+            console.log(k);
+            // this.dialogDelete = true
             try{
-                axios.delete(`/api/tel/${id}`)
-                .then(res=>this.fetchAll())
-            }catch(e){
+                axios.delete('/commercial/setup/bank_account_type/'+data.id)
+               
+                .then(response => {
+                        if(response.data.type === 'success'){
+                            this.bank.splice(k, 1);
+                        }
+                        
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
                 console.log(e)
             }
         }

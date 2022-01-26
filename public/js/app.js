@@ -2108,11 +2108,25 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BankType",
   data: function data() {
     return {
-      dialog: false,
       dialogDelete: false,
       fields: {
         acc_type_name: ""
@@ -2190,9 +2204,7 @@ __webpack_require__.r(__webpack_exports__);
           console.log(response.data);
 
           if (response.data.type === 'success') {
-            //var x = this.bank.map(data => this.bank).indexOf(this.fieldsEdit);
             var k = _this2.fieldsEdit.index;
-            console.log(_this2.bank[k]);
             _this2.bank[k].acc_type_name = response.data.value.acc_type_name;
             _this2.fieldsEdit = {
               acc_type_name: "",
@@ -2207,12 +2219,18 @@ __webpack_require__.r(__webpack_exports__);
         console.log(e);
       }
     },
-    deleteTel: function deleteTel(id) {
+    DeleteAccountType: function DeleteAccountType(data, k) {
       var _this3 = this;
 
+      console.log(k); // this.dialogDelete = true
+
       try {
-        axios["delete"]("/api/tel/".concat(id)).then(function (res) {
-          return _this3.fetchAll();
+        axios["delete"]('/commercial/setup/bank_account_type/' + data.id).then(function (response) {
+          if (response.data.type === 'success') {
+            _this3.bank.splice(k, 1);
+          }
+
+          $.notify(response.data.message, response.data.type);
         });
       } catch (e) {
         console.log(e);
@@ -61647,228 +61665,290 @@ var render = function() {
       ])
     ]),
     _vm._v(" "),
-    _c("div", { staticClass: "col-sm-7" }, [
-      _c(
-        "div",
-        { staticClass: "panel panel-info" },
-        [
-          _c(
-            "v-app",
-            [
-              _c(
-                "v-main",
-                [
-                  _c(
-                    "v-row",
-                    [
-                      _c("v-col", [
-                        _c(
-                          "div",
-                          { staticClass: "panel-heading" },
-                          [
-                            _c(
-                              "v-card-title",
-                              { staticClass: "custom-header" },
-                              [
-                                _vm._v(
-                                  "\n                                                    Bank Account Type\n                                                    "
-                                ),
-                                _c("v-spacer"),
-                                _vm._v(" "),
-                                _c("v-text-field", {
-                                  staticClass: "search-modify",
-                                  attrs: {
-                                    "append-icon": "mdi-magnify",
-                                    label: "Search",
-                                    "single-line": "",
-                                    "hide-details": ""
-                                  },
-                                  model: {
-                                    value: _vm.search,
-                                    callback: function($$v) {
-                                      _vm.search = $$v
+    _c(
+      "div",
+      { staticClass: "col-sm-7" },
+      [
+        _c(
+          "div",
+          { staticClass: "panel panel-info" },
+          [
+            _c(
+              "v-app",
+              [
+                _c(
+                  "v-main",
+                  [
+                    _c(
+                      "v-row",
+                      [
+                        _c("v-col", [
+                          _c(
+                            "div",
+                            { staticClass: "panel-heading" },
+                            [
+                              _c(
+                                "v-card-title",
+                                { staticClass: "custom-header" },
+                                [
+                                  _vm._v(
+                                    "\n                                                    Bank Account Type\n                                                    "
+                                  ),
+                                  _c("v-spacer"),
+                                  _vm._v(" "),
+                                  _c("v-text-field", {
+                                    staticClass: "search-modify",
+                                    attrs: {
+                                      "append-icon": "mdi-magnify",
+                                      label: "Search",
+                                      "single-line": "",
+                                      "hide-details": ""
                                     },
-                                    expression: "search"
+                                    model: {
+                                      value: _vm.search,
+                                      callback: function($$v) {
+                                        _vm.search = $$v
+                                      },
+                                      expression: "search"
+                                    }
+                                  })
+                                ],
+                                1
+                              )
+                            ],
+                            1
+                          ),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            { staticClass: "panel-body " },
+                            [
+                              _c("v-data-table", {
+                                staticClass: "elevation-2",
+                                attrs: {
+                                  headers: _vm.headers,
+                                  items: _vm.bank_account,
+                                  "items-per-page": 5,
+                                  search: _vm.search
+                                },
+                                scopedSlots: _vm._u([
+                                  {
+                                    key: "item.index",
+                                    fn: function(ref) {
+                                      var item = ref.item
+                                      return [
+                                        _vm._v(
+                                          "\n                                                    " +
+                                            _vm._s(
+                                              _vm.bank_account.indexOf(item) + 1
+                                            ) +
+                                            "\n                                                "
+                                        )
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    key: "item.actions",
+                                    fn: function(ref) {
+                                      var item = ref.item
+                                      return [
+                                        _c(
+                                          "a",
+                                          {
+                                            staticClass:
+                                              "btn btn-xs btn-primary text-white article-update",
+                                            attrs: { type: "button" },
+                                            on: {
+                                              click: function($event) {
+                                                _vm.EditAccountType(
+                                                  item,
+                                                  _vm.bank_account.indexOf(item)
+                                                )
+                                              }
+                                            }
+                                          },
+                                          [
+                                            _c("i", {
+                                              staticClass:
+                                                "ace-icon fa fa-pencil bigger-120"
+                                            })
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "a",
+                                          {
+                                            staticClass:
+                                              "btn btn-xs btn-danger text-white",
+                                            on: {
+                                              click: function($event) {
+                                                _vm.DeleteAccountType(
+                                                  item,
+                                                  _vm.bank_account.indexOf(item)
+                                                )
+                                              }
+                                            }
+                                          },
+                                          [
+                                            _c("i", {
+                                              staticClass: "fa fa-trash"
+                                            })
+                                          ]
+                                        )
+                                      ]
+                                    }
                                   }
-                                })
-                              ],
-                              1
-                            )
-                          ],
-                          1
-                        ),
-                        _vm._v(" "),
+                                ])
+                              })
+                            ],
+                            1
+                          )
+                        ])
+                      ],
+                      1
+                    )
+                  ],
+                  1
+                )
+              ],
+              1
+            )
+          ],
+          1
+        ),
+        _vm._v(" "),
+        _c(
+          "v-dialog",
+          {
+            attrs: { "max-width": "500px" },
+            model: {
+              value: _vm.dialogDelete,
+              callback: function($$v) {
+                _vm.dialogDelete = $$v
+              },
+              expression: "dialogDelete"
+            }
+          },
+          [
+            _c(
+              "v-card",
+              [
+                _c("v-card-title", { staticClass: "text-h5" }, [
+                  _vm._v("Are you sure you want to delete this item?")
+                ]),
+                _vm._v(" "),
+                _c(
+                  "v-card-actions",
+                  [_c("v-spacer"), _vm._v(" "), _c("v-spacer")],
+                  1
+                )
+              ],
+              1
+            )
+          ],
+          1
+        ),
+        _vm._v(" "),
+        _c(
+          "div",
+          {
+            staticClass: "modal fade apps-modal",
+            attrs: {
+              id: "editModal",
+              tabindex: "-1",
+              role: "dialog",
+              "aria-labelledby": "appsModalLabel",
+              "aria-hidden": "true",
+              "data-backdrop": "false"
+            }
+          },
+          [
+            _c(
+              "div",
+              {
+                staticClass: "modal-dialog modal-dialog-centered",
+                attrs: { role: "document" }
+              },
+              [
+                _c(
+                  "div",
+                  {
+                    staticClass: "modal-content",
+                    staticStyle: {
+                      height: "auto",
+                      width: "380px",
+                      left: "40%",
+                      top: "50px",
+                      background: "#fff",
+                      "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+                      "border-radius": "10px",
+                      "min-height": "100px",
+                      "margin-bottom": "50px"
+                    }
+                  },
+                  [
+                    _vm._m(1),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "content-area p-4" }, [
+                      _c(
+                        "h4",
+                        { staticClass: "font-weight-bold text-center" },
+                        [_vm._v("Edit Account Type")]
+                      ),
+                      _vm._v(" "),
+                      _c("hr"),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "row" }, [
                         _c(
                           "div",
-                          { staticClass: "panel-body " },
+                          { staticClass: "col-md-12 ml-auto mr-auto" },
                           [
-                            _c("v-data-table", {
-                              staticClass: "elevation-2",
-                              attrs: {
-                                headers: _vm.headers,
-                                items: _vm.bank_account,
-                                "items-per-page": 5,
-                                search: _vm.search
-                              },
-                              scopedSlots: _vm._u([
-                                {
-                                  key: "item.index",
-                                  fn: function(ref) {
-                                    var item = ref.item
-                                    return [
-                                      _vm._v(
-                                        "\n                                                    " +
-                                          _vm._s(
-                                            _vm.bank_account.indexOf(item) + 1
-                                          ) +
-                                          "\n                                                "
-                                      )
-                                    ]
-                                  }
+                            _c("p", { staticClass: "font-weight-bold mb-2" }),
+                            _vm._v(" "),
+                            _c("v-text-field", {
+                              attrs: { placeholder: "Enter Bank Account Type" },
+                              model: {
+                                value: _vm.fieldsEdit.acc_type_name,
+                                callback: function($$v) {
+                                  _vm.$set(_vm.fieldsEdit, "acc_type_name", $$v)
                                 },
-                                {
-                                  key: "item.actions",
-                                  fn: function(ref) {
-                                    var item = ref.item
-                                    return [
-                                      _c(
-                                        "v-icon",
-                                        {
-                                          staticStyle: { color: "#089bab" },
-                                          attrs: { small: "" },
-                                          on: {
-                                            click: function($event) {
-                                              _vm.EditAccountType(
-                                                item,
-                                                _vm.bank_account.indexOf(item)
-                                              )
-                                            }
-                                          }
-                                        },
-                                        [
-                                          _vm._v(
-                                            "\n                                                        mdi-pencil\n                                                    "
-                                          )
-                                        ]
-                                      )
-                                    ]
-                                  }
-                                }
-                              ])
+                                expression: "fieldsEdit.acc_type_name"
+                              }
                             })
                           ],
                           1
                         )
+                      ]),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "form-group" }, [
+                        _c(
+                          "button",
+                          {
+                            staticClass:
+                              "btn btn-outline-primary btn-sm pull-right",
+                            attrs: { type: "button" },
+                            on: {
+                              click: function($event) {
+                                return _vm.update()
+                              }
+                            }
+                          },
+                          [
+                            _c("i", { staticClass: "fa fa-save" }),
+                            _vm._v(" Update")
+                          ]
+                        )
                       ])
-                    ],
-                    1
-                  )
-                ],
-                1
-              )
-            ],
-            1
-          )
-        ],
-        1
-      ),
-      _vm._v(" "),
-      _c(
-        "div",
-        {
-          staticClass: "modal fade apps-modal",
-          attrs: {
-            id: "editModal",
-            tabindex: "-1",
-            role: "dialog",
-            "aria-labelledby": "appsModalLabel",
-            "aria-hidden": "true",
-            "data-backdrop": "false"
-          }
-        },
-        [
-          _c(
-            "div",
-            {
-              staticClass: "modal-dialog modal-dialog-centered",
-              attrs: { role: "document" }
-            },
-            [
-              _c(
-                "div",
-                {
-                  staticClass: "modal-content",
-                  staticStyle: {
-                    height: "auto",
-                    width: "380px",
-                    left: "40%",
-                    top: "50px",
-                    background: "#fff",
-                    "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
-                    "border-radius": "10px",
-                    "min-height": "100px",
-                    "margin-bottom": "50px"
-                  }
-                },
-                [
-                  _vm._m(1),
-                  _vm._v(" "),
-                  _c("div", { staticClass: "content-area p-4" }, [
-                    _c("h4", { staticClass: "font-weight-bold text-center" }, [
-                      _vm._v("Edit Account Type")
-                    ]),
-                    _vm._v(" "),
-                    _c("hr"),
-                    _vm._v(" "),
-                    _c("div", { staticClass: "row" }, [
-                      _c(
-                        "div",
-                        { staticClass: "col-md-12 ml-auto mr-auto" },
-                        [
-                          _c("p", { staticClass: "font-weight-bold mb-2" }),
-                          _vm._v(" "),
-                          _c("v-text-field", {
-                            attrs: { placeholder: "Enter Bank Account Type" },
-                            model: {
-                              value: _vm.fieldsEdit.acc_type_name,
-                              callback: function($$v) {
-                                _vm.$set(_vm.fieldsEdit, "acc_type_name", $$v)
-                              },
-                              expression: "fieldsEdit.acc_type_name"
-                            }
-                          })
-                        ],
-                        1
-                      )
-                    ]),
-                    _vm._v(" "),
-                    _c("div", { staticClass: "form-group" }, [
-                      _c(
-                        "button",
-                        {
-                          staticClass:
-                            "btn btn-outline-primary btn-sm pull-right",
-                          attrs: { type: "button" },
-                          on: {
-                            click: function($event) {
-                              return _vm.update()
-                            }
-                          }
-                        },
-                        [
-                          _c("i", { staticClass: "fa fa-save" }),
-                          _vm._v(" Update")
-                        ]
-                      )
                     ])
-                  ])
-                ]
-              )
-            ]
-          )
-        ]
-      )
-    ])
+                  ]
+                )
+              ]
+            )
+          ]
+        )
+      ],
+      1
+    )
   ])
 }
 var staticRenderFns = [

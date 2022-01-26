@@ -1,6 +1,6 @@
 <template>
             <div class="row">
-            <div class="col-sm-4">
+            <div class="col-sm-5">
                 
                 <div class="panel panel-info">
                     <div class="panel-heading">
@@ -29,112 +29,88 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-8">
+            <div class="col-sm-7">
                 <div class="panel panel-info">
-                    <div class="panel-body table-responsive"  style="margin-bottom: 5px;">
-                        
-                        <v-app>
+                    <v-app>
                             <v-main>
-                                <v-container>
+                                <!-- <v-container> -->
                                         <v-row>
                                             <v-col>
-                                                <v-card>
-                                                    <v-card-title class="custom-header table-info">
-                                                    Bank Account Type
-                                                    <v-spacer></v-spacer>
-                                                    <v-text-field
-                                                        v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
-                                                    ></v-text-field>
-                                                    </v-card-title>
-                                                    <v-data-table
+                                                <!-- <v-card> -->
+                                                    
+                                                    <div class="panel-heading">
+                                                        <v-card-title class="custom-header">
+                                                            Bank Account Type
+                                                            <v-spacer></v-spacer>
+                                                            <v-text-field class="search-modify"
+                                                                v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
+                                                            ></v-text-field>
+                                                        </v-card-title>
+                                                    </div>
+                    
+                                                    <div class="panel-body ">
+                        
+                                                        <v-data-table
                                                         :headers="headers"
                                                         :items="bank_account"
                                                         :items-per-page="5"
                                                         :search="search"
-                                                        class="elevation-1"
-                                                    >
-                                                     <template v-slot:top>
-                                                        
-                                                            
-                                                            <v-dialog
-                                                            v-model="dialog"
-                                                            max-width="500px"
-                                                            >
-                                                            
-                                                            <v-card>
-                                                                <v-card-title>
-                                                                <span class="text-h5">Edit Bank Account Type</span>
-                                                                </v-card-title>
-
-                                                                    <v-card-text>
-                                                                        <v-container>
-                                                                            <v-row>
-                                                                            <v-col
-                                                                                cols="12"
-                                                                                sm="12"
-                                                                                md="12"
-                                                                            >
-                                                                                <v-text-field
-                                                                                
-                                                                                label="Bank Account Type"
-                                                                                placeholder="Enter Bank Account Type"
-                                                                                ></v-text-field>
-                                                                            </v-col>
-                                                                            
-                                                                            
-                                                                            </v-row>
-                                                                        </v-container>
-                                                                    </v-card-text>
-
-                                                                <v-card-actions>
-                                                                <v-spacer></v-spacer>
-                                                                <v-btn
-                                                                    color="blue darken-1"
-                                                                    text
-                                                                    @click="close"
-                                                                >
-                                                                    Cancel
-                                                                </v-btn>
-                                                                <!-- <v-btn
-                                                                    color="blue darken-1"
-                                                                    text
-                                                                    @click="save"
-                                                                >
-                                                                    Save
-                                                                </v-btn> -->
-                                                                </v-card-actions>
-                                                            </v-card>
-                                                            </v-dialog>
-                                                            
-                                                        
-                                                        </template>
-                                                    <template #item.index="{ item }">
-                                                        {{ bank_account.indexOf(item) +1 }}
-                                                    </template>
-                                                    <template v-slot:item.actions="{ item }">
-
-                                                        <v-icon  style="color:#089bab"
-                                                            medium
-                                                            @click="EditAccountType(item)"
+                                                        class="elevation-2"
                                                         >
-                                                            mdi-pencil
-                                                        </v-icon>
-                                                    </template>
-                                                    </v-data-table>
-                                                </v-card>
+                                                     
+                                                        <template #item.index="{ item }">
+                                                            {{ bank_account.indexOf(item) +1 }}
+                                                        </template>
+                                                        <template v-slot:item.actions="{ item }">
+
+                                                            <v-icon  style="color:#089bab"
+                                                                small
+                                                                @click="EditAccountType(item, bank_account.indexOf(item))"
+                                                            >
+                                                                mdi-pencil
+                                                            </v-icon>
+                                                            
+                                                        </template>
+                                                        </v-data-table>
+                                                    </div>
+                                                    
+                                                <!-- </v-card> -->
                                             </v-col>
                                             
                                         </v-row>
                                         
-                                </v-container>
+                                <!-- </v-container> -->
                             </v-main>
                         </v-app>
-
-
-
-                    </div>
+                    
                     
                 </div>
+                <!-- modal -->
+                    <div class="modal fade apps-modal" id="editModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+                        <div class="modal-dialog modal-dialog-centered" role="document">
+                            <div class="modal-content" style="height:auto;width: 380px;left: 40%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                                <div class="content-area p-4">
+                                    <h4 class="font-weight-bold text-center">Edit Account Type</h4>
+                                    <hr>
+                                    <div class="row">
+                                        <div class="col-md-12 ml-auto mr-auto">
+                                            <p class="font-weight-bold mb-2">  </p>
+                                            <v-text-field
+                                                    v-model="fieldsEdit.acc_type_name"
+                                                    placeholder="Enter Bank Account Type"
+                                                    ></v-text-field>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <button type="button" class="btn btn-outline-primary btn-sm pull-right" @click="update()"><i class="fa fa-save"></i> Update</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal -->
             </div>
         </div><!-- /.page-content -->
 </template>
@@ -149,6 +125,10 @@ export default {
             fields:{
                 acc_type_name:""
             },
+            fieldsEdit:{
+                acc_type_name:"",
+                id:""
+            },
             search:"",
             headers: [
                 {
@@ -156,13 +136,13 @@ export default {
                     align: 'center',
                     sortable: false,
                     value: 'index',
-                    width: '20%',
+                    width: '10%',
                     divider: true,
                     class: 'custom-header'
 
                 },
-                { text: 'Name', value: 'acc_type_name', align: 'center', width: '60%',filterable: true ,divider: true},
-                { text: 'Actions', value: 'actions',width: '20%',align: 'center', sortable: false ,divider: true},
+                { text: 'Name', value: 'acc_type_name', align: 'center', width: '75%',filterable: true ,divider: true},
+                { text: 'Actions', value: 'actions',width: '15%',align: 'center', sortable: false ,divider: true},
                 
                 
                 
@@ -190,7 +170,7 @@ export default {
                        console.log(response.data);
                         if(response.data.type === 'success'){
                             this.bank.unshift(response.data.value)
-                            this.fields={
+                            this.fieldsEdit={
                                 acc_type_name:""
                             };
                             
@@ -201,17 +181,40 @@ export default {
                 console.log(e)
             }
         },
-        EditAccountType(data){
-            console.log(data.id);
-            this.dialog = true;
+        EditAccountType(data, k){
+            this.fieldsEdit.acc_type_name = data.acc_type_name;
+            this.fieldsEdit.id = data.id;
+            this.fieldsEdit.index = k;
+            $("#editModal").modal('show');
         },
-        close () {
-        this.dialog = false
-        // this.$nextTick(() => {
-        //   this.editedItem = Object.assign({}, this.defaultItem)
-        //   this.editedIndex = -1
-        // })
-      },
+        update(){
+            
+
+            try{
+                axios.patch('/commercial/setup/bank_account_type/'+this.fieldsEdit.id, this.fieldsEdit)
+               
+                .then(response => {
+                       console.log(response.data);
+                        if(response.data.type === 'success'){
+                            //var x = this.bank.map(data => this.bank).indexOf(this.fieldsEdit);
+                            var k = this.fieldsEdit.index;
+                            console.log(this.bank[k])
+                            this.bank[k].acc_type_name = response.data.value.acc_type_name;
+                            this.fieldsEdit={
+                                acc_type_name:"",
+                                id:""
+                            };
+                            $('.close').click();
+                        }
+                        
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        
+        
         deleteTel(id){
             try{
                 axios.delete(`/api/tel/${id}`)
@@ -231,6 +234,23 @@ export default {
 }
 .custom-header{
     font-weight: bold !important;
+    color: rgb(8 155 171);
+    padding: 0 !important;
     
 }
+.search-modify{
+    margin-top:0 !important;
+    padding-top:0 !important;
+}
+
+.v-data-table th{
+    color: black !important;
+    font-weight: 800 !important;
+    
+}
+
+.v-data-table td{
+    height: 40px !important;
+}
+
 </style>

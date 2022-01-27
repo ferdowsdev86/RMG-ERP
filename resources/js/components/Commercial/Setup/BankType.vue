@@ -66,9 +66,9 @@
                                                             
 
                                                             
-                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="EditAccountType(item, bank_account.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editAccountType(item, bank_account.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                                                
-                                                                <a  class='btn btn-xs btn-danger text-white' @click="DeleteAccountType(item, bank_account.indexOf(item))" ><i class="fa fa-trash"></i></a>
+                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteAccountType(item, bank_account.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                                             
                                                             
                                                         </template>
@@ -90,11 +90,11 @@
                 <!-- delete modal -->
                 <v-dialog v-model="dialogDelete" max-width="500px">
                     <v-card>
-                        <v-card-title class="text-h5">Are you sure you want to delete this item?</v-card-title>
+                        <v-card-title class="text-h5">Are you sure you want to delete {{fieldsEdit.acc_type_name}}?</v-card-title>
                         <v-card-actions>
                         <v-spacer></v-spacer>
-                        <!-- <v-btn color="blue darken-1" text @click="closeDelete">Cancel</v-btn>
-                        <v-btn color="blue darken-1" text @click="deleteItemConfirm">OK</v-btn> -->
+                        <v-btn color="blue darken-1" text @click="closeDelete">Cancel</v-btn>
+                        <v-btn color="blue darken-1" text @click="deleteConfirm">OK</v-btn>
                         <v-spacer></v-spacer>
                         </v-card-actions>
                     </v-card>
@@ -135,7 +135,6 @@ export default {
     name: "BankType",
     data() {
         return {
-            
             dialogDelete: false,
             fields:{
                 acc_type_name:""
@@ -185,7 +184,7 @@ export default {
                        console.log(response.data);
                         if(response.data.type === 'success'){
                             this.bank.unshift(response.data.value)
-                            this.fieldsEdit={
+                            this.fields={
                                 acc_type_name:""
                             };
                             
@@ -196,7 +195,8 @@ export default {
                 console.log(e)
             }
         },
-        EditAccountType(data, k){
+        editAccountType(data, k){
+            this.editMode =true;
             this.fieldsEdit.acc_type_name = data.acc_type_name;
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.index = k;
@@ -227,17 +227,28 @@ export default {
                 console.log(e)
             }
         },
+
+        deleteAccountType(data, k){
+
+            this.dialogDelete = true
+            this.fieldsEdit.acc_type_name = data.acc_type_name;
+            this.fieldsEdit.id = data.id;
+            this.fieldsEdit.index = k;
+            // $("#editModal").modal('show');
+        },
         
         
-        DeleteAccountType(data, k){
-            console.log(k);
+        deleteConfirm(){
+            // console.log(k);
             // this.dialogDelete = true
             try{
-                axios.delete('/commercial/setup/bank_account_type/'+data.id)
+                axios.delete('/commercial/setup/bank_account_type/'+this.fieldsEdit.id)
                
                 .then(response => {
                         if(response.data.type === 'success'){
+                            var k = this.fieldsEdit.index;
                             this.bank.splice(k, 1);
+                             this.dialogDelete = false;
                         }
                         
                         $.notify(response.data.message, response.data.type);
@@ -245,7 +256,11 @@ export default {
             } catch (e){
                 console.log(e)
             }
-        }
+        },
+        closeDelete () {
+        this.dialogDelete = false
+        
+        },
 
     }
 };
@@ -274,6 +289,17 @@ export default {
 
 .v-data-table td{
     height: 40px !important;
+}
+
+.v-input--is-focused .v-input__slot {
+    
+    color:rgb(8 155 171) !important;
+}
+
+
+
+.v-input--is-focused .v-input__slot  .primary--text{
+    color:rgb(8 155 171) !important;
 }
 
 </style>

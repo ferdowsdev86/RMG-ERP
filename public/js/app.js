@@ -2179,7 +2179,7 @@ __webpack_require__.r(__webpack_exports__);
           if (response.data.type === 'success') {
             _this.bank.unshift(response.data.value);
 
-            _this.fieldsEdit = {
+            _this.fields = {
               acc_type_name: ""
             };
           }
@@ -2190,7 +2190,8 @@ __webpack_require__.r(__webpack_exports__);
         console.log(e);
       }
     },
-    EditAccountType: function EditAccountType(data, k) {
+    editAccountType: function editAccountType(data, k) {
+      this.editMode = true;
       this.fieldsEdit.acc_type_name = data.acc_type_name;
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.index = k;
@@ -2219,15 +2220,25 @@ __webpack_require__.r(__webpack_exports__);
         console.log(e);
       }
     },
-    DeleteAccountType: function DeleteAccountType(data, k) {
+    deleteAccountType: function deleteAccountType(data, k) {
+      this.dialogDelete = true;
+      this.fieldsEdit.acc_type_name = data.acc_type_name;
+      this.fieldsEdit.id = data.id;
+      this.fieldsEdit.index = k; // $("#editModal").modal('show');
+    },
+    deleteConfirm: function deleteConfirm() {
       var _this3 = this;
 
-      console.log(k); // this.dialogDelete = true
-
+      // console.log(k);
+      // this.dialogDelete = true
       try {
-        axios["delete"]('/commercial/setup/bank_account_type/' + data.id).then(function (response) {
+        axios["delete"]('/commercial/setup/bank_account_type/' + this.fieldsEdit.id).then(function (response) {
           if (response.data.type === 'success') {
+            var k = _this3.fieldsEdit.index;
+
             _this3.bank.splice(k, 1);
+
+            _this3.dialogDelete = false;
           }
 
           $.notify(response.data.message, response.data.type);
@@ -2235,6 +2246,9 @@ __webpack_require__.r(__webpack_exports__);
       } catch (e) {
         console.log(e);
       }
+    },
+    closeDelete: function closeDelete() {
+      this.dialogDelete = false;
     }
   }
 });
@@ -8133,7 +8147,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-application--wrap{\n    min-height: 0vh !important;\n}\n.custom-header{\n    font-weight: bold !important;\n    color: rgb(8 155 171);\n    padding: 0 !important;\n}\n.search-modify{\n    margin-top:0 !important;\n    padding-top:0 !important;\n}\n.v-data-table th{\n    color: black !important;\n    font-weight: 800 !important;\n}\n.v-data-table td{\n    height: 40px !important;\n}\n\n", ""]);
+exports.push([module.i, "\n.v-application--wrap{\n    min-height: 0vh !important;\n}\n.custom-header{\n    font-weight: bold !important;\n    color: rgb(8 155 171);\n    padding: 0 !important;\n}\n.search-modify{\n    margin-top:0 !important;\n    padding-top:0 !important;\n}\n.v-data-table th{\n    color: black !important;\n    font-weight: 800 !important;\n}\n.v-data-table td{\n    height: 40px !important;\n}\n.v-input--is-focused .v-input__slot {\n    \n    color:rgb(8 155 171) !important;\n}\n.v-input--is-focused .v-input__slot  .primary--text{\n    color:rgb(8 155 171) !important;\n}\n\n", ""]);
 
 // exports
 
@@ -61760,7 +61774,7 @@ var render = function() {
                                             attrs: { type: "button" },
                                             on: {
                                               click: function($event) {
-                                                _vm.EditAccountType(
+                                                _vm.editAccountType(
                                                   item,
                                                   _vm.bank_account.indexOf(item)
                                                 )
@@ -61782,7 +61796,7 @@ var render = function() {
                                               "btn btn-xs btn-danger text-white",
                                             on: {
                                               click: function($event) {
-                                                _vm.DeleteAccountType(
+                                                _vm.deleteAccountType(
                                                   item,
                                                   _vm.bank_account.indexOf(item)
                                                 )
@@ -61834,12 +61848,38 @@ var render = function() {
               "v-card",
               [
                 _c("v-card-title", { staticClass: "text-h5" }, [
-                  _vm._v("Are you sure you want to delete this item?")
+                  _vm._v(
+                    "Are you sure you want to delete " +
+                      _vm._s(_vm.fieldsEdit.acc_type_name) +
+                      "?"
+                  )
                 ]),
                 _vm._v(" "),
                 _c(
                   "v-card-actions",
-                  [_c("v-spacer"), _vm._v(" "), _c("v-spacer")],
+                  [
+                    _c("v-spacer"),
+                    _vm._v(" "),
+                    _c(
+                      "v-btn",
+                      {
+                        attrs: { color: "blue darken-1", text: "" },
+                        on: { click: _vm.closeDelete }
+                      },
+                      [_vm._v("Cancel")]
+                    ),
+                    _vm._v(" "),
+                    _c(
+                      "v-btn",
+                      {
+                        attrs: { color: "blue darken-1", text: "" },
+                        on: { click: _vm.deleteConfirm }
+                      },
+                      [_vm._v("OK")]
+                    ),
+                    _vm._v(" "),
+                    _c("v-spacer")
+                  ],
                   1
                 )
               ],

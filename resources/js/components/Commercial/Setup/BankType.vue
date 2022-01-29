@@ -111,6 +111,25 @@
                                         
                                 <!-- </v-container> -->
                             </v-main>
+                            <!-- export button -->
+                                <!-- <div class="table-footer-prepend d-flex pl-2 align-center">
+                                <v-tooltip top>
+                                    <template v-slot:activator="{ on }">
+                                    
+                                    <v-btn x-medium
+                                            class="ma-3"
+                                            color="primary"
+                                            
+                                        >
+                                            
+                                        <i class="fa fa-trash"></i>
+                                    </v-btn>
+                                    </template>
+                                    <span>Download Excell</span>
+                                </v-tooltip>
+                                
+                                </div> -->
+                                <!-- export button -->
                         </v-app>
                     
                     
@@ -322,5 +341,9 @@ export default {
 
 <style>
 
+.table-footer-prepend {
 
+  margin-top: -75px;
+  height: 58px;
+}
 </style>

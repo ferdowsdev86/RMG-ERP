@@ -52,11 +52,39 @@
                         
                                                         <v-data-table
                                                         :headers="headers"
-                                                        :items="bank_account"
+                                                        :items="filteredData"
                                                         :items-per-page="5"
                                                         :search="search"
                                                         class="elevation-2"
                                                         >
+
+                                                        <template v-slot:header.acc_type_name="{ header }">
+                                                            {{ header.text }}
+                                                            <v-menu offset-y :close-on-content-click="false">
+                                                            <template v-slot:activator="{ on, attrs }">
+                                                                <v-btn icon v-bind="attrs" v-on="on">
+                                                                <v-icon small :color="accTypeName ? 'primary' : ''">
+                                                                    mdi-filter
+                                                                </v-icon>
+                                                                </v-btn>
+                                                            </template>
+                                                            <div style="background-color: white; width: 280px">
+                                                                <v-text-field
+                                                                v-model="accTypeName"
+                                                                class="pa-4"
+                                                                type="text"
+                                                                label="Enter the search term"
+                                                                ></v-text-field>
+                                                                <v-btn
+                                                                @click="accTypeName = ''"
+                                                                small
+                                                                text
+                                                                color="primary"
+                                                                class="ml-2 mb-2"
+                                                                >Clean</v-btn>
+                                                            </div>
+                                                            </v-menu>
+                                                        </template>
                                                      
                                                         <template #item.index="{ item }">
                                                             {{ bank_account.indexOf(item) +1 }}
@@ -135,6 +163,7 @@ export default {
     name: "BankType",
     data() {
         return {
+            accTypeName: '',
             dialogDelete: false,
             fields:{
                 acc_type_name:""
@@ -173,17 +202,42 @@ export default {
             // console.log(this.bank_account);
 
         },
-    methods: {
-       save(){
-            
+    computed: {
+    filteredData() {
 
+      let conditions = [];
+      
+      if (this.accTypeName) {
+        conditions.push(this.filterAccTypeName);
+      }
+      
+      
+      if (conditions.length > 0) {
+        return this.bank_account.filter((data) => {
+          return conditions.every((condition) => {
+            return condition(data);
+          })
+        })
+      } 
+
+      return this.bank_account;
+    }
+  },
+   
+   
+    methods: {
+        filterAccTypeName(item) {
+            return item.acc_type_name.toLowerCase().includes(this.accTypeName.toLowerCase());
+        },
+        save(){
+            
             try{
                 axios.post('/commercial/setup/bank_account_type', this.fields)
                
                 .then(response => {
                        console.log(response.data);
                         if(response.data.type === 'success'){
-                            this.bank.unshift(response.data.value)
+                            this.filteredData.unshift(response.data.value)
                             this.fields={
                                 acc_type_name:""
                             };
@@ -213,7 +267,7 @@ export default {
                         if(response.data.type === 'success'){
       
                             var k = this.fieldsEdit.index;
-                            this.bank[k].acc_type_name = response.data.value.acc_type_name;
+                            this.filteredData[k].acc_type_name = response.data.value.acc_type_name;
                             this.fieldsEdit={
                                 acc_type_name:"",
                                 id:""
@@ -247,7 +301,7 @@ export default {
                 .then(response => {
                         if(response.data.type === 'success'){
                             var k = this.fieldsEdit.index;
-                            this.bank.splice(k, 1);
+                            this.filteredData.splice(k, 1);
                              this.dialogDelete = false;
                         }
                         
@@ -267,39 +321,6 @@ export default {
 </script>
 
 <style>
-.v-application--wrap{
-    min-height: 0vh !important;
-}
-.custom-header{
-    font-weight: bold !important;
-    color: rgb(8 155 171);
-    padding: 0 !important;
-    
-}
-.search-modify{
-    margin-top:0 !important;
-    padding-top:0 !important;
-}
 
-.v-data-table th{
-    color: black !important;
-    font-weight: 800 !important;
-    
-}
-
-.v-data-table td{
-    height: 40px !important;
-}
-
-.v-input--is-focused .v-input__slot {
-    
-    color:rgb(8 155 171) !important;
-}
-
-
-
-.v-input--is-focused .v-input__slot  .primary--text{
-    color:rgb(8 155 171) !important;
-}
 
 </style>

@@ -2170,6 +2170,31 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BankType",
   data: function data() {
@@ -2212,6 +2237,7 @@ __webpack_require__.r(__webpack_exports__);
   },
   props: ['bank'],
   mounted: function mounted() {// console.log(this.bank);
+    // this.$refs.searchbar.$v-text-field.focus();
   },
   created: function created() {
     this.bank_account = this.bank; // console.log(this.bank_account);
@@ -2294,13 +2320,11 @@ __webpack_require__.r(__webpack_exports__);
       this.dialogDelete = true;
       this.fieldsEdit.acc_type_name = data.acc_type_name;
       this.fieldsEdit.id = data.id;
-      this.fieldsEdit.index = k; // $("#editModal").modal('show');
+      this.fieldsEdit.index = k;
     },
     deleteConfirm: function deleteConfirm() {
       var _this3 = this;
 
-      // console.log(k);
-      // this.dialogDelete = true
       try {
         axios["delete"]('/commercial/setup/bank_account_type/' + this.fieldsEdit.id).then(function (response) {
           if (response.data.type === 'success') {
@@ -8217,7 +8241,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.table-footer-prepend {\n\n  margin-top: -75px;\n  height: 58px;\n}\n", ""]);
+exports.push([module.i, "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n/* .table-footer-prepend {\n\n  margin-top: -10%;\n  height: 58px;\n  margin-left: 2% !important; \n} */\n\n/* .v-btn{\n    min-width: 0px !important;\n   \n   \n} */\n", ""]);
 
 // exports
 
@@ -61863,7 +61887,7 @@ var render = function() {
                                                               attrs: {
                                                                 small: "",
                                                                 color: _vm.accTypeName
-                                                                  ? "primary"
+                                                                  ? "#089bab"
                                                                   : ""
                                                               }
                                                             },
@@ -61898,6 +61922,7 @@ var render = function() {
                                                 _c("v-text-field", {
                                                   staticClass: "pa-4",
                                                   attrs: {
+                                                    autofocus: "",
                                                     type: "text",
                                                     label:
                                                       "Enter the search term"
@@ -62013,7 +62038,11 @@ var render = function() {
                     )
                   ],
                   1
-                )
+                ),
+                _vm._v(" "),
+                _c("div", {
+                  staticClass: "table-footer-prepend d-flex pl-2 align-center"
+                })
               ],
               1
             )

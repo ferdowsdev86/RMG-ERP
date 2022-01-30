@@ -1,5 +1,5 @@
 <template>
-            <div class="row">
+        <div class="row">
             <div class="col-sm-5">
                 
                 <div class="panel panel-info">
@@ -63,7 +63,7 @@
                                                             <v-menu offset-y :close-on-content-click="false">
                                                             <template v-slot:activator="{ on, attrs }">
                                                                 <v-btn icon v-bind="attrs" v-on="on">
-                                                                <v-icon small :color="accTypeName ? 'primary' : ''">
+                                                                <v-icon small :color="accTypeName ? '#089bab' : ''">
                                                                     mdi-filter
                                                                 </v-icon>
                                                                 </v-btn>
@@ -71,6 +71,7 @@
                                                             <div style="background-color: white; width: 280px">
                                                                 <v-text-field
                                                                 v-model="accTypeName"
+                                                                autofocus
                                                                 class="pa-4"
                                                                 type="text"
                                                                 label="Enter the search term"
@@ -90,15 +91,8 @@
                                                             {{ bank_account.indexOf(item) +1 }}
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
-
-                                                            
-
-                                                            
                                                                 <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editAccountType(item, bank_account.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                                               
-                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteAccountType(item, bank_account.indexOf(item))" ><i class="fa fa-trash"></i></a>
-                                                            
-                                                            
+                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteAccountType(item, bank_account.indexOf(item))" ><i class="fa fa-trash"></i></a>  
                                                         </template>
                                                         </v-data-table>
                                                     </div>
@@ -112,23 +106,54 @@
                                 <!-- </v-container> -->
                             </v-main>
                             <!-- export button -->
-                                <!-- <div class="table-footer-prepend d-flex pl-2 align-center">
-                                <v-tooltip top>
-                                    <template v-slot:activator="{ on }">
-                                    
-                                    <v-btn x-medium
-                                            class="ma-3"
-                                            color="primary"
+                                <div class="table-footer-prepend d-flex pl-2 align-center">
+                                    <!-- <v-tooltip bottom>
+                                        <template v-slot:activator="{ on }">
+                                        
+                                        <v-btn small
+                                                class="ma-1"
+                                                color="#089bab"
+                                                v-on="on"
+                                                
+                                            >
+                                                
+                                            <i class="las la-print"></i>
+                                        </v-btn>
+                                        </template>
+                                        <span>Print</span>
+                                    </v-tooltip>
+                                    <v-tooltip bottom>
+                                        <template v-slot:activator="{ on }">
+                                        
+                                        <v-btn small
+                                                class="ma-1"
+                                                color="red"
+                                                v-on="on"
+                                                
+                                            >
+                                                
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </v-btn>
+                                        </template>
+                                        <span>Excell</span>
+                                    </v-tooltip>
+                                    <v-tooltip bottom>
+                                        <template v-slot:activator="{ on }">
+                                        
+                                        <v-btn small
+                                                class="ma-1"
+                                                color="green"
+                                                v-on="on"
+                                                
+                                            >
+                                                
                                             
-                                        >
-                                            
-                                        <i class="fa fa-trash"></i>
-                                    </v-btn>
-                                    </template>
-                                    <span>Download Excell</span>
-                                </v-tooltip>
-                                
-                                </div> -->
+                                            <i class="las la-file-csv"></i>
+                                        </v-btn>
+                                        </template>
+                                        <span>CSV</span>
+                                    </v-tooltip> -->
+                                </div>
                                 <!-- export button -->
                         </v-app>
                     
@@ -215,6 +240,8 @@ export default {
     props: ['bank'],
     mounted() {
         // console.log(this.bank);
+        // this.$refs.searchbar.$v-text-field.focus();
+
     },
     created() {
             this.bank_account = this.bank;
@@ -307,13 +334,10 @@ export default {
             this.fieldsEdit.acc_type_name = data.acc_type_name;
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.index = k;
-            // $("#editModal").modal('show');
         },
         
         
         deleteConfirm(){
-            // console.log(k);
-            // this.dialogDelete = true
             try{
                 axios.delete('/commercial/setup/bank_account_type/'+this.fieldsEdit.id)
                
@@ -341,9 +365,16 @@ export default {
 
 <style>
 
-.table-footer-prepend {
+/* .table-footer-prepend {
 
-  margin-top: -75px;
+  margin-top: -10%;
   height: 58px;
-}
+  margin-left: 2% !important; 
+} */
+
+/* .v-btn{
+    min-width: 0px !important;
+   
+   
+} */
 </style>

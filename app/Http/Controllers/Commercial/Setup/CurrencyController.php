@@ -15,7 +15,8 @@ class CurrencyController extends Controller
      */
     public function index()
     {
-        return view('commercial.setup.currency');
+        $currency = Currency::orderBy('id', 'desc')->get();
+        return view('commercial.setup.currency',compact('currency'));
     }
 
     /**
@@ -60,6 +61,7 @@ class CurrencyController extends Controller
             $this->logFileWrite("Currency Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $data['value'] = $currency;
             return response($data);
         } catch (\Exception $e) {
             $errorCode = $e->errorInfo[1];

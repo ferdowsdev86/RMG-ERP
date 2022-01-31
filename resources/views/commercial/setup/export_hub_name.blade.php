@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <export-hub-name/>
+        <export-hub-name :dbdata="{{ json_encode($export_hub_name) }}"/>
 
     </div>
 </div>

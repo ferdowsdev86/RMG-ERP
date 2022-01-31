@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <currency/>
+        <currency :dbdata="{{ json_encode($currency) }}"/>
 
     </div>
 </div>

@@ -205,7 +205,7 @@
 <script>
 export default {
     
-    name: "BankType",
+    name: "BtbFromDate",
     data() {
         return {
             filterInput: '',

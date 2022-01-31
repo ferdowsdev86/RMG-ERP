@@ -16,7 +16,8 @@ class ExportHubNameController extends Controller
      */
     public function index()
     {
-        return view('commercial.setup.export_hub_name');
+        $export_hub_name = ExportHubName::orderBy('id', 'desc')->get();
+        return view('commercial.setup.export_hub_name','export_hub_name');
     }
 
     /**

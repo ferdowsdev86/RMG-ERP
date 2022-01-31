@@ -40,7 +40,7 @@
                                                     
                                                     <div class="panel-heading">
                                                         <v-card-title class="custom-header">
-                                                            Bank Account Type
+                                                            Bank Account Type List
                                                             <v-spacer></v-spacer>
                                                             <v-text-field class="search-modify"
                                                                 v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
@@ -63,21 +63,21 @@
                                                             <v-menu offset-y :close-on-content-click="false">
                                                             <template v-slot:activator="{ on, attrs }">
                                                                 <v-btn icon v-bind="attrs" v-on="on">
-                                                                <v-icon small :color="accTypeName ? '#089bab' : ''">
+                                                                <v-icon small :color="filterInput ? '#089bab' : ''">
                                                                     mdi-filter
                                                                 </v-icon>
                                                                 </v-btn>
                                                             </template>
                                                             <div style="background-color: white; width: 280px">
                                                                 <v-text-field
-                                                                v-model="accTypeName"
+                                                                v-model="filterInput"
                                                                 autofocus
                                                                 class="pa-4"
                                                                 type="text"
                                                                 label="Enter the search term"
                                                                 ></v-text-field>
                                                                 <v-btn
-                                                                @click="accTypeName = ''"
+                                                                @click="filterInput = ''"
                                                                 small
                                                                 text
                                                                 color="primary"
@@ -207,7 +207,7 @@ export default {
     name: "BankType",
     data() {
         return {
-            accTypeName: '',
+            filterInput: '',
             dialogDelete: false,
             fields:{
                 acc_type_name:""
@@ -253,7 +253,7 @@ export default {
 
       let conditions = [];
       
-      if (this.accTypeName) {
+      if (this.filterInput) {
         conditions.push(this.filterAccTypeName);
       }
       
@@ -273,7 +273,7 @@ export default {
    
     methods: {
         filterAccTypeName(item) {
-            return item.acc_type_name.toLowerCase().includes(this.accTypeName.toLowerCase());
+            return item.acc_type_name.toLowerCase().includes(this.filterInput.toLowerCase());
         },
         save(){
             
@@ -281,7 +281,7 @@ export default {
                 axios.post('/commercial/setup/bank_account_type', this.fields)
                
                 .then(response => {
-                       console.log(response.data);
+                    //    console.log(response.data);
                         if(response.data.type === 'success'){
                             this.filteredData.unshift(response.data.value)
                             this.fields={
@@ -303,8 +303,6 @@ export default {
             $("#editModal").modal('show');
         },
         update(){
-            
-
             try{
                 axios.patch('/commercial/setup/bank_account_type/'+this.fieldsEdit.id, this.fieldsEdit)
                

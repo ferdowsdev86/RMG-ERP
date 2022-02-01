@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <inco-term/>
+        <inco-term :dbdata="{{ json_encode($inco_term) }}"/>
 
     </div>
 </div>

@@ -16,7 +16,8 @@ class IncoTermController extends Controller
      */
     public function index()
     {
-        return view('commercial.setup.inco_term');
+        $inco_term = IncoTerm::orderBy('id', 'desc')->get();
+        return view('commercial.setup.inco_term',compact('inco_term'));
     }
 
     /**
@@ -59,6 +60,7 @@ class IncoTermController extends Controller
             $this->logFileWrite("Inco Term Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $data['value'] = $inco_term;
             return response($data);
         } catch (\Exception $e) {
             $errorCode = $e->errorInfo[1];

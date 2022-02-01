@@ -253,7 +253,7 @@ export default {
             let conditions = [];
             
             if (this.filterInput) {
-                conditions.push(this.filterExportHubName);
+                conditions.push(this.filterIncoTerm);
             }
             
             
@@ -269,7 +269,7 @@ export default {
         }
     },
     methods: {
-        filterExportHubName(item) {
+        filterIncoTerm(item) {
             return item.name.toLowerCase().includes(this.filterInput.toLowerCase());
         },
        save(){

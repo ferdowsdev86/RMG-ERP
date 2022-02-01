@@ -16,7 +16,8 @@ class LcPaymentTypeController extends Controller
      */
     public function index()
     {
-        return view('commercial.setup.lc_payment_type');
+        $lc_payment_type = LcPaymentType::orderBy('id', 'desc')->get();
+        return view('commercial.setup.lc_payment_type',compact('lc_payment_type'));
     }
 
     /**
@@ -59,6 +60,7 @@ class LcPaymentTypeController extends Controller
             $this->logFileWrite("LC Payment Type Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $data['value'] = $lc_payment_type;
             return response($data);
         } catch (\Exception $e) {
             $errorCode = $e->errorInfo[1];

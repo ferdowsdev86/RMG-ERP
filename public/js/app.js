@@ -2888,27 +2888,162 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BankType",
   data: function data() {
     return {
+      filterCountryInput: '',
+      filterAddressInput: '',
+      dialogDelete: false,
       fields: {
         buyer: '',
         country: '',
         address: ''
-      }
+      },
+      fieldsEdit: {
+        acc_type_name: "",
+        id: ""
+      },
+      search: "",
+      headers: [{
+        text: 'SL',
+        align: 'center',
+        sortable: false,
+        value: 'index',
+        width: '10%',
+        divider: true,
+        "class": 'custom-header'
+      }, {
+        text: 'Buyer',
+        value: 'buyer.b_name',
+        align: 'center',
+        width: '30%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Country',
+        value: 'country.cnt_name',
+        align: 'center',
+        width: '20%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Address',
+        value: 'address',
+        align: 'center',
+        width: '25%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Actions',
+        value: 'actions',
+        width: '25%',
+        align: 'center',
+        sortable: false,
+        divider: true
+      }],
+      tableData: []
     };
   },
-  props: ['buyer', 'country'],
-  mounted: function mounted() {//  console.log(this.buyer);
-    // console.log(this.country);
+  props: ['buyer', 'country', 'dbdata'],
+  mounted: function mounted() {// console.log('hi');
+  },
+  created: function created() {
+    this.tableData = this.dbdata; // console.log(this.tableData);
+  },
+  computed: {
+    filteredData: function filteredData() {
+      var conditions = [];
+
+      if (this.filterCountryInput) {
+        conditions.push(this.filterCountry);
+      }
+
+      if (this.filterAddressInput) {
+        conditions.push(this.filterAddress);
+      }
+
+      if (conditions.length > 0) {
+        return this.tableData.filter(function (data) {
+          return conditions.every(function (condition) {
+            return condition(data);
+          });
+        });
+      }
+
+      return this.tableData;
+    }
   },
   methods: {
+    // filterCourierShortName(item) {
+    //     return item.short_name.toLowerCase().includes(this.filterShortName.toLowerCase());
+    // },
+    filterCountry: function filterCountry(item) {
+      return item.country.cnt_name.toLowerCase().includes(this.filterCountryInput.toLowerCase());
+    },
+    filterAddress: function filterAddress(item) {
+      return item.address.toLowerCase().includes(this.filterAddressInput.toLowerCase());
+    },
     save: function save() {
       var _this = this;
 
       try {
         axios.post('/commercial/setup/buyer_address', this.fields).then(function (response) {
+          _this.filteredData.unshift(response.data.value);
+
           if (response.data.type === 'success') {
             _this.fields = {
               buyer: '',
@@ -3576,8 +3711,7 @@ __webpack_require__.r(__webpack_exports__);
 
       try {
         axios.post('/commercial/setup/courier_service_name', this.fields).then(function (response) {
-          console.log(response.data);
-
+          //    console.log(response.data);
           if (response.data.type === 'success') {
             _this.filteredData.unshift(response.data.value);
 
@@ -64745,7 +64879,330 @@ var render = function() {
                           1
                         ),
                         _vm._v(" "),
-                        _c("div", { staticClass: "panel-body " })
+                        _c(
+                          "div",
+                          { staticClass: "panel-body " },
+                          [
+                            _c("v-data-table", {
+                              staticClass: "elevation-2",
+                              attrs: {
+                                headers: _vm.headers,
+                                items: _vm.filteredData,
+                                "items-per-page": 5,
+                                search: _vm.search
+                              },
+                              scopedSlots: _vm._u([
+                                {
+                                  key: "header.country.cnt_name",
+                                  fn: function(ref) {
+                                    var header = ref.header
+                                    return [
+                                      _vm._v(
+                                        "\n                                                    " +
+                                          _vm._s(header.text) +
+                                          "\n                                                    "
+                                      ),
+                                      _c(
+                                        "v-menu",
+                                        {
+                                          attrs: {
+                                            "offset-y": "",
+                                            "close-on-content-click": false
+                                          },
+                                          scopedSlots: _vm._u(
+                                            [
+                                              {
+                                                key: "activator",
+                                                fn: function(ref) {
+                                                  var on = ref.on
+                                                  var attrs = ref.attrs
+                                                  return [
+                                                    _c(
+                                                      "v-btn",
+                                                      _vm._g(
+                                                        _vm._b(
+                                                          {
+                                                            attrs: { icon: "" }
+                                                          },
+                                                          "v-btn",
+                                                          attrs,
+                                                          false
+                                                        ),
+                                                        on
+                                                      ),
+                                                      [
+                                                        _c(
+                                                          "v-icon",
+                                                          {
+                                                            attrs: {
+                                                              small: "",
+                                                              color: _vm.filterCountryInput
+                                                                ? "#089bab"
+                                                                : ""
+                                                            }
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              "\n                                                            mdi-filter\n                                                        "
+                                                            )
+                                                          ]
+                                                        )
+                                                      ],
+                                                      1
+                                                    )
+                                                  ]
+                                                }
+                                              }
+                                            ],
+                                            null,
+                                            true
+                                          )
+                                        },
+                                        [
+                                          _vm._v(" "),
+                                          _c(
+                                            "div",
+                                            {
+                                              staticStyle: {
+                                                "background-color": "white",
+                                                width: "280px"
+                                              }
+                                            },
+                                            [
+                                              _c("v-text-field", {
+                                                staticClass: "pa-4",
+                                                attrs: {
+                                                  autofocus: "",
+                                                  type: "text",
+                                                  label: "Enter the search term"
+                                                },
+                                                model: {
+                                                  value: _vm.filterCountryInput,
+                                                  callback: function($$v) {
+                                                    _vm.filterCountryInput = $$v
+                                                  },
+                                                  expression:
+                                                    "filterCountryInput"
+                                                }
+                                              }),
+                                              _vm._v(" "),
+                                              _c(
+                                                "v-btn",
+                                                {
+                                                  staticClass: "ml-2 mb-2",
+                                                  attrs: {
+                                                    small: "",
+                                                    text: "",
+                                                    color: "primary"
+                                                  },
+                                                  on: {
+                                                    click: function($event) {
+                                                      _vm.filterCountryInput =
+                                                        ""
+                                                    }
+                                                  }
+                                                },
+                                                [_vm._v("Clean")]
+                                              )
+                                            ],
+                                            1
+                                          )
+                                        ]
+                                      )
+                                    ]
+                                  }
+                                },
+                                {
+                                  key: "header.address",
+                                  fn: function(ref) {
+                                    var header = ref.header
+                                    return [
+                                      _vm._v(
+                                        "\n                                                    " +
+                                          _vm._s(header.text) +
+                                          "\n                                                    "
+                                      ),
+                                      _c(
+                                        "v-menu",
+                                        {
+                                          attrs: {
+                                            "offset-y": "",
+                                            "close-on-content-click": false
+                                          },
+                                          scopedSlots: _vm._u(
+                                            [
+                                              {
+                                                key: "activator",
+                                                fn: function(ref) {
+                                                  var on = ref.on
+                                                  var attrs = ref.attrs
+                                                  return [
+                                                    _c(
+                                                      "v-btn",
+                                                      _vm._g(
+                                                        _vm._b(
+                                                          {
+                                                            attrs: { icon: "" }
+                                                          },
+                                                          "v-btn",
+                                                          attrs,
+                                                          false
+                                                        ),
+                                                        on
+                                                      ),
+                                                      [
+                                                        _c(
+                                                          "v-icon",
+                                                          {
+                                                            attrs: {
+                                                              small: "",
+                                                              color: _vm.filterAddressInput
+                                                                ? "#089bab"
+                                                                : ""
+                                                            }
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              "\n                                                            mdi-filter\n                                                        "
+                                                            )
+                                                          ]
+                                                        )
+                                                      ],
+                                                      1
+                                                    )
+                                                  ]
+                                                }
+                                              }
+                                            ],
+                                            null,
+                                            true
+                                          )
+                                        },
+                                        [
+                                          _vm._v(" "),
+                                          _c(
+                                            "div",
+                                            {
+                                              staticStyle: {
+                                                "background-color": "white",
+                                                width: "200px"
+                                              }
+                                            },
+                                            [
+                                              _c("v-text-field", {
+                                                staticClass: "pa-4",
+                                                attrs: {
+                                                  autofocus: "",
+                                                  type: "text",
+                                                  label: "Enter the search term"
+                                                },
+                                                model: {
+                                                  value: _vm.filterAddressInput,
+                                                  callback: function($$v) {
+                                                    _vm.filterAddressInput = $$v
+                                                  },
+                                                  expression:
+                                                    "filterAddressInput"
+                                                }
+                                              }),
+                                              _vm._v(" "),
+                                              _c(
+                                                "v-btn",
+                                                {
+                                                  staticClass: "ml-2 mb-2",
+                                                  attrs: {
+                                                    small: "",
+                                                    text: "",
+                                                    color: "primary"
+                                                  },
+                                                  on: {
+                                                    click: function($event) {
+                                                      _vm.filterAddressInput =
+                                                        ""
+                                                    }
+                                                  }
+                                                },
+                                                [_vm._v("Clean")]
+                                              )
+                                            ],
+                                            1
+                                          )
+                                        ]
+                                      )
+                                    ]
+                                  }
+                                },
+                                {
+                                  key: "item.index",
+                                  fn: function(ref) {
+                                    var item = ref.item
+                                    return [
+                                      _vm._v(
+                                        "\n                                                    " +
+                                          _vm._s(
+                                            _vm.tableData.indexOf(item) + 1
+                                          ) +
+                                          "\n                                                "
+                                      )
+                                    ]
+                                  }
+                                },
+                                {
+                                  key: "item.actions",
+                                  fn: function(ref) {
+                                    var item = ref.item
+                                    return [
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass:
+                                            "btn btn-xs btn-primary text-white article-update",
+                                          attrs: { type: "button" },
+                                          on: {
+                                            click: function($event) {
+                                              _vm.editAccountType(
+                                                item,
+                                                _vm.bank_account.indexOf(item)
+                                              )
+                                            }
+                                          }
+                                        },
+                                        [
+                                          _c("i", {
+                                            staticClass:
+                                              "ace-icon fa fa-pencil bigger-120"
+                                          })
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass:
+                                            "btn btn-xs btn-danger text-white",
+                                          on: {
+                                            click: function($event) {
+                                              _vm.deleteAccountType(
+                                                item,
+                                                _vm.bank_account.indexOf(item)
+                                              )
+                                            }
+                                          }
+                                        },
+                                        [
+                                          _c("i", {
+                                            staticClass: "fa fa-trash"
+                                          })
+                                        ]
+                                      )
+                                    ]
+                                  }
+                                }
+                              ])
+                            })
+                          ],
+                          1
+                        )
                       ])
                     ],
                     1

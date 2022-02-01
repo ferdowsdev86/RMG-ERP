@@ -314,7 +314,7 @@ export default {
                 axios.post('/commercial/setup/courier_service_name', this.fields)
                
                 .then(response => {
-                       console.log(response.data);
+                    //    console.log(response.data);
                         if(response.data.type === 'success'){
                             this.filteredData.unshift(response.data.value)
                             this.fields={

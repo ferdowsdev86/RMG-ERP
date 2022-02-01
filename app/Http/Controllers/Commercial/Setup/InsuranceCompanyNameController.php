@@ -15,8 +15,9 @@ class InsuranceCompanyNameController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {
-        return view('commercial.setup.insurance_company_name');
+    {   
+        $insurance_company_name = InsuranceCompanyName::orderBy('id', 'desc')->get();
+        return view('commercial.setup.insurance_company_name',compact('insurance_company_name'));
     }
 
     /**
@@ -61,6 +62,7 @@ class InsuranceCompanyNameController extends Controller
             $this->logFileWrite("Insurance Company Name Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $data['value'] = $insurance_company_name;
             return response($data);
         } catch (\Exception $e) {
             $errorCode = $e->errorInfo[1];

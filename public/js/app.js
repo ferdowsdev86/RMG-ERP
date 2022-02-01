@@ -4161,53 +4161,82 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ExportHubName",
   data: function data() {
     return {
+      filterInput: '',
+      dialogDelete: false,
       fields: {
         name: ""
-      }
+      },
+      fieldsEdit: {
+        acc_type_name: "",
+        id: ""
+      },
+      search: "",
+      headers: [{
+        text: 'SL',
+        align: 'center',
+        sortable: false,
+        value: 'index',
+        width: '10%',
+        divider: true,
+        "class": 'custom-header'
+      }, {
+        text: 'Name',
+        value: 'hub_name',
+        align: 'center',
+        width: '75%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Actions',
+        value: 'actions',
+        width: '15%',
+        align: 'center',
+        sortable: false,
+        divider: true
+      }],
+      tableData: []
     };
   },
-  mounted: function mounted() {
-    console.log("hoi");
+  props: ['dbdata'],
+  mounted: function mounted() {// console.log('hi');
+  },
+  created: function created() {
+    this.tableData = this.dbdata; // console.log(this.tableData);
+  },
+  computed: {
+    filteredData: function filteredData() {
+      var conditions = [];
+
+      if (this.filterInput) {
+        conditions.push(this.filterExportHubName);
+      }
+
+      if (conditions.length > 0) {
+        return this.tableData.filter(function (data) {
+          return conditions.every(function (condition) {
+            return condition(data);
+          });
+        });
+      }
+
+      return this.tableData;
+    }
   },
   methods: {
+    filterExportHubName: function filterExportHubName(item) {
+      return item.hub_name.toLowerCase().includes(this.filterInput.toLowerCase());
+    },
     save: function save() {
       var _this = this;
 
       try {
         axios.post('/commercial/setup/export_hub_name', this.fields).then(function (response) {
+          _this.filteredData.unshift(response.data.value);
+
           if (response.data.type === 'success') {
             _this.fields = {
               name: ""
@@ -65661,7 +65690,7 @@ var render = function() {
                               },
                               scopedSlots: _vm._u([
                                 {
-                                  key: "header.currency_name",
+                                  key: "header.hub_name",
                                   fn: function(ref) {
                                     var header = ref.header
                                     return [
@@ -65704,7 +65733,7 @@ var render = function() {
                                                           {
                                                             attrs: {
                                                               small: "",
-                                                              color: _vm.filterName
+                                                              color: _vm.filterInput
                                                                 ? "#089bab"
                                                                 : ""
                                                             }
@@ -65745,11 +65774,11 @@ var render = function() {
                                                   label: "Enter the search term"
                                                 },
                                                 model: {
-                                                  value: _vm.filterName,
+                                                  value: _vm.filterInput,
                                                   callback: function($$v) {
-                                                    _vm.filterName = $$v
+                                                    _vm.filterInput = $$v
                                                   },
-                                                  expression: "filterName"
+                                                  expression: "filterInput"
                                                 }
                                               }),
                                               _vm._v(" "),
@@ -65764,125 +65793,7 @@ var render = function() {
                                                   },
                                                   on: {
                                                     click: function($event) {
-                                                      _vm.filterName = ""
-                                                    }
-                                                  }
-                                                },
-                                                [_vm._v("Clean")]
-                                              )
-                                            ],
-                                            1
-                                          )
-                                        ]
-                                      )
-                                    ]
-                                  }
-                                },
-                                {
-                                  key: "header.currency_symbol",
-                                  fn: function(ref) {
-                                    var header = ref.header
-                                    return [
-                                      _vm._v(
-                                        "\n                                                    " +
-                                          _vm._s(header.text) +
-                                          "\n                                                    "
-                                      ),
-                                      _c(
-                                        "v-menu",
-                                        {
-                                          attrs: {
-                                            "offset-y": "",
-                                            "close-on-content-click": false
-                                          },
-                                          scopedSlots: _vm._u(
-                                            [
-                                              {
-                                                key: "activator",
-                                                fn: function(ref) {
-                                                  var on = ref.on
-                                                  var attrs = ref.attrs
-                                                  return [
-                                                    _c(
-                                                      "v-btn",
-                                                      _vm._g(
-                                                        _vm._b(
-                                                          {
-                                                            attrs: { icon: "" }
-                                                          },
-                                                          "v-btn",
-                                                          attrs,
-                                                          false
-                                                        ),
-                                                        on
-                                                      ),
-                                                      [
-                                                        _c(
-                                                          "v-icon",
-                                                          {
-                                                            attrs: {
-                                                              small: "",
-                                                              color: _vm.filterSymbol
-                                                                ? "#089bab"
-                                                                : ""
-                                                            }
-                                                          },
-                                                          [
-                                                            _vm._v(
-                                                              "\n                                                            mdi-filter\n                                                        "
-                                                            )
-                                                          ]
-                                                        )
-                                                      ],
-                                                      1
-                                                    )
-                                                  ]
-                                                }
-                                              }
-                                            ],
-                                            null,
-                                            true
-                                          )
-                                        },
-                                        [
-                                          _vm._v(" "),
-                                          _c(
-                                            "div",
-                                            {
-                                              staticStyle: {
-                                                "background-color": "white",
-                                                width: "200px"
-                                              }
-                                            },
-                                            [
-                                              _c("v-text-field", {
-                                                staticClass: "pa-4",
-                                                attrs: {
-                                                  autofocus: "",
-                                                  type: "text",
-                                                  label: "Enter the search term"
-                                                },
-                                                model: {
-                                                  value: _vm.filterSymbol,
-                                                  callback: function($$v) {
-                                                    _vm.filterSymbol = $$v
-                                                  },
-                                                  expression: "filterSymbol"
-                                                }
-                                              }),
-                                              _vm._v(" "),
-                                              _c(
-                                                "v-btn",
-                                                {
-                                                  staticClass: "ml-2 mb-2",
-                                                  attrs: {
-                                                    small: "",
-                                                    text: "",
-                                                    color: "primary"
-                                                  },
-                                                  on: {
-                                                    click: function($event) {
-                                                      _vm.filterSymbol = ""
+                                                      _vm.filterInput = ""
                                                     }
                                                   }
                                                 },

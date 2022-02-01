@@ -57,55 +57,26 @@
                                                         class="elevation-2"
                                                         >
 
-                                                        <template v-slot:header.currency_name="{ header }">
+                                                        <template v-slot:header.hub_name="{ header }">
                                                             {{ header.text }}
                                                             <v-menu offset-y :close-on-content-click="false">
                                                             <template v-slot:activator="{ on, attrs }">
                                                                 <v-btn icon v-bind="attrs" v-on="on">
-                                                                <v-icon small :color="filterName ? '#089bab' : ''">
+                                                                <v-icon small :color="filterInput ? '#089bab' : ''">
                                                                     mdi-filter
                                                                 </v-icon>
                                                                 </v-btn>
                                                             </template>
                                                             <div style="background-color: white; width: 280px">
                                                                 <v-text-field
-                                                                v-model="filterName"
+                                                                v-model="filterInput"
                                                                 autofocus
                                                                 class="pa-4"
                                                                 type="text"
                                                                 label="Enter the search term"
                                                                 ></v-text-field>
                                                                 <v-btn
-                                                                @click="filterName = ''"
-                                                                small
-                                                                text
-                                                                color="primary"
-                                                                class="ml-2 mb-2"
-                                                                >Clean</v-btn>
-                                                            </div>
-                                                            </v-menu>
-                                                        </template>
-
-                                                        <template v-slot:header.currency_symbol="{ header }">
-                                                            {{ header.text }}
-                                                            <v-menu offset-y :close-on-content-click="false">
-                                                            <template v-slot:activator="{ on, attrs }">
-                                                                <v-btn icon v-bind="attrs" v-on="on">
-                                                                <v-icon small :color="filterSymbol ? '#089bab' : ''">
-                                                                    mdi-filter
-                                                                </v-icon>
-                                                                </v-btn>
-                                                            </template>
-                                                            <div style="background-color: white; width: 200px">
-                                                                <v-text-field
-                                                                v-model="filterSymbol"
-                                                                autofocus
-                                                                class="pa-4"
-                                                                type="text"
-                                                                label="Enter the search term"
-                                                                ></v-text-field>
-                                                                <v-btn
-                                                                @click="filterSymbol = ''"
+                                                                @click="filterInput = ''"
                                                                 small
                                                                 text
                                                                 color="primary"
@@ -235,22 +206,78 @@ export default {
     name: "ExportHubName",
     data() {
         return {
+            filterInput: '',
+            dialogDelete: false,
             fields:{
                 name:""
-            }
+            },
+            fieldsEdit:{
+                acc_type_name:"",
+                id:""
+            },
+            search:"",
+            headers: [
+                {
+                    text: 'SL',
+                    align: 'center',
+                    sortable: false,
+                    value: 'index',
+                    width: '10%',
+                    divider: true,
+                    class: 'custom-header'
+
+                },
+                { text: 'Name', value: 'hub_name', align: 'center', width: '75%',filterable: true ,divider: true},
+                { text: 'Actions', value: 'actions',width: '15%',align: 'center', sortable: false ,divider: true},
+                
+                
+                
+            ],
+            tableData:[]
         };
     },
 
+    props: ['dbdata'],
+
     mounted() {
-        console.log("hoi");
+        // console.log('hi');
+    },
+    created() {
+            this.tableData = this.dbdata;
+            // console.log(this.tableData);
+
+        },
+    computed: {
+        filteredData() {
+
+            let conditions = [];
+            
+            if (this.filterInput) {
+                conditions.push(this.filterExportHubName);
+            }
+            
+            
+            if (conditions.length > 0) {
+                return this.tableData.filter((data) => {
+                return conditions.every((condition) => {
+                    return condition(data);
+                })
+                })
+            } 
+
+            return this.tableData;
+        }
     },
     methods: {
+        filterExportHubName(item) {
+            return item.hub_name.toLowerCase().includes(this.filterInput.toLowerCase());
+        },
        save(){
             try{
                 axios.post('/commercial/setup/export_hub_name', this.fields)
                
                 .then(response => {
-                       
+                        this.filteredData.unshift(response.data.value)
                         if(response.data.type === 'success'){
                             this.fields={
                                 name:""

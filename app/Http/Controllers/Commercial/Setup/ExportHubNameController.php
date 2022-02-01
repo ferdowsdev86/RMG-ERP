@@ -17,7 +17,7 @@ class ExportHubNameController extends Controller
     public function index()
     {
         $export_hub_name = ExportHubName::orderBy('id', 'desc')->get();
-        return view('commercial.setup.export_hub_name','export_hub_name');
+        return view('commercial.setup.export_hub_name',compact('export_hub_name'));
     }
 
     /**
@@ -60,6 +60,7 @@ class ExportHubNameController extends Controller
             $this->logFileWrite("Export hub Name Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $data['value'] = $export_hub;
             return response($data);
         } catch (\Exception $e) {
             $errorCode = $e->errorInfo[1];

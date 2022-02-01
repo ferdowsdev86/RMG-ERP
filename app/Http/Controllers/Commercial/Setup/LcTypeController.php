@@ -16,7 +16,8 @@ class LcTypeController extends Controller
      */
     public function index()
     {
-        return view('commercial.setup.lc_type');
+        $lc_type = LcType::orderBy('id', 'desc')->get();
+        return view('commercial.setup.lc_type',compact('lc_type'));
     }
 
     /**
@@ -59,6 +60,7 @@ class LcTypeController extends Controller
             $this->logFileWrite("LC Type Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $data['value'] = $lc_type;
             return response($data);
         } catch (\Exception $e) {
             $errorCode = $e->errorInfo[1];

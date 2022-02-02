@@ -3,6 +3,7 @@
 namespace App\Models\Commercial\Setup;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Merch\Country;
 
 class CashIncentiveCountry extends Model
 {
@@ -13,4 +14,9 @@ class CashIncentiveCountry extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+
+    public function country(){
+        return $this->belongsTo(Country::class,'country_id','cnt_id');
+    }
 }

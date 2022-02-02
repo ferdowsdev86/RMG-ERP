@@ -17,7 +17,8 @@ class CashIncentiveCountryController extends Controller
     public function index()
     {   
         $country = collect(country_by_id())->values();
-        return view('commercial.setup.cash_incentive_country',compact('country'));
+        $cashIncentiveCountry = CashIncentiveCountry::with(['country'])->orderBy('id', 'desc')->get();
+        return view('commercial.setup.cash_incentive_country',compact('country','cashIncentiveCountry'));
     }
 
     /**
@@ -63,6 +64,9 @@ class CashIncentiveCountryController extends Controller
             $this->logFileWrite("Cash Incentive Country Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $cashIncentiveCountry = CashIncentiveCountry::with(['country'])->orderBy('id', 'desc')->first();
+            $data['value'] = $cashIncentiveCountry;
+
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

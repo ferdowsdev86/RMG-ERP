@@ -17,7 +17,8 @@ class PassbookVolumeController extends Controller
     public function index()
     {
         $unit = collect(unit_by_id())->values();
-        return view('commercial.setup.passbook_volume',compact('unit'));
+        $passBookVolume = PassbookVolume::with(['unit'])->orderBy('id', 'desc')->get();
+        return view('commercial.setup.passbook_volume',compact('unit','passBookVolume'));
     }
 
     /**

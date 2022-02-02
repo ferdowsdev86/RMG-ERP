@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <passbook_volume :unit="{{ json_encode($unit) }}"/>
+        <passbook_volume :unit="{{ json_encode($unit) }}" :dbdata="{{ json_encode($passBookVolume) }}"/>
 
     </div>
 </div>

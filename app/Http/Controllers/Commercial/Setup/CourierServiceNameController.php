@@ -16,7 +16,9 @@ class CourierServiceNameController extends Controller
      */
     public function index()
     {
-        return view('commercial.setup.courier_service_name');
+        $courier_service_name = CourierServiceName::orderBy('id', 'desc')->get();
+        // dd($courier_service_name);
+        return view('commercial.setup.courier_service_name',compact('courier_service_name'));
     }
 
     /**
@@ -61,6 +63,7 @@ class CourierServiceNameController extends Controller
             $this->logFileWrite("Courier Service Name Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $data['value'] = $courier_service_name;
             return response($data);
         } catch (\Exception $e) {
             $errorCode = $e->errorInfo[1];

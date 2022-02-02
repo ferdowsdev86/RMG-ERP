@@ -20,9 +20,9 @@ class BuyerAddressController extends Controller
         
         $country = collect(country_by_id())->values();
         $buyer = collect(buyer_by_id())->values();
-        
-        // dd($country);
-        return view('commercial.setup.buyer_address',compact('country','buyer'));
+        $buyerAddress = BuyerAddress::with(['buyer', 'country'])->orderBy('id', 'desc')->get();
+        // dd($buyerAddress);
+        return view('commercial.setup.buyer_address',compact('country','buyerAddress','buyer'));
     }
 
     /**
@@ -69,6 +69,7 @@ class BuyerAddressController extends Controller
             $this->logFileWrite("Buyer Address Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $data['value'] = $buyer_address;
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

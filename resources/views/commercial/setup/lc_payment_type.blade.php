@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <lc_payment_type/>
+        <lc_payment_type :dbdata="{{ json_encode($lc_payment_type) }}"/>
 
     </div>
 </div>

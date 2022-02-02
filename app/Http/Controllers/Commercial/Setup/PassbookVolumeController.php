@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Commercial\Setup;
 use App\Models\Commercial\Setup\PassbookVolume;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Cache,Validator;
 
 class PassbookVolumeController extends Controller
 {
@@ -15,7 +16,8 @@ class PassbookVolumeController extends Controller
      */
     public function index()
     {
-        return view('commercial.setup.passbook_volume');
+        $unit = collect(unit_by_id())->values();
+        return view('commercial.setup.passbook_volume',compact('unit'));
     }
 
     /**
@@ -36,7 +38,43 @@ class PassbookVolumeController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validator= Validator::make($request->all(),[
+            'unit' => 'required',
+            'page_no' => 'required',
+            'volume_no' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+        }
+        $data['type'] = 'error';
+
+        try {
+            $pass_book_volume = new PassbookVolume();
+            $pass_book_volume->unit_id = $request->unit;
+            $pass_book_volume->page_no = $request->page_no;
+            $pass_book_volume->volume_no = $request->volume_no;
+            $pass_book_volume->created_by = auth()->user()->id;
+            $pass_book_volume->save();
+            $last_id  = $pass_book_volume->id;
+            $this->logFileWrite("Pass Book Volume Saved", $last_id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Created';
+            Cache::forget('unit_by_id');
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = $e->errorInfo[2];
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            return response($data);
+        }
     }
 
     /**

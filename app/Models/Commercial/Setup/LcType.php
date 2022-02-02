@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class LcType extends Model
 {
-	protected $table = '';
+	protected $table = 'mbmcomm.setup_lc_type';
 	protected $primaryKey = 'id';
-    protected $guarded = [];
+    protected $fillable = ['lc_type_name'];
 
     protected $dates = [
         'created_at', 'updated_at'

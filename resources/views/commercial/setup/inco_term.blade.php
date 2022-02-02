@@ -1,5 +1,5 @@
 @extends('commercial.layout')
-@section('title', 'Btb From Date')
+@section('title', 'Inco Term')
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <inco-term/>
+        <inco-term :dbdata="{{ json_encode($inco_term) }}"/>
 
     </div>
 </div>

@@ -1,5 +1,5 @@
 @extends('commercial.layout')
-@section('title', 'Btb From Date')
+@section('title', 'CnF Agent')
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <cnf-agent/>
+        <cnf-agent :agent="{{ json_encode($agent) }}"/>
 
     </div>
 </div>

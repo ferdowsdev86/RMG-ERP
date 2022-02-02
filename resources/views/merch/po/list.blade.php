@@ -158,11 +158,11 @@ $(document).ready(function(){
 
     var searchable = [1,3,4,5, 6, 7,10];
     var selectable = [2];
-    var exportColName = ['Order No','Unit','Buyer', 'Style No','PO Number', 'Color', 'Country', 'Quantity', 'Ex-fty Date'];
+    var exportColName = ['SL','Order No','Unit','Buyer', 'Style No','PO Number', 'Color', 'Country', 'Quantity','Value', 'Ex-fty Date'];
     var dropdownList = {
         '2' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
     };
-    var exportCol = [0,1,2,3,4,5,6,7];
+    var exportCol = [0,1,2,3,4,5,6,7,8,9,10];
     var dt = $('#example').DataTable({
         order: [], //reset auto order
         processing: true,

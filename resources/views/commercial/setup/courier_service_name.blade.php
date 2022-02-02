@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <courier-service-name/>
+        <courier-service-name :dbdata="{{ json_encode($courier_service_name) }}"/>
 
     </div>
 </div>

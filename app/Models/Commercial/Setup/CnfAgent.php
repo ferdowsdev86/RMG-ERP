@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class CnfAgent extends Model
 {
-	protected $table = '';
+	protected $table = 'mbmcomm.setup_cnf_agent_master';
 	protected $primaryKey = 'id';
-    protected $guarded = [];
+    protected $fillable = ['agent_type','agent_name'];
 
     protected $dates = [
         'created_at', 'updated_at'

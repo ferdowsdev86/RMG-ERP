@@ -16,7 +16,10 @@ class BtbFromDateController extends Controller
      */
     public function index()
     {
-        return view('commercial.setup.btb_from_date');
+        $btb_from_date = BtbFromDate::orderBy('id', 'desc')->get();
+
+        // dd($btb_from_date);
+        return view('commercial.setup.btb_from_date',compact('btb_from_date'));
     }
 
     /**
@@ -60,6 +63,7 @@ class BtbFromDateController extends Controller
             $this->logFileWrite("BTB From Date Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $data['value'] = $btb_from_date;
             return response($data);
         } catch (\Exception $e) {
             $errorCode = $e->errorInfo[1];

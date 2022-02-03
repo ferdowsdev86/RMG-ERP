@@ -6216,30 +6216,30 @@ __webpack_require__.r(__webpack_exports__);
         divider: true,
         "class": 'custom-header'
       }, {
-        text: 'Buyer',
-        value: 'buyer.b_name',
+        text: 'Unit',
+        value: 'unit.hr_unit_name',
+        align: 'center',
+        width: '38%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Page No',
+        value: 'page_no',
         align: 'center',
         width: '20%',
-        filterable: true,
+        sortable: false,
         divider: true
       }, {
-        text: 'Country',
-        value: 'country.cnt_name',
+        text: 'Vol No',
+        value: 'volume_no',
         align: 'center',
-        width: '23%',
-        filterable: true,
-        divider: true
-      }, {
-        text: 'Address',
-        value: 'address',
-        align: 'center',
-        width: '25%',
-        filterable: true,
+        width: '20%',
+        sortable: false,
         divider: true
       }, {
         text: 'Actions',
         value: 'actions',
-        width: '25%',
+        width: '15%',
         align: 'center',
         sortable: false,
         divider: true
@@ -6285,17 +6285,20 @@ __webpack_require__.r(__webpack_exports__);
       return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
     },
     filterPage: function filterPage(item) {
-      return item.country.cnt_name.toLowerCase().includes(this.filterPageInput.toLowerCase());
+      return item.page_no.toLowerCase().includes(this.filterPageInput.toLowerCase());
     },
     filterVolume: function filterVolume(item) {
-      return item.address.toLowerCase().includes(this.filterVolumeInput.toLowerCase());
+      return item.volume_no.toLowerCase().includes(this.filterVolumeInput.toLowerCase());
     },
     save: function save() {
       var _this = this;
 
       try {
         axios.post('/commercial/setup/passbook_volume', this.fields).then(function (response) {
+          //    console.log(response.data);
           if (response.data.type === 'success') {
+            _this.filteredData.unshift(response.data.value);
+
             _this.fields = {
               unit: '',
               page_no: '',
@@ -69896,7 +69899,7 @@ var render = function() {
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
   return _c("div", { staticClass: "row" }, [
-    _c("div", { staticClass: "col-sm-5" }, [
+    _c("div", { staticClass: "col-sm-4" }, [
       _c("div", { staticClass: "panel panel-info" }, [
         _vm._m(0),
         _vm._v(" "),
@@ -70044,7 +70047,7 @@ var render = function() {
       ])
     ]),
     _vm._v(" "),
-    _c("div", { staticClass: "col-sm-7" }, [
+    _c("div", { staticClass: "col-sm-8" }, [
       _c(
         "div",
         { staticClass: "panel panel-info" },
@@ -70109,7 +70112,7 @@ var render = function() {
                               },
                               scopedSlots: _vm._u([
                                 {
-                                  key: "header.buyer.b_name",
+                                  key: "header.unit.hr_unit_name",
                                   fn: function(ref) {
                                     var header = ref.header
                                     return [
@@ -70227,7 +70230,7 @@ var render = function() {
                                   }
                                 },
                                 {
-                                  key: "header.country.cnt_name",
+                                  key: "header.page_no",
                                   fn: function(ref) {
                                     var header = ref.header
                                     return [
@@ -70345,7 +70348,7 @@ var render = function() {
                                   }
                                 },
                                 {
-                                  key: "header.address",
+                                  key: "header.volume_no",
                                   fn: function(ref) {
                                     var header = ref.header
                                     return [

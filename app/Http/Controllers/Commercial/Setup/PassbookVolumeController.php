@@ -65,6 +65,8 @@ class PassbookVolumeController extends Controller
             $this->logFileWrite("Pass Book Volume Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $passBookVolume = PassbookVolume::with(['unit'])->orderBy('id', 'desc')->first();
+            $data['value'] = $passBookVolume;
             Cache::forget('unit_by_id');
             return response($data);
         } catch (\Exception $e) {

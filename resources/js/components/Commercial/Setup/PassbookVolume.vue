@@ -1,6 +1,6 @@
 <template>
             <div class="row">
-            <div class="col-sm-5">
+            <div class="col-sm-4">
                 
                 <div class="panel panel-info">
                     <div class="panel-heading">
@@ -43,7 +43,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-7">
+            <div class="col-sm-8">
                 <div class="panel panel-info">
                     <v-app>
                             <v-main>
@@ -72,7 +72,7 @@
                                                         class="elevation-2"
                                                         >
 
-                                                        <template v-slot:header.buyer.b_name="{ header }">
+                                                        <template v-slot:header.unit.hr_unit_name="{ header }">
                                                             {{ header.text }}
                                                             <v-menu offset-y :close-on-content-click="false">
                                                             <template v-slot:activator="{ on, attrs }">
@@ -101,7 +101,7 @@
                                                             </v-menu>
                                                         </template>
 
-                                                        <template v-slot:header.country.cnt_name="{ header }">
+                                                        <template v-slot:header.page_no="{ header }">
                                                             {{ header.text }}
                                                             <v-menu offset-y :close-on-content-click="false">
                                                             <template v-slot:activator="{ on, attrs }">
@@ -129,7 +129,7 @@
                                                             </div>
                                                             </v-menu>
                                                         </template>
-                                                        <template v-slot:header.address="{ header }">
+                                                        <template v-slot:header.volume_no="{ header }">
                                                             {{ header.text }}
                                                             <v-menu offset-y :close-on-content-click="false">
                                                             <template v-slot:activator="{ on, attrs }">
@@ -302,10 +302,10 @@ export default {
                     class: 'custom-header'
 
                 },
-                { text: 'Buyer', value: 'buyer.b_name', align: 'center', width: '20%',filterable: true ,divider: true},
-                { text: 'Country', value: 'country.cnt_name', align: 'center', width: '23%',filterable: true ,divider: true},
-                { text: 'Address', value: 'address', align: 'center', width: '25%',filterable: true ,divider: true},
-                { text: 'Actions', value: 'actions',width: '25%',align: 'center', sortable: false ,divider: true},
+                { text: 'Unit', value: 'unit.hr_unit_name', align: 'center', width: '38%',filterable: true ,divider: true},
+                { text: 'Page No', value: 'page_no', align: 'center', width: '20%',sortable: false, divider: true},
+                { text: 'Vol No', value: 'volume_no', align: 'center', width: '20%',sortable: false,divider: true},
+                { text: 'Actions', value: 'actions',width: '15%',align: 'center', sortable: false ,divider: true},
                 
                 
                 
@@ -355,18 +355,19 @@ export default {
             return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
         },
         filterPage(item) {
-            return item.country.cnt_name.toLowerCase().includes(this.filterPageInput.toLowerCase());
+            return item.page_no.toLowerCase().includes(this.filterPageInput.toLowerCase());
         },
         filterVolume(item) {
-            return item.address.toLowerCase().includes(this.filterVolumeInput.toLowerCase());
+            return item.volume_no.toLowerCase().includes(this.filterVolumeInput.toLowerCase());
         },
        save(){
             try{
                 axios.post('/commercial/setup/passbook_volume', this.fields)
                
                 .then(response => {
-                       
+                        //    console.log(response.data);
                         if(response.data.type === 'success'){
+                            this.filteredData.unshift(response.data.value)
                             this.fields={
                                 unit:'',
                                 page_no:'',

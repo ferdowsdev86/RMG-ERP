@@ -12,11 +12,11 @@
                 <li>
                     <a href="#"> Setup </a>
                 </li>
-                <li class="active"> Cash Incentive Country </li>
+                <li class="active"> Cnf Agent </li>
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <cnf-agent :agent="{{ json_encode($agent) }}"/>
+        <cnf-agent :dbdata="{{ json_encode($cnfAgent) }}"/>
 
     </div>
 </div>

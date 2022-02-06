@@ -107,7 +107,43 @@ class CourierServiceNameController extends Controller
      */
     public function update(Request $request, CourierServiceName $courierServiceName)
     {
-        //
+        $validator= Validator::make($request->all(),[
+            'name' =>'required',
+            'short_name' =>'required'
+    	]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+
+        }
+        $data['type'] = 'error';
+        try {
+            
+            $courier_service_name = CourierServiceName::find($request->id);
+            $courier_service_name->courier_service_name = $request->name;
+            $courier_service_name->short_name = $request->short_name;
+            $courier_service_name->updated_by = auth()->user()->id;
+            $courier_service_name->save();
+            $id = $request->id;
+            $this->logFileWrite("courier service name Updated", $id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            $data['value'] = $courier_service_name;
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = $e->errorInfo[2];
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            
+            return response($data);
+        }
     }
 
     /**

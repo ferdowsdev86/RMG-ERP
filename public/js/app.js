@@ -2571,7 +2571,7 @@ __webpack_require__.r(__webpack_exports__);
         name: ""
       },
       fieldsEdit: {
-        acc_type_name: "",
+        name: "",
         id: ""
       },
       search: "",
@@ -2642,6 +2642,36 @@ __webpack_require__.r(__webpack_exports__);
             _this.fields = {
               name: ""
             };
+          }
+
+          $.notify(response.data.message, response.data.type);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    editFromDate: function editFromDate(data, k) {
+      console.log(data);
+      this.fieldsEdit.name = data.name;
+      this.fieldsEdit.id = data.id;
+      this.fieldsEdit.index = k;
+      $("#editModal").modal('show');
+    },
+    update: function update() {
+      var _this2 = this;
+
+      try {
+        axios.patch('/commercial/setup/btb_from_date/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+          console.log(response.data);
+
+          if (response.data.type === 'success') {
+            var k = _this2.fieldsEdit.index;
+            _this2.filteredData[k].name = response.data.value.name;
+            _this2.fieldsEdit = {
+              name: "",
+              id: ""
+            };
+            $('.close').click();
           }
 
           $.notify(response.data.message, response.data.type);
@@ -5196,7 +5226,7 @@ __webpack_require__.r(__webpack_exports__);
         name: ""
       },
       fieldsEdit: {
-        acc_type_name: "",
+        name: "",
         id: ""
       },
       search: "",
@@ -5266,6 +5296,35 @@ __webpack_require__.r(__webpack_exports__);
             _this.fields = {
               name: ""
             };
+          }
+
+          $.notify(response.data.message, response.data.type);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    editExportHubName: function editExportHubName(data, k) {
+      // console.log(data);
+      this.fieldsEdit.name = data.hub_name;
+      this.fieldsEdit.id = data.id;
+      this.fieldsEdit.index = k;
+      $("#editModal").modal('show');
+    },
+    update: function update() {
+      var _this2 = this;
+
+      try {
+        axios.patch('/commercial/setup/export_hub_name/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+          // console.log(response.data);
+          if (response.data.type === 'success') {
+            var k = _this2.fieldsEdit.index;
+            _this2.filteredData[k].hub_name = response.data.value.hub_name;
+            _this2.fieldsEdit = {
+              name: "",
+              id: ""
+            };
+            $('.close').click();
           }
 
           $.notify(response.data.message, response.data.type);
@@ -5501,7 +5560,7 @@ __webpack_require__.r(__webpack_exports__);
         name: ""
       },
       fieldsEdit: {
-        acc_type_name: "",
+        name: "",
         id: ""
       },
       search: "",
@@ -5571,6 +5630,35 @@ __webpack_require__.r(__webpack_exports__);
             _this.fields = {
               name: ""
             };
+          }
+
+          $.notify(response.data.message, response.data.type);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    editIncoTerm: function editIncoTerm(data, k) {
+      // console.log(data);
+      this.fieldsEdit.name = data.name;
+      this.fieldsEdit.id = data.id;
+      this.fieldsEdit.index = k;
+      $("#editModal").modal('show');
+    },
+    update: function update() {
+      var _this2 = this;
+
+      try {
+        axios.patch('/commercial/setup/inco_term/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+          // console.log(response.data);
+          if (response.data.type === 'success') {
+            var k = _this2.fieldsEdit.index;
+            _this2.filteredData[k].name = response.data.value.name;
+            _this2.fieldsEdit = {
+              name: "",
+              id: ""
+            };
+            $('.close').click();
           }
 
           $.notify(response.data.message, response.data.type);
@@ -6156,7 +6244,7 @@ __webpack_require__.r(__webpack_exports__);
         name: ""
       },
       fieldsEdit: {
-        acc_type_name: "",
+        name: "",
         id: ""
       },
       search: "",
@@ -6226,6 +6314,35 @@ __webpack_require__.r(__webpack_exports__);
             _this.fields = {
               name: ""
             };
+          }
+
+          $.notify(response.data.message, response.data.type);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    editLcPaymentType: function editLcPaymentType(data, k) {
+      // console.log(data);
+      this.fieldsEdit.name = data.type_name;
+      this.fieldsEdit.id = data.id;
+      this.fieldsEdit.index = k;
+      $("#editModal").modal('show');
+    },
+    update: function update() {
+      var _this2 = this;
+
+      try {
+        axios.patch('/commercial/setup/lc_payment_type/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+          // console.log(response.data);
+          if (response.data.type === 'success') {
+            var k = _this2.fieldsEdit.index;
+            _this2.filteredData[k].type_name = response.data.value.type_name;
+            _this2.fieldsEdit = {
+              name: "",
+              id: ""
+            };
+            $('.close').click();
           }
 
           $.notify(response.data.message, response.data.type);
@@ -65759,9 +65876,9 @@ var render = function() {
                                           attrs: { type: "button" },
                                           on: {
                                             click: function($event) {
-                                              _vm.editAccountType(
+                                              _vm.editFromDate(
                                                 item,
-                                                _vm.bank_account.indexOf(item)
+                                                _vm.tableData.indexOf(item)
                                               )
                                             }
                                           }
@@ -65818,6 +65935,102 @@ var render = function() {
           )
         ],
         1
+      ),
+      _vm._v(" "),
+      _c(
+        "div",
+        {
+          staticClass: "modal fade apps-modal",
+          attrs: {
+            id: "editModal",
+            tabindex: "-1",
+            role: "dialog",
+            "aria-labelledby": "appsModalLabel",
+            "aria-hidden": "true",
+            "data-backdrop": "false"
+          }
+        },
+        [
+          _c(
+            "div",
+            {
+              staticClass: "modal-dialog modal-dialog-centered",
+              attrs: { role: "document" }
+            },
+            [
+              _c(
+                "div",
+                {
+                  staticClass: "modal-content",
+                  staticStyle: {
+                    height: "auto",
+                    width: "380px",
+                    left: "40%",
+                    top: "50px",
+                    background: "#fff",
+                    "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+                    "border-radius": "10px",
+                    "min-height": "100px",
+                    "margin-bottom": "50px"
+                  }
+                },
+                [
+                  _vm._m(1),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "content-area p-4" }, [
+                    _c("h4", { staticClass: "font-weight-bold text-center" }, [
+                      _vm._v("Edit Btb From Date")
+                    ]),
+                    _vm._v(" "),
+                    _c("hr"),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "row" }, [
+                      _c(
+                        "div",
+                        { staticClass: "col-md-12 ml-auto mr-auto" },
+                        [
+                          _c("p", { staticClass: "font-weight-bold mb-2" }),
+                          _vm._v(" "),
+                          _c("v-text-field", {
+                            attrs: { placeholder: "Enter Btb From Date" },
+                            model: {
+                              value: _vm.fieldsEdit.name,
+                              callback: function($$v) {
+                                _vm.$set(_vm.fieldsEdit, "name", $$v)
+                              },
+                              expression: "fieldsEdit.name"
+                            }
+                          })
+                        ],
+                        1
+                      )
+                    ]),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "form-group" }, [
+                      _c(
+                        "button",
+                        {
+                          staticClass:
+                            "btn btn-outline-primary btn-sm pull-right",
+                          attrs: { type: "button" },
+                          on: {
+                            click: function($event) {
+                              return _vm.update()
+                            }
+                          }
+                        },
+                        [
+                          _c("i", { staticClass: "fa fa-save" }),
+                          _vm._v(" Update")
+                        ]
+                      )
+                    ])
+                  ])
+                ]
+              )
+            ]
+          )
+        ]
       )
     ])
   ])
@@ -65830,6 +66043,23 @@ var staticRenderFns = [
     return _c("div", { staticClass: "panel-heading" }, [
       _c("h6", [_vm._v("BTB From Date")])
     ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "button",
+      {
+        staticClass: "close",
+        attrs: {
+          type: "button",
+          "data-dismiss": "modal",
+          "aria-label": "Close"
+        }
+      },
+      [_c("i", { staticClass: "fa fa-times" })]
+    )
   }
 ]
 render._withStripped = true
@@ -69819,9 +70049,9 @@ var render = function() {
                                           attrs: { type: "button" },
                                           on: {
                                             click: function($event) {
-                                              _vm.editAccountType(
+                                              _vm.editExportHubName(
                                                 item,
-                                                _vm.bank_account.indexOf(item)
+                                                _vm.tableData.indexOf(item)
                                               )
                                             }
                                           }
@@ -69878,6 +70108,102 @@ var render = function() {
           )
         ],
         1
+      ),
+      _vm._v(" "),
+      _c(
+        "div",
+        {
+          staticClass: "modal fade apps-modal",
+          attrs: {
+            id: "editModal",
+            tabindex: "-1",
+            role: "dialog",
+            "aria-labelledby": "appsModalLabel",
+            "aria-hidden": "true",
+            "data-backdrop": "false"
+          }
+        },
+        [
+          _c(
+            "div",
+            {
+              staticClass: "modal-dialog modal-dialog-centered",
+              attrs: { role: "document" }
+            },
+            [
+              _c(
+                "div",
+                {
+                  staticClass: "modal-content",
+                  staticStyle: {
+                    height: "auto",
+                    width: "380px",
+                    left: "40%",
+                    top: "50px",
+                    background: "#fff",
+                    "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+                    "border-radius": "10px",
+                    "min-height": "100px",
+                    "margin-bottom": "50px"
+                  }
+                },
+                [
+                  _vm._m(1),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "content-area p-4" }, [
+                    _c("h4", { staticClass: "font-weight-bold text-center" }, [
+                      _vm._v("Edit Export Hub Name")
+                    ]),
+                    _vm._v(" "),
+                    _c("hr"),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "row" }, [
+                      _c(
+                        "div",
+                        { staticClass: "col-md-12 ml-auto mr-auto" },
+                        [
+                          _c("p", { staticClass: "font-weight-bold mb-2" }),
+                          _vm._v(" "),
+                          _c("v-text-field", {
+                            attrs: { placeholder: "Enter Export Hub Name" },
+                            model: {
+                              value: _vm.fieldsEdit.name,
+                              callback: function($$v) {
+                                _vm.$set(_vm.fieldsEdit, "name", $$v)
+                              },
+                              expression: "fieldsEdit.name"
+                            }
+                          })
+                        ],
+                        1
+                      )
+                    ]),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "form-group" }, [
+                      _c(
+                        "button",
+                        {
+                          staticClass:
+                            "btn btn-outline-primary btn-sm pull-right",
+                          attrs: { type: "button" },
+                          on: {
+                            click: function($event) {
+                              return _vm.update()
+                            }
+                          }
+                        },
+                        [
+                          _c("i", { staticClass: "fa fa-save" }),
+                          _vm._v(" Update")
+                        ]
+                      )
+                    ])
+                  ])
+                ]
+              )
+            ]
+          )
+        ]
       )
     ])
   ])
@@ -69890,6 +70216,23 @@ var staticRenderFns = [
     return _c("div", { staticClass: "panel-heading" }, [
       _c("h6", [_vm._v("Export Hub Name")])
     ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "button",
+      {
+        staticClass: "close",
+        attrs: {
+          type: "button",
+          "data-dismiss": "modal",
+          "aria-label": "Close"
+        }
+      },
+      [_c("i", { staticClass: "fa fa-times" })]
+    )
   }
 ]
 render._withStripped = true
@@ -70188,9 +70531,9 @@ var render = function() {
                                           attrs: { type: "button" },
                                           on: {
                                             click: function($event) {
-                                              _vm.editAccountType(
+                                              _vm.editIncoTerm(
                                                 item,
-                                                _vm.bank_account.indexOf(item)
+                                                _vm.tableData.indexOf(item)
                                               )
                                             }
                                           }
@@ -70247,6 +70590,102 @@ var render = function() {
           )
         ],
         1
+      ),
+      _vm._v(" "),
+      _c(
+        "div",
+        {
+          staticClass: "modal fade apps-modal",
+          attrs: {
+            id: "editModal",
+            tabindex: "-1",
+            role: "dialog",
+            "aria-labelledby": "appsModalLabel",
+            "aria-hidden": "true",
+            "data-backdrop": "false"
+          }
+        },
+        [
+          _c(
+            "div",
+            {
+              staticClass: "modal-dialog modal-dialog-centered",
+              attrs: { role: "document" }
+            },
+            [
+              _c(
+                "div",
+                {
+                  staticClass: "modal-content",
+                  staticStyle: {
+                    height: "auto",
+                    width: "380px",
+                    left: "40%",
+                    top: "50px",
+                    background: "#fff",
+                    "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+                    "border-radius": "10px",
+                    "min-height": "100px",
+                    "margin-bottom": "50px"
+                  }
+                },
+                [
+                  _vm._m(1),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "content-area p-4" }, [
+                    _c("h4", { staticClass: "font-weight-bold text-center" }, [
+                      _vm._v("Edit Inco Term")
+                    ]),
+                    _vm._v(" "),
+                    _c("hr"),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "row" }, [
+                      _c(
+                        "div",
+                        { staticClass: "col-md-12 ml-auto mr-auto" },
+                        [
+                          _c("p", { staticClass: "font-weight-bold mb-2" }),
+                          _vm._v(" "),
+                          _c("v-text-field", {
+                            attrs: { placeholder: "Enter Inco Term" },
+                            model: {
+                              value: _vm.fieldsEdit.name,
+                              callback: function($$v) {
+                                _vm.$set(_vm.fieldsEdit, "name", $$v)
+                              },
+                              expression: "fieldsEdit.name"
+                            }
+                          })
+                        ],
+                        1
+                      )
+                    ]),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "form-group" }, [
+                      _c(
+                        "button",
+                        {
+                          staticClass:
+                            "btn btn-outline-primary btn-sm pull-right",
+                          attrs: { type: "button" },
+                          on: {
+                            click: function($event) {
+                              return _vm.update()
+                            }
+                          }
+                        },
+                        [
+                          _c("i", { staticClass: "fa fa-save" }),
+                          _vm._v(" Update")
+                        ]
+                      )
+                    ])
+                  ])
+                ]
+              )
+            ]
+          )
+        ]
       )
     ])
   ])
@@ -70259,6 +70698,23 @@ var staticRenderFns = [
     return _c("div", { staticClass: "panel-heading" }, [
       _c("h6", [_vm._v("Inco Term")])
     ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "button",
+      {
+        staticClass: "close",
+        attrs: {
+          type: "button",
+          "data-dismiss": "modal",
+          "aria-label": "Close"
+        }
+      },
+      [_c("i", { staticClass: "fa fa-times" })]
+    )
   }
 ]
 render._withStripped = true
@@ -71082,9 +71538,9 @@ var render = function() {
                                           attrs: { type: "button" },
                                           on: {
                                             click: function($event) {
-                                              _vm.editAccountType(
+                                              _vm.editLcPaymentType(
                                                 item,
-                                                _vm.bank_account.indexOf(item)
+                                                _vm.tableData.indexOf(item)
                                               )
                                             }
                                           }
@@ -71141,6 +71597,102 @@ var render = function() {
           )
         ],
         1
+      ),
+      _vm._v(" "),
+      _c(
+        "div",
+        {
+          staticClass: "modal fade apps-modal",
+          attrs: {
+            id: "editModal",
+            tabindex: "-1",
+            role: "dialog",
+            "aria-labelledby": "appsModalLabel",
+            "aria-hidden": "true",
+            "data-backdrop": "false"
+          }
+        },
+        [
+          _c(
+            "div",
+            {
+              staticClass: "modal-dialog modal-dialog-centered",
+              attrs: { role: "document" }
+            },
+            [
+              _c(
+                "div",
+                {
+                  staticClass: "modal-content",
+                  staticStyle: {
+                    height: "auto",
+                    width: "380px",
+                    left: "40%",
+                    top: "50px",
+                    background: "#fff",
+                    "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+                    "border-radius": "10px",
+                    "min-height": "100px",
+                    "margin-bottom": "50px"
+                  }
+                },
+                [
+                  _vm._m(1),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "content-area p-4" }, [
+                    _c("h4", { staticClass: "font-weight-bold text-center" }, [
+                      _vm._v("Edit Lc Payment Type")
+                    ]),
+                    _vm._v(" "),
+                    _c("hr"),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "row" }, [
+                      _c(
+                        "div",
+                        { staticClass: "col-md-12 ml-auto mr-auto" },
+                        [
+                          _c("p", { staticClass: "font-weight-bold mb-2" }),
+                          _vm._v(" "),
+                          _c("v-text-field", {
+                            attrs: { placeholder: "Enter Lc Payment Type" },
+                            model: {
+                              value: _vm.fieldsEdit.name,
+                              callback: function($$v) {
+                                _vm.$set(_vm.fieldsEdit, "name", $$v)
+                              },
+                              expression: "fieldsEdit.name"
+                            }
+                          })
+                        ],
+                        1
+                      )
+                    ]),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "form-group" }, [
+                      _c(
+                        "button",
+                        {
+                          staticClass:
+                            "btn btn-outline-primary btn-sm pull-right",
+                          attrs: { type: "button" },
+                          on: {
+                            click: function($event) {
+                              return _vm.update()
+                            }
+                          }
+                        },
+                        [
+                          _c("i", { staticClass: "fa fa-save" }),
+                          _vm._v(" Update")
+                        ]
+                      )
+                    ])
+                  ])
+                ]
+              )
+            ]
+          )
+        ]
       )
     ])
   ])
@@ -71153,6 +71705,23 @@ var staticRenderFns = [
     return _c("div", { staticClass: "panel-heading" }, [
       _c("h6", [_vm._v("Lc Payment Type")])
     ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "button",
+      {
+        staticClass: "close",
+        attrs: {
+          type: "button",
+          "data-dismiss": "modal",
+          "aria-label": "Close"
+        }
+      },
+      [_c("i", { staticClass: "fa fa-times" })]
+    )
   }
 ]
 render._withStripped = true

@@ -104,7 +104,41 @@ class LcTypeController extends Controller
      */
     public function update(Request $request, LcType $lcType)
     {
-        //
+        $validator= Validator::make($request->all(),[
+            'name' =>'required'
+    	]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+
+        }
+        $data['type'] = 'error';
+        try {
+            
+            $lc_type = LcType::find($request->id);
+            $lc_type->lc_type_name = $request->name;
+            $lc_type->updated_by = auth()->user()->id;
+            $lc_type->save();
+            $id = $request->id;
+            $this->logFileWrite("Lc Type Updated", $id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            $data['value'] = $lc_type;
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = 'This Lc Type already exists, Please choose another';
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            
+            return response($data);
+        }
     }
 
     /**

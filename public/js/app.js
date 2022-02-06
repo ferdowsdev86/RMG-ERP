@@ -5912,6 +5912,14 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "InsuranceCompanyName",
   data: function data() {
@@ -5924,7 +5932,8 @@ __webpack_require__.r(__webpack_exports__);
         short_code: ""
       },
       fieldsEdit: {
-        acc_type_name: "",
+        name: "",
+        short_code: "",
         id: ""
       },
       search: "",
@@ -6009,6 +6018,38 @@ __webpack_require__.r(__webpack_exports__);
               name: "",
               short_code: ""
             };
+          }
+
+          $.notify(response.data.message, response.data.type);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    editInsuranceCompanyName: function editInsuranceCompanyName(data, k) {
+      // console.log(data);
+      this.fieldsEdit.name = data.company_name;
+      this.fieldsEdit.short_code = data.short_code;
+      this.fieldsEdit.id = data.id;
+      this.fieldsEdit.index = k;
+      $("#editModal").modal('show');
+    },
+    update: function update() {
+      var _this2 = this;
+
+      try {
+        axios.patch('/commercial/setup/insurance_company_name/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+          // console.log(response.data);
+          if (response.data.type === 'success') {
+            var k = _this2.fieldsEdit.index;
+            _this2.filteredData[k].company_name = response.data.value.company_name;
+            _this2.filteredData[k].short_code = response.data.value.short_code;
+            _this2.fieldsEdit = {
+              name: "",
+              short_code: "",
+              id: ""
+            };
+            $('.close').click();
           }
 
           $.notify(response.data.message, response.data.type);
@@ -71198,9 +71239,9 @@ var render = function() {
                                           attrs: { type: "button" },
                                           on: {
                                             click: function($event) {
-                                              _vm.editAccountType(
+                                              _vm.editInsuranceCompanyName(
                                                 item,
-                                                _vm.bank_account.indexOf(item)
+                                                _vm.tableData.indexOf(item)
                                               )
                                             }
                                           }
@@ -71257,6 +71298,122 @@ var render = function() {
           )
         ],
         1
+      ),
+      _vm._v(" "),
+      _c(
+        "div",
+        {
+          staticClass: "modal fade apps-modal",
+          attrs: {
+            id: "editModal",
+            tabindex: "-1",
+            role: "dialog",
+            "aria-labelledby": "appsModalLabel",
+            "aria-hidden": "true",
+            "data-backdrop": "false"
+          }
+        },
+        [
+          _c(
+            "div",
+            {
+              staticClass: "modal-dialog modal-dialog-centered",
+              attrs: { role: "document" }
+            },
+            [
+              _c(
+                "div",
+                {
+                  staticClass: "modal-content",
+                  staticStyle: {
+                    height: "auto",
+                    width: "380px",
+                    left: "40%",
+                    top: "50px",
+                    background: "#fff",
+                    "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+                    "border-radius": "10px",
+                    "min-height": "100px",
+                    "margin-bottom": "50px"
+                  }
+                },
+                [
+                  _vm._m(1),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "content-area p-4" }, [
+                    _c("h4", { staticClass: "font-weight-bold text-center" }, [
+                      _vm._v("Edit Insurance Company")
+                    ]),
+                    _vm._v(" "),
+                    _c("hr"),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "row" }, [
+                      _c(
+                        "div",
+                        { staticClass: "col-md-6 ml-auto mr-auto" },
+                        [
+                          _c("p", { staticClass: "font-weight-bold mb-2" }),
+                          _vm._v(" "),
+                          _c("v-text-field", {
+                            attrs: { placeholder: "Enter Name" },
+                            model: {
+                              value: _vm.fieldsEdit.name,
+                              callback: function($$v) {
+                                _vm.$set(_vm.fieldsEdit, "name", $$v)
+                              },
+                              expression: "fieldsEdit.name"
+                            }
+                          })
+                        ],
+                        1
+                      ),
+                      _vm._v(" "),
+                      _c(
+                        "div",
+                        { staticClass: "col-md-6 ml-auto mr-auto" },
+                        [
+                          _c("p", { staticClass: "font-weight-bold mb-2" }),
+                          _vm._v(" "),
+                          _c("v-text-field", {
+                            attrs: { placeholder: "Enter Short Code" },
+                            model: {
+                              value: _vm.fieldsEdit.short_code,
+                              callback: function($$v) {
+                                _vm.$set(_vm.fieldsEdit, "short_code", $$v)
+                              },
+                              expression: "fieldsEdit.short_code"
+                            }
+                          })
+                        ],
+                        1
+                      )
+                    ]),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "form-group" }, [
+                      _c(
+                        "button",
+                        {
+                          staticClass:
+                            "btn btn-outline-primary btn-sm pull-right",
+                          attrs: { type: "button" },
+                          on: {
+                            click: function($event) {
+                              return _vm.update()
+                            }
+                          }
+                        },
+                        [
+                          _c("i", { staticClass: "fa fa-save" }),
+                          _vm._v(" Update")
+                        ]
+                      )
+                    ])
+                  ])
+                ]
+              )
+            ]
+          )
+        ]
       )
     ])
   ])
@@ -71269,6 +71426,23 @@ var staticRenderFns = [
     return _c("div", { staticClass: "panel-heading" }, [
       _c("h6", [_vm._v("Insurance Company Name")])
     ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "button",
+      {
+        staticClass: "close",
+        attrs: {
+          type: "button",
+          "data-dismiss": "modal",
+          "aria-label": "Close"
+        }
+      },
+      [_c("i", { staticClass: "fa fa-times" })]
+    )
   }
 ]
 render._withStripped = true

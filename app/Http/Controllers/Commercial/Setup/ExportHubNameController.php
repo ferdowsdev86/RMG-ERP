@@ -104,7 +104,42 @@ class ExportHubNameController extends Controller
      */
     public function update(Request $request, ExportHubName $exportHubName)
     {
-        //
+        //dd($request->all());  
+        $validator= Validator::make($request->all(),[
+            'name' =>'required'
+    	]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+
+        }
+        $data['type'] = 'error';
+        try {
+            
+            $export_hub_name = ExportHubName::find($request->id);
+            $export_hub_name->hub_name = $request->name;
+            $export_hub_name->updated_by = auth()->user()->id;
+            $export_hub_name->save();
+            $id = $request->id;
+            $this->logFileWrite("Export Hub Name Updated", $id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            $data['value'] = $export_hub_name;
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = 'This Export Hub Name already exists, Please choose another';
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            
+            return response($data);
+        }
     }
 
     /**

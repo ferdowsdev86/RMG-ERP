@@ -7119,6 +7119,80 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "PassBookVolume",
   data: function data() {
@@ -7127,6 +7201,7 @@ __webpack_require__.r(__webpack_exports__);
       filterPageInput: '',
       filterVolumeInput: '',
       dialogDelete: false,
+      dialog: false,
       fields: {
         unit: '',
         page_no: '',
@@ -7253,20 +7328,23 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.page_no = data.page_no;
       this.fieldsEdit.volume_no = data.volume_no;
       this.fieldsEdit.id = data.id;
-      this.fieldsEdit.index = k;
-      $("#editModal").modal('show');
+      this.fieldsEdit.index = k; // $("#editModal").modal('show');
+
+      this.dialog = true;
     },
     update: function update() {
       var _this2 = this;
+
+      this.dialog = false;
 
       try {
         axios.patch('/commercial/setup/passbook_volume/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           // console.log(response.data);
           if (response.data.type === 'success') {
             var k = _this2.fieldsEdit.index;
-            _this2.filteredData[k].unit.hr_unit_name = response.data.value[k].unit.hr_unit_name;
-            _this2.filteredData[k].page_no = response.data.value[k].page_no;
-            _this2.filteredData[k].volume_no = response.data.value[k].volume_no;
+            _this2.filteredData[k].unit.hr_unit_name = response.data.value[0].unit.hr_unit_name;
+            _this2.filteredData[k].page_no = response.data.value[0].page_no;
+            _this2.filteredData[k].volume_no = response.data.value[0].volume_no;
             _this2.fieldsEdit = {
               unit: '',
               page_no: '',
@@ -73483,6 +73561,237 @@ var render = function() {
                       ])
                     ],
                     1
+                  ),
+                  _vm._v(" "),
+                  _c(
+                    "v-row",
+                    { attrs: { justify: "center" } },
+                    [
+                      _c(
+                        "v-dialog",
+                        {
+                          attrs: { persistent: "", "max-width": "500px" },
+                          model: {
+                            value: _vm.dialog,
+                            callback: function($$v) {
+                              _vm.dialog = $$v
+                            },
+                            expression: "dialog"
+                          }
+                        },
+                        [
+                          _c(
+                            "v-card",
+                            [
+                              _c("v-card-title", [
+                                _c("span", { staticClass: "text-h5" }, [
+                                  _vm._v("User Profile")
+                                ])
+                              ]),
+                              _vm._v(" "),
+                              _c(
+                                "v-card-text",
+                                [
+                                  _c(
+                                    "v-container",
+                                    [
+                                      _c(
+                                        "v-row",
+                                        [
+                                          _c(
+                                            "v-col",
+                                            { attrs: { cols: "12" } },
+                                            [
+                                              _c("v-select", {
+                                                attrs: {
+                                                  options: _vm.unit,
+                                                  label: "hr_unit_name",
+                                                  reduce: function(
+                                                    hr_unit_name
+                                                  ) {
+                                                    return hr_unit_name.hr_unit_id
+                                                  },
+                                                  placeholder: "Select Unit"
+                                                },
+                                                scopedSlots: _vm._u([
+                                                  {
+                                                    key: "option.hr_unit_id",
+                                                    fn: function(option) {
+                                                      return [
+                                                        _c(
+                                                          "div",
+                                                          {
+                                                            staticStyle: {
+                                                              display: "flex",
+                                                              "align-items":
+                                                                "baseline"
+                                                            }
+                                                          },
+                                                          [
+                                                            _c("p", [
+                                                              _vm._v(
+                                                                _vm._s(
+                                                                  option.hr_unit_name
+                                                                )
+                                                              )
+                                                            ])
+                                                          ]
+                                                        )
+                                                      ]
+                                                    }
+                                                  }
+                                                ]),
+                                                model: {
+                                                  value: _vm.fieldsEdit.unit,
+                                                  callback: function($$v) {
+                                                    _vm.$set(
+                                                      _vm.fieldsEdit,
+                                                      "unit",
+                                                      $$v
+                                                    )
+                                                  },
+                                                  expression: "fieldsEdit.unit"
+                                                }
+                                              })
+                                            ],
+                                            1
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "v-col",
+                                            {
+                                              attrs: {
+                                                cols: "12",
+                                                sm: "6",
+                                                md: "6"
+                                              }
+                                            },
+                                            [
+                                              _c("v-text-field", {
+                                                attrs: {
+                                                  placeholder: "Enter Page No",
+                                                  label: "*Page No",
+                                                  required: ""
+                                                },
+                                                model: {
+                                                  value: _vm.fieldsEdit.page_no,
+                                                  callback: function($$v) {
+                                                    _vm.$set(
+                                                      _vm.fieldsEdit,
+                                                      "page_no",
+                                                      $$v
+                                                    )
+                                                  },
+                                                  expression:
+                                                    "fieldsEdit.page_no"
+                                                }
+                                              })
+                                            ],
+                                            1
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "v-col",
+                                            {
+                                              attrs: {
+                                                cols: "12",
+                                                sm: "6",
+                                                md: "6"
+                                              }
+                                            },
+                                            [
+                                              _c("v-text-field", {
+                                                attrs: {
+                                                  label: "*Volume No",
+                                                  placeholder:
+                                                    "Enter Volume No*"
+                                                },
+                                                model: {
+                                                  value:
+                                                    _vm.fieldsEdit.volume_no,
+                                                  callback: function($$v) {
+                                                    _vm.$set(
+                                                      _vm.fieldsEdit,
+                                                      "volume_no",
+                                                      $$v
+                                                    )
+                                                  },
+                                                  expression:
+                                                    "fieldsEdit.volume_no"
+                                                }
+                                              })
+                                            ],
+                                            1
+                                          )
+                                        ],
+                                        1
+                                      )
+                                    ],
+                                    1
+                                  ),
+                                  _vm._v(" "),
+                                  _c("small", [
+                                    _vm._v("*indicates required field")
+                                  ])
+                                ],
+                                1
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "v-card-actions",
+                                [
+                                  _c("v-spacer"),
+                                  _vm._v(" "),
+                                  _c(
+                                    "v-btn",
+                                    {
+                                      attrs: {
+                                        color: "blue darken-1",
+                                        text: ""
+                                      },
+                                      on: {
+                                        click: function($event) {
+                                          _vm.dialog = false
+                                        }
+                                      }
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                                            Close\n                                        "
+                                      )
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "v-btn",
+                                    {
+                                      attrs: {
+                                        color: "blue darken-1",
+                                        text: ""
+                                      },
+                                      on: {
+                                        click: function($event) {
+                                          return _vm.update()
+                                        }
+                                      }
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                                            Update\n                                        "
+                                      )
+                                    ]
+                                  )
+                                ],
+                                1
+                              )
+                            ],
+                            1
+                          )
+                        ],
+                        1
+                      )
+                    ],
+                    1
                   )
                 ],
                 1
@@ -73496,184 +73805,6 @@ var render = function() {
           )
         ],
         1
-      ),
-      _vm._v(" "),
-      _c(
-        "div",
-        {
-          staticClass: "modal fade apps-modal",
-          attrs: {
-            id: "editModal",
-            tabindex: "-1",
-            role: "dialog",
-            "aria-labelledby": "appsModalLabel",
-            "aria-hidden": "true",
-            "data-backdrop": "false"
-          }
-        },
-        [
-          _c(
-            "div",
-            {
-              staticClass: "modal-dialog modal-dialog-centered",
-              attrs: { role: "document" }
-            },
-            [
-              _c(
-                "div",
-                {
-                  staticClass: "modal-content",
-                  staticStyle: {
-                    height: "auto",
-                    width: "380px",
-                    left: "40%",
-                    top: "50px",
-                    background: "#fff",
-                    "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
-                    "border-radius": "10px",
-                    "min-height": "100px",
-                    "margin-bottom": "50px"
-                  }
-                },
-                [
-                  _vm._m(1),
-                  _vm._v(" "),
-                  _c("div", { staticClass: "content-area p-4" }, [
-                    _c("h4", { staticClass: "font-weight-bold text-center" }, [
-                      _vm._v("Edit Passbook Volume")
-                    ]),
-                    _vm._v(" "),
-                    _c("hr"),
-                    _vm._v(" "),
-                    _c("div", { staticClass: "row" }, [
-                      _c("div", { staticClass: "col-md-12 ml-auto mr-auto" }, [
-                        _c(
-                          "div",
-                          {
-                            staticClass:
-                              "form-group has-required has-float-label"
-                          },
-                          [
-                            _c("v-select", {
-                              attrs: {
-                                options: _vm.unit,
-                                label: "hr_unit_name",
-                                reduce: function(hr_unit_name) {
-                                  return hr_unit_name.hr_unit_id
-                                },
-                                placeholder: "Select Unit"
-                              },
-                              scopedSlots: _vm._u([
-                                {
-                                  key: "option.hr_unit_id",
-                                  fn: function(option) {
-                                    return [
-                                      _c(
-                                        "div",
-                                        {
-                                          staticStyle: {
-                                            display: "flex",
-                                            "align-items": "baseline"
-                                          }
-                                        },
-                                        [
-                                          _c("p", [
-                                            _vm._v(_vm._s(option.hr_unit_name))
-                                          ])
-                                        ]
-                                      )
-                                    ]
-                                  }
-                                }
-                              ]),
-                              model: {
-                                value: _vm.fieldsEdit.unit,
-                                callback: function($$v) {
-                                  _vm.$set(_vm.fieldsEdit, "unit", $$v)
-                                },
-                                expression: "fieldsEdit.unit"
-                              }
-                            }),
-                            _vm._v(" "),
-                            _c("label", { attrs: { for: "unit" } }, [
-                              _vm._v(" Unit ")
-                            ])
-                          ],
-                          1
-                        )
-                      ])
-                    ]),
-                    _vm._v(" "),
-                    _c("div", { staticClass: "row mt-0" }, [
-                      _c(
-                        "div",
-                        { staticClass: "col-md-6 ml-auto mr-auto" },
-                        [
-                          _c("p", { staticClass: "font-weight-bold mb-2" }),
-                          _vm._v(" "),
-                          _c("v-text-field", {
-                            attrs: {
-                              placeholder: "Enter Page No",
-                              label: "Page No"
-                            },
-                            model: {
-                              value: _vm.fieldsEdit.page_no,
-                              callback: function($$v) {
-                                _vm.$set(_vm.fieldsEdit, "page_no", $$v)
-                              },
-                              expression: "fieldsEdit.page_no"
-                            }
-                          })
-                        ],
-                        1
-                      ),
-                      _vm._v(" "),
-                      _c(
-                        "div",
-                        { staticClass: "col-md-6 ml-auto mr-auto" },
-                        [
-                          _c("p", { staticClass: "font-weight-bold mb-2" }),
-                          _vm._v(" "),
-                          _c("v-text-field", {
-                            attrs: { placeholder: "Enter Volume No" },
-                            model: {
-                              value: _vm.fieldsEdit.volume_no,
-                              callback: function($$v) {
-                                _vm.$set(_vm.fieldsEdit, "volume_no", $$v)
-                              },
-                              expression: "fieldsEdit.volume_no"
-                            }
-                          })
-                        ],
-                        1
-                      )
-                    ]),
-                    _vm._v(" "),
-                    _c("div", { staticClass: "form-group" }, [
-                      _c(
-                        "button",
-                        {
-                          staticClass:
-                            "btn btn-outline-primary btn-sm pull-right",
-                          attrs: { type: "button" },
-                          on: {
-                            click: function($event) {
-                              return _vm.update()
-                            }
-                          }
-                        },
-                        [
-                          _c("i", { staticClass: "fa fa-save" }),
-                          _vm._v(" Update")
-                        ]
-                      )
-                    ])
-                  ])
-                ]
-              )
-            ]
-          )
-        ]
       )
     ])
   ])
@@ -73686,23 +73817,6 @@ var staticRenderFns = [
     return _c("div", { staticClass: "panel-heading" }, [
       _c("h6", [_vm._v("Passbook Volume")])
     ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "button",
-      {
-        staticClass: "close",
-        attrs: {
-          type: "button",
-          "data-dismiss": "modal",
-          "aria-label": "Close"
-        }
-      },
-      [_c("i", { staticClass: "fa fa-times" })]
-    )
   }
 ]
 render._withStripped = true

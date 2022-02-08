@@ -171,6 +171,77 @@
                                             </v-col>
                                             
                                         </v-row>
+                                        <v-row justify="center">
+                                            <v-dialog
+                                            v-model="dialog"
+                                            persistent
+                                            max-width="500px"
+                                            >
+                                            
+                                            <v-card>
+                                                <v-card-title>
+                                                <span class="text-h5">User Profile</span>
+                                                </v-card-title>
+                                                <v-card-text>
+                                                <v-container>
+                                                    <v-row>
+                                                        <v-col cols="12">
+                                                            <v-select v-model="fieldsEdit.unit" :options="unit" label="hr_unit_name" :reduce="hr_unit_name=>hr_unit_name.hr_unit_id" placeholder="Select Unit">
+                                                                <template slot="option.hr_unit_id" slot-scope="option">
+                                                                    <div style="display: flex; align-items: baseline">
+                                                                        <p>{{ option.hr_unit_name }}</p>
+                                                                    </div>
+                                                                </template>
+                                                            </v-select>
+                                                        </v-col>
+                                                        <v-col
+                                                            cols="12"
+                                                            sm="6"
+                                                            md="6"
+                                                        >
+                                                            <v-text-field
+                                                            v-model="fieldsEdit.page_no"
+                                                            placeholder="Enter Page No"
+                                                            label="*Page No"
+                                                            required
+                                                            ></v-text-field>
+                                                        </v-col>
+                                                        <v-col
+                                                            cols="12"
+                                                            sm="6"
+                                                            md="6"
+                                                        >
+                                                            <v-text-field
+                                                            label="*Volume No"
+                                                            v-model="fieldsEdit.volume_no"
+                                                            placeholder="Enter Volume No*"
+                                                            ></v-text-field>
+                                                        </v-col>
+                                                        
+                                                    </v-row>
+                                                </v-container>
+                                                <small>*indicates required field</small>
+                                                </v-card-text>
+                                                <v-card-actions>
+                                                <v-spacer></v-spacer>
+                                                <v-btn
+                                                    color="blue darken-1"
+                                                    text
+                                                    @click="dialog = false"
+                                                >
+                                                    Close
+                                                </v-btn>
+                                                <v-btn
+                                                    color="blue darken-1"
+                                                    text
+                                                    @click="update()"
+                                                >
+                                                    Update
+                                                </v-btn>
+                                                </v-card-actions>
+                                            </v-card>
+                                            </v-dialog>
+                                        </v-row>
                                         
                                         
                                 <!-- </v-container> -->
@@ -225,10 +296,13 @@
                                     </v-tooltip> -->
                                 </div>
                                 <!-- export button -->
+                                
                         </v-app>
                     
                     
                 </div>
+
+                
                 <!-- delete modal -->
                 <!-- <v-dialog v-model="dialogDelete" max-width="500px">
                     <v-card>
@@ -243,7 +317,7 @@
                 </v-dialog> -->
                 <!-- delete modal -->
                 <!-- modal -->
-                    <div class="modal fade apps-modal" id="editModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+                    <!-- <div class="modal fade apps-modal" id="editModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
                         <div class="modal-dialog modal-dialog-centered" role="document">
                             <div class="modal-content" style="height:auto;width: 380px;left: 40%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
@@ -289,7 +363,7 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <!-- Modal -->
             </div>
         </div><!-- /.page-content -->
@@ -304,6 +378,7 @@ export default {
             filterPageInput: '',
             filterVolumeInput: '',
             dialogDelete: false,
+            dialog: false,
             fields:{
                 unit:'',
                 page_no:'',
@@ -412,9 +487,11 @@ export default {
             this.fieldsEdit.volume_no = data.volume_no;
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.index = k;
-            $("#editModal").modal('show');
+            // $("#editModal").modal('show');
+            this.dialog = true;
         },
         update(){
+            this.dialog = false;
             try{
                 axios.patch('/commercial/setup/passbook_volume/'+this.fieldsEdit.id, this.fieldsEdit)
                
@@ -422,9 +499,9 @@ export default {
                         // console.log(response.data);
                         if(response.data.type === 'success'){
                             var k = this.fieldsEdit.index;
-                            this.filteredData[k].unit.hr_unit_name = response.data.value[k].unit.hr_unit_name;
-                            this.filteredData[k].page_no = response.data.value[k].page_no;
-                            this.filteredData[k].volume_no = response.data.value[k].volume_no;
+                            this.filteredData[k].unit.hr_unit_name = response.data.value[0].unit.hr_unit_name;
+                            this.filteredData[k].page_no = response.data.value[0].page_no;
+                            this.filteredData[k].volume_no = response.data.value[0].volume_no;
                             this.fieldsEdit={
                                 unit:'',
                                 page_no:'',

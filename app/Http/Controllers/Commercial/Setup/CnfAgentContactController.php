@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Commercial\Setup;
 use App\Models\Commercial\Setup\CnfAgentContact;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Validator;
+use Validator,DB;
 
 class CnfAgentContactController extends Controller
 {
@@ -16,7 +16,12 @@ class CnfAgentContactController extends Controller
      */
     public function index()
     {
-        //
+        $agent = DB::table('mbmcomm.setup_cnf_agent_master')
+        ->select('id','agent_name')
+        ->get();
+        $cnfAgent = CnfAgentContact::with(['agent'])->orderBy('id', 'desc')->get();
+        // dd($agent);
+        return view('commercial.setup.cnf_agent_contact',compact('agent','cnfAgent'));
     }
 
     /**
@@ -65,6 +70,8 @@ class CnfAgentContactController extends Controller
             $this->logFileWrite("Cnf Agent Contact Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $passBookVolume = CnfAgentContact::with(['agent'])->orderBy('id', 'desc')->first();
+            $data['value'] = $passBookVolume;
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

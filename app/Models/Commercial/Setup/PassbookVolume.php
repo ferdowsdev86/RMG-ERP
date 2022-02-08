@@ -3,6 +3,7 @@
 namespace App\Models\Commercial\Setup;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Hr\Unit;
 
 class PassbookVolume extends Model
 {
@@ -13,4 +14,8 @@ class PassbookVolume extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+    public function unit()
+    {
+        return $this->belongsTo(Unit::class, 'unit_id', 'hr_unit_id');
+    }
 }

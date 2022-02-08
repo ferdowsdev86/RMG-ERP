@@ -17,7 +17,8 @@ class PassbookVolumeController extends Controller
     public function index()
     {
         $unit = collect(unit_by_id())->values();
-        return view('commercial.setup.passbook_volume',compact('unit'));
+        $passBookVolume = PassbookVolume::with(['unit'])->orderBy('id', 'desc')->get();
+        return view('commercial.setup.passbook_volume',compact('unit','passBookVolume'));
     }
 
     /**
@@ -64,6 +65,8 @@ class PassbookVolumeController extends Controller
             $this->logFileWrite("Pass Book Volume Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $passBookVolume = PassbookVolume::with(['unit'])->orderBy('id', 'desc')->first();
+            $data['value'] = $passBookVolume;
             Cache::forget('unit_by_id');
             return response($data);
         } catch (\Exception $e) {

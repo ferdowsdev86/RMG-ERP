@@ -104,7 +104,41 @@ class IncoTermController extends Controller
      */
     public function update(Request $request, IncoTerm $incoTerm)
     {
-        //
+        $validator= Validator::make($request->all(),[
+            'name' =>'required'
+    	]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+
+        }
+        $data['type'] = 'error';
+        try {
+            
+            $inco_term = IncoTerm::find($request->id);
+            $inco_term->name = $request->name;
+            $inco_term->updated_by = auth()->user()->id;
+            $inco_term->save();
+            $id = $request->id;
+            $this->logFileWrite("Inco Term Updated", $id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            $data['value'] = $inco_term;
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = 'This Inco Term already exists, Please choose another';
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            
+            return response($data);
+        }
     }
 
     /**

@@ -91,7 +91,7 @@
                                                             {{ tableData.indexOf(item) +1 }}
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
-                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editAccountType(item, bank_account.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editFromDate(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                                                 <a  class='btn btn-xs btn-danger text-white' @click="deleteAccountType(item, bank_account.indexOf(item))" ><i class="fa fa-trash"></i></a>  
                                                         </template>
                                                         </v-data-table>
@@ -173,19 +173,19 @@
                 </v-dialog> -->
                 <!-- delete modal -->
                 <!-- modal -->
-                    <!-- <div class="modal fade apps-modal" id="editModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+                    <div class="modal fade apps-modal" id="editModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
                         <div class="modal-dialog modal-dialog-centered" role="document">
                             <div class="modal-content" style="height:auto;width: 380px;left: 40%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                                 <div class="content-area p-4">
-                                    <h4 class="font-weight-bold text-center">Edit Account Type</h4>
+                                    <h4 class="font-weight-bold text-center">Edit Btb From Date</h4>
                                     <hr>
                                     <div class="row">
                                         <div class="col-md-12 ml-auto mr-auto">
                                             <p class="font-weight-bold mb-2">  </p>
                                             <v-text-field
-                                                    v-model="fieldsEdit.acc_type_name"
-                                                    placeholder="Enter Bank Account Type"
+                                                    v-model="fieldsEdit.name"
+                                                    placeholder="Enter Btb From Date"
                                                     ></v-text-field>
                                         </div>
                                     </div>
@@ -195,7 +195,7 @@
                                 </div>
                             </div>
                         </div>
-                    </div> -->
+                    </div>
 
                     <!-- Modal -->
             </div>
@@ -214,7 +214,7 @@ export default {
                 name:""
             },
             fieldsEdit:{
-                acc_type_name:"",
+                name:"",
                 id:""
             },
             search:"",
@@ -292,7 +292,37 @@ export default {
                 } catch (e){
                     console.log(e)
                 }
+            },
+        editFromDate(data, k){
+            console.log(data);
+            this.fieldsEdit.name = data.name;
+            this.fieldsEdit.id = data.id;
+            this.fieldsEdit.index = k;
+            $("#editModal").modal('show');
+        },
+        update(){
+            try{
+                axios.patch('/commercial/setup/btb_from_date/'+this.fieldsEdit.id, this.fieldsEdit)
+               
+                .then(response => {
+                        console.log(response.data);
+                        if(response.data.type === 'success'){
+      
+                            var k = this.fieldsEdit.index;
+                            this.filteredData[k].name = response.data.value.name;
+                            this.fieldsEdit={
+                                name:"",
+                                id:""
+                            };
+                            $('.close').click();
+                        }
+                        
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
+                console.log(e)
             }
+        },
 
     }
 };

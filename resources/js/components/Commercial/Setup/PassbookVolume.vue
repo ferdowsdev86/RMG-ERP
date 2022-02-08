@@ -45,24 +45,229 @@
             </div>
             <div class="col-sm-8">
                 <div class="panel panel-info">
-                    <div class="panel-body table-responsive"  style="margin-bottom: 5px;">
-                        <table id="global-datatable" class="table table-bordered  table-hover">
-                            <thead>
-                                <tr>
-                                    <th>SL.</th>
-                                    <th>BTB From Date</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                
-                                
-                            </tbody>
-                        </table>
+                    <v-app>
+                            <v-main>
+                                <!-- <v-container> -->
+                                        <v-row>
+                                            <v-col>
+                                                <!-- <v-card> -->
+                                                    
+                                                    <div class="panel-heading">
+                                                        <v-card-title class="custom-header">
+                                                            Passbook Volume List
+                                                            <v-spacer></v-spacer>
+                                                            <v-text-field class="search-modify"
+                                                                v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
+                                                            ></v-text-field>
+                                                        </v-card-title>
+                                                    </div>
+                    
+                                                    <div class="panel-body ">
+                        
+                                                        <v-data-table
+                                                        :headers="headers"
+                                                        :items="filteredData"
+                                                        :items-per-page="5"
+                                                        :search="search"
+                                                        class="elevation-2"
+                                                        >
 
-                    </div>
+                                                        <template v-slot:header.unit.hr_unit_name="{ header }">
+                                                            {{ header.text }}
+                                                            <v-menu offset-y :close-on-content-click="false">
+                                                            <template v-slot:activator="{ on, attrs }">
+                                                                <v-btn icon v-bind="attrs" v-on="on">
+                                                                <v-icon small :color="filterUnitInput ? '#089bab' : ''">
+                                                                    mdi-filter
+                                                                </v-icon>
+                                                                </v-btn>
+                                                            </template>
+                                                            <div style="background-color: white; width: 280px">
+                                                                <v-text-field
+                                                                v-model="filterUnitInput"
+                                                                autofocus
+                                                                class="pa-4"
+                                                                type="text"
+                                                                label="Enter the search term"
+                                                                ></v-text-field>
+                                                                <v-btn
+                                                                @click="filterUnitInput = ''"
+                                                                small
+                                                                text
+                                                                color="primary"
+                                                                class="ml-2 mb-2"
+                                                                >Clean</v-btn>
+                                                            </div>
+                                                            </v-menu>
+                                                        </template>
+
+                                                        <template v-slot:header.page_no="{ header }">
+                                                            {{ header.text }}
+                                                            <v-menu offset-y :close-on-content-click="false">
+                                                            <template v-slot:activator="{ on, attrs }">
+                                                                <v-btn icon v-bind="attrs" v-on="on">
+                                                                <v-icon small :color="filterPageInput ? '#089bab' : ''">
+                                                                    mdi-filter
+                                                                </v-icon>
+                                                                </v-btn>
+                                                            </template>
+                                                            <div style="background-color: white; width: 280px">
+                                                                <v-text-field
+                                                                v-model="filterPageInput"
+                                                                autofocus
+                                                                class="pa-4"
+                                                                type="text"
+                                                                label="Enter the search term"
+                                                                ></v-text-field>
+                                                                <v-btn
+                                                                @click="filterPageInput = ''"
+                                                                small
+                                                                text
+                                                                color="primary"
+                                                                class="ml-2 mb-2"
+                                                                >Clean</v-btn>
+                                                            </div>
+                                                            </v-menu>
+                                                        </template>
+                                                        <template v-slot:header.volume_no="{ header }">
+                                                            {{ header.text }}
+                                                            <v-menu offset-y :close-on-content-click="false">
+                                                            <template v-slot:activator="{ on, attrs }">
+                                                                <v-btn icon v-bind="attrs" v-on="on">
+                                                                <v-icon small :color="filterVolumeInput ? '#089bab' : ''">
+                                                                    mdi-filter
+                                                                </v-icon>
+                                                                </v-btn>
+                                                            </template>
+                                                            <div style="background-color: white; width: 200px">
+                                                                <v-text-field
+                                                                v-model="filterVolumeInput"
+                                                                autofocus
+                                                                class="pa-4"
+                                                                type="text"
+                                                                label="Enter the search term"
+                                                                ></v-text-field>
+                                                                <v-btn
+                                                                @click="filterVolumeInput = ''"
+                                                                small
+                                                                text
+                                                                color="primary"
+                                                                class="ml-2 mb-2"
+                                                                >Clean</v-btn>
+                                                            </div>
+                                                            </v-menu>
+                                                        </template>
+                                                        <template #item.index="{ item }">
+                                                            {{ tableData.indexOf(item) +1 }}
+                                                        </template>
+                                                        <template v-slot:item.actions="{ item }">
+                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editAccountType(item, bank_account.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteAccountType(item, bank_account.indexOf(item))" ><i class="fa fa-trash"></i></a>  
+                                                        </template>
+                                                        </v-data-table>
+                                                    </div>
+                                                    
+                                                <!-- </v-card> -->
+                                            </v-col>
+                                            
+                                        </v-row>
+                                        
+                                        
+                                <!-- </v-container> -->
+                            </v-main>
+                            <!-- export button -->
+                                <div class="table-footer-prepend d-flex pl-2 align-center">
+                                    <!-- <v-tooltip bottom>
+                                        <template v-slot:activator="{ on }">
+                                        
+                                        <v-btn small
+                                                class="ma-1"
+                                                color="#089bab"
+                                                v-on="on"
+                                                
+                                            >
+                                                
+                                            <i class="las la-print"></i>
+                                        </v-btn>
+                                        </template>
+                                        <span>Print</span>
+                                    </v-tooltip>
+                                    <v-tooltip bottom>
+                                        <template v-slot:activator="{ on }">
+                                        
+                                        <v-btn small
+                                                class="ma-1"
+                                                color="red"
+                                                v-on="on"
+                                                
+                                            >
+                                                
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </v-btn>
+                                        </template>
+                                        <span>Excell</span>
+                                    </v-tooltip>
+                                    <v-tooltip bottom>
+                                        <template v-slot:activator="{ on }">
+                                        
+                                        <v-btn small
+                                                class="ma-1"
+                                                color="green"
+                                                v-on="on"
+                                                
+                                            >
+                                                
+                                            
+                                            <i class="las la-file-csv"></i>
+                                        </v-btn>
+                                        </template>
+                                        <span>CSV</span>
+                                    </v-tooltip> -->
+                                </div>
+                                <!-- export button -->
+                        </v-app>
+                    
                     
                 </div>
+                <!-- delete modal -->
+                <!-- <v-dialog v-model="dialogDelete" max-width="500px">
+                    <v-card>
+                        <v-card-title class="text-h5">Are you sure you want to delete {{fieldsEdit.acc_type_name}}?</v-card-title>
+                        <v-card-actions>
+                        <v-spacer></v-spacer>
+                        <v-btn color="blue darken-1" text @click="closeDelete">Cancel</v-btn>
+                        <v-btn color="blue darken-1" text @click="deleteConfirm">OK</v-btn>
+                        <v-spacer></v-spacer>
+                        </v-card-actions>
+                    </v-card>
+                </v-dialog> -->
+                <!-- delete modal -->
+                <!-- modal -->
+                    <!-- <div class="modal fade apps-modal" id="editModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+                        <div class="modal-dialog modal-dialog-centered" role="document">
+                            <div class="modal-content" style="height:auto;width: 380px;left: 40%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                                <div class="content-area p-4">
+                                    <h4 class="font-weight-bold text-center">Edit Account Type</h4>
+                                    <hr>
+                                    <div class="row">
+                                        <div class="col-md-12 ml-auto mr-auto">
+                                            <p class="font-weight-bold mb-2">  </p>
+                                            <v-text-field
+                                                    v-model="fieldsEdit.acc_type_name"
+                                                    placeholder="Enter Bank Account Type"
+                                                    ></v-text-field>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <button type="button" class="btn btn-outline-primary btn-sm pull-right" @click="update()"><i class="fa fa-save"></i> Update</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div> -->
+
+                    <!-- Modal -->
             </div>
         </div><!-- /.page-content -->
 </template>
@@ -72,26 +277,97 @@ export default {
     name: "PassBookVolume",
     data() {
         return {
+            filterUnitInput: '',
+            filterPageInput: '',
+            filterVolumeInput: '',
+            dialogDelete: false,
             fields:{
                 unit:'',
                 page_no:'',
                 volume_no:''
-            }
+            },
+            fieldsEdit:{
+                acc_type_name:"",
+                id:""
+            },
+            search:"",
+            headers: [
+                {
+                    text: 'SL',
+                    align: 'center',
+                    sortable: false,
+                    value: 'index',
+                    width: '7%',
+                    divider: true,
+                    class: 'custom-header'
+
+                },
+                { text: 'Unit', value: 'unit.hr_unit_name', align: 'center', width: '38%',filterable: true ,divider: true},
+                { text: 'Page No', value: 'page_no', align: 'center', width: '20%',sortable: false, divider: true},
+                { text: 'Vol No', value: 'volume_no', align: 'center', width: '20%',sortable: false,divider: true},
+                { text: 'Actions', value: 'actions',width: '15%',align: 'center', sortable: false ,divider: true},
+                
+                
+                
+            ],
+            tableData:[]
         };
     },
-
+    props: ['unit','dbdata'],
     mounted() {
-        console.log("hoi");
+        // console.log('hi');
     },
-    props: ['unit'],
+    created() {
+            this.tableData = this.dbdata;
+            // console.log(this.tableData);
+
+        },
+    computed: {
+        filteredData() {
+
+            let conditions = [];
+            
+            
+            if (this.filterUnitInput) {
+                conditions.push(this.filterUnit);
+            }
+            if (this.filterPageInput) {
+                conditions.push(this.filterPage);
+            }
+            if (this.filterVolumeInput) {
+                conditions.push(this.filterVolume);
+            }
+            
+            
+            if (conditions.length > 0) {
+                return this.tableData.filter((data) => {
+                    return conditions.every((condition) => {
+                        return condition(data);
+                    })
+                })
+            } 
+
+            return this.tableData;
+        }
+    },
     methods: {
+        filterUnit(item) {
+            return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
+        },
+        filterPage(item) {
+            return item.page_no.toLowerCase().includes(this.filterPageInput.toLowerCase());
+        },
+        filterVolume(item) {
+            return item.volume_no.toLowerCase().includes(this.filterVolumeInput.toLowerCase());
+        },
        save(){
             try{
                 axios.post('/commercial/setup/passbook_volume', this.fields)
                
                 .then(response => {
-                       
+                        //    console.log(response.data);
                         if(response.data.type === 'success'){
+                            this.filteredData.unshift(response.data.value)
                             this.fields={
                                 unit:'',
                                 page_no:'',

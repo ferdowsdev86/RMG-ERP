@@ -16,12 +16,8 @@ class CnfAgentController extends Controller
      */
     public function index()
     {
-        $agent = DB::table('mbmcomm.setup_cnf_agent_master')
-        ->select('id','agent_name')
-        ->get();
-        $country = collect(country_by_id())->values();
-        // dd($agent,$country);
-        return view('commercial.setup.cnf_agent',compact('agent'));
+        $cnfAgent = CnfAgent::orderBy('id', 'desc')->get();
+        return view('commercial.setup.cnf_agent',compact('cnfAgent'));
     }
 
     /**
@@ -66,6 +62,7 @@ class CnfAgentController extends Controller
             $this->logFileWrite("Cnf Agent Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $data['value'] = $cnf_agent;
             return response($data);
         } catch (\Exception $e) {
             $errorCode = $e->errorInfo[1];

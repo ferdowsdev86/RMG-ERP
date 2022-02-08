@@ -69,7 +69,8 @@ class BuyerAddressController extends Controller
             $this->logFileWrite("Buyer Address Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
-            $data['value'] = $buyer_address;
+            $buyerAddress = BuyerAddress::with(['buyer', 'country'])->orderBy('id', 'desc')->first();
+            $data['value'] = $buyerAddress;
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

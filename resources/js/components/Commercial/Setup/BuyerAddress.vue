@@ -75,26 +75,26 @@
                                                         class="elevation-2"
                                                         >
 
-                                                        <!-- <template v-slot:header.courier_service_name="{ header }">
+                                                        <template v-slot:header.buyer.b_name="{ header }">
                                                             {{ header.text }}
                                                             <v-menu offset-y :close-on-content-click="false">
                                                             <template v-slot:activator="{ on, attrs }">
                                                                 <v-btn icon v-bind="attrs" v-on="on">
-                                                                <v-icon small :color="filterInput ? '#089bab' : ''">
+                                                                <v-icon small :color="filterBuyerInput ? '#089bab' : ''">
                                                                     mdi-filter
                                                                 </v-icon>
                                                                 </v-btn>
                                                             </template>
                                                             <div style="background-color: white; width: 280px">
                                                                 <v-text-field
-                                                                v-model="filterInput"
+                                                                v-model="filterBuyerInput"
                                                                 autofocus
                                                                 class="pa-4"
                                                                 type="text"
                                                                 label="Enter the search term"
                                                                 ></v-text-field>
                                                                 <v-btn
-                                                                @click="filterInput = ''"
+                                                                @click="filterBuyerInput = ''"
                                                                 small
                                                                 text
                                                                 color="primary"
@@ -102,7 +102,7 @@
                                                                 >Clean</v-btn>
                                                             </div>
                                                             </v-menu>
-                                                        </template> -->
+                                                        </template>
 
                                                         <template v-slot:header.country.cnt_name="{ header }">
                                                             {{ header.text }}
@@ -280,6 +280,7 @@ export default {
     name: "BankType",
     data() {
         return {
+            filterBuyerInput: '',
             filterCountryInput: '',
             filterAddressInput: '',
             dialogDelete: false,
@@ -299,13 +300,13 @@ export default {
                     align: 'center',
                     sortable: false,
                     value: 'index',
-                    width: '10%',
+                    width: '7%',
                     divider: true,
                     class: 'custom-header'
 
                 },
-                { text: 'Buyer', value: 'buyer.b_name', align: 'center', width: '30%',filterable: true ,divider: true},
-                { text: 'Country', value: 'country.cnt_name', align: 'center', width: '20%',filterable: true ,divider: true},
+                { text: 'Buyer', value: 'buyer.b_name', align: 'center', width: '20%',filterable: true ,divider: true},
+                { text: 'Country', value: 'country.cnt_name', align: 'center', width: '23%',filterable: true ,divider: true},
                 { text: 'Address', value: 'address', align: 'center', width: '25%',filterable: true ,divider: true},
                 { text: 'Actions', value: 'actions',width: '25%',align: 'center', sortable: false ,divider: true},
                 
@@ -330,6 +331,9 @@ export default {
             let conditions = [];
             
             
+            if (this.filterBuyerInput) {
+                conditions.push(this.filterBuyer);
+            }
             if (this.filterCountryInput) {
                 conditions.push(this.filterCountry);
             }
@@ -350,9 +354,9 @@ export default {
         }
     },
     methods: {
-        // filterCourierShortName(item) {
-        //     return item.short_name.toLowerCase().includes(this.filterShortName.toLowerCase());
-        // },
+        filterBuyer(item) {
+            return item.buyer.b_name.toLowerCase().includes(this.filterBuyerInput.toLowerCase());
+        },
         filterCountry(item) {
             return item.country.cnt_name.toLowerCase().includes(this.filterCountryInput.toLowerCase());
         },
@@ -364,8 +368,9 @@ export default {
                 axios.post('/commercial/setup/buyer_address', this.fields)
                
                 .then(response => {
-                       this.filteredData.unshift(response.data.value)
+                    //    console.log(response.data);
                         if(response.data.type === 'success'){
+                            this.filteredData.unshift(response.data.value)
                             this.fields={
                                 buyer:'',
                                 country:'',

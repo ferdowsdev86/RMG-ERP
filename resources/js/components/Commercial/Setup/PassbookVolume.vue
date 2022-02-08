@@ -204,8 +204,9 @@
                                                             <v-text-field
                                                             v-model="fieldsEdit.page_no"
                                                             placeholder="Enter Page No"
-                                                            label="*Page No"
-                                                            required
+                                                            label="Page No"
+                                                            class="v-text-custom-font"
+                                                            
                                                             ></v-text-field>
                                                         </v-col>
                                                         <v-col
@@ -214,10 +215,10 @@
                                                             md="6"
                                                         >
                                                             <v-text-field
-                                                            label="*Volume No"
+                                                            label="Volume No"
                                                             v-model="fieldsEdit.volume_no"
                                                             placeholder="Enter Volume No"
-                                                            class="custom-font-size"
+                                                            class="v-text-custom-font"
                                                             ></v-text-field>
                                                         </v-col>
                                                         
@@ -525,23 +526,3 @@ export default {
 };
 </script>
 
-<style scoped>
-.modal-card-title{
-    border-bottom: 1px solid #c3e1e4;
-}
-
-.modal-h4{
-    color:#089bab;
-}
-.required-indicator-color{
-     color:red;
-}
-.card-padding{
-    
-    padding: 0 15px 0px !important;
-
-}
-
-
-
-</style>

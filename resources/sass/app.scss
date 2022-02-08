@@ -45,6 +45,11 @@
 
 .v-input--is-focused .v-input__slot  .primary--text{
     color:rgb(8 155 171) !important;
+    font-size: 20px !important;
+}
+
+.v-input__control .v-input__slot .v-text-field__slot .v-label v-label{
+    font-size: 30px !important;
 }
 
 .modal-card-title{

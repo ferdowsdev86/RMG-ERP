@@ -161,7 +161,7 @@
                                                             {{ tableData.indexOf(item) +1 }}
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
-                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editAccountType(item, bank_account.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editPassBookVolume(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                                                 <a  class='btn btn-xs btn-danger text-white' @click="deleteAccountType(item, bank_account.indexOf(item))" ><i class="fa fa-trash"></i></a>  
                                                         </template>
                                                         </v-data-table>
@@ -243,19 +243,43 @@
                 </v-dialog> -->
                 <!-- delete modal -->
                 <!-- modal -->
-                    <!-- <div class="modal fade apps-modal" id="editModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+                    <div class="modal fade apps-modal" id="editModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
                         <div class="modal-dialog modal-dialog-centered" role="document">
                             <div class="modal-content" style="height:auto;width: 380px;left: 40%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                                 <div class="content-area p-4">
-                                    <h4 class="font-weight-bold text-center">Edit Account Type</h4>
+                                    <h4 class="font-weight-bold text-center">Edit Passbook Volume</h4>
                                     <hr>
                                     <div class="row">
                                         <div class="col-md-12 ml-auto mr-auto">
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select v-model="fieldsEdit.unit" :options="unit" label="hr_unit_name" :reduce="hr_unit_name=>hr_unit_name.hr_unit_id" placeholder="Select Unit">
+                                                    <template slot="option.hr_unit_id" slot-scope="option">
+                                                        <div style="display: flex; align-items: baseline">
+                                                            <p>{{ option.hr_unit_name }}</p>
+                                                        </div>
+                                                    </template>
+                                                </v-select>
+                                                <label for="unit" > Unit </label>
+                                            </div>
+                                                   
+                                        </div>
+                                    </div>
+                                    <div class="row mt-0">
+                                        <div class="col-md-6 ml-auto mr-auto">
                                             <p class="font-weight-bold mb-2">  </p>
                                             <v-text-field
-                                                    v-model="fieldsEdit.acc_type_name"
-                                                    placeholder="Enter Bank Account Type"
+                                                    v-model="fieldsEdit.page_no"
+                                                    placeholder="Enter Page No"
+                                                    label="Page No"
+                                                    ></v-text-field>
+                                                   
+                                        </div>
+                                        <div class="col-md-6 ml-auto mr-auto">
+                                            <p class="font-weight-bold mb-2">  </p>
+                                                    <v-text-field
+                                                    v-model="fieldsEdit.volume_no"
+                                                    placeholder="Enter Volume No"
                                                     ></v-text-field>
                                         </div>
                                     </div>
@@ -265,8 +289,7 @@
                                 </div>
                             </div>
                         </div>
-                    </div> -->
-
+                    </div>
                     <!-- Modal -->
             </div>
         </div><!-- /.page-content -->
@@ -287,7 +310,9 @@ export default {
                 volume_no:''
             },
             fieldsEdit:{
-                acc_type_name:"",
+                unit:'',
+                page_no:'',
+                volume_no:'',
                 id:""
             },
             search:"",
@@ -360,12 +385,12 @@ export default {
         filterVolume(item) {
             return item.volume_no.toLowerCase().includes(this.filterVolumeInput.toLowerCase());
         },
-       save(){
+        save(){
             try{
                 axios.post('/commercial/setup/passbook_volume', this.fields)
-               
+                
                 .then(response => {
-                        //    console.log(response.data);
+                           console.log(response.data);
                         if(response.data.type === 'success'){
                             this.filteredData.unshift(response.data.value)
                             this.fields={
@@ -374,6 +399,41 @@ export default {
                                 volume_no:''
                             };
                         }
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
+                console.log(e)
+            }
+            },
+        editPassBookVolume(data, k){
+            this.fieldsEdit.unit = this.unit.find(item => item.value === parseInt(data.unit_id))
+            this.fieldsEdit.unit = parseInt(data.unit_id)
+            this.fieldsEdit.page_no = data.page_no;
+            this.fieldsEdit.volume_no = data.volume_no;
+            this.fieldsEdit.id = data.id;
+            this.fieldsEdit.index = k;
+            $("#editModal").modal('show');
+        },
+        update(){
+            try{
+                axios.patch('/commercial/setup/passbook_volume/'+this.fieldsEdit.id, this.fieldsEdit)
+               
+                .then(response => {
+                        // console.log(response.data);
+                        if(response.data.type === 'success'){
+                            var k = this.fieldsEdit.index;
+                            this.filteredData[k].unit.hr_unit_name = response.data.value[k].unit.hr_unit_name;
+                            this.filteredData[k].page_no = response.data.value[k].page_no;
+                            this.filteredData[k].volume_no = response.data.value[k].volume_no;
+                            this.fieldsEdit={
+                                unit:'',
+                                page_no:'',
+                                volume_no:'',
+                                id:""
+                            };
+                            $('.close').click();
+                        }
+                        
                         $.notify(response.data.message, response.data.type);
                     })
             } catch (e){

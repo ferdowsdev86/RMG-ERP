@@ -111,7 +111,47 @@ class PassbookVolumeController extends Controller
      */
     public function update(Request $request, PassbookVolume $passbookVolume)
     {
-        //
+        // dd($request->all());
+        $validator= Validator::make($request->all(),[
+            'unit' => 'required',
+            'page_no' => 'required',
+            'volume_no' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+
+        }
+        $data['type'] = 'error';
+        try {
+            
+            $pass_book_volume = PassbookVolume::find($request->id);
+            $pass_book_volume->unit_id = $request->unit;
+            $pass_book_volume->page_no = $request->page_no;
+            $pass_book_volume->volume_no = $request->volume_no;
+            $pass_book_volume->updated_by = auth()->user()->id;
+            $pass_book_volume->save();
+            $id = $request->id;
+            $this->logFileWrite("Passbook volume Updated", $id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            $passBookVolume = PassbookVolume::with(['unit'])->where('id',$request->id)->get();
+            $data['value'] = $passBookVolume;
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = $e->errorInfo[2];
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            
+            return response($data);
+        }
     }
 
     /**

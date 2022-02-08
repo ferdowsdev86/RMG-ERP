@@ -69,7 +69,7 @@
                                                         :items="filteredData"
                                                         :items-per-page="5"
                                                         :search="search"
-                                                        class="elevation-2"
+                                                        class="elevation-1"
                                                         >
 
                                                         <template v-slot:header.unit.hr_unit_name="{ header }">
@@ -179,10 +179,12 @@
                                             >
                                             
                                             <v-card>
-                                                <v-card-title>
-                                                <span class="text-h5">User Profile</span>
+                                                
+                                                <v-card-title class="modal-card-title">
+                                                <h6 class="font-weight-bold modal-h4 text-center">Edit Passbook Volume</h6>
                                                 </v-card-title>
-                                                <v-card-text>
+                                               
+                                                <v-card-text class="card-padding">
                                                 <v-container>
                                                     <v-row>
                                                         <v-col cols="12">
@@ -214,13 +216,14 @@
                                                             <v-text-field
                                                             label="*Volume No"
                                                             v-model="fieldsEdit.volume_no"
-                                                            placeholder="Enter Volume No*"
+                                                            placeholder="Enter Volume No"
+                                                            class="custom-font-size"
                                                             ></v-text-field>
                                                         </v-col>
                                                         
                                                     </v-row>
                                                 </v-container>
-                                                <small>*indicates required field</small>
+                                                <small class="required-indicator-color">*indicates required field</small>
                                                 </v-card-text>
                                                 <v-card-actions>
                                                 <v-spacer></v-spacer>
@@ -521,3 +524,24 @@ export default {
     }
 };
 </script>
+
+<style scoped>
+.modal-card-title{
+    border-bottom: 1px solid #c3e1e4;
+}
+
+.modal-h4{
+    color:#089bab;
+}
+.required-indicator-color{
+     color:red;
+}
+.card-padding{
+    
+    padding: 0 15px 0px !important;
+
+}
+
+
+
+</style>

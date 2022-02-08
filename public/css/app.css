@@ -10974,3 +10974,19 @@ a.text-dark:focus {
   color: #089bab !important;
 }
 
+.modal-card-title {
+  border-bottom: 1px solid #c3e1e4;
+}
+
+.modal-h4 {
+  color: #089bab;
+}
+
+.required-indicator-color {
+  color: red;
+}
+
+.card-padding {
+  padding: 0 15px 0px !important;
+}
+

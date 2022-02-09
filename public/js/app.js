@@ -2971,21 +2971,74 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "BankType",
+  name: "BuyerAddress",
   data: function data() {
     return {
       filterBuyerInput: '',
       filterCountryInput: '',
       filterAddressInput: '',
       dialogDelete: false,
+      dialog: false,
       fields: {
         buyer: '',
         country: '',
         address: ''
       },
       fieldsEdit: {
-        acc_type_name: "",
+        buyer: '',
+        country: '',
+        address: '',
         id: ""
       },
       search: "",
@@ -3094,12 +3147,40 @@ __webpack_require__.r(__webpack_exports__);
         console.log(e);
       }
     },
-    deleteTel: function deleteTel(id) {
+    editBuyerAddress: function editBuyerAddress(data, k) {
+      // console.log(data);
+      this.fieldsEdit.buyer = data.buyer.b_id;
+      this.fieldsEdit.country = data.country.cnt_id;
+      this.fieldsEdit.address = data.address;
+      this.fieldsEdit.id = data.id;
+      this.fieldsEdit.index = k; // $("#editModal").modal('show');
+
+      this.dialog = true;
+    },
+    update: function update() {
       var _this2 = this;
 
       try {
-        axios["delete"]("/api/tel/".concat(id)).then(function (res) {
-          return _this2.fetchAll();
+        axios.patch('/commercial/setup/buyer_address/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+          // console.log(response.data);
+          if (response.data.type === 'success') {
+            var k = _this2.fieldsEdit.index; // console.log(this.filteredData[k]);
+
+            _this2.filteredData[k].buyer.b_id = response.data.value[0].buyer.b_id;
+            _this2.filteredData[k].buyer.b_name = response.data.value[0].buyer.b_name;
+            _this2.filteredData[k].country.cnt_id = response.data.value[0].country.cnt_id;
+            _this2.filteredData[k].country.cnt_name = response.data.value[0].country.cnt_name;
+            _this2.filteredData[k].address = response.data.value[0].address;
+            _this2.fieldsEdit = {
+              buyer: '',
+              country: '',
+              address: '',
+              id: ""
+            };
+            _this2.dialog = false;
+          }
+
+          $.notify(response.data.message, response.data.type);
         });
       } catch (e) {
         console.log(e);
@@ -7325,10 +7406,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     editPassBookVolume: function editPassBookVolume(data, k) {
-      this.fieldsEdit.unit = this.unit.find(function (item) {
-        return item.value === parseInt(data.unit_id);
-      });
-      this.fieldsEdit.unit = parseInt(data.unit_id);
+      this.fieldsEdit.unit = data.unit.hr_unit_id;
       this.fieldsEdit.page_no = data.page_no;
       this.fieldsEdit.volume_no = data.volume_no;
       this.fieldsEdit.id = data.id;
@@ -7339,13 +7417,11 @@ __webpack_require__.r(__webpack_exports__);
     update: function update() {
       var _this2 = this;
 
-      this.dialog = false;
-
       try {
         axios.patch('/commercial/setup/passbook_volume/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
-          // console.log(response.data);
           if (response.data.type === 'success') {
             var k = _this2.fieldsEdit.index;
+            _this2.filteredData[k].unit.hr_unit_id = response.data.value[0].unit.hr_unit_id;
             _this2.filteredData[k].unit.hr_unit_name = response.data.value[0].unit.hr_unit_name;
             _this2.filteredData[k].page_no = response.data.value[0].page_no;
             _this2.filteredData[k].volume_no = response.data.value[0].volume_no;
@@ -7355,7 +7431,7 @@ __webpack_require__.r(__webpack_exports__);
               volume_no: '',
               id: ""
             };
-            $('.close').click();
+            _this2.dialog = false;
           }
 
           $.notify(response.data.message, response.data.type);
@@ -66989,9 +67065,9 @@ var render = function() {
                                           attrs: { type: "button" },
                                           on: {
                                             click: function($event) {
-                                              _vm.editAccountType(
+                                              _vm.editBuyerAddress(
                                                 item,
-                                                _vm.bank_account.indexOf(item)
+                                                _vm.tableData.indexOf(item)
                                               )
                                             }
                                           }
@@ -67033,6 +67109,272 @@ var render = function() {
                           1
                         )
                       ])
+                    ],
+                    1
+                  ),
+                  _vm._v(" "),
+                  _c(
+                    "v-row",
+                    { attrs: { justify: "center" } },
+                    [
+                      _c(
+                        "v-dialog",
+                        {
+                          attrs: { persistent: "", "max-width": "500px" },
+                          model: {
+                            value: _vm.dialog,
+                            callback: function($$v) {
+                              _vm.dialog = $$v
+                            },
+                            expression: "dialog"
+                          }
+                        },
+                        [
+                          _c(
+                            "v-card",
+                            [
+                              _c(
+                                "v-card-title",
+                                { staticClass: "modal-card-title" },
+                                [
+                                  _c(
+                                    "h6",
+                                    {
+                                      staticClass:
+                                        "font-weight-bold modal-h4 text-center"
+                                    },
+                                    [_vm._v("Edit Buyer Address")]
+                                  )
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "v-card-text",
+                                { staticClass: "card-padding" },
+                                [
+                                  _c(
+                                    "v-container",
+                                    [
+                                      _c(
+                                        "v-row",
+                                        [
+                                          _c(
+                                            "v-col",
+                                            { attrs: { cols: "12" } },
+                                            [
+                                              _c("v-select", {
+                                                attrs: {
+                                                  options: _vm.buyer,
+                                                  label: "b_name",
+                                                  reduce: function(b_name) {
+                                                    return b_name.b_id
+                                                  },
+                                                  placeholder: "Select Buyer"
+                                                },
+                                                scopedSlots: _vm._u([
+                                                  {
+                                                    key: "option.b_id",
+                                                    fn: function(option) {
+                                                      return [
+                                                        _c(
+                                                          "div",
+                                                          {
+                                                            staticStyle: {
+                                                              display: "flex",
+                                                              "align-items":
+                                                                "baseline"
+                                                            }
+                                                          },
+                                                          [
+                                                            _c("p", [
+                                                              _vm._v(
+                                                                _vm._s(
+                                                                  option.b_name
+                                                                )
+                                                              )
+                                                            ])
+                                                          ]
+                                                        )
+                                                      ]
+                                                    }
+                                                  }
+                                                ]),
+                                                model: {
+                                                  value: _vm.fieldsEdit.buyer,
+                                                  callback: function($$v) {
+                                                    _vm.$set(
+                                                      _vm.fieldsEdit,
+                                                      "buyer",
+                                                      $$v
+                                                    )
+                                                  },
+                                                  expression: "fieldsEdit.buyer"
+                                                }
+                                              })
+                                            ],
+                                            1
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "v-col",
+                                            { attrs: { cols: "12" } },
+                                            [
+                                              _c("v-select", {
+                                                attrs: {
+                                                  options: _vm.country,
+                                                  label: "cnt_name",
+                                                  reduce: function(cnt_name) {
+                                                    return cnt_name.cnt_id
+                                                  },
+                                                  placeholder: "Select Country"
+                                                },
+                                                scopedSlots: _vm._u([
+                                                  {
+                                                    key: "option.cnt_id",
+                                                    fn: function(option) {
+                                                      return [
+                                                        _c(
+                                                          "div",
+                                                          {
+                                                            staticStyle: {
+                                                              display: "flex",
+                                                              "align-items":
+                                                                "baseline"
+                                                            }
+                                                          },
+                                                          [
+                                                            _c("p", [
+                                                              _vm._v(
+                                                                _vm._s(
+                                                                  option.cnt_name
+                                                                )
+                                                              )
+                                                            ])
+                                                          ]
+                                                        )
+                                                      ]
+                                                    }
+                                                  }
+                                                ]),
+                                                model: {
+                                                  value: _vm.fieldsEdit.country,
+                                                  callback: function($$v) {
+                                                    _vm.$set(
+                                                      _vm.fieldsEdit,
+                                                      "country",
+                                                      $$v
+                                                    )
+                                                  },
+                                                  expression:
+                                                    "fieldsEdit.country"
+                                                }
+                                              })
+                                            ],
+                                            1
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "v-col",
+                                            {
+                                              attrs: {
+                                                cols: "12",
+                                                sm: "12",
+                                                md: "12"
+                                              }
+                                            },
+                                            [
+                                              _c("v-text-field", {
+                                                staticClass:
+                                                  "v-text-custom-font",
+                                                attrs: {
+                                                  placeholder: "Enter Page No",
+                                                  label: "Page No"
+                                                },
+                                                model: {
+                                                  value: _vm.fieldsEdit.address,
+                                                  callback: function($$v) {
+                                                    _vm.$set(
+                                                      _vm.fieldsEdit,
+                                                      "address",
+                                                      $$v
+                                                    )
+                                                  },
+                                                  expression:
+                                                    "fieldsEdit.address"
+                                                }
+                                              })
+                                            ],
+                                            1
+                                          )
+                                        ],
+                                        1
+                                      )
+                                    ],
+                                    1
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "small",
+                                    { staticClass: "required-indicator-color" },
+                                    [_vm._v("*indicates required field")]
+                                  )
+                                ],
+                                1
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "v-card-actions",
+                                [
+                                  _c("v-spacer"),
+                                  _vm._v(" "),
+                                  _c(
+                                    "v-btn",
+                                    {
+                                      attrs: {
+                                        color: "blue darken-1",
+                                        text: ""
+                                      },
+                                      on: {
+                                        click: function($event) {
+                                          _vm.dialog = false
+                                        }
+                                      }
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                                            Close\n                                        "
+                                      )
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "v-btn",
+                                    {
+                                      attrs: {
+                                        color: "blue darken-1",
+                                        text: ""
+                                      },
+                                      on: {
+                                        click: function($event) {
+                                          return _vm.update()
+                                        }
+                                      }
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                                            Update\n                                        "
+                                      )
+                                    ]
+                                  )
+                                ],
+                                1
+                              )
+                            ],
+                            1
+                          )
+                        ],
+                        1
+                      )
                     ],
                     1
                   )

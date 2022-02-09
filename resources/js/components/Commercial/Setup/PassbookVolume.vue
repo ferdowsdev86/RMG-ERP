@@ -485,8 +485,7 @@ export default {
             }
             },
         editPassBookVolume(data, k){
-            this.fieldsEdit.unit = this.unit.find(item => item.value === parseInt(data.unit_id))
-            this.fieldsEdit.unit = parseInt(data.unit_id)
+            this.fieldsEdit.unit = data.unit.hr_unit_id
             this.fieldsEdit.page_no = data.page_no;
             this.fieldsEdit.volume_no = data.volume_no;
             this.fieldsEdit.id = data.id;
@@ -495,14 +494,14 @@ export default {
             this.dialog = true;
         },
         update(){
-            this.dialog = false;
+            
             try{
                 axios.patch('/commercial/setup/passbook_volume/'+this.fieldsEdit.id, this.fieldsEdit)
                
                 .then(response => {
-                        // console.log(response.data);
                         if(response.data.type === 'success'){
                             var k = this.fieldsEdit.index;
+                            this.filteredData[k].unit.hr_unit_id = response.data.value[0].unit.hr_unit_id;
                             this.filteredData[k].unit.hr_unit_name = response.data.value[0].unit.hr_unit_name;
                             this.filteredData[k].page_no = response.data.value[0].page_no;
                             this.filteredData[k].volume_no = response.data.value[0].volume_no;
@@ -512,7 +511,7 @@ export default {
                                 volume_no:'',
                                 id:""
                             };
-                            $('.close').click();
+                            this.dialog = false;
                         }
                         
                         $.notify(response.data.message, response.data.type);

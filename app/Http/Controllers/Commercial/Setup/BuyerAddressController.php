@@ -109,7 +109,47 @@ class BuyerAddressController extends Controller
      */
     public function update(Request $request, BuyerAddress $buyerAddress)
     {
-        //
+        // dd($request->all());
+        $validator= Validator::make($request->all(),[
+            'buyer' => 'required',
+            'country' => 'required',
+            'address' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+
+        }
+        $data['type'] = 'error';
+        try {
+            
+            $buyer_address = BuyerAddress::find($request->id);
+            $buyer_address->mr_buyer_id = $request->buyer;
+            $buyer_address->mr_country_id = $request->country;
+            $buyer_address->address = $request->address;
+            $buyer_address->updated_by = auth()->user()->id;
+            $buyer_address->save();
+            $id = $request->id;
+            $this->logFileWrite("Buyer Address Updated", $id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            $buyerAddress = BuyerAddress::with(['buyer', 'country'])->where('id',$request->id)->get();
+            $data['value'] = $buyerAddress;
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = $e->errorInfo[2];
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            
+            return response($data);
+        }
     }
 
     /**

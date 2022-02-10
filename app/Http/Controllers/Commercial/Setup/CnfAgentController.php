@@ -106,7 +106,44 @@ class CnfAgentController extends Controller
      */
     public function update(Request $request, CnfAgent $cnfAgent)
     {
-        //
+        //dd($request->all());  
+        $validator= Validator::make($request->all(),[
+            'name' => 'required',
+            'agent_type' => 'required'
+    	]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+
+        }
+        $data['type'] = 'error';
+        try {
+            
+            $cnf_agent = CnfAgent::find($request->id);
+            $cnf_agent->agent_name = $request->name;
+            $cnf_agent->agent_type = $request->agent_type;
+            $cnf_agent->updated_by = auth()->user()->id;
+            $cnf_agent->save();
+            $id = $request->id;
+            $this->logFileWrite("Cnf Agent Updated", $id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            $data['value'] = $cnf_agent;
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = 'This Cnf Agent already exists, Please choose another';
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            
+            return response($data);
+        }
     }
 
     /**

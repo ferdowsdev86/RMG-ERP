@@ -3906,6 +3906,72 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "CnfAgent",
   data: function data() {
@@ -3913,12 +3979,14 @@ __webpack_require__.r(__webpack_exports__);
       filterType: '',
       filterName: '',
       dialogDelete: false,
+      dialog: false,
       fields: {
         name: "",
         agent_type: ""
       },
       fieldsEdit: {
-        acc_type_name: "",
+        name: "",
+        agent_type: "",
         id: ""
       },
       search: "",
@@ -4004,6 +4072,40 @@ __webpack_require__.r(__webpack_exports__);
               name: "",
               agent_type: 'Cnf'
             };
+          }
+
+          $.notify(response.data.message, response.data.type);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    editCnfAgent: function editCnfAgent(data, k) {
+      // console.log(data);
+      this.fieldsEdit.name = data.agent_name;
+      this.fieldsEdit.agent_type = data.agent_type;
+      this.fieldsEdit.id = data.id;
+      this.fieldsEdit.index = k; // $("#editModal").modal('show');
+
+      this.dialog = true;
+    },
+    update: function update() {
+      var _this2 = this;
+
+      try {
+        axios.patch('/commercial/setup/cnf_agent/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+          // console.log(response.data);
+          if (response.data.type === 'success') {
+            var k = _this2.fieldsEdit.index; // console.log(this.filteredData[k]);
+
+            _this2.filteredData[k].agent_type = response.data.value.agent_type;
+            _this2.filteredData[k].agent_name = response.data.value.agent_name;
+            _this2.fieldsEdit = {
+              name: "",
+              agent_type: "",
+              id: ""
+            };
+            _this2.dialog = false;
           }
 
           $.notify(response.data.message, response.data.type);
@@ -68707,9 +68809,9 @@ var render = function() {
                                           attrs: { type: "button" },
                                           on: {
                                             click: function($event) {
-                                              _vm.editAccountType(
+                                              _vm.editCnfAgent(
                                                 item,
-                                                _vm.bank_account.indexOf(item)
+                                                _vm.tableData.indexOf(item)
                                               )
                                             }
                                           }
@@ -68751,6 +68853,210 @@ var render = function() {
                           1
                         )
                       ])
+                    ],
+                    1
+                  ),
+                  _vm._v(" "),
+                  _c(
+                    "v-row",
+                    { attrs: { justify: "center" } },
+                    [
+                      _c(
+                        "v-dialog",
+                        {
+                          attrs: { persistent: "", "max-width": "500px" },
+                          model: {
+                            value: _vm.dialog,
+                            callback: function($$v) {
+                              _vm.dialog = $$v
+                            },
+                            expression: "dialog"
+                          }
+                        },
+                        [
+                          _c(
+                            "v-card",
+                            [
+                              _c(
+                                "v-card-title",
+                                { staticClass: "modal-card-title" },
+                                [
+                                  _c(
+                                    "h6",
+                                    {
+                                      staticClass:
+                                        "font-weight-bold modal-h4 text-center"
+                                    },
+                                    [_vm._v("Edit Buyer Address")]
+                                  )
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "v-card-text",
+                                { staticClass: "card-padding" },
+                                [
+                                  _c(
+                                    "v-container",
+                                    [
+                                      _c(
+                                        "v-row",
+                                        [
+                                          _c(
+                                            "v-col",
+                                            { attrs: { cols: "12" } },
+                                            [
+                                              _c(
+                                                "v-select",
+                                                {
+                                                  attrs: {
+                                                    options: _vm.agents,
+                                                    label: "agents",
+                                                    placeholder: "Select Agent"
+                                                  },
+                                                  model: {
+                                                    value:
+                                                      _vm.fieldsEdit.agent_type,
+                                                    callback: function($$v) {
+                                                      _vm.$set(
+                                                        _vm.fieldsEdit,
+                                                        "agent_type",
+                                                        $$v
+                                                      )
+                                                    },
+                                                    expression:
+                                                      "fieldsEdit.agent_type"
+                                                  }
+                                                },
+                                                [
+                                                  [
+                                                    _c(
+                                                      "div",
+                                                      {
+                                                        staticStyle: {
+                                                          display: "flex",
+                                                          "align-items":
+                                                            "baseline"
+                                                        }
+                                                      },
+                                                      [
+                                                        _c("p", [
+                                                          _vm._v(
+                                                            _vm._s(_vm.agents)
+                                                          )
+                                                        ])
+                                                      ]
+                                                    )
+                                                  ]
+                                                ],
+                                                2
+                                              )
+                                            ],
+                                            1
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "v-col",
+                                            {
+                                              attrs: {
+                                                cols: "12",
+                                                sm: "12",
+                                                md: "12"
+                                              }
+                                            },
+                                            [
+                                              _c("v-text-field", {
+                                                staticClass:
+                                                  "v-text-custom-font",
+                                                attrs: {
+                                                  placeholder:
+                                                    "Enter Agent Name",
+                                                  label: "Agent Name"
+                                                },
+                                                model: {
+                                                  value: _vm.fieldsEdit.name,
+                                                  callback: function($$v) {
+                                                    _vm.$set(
+                                                      _vm.fieldsEdit,
+                                                      "name",
+                                                      $$v
+                                                    )
+                                                  },
+                                                  expression: "fieldsEdit.name"
+                                                }
+                                              })
+                                            ],
+                                            1
+                                          )
+                                        ],
+                                        1
+                                      )
+                                    ],
+                                    1
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "small",
+                                    { staticClass: "required-indicator-color" },
+                                    [_vm._v("*indicates required field")]
+                                  )
+                                ],
+                                1
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "v-card-actions",
+                                [
+                                  _c("v-spacer"),
+                                  _vm._v(" "),
+                                  _c(
+                                    "v-btn",
+                                    {
+                                      attrs: {
+                                        color: "blue darken-1",
+                                        text: ""
+                                      },
+                                      on: {
+                                        click: function($event) {
+                                          _vm.dialog = false
+                                        }
+                                      }
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                                            Close\n                                        "
+                                      )
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "v-btn",
+                                    {
+                                      attrs: {
+                                        color: "blue darken-1",
+                                        text: ""
+                                      },
+                                      on: {
+                                        click: function($event) {
+                                          return _vm.update()
+                                        }
+                                      }
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                                            Update\n                                        "
+                                      )
+                                    ]
+                                  )
+                                ],
+                                1
+                              )
+                            ],
+                            1
+                          )
+                        ],
+                        1
+                      )
                     ],
                     1
                   )

@@ -131,7 +131,7 @@
                                                             {{ tableData.indexOf(item) +1 }}
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
-                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editAccountType(item, bank_account.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editCnfAgent(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                                                 <a  class='btn btn-xs btn-danger text-white' @click="deleteAccountType(item, bank_account.indexOf(item))" ><i class="fa fa-trash"></i></a>  
                                                         </template>
                                                         </v-data-table>
@@ -141,6 +141,72 @@
                                             </v-col>
                                             
                                         </v-row>
+                                        <!-- edit-modal -->
+                                        <v-row justify="center">
+                                            <v-dialog
+                                            v-model="dialog"
+                                            persistent
+                                            max-width="500px"
+                                            >
+                                            
+                                            <v-card>
+                                                
+                                                <v-card-title class="modal-card-title">
+                                                <h6 class="font-weight-bold modal-h4 text-center">Edit Buyer Address</h6>
+                                                </v-card-title>
+                                               
+                                                <v-card-text class="card-padding">
+                                                <v-container>
+                                                    <v-row>
+                                                        <v-col cols="12">
+                                                            <v-select v-model="fieldsEdit.agent_type" :options="agents" label="agents"  placeholder="Select Agent">
+                                                                <template>
+                                                                <div style="display: flex; align-items: baseline">
+                                                                    <p>{{ agents}}</p>
+                                                                </div>
+                                                                </template>
+                                                            </v-select>
+                                                        </v-col>
+                                                        <v-col
+                                                            cols="12"
+                                                            sm="12"
+                                                            md="12"
+                                                        >
+                                                            <v-text-field
+                                                            v-model="fieldsEdit.name"
+                                                            placeholder="Enter Agent Name"
+                                                            label="Agent Name"
+                                                            class="v-text-custom-font"
+                                                            
+                                                            ></v-text-field>
+                                                        </v-col>
+                                                        
+                                                        
+                                                    </v-row>
+                                                </v-container>
+                                                <small class="required-indicator-color">*indicates required field</small>
+                                                </v-card-text>
+                                                <v-card-actions>
+                                                <v-spacer></v-spacer>
+                                                <v-btn
+                                                    color="blue darken-1"
+                                                    text
+                                                    @click="dialog = false"
+                                                >
+                                                    Close
+                                                </v-btn>
+                                                <v-btn
+                                                    color="blue darken-1"
+                                                    text
+                                                    @click="update()"
+                                                >
+                                                    Update
+                                                </v-btn>
+                                                </v-card-actions>
+                                            </v-card>
+                                            </v-dialog>
+                                        </v-row>
+                                        <!-- edit-modal -->
                                         
                                         
                                 <!-- </v-container> -->
@@ -250,12 +316,14 @@ export default {
             filterType: '',
             filterName: '',
             dialogDelete: false,
+            dialog: false,
             fields:{
                 name:"",
                 agent_type:""
             },
             fieldsEdit:{
-                acc_type_name:"",
+                name:"",
+                agent_type:"",
                 id:""
             },
             search:"",
@@ -336,6 +404,41 @@ export default {
                                 agent_type:'Cnf'
                             };
                         }
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        editCnfAgent(data, k){
+            // console.log(data);
+            this.fieldsEdit.name = data.agent_name;
+            this.fieldsEdit.agent_type = data.agent_type;
+            this.fieldsEdit.id = data.id;
+            this.fieldsEdit.index = k;
+            // $("#editModal").modal('show');
+            this.dialog = true;
+        },
+        update(){
+            
+            try{
+                axios.patch('/commercial/setup/cnf_agent/'+this.fieldsEdit.id, this.fieldsEdit)
+               
+                .then(response => {
+                        // console.log(response.data);
+                        if(response.data.type === 'success'){
+                            var k = this.fieldsEdit.index;
+                            // console.log(this.filteredData[k]);
+                            this.filteredData[k].agent_type = response.data.value.agent_type;
+                            this.filteredData[k].agent_name = response.data.value.agent_name;
+                            this.fieldsEdit={
+                                name:"",
+                                agent_type:"",
+                                id:""
+                            };
+                            this.dialog = false;
+                        }
+                        
                         $.notify(response.data.message, response.data.type);
                     })
             } catch (e){

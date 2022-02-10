@@ -151,8 +151,8 @@ class IncoTermController extends Controller
     {
         $data['type'] = 'error';
         try {
-            $cnf_agent = CnfAgent::findOrFail($cnfAgent->id);
-            $cnf_agent->delete();
+            $inco_term = IncoTerm::findOrFail($incoTerm->id);
+            $inco_term->delete();
             $data['type'] = 'success';
             $data['message']= 'Successfully Deleted';
             return response($data);

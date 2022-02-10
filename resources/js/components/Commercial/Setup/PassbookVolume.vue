@@ -162,7 +162,7 @@
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
                                                                 <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editPassBookVolume(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteAccountType(item, bank_account.indexOf(item))" ><i class="fa fa-trash"></i></a>  
+                                                                <a  class='btn btn-xs btn-danger text-white' @click="deletePassBookVolume(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>  
                                                         </template>
                                                         </v-data-table>
                                                     </div>
@@ -310,7 +310,7 @@
                 <!-- delete modal -->
                 <v-dialog v-model="dialogDelete" max-width="500px">
                     <v-card>
-                        <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fieldsEdit.name}}?</v-card-title>
+                        <v-card-title class="font-weight-bold text-center">Are you sure you want to delete volume of {{fieldsEdit.unit }}?</v-card-title>
                         <v-card-actions>
                         <v-spacer></v-spacer>
                         <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
@@ -520,18 +520,18 @@ export default {
                 console.log(e)
             }
         },
-        deleteBuyerAddress(data, k){
+        deletePassBookVolume(data, k){
 
             this.dialogDelete = true
             this.fieldsEdit.id = data.id;
-            this.fieldsEdit.address = data.address;
+            this.fieldsEdit.unit = data.unit.hr_unit_name;
             this.fieldsEdit.index = k;
         },
         
         
         deleteConfirm(){
             try{
-                axios.delete('/commercial/setup/buyer_address/'+this.fieldsEdit.id)
+                axios.delete('/commercial/setup/passbook_volume/'+this.fieldsEdit.id)
                
                 .then(response => {
                         if(response.data.type === 'success'){

@@ -164,8 +164,8 @@ class PassbookVolumeController extends Controller
     {
         $data['type'] = 'error';
         try {
-            $cnf_agent = CnfAgent::findOrFail($cnfAgent->id);
-            $cnf_agent->delete();
+            $pass_book_volume = PassbookVolume::findOrFail($passbookVolume->id);
+            $pass_book_volume->delete();
             $data['type'] = 'success';
             $data['message']= 'Successfully Deleted';
             return response($data);

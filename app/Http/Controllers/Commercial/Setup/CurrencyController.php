@@ -154,8 +154,8 @@ class CurrencyController extends Controller
     {
         $data['type'] = 'error';
         try {
-            $cnf_agent = CnfAgent::findOrFail($cnfAgent->id);
-            $cnf_agent->delete();
+            $currency = Currency::findOrFail($currency->id);
+            $currency->delete();
             $data['type'] = 'success';
             $data['message']= 'Successfully Deleted';
             return response($data);

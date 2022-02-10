@@ -151,8 +151,8 @@ class LcTypeController extends Controller
     {
         $data['type'] = 'error';
         try {
-            $cnf_agent = CnfAgent::findOrFail($cnfAgent->id);
-            $cnf_agent->delete();
+            $lc_type = LcType::findOrFail($lcType->id);
+            $lc_type->delete();
             $data['type'] = 'success';
             $data['message']= 'Successfully Deleted';
             return response($data);

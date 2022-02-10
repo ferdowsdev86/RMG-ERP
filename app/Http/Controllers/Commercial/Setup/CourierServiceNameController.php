@@ -156,8 +156,8 @@ class CourierServiceNameController extends Controller
     {
         $data['type'] = 'error';
         try {
-            $cnf_agent = CnfAgent::findOrFail($cnfAgent->id);
-            $cnf_agent->delete();
+            $courier_service_name = CourierServiceName::findOrFail($courierServiceName->id);
+            $courier_service_name->delete();
             $data['type'] = 'success';
             $data['message']= 'Successfully Deleted';
             return response($data);

@@ -4433,8 +4433,100 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "CnfAgent",
+  name: "CnfAgentContact",
   data: function data() {
     return {
       filterAgentInput: '',
@@ -4442,6 +4534,7 @@ __webpack_require__.r(__webpack_exports__);
       filterContactNoInput: '',
       filterAddressInput: '',
       dialogDelete: false,
+      dialog: false,
       contacts: {
         agent_master_id: "",
         person_name: "",
@@ -4449,7 +4542,10 @@ __webpack_require__.r(__webpack_exports__);
         address: ""
       },
       fieldsEdit: {
-        acc_type_name: "",
+        agent_master_id: "",
+        person_name: "",
+        contact_no: "",
+        address: "",
         id: ""
       },
       search: "",
@@ -4564,6 +4660,47 @@ __webpack_require__.r(__webpack_exports__);
               contact_no: "",
               address: ""
             };
+          }
+
+          $.notify(response.data.message, response.data.type);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    editCnfContact: function editCnfContact(data, k) {
+      // console.log(data);
+      this.fieldsEdit.agent_master_id = data.agent.id.toString();
+      this.fieldsEdit.person_name = data.person_name;
+      this.fieldsEdit.contact_no = data.contact_no;
+      this.fieldsEdit.address = data.address;
+      this.fieldsEdit.id = data.id;
+      this.fieldsEdit.index = k; // $("#editModal").modal('show');
+
+      this.dialog = true;
+    },
+    update: function update() {
+      var _this2 = this;
+
+      try {
+        axios.patch('/commercial/setup/cnf_agent_contact/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+          // console.log(response.data);
+          if (response.data.type === 'success') {
+            var k = _this2.fieldsEdit.index; // console.log(this.filteredData[k]);
+
+            _this2.filteredData[k].agent.id = response.data.value[0].agent.id;
+            _this2.filteredData[k].agent.agent_name = response.data.value[0].agent.agent_name;
+            _this2.filteredData[k].person_name = response.data.value[0].person_name;
+            _this2.filteredData[k].contact_no = response.data.value[0].contact_no;
+            _this2.filteredData[k].address = response.data.value[0].address;
+            _this2.fieldsEdit = {
+              agent_master_id: "",
+              person_name: "",
+              contact_no: "",
+              address: "",
+              id: ""
+            };
+            _this2.dialog = false;
           }
 
           $.notify(response.data.message, response.data.type);
@@ -69874,9 +70011,9 @@ var render = function() {
                                           attrs: { type: "button" },
                                           on: {
                                             click: function($event) {
-                                              _vm.editAccountType(
+                                              _vm.editCnfContact(
                                                 item,
-                                                _vm.bank_account.indexOf(item)
+                                                _vm.tableData.indexOf(item)
                                               )
                                             }
                                           }
@@ -69918,6 +70055,289 @@ var render = function() {
                           1
                         )
                       ])
+                    ],
+                    1
+                  ),
+                  _vm._v(" "),
+                  _c(
+                    "v-row",
+                    { attrs: { justify: "center" } },
+                    [
+                      _c(
+                        "v-dialog",
+                        {
+                          attrs: { persistent: "", "max-width": "500px" },
+                          model: {
+                            value: _vm.dialog,
+                            callback: function($$v) {
+                              _vm.dialog = $$v
+                            },
+                            expression: "dialog"
+                          }
+                        },
+                        [
+                          _c(
+                            "v-card",
+                            [
+                              _c(
+                                "v-card-title",
+                                { staticClass: "modal-card-title" },
+                                [
+                                  _c(
+                                    "h6",
+                                    {
+                                      staticClass:
+                                        "font-weight-bold modal-h4 text-center"
+                                    },
+                                    [_vm._v("Edit Cnf Agent Contact")]
+                                  )
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "v-card-text",
+                                { staticClass: "card-padding" },
+                                [
+                                  _c(
+                                    "v-container",
+                                    [
+                                      _c(
+                                        "v-row",
+                                        [
+                                          _c(
+                                            "v-col",
+                                            { attrs: { cols: "12" } },
+                                            [
+                                              _c("v-select", {
+                                                attrs: {
+                                                  options: _vm.agent,
+                                                  label: "agent_name",
+                                                  reduce: function(agent_name) {
+                                                    return agent_name.id
+                                                  },
+                                                  placeholder: "Select Agent"
+                                                },
+                                                scopedSlots: _vm._u([
+                                                  {
+                                                    key: "option.id",
+                                                    fn: function(option) {
+                                                      return [
+                                                        _c(
+                                                          "div",
+                                                          {
+                                                            staticStyle: {
+                                                              display: "flex",
+                                                              "align-items":
+                                                                "baseline"
+                                                            }
+                                                          },
+                                                          [
+                                                            _c("p", [
+                                                              _vm._v(
+                                                                _vm._s(
+                                                                  option.agent_name
+                                                                )
+                                                              )
+                                                            ])
+                                                          ]
+                                                        )
+                                                      ]
+                                                    }
+                                                  }
+                                                ]),
+                                                model: {
+                                                  value:
+                                                    _vm.fieldsEdit
+                                                      .agent_master_id,
+                                                  callback: function($$v) {
+                                                    _vm.$set(
+                                                      _vm.fieldsEdit,
+                                                      "agent_master_id",
+                                                      $$v
+                                                    )
+                                                  },
+                                                  expression:
+                                                    "fieldsEdit.agent_master_id"
+                                                }
+                                              })
+                                            ],
+                                            1
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "v-col",
+                                            {
+                                              attrs: {
+                                                cols: "12",
+                                                sm: "6",
+                                                md: "6"
+                                              }
+                                            },
+                                            [
+                                              _c("v-text-field", {
+                                                staticClass:
+                                                  "v-text-custom-font",
+                                                attrs: {
+                                                  placeholder:
+                                                    "Enter Person Name",
+                                                  label: "Person Name"
+                                                },
+                                                model: {
+                                                  value:
+                                                    _vm.fieldsEdit.person_name,
+                                                  callback: function($$v) {
+                                                    _vm.$set(
+                                                      _vm.fieldsEdit,
+                                                      "person_name",
+                                                      $$v
+                                                    )
+                                                  },
+                                                  expression:
+                                                    "fieldsEdit.person_name"
+                                                }
+                                              })
+                                            ],
+                                            1
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "v-col",
+                                            {
+                                              attrs: {
+                                                cols: "12",
+                                                sm: "6",
+                                                md: "6"
+                                              }
+                                            },
+                                            [
+                                              _c("v-text-field", {
+                                                staticClass:
+                                                  "v-text-custom-font",
+                                                attrs: {
+                                                  placeholder:
+                                                    "Enter Contact No",
+                                                  label: "Contact No"
+                                                },
+                                                model: {
+                                                  value:
+                                                    _vm.fieldsEdit.contact_no,
+                                                  callback: function($$v) {
+                                                    _vm.$set(
+                                                      _vm.fieldsEdit,
+                                                      "contact_no",
+                                                      $$v
+                                                    )
+                                                  },
+                                                  expression:
+                                                    "fieldsEdit.contact_no"
+                                                }
+                                              })
+                                            ],
+                                            1
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "v-col",
+                                            {
+                                              attrs: {
+                                                cols: "12",
+                                                sm: "12",
+                                                md: "12"
+                                              }
+                                            },
+                                            [
+                                              _c("v-text-field", {
+                                                staticClass:
+                                                  "v-text-custom-font",
+                                                attrs: {
+                                                  placeholder: "Enter Address",
+                                                  label: "Address"
+                                                },
+                                                model: {
+                                                  value: _vm.fieldsEdit.address,
+                                                  callback: function($$v) {
+                                                    _vm.$set(
+                                                      _vm.fieldsEdit,
+                                                      "address",
+                                                      $$v
+                                                    )
+                                                  },
+                                                  expression:
+                                                    "fieldsEdit.address"
+                                                }
+                                              })
+                                            ],
+                                            1
+                                          )
+                                        ],
+                                        1
+                                      )
+                                    ],
+                                    1
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "small",
+                                    { staticClass: "required-indicator-color" },
+                                    [_vm._v("*indicates required field")]
+                                  )
+                                ],
+                                1
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "v-card-actions",
+                                [
+                                  _c("v-spacer"),
+                                  _vm._v(" "),
+                                  _c(
+                                    "v-btn",
+                                    {
+                                      attrs: {
+                                        color: "blue darken-1",
+                                        text: ""
+                                      },
+                                      on: {
+                                        click: function($event) {
+                                          _vm.dialog = false
+                                        }
+                                      }
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                                            Close\n                                        "
+                                      )
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "v-btn",
+                                    {
+                                      attrs: {
+                                        color: "blue darken-1",
+                                        text: ""
+                                      },
+                                      on: {
+                                        click: function($event) {
+                                          return _vm.update()
+                                        }
+                                      }
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                                            Update\n                                        "
+                                      )
+                                    ]
+                                  )
+                                ],
+                                1
+                              )
+                            ],
+                            1
+                          )
+                        ],
+                        1
+                      )
                     ],
                     1
                   )

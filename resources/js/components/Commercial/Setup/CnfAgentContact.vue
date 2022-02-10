@@ -192,7 +192,7 @@
                                                             {{ tableData.indexOf(item) +1 }}
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
-                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editAccountType(item, bank_account.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editCnfContact(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                                                 <a  class='btn btn-xs btn-danger text-white' @click="deleteAccountType(item, bank_account.indexOf(item))" ><i class="fa fa-trash"></i></a>  
                                                         </template>
                                                         </v-data-table>
@@ -202,6 +202,98 @@
                                             </v-col>
                                             
                                         </v-row>
+                                        <!-- edit-modal -->
+                                        <v-row justify="center">
+                                            <v-dialog
+                                            v-model="dialog"
+                                            persistent
+                                            max-width="500px"
+                                            >
+                                            
+                                            <v-card>
+                                                
+                                                <v-card-title class="modal-card-title">
+                                                <h6 class="font-weight-bold modal-h4 text-center">Edit Cnf Agent Contact</h6>
+                                                </v-card-title>
+                                               
+                                                <v-card-text class="card-padding">
+                                                <v-container>
+                                                    <v-row>
+                                                        <v-col cols="12">
+                                                            <v-select v-model="fieldsEdit.agent_master_id" :options="agent" label="agent_name" :reduce="agent_name=>agent_name.id" placeholder="Select Agent">
+                                                                <template slot="option.id" slot-scope="option">
+                                                                <div style="display: flex; align-items: baseline">
+                                                                    <p>{{ option.agent_name }}</p>
+                                                                </div>
+                                                                </template>
+                                                            </v-select>
+                                                        </v-col>
+                                                        <v-col
+                                                            cols="12"
+                                                            sm="6"
+                                                            md="6"
+                                                        >
+                                                            <v-text-field
+                                                            v-model="fieldsEdit.person_name"
+                                                            placeholder="Enter Person Name"
+                                                            label="Person Name"
+                                                            class="v-text-custom-font"
+                                                            
+                                                            ></v-text-field>
+                                                        </v-col>
+                                                        <v-col
+                                                            cols="12"
+                                                            sm="6"
+                                                            md="6"
+                                                        >
+                                                            <v-text-field
+                                                            v-model="fieldsEdit.contact_no"
+                                                            placeholder="Enter Contact No"
+                                                            label="Contact No"
+                                                            class="v-text-custom-font"
+                                                            
+                                                            ></v-text-field>
+                                                        </v-col>
+                                                        <v-col
+                                                            cols="12"
+                                                            sm="12"
+                                                            md="12"
+                                                        >
+                                                            <v-text-field
+                                                            v-model="fieldsEdit.address"
+                                                            placeholder="Enter Address"
+                                                            label="Address"
+                                                            class="v-text-custom-font"
+                                                            
+                                                            ></v-text-field>
+                                                        </v-col>
+                                                        
+                                                        
+                                                    </v-row>
+                                                </v-container>
+                                                <small class="required-indicator-color">*indicates required field</small>
+                                                </v-card-text>
+                                                <v-card-actions>
+                                                <v-spacer></v-spacer>
+                                                <v-btn
+                                                    color="blue darken-1"
+                                                    text
+                                                    @click="dialog = false"
+                                                >
+                                                    Close
+                                                </v-btn>
+                                                <v-btn
+                                                    color="blue darken-1"
+                                                    text
+                                                    @click="update()"
+                                                >
+                                                    Update
+                                                </v-btn>
+                                                </v-card-actions>
+                                            </v-card>
+                                            </v-dialog>
+                                        </v-row>
+                                        <!-- edit-modal -->
                                         
                                         
                                 <!-- </v-container> -->
@@ -305,7 +397,7 @@
 
 <script>
 export default {
-    name: "CnfAgent",
+    name: "CnfAgentContact",
     data() {
         return {
             filterAgentInput: '',
@@ -313,6 +405,7 @@ export default {
             filterContactNoInput: '',
             filterAddressInput: '',
             dialogDelete: false,
+            dialog: false,
             contacts:{
                 agent_master_id:"",
                 person_name:"",
@@ -320,7 +413,10 @@ export default {
                 address:""
             },
             fieldsEdit:{
-                acc_type_name:"",
+                agent_master_id:"",
+                person_name:"",
+                contact_no:"",
+                address:"",
                 id:""
             },
             search:"",
@@ -415,6 +511,48 @@ export default {
                                 address:""
                             };
                         }
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        editCnfContact(data, k){
+            // console.log(data);
+            this.fieldsEdit.agent_master_id = data.agent.id.toString();
+            this.fieldsEdit.person_name = data.person_name;
+            this.fieldsEdit.contact_no = data.contact_no;
+            this.fieldsEdit.address = data.address;
+            this.fieldsEdit.id = data.id;
+            this.fieldsEdit.index = k;
+            // $("#editModal").modal('show');
+            this.dialog = true;
+        },
+        update(){
+            
+            try{
+                axios.patch('/commercial/setup/cnf_agent_contact/'+this.fieldsEdit.id, this.fieldsEdit)
+               
+                .then(response => {
+                        // console.log(response.data);
+                        if(response.data.type === 'success'){
+                            var k = this.fieldsEdit.index;
+                            // console.log(this.filteredData[k]);
+                            this.filteredData[k].agent.id = response.data.value[0].agent.id;
+                            this.filteredData[k].agent.agent_name = response.data.value[0].agent.agent_name;
+                            this.filteredData[k].person_name = response.data.value[0].person_name;
+                            this.filteredData[k].contact_no = response.data.value[0].contact_no;
+                            this.filteredData[k].address = response.data.value[0].address;
+                            this.fieldsEdit={
+                                agent_master_id:"",
+                                person_name:"",
+                                contact_no:"",
+                                address:"",
+                                id:""
+                            };
+                            this.dialog = false;
+                        }
+                        
                         $.notify(response.data.message, response.data.type);
                     })
             } catch (e){

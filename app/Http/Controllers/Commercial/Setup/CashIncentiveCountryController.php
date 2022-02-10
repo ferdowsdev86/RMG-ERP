@@ -153,6 +153,16 @@ class CashIncentiveCountryController extends Controller
      */
     public function destroy(CashIncentiveCountry $cashIncentiveCountry)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $cash_incentive_country = CashIncentiveCountry::findOrFail($cashIncentiveCountry->id);
+            $cash_incentive_country->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

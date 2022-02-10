@@ -162,6 +162,16 @@ class CnfAgentContactController extends Controller
      */
     public function destroy(CnfAgentContact $cnfAgentContact)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $cnf_agent_contact = CnfAgentContact::findOrFail($cnfAgentContact->id);
+            $cnf_agent_contact->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

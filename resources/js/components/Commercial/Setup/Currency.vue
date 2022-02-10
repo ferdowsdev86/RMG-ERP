@@ -187,17 +187,17 @@
                     
                 </div>
                 <!-- delete modal -->
-                <!-- <v-dialog v-model="dialogDelete" max-width="500px">
+                <v-dialog v-model="dialogDelete" max-width="500px">
                     <v-card>
-                        <v-card-title class="text-h5">Are you sure you want to delete {{fieldsEdit.acc_type_name}}?</v-card-title>
+                        <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fieldsEdit.name}}?</v-card-title>
                         <v-card-actions>
                         <v-spacer></v-spacer>
-                        <v-btn color="blue darken-1" text @click="closeDelete">Cancel</v-btn>
+                        <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
                         <v-btn color="blue darken-1" text @click="deleteConfirm">OK</v-btn>
                         <v-spacer></v-spacer>
                         </v-card-actions>
                     </v-card>
-                </v-dialog> -->
+                </v-dialog>
                 <!-- delete modal -->
                 <!-- modal -->
                     <div class="modal fade apps-modal" id="editModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
@@ -362,6 +362,32 @@ export default {
                                 id:""
                             };
                             $('.close').click();
+                        }
+                        
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        deleteBuyerAddress(data, k){
+
+            this.dialogDelete = true
+            this.fieldsEdit.id = data.id;
+            this.fieldsEdit.address = data.address;
+            this.fieldsEdit.index = k;
+        },
+        
+        
+        deleteConfirm(){
+            try{
+                axios.delete('/commercial/setup/buyer_address/'+this.fieldsEdit.id)
+               
+                .then(response => {
+                        if(response.data.type === 'success'){
+                            var k = this.fieldsEdit.index;
+                            this.filteredData.splice(k, 1);
+                             this.dialogDelete = false;
                         }
                         
                         $.notify(response.data.message, response.data.type);

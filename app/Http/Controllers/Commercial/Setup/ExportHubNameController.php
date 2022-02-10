@@ -150,6 +150,16 @@ class ExportHubNameController extends Controller
      */
     public function destroy(ExportHubName $exportHubName)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $cnf_agent = CnfAgent::findOrFail($cnfAgent->id);
+            $cnf_agent->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

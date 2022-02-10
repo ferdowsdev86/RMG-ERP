@@ -155,8 +155,8 @@ class InsuranceCompanyNameController extends Controller
     {
         $data['type'] = 'error';
         try {
-            $cnf_agent = CnfAgent::findOrFail($cnfAgent->id);
-            $cnf_agent->delete();
+            $insurance_company_name = InsuranceCompanyName::findOrFail($insuranceCompanyName->id);
+            $insurance_company_name->delete();
             $data['type'] = 'success';
             $data['message']= 'Successfully Deleted';
             return response($data);

@@ -7135,17 +7135,17 @@ __webpack_require__.r(__webpack_exports__);
         console.log(e);
       }
     },
-    deleteBuyerAddress: function deleteBuyerAddress(data, k) {
+    deleteLcPaymentType: function deleteLcPaymentType(data, k) {
       this.dialogDelete = true;
       this.fieldsEdit.id = data.id;
-      this.fieldsEdit.address = data.address;
+      this.fieldsEdit.name = data.type_name;
       this.fieldsEdit.index = k;
     },
     deleteConfirm: function deleteConfirm() {
       var _this3 = this;
 
       try {
-        axios["delete"]('/commercial/setup/buyer_address/' + this.fieldsEdit.id).then(function (response) {
+        axios["delete"]('/commercial/setup/lc_payment_type/' + this.fieldsEdit.id).then(function (response) {
           if (response.data.type === 'success') {
             var k = _this3.fieldsEdit.index;
 
@@ -74777,9 +74777,9 @@ var render = function() {
                                               "btn btn-xs btn-danger text-white",
                                             on: {
                                               click: function($event) {
-                                                _vm.deleteAccountType(
+                                                _vm.deleteLcPaymentType(
                                                   item,
-                                                  _vm.bank_account.indexOf(item)
+                                                  _vm.tableData.indexOf(item)
                                                 )
                                               }
                                             }

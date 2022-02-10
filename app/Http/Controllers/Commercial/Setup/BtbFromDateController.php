@@ -154,6 +154,20 @@ class BtbFromDateController extends Controller
      */
     public function destroy(BtbFromDate $btbFromDate)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            
+            $btb_from_date = BtbFromDate::findOrFail($btbFromDate->id);
+            
+            $btb_from_date->delete();
+            
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            $data['value'] = $btb_from_date;
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

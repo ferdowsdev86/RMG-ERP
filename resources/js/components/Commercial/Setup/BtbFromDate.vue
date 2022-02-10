@@ -92,7 +92,7 @@
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
                                                                 <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editFromDate(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteAccountType(item, bank_account.indexOf(item))" ><i class="fa fa-trash"></i></a>  
+                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteFromDate(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>  
                                                         </template>
                                                         </v-data-table>
                                                     </div>
@@ -160,17 +160,17 @@
                     
                 </div>
                 <!-- delete modal -->
-                <!-- <v-dialog v-model="dialogDelete" max-width="500px">
+                <v-dialog v-model="dialogDelete" max-width="500px">
                     <v-card>
-                        <v-card-title class="text-h5">Are you sure you want to delete {{fieldsEdit.acc_type_name}}?</v-card-title>
+                        <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fieldsEdit.name}}?</v-card-title>
                         <v-card-actions>
                         <v-spacer></v-spacer>
-                        <v-btn color="blue darken-1" text @click="closeDelete">Cancel</v-btn>
+                        <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
                         <v-btn color="blue darken-1" text @click="deleteConfirm">OK</v-btn>
                         <v-spacer></v-spacer>
                         </v-card-actions>
                     </v-card>
-                </v-dialog> -->
+                </v-dialog>
                 <!-- delete modal -->
                 <!-- modal -->
                     <div class="modal fade apps-modal" id="editModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
@@ -294,7 +294,7 @@ export default {
                 }
             },
         editFromDate(data, k){
-            console.log(data);
+            // console.log(data);
             this.fieldsEdit.name = data.name;
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.index = k;
@@ -305,7 +305,7 @@ export default {
                 axios.patch('/commercial/setup/btb_from_date/'+this.fieldsEdit.id, this.fieldsEdit)
                
                 .then(response => {
-                        console.log(response.data);
+                        // console.log(response.data);
                         if(response.data.type === 'success'){
       
                             var k = this.fieldsEdit.index;
@@ -323,7 +323,32 @@ export default {
                 console.log(e)
             }
         },
+        deleteFromDate(data, k){
 
+            this.dialogDelete = true
+            this.fieldsEdit.id = data.id;
+            this.fieldsEdit.name = data.name;
+            this.fieldsEdit.index = k;
+        },
+        
+        
+        deleteConfirm(){
+            try{
+                axios.delete('/commercial/setup/btb_from_date/'+this.fieldsEdit.id)
+               
+                .then(response => {
+                        if(response.data.type === 'success'){
+                            var k = this.fieldsEdit.index;
+                            this.filteredData.splice(k, 1);
+                             this.dialogDelete = false;
+                        }
+                        
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        }
     }
 };
 </script>

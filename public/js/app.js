@@ -3209,6 +3209,31 @@ __webpack_require__.r(__webpack_exports__);
       } catch (e) {
         console.log(e);
       }
+    },
+    deleteBuyerAddress: function deleteBuyerAddress(data, k) {
+      this.dialogDelete = true;
+      this.fieldsEdit.id = data.id;
+      this.fieldsEdit.address = data.address;
+      this.fieldsEdit.index = k;
+    },
+    deleteConfirm: function deleteConfirm() {
+      var _this3 = this;
+
+      try {
+        axios["delete"]('/commercial/setup/buyer_address/' + this.fieldsEdit.id).then(function (response) {
+          if (response.data.type === 'success') {
+            var k = _this3.fieldsEdit.index;
+
+            _this3.filteredData.splice(k, 1);
+
+            _this3.dialogDelete = false;
+          }
+
+          $.notify(response.data.message, response.data.type);
+        });
+      } catch (e) {
+        console.log(e);
+      }
     }
   }
 });
@@ -67046,783 +67071,874 @@ var render = function() {
       ])
     ]),
     _vm._v(" "),
-    _c("div", { staticClass: "col-sm-7" }, [
-      _c(
-        "div",
-        { staticClass: "panel panel-info" },
-        [
-          _c(
-            "v-app",
-            [
-              _c(
-                "v-main",
-                [
-                  _c(
-                    "v-row",
-                    [
-                      _c("v-col", [
-                        _c(
-                          "div",
-                          { staticClass: "panel-heading" },
-                          [
-                            _c(
-                              "v-card-title",
-                              { staticClass: "custom-header" },
-                              [
-                                _vm._v(
-                                  "\n                                                    Buyer Address List\n                                                    "
-                                ),
-                                _c("v-spacer"),
-                                _vm._v(" "),
-                                _c("v-text-field", {
-                                  staticClass: "search-modify",
-                                  attrs: {
-                                    "append-icon": "mdi-magnify",
-                                    label: "Search",
-                                    "single-line": "",
-                                    "hide-details": ""
-                                  },
-                                  model: {
-                                    value: _vm.search,
-                                    callback: function($$v) {
-                                      _vm.search = $$v
-                                    },
-                                    expression: "search"
-                                  }
-                                })
-                              ],
-                              1
-                            )
-                          ],
-                          1
-                        ),
-                        _vm._v(" "),
-                        _c(
-                          "div",
-                          { staticClass: "panel-body " },
-                          [
-                            _c("v-data-table", {
-                              staticClass: "elevation-2",
-                              attrs: {
-                                headers: _vm.headers,
-                                items: _vm.filteredData,
-                                "items-per-page": 5,
-                                search: _vm.search
-                              },
-                              scopedSlots: _vm._u([
-                                {
-                                  key: "header.buyer.b_name",
-                                  fn: function(ref) {
-                                    var header = ref.header
-                                    return [
-                                      _vm._v(
-                                        "\n                                                    " +
-                                          _vm._s(header.text) +
-                                          "\n                                                    "
-                                      ),
-                                      _c(
-                                        "v-menu",
-                                        {
-                                          attrs: {
-                                            "offset-y": "",
-                                            "close-on-content-click": false
-                                          },
-                                          scopedSlots: _vm._u(
-                                            [
-                                              {
-                                                key: "activator",
-                                                fn: function(ref) {
-                                                  var on = ref.on
-                                                  var attrs = ref.attrs
-                                                  return [
-                                                    _c(
-                                                      "v-btn",
-                                                      _vm._g(
-                                                        _vm._b(
-                                                          {
-                                                            attrs: { icon: "" }
-                                                          },
-                                                          "v-btn",
-                                                          attrs,
-                                                          false
-                                                        ),
-                                                        on
-                                                      ),
-                                                      [
-                                                        _c(
-                                                          "v-icon",
-                                                          {
-                                                            attrs: {
-                                                              small: "",
-                                                              color: _vm.filterBuyerInput
-                                                                ? "#089bab"
-                                                                : ""
-                                                            }
-                                                          },
-                                                          [
-                                                            _vm._v(
-                                                              "\n                                                            mdi-filter\n                                                        "
-                                                            )
-                                                          ]
-                                                        )
-                                                      ],
-                                                      1
-                                                    )
-                                                  ]
-                                                }
-                                              }
-                                            ],
-                                            null,
-                                            true
-                                          )
-                                        },
-                                        [
-                                          _vm._v(" "),
-                                          _c(
-                                            "div",
-                                            {
-                                              staticStyle: {
-                                                "background-color": "white",
-                                                width: "280px"
-                                              }
-                                            },
-                                            [
-                                              _c("v-text-field", {
-                                                staticClass: "pa-4",
-                                                attrs: {
-                                                  autofocus: "",
-                                                  type: "text",
-                                                  label: "Enter the search term"
-                                                },
-                                                model: {
-                                                  value: _vm.filterBuyerInput,
-                                                  callback: function($$v) {
-                                                    _vm.filterBuyerInput = $$v
-                                                  },
-                                                  expression: "filterBuyerInput"
-                                                }
-                                              }),
-                                              _vm._v(" "),
-                                              _c(
-                                                "v-btn",
-                                                {
-                                                  staticClass: "ml-2 mb-2",
-                                                  attrs: {
-                                                    small: "",
-                                                    text: "",
-                                                    color: "primary"
-                                                  },
-                                                  on: {
-                                                    click: function($event) {
-                                                      _vm.filterBuyerInput = ""
-                                                    }
-                                                  }
-                                                },
-                                                [_vm._v("Clean")]
-                                              )
-                                            ],
-                                            1
-                                          )
-                                        ]
-                                      )
-                                    ]
-                                  }
-                                },
-                                {
-                                  key: "header.country.cnt_name",
-                                  fn: function(ref) {
-                                    var header = ref.header
-                                    return [
-                                      _vm._v(
-                                        "\n                                                    " +
-                                          _vm._s(header.text) +
-                                          "\n                                                    "
-                                      ),
-                                      _c(
-                                        "v-menu",
-                                        {
-                                          attrs: {
-                                            "offset-y": "",
-                                            "close-on-content-click": false
-                                          },
-                                          scopedSlots: _vm._u(
-                                            [
-                                              {
-                                                key: "activator",
-                                                fn: function(ref) {
-                                                  var on = ref.on
-                                                  var attrs = ref.attrs
-                                                  return [
-                                                    _c(
-                                                      "v-btn",
-                                                      _vm._g(
-                                                        _vm._b(
-                                                          {
-                                                            attrs: { icon: "" }
-                                                          },
-                                                          "v-btn",
-                                                          attrs,
-                                                          false
-                                                        ),
-                                                        on
-                                                      ),
-                                                      [
-                                                        _c(
-                                                          "v-icon",
-                                                          {
-                                                            attrs: {
-                                                              small: "",
-                                                              color: _vm.filterCountryInput
-                                                                ? "#089bab"
-                                                                : ""
-                                                            }
-                                                          },
-                                                          [
-                                                            _vm._v(
-                                                              "\n                                                            mdi-filter\n                                                        "
-                                                            )
-                                                          ]
-                                                        )
-                                                      ],
-                                                      1
-                                                    )
-                                                  ]
-                                                }
-                                              }
-                                            ],
-                                            null,
-                                            true
-                                          )
-                                        },
-                                        [
-                                          _vm._v(" "),
-                                          _c(
-                                            "div",
-                                            {
-                                              staticStyle: {
-                                                "background-color": "white",
-                                                width: "280px"
-                                              }
-                                            },
-                                            [
-                                              _c("v-text-field", {
-                                                staticClass: "pa-4",
-                                                attrs: {
-                                                  autofocus: "",
-                                                  type: "text",
-                                                  label: "Enter the search term"
-                                                },
-                                                model: {
-                                                  value: _vm.filterCountryInput,
-                                                  callback: function($$v) {
-                                                    _vm.filterCountryInput = $$v
-                                                  },
-                                                  expression:
-                                                    "filterCountryInput"
-                                                }
-                                              }),
-                                              _vm._v(" "),
-                                              _c(
-                                                "v-btn",
-                                                {
-                                                  staticClass: "ml-2 mb-2",
-                                                  attrs: {
-                                                    small: "",
-                                                    text: "",
-                                                    color: "primary"
-                                                  },
-                                                  on: {
-                                                    click: function($event) {
-                                                      _vm.filterCountryInput =
-                                                        ""
-                                                    }
-                                                  }
-                                                },
-                                                [_vm._v("Clean")]
-                                              )
-                                            ],
-                                            1
-                                          )
-                                        ]
-                                      )
-                                    ]
-                                  }
-                                },
-                                {
-                                  key: "header.address",
-                                  fn: function(ref) {
-                                    var header = ref.header
-                                    return [
-                                      _vm._v(
-                                        "\n                                                    " +
-                                          _vm._s(header.text) +
-                                          "\n                                                    "
-                                      ),
-                                      _c(
-                                        "v-menu",
-                                        {
-                                          attrs: {
-                                            "offset-y": "",
-                                            "close-on-content-click": false
-                                          },
-                                          scopedSlots: _vm._u(
-                                            [
-                                              {
-                                                key: "activator",
-                                                fn: function(ref) {
-                                                  var on = ref.on
-                                                  var attrs = ref.attrs
-                                                  return [
-                                                    _c(
-                                                      "v-btn",
-                                                      _vm._g(
-                                                        _vm._b(
-                                                          {
-                                                            attrs: { icon: "" }
-                                                          },
-                                                          "v-btn",
-                                                          attrs,
-                                                          false
-                                                        ),
-                                                        on
-                                                      ),
-                                                      [
-                                                        _c(
-                                                          "v-icon",
-                                                          {
-                                                            attrs: {
-                                                              small: "",
-                                                              color: _vm.filterAddressInput
-                                                                ? "#089bab"
-                                                                : ""
-                                                            }
-                                                          },
-                                                          [
-                                                            _vm._v(
-                                                              "\n                                                            mdi-filter\n                                                        "
-                                                            )
-                                                          ]
-                                                        )
-                                                      ],
-                                                      1
-                                                    )
-                                                  ]
-                                                }
-                                              }
-                                            ],
-                                            null,
-                                            true
-                                          )
-                                        },
-                                        [
-                                          _vm._v(" "),
-                                          _c(
-                                            "div",
-                                            {
-                                              staticStyle: {
-                                                "background-color": "white",
-                                                width: "200px"
-                                              }
-                                            },
-                                            [
-                                              _c("v-text-field", {
-                                                staticClass: "pa-4",
-                                                attrs: {
-                                                  autofocus: "",
-                                                  type: "text",
-                                                  label: "Enter the search term"
-                                                },
-                                                model: {
-                                                  value: _vm.filterAddressInput,
-                                                  callback: function($$v) {
-                                                    _vm.filterAddressInput = $$v
-                                                  },
-                                                  expression:
-                                                    "filterAddressInput"
-                                                }
-                                              }),
-                                              _vm._v(" "),
-                                              _c(
-                                                "v-btn",
-                                                {
-                                                  staticClass: "ml-2 mb-2",
-                                                  attrs: {
-                                                    small: "",
-                                                    text: "",
-                                                    color: "primary"
-                                                  },
-                                                  on: {
-                                                    click: function($event) {
-                                                      _vm.filterAddressInput =
-                                                        ""
-                                                    }
-                                                  }
-                                                },
-                                                [_vm._v("Clean")]
-                                              )
-                                            ],
-                                            1
-                                          )
-                                        ]
-                                      )
-                                    ]
-                                  }
-                                },
-                                {
-                                  key: "item.index",
-                                  fn: function(ref) {
-                                    var item = ref.item
-                                    return [
-                                      _vm._v(
-                                        "\n                                                    " +
-                                          _vm._s(
-                                            _vm.tableData.indexOf(item) + 1
-                                          ) +
-                                          "\n                                                "
-                                      )
-                                    ]
-                                  }
-                                },
-                                {
-                                  key: "item.actions",
-                                  fn: function(ref) {
-                                    var item = ref.item
-                                    return [
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass:
-                                            "btn btn-xs btn-primary text-white article-update",
-                                          attrs: { type: "button" },
-                                          on: {
-                                            click: function($event) {
-                                              _vm.editBuyerAddress(
-                                                item,
-                                                _vm.tableData.indexOf(item)
-                                              )
-                                            }
-                                          }
-                                        },
-                                        [
-                                          _c("i", {
-                                            staticClass:
-                                              "ace-icon fa fa-pencil bigger-120"
-                                          })
-                                        ]
-                                      ),
-                                      _vm._v(" "),
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass:
-                                            "btn btn-xs btn-danger text-white",
-                                          on: {
-                                            click: function($event) {
-                                              _vm.deleteAccountType(
-                                                item,
-                                                _vm.bank_account.indexOf(item)
-                                              )
-                                            }
-                                          }
-                                        },
-                                        [
-                                          _c("i", {
-                                            staticClass: "fa fa-trash"
-                                          })
-                                        ]
-                                      )
-                                    ]
-                                  }
-                                }
-                              ])
-                            })
-                          ],
-                          1
-                        )
-                      ])
-                    ],
-                    1
-                  ),
-                  _vm._v(" "),
-                  _c(
-                    "v-row",
-                    { attrs: { justify: "center" } },
-                    [
-                      _c(
-                        "v-dialog",
-                        {
-                          attrs: { persistent: "", "max-width": "500px" },
-                          model: {
-                            value: _vm.dialog,
-                            callback: function($$v) {
-                              _vm.dialog = $$v
-                            },
-                            expression: "dialog"
-                          }
-                        },
-                        [
+    _c(
+      "div",
+      { staticClass: "col-sm-7" },
+      [
+        _c(
+          "div",
+          { staticClass: "panel panel-info" },
+          [
+            _c(
+              "v-app",
+              [
+                _c(
+                  "v-main",
+                  [
+                    _c(
+                      "v-row",
+                      [
+                        _c("v-col", [
                           _c(
-                            "v-card",
+                            "div",
+                            { staticClass: "panel-heading" },
                             [
                               _c(
                                 "v-card-title",
-                                { staticClass: "modal-card-title" },
+                                { staticClass: "custom-header" },
                                 [
-                                  _c(
-                                    "h6",
-                                    {
-                                      staticClass:
-                                        "font-weight-bold modal-h4 text-center"
-                                    },
-                                    [_vm._v("Edit Buyer Address")]
-                                  )
-                                ]
-                              ),
-                              _vm._v(" "),
-                              _c(
-                                "v-card-text",
-                                { staticClass: "card-padding" },
-                                [
-                                  _c(
-                                    "v-container",
-                                    [
-                                      _c(
-                                        "v-row",
-                                        [
-                                          _c(
-                                            "v-col",
-                                            { attrs: { cols: "12" } },
-                                            [
-                                              _c("v-select", {
-                                                attrs: {
-                                                  options: _vm.buyer,
-                                                  label: "b_name",
-                                                  reduce: function(b_name) {
-                                                    return b_name.b_id
-                                                  },
-                                                  placeholder: "Select Buyer"
-                                                },
-                                                scopedSlots: _vm._u([
-                                                  {
-                                                    key: "option.b_id",
-                                                    fn: function(option) {
-                                                      return [
-                                                        _c(
-                                                          "div",
-                                                          {
-                                                            staticStyle: {
-                                                              display: "flex",
-                                                              "align-items":
-                                                                "baseline"
-                                                            }
-                                                          },
-                                                          [
-                                                            _c("p", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  option.b_name
-                                                                )
-                                                              )
-                                                            ])
-                                                          ]
-                                                        )
-                                                      ]
-                                                    }
-                                                  }
-                                                ]),
-                                                model: {
-                                                  value: _vm.fieldsEdit.buyer,
-                                                  callback: function($$v) {
-                                                    _vm.$set(
-                                                      _vm.fieldsEdit,
-                                                      "buyer",
-                                                      $$v
-                                                    )
-                                                  },
-                                                  expression: "fieldsEdit.buyer"
-                                                }
-                                              })
-                                            ],
-                                            1
-                                          ),
-                                          _vm._v(" "),
-                                          _c(
-                                            "v-col",
-                                            { attrs: { cols: "12" } },
-                                            [
-                                              _c("v-select", {
-                                                attrs: {
-                                                  options: _vm.country,
-                                                  label: "cnt_name",
-                                                  reduce: function(cnt_name) {
-                                                    return cnt_name.cnt_id
-                                                  },
-                                                  placeholder: "Select Country"
-                                                },
-                                                scopedSlots: _vm._u([
-                                                  {
-                                                    key: "option.cnt_id",
-                                                    fn: function(option) {
-                                                      return [
-                                                        _c(
-                                                          "div",
-                                                          {
-                                                            staticStyle: {
-                                                              display: "flex",
-                                                              "align-items":
-                                                                "baseline"
-                                                            }
-                                                          },
-                                                          [
-                                                            _c("p", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  option.cnt_name
-                                                                )
-                                                              )
-                                                            ])
-                                                          ]
-                                                        )
-                                                      ]
-                                                    }
-                                                  }
-                                                ]),
-                                                model: {
-                                                  value: _vm.fieldsEdit.country,
-                                                  callback: function($$v) {
-                                                    _vm.$set(
-                                                      _vm.fieldsEdit,
-                                                      "country",
-                                                      $$v
-                                                    )
-                                                  },
-                                                  expression:
-                                                    "fieldsEdit.country"
-                                                }
-                                              })
-                                            ],
-                                            1
-                                          ),
-                                          _vm._v(" "),
-                                          _c(
-                                            "v-col",
-                                            {
-                                              attrs: {
-                                                cols: "12",
-                                                sm: "12",
-                                                md: "12"
-                                              }
-                                            },
-                                            [
-                                              _c("v-text-field", {
-                                                staticClass:
-                                                  "v-text-custom-font",
-                                                attrs: {
-                                                  placeholder: "Enter Page No",
-                                                  label: "Page No"
-                                                },
-                                                model: {
-                                                  value: _vm.fieldsEdit.address,
-                                                  callback: function($$v) {
-                                                    _vm.$set(
-                                                      _vm.fieldsEdit,
-                                                      "address",
-                                                      $$v
-                                                    )
-                                                  },
-                                                  expression:
-                                                    "fieldsEdit.address"
-                                                }
-                                              })
-                                            ],
-                                            1
-                                          )
-                                        ],
-                                        1
-                                      )
-                                    ],
-                                    1
+                                  _vm._v(
+                                    "\n                                                    Buyer Address List\n                                                    "
                                   ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "small",
-                                    { staticClass: "required-indicator-color" },
-                                    [_vm._v("*indicates required field")]
-                                  )
-                                ],
-                                1
-                              ),
-                              _vm._v(" "),
-                              _c(
-                                "v-card-actions",
-                                [
                                   _c("v-spacer"),
                                   _vm._v(" "),
-                                  _c(
-                                    "v-btn",
-                                    {
-                                      attrs: {
-                                        color: "blue darken-1",
-                                        text: ""
-                                      },
-                                      on: {
-                                        click: function($event) {
-                                          _vm.dialog = false
-                                        }
-                                      }
+                                  _c("v-text-field", {
+                                    staticClass: "search-modify",
+                                    attrs: {
+                                      "append-icon": "mdi-magnify",
+                                      label: "Search",
+                                      "single-line": "",
+                                      "hide-details": ""
                                     },
-                                    [
-                                      _vm._v(
-                                        "\n                                            Close\n                                        "
-                                      )
-                                    ]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "v-btn",
-                                    {
-                                      attrs: {
-                                        color: "blue darken-1",
-                                        text: ""
+                                    model: {
+                                      value: _vm.search,
+                                      callback: function($$v) {
+                                        _vm.search = $$v
                                       },
-                                      on: {
-                                        click: function($event) {
-                                          return _vm.update()
-                                        }
-                                      }
-                                    },
-                                    [
-                                      _vm._v(
-                                        "\n                                            Update\n                                        "
-                                      )
-                                    ]
-                                  )
+                                      expression: "search"
+                                    }
+                                  })
                                 ],
                                 1
                               )
                             ],
                             1
+                          ),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            { staticClass: "panel-body " },
+                            [
+                              _c("v-data-table", {
+                                staticClass: "elevation-2",
+                                attrs: {
+                                  headers: _vm.headers,
+                                  items: _vm.filteredData,
+                                  "items-per-page": 5,
+                                  search: _vm.search
+                                },
+                                scopedSlots: _vm._u([
+                                  {
+                                    key: "header.buyer.b_name",
+                                    fn: function(ref) {
+                                      var header = ref.header
+                                      return [
+                                        _vm._v(
+                                          "\n                                                    " +
+                                            _vm._s(header.text) +
+                                            "\n                                                    "
+                                        ),
+                                        _c(
+                                          "v-menu",
+                                          {
+                                            attrs: {
+                                              "offset-y": "",
+                                              "close-on-content-click": false
+                                            },
+                                            scopedSlots: _vm._u(
+                                              [
+                                                {
+                                                  key: "activator",
+                                                  fn: function(ref) {
+                                                    var on = ref.on
+                                                    var attrs = ref.attrs
+                                                    return [
+                                                      _c(
+                                                        "v-btn",
+                                                        _vm._g(
+                                                          _vm._b(
+                                                            {
+                                                              attrs: {
+                                                                icon: ""
+                                                              }
+                                                            },
+                                                            "v-btn",
+                                                            attrs,
+                                                            false
+                                                          ),
+                                                          on
+                                                        ),
+                                                        [
+                                                          _c(
+                                                            "v-icon",
+                                                            {
+                                                              attrs: {
+                                                                small: "",
+                                                                color: _vm.filterBuyerInput
+                                                                  ? "#089bab"
+                                                                  : ""
+                                                              }
+                                                            },
+                                                            [
+                                                              _vm._v(
+                                                                "\n                                                            mdi-filter\n                                                        "
+                                                              )
+                                                            ]
+                                                          )
+                                                        ],
+                                                        1
+                                                      )
+                                                    ]
+                                                  }
+                                                }
+                                              ],
+                                              null,
+                                              true
+                                            )
+                                          },
+                                          [
+                                            _vm._v(" "),
+                                            _c(
+                                              "div",
+                                              {
+                                                staticStyle: {
+                                                  "background-color": "white",
+                                                  width: "280px"
+                                                }
+                                              },
+                                              [
+                                                _c("v-text-field", {
+                                                  staticClass: "pa-4",
+                                                  attrs: {
+                                                    autofocus: "",
+                                                    type: "text",
+                                                    label:
+                                                      "Enter the search term"
+                                                  },
+                                                  model: {
+                                                    value: _vm.filterBuyerInput,
+                                                    callback: function($$v) {
+                                                      _vm.filterBuyerInput = $$v
+                                                    },
+                                                    expression:
+                                                      "filterBuyerInput"
+                                                  }
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "v-btn",
+                                                  {
+                                                    staticClass: "ml-2 mb-2",
+                                                    attrs: {
+                                                      small: "",
+                                                      text: "",
+                                                      color: "primary"
+                                                    },
+                                                    on: {
+                                                      click: function($event) {
+                                                        _vm.filterBuyerInput =
+                                                          ""
+                                                      }
+                                                    }
+                                                  },
+                                                  [_vm._v("Clean")]
+                                                )
+                                              ],
+                                              1
+                                            )
+                                          ]
+                                        )
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    key: "header.country.cnt_name",
+                                    fn: function(ref) {
+                                      var header = ref.header
+                                      return [
+                                        _vm._v(
+                                          "\n                                                    " +
+                                            _vm._s(header.text) +
+                                            "\n                                                    "
+                                        ),
+                                        _c(
+                                          "v-menu",
+                                          {
+                                            attrs: {
+                                              "offset-y": "",
+                                              "close-on-content-click": false
+                                            },
+                                            scopedSlots: _vm._u(
+                                              [
+                                                {
+                                                  key: "activator",
+                                                  fn: function(ref) {
+                                                    var on = ref.on
+                                                    var attrs = ref.attrs
+                                                    return [
+                                                      _c(
+                                                        "v-btn",
+                                                        _vm._g(
+                                                          _vm._b(
+                                                            {
+                                                              attrs: {
+                                                                icon: ""
+                                                              }
+                                                            },
+                                                            "v-btn",
+                                                            attrs,
+                                                            false
+                                                          ),
+                                                          on
+                                                        ),
+                                                        [
+                                                          _c(
+                                                            "v-icon",
+                                                            {
+                                                              attrs: {
+                                                                small: "",
+                                                                color: _vm.filterCountryInput
+                                                                  ? "#089bab"
+                                                                  : ""
+                                                              }
+                                                            },
+                                                            [
+                                                              _vm._v(
+                                                                "\n                                                            mdi-filter\n                                                        "
+                                                              )
+                                                            ]
+                                                          )
+                                                        ],
+                                                        1
+                                                      )
+                                                    ]
+                                                  }
+                                                }
+                                              ],
+                                              null,
+                                              true
+                                            )
+                                          },
+                                          [
+                                            _vm._v(" "),
+                                            _c(
+                                              "div",
+                                              {
+                                                staticStyle: {
+                                                  "background-color": "white",
+                                                  width: "280px"
+                                                }
+                                              },
+                                              [
+                                                _c("v-text-field", {
+                                                  staticClass: "pa-4",
+                                                  attrs: {
+                                                    autofocus: "",
+                                                    type: "text",
+                                                    label:
+                                                      "Enter the search term"
+                                                  },
+                                                  model: {
+                                                    value:
+                                                      _vm.filterCountryInput,
+                                                    callback: function($$v) {
+                                                      _vm.filterCountryInput = $$v
+                                                    },
+                                                    expression:
+                                                      "filterCountryInput"
+                                                  }
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "v-btn",
+                                                  {
+                                                    staticClass: "ml-2 mb-2",
+                                                    attrs: {
+                                                      small: "",
+                                                      text: "",
+                                                      color: "primary"
+                                                    },
+                                                    on: {
+                                                      click: function($event) {
+                                                        _vm.filterCountryInput =
+                                                          ""
+                                                      }
+                                                    }
+                                                  },
+                                                  [_vm._v("Clean")]
+                                                )
+                                              ],
+                                              1
+                                            )
+                                          ]
+                                        )
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    key: "header.address",
+                                    fn: function(ref) {
+                                      var header = ref.header
+                                      return [
+                                        _vm._v(
+                                          "\n                                                    " +
+                                            _vm._s(header.text) +
+                                            "\n                                                    "
+                                        ),
+                                        _c(
+                                          "v-menu",
+                                          {
+                                            attrs: {
+                                              "offset-y": "",
+                                              "close-on-content-click": false
+                                            },
+                                            scopedSlots: _vm._u(
+                                              [
+                                                {
+                                                  key: "activator",
+                                                  fn: function(ref) {
+                                                    var on = ref.on
+                                                    var attrs = ref.attrs
+                                                    return [
+                                                      _c(
+                                                        "v-btn",
+                                                        _vm._g(
+                                                          _vm._b(
+                                                            {
+                                                              attrs: {
+                                                                icon: ""
+                                                              }
+                                                            },
+                                                            "v-btn",
+                                                            attrs,
+                                                            false
+                                                          ),
+                                                          on
+                                                        ),
+                                                        [
+                                                          _c(
+                                                            "v-icon",
+                                                            {
+                                                              attrs: {
+                                                                small: "",
+                                                                color: _vm.filterAddressInput
+                                                                  ? "#089bab"
+                                                                  : ""
+                                                              }
+                                                            },
+                                                            [
+                                                              _vm._v(
+                                                                "\n                                                            mdi-filter\n                                                        "
+                                                              )
+                                                            ]
+                                                          )
+                                                        ],
+                                                        1
+                                                      )
+                                                    ]
+                                                  }
+                                                }
+                                              ],
+                                              null,
+                                              true
+                                            )
+                                          },
+                                          [
+                                            _vm._v(" "),
+                                            _c(
+                                              "div",
+                                              {
+                                                staticStyle: {
+                                                  "background-color": "white",
+                                                  width: "200px"
+                                                }
+                                              },
+                                              [
+                                                _c("v-text-field", {
+                                                  staticClass: "pa-4",
+                                                  attrs: {
+                                                    autofocus: "",
+                                                    type: "text",
+                                                    label:
+                                                      "Enter the search term"
+                                                  },
+                                                  model: {
+                                                    value:
+                                                      _vm.filterAddressInput,
+                                                    callback: function($$v) {
+                                                      _vm.filterAddressInput = $$v
+                                                    },
+                                                    expression:
+                                                      "filterAddressInput"
+                                                  }
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "v-btn",
+                                                  {
+                                                    staticClass: "ml-2 mb-2",
+                                                    attrs: {
+                                                      small: "",
+                                                      text: "",
+                                                      color: "primary"
+                                                    },
+                                                    on: {
+                                                      click: function($event) {
+                                                        _vm.filterAddressInput =
+                                                          ""
+                                                      }
+                                                    }
+                                                  },
+                                                  [_vm._v("Clean")]
+                                                )
+                                              ],
+                                              1
+                                            )
+                                          ]
+                                        )
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    key: "item.index",
+                                    fn: function(ref) {
+                                      var item = ref.item
+                                      return [
+                                        _vm._v(
+                                          "\n                                                    " +
+                                            _vm._s(
+                                              _vm.tableData.indexOf(item) + 1
+                                            ) +
+                                            "\n                                                "
+                                        )
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    key: "item.actions",
+                                    fn: function(ref) {
+                                      var item = ref.item
+                                      return [
+                                        _c(
+                                          "a",
+                                          {
+                                            staticClass:
+                                              "btn btn-xs btn-primary text-white article-update",
+                                            attrs: { type: "button" },
+                                            on: {
+                                              click: function($event) {
+                                                _vm.editBuyerAddress(
+                                                  item,
+                                                  _vm.tableData.indexOf(item)
+                                                )
+                                              }
+                                            }
+                                          },
+                                          [
+                                            _c("i", {
+                                              staticClass:
+                                                "ace-icon fa fa-pencil bigger-120"
+                                            })
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "a",
+                                          {
+                                            staticClass:
+                                              "btn btn-xs btn-danger text-white",
+                                            on: {
+                                              click: function($event) {
+                                                _vm.deleteBuyerAddress(
+                                                  item,
+                                                  _vm.tableData.indexOf(item)
+                                                )
+                                              }
+                                            }
+                                          },
+                                          [
+                                            _c("i", {
+                                              staticClass: "fa fa-trash"
+                                            })
+                                          ]
+                                        )
+                                      ]
+                                    }
+                                  }
+                                ])
+                              })
+                            ],
+                            1
                           )
-                        ],
-                        1
-                      )
-                    ],
-                    1
-                  )
-                ],
-                1
-              ),
-              _vm._v(" "),
-              _c("div", {
-                staticClass: "table-footer-prepend d-flex pl-2 align-center"
-              })
-            ],
-            1
-          )
-        ],
-        1
-      )
-    ])
+                        ])
+                      ],
+                      1
+                    ),
+                    _vm._v(" "),
+                    _c(
+                      "v-row",
+                      { attrs: { justify: "center" } },
+                      [
+                        _c(
+                          "v-dialog",
+                          {
+                            attrs: { persistent: "", "max-width": "500px" },
+                            model: {
+                              value: _vm.dialog,
+                              callback: function($$v) {
+                                _vm.dialog = $$v
+                              },
+                              expression: "dialog"
+                            }
+                          },
+                          [
+                            _c(
+                              "v-card",
+                              [
+                                _c(
+                                  "v-card-title",
+                                  { staticClass: "modal-card-title" },
+                                  [
+                                    _c(
+                                      "h6",
+                                      {
+                                        staticClass:
+                                          "font-weight-bold modal-h4 text-center"
+                                      },
+                                      [_vm._v("Edit Buyer Address")]
+                                    )
+                                  ]
+                                ),
+                                _vm._v(" "),
+                                _c(
+                                  "v-card-text",
+                                  { staticClass: "card-padding" },
+                                  [
+                                    _c(
+                                      "v-container",
+                                      [
+                                        _c(
+                                          "v-row",
+                                          [
+                                            _c(
+                                              "v-col",
+                                              { attrs: { cols: "12" } },
+                                              [
+                                                _c("v-select", {
+                                                  attrs: {
+                                                    options: _vm.buyer,
+                                                    label: "b_name",
+                                                    reduce: function(b_name) {
+                                                      return b_name.b_id
+                                                    },
+                                                    placeholder: "Select Buyer"
+                                                  },
+                                                  scopedSlots: _vm._u([
+                                                    {
+                                                      key: "option.b_id",
+                                                      fn: function(option) {
+                                                        return [
+                                                          _c(
+                                                            "div",
+                                                            {
+                                                              staticStyle: {
+                                                                display: "flex",
+                                                                "align-items":
+                                                                  "baseline"
+                                                              }
+                                                            },
+                                                            [
+                                                              _c("p", [
+                                                                _vm._v(
+                                                                  _vm._s(
+                                                                    option.b_name
+                                                                  )
+                                                                )
+                                                              ])
+                                                            ]
+                                                          )
+                                                        ]
+                                                      }
+                                                    }
+                                                  ]),
+                                                  model: {
+                                                    value: _vm.fieldsEdit.buyer,
+                                                    callback: function($$v) {
+                                                      _vm.$set(
+                                                        _vm.fieldsEdit,
+                                                        "buyer",
+                                                        $$v
+                                                      )
+                                                    },
+                                                    expression:
+                                                      "fieldsEdit.buyer"
+                                                  }
+                                                })
+                                              ],
+                                              1
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "v-col",
+                                              { attrs: { cols: "12" } },
+                                              [
+                                                _c("v-select", {
+                                                  attrs: {
+                                                    options: _vm.country,
+                                                    label: "cnt_name",
+                                                    reduce: function(cnt_name) {
+                                                      return cnt_name.cnt_id
+                                                    },
+                                                    placeholder:
+                                                      "Select Country"
+                                                  },
+                                                  scopedSlots: _vm._u([
+                                                    {
+                                                      key: "option.cnt_id",
+                                                      fn: function(option) {
+                                                        return [
+                                                          _c(
+                                                            "div",
+                                                            {
+                                                              staticStyle: {
+                                                                display: "flex",
+                                                                "align-items":
+                                                                  "baseline"
+                                                              }
+                                                            },
+                                                            [
+                                                              _c("p", [
+                                                                _vm._v(
+                                                                  _vm._s(
+                                                                    option.cnt_name
+                                                                  )
+                                                                )
+                                                              ])
+                                                            ]
+                                                          )
+                                                        ]
+                                                      }
+                                                    }
+                                                  ]),
+                                                  model: {
+                                                    value:
+                                                      _vm.fieldsEdit.country,
+                                                    callback: function($$v) {
+                                                      _vm.$set(
+                                                        _vm.fieldsEdit,
+                                                        "country",
+                                                        $$v
+                                                      )
+                                                    },
+                                                    expression:
+                                                      "fieldsEdit.country"
+                                                  }
+                                                })
+                                              ],
+                                              1
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "v-col",
+                                              {
+                                                attrs: {
+                                                  cols: "12",
+                                                  sm: "12",
+                                                  md: "12"
+                                                }
+                                              },
+                                              [
+                                                _c("v-text-field", {
+                                                  staticClass:
+                                                    "v-text-custom-font",
+                                                  attrs: {
+                                                    placeholder:
+                                                      "Enter Page No",
+                                                    label: "Page No"
+                                                  },
+                                                  model: {
+                                                    value:
+                                                      _vm.fieldsEdit.address,
+                                                    callback: function($$v) {
+                                                      _vm.$set(
+                                                        _vm.fieldsEdit,
+                                                        "address",
+                                                        $$v
+                                                      )
+                                                    },
+                                                    expression:
+                                                      "fieldsEdit.address"
+                                                  }
+                                                })
+                                              ],
+                                              1
+                                            )
+                                          ],
+                                          1
+                                        )
+                                      ],
+                                      1
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "small",
+                                      {
+                                        staticClass: "required-indicator-color"
+                                      },
+                                      [_vm._v("*indicates required field")]
+                                    )
+                                  ],
+                                  1
+                                ),
+                                _vm._v(" "),
+                                _c(
+                                  "v-card-actions",
+                                  [
+                                    _c("v-spacer"),
+                                    _vm._v(" "),
+                                    _c(
+                                      "v-btn",
+                                      {
+                                        attrs: {
+                                          color: "blue darken-1",
+                                          text: ""
+                                        },
+                                        on: {
+                                          click: function($event) {
+                                            _vm.dialog = false
+                                          }
+                                        }
+                                      },
+                                      [
+                                        _vm._v(
+                                          "\n                                            Close\n                                        "
+                                        )
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "v-btn",
+                                      {
+                                        attrs: {
+                                          color: "blue darken-1",
+                                          text: ""
+                                        },
+                                        on: {
+                                          click: function($event) {
+                                            return _vm.update()
+                                          }
+                                        }
+                                      },
+                                      [
+                                        _vm._v(
+                                          "\n                                            Update\n                                        "
+                                        )
+                                      ]
+                                    )
+                                  ],
+                                  1
+                                )
+                              ],
+                              1
+                            )
+                          ],
+                          1
+                        )
+                      ],
+                      1
+                    )
+                  ],
+                  1
+                ),
+                _vm._v(" "),
+                _c("div", {
+                  staticClass: "table-footer-prepend d-flex pl-2 align-center"
+                })
+              ],
+              1
+            )
+          ],
+          1
+        ),
+        _vm._v(" "),
+        _c(
+          "v-dialog",
+          {
+            attrs: { "max-width": "500px" },
+            model: {
+              value: _vm.dialogDelete,
+              callback: function($$v) {
+                _vm.dialogDelete = $$v
+              },
+              expression: "dialogDelete"
+            }
+          },
+          [
+            _c(
+              "v-card",
+              [
+                _c(
+                  "v-card-title",
+                  { staticClass: "font-weight-bold text-center" },
+                  [
+                    _vm._v(
+                      "Are you sure you want to delete " +
+                        _vm._s(_vm.fieldsEdit.address) +
+                        "?"
+                    )
+                  ]
+                ),
+                _vm._v(" "),
+                _c(
+                  "v-card-actions",
+                  [
+                    _c("v-spacer"),
+                    _vm._v(" "),
+                    _c(
+                      "v-btn",
+                      {
+                        attrs: { color: "blue darken-1", text: "" },
+                        on: {
+                          click: function($event) {
+                            _vm.dialogDelete = false
+                          }
+                        }
+                      },
+                      [_vm._v("Cancel")]
+                    ),
+                    _vm._v(" "),
+                    _c(
+                      "v-btn",
+                      {
+                        attrs: { color: "blue darken-1", text: "" },
+                        on: { click: _vm.deleteConfirm }
+                      },
+                      [_vm._v("OK")]
+                    ),
+                    _vm._v(" "),
+                    _c("v-spacer")
+                  ],
+                  1
+                )
+              ],
+              1
+            )
+          ],
+          1
+        )
+      ],
+      1
+    )
   ])
 }
 var staticRenderFns = [

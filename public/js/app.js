@@ -6094,12 +6094,70 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ExportHubName",
   data: function data() {
     return {
       filterInput: '',
       dialogDelete: false,
+      dialog: false,
       fields: {
         name: ""
       },
@@ -6186,8 +6244,9 @@ __webpack_require__.r(__webpack_exports__);
       // console.log(data);
       this.fieldsEdit.name = data.hub_name;
       this.fieldsEdit.id = data.id;
-      this.fieldsEdit.index = k;
-      $("#editModal").modal('show');
+      this.fieldsEdit.index = k; // $("#editModal").modal('show');
+
+      this.dialog = true;
     },
     update: function update() {
       var _this2 = this;
@@ -6202,7 +6261,7 @@ __webpack_require__.r(__webpack_exports__);
               name: "",
               id: ""
             };
-            $('.close').click();
+            _this2.dialog = false;
           }
 
           $.notify(response.data.message, response.data.type);
@@ -73342,6 +73401,160 @@ var render = function() {
                         ])
                       ],
                       1
+                    ),
+                    _vm._v(" "),
+                    _c(
+                      "v-row",
+                      { attrs: { justify: "center" } },
+                      [
+                        _c(
+                          "v-dialog",
+                          {
+                            attrs: { persistent: "", "max-width": "500px" },
+                            model: {
+                              value: _vm.dialog,
+                              callback: function($$v) {
+                                _vm.dialog = $$v
+                              },
+                              expression: "dialog"
+                            }
+                          },
+                          [
+                            _c(
+                              "v-card",
+                              [
+                                _c(
+                                  "v-card-title",
+                                  { staticClass: "modal-card-title" },
+                                  [
+                                    _c(
+                                      "h6",
+                                      {
+                                        staticClass:
+                                          "font-weight-bold modal-h4 text-center"
+                                      },
+                                      [_vm._v("Edit Export Hub Name")]
+                                    )
+                                  ]
+                                ),
+                                _vm._v(" "),
+                                _c(
+                                  "v-card-text",
+                                  { staticClass: "card-padding" },
+                                  [
+                                    _c(
+                                      "v-container",
+                                      [
+                                        _c(
+                                          "v-row",
+                                          [
+                                            _c(
+                                              "v-col",
+                                              {
+                                                attrs: {
+                                                  cols: "12",
+                                                  sm: "12",
+                                                  md: "12"
+                                                }
+                                              },
+                                              [
+                                                _c("v-text-field", {
+                                                  staticClass:
+                                                    "v-text-custom-font",
+                                                  attrs: {
+                                                    placeholder:
+                                                      "Enter Export Hub Name",
+                                                    label: "Export Hub Name"
+                                                  },
+                                                  model: {
+                                                    value: _vm.fieldsEdit.name,
+                                                    callback: function($$v) {
+                                                      _vm.$set(
+                                                        _vm.fieldsEdit,
+                                                        "name",
+                                                        $$v
+                                                      )
+                                                    },
+                                                    expression:
+                                                      "fieldsEdit.name"
+                                                  }
+                                                })
+                                              ],
+                                              1
+                                            )
+                                          ],
+                                          1
+                                        )
+                                      ],
+                                      1
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "small",
+                                      {
+                                        staticClass: "required-indicator-color"
+                                      },
+                                      [_vm._v("*indicates required field")]
+                                    )
+                                  ],
+                                  1
+                                ),
+                                _vm._v(" "),
+                                _c(
+                                  "v-card-actions",
+                                  [
+                                    _c("v-spacer"),
+                                    _vm._v(" "),
+                                    _c(
+                                      "v-btn",
+                                      {
+                                        attrs: {
+                                          color: "blue darken-1",
+                                          text: ""
+                                        },
+                                        on: {
+                                          click: function($event) {
+                                            _vm.dialog = false
+                                          }
+                                        }
+                                      },
+                                      [
+                                        _vm._v(
+                                          "\n                                            Close\n                                        "
+                                        )
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "v-btn",
+                                      {
+                                        attrs: {
+                                          color: "blue darken-1",
+                                          text: ""
+                                        },
+                                        on: {
+                                          click: function($event) {
+                                            return _vm.update()
+                                          }
+                                        }
+                                      },
+                                      [
+                                        _vm._v(
+                                          "\n                                            Update\n                                        "
+                                        )
+                                      ]
+                                    )
+                                  ],
+                                  1
+                                )
+                              ],
+                              1
+                            )
+                          ],
+                          1
+                        )
+                      ],
+                      1
                     )
                   ],
                   1
@@ -73421,104 +73634,6 @@ var render = function() {
             )
           ],
           1
-        ),
-        _vm._v(" "),
-        _c(
-          "div",
-          {
-            staticClass: "modal fade apps-modal",
-            attrs: {
-              id: "editModal",
-              tabindex: "-1",
-              role: "dialog",
-              "aria-labelledby": "appsModalLabel",
-              "aria-hidden": "true",
-              "data-backdrop": "false"
-            }
-          },
-          [
-            _c(
-              "div",
-              {
-                staticClass: "modal-dialog modal-dialog-centered",
-                attrs: { role: "document" }
-              },
-              [
-                _c(
-                  "div",
-                  {
-                    staticClass: "modal-content",
-                    staticStyle: {
-                      height: "auto",
-                      width: "380px",
-                      left: "40%",
-                      top: "50px",
-                      background: "#fff",
-                      "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
-                      "border-radius": "10px",
-                      "min-height": "100px",
-                      "margin-bottom": "50px"
-                    }
-                  },
-                  [
-                    _vm._m(1),
-                    _vm._v(" "),
-                    _c("div", { staticClass: "content-area p-4" }, [
-                      _c(
-                        "h4",
-                        { staticClass: "font-weight-bold text-center" },
-                        [_vm._v("Edit Export Hub Name")]
-                      ),
-                      _vm._v(" "),
-                      _c("hr"),
-                      _vm._v(" "),
-                      _c("div", { staticClass: "row" }, [
-                        _c(
-                          "div",
-                          { staticClass: "col-md-12 ml-auto mr-auto" },
-                          [
-                            _c("p", { staticClass: "font-weight-bold mb-2" }),
-                            _vm._v(" "),
-                            _c("v-text-field", {
-                              attrs: { placeholder: "Enter Export Hub Name" },
-                              model: {
-                                value: _vm.fieldsEdit.name,
-                                callback: function($$v) {
-                                  _vm.$set(_vm.fieldsEdit, "name", $$v)
-                                },
-                                expression: "fieldsEdit.name"
-                              }
-                            })
-                          ],
-                          1
-                        )
-                      ]),
-                      _vm._v(" "),
-                      _c("div", { staticClass: "form-group" }, [
-                        _c(
-                          "button",
-                          {
-                            staticClass:
-                              "btn btn-outline-primary btn-sm pull-right",
-                            attrs: { type: "button" },
-                            on: {
-                              click: function($event) {
-                                return _vm.update()
-                              }
-                            }
-                          },
-                          [
-                            _c("i", { staticClass: "fa fa-save" }),
-                            _vm._v(" Update")
-                          ]
-                        )
-                      ])
-                    ])
-                  ]
-                )
-              ]
-            )
-          ]
         )
       ],
       1
@@ -73533,23 +73648,6 @@ var staticRenderFns = [
     return _c("div", { staticClass: "panel-heading" }, [
       _c("h6", [_vm._v("Export Hub Name")])
     ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "button",
-      {
-        staticClass: "close",
-        attrs: {
-          type: "button",
-          "data-dismiss": "modal",
-          "aria-label": "Close"
-        }
-      },
-      [_c("i", { staticClass: "fa fa-times" })]
-    )
   }
 ]
 render._withStripped = true

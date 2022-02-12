@@ -152,7 +152,7 @@
                                             <v-card>
                                                 
                                                 <v-card-title class="modal-card-title">
-                                                <h6 class="font-weight-bold modal-h4 text-center">Edit Buyer Address</h6>
+                                                <h6 class="font-weight-bold modal-h4 text-center">Edit CNF Agent</h6>
                                                 </v-card-title>
                                                
                                                 <v-card-text class="card-padding">

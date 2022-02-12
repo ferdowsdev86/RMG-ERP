@@ -69753,7 +69753,7 @@ var render = function() {
                                         staticClass:
                                           "font-weight-bold modal-h4 text-center"
                                       },
-                                      [_vm._v("Edit Buyer Address")]
+                                      [_vm._v("Edit CNF Agent")]
                                     )
                                   ]
                                 ),

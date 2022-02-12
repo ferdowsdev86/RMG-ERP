@@ -101,6 +101,63 @@
                                             </v-col>
                                             
                                         </v-row>
+                                        <!-- edit-modal -->
+                                        <v-row justify="center">
+                                            <v-dialog
+                                            v-model="dialog"
+                                            persistent
+                                            max-width="500px"
+                                            >
+                                            
+                                            <v-card>
+                                                
+                                                <v-card-title class="modal-card-title">
+                                                <h6 class="font-weight-bold modal-h4 text-center">Edit Account Type</h6>
+                                                </v-card-title>
+                                               
+                                                <v-card-text class="card-padding">
+                                                <v-container>
+                                                    <v-row>
+                                                        <v-col
+                                                            cols="12"
+                                                            sm="12"
+                                                            md="12"
+                                                        >
+                                                            <v-text-field
+                                                            v-model="fieldsEdit.acc_type_name"
+                                                            placeholder="Enter Account Type"
+                                                            label="Account Type"
+                                                            class="v-text-custom-font"
+                                                            ></v-text-field>
+                                                            
+                                                        </v-col>
+                                                        
+                                                        
+                                                    </v-row>
+                                                </v-container>
+                                                <small class="required-indicator-color">*indicates required field</small>
+                                                </v-card-text>
+                                                <v-card-actions>
+                                                <v-spacer></v-spacer>
+                                                <v-btn
+                                                    color="blue darken-1"
+                                                    text
+                                                    @click="dialog = false"
+                                                >
+                                                    Close
+                                                </v-btn>
+                                                <v-btn
+                                                    color="blue darken-1"
+                                                    text
+                                                    @click="update()"
+                                                >
+                                                    Update
+                                                </v-btn>
+                                                </v-card-actions>
+                                            </v-card>
+                                            </v-dialog>
+                                        </v-row>
+                                        <!-- edit-modal -->
                                         
                                         
                                 <!-- </v-container> -->
@@ -172,32 +229,7 @@
                     </v-card>
                 </v-dialog>
                 <!-- delete modal -->
-                <!-- modal -->
-                    <div class="modal fade apps-modal" id="editModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
-                        <div class="modal-dialog modal-dialog-centered" role="document">
-                            <div class="modal-content" style="height:auto;width: 380px;left: 40%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
-                                <div class="content-area p-4">
-                                    <h4 class="font-weight-bold text-center">Edit Account Type</h4>
-                                    <hr>
-                                    <div class="row">
-                                        <div class="col-md-12 ml-auto mr-auto">
-                                            <p class="font-weight-bold mb-2">  </p>
-                                            <v-text-field
-                                                    v-model="fieldsEdit.acc_type_name"
-                                                    placeholder="Enter Bank Account Type"
-                                                    ></v-text-field>
-                                        </div>
-                                    </div>
-                                    <div class="form-group">
-                                        <button type="button" class="btn btn-outline-primary btn-sm pull-right" @click="update()"><i class="fa fa-save"></i> Update</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Modal -->
+                
             </div>
         </div><!-- /.page-content -->
 </template>
@@ -209,6 +241,7 @@ export default {
         return {
             filterInput: '',
             dialogDelete: false,
+            dialog :false,
             fields:{
                 acc_type_name:""
             },
@@ -300,7 +333,7 @@ export default {
             this.fieldsEdit.acc_type_name = data.acc_type_name;
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.index = k;
-            $("#editModal").modal('show');
+            this.dialog = true;
         },
         update(){
             try{
@@ -316,7 +349,7 @@ export default {
                                 acc_type_name:"",
                                 id:""
                             };
-                            $('.close').click();
+                            this.dialog = false;
                         }
                         
                         $.notify(response.data.message, response.data.type);

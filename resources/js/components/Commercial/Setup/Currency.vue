@@ -315,7 +315,7 @@ export default {
             filterName: '',
             filterSymbol: '',
             dialogDelete: false,
-            dialog: true,
+            dialog: false,
             fields:{
                 name:"",
                 symbol:""

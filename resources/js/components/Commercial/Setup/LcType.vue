@@ -101,7 +101,63 @@
                                             
                                         </v-row>
                                         
-                                        
+                                        <!-- edit-modal -->
+                                        <v-row justify="center">
+                                            <v-dialog
+                                            v-model="dialog"
+                                            persistent
+                                            max-width="500px"
+                                            >
+                                            
+                                            <v-card>
+                                                
+                                                <v-card-title class="modal-card-title">
+                                                <h6 class="font-weight-bold modal-h4 text-center">Edit Lc Payment Type</h6>
+                                                </v-card-title>
+                                               
+                                                <v-card-text class="card-padding">
+                                                <v-container>
+                                                    <v-row>
+                                                        <v-col
+                                                            cols="12"
+                                                            sm="12"
+                                                            md="12"
+                                                        >
+                                                            <v-text-field
+                                                            v-model="fieldsEdit.name"
+                                                            placeholder="Enter Lc Payment Type"
+                                                            label="Lc Payment Type"
+                                                            class="v-text-custom-font"
+                                                            ></v-text-field>
+                                                            
+                                                        </v-col>
+                                                        
+                                                        
+                                                    </v-row>
+                                                </v-container>
+                                                <small class="required-indicator-color">*indicates required field</small>
+                                                </v-card-text>
+                                                <v-card-actions>
+                                                <v-spacer></v-spacer>
+                                                <v-btn
+                                                    color="blue darken-1"
+                                                    text
+                                                    @click="dialog = false"
+                                                >
+                                                    Close
+                                                </v-btn>
+                                                <v-btn
+                                                    color="blue darken-1"
+                                                    text
+                                                    @click="update()"
+                                                >
+                                                    Update
+                                                </v-btn>
+                                                </v-card-actions>
+                                            </v-card>
+                                            </v-dialog>
+                                        </v-row>
+                                        <!-- edit-modal -->
                                 <!-- </v-container> -->
                             </v-main>
                             <!-- export button -->

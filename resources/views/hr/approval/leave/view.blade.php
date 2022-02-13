@@ -32,7 +32,7 @@
     </div>
     <div>
     	@php
-			$diff_in_days = \Carbon\Carbon::parse($leave->leave_from)->diffInDays($leave->leave_to)+1;;
+			$diff_in_days = \Carbon\Carbon::parse($leave->leave_from)->diffInDays($leave->leave_to)+1;
     	@endphp
         <p>Application Submission Date: {{ date('Y-m-d H:i', strtotime($leave->created_at)) }}</p>
         <div>

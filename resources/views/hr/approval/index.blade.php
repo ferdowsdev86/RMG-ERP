@@ -60,6 +60,7 @@
                             <section id="features">
                               <div class="container-fluid p-0">
                                   <div class="row">
+                                      @if(isset($typeWiseCount[5]) && $typeWiseCount[5] > 0)
                                       <div class="col-md-3">
                                         <a class="approval" href="{{ url('hr/approval/process/5') }}" data-count="{{ $typeWiseCount[5]??0 }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
@@ -73,6 +74,8 @@
                                           </div>
                                         </a>
                                       </div>
+                                      @endif
+                                      @if(isset($typeWiseCount[2]) && $typeWiseCount[2] > 0)
                                       <div class="col-md-3 ">
                                         <a class="approval" href="{{ url('hr/approval/process/2') }}" data-count="{{ $typeWiseCount[2]??0 }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -86,7 +89,8 @@
                                           </div>
                                         </a>
                                       </div>
-                                      
+                                      @endif
+                                      @if($maternityCount > 0)
                                       <div class="col-md-3 ">
                                         <a class="approval" href="{{ url('hr/approval/process/6') }}" data-count="{{ $maternityCount??0 }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -100,8 +104,9 @@
                                           </div>
                                         </a>
                                       </div>
-                                    
-                                      @if($user->can('Attendance Summary Report'))
+                                      @endif
+
+                                      @if($leaveCount > 0)
                                       <div class="col-md-3 ">
                                         <a class="approval" href="{{ url('hr/approval/process/leave') }}" data-count="{{ $leaveCount }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
@@ -116,7 +121,7 @@
                                         </a>
                                       </div>
                                       @endif
-                                      @if($user->can('Recruitment Migration HR') || $user->can('Recruitment Migration Management'))
+                                      @if($recruitCount > 0)
                                       <div class="col-md-3 ">
                                         <a class="approval" href="{{ url('hr/approval/process/recruitment') }}" data-count="{{ $recruitCount }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
@@ -131,7 +136,7 @@
                                         </a>
                                       </div>
                                       @endif
-                                      @if($user->canany(['Assessment Approval HR']) || $user->hasRole('Super Admin'))
+                                      @if($assessmentCount > 0)
                                       <div class="col-md-3 ">
                                         <a class="approval" href="{{ url('hr/approval/process/assessment') }}" data-count="{{ $assessmentCount }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
@@ -141,6 +146,21 @@
                                               <div class="feature-icon">
                                                   <h5>Assessment</h5>
                                                   <span class="text-xs text-gray-600">Pending: {{ $assessmentCount }}</span>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                      @endif
+                                      @if($earnleaveCount > 0)
+                                      <div class="col-md-3 ">
+                                        <a class="approval" href="{{ url('hr/approval/process/earn-leave') }}" data-count="{{ $earnleaveCount }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i iq-bg-success">
+                                                <i class="las la-comments-dollar"></i>
+                                              </div>
+                                              <div class="feature-icon">
+                                                  <h5>Earn Leave</h5>
+                                                  {{-- <span class="text-xs text-gray-600">Pending: {{ $earnleaveCount }}</span> --}}
                                               </div>
                                           </div>
                                         </a>
@@ -163,10 +183,11 @@
     $(document).on('click', '.approval', function(event) {
       event.preventDefault();
       var count = $(this).data('count');
+      window.location.href = $(this).attr('href');
       if(count > 0){
-        window.location.href = $(this).attr('href');
+        //
       }else{
-        $.notify('No Padding Data Found!');
+        $.notify('No Pending Data Found!');
       }
     });
   </script>

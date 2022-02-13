@@ -4,16 +4,17 @@
 	</div>
 	<div class="col-6">
 		<div class="section">
-			<div class="leave-balance" style="margin-top: 60px;">
+			<div class="leave-balance" style="">
 				<div class="panel">
-					<div class="panel-heading" style="border-bottom: 2px solid #666">
-						<h4>Leave history</h4>
+					<div class="panel-heading text-center pt-1 pb-1">
+						<h5>Leave history</h5>
 					</div>
 					<div class="panel-body pb-0">
 				        @include('hr.timeattendance.leave.leave-balance-table')
 					</div>
 				</div>
 			</div>
+
 			@if($page_type == 'acknowledge')
 			<div class="leave-person">
 				<div class="panel">
@@ -44,6 +45,50 @@
 				</div>
 			</div>
 			@endif
+			@if($page_type != 'acknowledge')
+			@php
+				$diff_in_days = \Carbon\Carbon::parse($getApproval->leave_from)->diffInDays($getApproval->leave_to)+1;
+				$dear = 'Sir/Madam';
+				$to = ''; $toDesignation = ''; $toDepartment = ''; $toUnit = '';
+				if(isset(auth()->user()->employee)){
+					$adminEmp = auth()->user()->employee;
+					if($adminEmp->as_gender == 'Male'){
+						$dear = 'Sir';
+					}else{
+						$dear = 'Madam';
+					}
+					$toName = $adminEmp->as_name;
+					$toDesignation = $designation[$adminEmp->as_designation_id]['hr_designation_name']??'';
+					$toDepartment = $department[$adminEmp->as_department_id]['hr_department_name']??'';
+					$toUnit = $result['unit'][$adminEmp->as_unit_id]['hr_unit_name']??'';
+				}
+
+	    	@endphp
+			<div class="panel requesting-section">
+				<div class="panel-body">
+					<p>To,</p>
+					<p>{{ $toName }}</p>
+					<p>The {{ $toDesignation }}</p>
+					<p>{{ $toUnit }}</p>
+					<b>Subject : Leave Application for {{ $getApproval->type }}</b>
+					
+					<p>Dear {{ $dear }},</p>
+					
+					<p>I humbly request you to grant me the leave applied for <b>{{ $diff_in_days }}</b> @if($diff_in_days > 1) day’s @else day @endif from <b><br>{{ date('Y-m-d', strtotime($getApproval->start_date)) }}</b> to <b>{{ date('Y-m-d', strtotime($getApproval->end_date)) }}</b> @if($getApproval->comment != null && $getApproval->comment != '')because of {{ $getApproval->comment }} issue @endif </p>
+					<p>Please grant my leave request. I will be obliged if you accept my leave application.</p>
+					<span>&nbsp;</span>
+					<p>Yours sincerely,</p>
+					<p></p>
+					@php
+						$info = $result['info'];
+						$departmentId = $result['section'][$info['as_section_id']]['hr_section_department_id']??'';
+					@endphp
+					<p>{{ $info['as_name'] }}</p>
+					<p>{{ $designation[$info['as_designation_id']]['hr_designation_name']??'' }} - {{ $department[$departmentId]['hr_department_name']??'' }}</p>
+					<p>{{ $result['unit'][$info['as_unit_id']]['hr_unit_name']??'' }}</p>
+				</div>
+			</div>
+			@else
 			<div class="leave-process">
 				<div class="panel">
 					<div class="panel-heading">
@@ -97,6 +142,7 @@
 					</div>
 				</div>
 			</div>
+			@endif
 			<div>
 				@if($page_type == 'acknowledge')
 				<a class="btn btn-sm btn-outline-success" href='{{ url("hr/timeattendance/leave_data/$getLeave->id/1") }}' onclick='return confirm("Are you sure you want to Approved this Leave?");'><i class="fa fa-check"></i> Acknowledge </a> 

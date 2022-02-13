@@ -116,16 +116,25 @@ class AllLeavesController extends Controller
               }
               return $leave;
             })
+            ->addColumn('applied_type', function($data){
+                if($data->leave_status == 1 && $data->laid != null){
+                    return 'online';
+                }else{
+                    return 'offline';
+                }
+            })
             ->addColumn('action', function ($data) use ($perm,$sal) {
                 $le = date('Ym',strtotime($data->leave_from)).$data->as_unit_id;
                 $btn = '';
+                $dflag = 0; // delete flag
                 if($data->leave_status == 1 && $data->laid != null){
+                    $dflag = 1;
                     $btn .= '<a class="btn btn-sm btn-success btn-round leave_view" data-toggle="tooltip" title="View Print" data-name="'.$data->as_name.'" data-associate="'.$data->leave_ass_id.'" data-laid="'.$data->laid.'" data-id="'.$data->id.'" data-as-doj="'.$data->as_doj.'">
                               <i class="ace-icon fa fa-print bigger-120"></i> 
                           </a> ';
                 }
                 if($perm && !in_array($le,$sal)){
-                    if($data->leave_status == 1){
+                    if($data->leave_status == 1 && $dflag == 0){
                       $btn .= " <a href=".url('hr/timeattendance/leave_delete/'.$data->id)." class=\"btn btn-sm btn-danger btn-round\" onclick=\"return confirm('Are you sure you want to delete this item?');\" data-toggle=\"tooltip\" title=\"Delete\"> <i class=\"ace-icon fa fa-trash bigger-120\"></i></a>";
                     }elseif ($data->leave_status == 0) {
                         $btn .= '<a class="btn btn-sm btn-info btn-round process-action" data-toggle="tooltip" title="Process for acknowledge" data-name="'.$data->as_name.'" data-associate="'.$data->leave_ass_id.'" data-laid="'.$data->laid.'" data-id="'.$data->id.'" data-as-doj="'.$data->as_doj.'">

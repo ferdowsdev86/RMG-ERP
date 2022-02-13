@@ -2,10 +2,10 @@
 <div class="panel-body">
 	<div class="inner_body_content">
        <div class="body_top_section">
-       		<h2 class="text-center modal-h3">Employee Yearly Activity Report - {{ $year }}</h2>
-       		<h3 class="text-center modal-h3"><strong>Name </strong>: {{ $employee->as_name }}</b></h3>
-       		<h3 class="text-center modal-h3"><strong>ID </strong>: {{ $employee->associate_id }}</h3>
-       		<h3 class="text-center modal-h3"><strong>Designation </strong>: {{ $employee->designation['hr_designation_name'] }}</h3>
+       		<h2 class="text-center ">Employee Yearly Activity Report - {{ $year }}</h2>
+       		<h3 class="text-center "><strong>Name </strong>: {{ $employee->as_name }}</b></h3>
+       		<h3 class="text-center "><strong>ID </strong>: {{ $employee->associate_id }}</h3>
+       		<h3 class="text-center "><strong>Designation </strong>: {{ $employee->designation['hr_designation_name'] }}</h3>
        </div>
        <div class="body_content_section">
        	<div class="body_section" id="">

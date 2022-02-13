@@ -7,6 +7,7 @@ use App\Models\Hr\BillType;
 use App\Models\Hr\BonusType;
 use App\Models\Hr\Department;
 use App\Models\Hr\Designation;
+use App\Models\Hr\EarnLeaveProcess;
 use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\EmpType;
 use App\Models\Hr\Floor;
@@ -676,7 +677,7 @@ if(!function_exists('get_complete_user_info')){
 }
 
 if(!function_exists('get_earned_leave')){
-    function get_earned_leave($leaves = [], $as_id, $associate_id, $unit_id)
+    function get_earned_leave($leaves, $as_id, $associate_id, $unit_id)
     {
         $table = get_att_table($unit_id).' AS a';
         $leavesForEarned = collect($leaves)->sortBy('year');
@@ -1441,6 +1442,30 @@ if(!function_exists('assessment_approval_count')){
             $assessmentData = array_filter($assessmentData->toArray());
             return count($assessmentData);
         // });
+    }
+}
+
+if(!function_exists('earnleave_approval_count')){
+    function earnleave_approval_count()
+    { 
+        $elData = EarnLeaveProcess::with('process')
+            ->select('id', 'status')
+            ->whereIn('unit_id', auth()->user()->unit_permissions())
+            ->where('status', 0)
+            ->get();  
+        $elData = collect($elData)->map(function($q){
+            if(count($q->process) > 0){
+                foreach($q->process as $pp){
+                    if(auth()->user()->canany([$pp->permission]) && $pp->status == 0){
+                        return json_decode(json_encode((object) $q), FALSE);
+                    }
+                }
+            }
+            return null;
+        });
+        $elData = array_filter($elData->toArray());
+        return count($elData);
+        
     }
 }
 

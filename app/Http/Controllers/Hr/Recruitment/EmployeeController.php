@@ -527,12 +527,18 @@ class EmployeeController extends Controller
         $line = line_by_id();
         $floor = floor_by_id();
         $location = location_by_id();
-        $getEmpType = EmpType::select('hr_emp_type_name', 'emp_type_id')->get()->keyBy('emp_type_id');
+        $getEmpType = collect(emp_type_by_id())->pluck('hr_emp_type_name', 'emp_type_id');
+        // $getEmpType = EmpType::select('hr_emp_type_name', 'emp_type_id')->get()->keyBy('emp_type_id');
+        $benefitData = DB::table('hr_benefits')->pluck('ben_current_salary', 'ben_as_id');
+        $medicalData = DB::table('hr_med_info')->pluck('med_blood_group', 'med_as_id');
+        $advData = DB::table('hr_as_adv_info')->select('emp_adv_info_as_id', 'emp_adv_info_per_vill', 'emp_adv_info_per_po', 'emp_adv_info_pres_house_no', 'emp_adv_info_pres_road', 'emp_adv_info_pres_po', 'emp_adv_info_per_dist', 'emp_adv_info_per_upz', 'emp_adv_info_spouse', 'emp_adv_info_nid', 'emp_adv_info_fathers_name', 'emp_adv_info_mothers_name', 'emp_adv_info_religion')->get()->keyBy('emp_adv_info_as_id');
+
         $data = DB::table('hr_as_basic_info AS b')
-            ->select([ 'b.associate_id', 'b.as_name', 'b.as_emp_type_id', 'b.as_unit_id', 'b.as_floor_id', 'b.as_line_id', 'b.as_location', 'b.as_department_id', 'b.as_designation_id', 'b.as_gender', 'b.as_ot', 'b.as_doj', 'b.as_dob', 'b.as_status', 'b.as_oracle_code', 'b.as_rfid_code', 'b.as_contact', 'b.as_section_id', 'b.as_subsection_id', 'b.as_shift_id', 'ben.ben_current_salary', 'adv.emp_adv_info_per_vill', 'adv.emp_adv_info_per_po', 'adv.emp_adv_info_pres_house_no', 'adv.emp_adv_info_pres_road', 'adv.emp_adv_info_pres_po', 'adv.emp_adv_info_per_dist', 'adv.emp_adv_info_per_upz', 'adv.emp_adv_info_spouse', 'adv.emp_adv_info_nid', 'adv.emp_adv_info_fathers_name', 'adv.emp_adv_info_mothers_name', 'adv.emp_adv_info_religion'
+            ->select([ 'b.associate_id', 'b.as_name', 'b.as_emp_type_id', 'b.as_unit_id', 'b.as_floor_id', 'b.as_line_id', 'b.as_location', 'b.as_department_id', 'b.as_designation_id', 'b.as_gender', 'b.as_ot', 'b.as_doj', 'b.as_dob', 'b.as_status', 'b.as_oracle_code', 'b.as_rfid_code', 'b.as_contact', 'b.as_section_id', 'b.as_subsection_id', 'b.as_shift_id'
             ])
-            ->leftJoin('hr_benefits AS ben', 'b.associate_id', '=', 'ben.ben_as_id')
-            ->leftJoin('hr_as_adv_info AS adv', 'b.associate_id', '=', 'adv.emp_adv_info_as_id')
+            // ->leftJoin('hr_benefits AS ben', 'b.associate_id', '=', 'ben.ben_as_id')
+            // ->leftJoin('hr_as_adv_info AS adv', 'b.associate_id', '=', 'adv.emp_adv_info_as_id')
+            // ->leftJoin('hr_med_info AS med', 'b.associate_id', '=', 'med.med_as_id')
             ->whereIn('b.as_location', auth()->user()->location_permissions())
             ->where(function ($query) use ($request) {
                 if($request->otnonot != null){
@@ -545,6 +551,8 @@ class EmployeeController extends Controller
                     $query->where('b.as_status', '=', $request->as_status);
                 }elseif($request->as_status == 1){
                     $query->where('b.as_status', '=', 1); 
+                }elseif($request->as_status == 25){
+                    $query->whereIn('b.as_status', [2,5]);
                 }else{
                     $query->whereIn('b.as_status', [1,6]); 
                 }
@@ -560,10 +568,28 @@ class EmployeeController extends Controller
             })
             ->whereNotIn('as_id', auth()->user()->management_permissions())
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
-            ->orderBy('ben.ben_current_salary','DESC')
             ->get();
+        $data = collect($data)->map(function($q) use ($benefitData, $medicalData, $advData){
+            $q->ben_current_salary = $benefitData[$q->associate_id]??0;
+            $q->blood_group = $medicalData[$q->associate_id]??'';
+            $q->emp_adv_info_per_vill = $advData[$q->associate_id]->emp_adv_info_per_vill??'';
+            $q->emp_adv_info_per_po = $advData[$q->associate_id]->emp_adv_info_per_po??'';
+            $q->emp_adv_info_pres_house_no = $advData[$q->associate_id]->emp_adv_info_pres_house_no??'';
+            $q->emp_adv_info_pres_road = $advData[$q->associate_id]->emp_adv_info_pres_road??'';
+            $q->emp_adv_info_pres_po = $advData[$q->associate_id]->emp_adv_info_pres_po??'';
+            $q->emp_adv_info_per_dist = $advData[$q->associate_id]->emp_adv_info_per_dist??'';
+            $q->emp_adv_info_per_upz = $advData[$q->associate_id]->emp_adv_info_per_upz??'';
+            $q->emp_adv_info_spouse = $advData[$q->associate_id]->emp_adv_info_spouse??'';
+            $q->emp_adv_info_nid = $advData[$q->associate_id]->emp_adv_info_nid??'';
+            $q->emp_adv_info_fathers_name = $advData[$q->associate_id]->emp_adv_info_fathers_name??'';
+            $q->emp_adv_info_mothers_name = $advData[$q->associate_id]->emp_adv_info_mothers_name??'';
+            $q->emp_adv_info_religion = $advData[$q->associate_id]->emp_adv_info_religion??'';
+            
+            return $q;
+        })->sortByDesc('ben_current_salary');
+        // $data = collect($data);
 
-        $avail = $data->pluck('associate_id');
+        // $avail = $data->pluck('associate_id');
         $today = date('Y-m-d');
         // modify data with current line & floor
         $lineInfo = DB::table('hr_station')
@@ -620,7 +646,7 @@ class EmployeeController extends Controller
                 return ($ot_id2);
             })
             ->addColumn('hr_emp_type_name', function($user) use ($getEmpType){
-                return $getEmpType[$user->as_emp_type_id]->hr_emp_type_name;
+                return $getEmpType[$user->as_emp_type_id]??'';
             })
             ->addColumn('hr_unit_short_name', function($user) use ($unit){
                 return $unit[$user->as_unit_id]['hr_unit_short_name']??'';
@@ -1562,6 +1588,9 @@ class EmployeeController extends Controller
             if(isset($request->as_dob)){
                 $update_array['as_dob']  = (!empty($request->as_dob)?date('Y-m-d',strtotime($request->as_dob)):null);
             }
+            if(isset($request->as_level)){
+                $update_array['as_level']  = (!empty($request->as_level)?($request->as_level):null);
+            }
 
             if(isset($request->day_off)){
                 if($request->shift_roaster_status == 1){
@@ -1711,7 +1740,7 @@ class EmployeeController extends Controller
         //ACL::check(["permission" => "hr_time_id_card"]);
         #-----------------------------------------------------------#
 
-        $employeeTypes  = EmpType::where('hr_emp_type_status', '1')->pluck('hr_emp_type_name', 'emp_type_id');
+        $employeeTypes  = collect(emp_type_by_id())->pluck('hr_emp_type_name', 'emp_type_id');
         $unitList  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
 
         return view('hr/recruitment/idcard', compact(
@@ -1836,6 +1865,7 @@ class EmployeeController extends Controller
                 'u.hr_unit_telephone',
                 'b.as_name',
                 'b.as_contact',
+                'b.as_level',
                 'bn.*',
                 'b.as_doj',
                 'd.hr_department_name',

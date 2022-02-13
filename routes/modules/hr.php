@@ -525,7 +525,17 @@ Route::get('hr/reports/employee-cross-analysis-filter-report', 'Hr\Reports\Cross
 Route::get('hr/search-type', 'Hr\Search\SearchController@type');
 Route::get('hr/type-wise-data-view', 'Hr\Search\SearchController@view');
 
-
+// earn leave process & payment section
+Route::get('hr/payroll/earn-leave-process', 'Hr\Payroll\EarnleavePaymentController@index');
+Route::post('hr/payroll/earn-leave-process', 'Hr\Payroll\EarnleavePaymentController@process');
+Route::post('hr/payroll/earn-leave-generate-process', 'Hr\Payroll\EarnleavePaymentController@generate');
+// approval
+Route::get('hr/operation/earn-leave-sheet-for-approval/{id}', 'Hr\Payroll\EarnleavePaymentController@approval');
+// disburse
+Route::get('hr/payroll/earn-leave-disburse', 'Hr\Payroll\EarnleavePaymentController@disburse');
+Route::get('hr/payroll/earn-leave-disburse-sheet', 'Hr\Payroll\EarnleavePaymentController@disburseSheet');
+// report 
+Route::get('hr/payroll/earn-leave-report','Hr\Payroll\EarnleavePaymentController@report');
 
 //---------Hr/ Payroll-----------//
 Route::get('hr/payroll/bank-sheet', 'Hr\Payroll\BankSheetController@index');
@@ -1739,6 +1749,7 @@ Route::group(['prefix' => 'hrm','namespace' => 'Hr\Buyer'], function(){
 
 	// reports section
 	Route::get('reports/monthly-salary', 'BuyerSalaryController@reports');
+	Route::get('reports/monthly-salary-sheet-report', 'BuyerSalaryController@sheetReports');
 	Route::get('reports/monthly-salary-report', 'BuyerSalaryController@salaryReport');
 	Route::get('reports/monthly-salary-excel', 'BuyerSalaryController@salaryReportExcel');
 	Route::get('/reports/group-salary-sheet-details', 'BuyerSalaryController@groupSalary');

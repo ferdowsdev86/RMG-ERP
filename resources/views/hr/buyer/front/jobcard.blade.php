@@ -18,6 +18,24 @@
     .iq-card {
         border: 1px solid #ccc;
     }
+    td .label {
+      padding: 0px 5px !important;
+      background: #daf0f3 !important;
+      color: #000 !important;
+      border-radius: 4px !important;
+      font-weight: 400;
+    }
+    .bg-default{
+      background-color: #fff !important;
+      border: 1px solid #000;
+    }
+    .table-bordered th, .table-bordered td {
+      border: 1px solid #aeaeae99;
+    }
+    .table tbody + tbody {
+        border-top: 0px solid #dee2e6;
+    }
+    td span p{display: inline;}
 </style>
 @endpush
 <div class="main-content">
@@ -76,15 +94,7 @@
 </div>
 @push('js')
 <script type="text/javascript">
-    function printMe1(divName)
-    {
-        var myWindow=window.open('','','width=800,height=800');
-        myWindow.document.write(document.getElementById(divName).innerHTML); 
-        myWindow.document.close();
-        myWindow.focus();
-        myWindow.print();
-        myWindow.close();
-    }
+    
 </script>
 @endpush
 @endsection

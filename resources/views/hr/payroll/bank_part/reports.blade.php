@@ -64,6 +64,7 @@
 		                    <th>Unit</th>
 		                    <th>Location</th>
 		                    <th>Department</th>
+		                    <th>Section</th>
 		                    <th>Routing Number</th>
 		                </tr>
 		            </thead>
@@ -88,6 +89,7 @@
 				            	<td>{{ $unit[$employee->as_unit_id]['hr_unit_short_name']??'' }}</td>
 				            	<td>{{ $location[$employee->as_location]['hr_location_short_name']??'' }}</td>
 				            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
+				            	<td>{{ $section[$employee->as_section_id]['hr_section_name']??'' }}</td>
 				            	<td>
 				            		@php
 				            			// $accNoExplode = explode('.', $employee->bank_no);
@@ -103,11 +105,11 @@
 
 			            		<td style="text-align:right;"><b>{{ ($salarySum) }}</b></td>
 			            		<td style="text-align:right;"><b>{{ ($tds) }}</b></td>
-			            		<td colspan="5"> &nbsp;</td>
+			            		<td colspan="6"> &nbsp;</td>
 			            	</tr>
 		            @else
 			            <tr>
-			            	<td colspan="11" class="text-center">No Employee Found!</td>
+			            	<td colspan="12" class="text-center">No Employee Found!</td>
 			            </tr>
 		            @endif
 		            </tbody>

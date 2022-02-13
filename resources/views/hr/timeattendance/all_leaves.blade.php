@@ -7,13 +7,19 @@
       width: 40px !important;
     }
     #dataTables th:nth-child(5) select, #dataTables th:nth-child(2) input{
-      width: 50px !important;
+      width: 80px !important;
     }
     #dataTables th:nth-child(1) input, #dataTables th:nth-child(3) input{
       width: 100px !important;
     }
     #dataTables th:nth-child(8) select{
       width: 80px !important;
+    }
+    #dataTables th:nth-child(4) select{
+        width: 50px !important;
+    }
+    #dataTables th:nth-child(9) select{
+      width: 60px !important;
     }
     .nav-year {
         font-size: 13px;
@@ -75,6 +81,7 @@
                                 <th width="20">Duration</th>
                                 <th width="10" style="text-align: center;"> Day(s)</th>
                                 <th width="10"> Status</th>
+                                <th width="10"> Type</th>
                                 <th width="25">Action</th>
                             </tr>
                         </thead>  
@@ -89,12 +96,13 @@
 <script type="text/javascript">
 $(document).ready(function(){ 
     var searchable = [0,1,2,5];
-    var selectable = [3,4,7]; //use 2,4....and * for all
+    var selectable = [3,4,7,8]; //use 2,4....and * for all
     // dropdownList = {column_number: {'key':value}};
     var dropdownList = {
         '3':[@foreach($unit as $u) <?php echo "'$u'," ?> @endforeach],
         '4':['Casual','Earned','Sick', 'Special','Maternity'],
-        '7':['Applied','Approved','Declined'] 
+        '7':['Applied','Approved','Declined'], 
+        '8':['offline','online'], 
     };
     var exportColName = ['Associate ID','Oracle ID','Name','Unit', 'Leave Type', 'Leave Duration','Day(s)', 'Status'];
       var exportCol = [0,1,2,3,4,5,6,7];
@@ -195,6 +203,7 @@ $(document).ready(function(){
             { data: 'leave_duration', name: 'leave_duration' , orderable: false}, 
             { data: 'days', name: 'days' , orderable: false}, 
             { data: 'leave_status', name: 'leave_status'}, 
+            { data: 'applied_type', name: 'applied_type'}, 
             { data: 'action', name: 'action', orderable: false, searchable: false}
         ], 
         initComplete: function () {   

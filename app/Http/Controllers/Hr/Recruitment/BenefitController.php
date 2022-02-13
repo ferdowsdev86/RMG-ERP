@@ -149,7 +149,7 @@ class BenefitController extends Controller
     {
         
         $data = DB::table('hr_benefits AS b')
-                ->where('b.ben_status',1)
+                //->where('b.ben_status',1)
                 ->select(
                     'b.ben_id',
                     'b.ben_as_id',

@@ -79,7 +79,6 @@ class SummaryReportController extends Controller
             if($input['report_type'] == 'leave'){
                 return $this->getLeaveSummary($request, $input);
             }
-
             // OT report
             if($input['report_type'] == 'ot_analysis'){
                 return $this->getOtAnalysisReport($request, $input);
@@ -508,8 +507,28 @@ class SummaryReportController extends Controller
 
         }
 
+        $dataReport['uniqueGroups'] = $uniqueGroups;
+        $dataReport['format'] = $format;
+        $dataReport['input'] = $input;
+        $dataReport['totalEmployees'] = $totalEmployees;
+        $dataReport['unit'] = $unit;
+        $dataReport['location'] = $location;
+        $dataReport['floor'] = $floor;
+        $dataReport['department'] = $department;
+        $dataReport['designation'] = $designation;
+        $dataReport['line'] = $line;
+        $dataReport['floor'] = $floor;
+        $dataReport['area'] = $area;
+        $dataReport['subSection'] = $subSection;
+        $dataReport['section'] = $section;
+        
+        if(isset($input['export'])){
+            $filename = 'Leave report - '.$request['date'];
+            $filename .= '.xlsx';
+            return Excel::download(new DailyReportExport($dataReport, $input['report_type']), $filename);
+        }
 
-        return view('hr.reports.summary.leave', compact('uniqueGroups','input','format', 'totalEmployees', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area'));
+        return view('hr.reports.summary.leave', $dataReport);
 
     }
 

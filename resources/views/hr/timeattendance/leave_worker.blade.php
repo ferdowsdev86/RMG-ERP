@@ -177,6 +177,7 @@ $(document).ready(function()
 {
     $.notify.defaults({globalPosition: 'bottom right'})
     var balance = '';
+    var dojCount = 0;
     const sel_type = $("#leave_type"),
           sel_associate = $("#leave_ass_id"),
           sel_from = $('#leave_from'),
@@ -203,7 +204,8 @@ $(document).ready(function()
                 },
                 success: function(res)
                 {
-                    balance = res.balance
+                    balance = res.balance;
+                    dojCount = res.dojCount;
                     $('#associates_leave').html(res.view)
                     sel_type.val('').trigger('change')
                     resetForm()
@@ -218,6 +220,7 @@ $(document).ready(function()
 
     sel_type.on("change", function(e){
         var type = sel_type.val().toLowerCase();
+
         if(type){   
             if(!sel_associate.val()){
                 sel_associate.notify('Please Select Associate ID!','error');
@@ -225,12 +228,18 @@ $(document).ready(function()
                 sel_type.val('').trigger('change')
             }else if(type != 'special'){
                 bl = balance[type].total - balance[type].enjoyed;
+                if(type === 'earned' && dojCount < 365){
+                    $(this).notify('Get eligible earn leave for service length of more than 1 year','error');
+                    resetForm()
+                    sel_type.val('').trigger('change')
+                }
                 if(bl < 1){
                     $(this).notify('This employee has no available '+type+' leave','error');
                     resetForm()
                     sel_type.val('').trigger('change')
                 }
             }
+
         }
         
     });

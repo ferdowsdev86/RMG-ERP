@@ -40,9 +40,14 @@
             <tr>
                 <td colspan="2" style="text-align: center;">
                     <strong style="display:block;font-size:11px;font-weight:700">{{$associate->as_name}}</strong>
-                    <span style="display:block;font-size:9px">{{$associate->hr_designation_name}}</span>
-                    <strong style="display:block;font-size:9px;">Sec: {{$associate->hr_section_name}}</strong>
+                    <span style="display:block;font-size:9px">
+                        {{$associate->hr_designation_name}} 
+                        @if($associate->as_level != null)
+                            - {{ $associate->as_level }}
+                        @endif
+                    </span>
                     <strong style="display:block;font-size:9px;">Dept: {{$associate->hr_department_name}}</strong>
+                    <strong style="display:block;font-size:9px;">Sec: {{$associate->hr_section_name}}</strong>
                     <span style="display:block;font-size:9px">DOJ: {{date("d-M-Y", strtotime($associate->as_doj))}}</span>
                     @if(!in_array($associate->as_unit_id, [1,4,5,9]))
                     <span style="display:block;font-size:9px">Previous ID: {{$associate->as_oracle_code}}</span>

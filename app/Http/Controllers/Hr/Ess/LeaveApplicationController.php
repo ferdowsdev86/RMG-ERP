@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\Hr\Leave;
 use App\Repository\Hr\LeaveRepository;
+use Carbon\Carbon;
 use Auth, DB, Validator, ACL,DateTime, DatePeriod, DateInterval, stdClass;
 use Illuminate\Http\Request;
 
@@ -30,6 +31,8 @@ class LeaveApplicationController extends Controller
         if($employee == null){
             return back();
         }
+        $cDate = Carbon::parse($employee->as_doj);
+        $data['dojCount'] = $cDate->diffInDays();
         $data['employee'] = $employee;
         $data['balance'] = $this->leaveRepository->getLeaveBalance($employee->associate_id, $employee->as_doj);
 		return view('hr/ess/leave_application', $data);

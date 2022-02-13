@@ -36,9 +36,6 @@
         border-top: 0px solid #dee2e6;
     }
     td span p{display: inline;}
-    table tbody:nth-child(even) tr {
-        background-color: #f2f2f2;
-    }
 </style>
 @endpush
 <div class="main-content">

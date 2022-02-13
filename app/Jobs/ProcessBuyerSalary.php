@@ -115,6 +115,29 @@ class ProcessBuyerSalary implements ShouldQueue
                                 }
                             }
                         }
+
+                        // check maternity employee
+                        if($getEmployee->as_gender == 'Female'){
+                            $getMLeave = DB::table('hr_leave')
+                                ->select('leave_ass_id', 'leave_from', 'leave_to')
+                                ->where('leave_ass_id', $getEmployee->associate_id)
+                                ->where('leave_type', 'Maternity')
+                                ->where(function($q) use($yearMonth) {
+                                    $q->where(DB::raw('DATE_FORMAT(leave_from, "%Y-%m")'), $yearMonth);
+                                    $q->orWhere(DB::raw('DATE_FORMAT(leave_to, "%Y-%m")'), $yearMonth);
+                                })
+                                ->first();
+                            if($getMLeave != null){
+                                if(date('Y-m', strtotime($getMLeave->leave_from)) == $yearMonth){
+                                    $end_date = date('Y-m-d', strtotime('-1 day', strtotime($getMLeave->leave_from)));
+                                    $maxDay = date('d', strtotime($end_date));
+                                }else{
+                                    $start_date = date('Y-m-d', strtotime('+1 day', strtotime($getMLeave->leave_to)));
+                                    $maxDay = (date('t', strtotime($yearMonth.'-01')) - date('d', strtotime($start_date))) + 1;
+                                }
+                                $partial = 1;
+                            }
+                        }
                         
                         if($empdojMonth == $yearMonth){
                             $salary_date = $getEmployee->as_doj;
@@ -228,25 +251,29 @@ class ProcessBuyerSalary implements ShouldQueue
                                 $absentAllow = 1;
                             }
                             
-                            if ($att->late <= $lateAllow && $leave <= $leaveAllow && $absent <= $absentAllow && $getEmployee->as_emp_type_id == 3) {
+                            if ($att->late <= $lateAllow && $leave <= $leaveAllow && $absent <= $absentAllow && $monthlySalary->ot_status == 1) {
 
                                 $lastMonth = Carbon::parse($start_date)->subMonth();
                                 $l_month = $lastMonth->copy()->format('m');
                                 $l_year = $lastMonth->copy()->format('Y');
 
-                                $getLastMonthSalary = DB::table($this->salaryTable)
+                                if($monthlySalary->attendance_bonus > 0){
+                                    $attBonus = $monthlySalary->attendance_bonus;
+                                }else{
+                                    $getLastMonthSalary = DB::table($this->salaryTable)
                                                         ->where('as_id', $as_id)
                                                         ->where('month', $l_month)
                                                         ->where('year', $l_year)
                                                         ->first();
 
-                                if (($getLastMonthSalary != null) && ($getLastMonthSalary->attendance_bonus > 0)) {
-                                    if(isset($getBonusRule->second_month)) {
-                                        $attBonus = $getBonusRule->second_month;
-                                    }
-                                } else {
-                                    if(isset($getBonusRule->first_month)) {
-                                        $attBonus = $getBonusRule->first_month;
+                                    if (($getLastMonthSalary != null) && ($getLastMonthSalary->attendance_bonus > 0)) {
+                                        if(isset($getBonusRule->second_month)) {
+                                            $attBonus = $getBonusRule->second_month;
+                                        }
+                                    } else {
+                                        if(isset($getBonusRule->first_month)) {
+                                            $attBonus = $getBonusRule->first_month;
+                                        }
                                     }
                                 }
                             }
@@ -358,6 +385,13 @@ class ProcessBuyerSalary implements ShouldQueue
                             DB::table($this->salaryTable)->insert($salary);
                         }
                         
+                    }else{
+                        DB::table($this->salaryTable)
+                            ->where([
+                                'as_id' => $as_id,
+                                'month' => $this->month,
+                                'year'  => $this->year
+                            ])->delete();
                     }
 
                 }

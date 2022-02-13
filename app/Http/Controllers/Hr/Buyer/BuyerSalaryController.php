@@ -2,30 +2,37 @@
 
 namespace App\Http\Controllers\Hr\Buyer;
 
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
 use App\Exports\Hr\BuyerSalaryExport;
+use App\Exports\Hr\SalarySheetExport;
+use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\Hr\Area;
 use App\Models\Hr\Benefits;
 use App\Models\Hr\Department;
 use App\Models\Hr\Floor;
 use App\Models\Hr\HrMonthlySalary;
+use App\Models\Hr\Leave;
 use App\Models\Hr\Location;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\Section;
 use App\Models\Hr\Subsection;
 use App\Models\Hr\Unit;
 use App\Models\Hr\YearlyHolyDay;
-use Maatwebsite\Excel\Facades\Excel;
+use App\Repository\Hr\EmployeeRepository;
+use App\Repository\Hr\SalaryRepository;
 use Carbon\Carbon;
 use DB;
+use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class BuyerSalaryController extends Controller
 {
-    public function __construct()
+    protected $employee;
+    public function __construct(SalaryRepository $salary, EmployeeRepository $employee)
     {
         ini_set('zlib.output_compression', 1);
+        $this->salary = $salary;
+        $this->employee = $employee;
     }
     
     public function index()
@@ -381,20 +388,28 @@ class BuyerSalaryController extends Controller
 
     public function reports()
     {
-        $unitList  = Unit::where('hr_unit_status', '1')
-        ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-        ->orderBy('hr_unit_name', 'desc')
-        ->pluck('hr_unit_name', 'hr_unit_id');
+        // $unitList  = Unit::where('hr_unit_status', '1')
+        // ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+        // ->orderBy('hr_unit_name', 'desc')
+        // ->pluck('hr_unit_name', 'hr_unit_id');
 
-        $locationList  = Location::where('hr_location_status', '1')
-        ->whereIn('hr_location_id', auth()->user()->location_permissions())
-        ->orderBy('hr_location_name', 'desc')
-        ->pluck('hr_location_name', 'hr_location_id');
+        // $locationList  = Location::where('hr_location_status', '1')
+        // ->whereIn('hr_location_id', auth()->user()->location_permissions())
+        // ->orderBy('hr_location_name', 'desc')
+        // ->pluck('hr_location_name', 'hr_location_id');
 
-        $areaList  = DB::table('hr_area')->where('hr_area_status', '1')->pluck('hr_area_name', 'hr_area_id');
-        $salaryMin = Benefits::getSalaryRangeMin();
-        $salaryMax = Benefits::getSalaryRangeMax();
-        return view('hr.buyer.reports.salary_index', compact('unitList','areaList', 'salaryMin', 'salaryMax', 'locationList'));
+        // $areaList  = DB::table('hr_area')->where('hr_area_status', '1')->pluck('hr_area_name', 'hr_area_id');
+        // $salaryMin = Benefits::getSalaryRangeMin();
+        // $salaryMax = Benefits::getSalaryRangeMax();
+        // return view('hr.buyer.reports.salary_index', compact('unitList','areaList', 'salaryMin', 'salaryMax', 'locationList'));
+
+        $yearMonth = $request->year_month??date('Y-m');
+        if(date('d') < 10){
+            $yearMonth = date('Y-m', strtotime('-1 month'));
+        }
+        $data['yearMonth'] = $yearMonth;
+        $data['salaryMax'] = Benefits::getSalaryRangeMax();
+        return view('hr.buyer.reports.index', $data);
     }
 
     public function salaryReport(Request $request)
@@ -1222,4 +1237,169 @@ class BuyerSalaryController extends Controller
             return $bug;
         }
     }
+
+    public function sheetReports(Request $request)
+    {
+        $data = $this->processSalary($request);
+        $result = $this->salary->getSalaryReport($request, $data['getSalary']);
+        if(isset($request->export)){
+            $result['salaryAdjust'] = $data['salaryAdjust'];
+            // type wise leave
+            $result['leave_type'] = Leave::
+                select('leave_ass_id', DB::raw('DATE_FORMAT(leave_to, "%Y-%m") as month_year'), DB::raw("SUM(CASE WHEN leave_type = 'Casual' THEN DATEDIFF(leave_to, leave_from)+1 END) AS casual"), DB::raw("SUM(CASE WHEN leave_type = 'Sick' THEN DATEDIFF(leave_to, leave_from)+1 END) AS sick"), DB::raw("SUM(CASE WHEN leave_type = 'Earned' THEN DATEDIFF(leave_to, leave_from)+1 END) AS earn"), DB::raw("SUM(CASE WHEN leave_type = 'Special' THEN DATEDIFF(leave_to, leave_from)+1 END) AS special"))
+                ->where('leave_from', '>=', date('Y-m-d', strtotime($request->year_month.'-01')))
+                ->where('leave_to', '<=', date('Y-m-t', strtotime($request->year_month.'-01')))
+                ->groupBy('leave_ass_id', 'month_year')
+                ->get()
+                ->keyBy('leave_ass_id');
+
+
+            $filename = 'Salary Report - ';
+            $filename .= '.xlsx';
+            return Excel::download(new SalarySheetExport($result, 'report'), $filename);
+        }
+        return view('hr.reports.salary.report', $result)->render();
+    }
+
+    public function processSalary($params)
+    {
+        // return $params->all();
+        $buyer = DB::table('hr_buyer_template')->select('table_alias')->where('table_alias', auth()->user()->name)->first();
+        $salarytable = 'hr_buyer_salary_'.$buyer->table_alias.' AS s';
+
+        if(isset($params['emp_status']) && $params['emp_status'][0] == 25){
+            $params['emp_status'] = [2,5];
+        }else{
+            $params['emp_status'] = $params['emp_status']??[1];
+        }
+        
+        $yearMonthExp = explode('-', $params['year_month']);
+        // basic
+        $employeeData = DB::table('hr_as_basic_info');
+        $employeeDataSql = $employeeData->toSql();
+        // salary sheet
+        $query = DB::table($salarytable)
+            ->select('s.*','b.associate_id', 'b.as_name', 'b.as_line_id', 'b.as_floor_id', 'b.as_oracle_code', 'b.as_doj', 'b.as_oracle_sl', 'b.temp_id', 'b.as_contact', 'b.as_gender', 'b.as_status_date', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'));
+        $query->leftjoin(DB::raw('(' . $employeeDataSql. ') AS b'), function($join) use ($employeeData) {
+            $join->on('b.as_id','s.as_id')->addBinding($employeeData->getBindings());
+        }); 
+        $data = $query->whereIn('s.emp_status', $params['emp_status'])
+            ->where('s.year', $yearMonthExp[0])
+            ->where('s.month', $yearMonthExp[1])
+            ->whereIn('s.unit_id', auth()->user()->unit_permissions())
+            ->whereIn('s.location_id', auth()->user()->location_permissions())
+            // ->when(isset($params['as_id']) && !empty($params['as_id']), function ($query) use($params){
+            //    return $query->whereIn('as_id',$params['as_id']);
+            // })
+            ->when(isset($params['disbursed']) && !empty($params['disbursed']), function ($query) use($params){
+               if($params['disbursed'] == 1){
+                    return $query->whereNotNull('s.disburse_date');
+                }else{
+                    return $query->whereNull('s.disburse_date');
+                }
+            })
+            ->orderBy('s.gross', 'desc')
+            ->get();
+
+        $salaryAdjust = DB::table('hr_salary_adjust_master AS m')
+        ->select(DB::raw("concat(IFNULL(d.date, ''),' ',IFNULL(d.comment, '')) as data"),'m.associate_id','d.*')
+        ->where('m.month', date('m', strtotime($params['year_month'])))
+        ->where('m.year', date('Y', strtotime($params['year_month'])))
+        ->leftjoin('hr_salary_adjust_details AS d', 'm.id', 'd.salary_adjust_master_id')
+        ->get()
+        ->groupBy('associate_id', true)
+        ->map(function($q){
+            return collect($q)->groupBy('type')
+                ->map(function($p){
+                    $s = (object) array();
+                    $s->sum = collect($p)->sum('amount');
+                    $s->days = implode(',', collect($p)->pluck('data')->toArray());
+                    return $s;
+                });
+        });
+
+        $benefit = $this->getBenefitData(['bank_no']);
+
+        $getSalary = collect($data)->map(function($q) use ($benefit, $salaryAdjust){
+            $salaryAdjustAmount = 0;$bonusAdjustAmount = 0;
+            if(isset($salaryAdjust[$q->associate_id][3])){
+                $salaryAdjustAmount = $salaryAdjust[$q->associate_id][3]->sum;
+            }
+
+            if(isset($salaryAdjust[$q->associate_id][4])){
+                $bonusAdjustAmount = $salaryAdjust[$q->associate_id][4]->sum;
+            }
+            $q->total_payable = $q->total_payable + $salaryAdjustAmount + $bonusAdjustAmount;
+            $q->cash_payable = $q->cash_payable + $salaryAdjustAmount + $bonusAdjustAmount;
+            $q->as_id = $q->associate_id;
+            $q->bank_no = $benefit[$q->associate_id]->bank_no??'';
+            return $q;
+        });
+
+        if(count($getSalary) > 0){
+            $dataRow = $this->getSalaryByFilter($params, $getSalary);
+            $getSalary = $this->employee->getEmployeeByFilter($params, $dataRow);
+        }
+        $result['salaryAdjust'] = $salaryAdjust;
+        $result['getSalary'] = $getSalary;
+
+        return $result;
+    }
+
+    protected function getBenefitData($selected=''){
+        $query = DB::table('hr_benefits')
+        ->select('ben_as_id');
+        if($selected != null){
+            $query->addSelect($selected);
+        }
+        return $query->get()->keyBy('ben_as_id');
+
+    }
+
+    public function getSalaryByFilter($input, $dataRow)
+    {
+        
+        $subSection = subSection_by_id();
+        $getFoodDeduct = $this->getFoodDeductList($input['year_month']);
+        $getGrade = designation_grade_by_id();
+        $getDesignation = designation_by_id();
+
+        return collect($dataRow)->map(function($q) use ($subSection, $getFoodDeduct, $getGrade, $getDesignation) {
+            $designationGrade = $getDesignation[$q->designation_id]['grade_id']??'';
+
+            if($designationGrade == ''){
+                $gradeSequence = 0;
+                $gradeName = $getDesignation[$q->designation_id]['hr_designation_grade']??'';
+            }else{
+                $gradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
+                $gradeName = $getGrade[$designationGrade]->grade_name??'';
+            }
+            $q->as_section_id = $subSection[$q->subsection_id]['hr_subsec_section_id']??'';
+            $q->as_department_id = $subSection[$q->subsection_id]['hr_subsec_department_id']??'';
+            $q->as_area_id = $subSection[$q->subsection_id]['hr_subsec_area_id']??'';
+            $q->as_unit_id = $q->unit_id;
+            $q->as_location = $q->location_id;
+            $q->as_subsection_id = $q->subsection_id;
+            $q->as_designation_id = $q->designation_id;
+            $q->food_deduct = $getFoodDeduct[$q->as_id]??0;
+            $q->serial = $q->as_oracle_sl.$q->temp_id;
+            $q->service_length = Carbon::createFromFormat('Y-m-d', $q->as_doj)->diff(Carbon::now())->format('%y');
+            $q->grade_sequence = $gradeSequence;
+            $q->grade_name = $gradeName;
+            unset($q->unit_id, $q->location_id, $q->subsection_id, $q->designation_id);
+            return $q;
+        });
+
+        // return collect($getSalary)->sortByDesc('grade_sequence');
+    }
+
+    protected function getFoodDeductList($yearMonth)
+    {
+        $yearMonthExp = explode('-', $yearMonth);
+        return DB::table('hr_salary_add_deduct')
+        ->where('year', $yearMonthExp[0])
+        ->where('month', $yearMonthExp[1])
+        ->pluck('food_deduct', 'associate_id');
+    }
+
 }

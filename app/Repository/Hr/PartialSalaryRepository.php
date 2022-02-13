@@ -342,32 +342,38 @@ class PartialSalaryRepository
     public function proceed()
     {
         $response = (object)[];
-    	$salary = $this->getSalaryOfThisMonth();
-    	if(($this->structure['present'] + $this->structure['leave']) > 0){
-	        if($salary){
-	            $st = HrMonthlySalary::where('id', $salary->id)
-	            	->update($this->structure);  
-	        }else{
-	        	$st = HrMonthlySalary::create($this->structure);
-	            
-	        }
+        // $params['month'] = date('m', strtotime($this->salaryDate));
+        // $params['year'] = date('Y', strtotime($this->salaryDate));
+        // $params['unit_id'] = $this->employee->as_unit_id;
+        // $lockActivity = monthly_activity_close($params);
+        // if($lockActivity == 0){
+            $salary = $this->getSalaryOfThisMonth();
+            if(($this->structure['present'] + $this->structure['leave']) > 0){
+                if($salary){
+                    $st = HrMonthlySalary::where('id', $salary->id)
+                        ->update($this->structure);  
+                }else{
+                    $st = HrMonthlySalary::create($this->structure);
+                    
+                }
 
-	        $finalSalary = $this->getSalaryOfThisMonth();
+                $finalSalary = $this->getSalaryOfThisMonth();
 
-            $response->status = 1;
-            $response->salary = $finalSalary;
-	    }else{
-            $response->status = 2;
-        }
-        $response->salary_flag = 1;
-        if(($response->status == 2 )|| ($this->employee->as_doj == $this->salaryDate)){
-            // delete salary if exists
-            $response->salary_flag = 0;
-            if($salary != null){
-                HrMonthlySalary::where('id', $salary->id)->delete();
+                $response->status = 1;
+                $response->salary = $finalSalary;
+            }else{
+                $response->status = 2;
             }
-        }
-
+            $response->salary_flag = 1;
+            if(($response->status == 2 )|| ($this->employee->as_doj == $this->salaryDate)){
+                // delete salary if exists
+                $response->salary_flag = 0;
+                if($salary != null){
+                    HrMonthlySalary::where('id', $salary->id)->delete();
+                }
+            }
+        // }
+    	
         // after salary remove if exists
         $nextMonthYear = date('Y-m-d', strtotime('+1 month', strtotime($this->salaryDate)));
         $month = date('m', strtotime($nextMonthYear));

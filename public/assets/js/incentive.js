@@ -13,6 +13,8 @@ $(".addmore").on('click',function(){
 		html += '<td><input type="text" data-type="oracleid" name="oracle[]" id="oracle_'+i+'" class="form-control autocomplete_txt" autofocus="autofocus" autocomplete="off" ><div id="oracleinput_'+i+'"></div></td>';
 		html += '<td><input type="text" name="amount[]" step="any" id="amount_'+i+'" class="form-control amount" autocomplete="off" value="0" onClick="this.select()" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"></td>';
 		html += '<td><input type="text" id="name_'+i+'" class="form-control" readonly></td>';
+		html += '<td><input type="text" id="intime_'+i+'" class="form-control" readonly></td>';
+		html += '<td><input type="text" id="outtime_'+i+'" class="form-control" readonly></td>';
 		html += '<td><input type="text" id="designation_'+i+'" class="form-control " readonly></td>';
 		html += '<td><input type="text" id="department_'+i+'" class="form-control " readonly></td>';
 		html += '<td><input type="text" id="floor_'+i+'" class="form-control " readonly></td>';
@@ -116,6 +118,8 @@ $(document).on('focus keyup','.autocomplete_txt',function(){
 				$('#line_'+id[1]).val(item.line);
 				$('#floor_'+id[1]).val(item.floor);
 				$('#amount_'+id[1]).val(item.amount);
+				$('#intime_'+id[1]).val(item.in_time);
+				$('#outtime_'+id[1]).val(item.out_time);
 				
 				setTimeout(function() { $('#amount_'+id[1]).focus().select(); }, 200);
 				$(".addmore").click();

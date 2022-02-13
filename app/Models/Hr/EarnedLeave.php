@@ -27,7 +27,7 @@ class EarnedLeave extends Model
      */
     public function getTotalAttribute()
     {
-        return $this->carried + $this->earned;
+        return ($this->carried + $this->earned) - $this->paid;
     }
 
     /**
@@ -37,7 +37,7 @@ class EarnedLeave extends Model
      */
     public function getRemainingAttribute()
     {
-        return ($this->carried + $this->earned - $this->enjoyed);
+        return (($this->carried + $this->earned) - ($this->enjoyed + $this->paid));
     }
 
     /**
@@ -47,6 +47,6 @@ class EarnedLeave extends Model
      */
     public function getEligibleAttribute()
     {
-        return ($this->carried + $this->earned - $this->enjoyed)/2;
+        return (($this->carried + $this->earned) - ($this->enjoyed + $this->paid))/2;
     }
 }

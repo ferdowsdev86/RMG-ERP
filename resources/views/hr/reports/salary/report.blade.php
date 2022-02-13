@@ -4,7 +4,7 @@
 		@php
 			$urldata = http_build_query($input) . "\n";
 			if(auth()->user()->hasRole('Buyer Mode')){
-				$modeUrl = url("hrm/reports/monthly-salary-excel?$urldata");
+				$modeUrl = url("hrm/reports/monthly-salary-sheet-report?$urldata&export=excel");
 			}else{
 				$modeUrl = url("hr/reports/salary-report?$urldata&export=excel");
 			}
@@ -634,7 +634,7 @@
 <script type="text/javascript">
     
     @if(auth()->user()->hasRole('Buyer Mode'))
-    	var mainurl = '/hrm/reports/salary-report?';
+    	var mainurl = '/hrm/reports/monthly-salary-sheet-report?';
     @else
     	var mainurl = '/hr/reports/salary-report?';
     @endif

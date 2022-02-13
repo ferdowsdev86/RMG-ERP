@@ -58,6 +58,9 @@
 	#dataTables tr th:nth-child(21) input{
 		width: 150px !important;
 	}
+	#dataTables tr th:nth-child(35) input{
+		width: 80px !important;
+	}
 </style>
 @endpush
 <div class="main-content">
@@ -143,6 +146,7 @@
 	                        		$status = [
 	                        			1 => 'Active',
 	                        			6 => 'Maternity',
+	                        			25 => 'Left & Resign'
 	                        		];
 	                        	@endphp
 	                            <div class="form-group has-float-label select-search-group">
@@ -223,6 +227,7 @@
 								<th>Religion</th>
 								<th>Salary</th>
 								<th>Service Length</th>
+								<th>Blood Group</th>
 							</tr>
 						</thead>
 		
@@ -241,7 +246,7 @@
 $(document).ready(function()
 {
 	
-		var searchable = [2,3,4,5,6,7,9,15,17,19,20];
+		var searchable = [2,3,4,5,6,7,9,15,17,19,20,34];
 		var selectable = [8,10,11,12,13,14,15,16,18]; 
 
 		var dropdownList = {
@@ -278,8 +283,8 @@ $(document).ready(function()
 		
 
 		
-		var exportColName = ['Sl.','','Associate ID','Name','Designation','Oracle ID','RFID','Date of Join','Unit','Location',  'Floor','Line','Department','Section','Subsection','Employee Type','Gender','Date Of Birth','OT Status','Grade','Shift', 'Education', 'Phone', 'NID', 'Father Name', 'Mother Name', 'Present Address', 'Permanent Address', 'Permanent District', 'Permanent Upazila', 'Spouse','Religion', 'Salary', 'Service Length'];
-      	var exportCol = [2,3,4,5,10,11,12,13,14,15, 16, 17, 18,19,20,21,22,23,24, 25,26,27,28,29,30,31,32,33];
+		var exportColName = ['Sl.','','Associate ID','Name','Designation','Oracle ID','RFID','Date of Join','Unit','Location',  'Floor','Line','Department','Section','Subsection','Employee Type','Gender','Date Of Birth','OT Status','Grade','Shift', 'Education', 'Phone', 'NID', 'Father Name', 'Mother Name', 'Present Address', 'Permanent Address', 'Permanent District', 'Permanent Upazila', 'Spouse','Religion', 'Salary', 'Service Length','Blood Group'];
+      	var exportCol = [2,3,4,5,10,11,12,13,14,15, 16, 17, 18,19,20,21,22,23,24, 25,26,27,28,29,30,31,32,33,34];
 
 	    var dt = $('#dataTables').DataTable({
 
@@ -347,7 +352,8 @@ $(document).ready(function()
 		        {data:'emp_adv_info_spouse', name: 'emp_adv_info_spouse'},
 		        {data:'emp_adv_info_religion', name: 'emp_adv_info_religion'},
 		        {data:'salary', name: 'salary'},
-		        {data:'service_length', name: 'service_length'}
+		        {data:'service_length', name: 'service_length'},
+		        {data:'blood_group', name: 'blood_group'}
 
 		    ],
 	        buttons: [   
@@ -375,7 +381,7 @@ $(document).ready(function()
                   header: true,
                   footer: false,
                   exportOptions: {
-                      columns: [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19, 20, 21,22,23,24,25,26,27,28,29,30,31,32,33],
+                      columns: [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19, 20, 21,22,23,24,25,26,27,28,29,30,31,32,33, 34],
                       format: {
                           header: function ( data, columnIdx ) {
                               return exportColName[columnIdx];

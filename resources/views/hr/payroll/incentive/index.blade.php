@@ -114,8 +114,10 @@
                                                     <th width="9%">Oracle ID</th>
                                                     <th width="7%">Amount</th>
                                                     <th width="15%">Name</th>
-                                                    <th width="15%">Designation</th>
-                                                    <th width="12%">Department</th>
+                                                    <th width="8%">In-time</th>
+                                                    <th width="8%">Out-time</th>
+                                                    <th width="10%">Designation</th>
+                                                    <th width="10%">Department</th>
                                                     <th width="8%">Floor</th>
                                                     <th width="8%">Line</th>
                                                 </tr>
@@ -144,6 +146,12 @@
                                                   <input type="text" class="form-control" id="name_1" readonly>
                                                 </td>
                                                 <td>
+                                                  <input type="text" class="form-control" id="intime_1" readonly>
+                                                </td>
+                                                <td>
+                                                  <input type="text" class="form-control" id="outtime_1" readonly>
+                                                </td>
+                                                <td>
                                                   <input type="text" value="" class="form-control" id="designation_1" readonly>
                                                 </td>
                                                 <td>
@@ -162,7 +170,7 @@
                                               <tr>
                                                 <td colspan="4" class="text-right">Total</td> 
                                                 <td class="text-right" id="total">0</td>
-                                                <td colspan="5"></td> 
+                                                <td colspan="7"></td> 
                                               </tr>
                                             </tfoot>
                                         </table>

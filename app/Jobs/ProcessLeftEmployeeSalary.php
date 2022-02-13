@@ -49,9 +49,9 @@ class ProcessLeftEmployeeSalary implements ShouldQueue
         try {
             if($getEmployee != null){
 
-                $month     = date('m', strtotime($leftDate);
-                $year      = date('Y', strtotime($leftDate);
-                $yearMonth = date('Y-m', strtotime($leftDate);
+                $month     = date('m', strtotime($leftDate));
+                $year      = date('Y', strtotime($leftDate));
+                $yearMonth = date('Y-m', strtotime($leftDate));
                 $totalDay  = Carbon::parse($yearMonth)->daysInMonth;
 
                 $unit = $getEmployee->as_unit_id;

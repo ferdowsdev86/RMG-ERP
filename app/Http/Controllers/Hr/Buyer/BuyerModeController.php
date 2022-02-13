@@ -410,7 +410,7 @@ class BuyerModeController extends Controller
         $this->date  = $request->date;
 
         $count = $this->syncAtt($request->date, $buyer);
-
+        // return $count;
         return response([
             'status' => 'success',
             'count'  => $count
@@ -775,7 +775,7 @@ class BuyerModeController extends Controller
     protected function roaster($emp, $date)
     {
         return DB::table('holiday_roaster as l')
-            ->select('l.remarks', 'b.as_id')
+            ->select('l.remarks', 'b.as_id', 'b.shift_roaster_status')
             ->leftJoin('hr_as_basic_info as b', 'b.associate_id','l.as_id')
             ->where('l.date', $this->date)
             ->whereIn('b.as_id', $emp)
@@ -953,12 +953,23 @@ class BuyerModeController extends Controller
         $holidayType = $buyerHoliday[$date]->type??1;
         $roster_ot = collect($roaster)->where('remarks', 'OT')
                     ->pluck('as_id')->toarray();
-        if(isset($globalHoliday[$date])){
-            $r_ot = [];
-        }else{
+        // if(isset($globalHoliday[$date])){
+        //     $r_ot = collect($roaster)->where('remarks', 'OT')->where('shift_roaster_status', 1)
+        //             ->pluck('as_id')->toarray();
+        //     $shift_ot = collect($roaster)->where('remarks', 'OT')->where('shift_roaster_status', 0)->pluck('as_id')->toarray();
+        // }else{
+        //     $r_ot = $roster_ot;
+        //     $shift_ot = [];
+        // }
+        $shift_ot = [];
+        if($holidayType == 2){
             $r_ot = $roster_ot;
+            $roster_ot_e = [];
+        }else{
+            $r_ot = [];
+            $roster_ot_e = $roster_ot;
         }
-        // dd($buyerHoliday, $holidayType);
+        // dd($r_holiday);
         $ins = []; $inserts = []; $updates = [];
         $attprocess = []; 
 
@@ -1011,15 +1022,18 @@ class BuyerModeController extends Controller
             $sf_roaster = array_intersect($shiftAs, $r_holiday);
 
             $sf_roaster = array_merge($sf_roaster, $r_holiday);
-            $sf_roaster = array_merge($sf_roaster, $roster_ot);
+            // $sf_roaster = array_merge($sf_roaster, $shift_ot);
+            $sf_roaster = array_merge($sf_roaster, $roster_ot_e);
             $holiday_emp = array_merge($sf_holiday, $sf_roaster);
             $attprocess = array_diff($toDayAs, $holiday_emp);
         }else{
 
             // for non holiday
-            $attprocess = array_diff($toDayAs, $r_holiday);
+            $sf_roaster = array_merge($r_holiday, $roster_ot_e);
+            $attprocess = array_diff($toDayAs, $sf_roaster);
+            // $attprocess = array_diff($toDayAs, $r_holiday);
             
-            $sf_roaster = $r_holiday;
+            // $sf_roaster = $r_holiday;
         }
         
         // assign day off for employees
@@ -1228,7 +1242,7 @@ class BuyerModeController extends Controller
                 $insertIds = collect($insert)->pluck('as_id')->toArray();
             }
         }
-
+        // dd($inserts[149]??'', $updates[149]??'');
         // build update query
         $d = $this->buildUpdateQuery('hr_buyer_att_'.$buyer->table_alias, $updates);
 

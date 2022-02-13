@@ -168,6 +168,8 @@ class LeaveApprovalController extends Controller
             $data['page_type'] = $input['page_type'];
             $data['department'] = department_by_id();
             $data['designation'] = designation_by_id();
+            $data['result'] = $result;
+            // dd($data['result']['unit']);
             return view('hr.approval.leave.single', $data);
         } catch (\Exception $e) {
             $bug = $e->getMessage();

@@ -244,6 +244,16 @@
                <a href="{{ url('hr/payroll/benefits') }}"><i class="las la-gift"></i>End Of Job Benefits</a>
             </li>
             @endif
+            @if($user->can('Earn Leave Process') || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'earn-leave-process') active @endif">
+               <a href="{{ url('hr/payroll/earn-leave-process') }}"><i class="las la-file-invoice-dollar"></i>Earn Leave Process</a>
+            </li>
+            @endif
+            @if($user->can('Earn Leave Sheet') || $user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'earn-leave-disburse') active @endif">
+               <a href="{{ url('hr/payroll/earn-leave-disburse') }}"><i class="las la-file-invoice-dollar"></i>Earn Leave Disburse</a>
+            </li>
+            @endif
             {{-- @if($user->can('End of Job Approval') || $user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'benefits-approval') active @endif">
                <a href="{{ url('hr/payroll/benefits-approval') }}"><i class="las la-radiation-alt"></i> End Of Job Approval</a>

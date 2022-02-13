@@ -42,7 +42,14 @@
       }
     .iq-card-header, .color-bar{
         display: none !important;
-        }
+    }
+    .requesting-section p{
+        font-size: 12px;
+    }
+    #html-2-pdfwrapper .table-head {
+        height: 450px;
+        overflow: auto;
+    }
     </style>
 @endpush
 @section('main-content')

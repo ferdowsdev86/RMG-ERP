@@ -41,12 +41,15 @@ class LeaveWorkerController extends Controller
         try{
 
             $employee = Employee::where('associate_id', $request->associate_id)->first();
+            $cDate = Carbon::parse($employee->as_doj);
+            $dojCount = $cDate->diffInDays();
             $balance  = $this->leaveRepository->getLeaveBalance($request->associate_id, $employee->as_doj);
             $view     = view('hr.timeattendance.leave.leave-balance-employee', compact('employee','balance'))->render();
 
             return [
                 'view' => $view,
-                'balance' => $balance
+                'balance' => $balance,
+                'dojCount' => $dojCount
             ];
         }catch(\Exception $e){
 

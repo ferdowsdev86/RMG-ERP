@@ -163,6 +163,7 @@
 $(document).ready(function()
 {        
     var urlD = '{{ url("/") }}';
+    var dojCount = '{{ $dojCount }}';
     const sel_type = $("#leave_type"),
           sel_from = $('#leave_from'),
           sel_to   = $('#leave_to'),
@@ -370,6 +371,9 @@ $(document).ready(function()
     function checkBalance(type, days)
     {
         if(type != 'special'){
+            if(type === 'earned' && dojCount < 365){
+                return 'Get eligible earn leave for service length of more than 1 year';
+            }
             bl = balance[type].total - balance[type].enjoyed;
             if(bl < days){
                 return 'This employee has available '+bl+' days of '+type+' leave!';

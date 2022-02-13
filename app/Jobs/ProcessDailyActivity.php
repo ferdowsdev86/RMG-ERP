@@ -4,17 +4,16 @@ namespace App\Jobs;
 
 use App\Models\Employee;
 use App\Models\Hr\EarnedLeave;
+use App\Models\Hr\Leave;
+use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Hr\AttendanceRepository;
 use App\Repository\Hr\LeaveRepository;
+use DB;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-
-use App\Packages\QueryExtra\QueryExtra;
-
-use DB;
 
 class ProcessDailyActivity implements ShouldQueue
 {
@@ -28,6 +27,7 @@ class ProcessDailyActivity implements ShouldQueue
      */
     public function __construct()
     {
+        //
     }
 
     /**
@@ -35,12 +35,11 @@ class ProcessDailyActivity implements ShouldQueue
      *
      * @return void
      */
-    public function handle()
+    public function handle(LeaveRepository $leave)
     {
-        $this->processEarnLeave();
+        return $leave->processEarnLeave();
+        // $this->processEarnLeave();
     }
-
-
 
     public function processEarnLeave()
     {
@@ -48,10 +47,8 @@ class ProcessDailyActivity implements ShouldQueue
         $employees     = Employee::getActiveEmployeeAsId();
         $employeeAtt   = $this->getThisYearAttendance(collect($employees)->keys());
 
-
-
-
         $previousLeave = $this->getEarnedLeaveBalance();
+        $leaveEnjoy = $this->getEarnLeaveEnjoy($year);
 
         $insert = [];
 
@@ -60,15 +57,16 @@ class ProcessDailyActivity implements ShouldQueue
         foreach($employeeAtt as $key => $att){
             if(isset($employees[$key])){
                 $associateId = $employees[$key];
-
+                $enjoyLeave = $leaveEnjoy[$associateId]??0;
                 $EL = round($att/18, 2);
 
                 // check previous record 
                 if(isset($previousLeave[$associateId])){
-                    // organise data for bulk update
+                    // organist data for bulk update
                     $update[$associateId] = [
                         'data'  => [
-                            'earned' => $EL
+                            'earned' => $EL,
+                            'enjoyed' => $enjoyLeave
                         ],
                         'keyval' => $previousLeave[$associateId]
                     ];
@@ -79,7 +77,7 @@ class ProcessDailyActivity implements ShouldQueue
                         'leave_year' => $year,
                         'carried' => 0,
                         'earned' => $EL,
-                        'enjoyed' => 0
+                        'enjoyed' => $enjoyLeave
                     ];
                 }
             }
@@ -98,7 +96,7 @@ class ProcessDailyActivity implements ShouldQueue
                 ->bulkup($up); 
         }
 
-        // bulk insett
+        // bulk insert
         $insert = collect($insert)->chunk(200)->toArray();
 
         foreach($insert as $key => $ins){
@@ -119,7 +117,7 @@ class ProcessDailyActivity implements ShouldQueue
             ->groupBy('as_id');
 
 
-        // union all atttendance table
+        // union all attendance table
         foreach($attTable as $key => $table){
             if(collect($attTable)->first() != $table){
                 $q = DB::table($table)
@@ -142,6 +140,23 @@ class ProcessDailyActivity implements ShouldQueue
         return EarnedLeave::where('leave_year', date('Y'))
                 ->pluck('id','associate_id')
                 ->toArray();
+    }
+
+    protected function getEarnLeaveEnjoy($year)
+    {
+        $earnLeave = Leave::select(
+                'leave_ass_id',
+                DB::raw("
+                    YEAR(leave_from) AS year,
+                    SUM(CASE WHEN leave_type = 'Earned' THEN DATEDIFF(leave_to, leave_from)+1 END) AS earned
+                ")
+            )
+            ->where('leave_status', '1')
+            ->whereYear('leave_from', $year)
+            ->groupBy('year', 'leave_ass_id')
+            ->pluck('earned','leave_ass_id')
+            ->toArray();
+        return array_filter($earnLeave);
     }
 
 

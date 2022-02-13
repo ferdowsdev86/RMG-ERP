@@ -71,8 +71,8 @@
                                 <th style=" font-weight: bold; font-size:13px;">Sub Section</th>
                                 <th style=" font-weight: bold; font-size:13px;">Floor</th>
                                 <th style=" font-weight: bold; font-size:13px;">Line</th>
-                                <th style=" font-weight: bold; font-size:13px;">Payment Method</th>
-                                <th style=" font-weight: bold; font-size:13px;">Account Number</th>
+                                {{-- <th style=" font-weight: bold; font-size:13px;">Payment Method</th> --}}
+                                {{-- <th style=" font-weight: bold; font-size:13px;">Account Number</th> --}}
                                 <th style=" font-weight: bold; font-size:13px;">Amount</th>
                                 <th style=" font-weight: bold; font-size:13px;">Days</th>
                             </tr>
@@ -95,7 +95,7 @@
                                     <td>{{ $floor[$employee->as_floor_id]['hr_floor_name']??'' }}</td>
                                     <td>{{ $line[$employee->as_line_id]['hr_line_name']??'' }}</td>
                                     
-                                    <td>
+                                    {{-- <td>
                                         @if($employee->bank_payable == 0 && $employee->cash_payable > 0)
                                             Cash
                                         @elseif($employee->bank_payable > 0)
@@ -106,7 +106,7 @@
                                         @if($employee->bank_payable > 0)
                                         <b>{{ ($employee->bank_payable > 0)?$employee->bank_no:'' }}</b>
                                         @endif
-                                    </td>
+                                    </td> --}}
                                     <td>
                                         {{ ($employee->amount) }}
                                     </td>
@@ -115,7 +115,7 @@
                             @endforeach
                         @else
                             <tr>
-                                <td colspan="13" class="text-center">No Employee Found!</td>
+                                <td colspan="11" class="text-center">No Employee Found!</td>
                             </tr>
                         @endif
                         </tbody>
@@ -155,10 +155,10 @@
                                     <th>Non OT Holder Amount</th>
                                     <th>OT Holder Amount</th>
                                     <th>Total Amount</th>
-                                    <th>Cash Amount</th>
-                                    <th>Bank Amount</th>
-                                    <th>Paid Amount</th>
-                                    <th>Due Amount</th>
+                                    {{-- <th>Cash Amount</th> --}}
+                                    {{-- <th>Bank Amount</th> --}}
+                                    {{-- <th>Paid Amount</th> --}}
+                                    {{-- <th>Due Amount</th> --}}
                                 </tr>
                             </thead>
                             <tbody>
@@ -220,7 +220,7 @@
                                         {{ round($groupSal->incentiveAmount) }}
                                     </td>
                                     
-                                    <td class="text-right">
+                                    {{-- <td class="text-right">
                                         {{ round($groupSal->cashPayable) }}
                                     </td>
                                     <td class="text-right">
@@ -231,7 +231,7 @@
                                     </td>
                                     <td class="text-right">
                                         {{ round($groupSal->incentiveAmount - $groupSal->paidAmount) }}
-                                    </td>
+                                    </td> --}}
                                 </tr>
                                 @endforeach
                                 <tr>
@@ -244,15 +244,15 @@
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ round($summary->totalOtAmount) }}</td>
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ round($summary->totalIncentive) }}</td>
                                     
-                                    <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ round($summary->totalCash) }}</td>
+                                    {{-- <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ round($summary->totalCash) }}</td>
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ round($summary->totalBank) }}</td>
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ round($summary->totalPaidAmount) }}</td>
-                                    <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ round($summary->totalIncentive - $summary->totalPaidAmount) }}</td>
+                                    <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ round($summary->totalIncentive - $summary->totalPaidAmount) }}</td> --}}
                                 </tr>
                                 
                                 @else
                                 <tr>
-                                    <td colspan="14" class="text-center">No Data Found!</td>
+                                    <td colspan="11" class="text-center">No Data Found!</td>
                                 </tr>
                                 @endif
                             </tbody>

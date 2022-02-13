@@ -31,7 +31,7 @@
                                     <li><span class="color-label bg-warning"></span><span class="lib-label"> Weekend </span></li>
                                     <li><span class="color-label bg-primary"></span><span class="lib-label"> Leave</span></li>
                                     <li><span class="color-label bg-success"></span><span class="lib-label"> Outside</span></li>
-                                    <li><span class="color-label bg-dark"></span><span class="lib-label"> Extra OT</span></li>
+                                    <li><span class="color-label bg-dark"></span><span class="lib-label"> Extended OT</span></li>
                                 </ul>
                                  
                             </div>

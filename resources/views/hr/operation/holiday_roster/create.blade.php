@@ -456,7 +456,7 @@ $(document).ready(function(){
         var calendar = $('#event-calendar');
         var assignDates = $("input[name=assignDates]").val();
         var type = $("select[name=type]").val();
-        var comment = $("input[name=comment]").val();
+        var comment = $("textarea[name=comment]").val();
         $('input[type="checkbox"]:checked').each(function() {
             if(this.value != "on")
             {

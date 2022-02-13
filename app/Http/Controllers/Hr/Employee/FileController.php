@@ -16,42 +16,38 @@ class FileController extends Controller
 {
 	public function index()
 	{
-		$data['unitList']  = Unit::where('hr_unit_status', '1')
-                ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-                ->orderBy('hr_unit_name', 'desc')
+		$data['unitList']  = collect(unit_authorization_by_id())
                 ->pluck('hr_unit_name', 'hr_unit_id');
+        $data['locationList']  = collect(location_by_id())->pluck('hr_location_name', 'hr_location_id');
 
-        $data['locationList']  = Location::where('hr_location_status', '1')
-        ->whereIn('hr_location_id', auth()->user()->location_permissions())
-        ->orderBy('hr_location_name', 'desc')
-        ->pluck('hr_location_name', 'hr_location_id');
+        $data['areaList'] = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
+        $type = [
+	        	'job_application' => 'Job Application',
+	        	'appointment_letter' => 'Appointment Letter',
+	        	'nominee' => 'Nominee',
+	        	'background_verification' => 'Background Verification',
+	            // 'increment'=> 'Increment',
+	            'night_concern'=> 'Night Concern',
+	            'rocket_requisition'=> 'Rocket Account Requisition'
+	        ];
+        $data['files'] = $type;
+        $data['files']['increment'] = 'Increment';
 
-        $data['areaList']      = Area::where('hr_area_status', '1')->pluck('hr_area_name', 'hr_area_id');
-
-        $data['files'] = [
-        	'job_application' => 'Job Application',
-        	'appointment_letter' => 'Appointment Letter',
-        	'nominee' => 'Nominee',
-        	'background_verification' => 'Background Verification',
-            'night_concern'=> 'Night Concern',
-            'inc_promo_his'=> 'Increment Promotion History',
-            'rocket_requisition'=> 'Rocket Account Requisition'
-        ];
-
+        $data['singleFiles'] = $type;
         return view('hr.employee.files.index', $data);
 	}
 
 	public function getFile(Request $request)
 	{
 		$input = $request->all();
-
-		$input['area']       = isset($request['area'])?$request['area']:'';
-		$input['unit']       = isset($request['unit'])?$request['unit']:'';
-		$input['location']   = isset($request['location'])?$request['location']:'';
+		// dd($input);
+		$input['area'] = isset($request['area'])?$request['area']:'';
+		$input['unit'] = isset($request['unit'])?$request['unit']:'';
+		$input['location'] = isset($request['location'])?$request['location']:'';
         $input['department'] = isset($request['department'])?$request['department']:'';
         $input['otnonot'] = isset($request['otnonot'])?$request['otnonot']:'';
-        $input['line']    = isset($request['line_id'])?$request['line_id']:'';
-        $input['floor']   = isset($request['floor_id'])?$request['floor_id']:'';
+        $input['line']    = isset($request['line'])?$request['line']:'';
+        $input['floor']   = isset($request['floor'])?$request['floor']:'';
         $input['section'] = isset($request['section'])?$request['section']:'';
         $input['subsec']  = isset($request['subSection'])?$request['subSection']:'';
         $input['as_id']  = isset($request['as_id'])?$request['as_id']:'';
@@ -61,8 +57,15 @@ class FileController extends Controller
         try{
         	ini_set('zlib.output_compression', 1);
         	// employee basic sql binding
-            $emp = DB::table('hr_as_basic_info as b')
-            	->select(
+            $emp = DB::table('hr_as_basic_info as b');
+        	if($input['files'] == 'increment'){
+        		$emp->select(
+            		'b.as_id', 'b.as_emp_type_id', 'b.as_designation_id', 'b.as_unit_id', 'b.as_location', 'b.as_department_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_doj', 'b.associate_id', 'b.temp_id', 'b.as_name', 'b.as_gender', 'b.as_ot', 'b.as_oracle_code', 'b.as_oracle_sl',
+            		'bn.hr_bn_associate_name',
+            		'be.ben_joining_salary', 'be.ben_current_salary', 'be.ben_basic', 'be.ben_house_rent', 'be.ben_medical', 'be.ben_transport', 'be.ben_food'
+            	);
+        	}else{
+            	$emp->select(
             		'b.*','a.*','bn.*','be.*',
             		# permanent district & upazilla
 	                "per_dist.dis_name AS permanent_district",
@@ -77,8 +80,9 @@ class FileController extends Controller
 	                'hr_shift.hr_shift_start_time',
 	                'hr_shift.hr_shift_end_time',
 	                'hr_shift.hr_shift_break_time'
-            	)
-	            ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
+            	);
+        	}
+	        $emp->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
 	            ->whereIn('b.as_location', auth()->user()->location_permissions())
 	            ->when(!empty($input['unit']), function ($q) use($input){
 	               return $q->where('b.as_unit_id',$input['unit']);
@@ -104,7 +108,7 @@ class FileController extends Controller
 	            ->when(!empty($input['location']), function ($q) use($input){
 	               return $q->where('b.as_location',$input['location']);
 	            })
-	            ->when(!empty($input['otnonot']), function ($q) use($input){
+	            ->when($input['otnonot'] != null, function ($q) use($input){
 	               return $q->where('b.as_ot',$input['otnonot']);
 	            })
 	            ->when(!empty($input['as_id']), function ($q) use($input){
@@ -116,11 +120,10 @@ class FileController extends Controller
 	            ->when(!empty($input['doj_to']), function ($q) use($input){
 	               return $q->where('b.as_doj','<=',$input['doj_to']);
 	            })
-
-	            //->where('b.as_status', 1)
-	            ->leftJoin("hr_as_adv_info AS a", "a.emp_adv_info_as_id", "=", "b.associate_id")
 	            ->leftJoin('hr_employee_bengali AS bn', 'bn.hr_bn_associate_id', '=', 'b.associate_id')
-	            ->leftJoin('hr_benefits AS be', 'be.ben_as_id', '=' , 'b.associate_id')
+	            ->leftJoin('hr_benefits AS be', 'be.ben_as_id', '=' , 'b.associate_id');
+	        if($input['files'] != 'increment'){
+	            $emp->leftJoin("hr_as_adv_info AS a", "a.emp_adv_info_as_id", "=", "b.associate_id")
 	            #permanent district & upazilla
 	            ->leftJoin('hr_dist AS per_dist', 'per_dist.dis_id', '=', 'a.emp_adv_info_per_dist')
 	            ->leftJoin('hr_upazilla AS per_upz', 'per_upz.upa_id', '=', 'a.emp_adv_info_per_upz')
@@ -131,8 +134,9 @@ class FileController extends Controller
                  {
                      $join->on('hr_shift.hr_shift_name', 'b.as_shift_id')
                         ->on('hr_shift.hr_shift_id', DB::raw("(select max(hr_shift_id) from hr_shift WHERE hr_shift.hr_shift_name = b.as_shift_id AND hr_shift.hr_shift_unit_id = b.as_unit_id )"));
-                 })
-	            ->orderBy('b.as_oracle_sl')
+                 });
+	        }
+	        $emp->orderBy('b.as_oracle_sl')
 	            ->orderBy('b.temp_id');
 
 		    if($input['files'] == 'night_concern'){
@@ -150,8 +154,11 @@ class FileController extends Controller
             $data['subSection'] = subSection_by_id();
             $data['area'] = area_by_id();
             $data['location'] = location_by_id();
-
+            
             $view = '';
+            if($input['files'] == 'increment'){
+            	$view = $this->getMultiIncrement($data, $input);
+            }
             if($input['files'] == 'night_concern'){
 		        $view = view('hr.employee.files.night_concern', $data)->render();
 		    }else if($input['files'] == 'job_application'){
@@ -189,9 +196,58 @@ class FileController extends Controller
 	        ]);
 
         }catch(\Exception $e){
-        	dd($e);
         	return response(['msg' => $e->getMessage()]);
         }
+
+	}
+
+	public function getMultiIncrement($data, $input)
+	{
+		$getEmployee = collect($data['employees'])->keyBy('associate_id');
+		// dd($getEmployee);
+		$startDate = date('Y-m-d', strtotime($input['year_month'].'-01'));
+		$lastDate = date('Y-m-t', strtotime($input['year_month'].'-01'));
+		$getIncrement = DB::table('hr_increment')
+			->select('associate_id', 'current_salary', 'increment_type', 'increment_amount', 'amount_type', 'effective_date')
+			->where('effective_date', '>=', $startDate)
+			->where('effective_date', '<=', $lastDate)
+			->where('status', 1)
+			->get()
+			->keyBy('associate_id');
+
+		$incrementHistory = DB::table('hr_increment_approval')
+			->select('associate_id', 'designation_id')
+	        ->where('effective_date', '>=', $startDate)
+	        ->where('effective_date', '<=', $lastDate)
+	        ->where('status', 1)
+	        ->get()
+	        ->keyBy('associate_id');
+
+        $promotionHistory = DB::table('hr_promotion')
+        	->select('associate_id', 'current_designation_id', 'previous_designation_id', 'effective_date')
+	        ->where('effective_date', '>=', $startDate)
+	        ->where('effective_date', '<=', $lastDate)
+	        ->where('status', 1)
+	        ->get()
+	        ->keyBy('associate_id');
+
+		$getIncrement = collect($getIncrement)->map(function($q) use ($getEmployee, $incrementHistory, $promotionHistory){
+			$employee = $getEmployee[$q->associate_id]??'';
+			if($employee != ''){
+				$q->emp_type = $employee->as_emp_type_id;
+				$q->employee = $employee;
+				$q->inc_promotion = $incrementHistory[$q->associate_id]??'';
+				$q->promotion = $promotionHistory[$q->associate_id]??'';
+				return $q;
+			}
+			return null;
+		});
+		unset($data['employees'], $data['line'], $data['floor']);
+		$getIncrement = array_filter($getIncrement->toArray());
+		$data['incrementWorker'] = collect($getIncrement)->where('emp_type', 3);
+		$data['incrementStaff'] = collect($getIncrement)->whereIn('emp_type', [1,2]);
+
+		return view('hr.common.increment_letter_bn_en', $data)->render();
 
 	}
 

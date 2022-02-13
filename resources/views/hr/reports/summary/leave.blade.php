@@ -1,9 +1,11 @@
 <div class="panel">
 	<div class="panel-body">
-			@php
-				$urldata = http_build_query($input) . "\n";
-			@endphp
-			<a href='{{ url("hr/reports/summary/excel?$urldata")}}' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 20px; left: 66px;"><i class="fa fa-file-excel-o"></i></a>
+		@php
+			$urldata = http_build_query($input) . "\n";
+		@endphp
+		@if(!isset($input['export']))
+		<a href='{{ url("hr/reports/summary/report?$urldata")}}&export=excel' target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="position: absolute; top: 20px; left: 66px;"><i class="fa fa-file-excel-o"></i></a>
+		@endif
 		<div class="report_section" id="report_section">
 			@php
 				$formatHead = explode('_',$format);
@@ -175,8 +177,13 @@
 			            	@endphp
 			            	<tr>
 			            		<td style="text-align: center;">{{ ++$i }}</td>
-				            	<td><a href='{{ url("hr/operation/job_card?associate=$employee->associate_id&month_year=$month") }}' target="_blank">{{ $employee->associate_id }}</a><br>
+				            	<td>
+				            		@if(!isset($input['export']))
+				            		<a href='{{ url("hr/operation/job_card?associate=$employee->associate_id&month_year=$month") }}' target="_blank">{{ $employee->associate_id }}</a><br>
 				            		{{ $employee->as_oracle_code }}
+				            		@else
+				            		{{ $employee->associate_id }}
+				            		@endif
 				            	</td>
 				            	<td>
 				            		<b>{{ $employee->as_name }}</b>
@@ -277,16 +284,17 @@
 										}else{
 											$getDepar = $section[$group]['hr_section_department_id']??'';
 										}
-										echo $department[$getDepar]['hr_department_name']??'';
 									@endphp
+									{{ $department[$getDepar]['hr_department_name']??'' }}
 								</td>
 								@endif
 								@if($format == 'as_subsection_id')
 								<td>
 									@php
 										$getSec = $subSection[$group]['hr_subsec_section_id']??'';
-										echo $section[$getSec]['hr_section_name']??'';
+										
 									@endphp
+									{{ $section[$getSec]['hr_section_name']??'' }}
 								</td>
 								@endif
 								<td>
@@ -340,10 +348,15 @@
 											$body = 'N/A';
 										}
 									@endphp
-									<a class="generate-drawer" data-url="{{($urldata.$exPar)}}" data-body="{{ ($head.' : '.$body
+									
+									@if(!isset($input['export']))
+				            		<a class="generate-drawer" data-url="{{($urldata.$exPar)}}" data-body="{{ ($head.' : '.$body
 									) }}" id="{{$exPar}}" class="select-group"> 
 										{{ ($body == null)?'N/A':$body }} 
 									</a>
+				            		@else
+				            		{{ ($body == null)?'N/A':$body }}
+				            		@endif
 								</td>
 								<td style="text-align: center;">
 									{{$employee->Casual??''}}

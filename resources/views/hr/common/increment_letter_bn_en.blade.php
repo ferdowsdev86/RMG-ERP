@@ -1,0 +1,235 @@
+<div class="col-sm-12">
+
+    <button class="btn btn-sm btn-primary hidden-print" onclick="printDiv('print-area')" data-toggle="tooltip" data-placement="top" title="Print" data-original-title="Print Report"><i class="las la-print"></i> </button>
+
+</div>
+<div  style="overflow: hidden; width:100%" id="print-area" style="">
+    <style type="text/css">
+        .page-break{
+            page-break-after: always;
+        }
+        .page-break p{
+            line-height: 16px;
+        }
+        .page-break b{
+            line-height: 16px;
+        }
+        @page
+        {
+            size: auto;   /* auto is the initial value */
+
+            /* this affects the margin in the printer settings */
+            margin: 25mm 25mm 25mm 25mm;
+        }
+        @media print {
+            .pagebreak { page-break-before: always; } /* page-break-after works, as well */
+        }
+
+    </style>
+
+    <div class="row">
+        <div class="offset-sm-2 col-sm-8" id="payment_slip_data" style="font-size: 12px;">
+            <div class="tinyMceLetter" style="font-size: 13px;">
+                
+                @foreach($incrementWorker as $inc)
+                <div class="bn1 page-break">
+                    
+                    <table border="0" style="width: 100%;">
+                        <tr>
+                            <td colspan="2">তারিখঃ {{ eng_to_bn(date('d-m-Y'))}} ইং
+                                <br><br><br>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2"><h2><strong>প্রাপক,</strong></h2></td>
+                        </tr>
+                        <tr>
+                            <td style="width: 20%;line-height: 30px;">নামঃ</td>
+                            <td id="bn_letter_name">
+                                {{ $inc->employee->hr_bn_associate_name }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width: 20%;line-height: 30px;">পদবীঃ</td>
+                            <td id="bn_letter_designation">{{ $designation[$inc->employee->as_designation_id]['hr_designation_name_bn']??'' }}</td>
+                            <br> <br>
+                        </tr>
+                        <tr>
+                            <td style="width: 20%;line-height: 30px;">আইডি নংঃ</td>
+                            <td id="bn_letter_id">{{ eng_to_bn($inc->employee->associate_id) }} / {{ eng_to_bn($inc->employee->as_oracle_code) }}</td>
+                            <br> <br>
+                        </tr>
+                        <tr>
+                            <td style="width: 20%;line-height: 30px;">সেকশনঃ</td>
+                            <td id="bn_letter_section">{{ $select[$inc->employee->as_section_id]['hr_section_name_bn']??'' }}</td>
+                            <br> <br>
+                        </tr>
+                    </table>
+                    <h2><strong>বিষয়ঃ  মজুরী বৃদ্ধি প্রসঙ্গে।</strong></h2>
+                    <p > <strong id="dearStatus2">
+                        {{ $inc->employee->as_gender == 'Male'?'জনাব,':'জনাবা,' }}
+                    </strong></p>
+                    <p style="text-align: justify;line-height: 30px;">আনন্দের সাথে জানানো যাইতেছে যে, আপনার বিগত দিনের কার্যাবলী সন্তোষজনক বিবেচিত হওয়ায় কর্তৃপক্ষ আপনাকে আপনার পূর্বের মজুরী <strong id="bn_prev_salary">{{ eng_to_bn(bn_money($inc->current_salary)) }}</strong> হইতে <strong id="bn_incr">{{ eng_to_bn(bn_money($inc->increment_amount)) }}</strong> টাকা বৃদ্ধি করেছেন। আপনার বর্তমান মাসিক মজুরি হইবে সর্বমোট <strong id="bn_present_salary">{{ eng_to_bn(bn_money($inc->current_salary + $inc->increment_amount)) }}</strong>   যাহা <strong id="bn_effective_date">{{ eng_to_bn(date('d-F-Y', strtotime($inc->effective_date))) }}</strong>  ইং তারিখ হইতে কার্যকর হইবে।</p>
+                    <br> <br>
+                    <p>আপনার বেতনভাতা ও অন্যান্য সুযোগ-সুবিধাদি বর্তমান নিয়ম অনুযায়ী বলবৎ থাকিবে।</p>
+                    <br> 
+                    <br>
+                    <p> কর্তৃপক্ষ আশা করে, ভবিষ্যতে আপনি কর্মক্ষেত্রে আরও বেশি দায়িত্বশীল হবেন ও সাথে সাথে কারখানার উন্নয়নে অগ্রণী ভূমিকা পালন করবেন। </p>
+                    <br><br><br><br><br><br>
+                    <h2><strong>ধন্যবাদান্তে</strong></h2>
+                    <br>
+                    <br>
+                    <br>
+                    @if($inc->employee->as_emp_type_id == 3)
+                        @php
+                            $signature = $unit[$inc->employee->as_unit_id]['hr_unit_authorized_signature2']??'';
+                            
+                        @endphp
+                        @if($signature != '')
+                            <img style="height: 40px;padding-top: -35px;" src='{{asset("$signature")}}'>
+                        @endif
+                        <br>
+                        --------------------------------- <br>
+                    @endif
+                    
+                    <p><u>ব্যবস্থাপক (প্রশাসন, মানবসম্পদ ও কমপ্লায়েন্স)</u></p>
+                    <br>
+                    <p>অনুলিপিঃ</p>
+                    <p>১। মানব সম্পদ ব্যবস্থাপনা বিভাগ</p>
+                    <p>২। ব্যাক্তিগত নথি</p>
+                </div>
+                @endforeach
+
+                @foreach($incrementStaff as $inc)
+                <div class="en1 page-break">
+                    @php
+                        $nLakh = new \App\Packages\NumberLakh\NumberLakh;
+                        $promotionContent = '';
+                        $pro_head = '';
+                        $pro_designation = '';
+                        if(isset($inc->inc_promotion->designation_id) && $inc->inc_promotion->designation_id != ''){
+                            $pro_designation = $inc->inc_promotion->designation_id;
+
+                            if(isset($inc->promotion->current_designation_id) && $inc->promotion->current_designation_id == $pro_designation){
+                                
+                                $pre_desg = $inc->promotion->previous_designation_id;
+                                $pre_desg_name = $designation[$pre_desg]['hr_designation_name']??'';
+                                $cur_desg_name = $designation[$pro_designation]['hr_designation_name']??'';
+                                $promotionContent = '& promotion from '.$pre_desg_name.' to '.$cur_desg_name;
+                                $pro_head = '& Promotion';
+                            }
+                        }
+                    @endphp
+                    <table border="0" style="width: 100%;">
+
+                        <tr>
+                            <td style="width: 20%;"><b>Issue Date</b> </td>
+                            <td><b>: {{ date('d-F-Y') }}</b> </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">&nbsp;</td>
+                        </tr>
+                        <tr>
+                            <td style="width: 20%;">Employee ID</td>
+                            <td>: <span id="letter_id">{{ $inc->employee->associate_id }}</span></td>
+                        </tr>
+                        <tr>
+                            <td style="width: 20%;">Employee Name</td>
+                            <td>: <span id="letter_name">{{ $inc->employee->as_name }}</span></td>
+                        </tr>
+                        <tr>
+                            <td style="width: 20%;">Designation</td>
+                            <td>: <span id="letter_designation">{{ $designation[$inc->employee->as_designation_id]['hr_designation_name'] }}</span></td>
+                        </tr>
+                        
+                        <tr>
+                            <td style="width: 20%;">Department</td>
+                            <td>: <span id="letter_department">{{ $department[$inc->employee->as_department_id]['hr_department_name'] }}</span></td>
+                        </tr>
+                        <tr>
+                            <td style="width: 20%;">Date of Join</td>
+                            <td>: <span id="letter_doj">{{ date('d-F-Y', strtotime($inc->employee->as_doj)) }}</span></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2"><br></td>
+                        </tr>
+                        <tr>
+                            <td style="width: 20%;"><strong>Subject</strong></td>
+                            <td>: <strong>Salary Enhancement <span id="pro_head">{{ $pro_head }}</span> (<span id="inType">{{ $inc->increment_type==2?'Yearly':'Special' }}</span>). </strong></td>
+                        </tr>
+                    </table>
+                    
+                    <p id="dear_name" style="text-transform:capitalize; margin-top:8px">{{ $inc->employee->as_gender == 'Male'?'Mr.':'Mrs.' }} </p>
+
+                    <p style="">We are pleased to inform you that, management appreciates your efforts towards organization. <br><br>
+                    We are glad by awarding you a salary increase of <strong id="increment_amount" style="text-transform:capitalize">{{ bn_money($inc->increment_amount).'/-'.' (Taka '.$nLakh->numToWord($inc->increment_amount).' Only)' }}</strong> <strong id="pro_designation">{{ $pro_designation }}</strong>. Your present Gross salary will be <strong id="grand_salary">{{ bn_money($inc->employee->ben_current_salary) }}</strong>/- with effective from <strong id="effective_date">{{ date('d-F-Y', strtotime($inc->effective_date)) }}</strong>. The upgraded salary breakdown will as below: </p>
+
+                    <br>
+                    <div class="salary-break-down" style="margin-left: 20%;">
+                        <div class="salary-head">
+                            <p><b>Salary Break Down:</b></p>
+                        </div>
+                        <table border="0" >
+                            <tr>
+                                <td style="width: 40%;">Basic </td>
+                                <td><p style="display:flex; justify-content:space-between;width: 60px;">: <span id="basic" class="text-right">{{ bn_money($inc->employee->ben_basic) }}</span> </p></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 40%;">House Rent </td>
+                                <td><p style="display:flex; justify-content:space-between;width: 60px;">: <span id="house_rent" class="text-right">{{ bn_money($inc->employee->ben_house_rent) }}</span></p></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 40%;">Food Allowance </td>
+                                <td><p style="display:flex; justify-content:space-between;width: 60px;">: <span id="food_allowance" class="text-right">{{ bn_money($inc->employee->ben_food) }}</span></p></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 40%;">Medical Allowance </td>
+                                <td><p style="display:flex; justify-content:space-between;width: 60px;">: <span id="medical_allowance" class="text-right">{{ bn_money($inc->employee->ben_medical) }}</span></p></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 40%;">Conveyance Allowance </td>
+                                <td><p style="display:flex; justify-content:space-between;width: 60px;">: <span id="conveyance_allowance" class="text-right">{{ bn_money($inc->employee->ben_transport) }}</span></p></td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" style="padding: 0px;"><hr style="margin:0px;"></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 40%;"><b>Grand Total </b></td>
+                                <td><p style="display:flex; justify-content:space-between;width: 60px; font-weight:bold;">: <span id="grand_total" style=" text-align:right !important;" >{{ bn_money($inc->current_salary+ $inc->increment_amount) }}</span></p></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 40%;"><b>In word </b></td>
+                                <td><p style="justify-content:space-between;font-weight:bold;">:&nbsp; &nbsp; &nbsp;&nbsp; <span id="salary_inword" style="text-transform:capitalize">{{ 'Taka '.$nLakh->numToWord($inc->employee->ben_current_salary).' Only' }}</span></p></td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <br>
+                    <p> You are entitling to have all the benefits as admissible under service rules & regulation of the company. </p>
+                    <br>
+                    <p>We wish you a prosperous career with the company & trust that you will continue to work hard to improve your efficiency in your assignment. <b>Congratulation</b> & keep the spirit up.</p>
+                    
+                    <br>
+                    <br>
+                    <p>Sincerely Yours,</p>
+
+                    <br>
+                    <br>
+                    ------------------------------------
+                    
+                    <p style="margin-top:5px;">
+                    General Manager - HR
+                    </p>
+                    <p style="margin-top:10px;"> MBM Group </p>
+                    <br>
+                    <br>
+                    <p style="margin-bottom:5px">Copy: Personal file, Finance & Accounts. </p>
+
+                    <small>“This Letter is highly confidential & sharing the information with others will be considered as Misconduct.”</small>
+                </div> 
+                @endforeach   
+            </div>
+        </div>
+    </div>
+
+</div>

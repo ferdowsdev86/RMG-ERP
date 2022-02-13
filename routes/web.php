@@ -28,7 +28,8 @@ Route::group(['middleware' => 'auth'], function(){
 
 	Route::get('/clear-cache', 'HomeController@clear');
 	Route::get('/mmr-report', 'Hr\ReportController@mmr');
-	Route::get('/profile', 'Hr\ProfileController@showProfile');
+	Route::get('/profile', 'Hr\Recruitment\EmployeeController@show');
+	// Route::get('/profile', 'Hr\ProfileController@showProfile');
 
 	Route::get('hr/timeattendance/shift-jobs', 'Hr\TimeAttendance\ShiftRoasterController@shiftJobs');
 	Route::get('hr/leave/leave_status_jobs', 'Hr\TimeAttendance\LeaveWorkerController@maternityLeaveCheck');
@@ -51,6 +52,7 @@ Route::group(['middleware' => 'auth'], function(){
 	// employee search
 	Route::get('/search', 'SearchController@search');
 	Route::post('/search/suggestion', 'SearchController@suggestion');
+	Route::get('/employee-basic-info', 'UserDashboardController@getEmployee');
 
 });
 

@@ -172,7 +172,7 @@
                                                 </div>
                                             </td>
                                             <td>
-                                                {{ $list->bank_no }}
+                                                {{ ($list->ben_bank_amount > 0)?$list->bank_no:'' }}
                                             </td>
                                             <td>
                                                 <p style="margin:0;padding:0">
@@ -184,8 +184,8 @@
                                                 
                                             </td>
                                             
-                                            <td style="text-align: center;">
-                                                {{ Custom::engToBnConvert(bn_money($list->dueAmount)) }}
+                                            <td style="text-align: center;font-size:15px; font-weight:bold;">
+                                                {{ Custom::engToBnConvert(bn_money((int)$list->dueAmount)) }}
                                                 
                                             </td>
                                             <td class=""></td>

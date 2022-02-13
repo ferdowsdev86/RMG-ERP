@@ -2,6 +2,7 @@
 
 namespace App\Models\Hr;
 
+use App\Models\ApprovalProcess;
 use App\Models\Hr\Area;
 use App\Models\Hr\Designation;
 use App\Models\Hr\EmpType;
@@ -19,6 +20,8 @@ class WorkerRecruitment extends Model
     protected $dates = [
         'created_at', 'updated_at', 'worker_dob', 'worker_doj'
     ];
+    
+    protected static $process = ['module'=>'HR', 'name'=>'Recruitment Migration'];
 
     public static function checkRecruitmentWorker($data)
     {
@@ -59,4 +62,11 @@ class WorkerRecruitment extends Model
     // {
     //     return $this->process()->where('status', 0);
     // }
+
+    public static function getProcess()
+    {
+        $module = WorkerRecruitment::$process;
+        return ApprovalProcess::getApprovalProcessByNameModule($module);
+
+    }
 }

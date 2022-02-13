@@ -15,12 +15,12 @@
     <!-- Styles -->
     <link href="{{ asset('css/app.css') }}" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ asset('assets/css/all.css') }}" media="all">
+    <link rel="stylesheet" href="{{ asset('assets/css/all.css?v=2.0') }}" media="all">
     @stack('css')
     {{-- Custom CSS --}}
-    <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/custom.css?v=2.0') }}">
     <!-- Responsive CSS -->
-    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.0') }}">
     <script src="{{ asset('js/app.js') }}"></script>
     <script>
         var count = 0;
@@ -106,154 +106,9 @@
                             <a href="#" class="iq-waves-effect" id="btnFullscreen"><i class="ri-fullscreen-line"></i></a>
                          </div>
                          <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                            <ul class="navbar-nav ml-auto navbar-list">
-
-                               <!-- <li class="nav-item">
-                                  <a class="search-toggle iq-waves-effect language-title" href="#"><img src="{{ asset('assets/images/small/flag-01.png') }}" alt="img-flaf" class="img-fluid mr-1" style="height: 16px; width: 16px;" /> English <i class="ri-arrow-down-s-line"></i></a>
-                                  <div class="iq-sub-dropdown">
-                                     <a class="iq-sub-card" href="#"><img src="{{ asset('assets/images/small/flag-02.png') }}" alt="img-flaf" class="img-fluid mr-2" />French</a>
-                                     <a class="iq-sub-card" href="#"><img src="{{ asset('assets/images/small/flag-03.png') }}" alt="img-flaf" class="img-fluid mr-2" />Spanish</a>
-                                     <a class="iq-sub-card" href="#"><img src="{{ asset('assets/images/small/flag-04.png') }}" alt="img-flaf" class="img-fluid mr-2" />Italian</a>
-                                     <a class="iq-sub-card" href="#"><img src="{{ asset('assets/images/small/flag-05.png') }}" alt="img-flaf" class="img-fluid mr-2" />German</a>
-                                     <a class="iq-sub-card" href="#"><img src="{{ asset('assets/images/small/flag-06.png') }}" alt="img-flaf" class="img-fluid mr-2" />Japanese</a>
-                                  </div>
-                               </li> -->
-
-                               
-                               {{-- <li class="nav-item">
-                                  <a href="#" class="search-toggle iq-waves-effect">
-                                  <i class="las la-bell"></i>
-                                  <span class="bg-danger dots"></span>
-                                  </a>
-                                  <div class="iq-sub-dropdown">
-                                     <div class="iq-card shadow-none m-0">
-                                        <div class="iq-card-body p-0 ">
-                                           <div class="bg-primary p-3">
-                                              <h5 class="mb-0 text-white">All Notifications<small class="badge  badge-light float-right pt-1">4</small></h5>
-                                           </div>
-                                           <a href="#" class="iq-sub-card" >
-                                              <div class="media align-items-center">
-                                                 <div class="">
-                                                    <img class="avatar-40 rounded" src="{{ asset('assets/images/user/01.jpg') }}" alt="">
-                                                 </div>
-                                                 <div class="media-body ml-3">
-                                                    <h6 class="mb-0 ">Emma Watson Bini</h6>
-                                                    <small class="float-right font-size-12">Just Now</small>
-                                                    <p class="mb-0">95 MB</p>
-                                                 </div>
-                                              </div>
-                                           </a>
-                                           <a href="#" class="iq-sub-card" >
-                                              <div class="media align-items-center">
-                                                 <div class="">
-                                                    <img class="avatar-40 rounded" src="{{ asset('assets/images/user/02.jpg') }}" alt="">
-                                                 </div>
-                                                 <div class="media-body ml-3">
-                                                    <h6 class="mb-0 ">New customer is join</h6>
-                                                    <small class="float-right font-size-12">5 days ago</small>
-                                                    <p class="mb-0">Jond Bini</p>
-                                                 </div>
-                                              </div>
-                                           </a>
-                                           <a href="#" class="iq-sub-card" >
-                                              <div class="media align-items-center">
-                                                 <div class="">
-                                                    <img class="avatar-40 rounded" src="{{ asset('assets/images/user/03.jpg') }}" alt="">
-                                                 </div>
-                                                 <div class="media-body ml-3">
-                                                    <h6 class="mb-0 ">Two customer is left</h6>
-                                                    <small class="float-right font-size-12">2 days ago</small>
-                                                    <p class="mb-0">Jond Bini</p>
-                                                 </div>
-                                              </div>
-                                           </a>
-                                           <a href="#" class="iq-sub-card" >
-                                              <div class="media align-items-center">
-                                                 <div class="">
-                                                    <img class="avatar-40 rounded" src="{{ asset('assets/images/user/04.jpg') }}" alt="">
-                                                 </div>
-                                                 <div class="media-body ml-3">
-                                                    <h6 class="mb-0 ">New Mail from Fenny</h6>
-                                                    <small class="float-right font-size-12">3 days ago</small>
-                                                    <p class="mb-0">Jond Bini</p>
-                                                 </div>
-                                              </div>
-                                           </a>
-                                        </div>
-                                     </div>
-                                  </div>
-                               </li>
-                               <li class="nav-item dropdown">
-                                  <a href="#" class="search-toggle iq-waves-effect">
-                                  <i class="las la-comments"></i>
-                                  <span class="bg-primary count-mail"></span>
-                                  </a>
-                                  <div class="iq-sub-dropdown">
-                                     <div class="iq-card shadow-none m-0">
-                                        <div class="iq-card-body p-0 ">
-                                           <div class="bg-primary p-3">
-                                              <h5 class="mb-0 text-white">All Messages<small class="badge  badge-light float-right pt-1">5</small></h5>
-                                           </div>
-                                           <a href="#" class="iq-sub-card" >
-                                              <div class="media align-items-center">
-                                                 <div class="">
-                                                    <img class="avatar-40 rounded" src="{{ asset('assets/images/user/01.jpg') }}" alt="">
-                                                 </div>
-                                                 <div class="media-body ml-3">
-                                                    <h6 class="mb-0 ">Bini Emma Watson</h6>
-                                                    <small class="float-left font-size-12">13 Jun</small>
-                                                 </div>
-                                              </div>
-                                           </a>
-                                           <a href="#" class="iq-sub-card" >
-                                              <div class="media align-items-center">
-                                                 <div class="">
-                                                    <img class="avatar-40 rounded" src="{{ asset('assets/images/user/02.jpg') }}" alt="">
-                                                 </div>
-                                                 <div class="media-body ml-3">
-                                                    <h6 class="mb-0 ">Lorem Ipsum Watson</h6>
-                                                    <small class="float-left font-size-12">20 Apr</small>
-                                                 </div>
-                                              </div>
-                                           </a>
-                                           <a href="#" class="iq-sub-card" >
-                                              <div class="media align-items-center">
-                                                 <div class="">
-                                                    <img class="avatar-40 rounded" src="{{ asset('assets/images/user/03.jpg') }}" alt="">
-                                                 </div>
-                                                 <div class="media-body ml-3">
-                                                    <h6 class="mb-0 ">Why do we use it?</h6>
-                                                    <small class="float-left font-size-12">30 Jun</small>
-                                                 </div>
-                                              </div>
-                                           </a>
-                                           <a href="#" class="iq-sub-card" >
-                                              <div class="media align-items-center">
-                                                 <div class="">
-                                                    <img class="avatar-40 rounded" src="{{ asset('assets/images/user/04.jpg') }}" alt="">
-                                                 </div>
-                                                 <div class="media-body ml-3">
-                                                    <h6 class="mb-0 ">Variations Passages</h6>
-                                                    <small class="float-left font-size-12">12 Sep</small>
-                                                 </div>
-                                              </div>
-                                           </a>
-                                           <a href="#" class="iq-sub-card" >
-                                              <div class="media align-items-center">
-                                                 <div class="">
-                                                    <img class="avatar-40 rounded" src="{{ asset('assets/images/user/05.jpg') }}" alt="">
-                                                 </div>
-                                                 <div class="media-body ml-3">
-                                                    <h6 class="mb-0 ">Lorem Ipsum generators</h6>
-                                                    <small class="float-left font-size-12">5 Dec</small>
-                                                 </div>
-                                              </div>
-                                           </a>
-                                        </div>
-                                     </div>
-                                  </div>
-                               </li> --}}
-                            </ul>
+                           @if(auth()->user()->employee)
+                            @include('common.notification-icon')
+                           @endif
                          </div>
                          <ul class="navbar-list">
                             <li>
@@ -358,6 +213,7 @@
             $("#quick-search").focus();
          },500);
       });
+      var loaderContent = '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>';
     </script>
     <script src="{{ asset('assets/js/custom.js') }}"></script>
     <script src="{{ asset('js/custom.js') }}"></script>

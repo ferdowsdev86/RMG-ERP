@@ -84,7 +84,7 @@ Route::get('hr/get-associates-by', 'Hr\Recruitment\EmployeeController@getAssocia
 
 Route::get('hr/associate-info', 'Hr\Operation\LocationChangeController@getUnit');
 
-Route::get('hr/reports/salary-sheet-custom-individual-search', 'Hr\Reports\SalarySheetCustomController@individualSearch');
+// Route::get('hr/reports/salary-sheet-custom-individual-search', 'Hr\Reports\SalarySheetCustomController@individualSearch');
 Route::get('hr/reports/salary-sheet-custom-individual-search-buyer', 'Hr\BuyerMode\BmodeSalarySheetController@individualSearch');
 
 Route::get('hr/over-time-report-chart', 'Hr\DashboardController@overTimeChart');
@@ -384,6 +384,13 @@ Route::post('hr/timeattendance/leave_update', 'Hr\TimeAttendance\AllLeavesContro
 Route::get('hr/timeattendance/leave_delete/{id}', 'Hr\TimeAttendance\AllLeavesController@deleteLeave')->middleware(['permission:Manage Leave']);
 Route::get('hr/timeattendance/leave_approve/{id}', 'Hr\TimeAttendance\AllLeavesController@leaveView')->middleware(['permission:Leave Approve']);
 Route::post('hr/timeattendance/leave_approve/approve_reject', 'Hr\TimeAttendance\AllLeavesController@leaveStatus')->middleware(['permission:Leave Approve']);
+
+// leave approval
+Route::get('hr/timeattendance/leave-approval-list', 'Hr\TimeAttendance\LeaveApprovalController@list');
+Route::get('hr/timeattendance/leave-approval-single', 'Hr\TimeAttendance\LeaveApprovalController@single');
+Route::get('hr/timeattendance/leave-approved-view', 'Hr\TimeAttendance\LeaveApprovalController@view');
+Route::post('hr/timeattendance/leave-bulk-process-approval', 'Hr\TimeAttendance\LeaveApprovalController@approval');
+
 // shift roster assign section
 Route::post('/hr/operation/shift_roster_assign_action', 'Hr\Operation\ShiftRosterController@assignMulti');
 Route::post('hr/operation/single-date-shift-change', 'Hr\Operation\ShiftRosterController@singleDateAssign');
@@ -407,6 +414,7 @@ Route::group(['prefix' => 'hr/timeattendance/','namespace' => 'Hr\TimeAttendance
 
 	Route::get('leave-entry',  'LeaveWorkerController@showForm');
 	Route::post('get-leave-balance',  'LeaveWorkerController@getLeaveBalance');
+	Route::get('get-leave-balance-by-year',  'LeaveWorkerController@yearLeaveBalance');
 	Route::post('split-leave-days',  'LeaveWorkerController@splitDays');
 	Route::get('verify-leave',  'LeaveWorkerController@getLeaveBalance');
 	Route::post('leave_worker',  'LeaveWorkerController@saveData');
@@ -517,7 +525,17 @@ Route::get('hr/reports/employee-cross-analysis-filter-report', 'Hr\Reports\Cross
 Route::get('hr/search-type', 'Hr\Search\SearchController@type');
 Route::get('hr/type-wise-data-view', 'Hr\Search\SearchController@view');
 
-
+// earn leave process & payment section
+Route::get('hr/payroll/earn-leave-process', 'Hr\Payroll\EarnleavePaymentController@index');
+Route::post('hr/payroll/earn-leave-process', 'Hr\Payroll\EarnleavePaymentController@process');
+Route::post('hr/payroll/earn-leave-generate-process', 'Hr\Payroll\EarnleavePaymentController@generate');
+// approval
+Route::get('hr/operation/earn-leave-sheet-for-approval/{id}', 'Hr\Payroll\EarnleavePaymentController@approval');
+// disburse
+Route::get('hr/payroll/earn-leave-disburse', 'Hr\Payroll\EarnleavePaymentController@disburse');
+Route::get('hr/payroll/earn-leave-disburse-sheet', 'Hr\Payroll\EarnleavePaymentController@disburseSheet');
+// report 
+Route::get('hr/payroll/earn-leave-report','Hr\Payroll\EarnleavePaymentController@report');
 
 //---------Hr/ Payroll-----------//
 Route::get('hr/payroll/bank-sheet', 'Hr\Payroll\BankSheetController@index');
@@ -538,13 +556,13 @@ Route::get('hr/payroll/benefits', 'Hr\Payroll\BenefitsCalculationController@inde
 Route::get('hr/payroll/benefits/get_employee_details', 'Hr\Payroll\BenefitsCalculationController@getEmployeeDetails');
 Route::get('hr/associate-search-only-active', 'Hr\Payroll\BenefitsCalculationController@associtaeSearch');
 Route::get('hr/payroll/preview_benefit_data', 'Hr\Payroll\BenefitsCalculationController@previewEOJBenefits')->middleware(['permission:End of Job Benefits']);
-Route::get('hr/payroll/store_benefit_data', 'Hr\Payroll\BenefitsCalculationController@storeEOJBenefits')->middleware(['permission:End of Job Benefits']);
+Route::post('hr/payroll/store_benefit_data', 'Hr\Payroll\BenefitsCalculationController@storeEOJBenefits')->middleware(['permission:End of Job Benefits']);
 Route::get('hr/payroll/save_benefit_data', 'Hr\Payroll\BenefitsCalculationController@saveBenefits')->middleware(['permission:End of Job Benefits']);
 Route::get('hr/payroll/given_benefits_list', 'Hr\Payroll\BenefitsCalculationController@givenBenefitList')->middleware(['permission:End of Job Benefits']);
 Route::post('hr/payroll/get_given_benefit_data_list', 'Hr\Payroll\BenefitsCalculationController@getGivenBenefitData')->middleware(['permission:End of Job Benefits']);
 
 // benefits-approval
-Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll', 'middleware' => 'permission:End of Job Approval'], function(){
+Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll'], function(){
 	Route::get('/benefits-approval', 'BenefitsApprovalController@index');
 	Route::get('/benefits-approval-list', 'BenefitsApprovalController@list');
 	Route::post('/benefits-bulk-process-approval', 'BenefitsApprovalController@processBulkApproval');
@@ -685,6 +703,9 @@ Route::group(['middleware' => 'permission:Employee List'], function(){
 	Route::post('hr/recruitment/employee/employee_data', 'Hr\Recruitment\EmployeeController@getData');
 	Route::get('hr/recruitment/employee/dropdown_data', 'Hr\Recruitment\EmployeeController@getDropdownData');
 });
+// employee show
+Route::get('hr/employee/show/{associate_id?}', 'EmployeeProfileController@index');
+
 //Route::post('hr/recruitment/employee/employee_data', 'Hr\Recruitment\EmployeeController@getData');
 
 Route::group(['middleware' => 'permission:Manage Employee'], function(){
@@ -1386,7 +1407,7 @@ Route::post('hr/reports/salary-sheet-generate-process', 'Hr\Reports\SalarySheetG
 
 //Multiple Salary Sheet
 
-Route::get('hr/reports/salary-sheet-custom-multi-search', 'Hr\Reports\SalarySheetCustomController@multiSearch');
+// Route::get('hr/reports/salary-sheet-custom-multi-search', 'Hr\Reports\SalarySheetCustomController@multiSearch');
 
 Route::get('hr/reports/salary-sheet-custom_buyer', 'Hr\BuyerMode\BmodeSalarySheetController@index');
 Route::get('hr/reports/salary-sheet-custom-multi-search_buyer', 'Hr\BuyerMode\BmodeSalarySheetController@multiSearch');
@@ -1409,6 +1430,8 @@ Route::group(['prefix' => 'hr/reports','namespace' => 'Hr\Reports'], function(){
 	// for extra ot
 	Route::post('ajax_get_multi_search_result_extra_ot', 'SalarySheetCustomController@ajaxGetMultiSearchResultExtraOtChunk');
 	Route::post('ajax_get_multi_search_result_list', 'SalarySheetCustomController@ajaxGetMultiSearchResultList');
+
+	Route::get('employee-wise-salary-sheet-range', 'SalaryReportController@singleRange');
 });
 
 //Service Book
@@ -1693,7 +1716,7 @@ Route::group(['prefix' => 'hr/operation/holiday-duty','namespace' => 'Hr\Operati
 });
 
 Route::get('hr/reports/analytics', 'Hr\AnalyticsController@index');
-Route::get('hr/recruitment/files', 'Hr\Employee\FileController@index');
+Route::get('hr/employee/files', 'Hr\Employee\FileController@index');
 Route::post('hr/employee/get-file', 'Hr\Employee\FileController@getFile');
 Route::get('hr/employee/get-history/{id}', 'Hr\Employee\FileController@gethistory');
 
@@ -1704,6 +1727,7 @@ Route::get('hr/employee/get-history/{id}', 'Hr\Employee\FileController@gethistor
 Route::group(['prefix' => 'hr/buyer','namespace' => 'Hr\Buyer'], function(){
 	Route::get('/','BuyerModeController@index');
 	Route::post('/generate','BuyerModeController@generate');
+	Route::post('/monthly-advance-setup/{id}','BuyerModeController@advanceSetup');
 	Route::post('/holidays/{id}','BuyerModeController@holidays');
 	Route::get('/sync/{id}','BuyerModeController@syncIndex');
 	Route::post('/sync/{id}','BuyerModeController@sync');
@@ -1716,6 +1740,7 @@ Route::group(['prefix' => 'hrm','namespace' => 'Hr\Buyer'], function(){
 	// salary disburse
 	Route::get('operation/salary-sheet', 'BuyerSalaryController@index');
 	Route::get('operation/unit-wise-salary-sheet', 'BuyerSalaryController@unitwise');
+	Route::get('operation/unit-wise-salary-payslip-sheet', 'BuyerSalaryController@disburse');
 	Route::get('operation/employee-wise-salary-sheet', 'BuyerSalaryController@employeeWise');
 
 	// payslip
@@ -1724,10 +1749,14 @@ Route::group(['prefix' => 'hrm','namespace' => 'Hr\Buyer'], function(){
 
 	// reports section
 	Route::get('reports/monthly-salary', 'BuyerSalaryController@reports');
+	Route::get('reports/monthly-salary-sheet-report', 'BuyerSalaryController@sheetReports');
 	Route::get('reports/monthly-salary-report', 'BuyerSalaryController@salaryReport');
 	Route::get('reports/monthly-salary-excel', 'BuyerSalaryController@salaryReportExcel');
 	Route::get('/reports/group-salary-sheet-details', 'BuyerSalaryController@groupSalary');
 
+	// maternity
+	// Route::get('reports/maternity-leave/list', 'BuyerMaternityLeaveController@index');
+	Route::get('/operation/maternity-leave/{id}', 'BuyerMaternityLeaveController@process');
 	
 });
 

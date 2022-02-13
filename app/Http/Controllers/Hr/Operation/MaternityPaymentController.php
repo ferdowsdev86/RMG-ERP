@@ -102,8 +102,10 @@ class MaternityPaymentController extends Controller
 
 	public function listData()
 	{
+		$unit = unit_authorization_by_id()->toArray();
 		$data = DB::table('hr_maternity_leave as l')
-				->select('l.*','b.as_name','b.as_id','m.id as medical')
+				->select('l.*','b.as_name','b.as_id', 'b.as_unit_id','m.id as medical')
+				->whereIn('b.as_unit_id', array_keys($unit))
 				->leftJoin('hr_as_basic_info AS b','l.associate_id', 'b.associate_id')
 				->leftJoin('hr_maternity_medical AS m','l.id', 'm.hr_maternity_leave_id')
 				->orderBy('l.id','DESC')
@@ -270,6 +272,9 @@ class MaternityPaymentController extends Controller
 
 	public function process($id, Request $request)
 	{
+		if(auth()->user()->hasRole('Buyer Mode')){
+            return redirect("hrm/operation/maternity-leave/$id");
+        }
 		//$this->maternityRepository->set();
 		$leave = MaternityLeave::with('medical','medical.record')->findOrFail($id);
 		$employee = get_employee_by_id($leave->associate_id);
@@ -631,7 +636,7 @@ class MaternityPaymentController extends Controller
 		            }else{
 		                $leave->update(['complete_status' => 1]);
 		            }
-
+		            Cache::forget('maternity_approval_count');
 					DB::commit();
 
 					$processPartialSalary   = $this->partialSalaryRepository->process(
@@ -650,7 +655,7 @@ class MaternityPaymentController extends Controller
 			return response(['view' => $view]);
 		}catch(\Exception $e){
 			DB::rollback();
-			dd($e);
+			// dd($e);
 			return response(['view' => $e->getMessage()]);
 		}
 	}

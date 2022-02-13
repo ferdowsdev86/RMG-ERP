@@ -1342,6 +1342,7 @@ class DailyActivityReportController extends Controller
                 ->whereIn('leave_ass_id', $avail)
                 ->where('leave_from', "<=", $date)
                 ->where('leave_to', ">=", $date)
+                ->where('leave_status', 1)
                 ->get()->keyBy('leave_ass_id');
 
         $lv_emps = collect($lv)->pluck('leave_ass_id');

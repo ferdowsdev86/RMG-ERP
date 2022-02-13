@@ -13,10 +13,12 @@ use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\HrAllGivenBenefits;
 use App\Models\Hr\HrMonthlySalary;
+use App\Models\Hr\Leave;
 use App\Models\Hr\SalaryAddDeduct;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\YearlyHolyDay;
 use App\Repository\Hr\FinalSettlementRepository;
+use App\Repository\Hr\LeaveRepository;
 use Carbon\Carbon;
 use DB, Response, Auth, Exception, DataTables, Validator;
 use Illuminate\Http\Request;
@@ -26,10 +28,12 @@ class BenefitsCalculationController extends Controller
 {
     
     protected $finalSettlement;
+    protected $leave;
 
-    public function  __construct(FinalSettlementRepository $finalSettlement) 
+    public function  __construct(FinalSettlementRepository $finalSettlement, LeaveRepository $leave) 
     {
         $this->finalSettlement = $finalSettlement;
+        $this->leave = $leave;
     }
 
     public function index(){
@@ -83,6 +87,8 @@ class BenefitsCalculationController extends Controller
 
     public function previewEOJBenefits(EndofJobBenefitRequest $request)
     {
+        $d = $this->leave->employeeEarnLeaveUpdate($request->all());
+
         return $this->finalSettlement->processPrivewBenefits($request);
     }
 
@@ -240,5 +246,38 @@ class BenefitsCalculationController extends Controller
         return response()->json($data);
     }
 
-    
+    public function earnLeaveUpdate($params)
+    {
+
+        $associate = $params['associate_id'];
+        $employee = Employee::getEmployeeAssIdWiseSelectedField($associate, ['as_id', 'as_unit_id']);
+        $tableName = get_att_table($employee->as_unit_id);
+        $year = date('Y', strtotime($params['status_date']));
+        $el = Leave::select(
+                DB::raw("
+                    SUM(CASE WHEN leave_type = 'Earned' THEN DATEDIFF(leave_to, leave_from)+1 END) AS earned
+                ")
+            )
+            ->where('leave_status', '1')
+            ->whereYear('leave_from', $year)
+            ->where("leave_ass_id", $associate)
+            ->pluck('earned')
+            ->first()??0;
+        $att = DB::table($tableName)
+            ->select(DB::raw('count(*) as present'))
+            ->whereYear('in_date' , $year)
+            ->where('as_id', $employee->as_id)
+            ->pluck('present')
+            ->first()??0;
+        $elEarn = 0;
+        if($att > 0){
+            $elEarn = round($att/18, 2);
+        }
+
+        EarnedLeave::where('associate_id', $associate)
+            ->where('leave_year', $year)
+            ->update(['enjoyed'=> $el, 'earned'=>$elEarn]);
+
+        return 'success';
+    }
 }

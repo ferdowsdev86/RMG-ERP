@@ -17,31 +17,31 @@
 
     @media only screen and (max-width: 1199px) {
         .pay_slip_fields .col-sm-3{width: 33%;}
-}
-#header{
-     display: none;
-}
-@media only screen and (max-width: 767px) {
-        .pay_slip_fields .col-sm-3{width: 50%;}
-        .pay_slip_fields .col-sm-8{padding-left: 0px !important;}
-}
-@media print {
-  #header {
-    display: table-header-group;
-      /* display: block; */
-      text-align: center;
+    }
+    #header{
+         display: none;
+    }
+    @media only screen and (max-width: 767px) {
+            .pay_slip_fields .col-sm-3{width: 50%;}
+            .pay_slip_fields .col-sm-8{padding-left: 0px !important;}
+    }
+    @media print {
+      #header {
+        display: table-header-group;
+          /* display: block; */
+          text-align: center;
 
-  }
+      }
 
 
-  .pageprint{
-     display:block;
-     page-break-before: always !important;
-  }
-  .pageprint :first-of-type{
-     page-break-before: avoid;
-  }
-}
+      .pageprint{
+         display:block;
+         page-break-before: always !important;
+      }
+      .pageprint :first-of-type{
+         page-break-before: avoid;
+      }
+    }
 
 
   </style>
@@ -61,162 +61,255 @@
             </ul><!-- /.breadcrumb -->
         </div>
 
-        <form role="form" method="get" action="{{ url('hr/operation/payslip') }}" id="searchform" class="form-horizontal panel pay_slip_fields">
+        <div class="page-content"> 
+            <div class="iq-accordion career-style mat-style  ">
+                <div class="iq-card iq-accordion-block">
+                   <div class="active-mat clearfix">
+                      <div class="container-fluid">
+                         <div class="row">
+                            <div class="col-sm-12"><a class="accordion-title"><span class="header-title"> Employee Wise </span> </a></div>
+                         </div>
+                      </div>
+                   </div>
+                   <div class="accordion-details">
+                      <div class="row1">
+                          <div class="col-12">
+                              <form class="" role="form" id="employeeWiseSalary">
+                                  <div class="panel">
+                                        <div class="panel-body">
+                                            <div class="row">
+                                                <div class="col-sm-6">
+                                                    <div class="form-group has-float-label has-required select-search-group">
+                                                        {{ Form::select('as_id[]', [],'', ['id'=>'as_id', 'class'=> 'allassociates form-control select-search no-select', 'multiple'=>"multiple",'style', 'data-validation'=>'required']) }}
+                                                        <label for="as_id">Employees</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-2">
+                                                  <div class="form-group has-float-label select-search-group">
+                                                    <select name="formattype" class="form-control capitalize select-search" id="formattype" >
+                                                        <option value="0" selected>Single</option>
+                                                        <option value="1">Combine</option>
+                                                    </select>
+                                                    <label for="formattype">Format</label>
+                                                  </div>
+                                                </div>
+                                                <div class="col-sm-2">
+                                                    <div class="form-group has-float-label has-required">
+                                                      <input type="month" class="report_date form-control" id="emp-month" name="emp_month_year" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime('-1 month')) }}"autocomplete="off" />
+                                                      <label for="emp-month">Month</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-2">
+                                                    <button onclick="individual()" type="button" class="btn btn-primary btn-sm" id="individualBtn"><i class="fa fa-save"></i> Generate</button>
+                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+                                  </div>
+                              </form>
+                          </div>
+                      </div>
+                   </div>
+                </div>
+                <div class="iq-card iq-accordion-block accordion-active">
+                   <div class="active-mat clearfix">
+                      <div class="container-fluid">
+                         <div class="row">
+                            <div class="col-sm-12"><a class="accordion-title"><span class="header-title"> Multiple </span> </a></div>
+                         </div>
+                      </div>
+                   </div>
+                   <div class="accordion-details">
+                      <div class="row1">
+                        <div class="col-12">
+                            <form role="form" method="get" action="{{ url('hr/operation/payslip') }}" id="searchform" class="form-horizontal panel pay_slip_fields">
 
-            <div class="panel-body">
-                <div class="row">
-                    <div class="col-3">
-                        <div class="form-group has-float-label select-search-group">
-                            <select name="unit" class="form-control capitalize select-search" id="unit" >
-                                <option selected="" value="">Choose...</option>
-                                @foreach($unitList as $key => $value)
-                                <option value="{{ $key }}">{{ $value }}</option>
-                                @endforeach
-                            </select>
-                          <label for="unit">Unit</label>
+                                <div class="panel-body">
+                                    <div class="row">
+                                        <div class="col-3">
+                                            <div class="form-group has-float-label select-search-group">
+                                                <select name="unit" class="form-control capitalize select-search" id="unit" >
+                                                    <option selected="" value="">Choose...</option>
+                                                    @foreach($unitList as $key => $value)
+                                                    <option value="{{ $key }}">{{ $value }}</option>
+                                                    @endforeach
+                                                </select>
+                                              <label for="unit">Unit</label>
+                                            </div>
+                                            <div class="form-group has-float-label select-search-group">
+                                                <select name="location" class="form-control capitalize select-search" id="location">
+                                                    <option selected="" value="">Choose Location...</option>
+                                                    @foreach($locationList as $key => $value)
+                                                    <option value="{{ $key }}">{{ $value }}</option>
+                                                    @endforeach
+                                                </select>
+                                              <label for="location">Location</label>
+                                            </div>
+                                            <div class="form-group has-float-label select-search-group">
+                                                <select name="area" class="form-control capitalize select-search" id="area">
+                                                    <option selected="" value="">Choose...</option>
+                                                    @foreach($areaList as $key => $value)
+                                                    <option value="{{ $key }}">{{ $value }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <label for="area">Area</label>
+                                            </div>
+                                            <div class="form-group has-float-label select-search-group">
+                                                <select name="department" class="form-control capitalize select-search" id="department" disabled>
+                                                    <option selected="" value="">Choose...</option>
+                                                </select>
+                                                <label for="department">Department</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            
+                                            <div class="form-group has-float-label select-search-group">
+                                                <select name="section" class="form-control capitalize select-search " id="section" disabled>
+                                                    <option selected="" value="">Choose...</option>
+                                                </select>
+                                                <label for="section">Section</label>
+                                            </div>
+                                            <div class="form-group has-float-label select-search-group">
+                                                <select name="subSection" class="form-control capitalize select-search" id="subSection" disabled>
+                                                    <option selected="" value="">Choose...</option> 
+                                                </select>
+                                                <label for="subSection">Sub Section</label>
+                                            </div>
+                                            <div class="form-group has-float-label select-search-group">
+                                                <select name="floor" class="form-control capitalize select-search" id="floor" disabled >
+                                                    <option selected="" value="">Choose...</option>
+                                                </select>
+                                                <label for="floor">Floor</label>
+                                            </div>
+                                            <div class="form-group has-float-label select-search-group">
+                                                <?php
+                                                  $payType = ['all'=>'All', 'cash'=>'Cash', 'rocket'=>'Rocket', 'bKash'=>'bKash', 'dbbl'=>'Dutch-Bangla Bank Limited.'];
+                                                ?>
+                                                {{ Form::select('pay_status', $payType, 'all', ['placeholder'=>'Select Payment Type', 'class'=>'form-control capitalize select-search', 'id'=>'paymentType']) }}
+                                                <label for="paymentType">Payment Type</label>
+                                            </div>
+                                            
+                                        </div> 
+                                        <div class="col-3">
+                                            <div class="form-group has-float-label select-search-group">
+                                                <select name="line" class="form-control capitalize select-search" id="line" disabled >
+                                                    <option selected="" value="">Choose...</option>
+                                                </select>
+                                                <label for="line">Line</label>
+                                            </div>
+                                            <div class="form-group has-float-label select-search-group">
+                                                <select name="otnonot" class="form-control capitalize select-search" id="otnonot" >
+                                                    <option selected="" value="">Choose...</option>
+                                                    <option value="0">Non-OT</option>
+                                                    <option value="1">OT</option>
+                                                </select>
+                                                <label for="otnonot">OT/Non-OT</label>
+                                            </div>
+                                            <div class="row">
+                                              <div class="col-5 pr-0">
+                                                <div class="form-group has-float-label has-required">
+                                                  <input type="number" class="report_date min_sal form-control" id="min_sal" name="min_sal" placeholder="Min Salary" required="required" value="{{ $salaryMin }}" min="{{ $salaryMin}}" max="{{ $salaryMax}}" autocomplete="off" />
+                                                  <label for="min_sal">Range From</label>
+                                                </div>
+                                              </div>
+                                              <div class="col-1 p-0">
+                                                <div class="c1DHiF text-center">-</div>
+                                              </div>
+                                              <div class="col-6">
+                                                <div class="form-group has-float-label has-required">
+                                                  <input type="number" class="report_date max_sal form-control" id="max_sal" name="max_sal" placeholder="Max Salary" required="required" value="{{ $salaryMax }}" min="{{ $salaryMin}}" max="{{ $salaryMax}}" autocomplete="off" />
+                                                  <label for="max_sal">Range To</label>
+                                                </div>
+                                              </div>
+                                            </div>
+                                            <div class="form-group has-float-label has-required">
+                                              <input type="number" class="perpage form-control" id="perpage" name="perpage" placeholder="Per Page" required="required" value="4" min="0" autocomplete="off" />
+                                              <label for="perpage">Per Page</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="form-group has-float-label has-required">
+                                              <input type="month" class="report_date form-control" id="month" name="month_year" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime('-1 month')) }}"autocomplete="off" />
+                                              <label for="month">Month</label>
+                                            </div>
+                                            <div class="form-group has-float-label select-search-group">
+                                                <?php
+                                                  $status = ['1'=>'Active','2'=>'Resign','3'=>'Terminate','4'=>'Suspend','5'=>'Left', '6'=> 'Maternity'];
+                                                ?>
+                                                {{ Form::select('employee_status', $status, 1, ['placeholder'=>'Select Employee Status ', 'class'=>'form-control capitalize select-search', 'id'=>'estatus']) }}
+                                                <label for="estatus">Status</label>
+                                            </div>
+                                            <div class="form-group has-float-label select-search-group">
+                                                <?php
+                                                  $status = ['0'=>'No','1'=>'Yes'];
+                                                ?>
+                                                {{ Form::select('disbursed', $status, null, ['placeholder'=>'Select Salary Status ', 'class'=>'form-control capitalize select-search', 'id'=>'disbursed']) }}
+                                                <label for="disbursed">Disbursed</label>
+                                            </div>
+                                            <div class="form-group">
+                                              <button onclick="multiple()" class="btn btn-primary nextBtn btn-lg pull-right" type="button" id="unitFromBtn"><i class="fa fa-save"></i> Generate</button>
+                                            </div>
+                                        </div>   
+                                    </div>
+                                    
+                                </div>
+
+                                      {{-- </div> --}}
+
+                                     <div class="col-sm-12" >
+                                        <div class="col-sm-12 align-right no-padding-right no-padding-left">
+
+                                                @if (!empty(request()->has('unit')))
+                                                  <button type="button" onClick="printDiv('html-2-pdfwrapper')" class="btn btn-warning btn-sm" title="Print" style="margin-bottom: 20px;">
+                                                     <i class="fa fa-print"></i>
+                                                  </button>
+                                                  <button type="button"  id="excel"  class="showprint btn btn-success btn-sm" style="margin-bottom: 20px;">
+                                                    <i class="fa fa-file-excel-o" style="font-size:14px"></i>
+                                                  </button>
+                                                  <a href="{{request()->fullUrl()}}&pdf=true" target="_blank" class="btn btn-danger btn-sm" title="PDF" style="margin-bottom: 20px;">
+                                                      <i class="fa fa-file-pdf-o"></i>
+                                                  </a>
+                                                @endif
+                                        </div>
+                                     </div>
+                            </form>
                         </div>
-                        <div class="form-group has-float-label select-search-group">
-                            <select name="location" class="form-control capitalize select-search" id="location">
-                                <option selected="" value="">Choose Location...</option>
-                                @foreach($locationList as $key => $value)
-                                <option value="{{ $key }}">{{ $value }}</option>
-                                @endforeach
-                            </select>
-                          <label for="location">Location</label>
-                        </div>
-                        <div class="form-group has-float-label select-search-group">
-                            <select name="area" class="form-control capitalize select-search" id="area">
-                                <option selected="" value="">Choose...</option>
-                                @foreach($areaList as $key => $value)
-                                <option value="{{ $key }}">{{ $value }}</option>
-                                @endforeach
-                            </select>
-                            <label for="area">Area</label>
-                        </div>
-                        <div class="form-group has-float-label select-search-group">
-                            <select name="department" class="form-control capitalize select-search" id="department" disabled>
-                                <option selected="" value="">Choose...</option>
-                            </select>
-                            <label for="department">Department</label>
-                        </div>
+                        <!-- /.col -->
                     </div>
-                    <div class="col-3">
-                        
-                        <div class="form-group has-float-label select-search-group">
-                            <select name="section" class="form-control capitalize select-search " id="section" disabled>
-                                <option selected="" value="">Choose...</option>
-                            </select>
-                            <label for="section">Section</label>
-                        </div>
-                        <div class="form-group has-float-label select-search-group">
-                            <select name="subSection" class="form-control capitalize select-search" id="subSection" disabled>
-                                <option selected="" value="">Choose...</option> 
-                            </select>
-                            <label for="subSection">Sub Section</label>
-                        </div>
-                        <div class="form-group has-float-label select-search-group">
-                            <select name="floor" class="form-control capitalize select-search" id="floor" disabled >
-                                <option selected="" value="">Choose...</option>
-                            </select>
-                            <label for="floor">Floor</label>
-                        </div>
-                        <div class="form-group has-float-label select-search-group">
-                            <?php
-                              $payType = ['all'=>'All', 'cash'=>'Cash', 'rocket'=>'Rocket', 'bKash'=>'bKash', 'dbbl'=>'Dutch-Bangla Bank Limited.'];
-                            ?>
-                            {{ Form::select('pay_status', $payType, 'all', ['placeholder'=>'Select Payment Type', 'class'=>'form-control capitalize select-search', 'id'=>'paymentType']) }}
-                            <label for="paymentType">Payment Type</label>
-                        </div>
-                        
-                    </div> 
-                    <div class="col-3">
-                        <div class="form-group has-float-label select-search-group">
-                            <select name="line" class="form-control capitalize select-search" id="line" disabled >
-                                <option selected="" value="">Choose...</option>
-                            </select>
-                            <label for="line">Line</label>
-                        </div>
-                        <div class="form-group has-float-label select-search-group">
-                            <select name="otnonot" class="form-control capitalize select-search" id="otnonot" >
-                                <option selected="" value="">Choose...</option>
-                                <option value="0">Non-OT</option>
-                                <option value="1">OT</option>
-                            </select>
-                            <label for="otnonot">OT/Non-OT</label>
-                        </div>
-                        <div class="row">
-                          <div class="col-5 pr-0">
-                            <div class="form-group has-float-label has-required">
-                              <input type="number" class="report_date min_sal form-control" id="min_sal" name="min_sal" placeholder="Min Salary" required="required" value="{{ $salaryMin }}" min="{{ $salaryMin}}" max="{{ $salaryMax}}" autocomplete="off" />
-                              <label for="min_sal">Range From</label>
-                            </div>
-                          </div>
-                          <div class="col-1 p-0">
-                            <div class="c1DHiF text-center">-</div>
-                          </div>
-                          <div class="col-6">
-                            <div class="form-group has-float-label has-required">
-                              <input type="number" class="report_date max_sal form-control" id="max_sal" name="max_sal" placeholder="Max Salary" required="required" value="{{ $salaryMax }}" min="{{ $salaryMin}}" max="{{ $salaryMax}}" autocomplete="off" />
-                              <label for="max_sal">Range To</label>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="form-group has-float-label has-required">
-                          <input type="number" class="perpage form-control" id="perpage" name="perpage" placeholder="Per Page" required="required" value="4" min="0" autocomplete="off" />
-                          <label for="perpage">Per Page</label>
-                        </div>
-                    </div>
-                    <div class="col-3">
-                        <div class="form-group has-float-label has-required">
-                          <input type="month" class="report_date form-control" id="month" name="month_year" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime('-1 month')) }}"autocomplete="off" />
-                          <label for="month">Month</label>
-                        </div>
-                        <div class="form-group has-float-label select-search-group">
-                            <?php
-                              $status = ['1'=>'Active','2'=>'Resign','3'=>'Terminate','4'=>'Suspend','5'=>'Left', '6'=> 'Maternity'];
-                            ?>
-                            {{ Form::select('employee_status', $status, 1, ['placeholder'=>'Select Employee Status ', 'class'=>'form-control capitalize select-search', 'id'=>'estatus']) }}
-                            <label for="estatus">Status</label>
-                        </div>
-                        <div class="form-group has-float-label select-search-group">
-                            <?php
-                              $status = ['0'=>'No','1'=>'Yes'];
-                            ?>
-                            {{ Form::select('disbursed', $status, null, ['placeholder'=>'Select Salary Status ', 'class'=>'form-control capitalize select-search', 'id'=>'disbursed']) }}
-                            <label for="disbursed">Disbursed</label>
-                        </div>
-                        <div class="form-group">
-                          <button onclick="multiple()" class="btn btn-primary nextBtn btn-lg pull-right" type="button" id="unitFromBtn"><i class="fa fa-save"></i> Generate</button>
-                        </div>
-                    </div>   
+                   </div>
                 </div>
                 
             </div>
-
-                  {{-- </div> --}}
-
-                 <div class="col-sm-12" >
-                    <div class="col-sm-12 align-right no-padding-right no-padding-left">
-
-                            @if (!empty(request()->has('unit')))
-                              <button type="button" onClick="printPayslip('html-2-pdfwrapper')" class="btn btn-warning btn-sm" title="Print" style="margin-bottom: 20px;">
-                                 <i class="fa fa-print"></i>
-                              </button>
-                              <button type="button"  id="excel"  class="showprint btn btn-success btn-sm" style="margin-bottom: 20px;">
-                                <i class="fa fa-file-excel-o" style="font-size:14px"></i>
-                              </button>
-                              <a href="{{request()->fullUrl()}}&pdf=true" target="_blank" class="btn btn-danger btn-sm" title="PDF" style="margin-bottom: 20px;">
-                                  <i class="fa fa-file-pdf-o"></i>
-                              </a>
-                            @endif
+            <input type="hidden" value="0" id="setFlug">
+            <div class="row">
+                <div class="col h-min-400">
+                    <div id="result-process-bar" style="display: none;">
+                        <div class="iq-card">
+                            <div class="iq-card-body">
+                                
+                                <div class="" id="result-show">
+                                    <div class="progress">
+                                        <div class="progress-bar progress-bar-info progress-bar-striped active" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width:0%">
+                                          0%
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                 </div>
-        </form>
+                    
+                </div>
+            </div>
+        </div><!-- /.page-content -->
+
+
+        
         <div id="result-show"></div>
             
     </div>
 </div>
-
+@push('js')
 <script type="text/javascript">
     
     var loader = '<div class="progress"><div class="progress-bar progress-bar-info progress-bar-striped active" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width:0%">0%</div></div>';
@@ -441,21 +534,12 @@ $(document).ready(function(){
 
     }
 
-    function printPayslip(divName)
-    {
-        var myWindow=window.open('','PRINT','width=800,height=800');
-        myWindow.document.write('<html><head></head><body>');
-        myWindow.document.write(document.getElementById(divName).innerHTML);
-        myWindow.document.write('</body></html>');
-        myWindow.document.close();
-        myWindow.focus();
-        myWindow.print();
-        myWindow.close();
-    }
+    
 
 
     function attLocation(loc){
-    window.location = loc;
-   }
+        window.location = loc;
+    }
 </script>
+@endpush
 @endsection

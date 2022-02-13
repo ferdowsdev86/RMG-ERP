@@ -27,19 +27,19 @@ class HomeController extends Controller
     public function index()
     {
         
-        $att = $this->userAtt();
+        // $att = $this->userAtt();
         $associate_id = auth()->user()->associate_id;
         $leaves = array();
         if($associate_id){
             $leaves= Leave::where('leave_ass_id', $associate_id)
                         ->whereYear('leave_to', date('Y'))
                         ->orderBy('id', 'DESC')
-                        ->take(5)
+                        // ->take(5)
                         ->get();
 
         }
         
-        return view('user.index', compact('att','leaves'));
+        return view('user.index', compact('leaves'));
     }
 
 

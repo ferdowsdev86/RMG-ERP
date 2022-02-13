@@ -243,7 +243,7 @@
                                                           <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">মোট বিল </span>
                                                           <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
                                                           <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
-                                                                <font style="color:hotpink"> {{ Custom::engToBnConvert($list->totalAmount) }}</font>
+                                                                <font style="color:hotpink"> {{ Custom::engToBnConvert((int)$list->totalAmount) }}</font>
                                                          </span>
                                                     </p>
                                                     @if($input['pay_status'] != 0)
@@ -252,13 +252,13 @@
                                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">প্রদিত বিল </span>
                                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
                                                         <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
-                                                            <font style="color:hotpink">{{ Custom::engToBnConvert($list->totalAmount - $list->dueAmount) }}</font>
+                                                            <font style="color:hotpink">{{ Custom::engToBnConvert((int)($list->totalAmount - $list->dueAmount)) }}</font>
                                                         </span>
                                                     </p>
                                                     @endif
                                                 </td>
                                                 <td style="text-align: center;">
-                                                    {{ Custom::engToBnConvert(bn_money($list->dueAmount)) }}
+                                                    {{ Custom::engToBnConvert(bn_money((int)$list->dueAmount)) }}
                                                     
                                                 </td>
                                                 <td class="signature"></td>

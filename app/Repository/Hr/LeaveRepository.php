@@ -3,21 +3,26 @@
 namespace App\Repository\Hr;
 
 
+use App\Jobs\ProcessDailyActivity;
 use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
 use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\Leave;
+use App\Models\Hr\LeaveApproval;
 use App\Models\Hr\SalaryAdjustDetails;
 use App\Models\Hr\SalaryAdjustMaster;
+use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Hr\AttendanceRepository;
 use Carbon\Carbon;
-use DB;
+use DB, Cache;
 
 class LeaveRepository 
 {
     const SICK_LEAVE    = 14;
 
     const CASUAL_LEAVE  = 10;
+
+    const MAX_EL  = 40; // for staff employee
 
     protected $leaveBalanceStructure = [
         'sick' => [
@@ -68,10 +73,10 @@ class LeaveRepository
 
             $days    = count($request->leave_days);
 
-            $verify  = $this->verifyLeaveBalance($associateId, $request->leave_type, $days);
+            $verify  = $this->verifyLeaveBalanceByYear($associateId, $request->leave_type, date('Y', strtotime($request->leave_from)), $days);
 
             if($verify['success'] ==  false){
-                return back()->withInput()->with('error', $verify['msg']);
+                return back()->withInput()->with('error', $verify['message']);
             }
 
             // store leave data
@@ -303,6 +308,37 @@ class LeaveRepository
     }
 
     /**
+     * verify leave balance Employee
+     *
+     * @param  string  $asId 
+     * @param  string  $type 
+     * @param  int     $day 
+     * @param  int     $year 
+     * @return array
+     */
+
+    public function verifyLeaveBalanceByYear($asId, $type, $year, $day = 0)
+    {
+        $type     = strtolower($type);
+        if($type != 'special'){
+            $balance  = $this->getLeaveBalanceByYear($asId, $year);
+            
+            $availNow = $balance->{$type}->total - $balance->{$type}->enjoyed;
+            //$availNow = ($type == 'earned' )?($availNow/2):$availNow;
+            if($day > $availNow){
+                return [
+                    'success' => false,
+                    'message' => 'This employee has only '.$availNow.' day(s) of '.ucwords($type).' leave'  
+                ];
+            }
+        }
+
+        return [
+            'success' => true
+        ];
+    }
+
+    /**
      * get leave balance of an Employee
      *
      * @param  string  $asId 
@@ -313,14 +349,57 @@ class LeaveRepository
     public function getLeaveBalance($asId, $as_doj = null)
     {
 
-
         $enjoyed = $this->getEnjoyedLeaveByYear($asId);
         $earned  = $this->getEarnedLeaveBalance($asId);
 
         // convert array to object
         $bl = json_decode(json_encode($this->leaveBalanceStructure));
 
-        // if a employee joined current year ovverride default amount
+        // if a employee joined current year override default amount
+        if($as_doj){
+            if($as_doj > date('Y-01-01') ){
+                $month = date('m', strtotime($as_doj));
+                $bl->sick->total    = ceil((self::SICK_LEAVE/12)*(12-($month-1)));
+                $bl->casual->total  = ceil((self::CASUAL_LEAVE/12)*(12-($month-1)));
+            }
+        }
+
+        if($enjoyed){
+            $bl->sick->enjoyed    = $enjoyed->sick;
+            $bl->casual->enjoyed  = $enjoyed->casual;
+            $bl->special          = $enjoyed->special;
+        }
+
+        if(count($earned)>0){
+            $bl->earned->total   = $earned->first()->total; 
+            // $bl->earned->enjoyed = $earned->first()->enjoyed; 
+            $bl->earned->enjoyed = $enjoyed->earned; 
+        }
+
+        return $bl;
+
+    }
+
+    /**
+     * get leave balance of an Employee
+     *
+     * @param  string  $asId 
+     * @param  string  $type 
+     * @param  int     $day 
+     * @param  int     $year 
+     * @return array   of balance sheet ref to $this->leaveBalanceStructure
+     */
+    public function getLeaveBalanceByYear($asId, $year, $as_doj=null)
+    {
+
+
+        $enjoyed = $this->getEnjoyedLeaveByYear($asId, $year);
+        $earned  = $this->getEarnedLeaveBalance($asId, $year);
+
+        // convert array to object
+        $bl = json_decode(json_encode($this->leaveBalanceStructure));
+
+        // if a employee joined current year override default amount
         if($as_doj){
             if($as_doj > date('Y-01-01') ){
                 $month = date('m', strtotime($as_doj));
@@ -387,19 +466,412 @@ class LeaveRepository
     }
 
     /**
-     * get earned leave balance of employeees
+     * get earned leave balance of employees
      *
      * @param  string  $asId 
      * @return collection   of leave amount 
      */
-    public function getEarnedLeaveBalance($asId)
+    public function getEarnedLeaveBalance($asId, $year = null)
     {
+        $year = ($year == null)?date('Y'):$year;
         $asId = is_array($asId)?$asId:[$asId];
         
         return EarnedLeave::whereIn('associate_id', $asId)
-                ->where('leave_year', date('Y'))
+                ->where('leave_year', $year)
                 ->get();
     }
 
-    
+    public function approvalProcessInitial($request)
+    {
+        // dd($request->all());
+        DB::beginTransaction();
+        try{
+
+            $associateId = $request->leave_ass_id;
+            $employee = $this->getEmployeeWithBenefit($associateId);
+            // check already exists
+            $check = LeaveApproval::where('as_id', $employee->as_id)->where('start_date', $request->start_date)->where('end_date', $request->end_date)->exists();
+
+            if($check == true){
+                $msg = 'Already Exists!';
+                return (['type'=>'error', 'msg'=>$msg]);
+            }
+            
+            $days    = count($request->leave_days);
+
+            $verify  = $this->verifyLeaveBalance($associateId, $request->leave_type, $days);
+
+            if($verify['success'] ==  false){
+                return (['type'=>'error', 'msg'=>$verify['message']]);
+            }
+            
+            // leave entry records
+            $leaveEntry = [];
+            $laid = $employee->as_id.date('y', strtotime($request->leave_from)).date('n', strtotime($request->leave_from)).date('d').rand(10,99);
+            
+            // $lastMonth = date('Y-m-d', strtotime('-1 month'));
+            $lastMonth = date('Y-m-d', strtotime($request->leave_from));
+            $lockActivity = monthly_activity_close([
+                'month' => date('m', strtotime($lastMonth)),
+                'year'  => date('Y', strtotime($lastMonth)),
+                'unit_id'  => $employee->as_unit_id
+            ]);
+
+            $leaveProperty = [];
+            if($lockActivity == 0){
+                foreach($request->leave_days as $key => $dt){
+                    // separate entry for leave records
+                    $leaveFData = [
+                        'leave_ass_id' => $associateId,
+                        'leave_type'   => $request->leave_type,
+                        'leave_from'   => $dt,
+                        'leave_to'     => $dt,
+                    ];
+                    $leaveProperty[] = $leaveFData;
+                    $leaveLData = [
+                        'leave_status' => 3, // for approval process
+                        'leave_applied_date' => $request->leave_applied_date??date('Y-m-d'),
+                        'leave_comment'=> $request->leave_comment??'',
+                        'laid'=> $laid,
+                        'created_by' => auth()->user()->id
+                    ];
+                    $leaveData = array_merge($leaveFData, $leaveLData);
+                    // dd($leaveData);
+                    $leaveEntry[$key] = $leaveData;
+                }
+
+                $properties = json_encode($leaveProperty);
+                $userFrom = Employee::where('associate_id', $request->send_to)->pluck('as_id')->first();
+                
+                // if leave exists => insert
+                $leave = Leave::insert($leaveEntry);
+
+                // process for approval
+                LeaveApproval::create([
+                    'as_id' => $employee->as_id,
+                    'laid' => $laid,
+                    'user_to' => $employee->as_id,
+                    'user_from' => $userFrom,
+                    'type' => $request->leave_type,
+                    'start_date' => $request->leave_from,
+                    'end_date' => $request->leave_to,
+                    'comment' => $request->leave_comment,
+                    'properties' => $properties
+                ]);
+                $msg = 'Leave Process for Approval';
+            }else{
+                $msg = 'Leave month activity close!, Please contact HR';
+            }
+            Cache::forget('leave_approval_count');
+            DB::commit();
+            return (['type'=>'success', 'msg'=>$msg]);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $msg = $e->getMessage();
+            return (['type'=>'error', 'msg'=>$msg]);
+        }
+    }
+
+    /**
+     * get earned leave process by year
+     */
+    public function processEarnLeave($year = null)
+    {
+        $year = ($year == null)?date('Y'):$year;
+        $employees = Employee::getActiveEmployeeList(['associate_id', 'as_emp_type_id', 'as_ot']);
+        $employeeAtt = $this->getThisYearAttendance(collect($employees)->keys(), $year);
+
+        $previousLeave = $this->getEarnedLeaveBalanceInfo($year);
+        
+        $leaveEnjoy = $this->getEarnLeaveEnjoy($year);
+
+        $insert = [];
+
+        $update = [];
+
+        foreach($employeeAtt as $key => $att){
+            if(isset($employees[$key])){
+                $associateId = $employees[$key]->associate_id;
+                $enjoyLeave = $leaveEnjoy[$associateId]??0;
+                $elEarn = round($att/18, 2);
+
+                // check previous record 
+                if(isset($previousLeave[$associateId])){
+                    // organist data for bulk update
+                    if($employees[$key]->as_emp_type_id != 3){ // 3 for worker
+                        $empEl = $previousLeave[$associateId];
+                        $currentB = ($empEl->carried + $elEarn) - ($enjoyLeave + $empEl->paid);
+                        if($currentB > self::MAX_EL){
+                            $elEarn = $elEarn - ($currentB - self::MAX_EL);
+                            if($elEarn < 0){
+                                $elEarn = 0;
+                            }
+                        }
+                    }
+                    $update[$associateId] = [
+                        'data'  => [
+                            'earned' => $elEarn,
+                            'enjoyed' => $enjoyLeave
+                        ],
+                        'keyval' => $previousLeave[$associateId]->id
+                    ];
+                }else{
+                    // bulk insert
+                    $insert[$associateId] = [
+                        'associate_id' => $associateId,
+                        'leave_year' => $year,
+                        'carried' => 0,
+                        'earned' => $elEarn,
+                        'enjoyed' => $enjoyLeave
+                    ];
+                }
+            }
+
+        }
+
+        // bulk update query
+        DB::table('error')->insert(['msg' => count($update).'-'.count($insert)]);
+
+        $update = collect($update)->chunk(200)->toArray();
+
+        foreach($update as $key => $up){
+            (new QueryExtra)
+                ->table('hr_earned_leave') 
+                ->whereKey('id')  
+                ->bulkup($up); 
+        }
+
+        // bulk insert
+        $insert = collect($insert)->chunk(200)->toArray();
+
+        foreach($insert as $key => $ins){
+            DB::table('hr_earned_leave')->insertOrIgnore($ins);
+        }
+
+    }
+
+    protected function getThisYearAttendance($employees, $year)
+    {
+        $attTable = collect(attendance_table())->unique();
+
+        
+        $query = DB::table(collect($attTable)->first())
+            ->whereYear('in_date' , $year)
+            ->select(DB::raw('count(*) as present'),'as_id')
+            ->whereIn('as_id', $employees)
+            ->groupBy('as_id');
+
+
+        // union all attendance table
+        foreach($attTable as $key => $table){
+            if(collect($attTable)->first() != $table){
+                $q = DB::table($table)
+                    ->select(DB::raw('count(*) as present'),'as_id')
+                    ->whereYear('in_date' , $year)
+                    ->whereIn('as_id', $employees)
+                    ->groupBy('as_id');
+                $query->union($q);
+            }
+        }
+
+        // fetch and return employees with present count from query
+        return $query->get()
+                ->pluck('present','as_id');
+    }
+
+    protected function getEarnedLeaveBalanceInfo($year = null)
+    {
+        $year = ($year == null)?date('Y'):$year;
+        return EarnedLeave::select('id','associate_id','carried','earned', 'enjoyed', 'paid')
+                ->where('leave_year', $year)
+                ->get()
+                ->keyBy('associate_id');
+    }
+
+    protected function getEarnLeaveEnjoy($year)
+    {
+        $earnLeave = Leave::select(
+                'leave_ass_id',
+                DB::raw("
+                    YEAR(leave_from) AS year,
+                    SUM(CASE WHEN leave_type = 'Earned' THEN DATEDIFF(leave_to, leave_from)+1 END) AS earned
+                ")
+            )
+            ->where('leave_status', '1')
+            ->whereYear('leave_from', $year)
+            ->groupBy('year', 'leave_ass_id')
+            ->pluck('earned','leave_ass_id')
+            ->toArray();
+        return array_filter($earnLeave);
+    }
+
+    /**
+     * year ending leave Carrie next year
+    */
+    public function earnLeaveCarrie()
+    {
+        $year = date('Y');
+        $previousYear = date('Y', strtotime('-1 year'));
+
+        // $employees = Employee::getActiveEmployeeAsId();
+        $employees = Employee::getActiveEmployeeList(['as_id', 'as_emp_type_id', 'as_ot'], 'associate_id');
+
+        $getPreviousEarn = DB::table('hr_earned_leave')
+            ->where('leave_year', $previousYear)
+            ->get()
+            ->keyBy('associate_id');
+
+        $getCurrentEarn = DB::table('hr_earned_leave')
+            ->where('leave_year', $year)
+            ->get()
+            ->keyBy('associate_id');
+
+        $getEmployee = collect($employees)->chunk(200);
+        
+        $insert = [];
+        $update = [];
+        foreach ($getEmployee as $chunkEmployee) {
+            foreach ($chunkEmployee as $key => $value) {
+
+                $previousEL = $getPreviousEarn[$key]??'';
+                $earn = $getCurrentEarn[$key]??'';
+
+                $enjoyEL = 0;
+                $carried = 0;
+                $earned = 0;
+                if($previousEL != ''){
+                    $carried = ($previousEL->carried + $previousEL->earned) - ($previousEL->enjoyed + $previousEL->paid);
+                }
+                if($value->as_emp_type_id != 3 && ($carried > self::MAX_EL)){
+                    $carried = self::MAX_EL;
+                }
+                $carried = number_format($carried, 3, '.', '');
+                $earnData = [
+                        'associate_id' => $key,
+                        'leave_year' => $year,
+                        'carried' => $carried,
+                        'earned' => $earned,
+                        'enjoyed' => $enjoyEL
+                    ];
+                if($earn == ''){
+                    // insert
+                    $insert[] = $earnData;
+                }else{
+                    $update[] = [
+                        'data' => $earnData,
+                        'keyval' => $earn->id
+                    ];
+                }
+            }
+        }
+        // dd($insert, $update);
+        // insert
+        if(count($insert) > 0){
+            $chunkIns = collect($insert)->chunk(200);
+            foreach ($chunkIns as $key => $n) {        
+                DB::table('hr_earned_leave')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        // update
+        if(count($update) > 0){
+            $chunkUpd = collect($update)->chunk(200);
+            foreach ($chunkUpd as $key => $n) {      
+                (new QueryExtra)
+                ->table('hr_earned_leave')
+                ->whereKey('id')
+                ->bulkup(collect($n)->toArray());
+            }
+            
+        }
+        // current earn leave count
+        $queue = (new ProcessDailyActivity())
+                ->delay(Carbon::now()->addSeconds(2));
+                dispatch($queue);
+        return 'success';
+    }
+
+    public function employeeEarnLeaveUpdate($params)
+    {
+        $associate = $params['associate_id'];
+        $employee = Employee::getEmployeeAssIdWiseSelectedField($associate, ['as_id', 'as_unit_id', 'as_emp_type_id', 'as_doj']);
+        $cDate = Carbon::parse($employee->as_doj);
+        $dojCount = $cDate->diffInDays();
+        $year = date('Y', strtotime($params['status_date']));
+        if($dojCount > 365){
+            $tableName = get_att_table($employee->as_unit_id);
+            
+            $elEnjoy = Leave::select(
+                    DB::raw("
+                        SUM(CASE WHEN leave_type = 'Earned' THEN DATEDIFF(leave_to, leave_from)+1 END) AS earned
+                    ")
+                )
+                ->where('leave_status', '1')
+                ->whereYear('leave_from', $year)
+                ->where("leave_ass_id", $associate)
+                ->pluck('earned')
+                ->first()??0;
+            $att = DB::table($tableName)
+                ->select(DB::raw('count(*) as present'))
+                ->whereYear('in_date' , $year)
+                ->where('as_id', $employee->as_id)
+                ->pluck('present')
+                ->first()??0;
+            $elEarn = 0;
+            if($att > 0){
+                $elEarn = round($att/18, 2);
+            }
+            $empEl = EarnedLeave::where('associate_id', $associate)
+                ->where('leave_year', $year)->first();
+            if($empEl == null){
+                $empEl = $this->employeeEarnLeaveCarries($associate, $params['status_date'], $employee->as_emp_type_id);
+            }
+
+            if($empEl != null){
+                if($employee->as_emp_type_id != 3){ // 3 for worker
+                    $currentB = ($empEl->carried + $elEarn) - ($elEnjoy + $empEl->paid);
+                    if($currentB > self::MAX_EL){
+                        $elEarn = $elEarn - ($currentB - self::MAX_EL);
+                        if($elEarn < 0){
+                            $elEarn = 0;
+                        }
+                    }
+                }
+
+                EarnedLeave::where('associate_id', $associate)
+                    ->where('leave_year', $year)
+                    ->update(['enjoyed'=> $elEnjoy, 'earned'=>$elEarn]);
+            }
+        }else{
+           EarnedLeave::where('associate_id', $associate)
+            ->where('leave_year', $year)
+            ->delete();
+        }
+
+        return 'success';
+    }
+
+    public function employeeEarnLeaveCarries($associate, $date, $empType)
+    {
+        $year = date('Y', strtotime($date));
+        $previousYear = date('Y', strtotime('-1 year', strtotime($date)));
+        $preEmpEl = EarnedLeave::where('associate_id', $associate)
+        ->where('leave_year', $previousYear)->first();
+        if($preEmpEl != null){
+            $carried = ($preEmpEl->carried + $preEmpEl->earned) - ($preEmpEl->enjoyed + $preEmpEl->paid);
+            if($empType != 3 && ($carried > self::MAX_EL)){
+                $carried = self::MAX_EL;
+            }
+            $carried = number_format($carried, 3, '.', '');
+            $id = EarnedLeave::insertGetId([
+                'associate_id' => $associate,
+                'leave_year' => $year,
+                'carried' => $carried,
+                'earned' => 0,
+                'enjoyed' => 0,
+                'paid' => 0
+            ]);
+            return EarnedLeave::findOrFail($id);
+        }
+        return null;
+    }
 }

@@ -48,7 +48,9 @@ class JobCardRepository
     protected function makeJobCard($value='')
     {
         $leaveDate = $this->attProcess->getEmployeeLeaveData($value);
-
+        if($value['yearMonth'] < date('Y-m')){
+            $value = $this->employeePreviousBasicInfo($value);
+        }
         ksort($leaveDate);
 
         $rosterPlanner = $this->attProcess->getEmployeeRosterPlannerDateWithKey($value, [0,1,2]);
@@ -92,7 +94,8 @@ class JobCardRepository
         $value['totalAbsent'] = $totalAbsent < 0?0:$totalAbsent;
         $value['totalPresent'] = count($presentDiffDate);
         if($value['yearMonth'] < date('Y-m')){
-            $value = $this->employeePreviousInfo($value);
+            // $value = $this->employeePreviousInfo($value);
+            $value = $this->employeePreviousSalaryInfo($value);
         }
         // absent info
         $absentDate = $this->attProcess->getEmployeeAbsentInfoWithComment($value);
@@ -139,6 +142,44 @@ class JobCardRepository
             $value['otHour'] = $salary->ot_status == 1?$salary->ot_hour:$value['otHour'];
             $value['totalPresent'] = $salary->present??$value['totalPresent'];
             $value['totalAbsent'] = $salary->absent??$value['totalAbsent'];
+            $value['tableName'] = get_att_table($value['as_unit_id']);
+            $value['modelName'] = get_att_model($value['as_unit_id']);
+        }
+        return $value;
+    }
+
+    public function employeePreviousBasicInfo($value='')
+    {
+        $salary = HrMonthlySalary::
+        select('as_id', 'designation_id', 'sub_section_id', 'unit_id', 'ot_status', 'ot_hour', 'present', 'absent', 'roaster_status')
+        ->where('as_id', $value['associate_id'])
+        ->where('month', $value['month'])
+        ->where('year', $value['year'])
+        ->first();
+        if($salary != null){
+            $subSection = subSection_by_id();
+            $value['as_designation_id'] = $salary->designation_id??$value['as_designation_id'];
+            $value['as_section_id'] = $subSection[$salary->sub_section_id]['hr_subsec_section_id']??$value['as_section_id'];
+            $value['as_unit_id'] = $salary->unit_id??$value['as_unit_id'];
+            $value['as_ot'] = $salary->ot_status??$value['as_ot'];
+            $value['tableName'] = get_att_table($value['as_unit_id']);
+            $value['modelName'] = get_att_model($value['as_unit_id']);
+            if($salary->roaster_status != null){
+                $value['shift_roaster_status'] = $salary->roaster_status??$value['shift_roaster_status'];
+            }
+        }
+        $value['getSalary'] = $salary;
+        return $value;
+    }
+
+    public function employeePreviousSalaryInfo($value='')
+    {
+        if($value['getSalary'] != null){
+            $salary = $value['getSalary'];
+            $value['otHour'] = $salary->ot_status == 1?$salary->ot_hour:$value['otHour'];
+            $value['totalPresent'] = $salary->present??$value['totalPresent'];
+            $value['totalAbsent'] = $salary->absent??$value['totalAbsent'];
+            unset($value['getSalary']);
         }
         return $value;
     }

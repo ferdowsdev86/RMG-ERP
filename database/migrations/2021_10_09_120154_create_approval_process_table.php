@@ -13,16 +13,19 @@ class CreateApprovalProcessTable extends Migration
      */
     public function up()
     {
-        Schema::create('approval_process', function (Blueprint $table) {
-            $table->id();
-            $table->string('name', 50);
-            $table->string('module', 20);
-            $table->integer('created_by')->nullable();
-            $table->integer('updated_by')->nullable();
-            $table->timestamps();
-            $table->softDeletes();
-            $table->unique(['name', 'module']);
-        });
+        if(!Schema::hasTable('approval_process'))
+        {
+            Schema::create('approval_process', function (Blueprint $table) {
+                $table->id();
+                $table->string('name', 50);
+                $table->string('module', 20);
+                $table->integer('created_by')->nullable();
+                $table->integer('updated_by')->nullable();
+                $table->timestamps();
+                $table->softDeletes();
+                $table->unique(['name', 'module']);
+            });
+        };
     }
 
     /**

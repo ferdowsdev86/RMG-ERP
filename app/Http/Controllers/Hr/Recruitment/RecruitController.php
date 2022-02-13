@@ -266,7 +266,7 @@ class RecruitController extends Controller
             toastr()->error($input['worker_name'].' Employee NID/Birth already exists');
             return redirect()->back()->withErrors($validator)->withInput();
         }
-
+        $getWorker = WorkerRecruitment::findOrFail($request->worker_id);
         $input['cv'] = null;
         if($request->hasFile('cv')){
             $file = $request->file('cv');
@@ -287,7 +287,7 @@ class RecruitController extends Controller
         $input['worker_clip_join'] = isset($input['worker_clip_join'])?1:0;
         try {
 
-            WorkerRecruitment::where('worker_id', $request->worker_id)->update($input);
+            $getWorker->update($input);
             toastr()->success('Recruitment information updated');
             return redirect('/hr/recruitment/recruit');
         } catch (\Exception $e) {

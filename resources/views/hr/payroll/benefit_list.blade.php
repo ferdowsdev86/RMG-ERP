@@ -39,6 +39,7 @@
                                     <th>Cash Amount</th>
                                     <th>Bank Amount</th>
                                     <th>Tax Amount</th>
+                                    <th>Routing Number</th>
                                     <th>OT Status</th>
                                     <th>Action</th>
                                 </tr>
@@ -63,8 +64,8 @@ $(document).ready(function(){
         // '12':['1-OT','0-Non OT'],
     };
 
-    var exportColName = ['Associate ID','Name','Oracle ID','Unit','Joining Salary', 'Current Salary', 'Basic Salary', 'House Rent', 'Payment Method', 'Account Number', 'Cash Amount', 'Bank Amount', 'Tax Amount', 'OT status'];
-    var exportCol = [0,1,2,3,4,5,6,7,8,9,10,11,12,13];
+    var exportColName = ['Associate ID','Name','Oracle ID','Unit','Joining Salary', 'Current Salary', 'Basic Salary', 'House Rent', 'Payment Method', 'Account Number', 'Cash Amount', 'Bank Amount', 'Tax Amount', 'Routing Number', 'OT status'];
+    var exportCol = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14];
     
     var dt = $('#dataTables').DataTable({
         order: [], //reset auto order
@@ -169,6 +170,7 @@ $(document).ready(function(){
             { data: 'ben_cash_amount', name: 'ben_cash_amount' }, 
             { data: 'ben_bank_amount', name: 'ben_bank_amount' }, 
             { data: 'ben_tds_amount', name: 'ben_tds_amount' }, 
+            { data: 'routing_number', name: 'routing_number' }, 
             { data: 'as_ot', name: 'as_ot' }, 
             { data: 'action', name: 'action', orderable: false, searchable: false }
         ], 

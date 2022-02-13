@@ -629,6 +629,7 @@ class AttendanceRepository
 			->where('leave_from','<=', $date)
 			->where('leave_to','>=', $date)
 			->whereIn('leave_ass_id', $this->associate)
+			->where('leave_status', 1)
 			->pluck('leave_ass_id');
 	}
 

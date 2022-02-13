@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Hr\Payroll;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\ApprovalProcess;
 use App\Models\Employee;
 use App\Models\Hr\EmployeeApproval;
@@ -11,7 +12,7 @@ use App\Models\Hr\HrMonthlySalary;
 use App\Notifications\Hr\EmployeeNotification;
 use App\User;
 use Carbon\Carbon;
-use DB;
+use DB,Cache;
 use Illuminate\Http\Request;
 
 class BenefitsApprovalController extends Controller
@@ -76,6 +77,7 @@ class BenefitsApprovalController extends Controller
         $designation = designation_by_id();
 
         $benefitApproval = EmployeeApproval::where('approval_name', 'eoj')->get()->groupBy('as_id', true);
+       
         $getBenefit = collect($getBenefit)->map(function($q) use ($getGrade, $designation, $benefitApproval) {
             $designationGrade = $designation[$q->as_designation_id]['grade_id']??'';
             if($designationGrade == ''){
@@ -88,17 +90,21 @@ class BenefitsApprovalController extends Controller
             $doj = date('Y-m-d', strtotime($q->as_doj));
             $q->grade_sequence = $gradeSequence;
             $q->grade_name = $gradeName;
-            $q->process = $benefitApproval[$q->as_id]??[];
-            $processData = collect($benefitApproval[$q->as_id])->where('status',0)->first();
-            if($processData != null){
-                $q->process_name = collect($processData)->only('permission')->values()->first();
-                $q->approval_id = collect($processData)->only('id')->values()->first();
-                $q->process_id = collect($processData)->only('process_id')->values()->first();
+            if(isset($benefitApproval[$q->as_id])){
+                $q->process = $benefitApproval[$q->as_id]??[];
+                $processData = collect($benefitApproval[$q->as_id])->where('status',0)->first();
+                if($processData != null){
+                    $q->process_name = collect($processData)->only('permission')->values()->first();
+                    $q->approval_id = collect($processData)->only('id')->values()->first();
+                    $q->process_id = collect($processData)->only('process_id')->values()->first();
+                }
+                $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y.%m Years');
+                return $q;
             }
-            $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y.%m Years');
-            return $q;
-        });
-
+            
+        })->all();
+        $getBenefit = array_filter($getBenefit);
+        // dd($getBenefit);
         $getBenefit = collect($getBenefit)->sortByDesc(function ($d) {
             return $d->grade_sequence;
         });
@@ -122,13 +128,15 @@ class BenefitsApprovalController extends Controller
                 }
             }
             return null;
-        });
-
+        })->all();
+        $assessUnitData = array_filter($assessUnitData);
+        
         $data['unitGroupCount'] = collect($assessUnitData)
             ->groupBy('as_unit_id', true)
             ->map(function($q){
                 return $q->count();
             });
+        
         $getBenefit = array_filter($benefitData->toArray());
         $employeeCount = collect($getBenefit)->count();
         $totalPayment = collect($getBenefit)->sum('total_amount');
@@ -224,7 +232,7 @@ class BenefitsApprovalController extends Controller
             if(count($update) > 0){
                 $this->buildUpdateQuery('hr_employee_approval', $update);
             }
-            
+            Cache::forget('typewise_approval_count');
             DB::commit();
             return response([
                 'msg' => 'Successfully Proceeded for Approval!',
@@ -283,48 +291,92 @@ class BenefitsApprovalController extends Controller
         DB::beginTransaction();
         try {
             $getBenefit = HrAllGivenBenefits::findOrFail($input['id']);
-            // employee update
-            Employee::where('associate_id', $getBenefit->associate_id)
-                ->update(['as_status'=>$input['benefit_on'], 'as_status_date' => $input['status_date']]);
+            $flag = 0;
+            // check re process active 
+            if($input['benefit_on'] == 1){
+                $getEmployee = Employee::select('as_id', 'as_unit_id')->where('associate_id', $getBenefit->associate_id)->first();
+                // check previous status 5 or left
+                if($getBenefit->benefit_on == 5 || $getBenefit->benefit_on == 2){
+                    // check salary lock
+                    $row['unit_id'] = $getEmployee->as_unit_id;
+                    $row['month'] = date('m');
+                    $row['year'] = date('Y');
+                    // check lock month
+                    $checkLock = monthly_activity_close($row);
+                    if($checkLock == 1){
+                        $flag = 1;
+                        $response['message'] = 'This employee cannot be activated at this time, please contact the IT department';
+                    }else{
+                        $flag = 2;
+                        $response['message'] = 'Successfully this employee On boarding, please reload/save job card';
+                    }
 
-            // salary update
-            $month = date('m', strtotime($getBenefit->status_date));
-            $year = date('Y', strtotime($getBenefit->status_date));
-            HrMonthlySalary::where('as_id', $getBenefit->associate_id)
-                ->where('month', $month)
-                ->where('year', $year)
-                ->update(['emp_status'=>$input['benefit_on']]);
-            // benefit update
-            $getBenefit->update(['benefit_on'=>$input['benefit_on'], 'status_date'=>$input['status_date'], 'status'=>0, 'initial_comment'=>$input['comment']]);
-
-            // process for approval
-            $getProcess = HrAllGivenBenefits::getProcess();
-            if($getProcess != null && count($getProcess->active_process) > 0){
-                $firstStage = $getProcess->active_process[0];
-                $approval = [
-                    'as_id' => $input['as_id'],
-                    'process_id' => $firstStage->id,
-                    'approval_name' => 'eoj',
-                    'description' => emp_status_name($input['benefit_on']),
-                    'subject_type' => 'App\Models\Hr\HrAllGivenBenefits',
-                    'subject_id' => $getBenefit->id,
-                    'causer_type' => 'App\User',
-                    'causer_id' => auth()->user()->id,
-                    'position' => 1,
-                    'stage_status' => $firstStage->serial,
-                    'permission' => $firstStage->permission,
-                ];
-
-                EmployeeApproval::insertOrIgnore($approval);
-                $approval['notifiable_type'] = 'eoj';
-                $user = User::findOrFail(auth()->user()->id);
-                $user->notify(new EmployeeNotification($approval));
-                
-                $response['message'] = 'Confirm to process, Now ready to next leave approval';
-            }else{
-                $getBenefit->update(['status' => 1]);
-                $response['message'] = 'Re process done!';
+                }else{
+                    $flag = 1;
+                    $response['message'] = 'This employee cannot be activated at this time, please contact the IT department';
+                }
             }
+            if($flag == 1){
+                $response['status'] = 'error';
+                return $response;
+            }elseif($flag == 2){
+                $getEmployee = Employee::findOrFail($getEmployee->as_id);
+                $getEmployee->update(['as_status'=>1, 'as_status_date'=>null]);
+                $getBenefit->delete();
+                // HrMonthlySalary::where('as_id', $getEmployee->associate_id)
+                //     ->where('month', date('m'))
+                //     ->where('year', date('Y'))
+                //     ->update(['emp_status'=>1]);
+                $tableName = get_att_table($getEmployee->as_unit_id);
+                $queue = (new ProcessUnitWiseSalary($tableName, date('m'), date('Y'), $getEmployee->as_id, date('d')))
+                    ->delay(Carbon::now()->addSeconds(2));
+                    dispatch($queue);
+            }else{
+                // employee update
+                Employee::where('associate_id', $getBenefit->associate_id)
+                    ->update(['as_status'=>$input['benefit_on'], 'as_status_date' => $input['status_date']]);
+
+                // salary update
+                $month = date('m', strtotime($getBenefit->status_date));
+                $year = date('Y', strtotime($getBenefit->status_date));
+                HrMonthlySalary::where('as_id', $getBenefit->associate_id)
+                    ->where('month', $month)
+                    ->where('year', $year)
+                    ->update(['emp_status'=>$input['benefit_on']]);
+                // benefit update
+                $getBenefit->update(['benefit_on'=>$input['benefit_on'], 'status_date'=>$input['status_date'], 'status'=>0, 'initial_comment'=>$input['comment']]);
+
+                // process for approval
+                $getProcess = HrAllGivenBenefits::getProcess();
+                if($getProcess != null && count($getProcess->active_process) > 0){
+                    $firstStage = $getProcess->active_process[0];
+                    $approval = [
+                        'as_id' => $input['as_id'],
+                        'process_id' => $firstStage->id,
+                        'approval_name' => 'eoj',
+                        'description' => emp_status_name($input['benefit_on']),
+                        'subject_type' => 'App\Models\Hr\HrAllGivenBenefits',
+                        'subject_id' => $getBenefit->id,
+                        'causer_type' => 'App\User',
+                        'causer_id' => auth()->user()->id,
+                        'position' => 1,
+                        'stage_status' => $firstStage->serial,
+                        'permission' => $firstStage->permission,
+                    ];
+
+                    EmployeeApproval::insertOrIgnore($approval);
+                    $approval['notifiable_type'] = 'eoj';
+                    $user = User::findOrFail(auth()->user()->id);
+                    $user->notify(new EmployeeNotification($approval));
+                    
+                    $response['message'] = 'Confirm to process, Now ready to next leave approval';
+                }else{
+                    $getBenefit->update(['status' => 1]);
+                    $response['message'] = 'Re process done!';
+                }
+            }
+
+            Cache::forget('typewise_approval_count');
             DB::commit();
             return $response;
         } catch (\Exception $e) {

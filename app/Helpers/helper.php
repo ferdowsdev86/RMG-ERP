@@ -2,22 +2,28 @@
 use App\Models\District;
 use App\Models\Employee;
 use App\Models\Hr\Area;
+use App\Models\Hr\Assessment;
 use App\Models\Hr\BillType;
 use App\Models\Hr\BonusType;
 use App\Models\Hr\Department;
 use App\Models\Hr\Designation;
+use App\Models\Hr\EarnLeaveProcess;
 use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\EmpType;
 use App\Models\Hr\Floor;
+use App\Models\Hr\HrAllGivenBenefits;
 use App\Models\Hr\HrMonthlySalary;
 use App\Models\Hr\Leave;
+use App\Models\Hr\LeaveApproval;
 use App\Models\Hr\Line;
 use App\Models\Hr\Location;
+use App\Models\Hr\MaternityLeave;
 use App\Models\Hr\SalaryAudit;
 use App\Models\Hr\Section;
 use App\Models\Hr\Shift;
 use App\Models\Hr\Subsection;
 use App\Models\Hr\Unit;
+use App\Models\Hr\WorkerRecruitment;
 use App\Models\Upazilla;
 use App\Models\UserLog;
 use App\User;
@@ -538,6 +544,9 @@ if(!function_exists('num_to_time')){
 if(!function_exists('emp_profile_picture')){
     function emp_profile_picture($employee)
     {
+        if($employee == null){
+            return '/assets/images/user/09.jpg';
+        }
         $default = ($employee->as_gender == 'Female'?'/assets/images/user/1.jpg':'/assets/images/user/09.jpg');
 
         if($employee->as_pic != null && file_exists(public_path($employee->as_pic))){
@@ -668,7 +677,7 @@ if(!function_exists('get_complete_user_info')){
 }
 
 if(!function_exists('get_earned_leave')){
-    function get_earned_leave($leaves = [], $as_id, $associate_id, $unit_id)
+    function get_earned_leave($leaves, $as_id, $associate_id, $unit_id)
     {
         $table = get_att_table($unit_id).' AS a';
         $leavesForEarned = collect($leaves)->sortBy('year');
@@ -1206,8 +1215,6 @@ if(!function_exists('bonus_type_by_id')){
     }
 }
 
-
-
 // ot format calculation
 function numberToTimeClockFormat($number){
     // $number = round($number,1);
@@ -1327,6 +1334,138 @@ if(!function_exists('attendance_table')){
             '8'=>'hr_attendance_cew',
             '9'=>'hr_attendance'
         ];
+    }
+}
+
+if(!function_exists('typewise_approval_count')){
+    function typewise_approval_count()
+    {
+        // return  Cache::remember('typewise_approval_count', Carbon::now()->addHour(12), function () {
+            $benefits = HrAllGivenBenefits::with('process')->select('id', 'status', 'benefit_on')->where('status', 0)->get();
+            $assessUnitData = collect($benefits)->map(function($q){
+                if(count($q->process) > 0){
+                    foreach($q->process as $pp){
+                        if(auth()->user()->canany([$pp->permission]) && $pp->status == 0){
+                            return json_decode(json_encode((object) $q), FALSE);
+                        }
+                    }
+                }
+                return null;
+            });
+            $assessUnitData = array_filter($assessUnitData->toArray());
+            return collect($assessUnitData)
+                ->groupBy('benefit_on', true)
+                ->map(function($q){
+                    return $q->count();
+                });
+        // });
+    }
+}
+
+if(!function_exists('maternity_approval_count')){
+    function maternity_approval_count()
+    {
+        // return  Cache::remember('maternity_approval_count', Carbon::now()->addHour(12), function () {
+            $queryData = MaternityLeave::with('process')->select('id', 'complete_status')
+                ->where('complete_status', 0)->get();  
+            $maternityData = collect($queryData)->map(function($q){
+                if(count($q->process) > 0){
+                    foreach($q->process as $pp){
+                        if(auth()->user()->canany([$pp->permission]) && $pp->status == 0){
+                            return json_decode(json_encode((object) $q), FALSE);
+                        }
+                    }
+                }
+                return null;
+            });
+            $maternityData = array_filter($maternityData->toArray());
+            return count($maternityData);
+        // });
+    }
+}
+
+if(!function_exists('leave_approval_count')){
+    function leave_approval_count()
+    {
+        // return  Cache::remember('leave_approval_count', Carbon::now()->addHour(12), function () {
+            $asId = auth()->user()->employee->as_id;
+            return LeaveApproval::where('user_from', $asId)->where('status', 0)->count();
+        // });
+    }
+}
+
+if(!function_exists('recruit_approval_count')){
+    function recruit_approval_count()
+    {
+        // return  Cache::remember('recruit_approval_count', Carbon::now()->addHour(12), function () {
+            $recruitData = WorkerRecruitment::with('process')
+                ->select('worker_id', 'process_status')
+                ->where('process_status', 1)
+                ->whereIn('worker_unit_id', auth()->user()->unit_permissions())
+                ->whereIn('location_id', auth()->user()->location_permissions())
+                ->get();  
+            $recruitData = collect($recruitData)->map(function($q){
+                if(count($q->process) > 0){
+                    foreach($q->process as $pp){
+                        if(auth()->user()->canany([$pp->permission]) && $pp->status == 0){
+                            return json_decode(json_encode((object) $q), FALSE);
+                        }
+                    }
+                }
+                return null;
+            });
+            $recruitData = array_filter($recruitData->toArray());
+
+            return count($recruitData);
+        // });
+    }
+}
+
+if(!function_exists('assessment_approval_count')){
+    function assessment_approval_count()
+    {
+        // return  Cache::remember('assessment_approval_count', Carbon::now()->addHour(12), function () {
+            $assessmentData = Assessment::with('process')
+                ->select('id', 'status')
+                ->where('status', 0)
+                ->get();  
+            $assessmentData = collect($assessmentData)->map(function($q){
+                if(count($q->process) > 0){
+                    foreach($q->process as $pp){
+                        if(auth()->user()->canany([$pp->permission]) && $pp->status == 0){
+                            return json_decode(json_encode((object) $q), FALSE);
+                        }
+                    }
+                }
+                return null;
+            });
+            $assessmentData = array_filter($assessmentData->toArray());
+            return count($assessmentData);
+        // });
+    }
+}
+
+if(!function_exists('earnleave_approval_count')){
+    function earnleave_approval_count()
+    { 
+        $elData = EarnLeaveProcess::with('process')
+            ->select('id', 'status')
+            ->whereIn('unit_id', auth()->user()->unit_permissions())
+            ->where('status', 0)
+            ->get();  
+        $elData = collect($elData)->map(function($q){
+            if(count($q->process) > 0){
+                foreach($q->process as $pp){
+                    if(auth()->user()->canany([$pp->permission]) && $pp->status == 0){
+                        return json_decode(json_encode((object) $q), FALSE);
+                    }
+                }
+            }
+            return null;
+        });
+        $elData = array_filter($elData->toArray());
+        return count($elData);
+        
     }
 }
 

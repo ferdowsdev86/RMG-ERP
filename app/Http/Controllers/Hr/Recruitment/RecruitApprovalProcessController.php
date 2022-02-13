@@ -9,7 +9,7 @@ use App\Models\ApprovalProcessDetails;
 use App\Models\Hr\EducationLevel;
 use App\Models\Hr\RecruitmentApproval;
 use App\Models\Hr\WorkerRecruitment;
-use DB;
+use DB, Cache;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -56,6 +56,8 @@ class RecruitApprovalProcessController extends Controller
                 dispatch($queue);
 
             }
+
+            Cache::forget('recruit_approval_count');
             DB::commit();
             toastr()->success($msg);
             return back();
@@ -176,9 +178,11 @@ class RecruitApprovalProcessController extends Controller
                 'status' => 'error'
             ]);
         }
+
         DB::beginTransaction();
         try {
             $recruitment = $request->recruitment;
+
             $approvalProcess = collect($request->approval_process)->keyBy('permission');
             $approvalProcessKeys = array_keys($approvalProcess->toArray());
             
@@ -188,7 +192,7 @@ class RecruitApprovalProcessController extends Controller
             $final = [];
             foreach ($recruitment as $key => $v) {
                 if(isset($v['status'])){
-                    $reApprovalProcess = RecruitmentApproval::findOrFail($v['id']);
+                    $reApprovalProcess = RecruitmentApproval::findOrFail($v['rec_process_id']);
                     
                     $appEmpType = $v['app_emp_type'] != null?(explode(',', $v['app_emp_type'])):[];
                     $finalLevel = 0;
@@ -249,6 +253,7 @@ class RecruitApprovalProcessController extends Controller
                 $this->buildUpdateQuery('recruitment_approval', $update);
             }
             
+            Cache::forget('recruit_approval_count');
             DB::commit();
             return response([
                 'msg' => 'Successfully Proceeded for Approval!',

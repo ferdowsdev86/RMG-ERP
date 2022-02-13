@@ -181,7 +181,7 @@ class IncentiveBonusController extends Controller
         $input = $request->all();
         try {
             $queryData = DB::table('hr_as_basic_info AS b')
-                ->select('b.as_id', 'b.associate_id','b.as_name','b.as_designation_id','b.as_department_id', 'b.as_line_id', 'b.as_floor_id', 'b.as_oracle_code')
+                ->select('b.as_id', 'b.associate_id','b.as_name','b.as_designation_id','b.as_department_id', 'b.as_line_id', 'b.as_floor_id', 'b.as_oracle_code', 'b.as_unit_id')
                 ->where('b.as_status', '!=', 0)
                 ->when(!empty($input['keyvalue']), function ($query) use($input){
                     if($input['type'] == 'associateid'){
@@ -207,7 +207,15 @@ class IncentiveBonusController extends Controller
             ->where('date', $input['date'])
             ->get()
             ->keyBy('as_id');
-            $getData = collect($getEmployee)->map(function($q) use ($incentive, $department, $designation, $line, $floor){
+            $tableName = get_att_table($getEmployee[0]->as_unit_id);
+            $att = DB::table($tableName)
+                ->select('as_id', 'in_time', 'out_time')
+                ->whereIn('as_id', $empIds)
+                ->where('in_date', $input['date'])
+                ->get()
+                ->keyBy('as_id');
+
+            $getData = collect($getEmployee)->map(function($q) use ($incentive, $department, $designation, $line, $floor, $att){
                 $p = (object)[];
                 $p->amount = 0;
                 if(isset($incentive[$q->as_id])){
@@ -221,10 +229,18 @@ class IncentiveBonusController extends Controller
                 $p->department = $department[$q->as_department_id]['hr_department_name']??'';
                 $p->line = $line[$q->as_line_id]['hr_line_name']??'';
                 $p->floor = $floor[$q->as_floor_id]['hr_floor_name']??'';
+                $p->in_time = '';
+                $p->out_time = '';
+                if(isset($att[$q->as_id])){
+                    $p->in_time = $att[$q->as_id]->in_time != null?date('H:i', strtotime($att[$q->as_id]->in_time)):'';
+                    $p->out_time = $att[$q->as_id]->out_time != null?date('H:i', strtotime($att[$q->as_id]->out_time)):'';
+                }
+                
                 return $p;
             });
             return $getData;
         } catch (\Exception $e) {
+            return $e->getMessage();
             return 'error';
         }
     }

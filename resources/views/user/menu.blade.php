@@ -63,8 +63,8 @@
             <a href="#recruitment" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-user-tie"></i><span>ESS</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="recruitment" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                <li class="@if( $segment2=='leave_application') active @endif"><a href="{{ url('ess/leave_application') }}"><i class="las la-file-alt"></i>Leave Application</a></li>
-               <li class="@if( $segment2=='out_side_request') active @endif"><a href="{{ url('ess/out_side_request/entry') }}"><i class="las la-file-alt"></i>Outside Request</a></li>
-               <li class="@if( $segment2=='loan_application') active @endif"><a href="{{ url('ess/loan_application') }}"><i class="las la-file-alt"></i>Loan Application</a></li>
+               {{-- <li class="@if( $segment2=='out_side_request') active @endif"><a href="{{ url('ess/out_side_request/entry') }}"><i class="las la-file-alt"></i>Outside Request</a></li>
+               <li class="@if( $segment2=='loan_application') active @endif"><a href="{{ url('ess/loan_application') }}"><i class="las la-file-alt"></i>Loan Application</a></li> --}}
                {{-- <li class="@if( $segment2=='grievance') active @endif"><a href="{{ url('ess/grievance/appeal')}}"><i class="las la-file-alt"></i>Greivence</a></li> --}}
             </ul>
          </li>

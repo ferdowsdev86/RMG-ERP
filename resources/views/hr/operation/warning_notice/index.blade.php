@@ -275,11 +275,12 @@
                                                     Associate ID: <span id="associate_id" class="text-success">{{ $info->associate_id }}</span>
                                                  </p>
                                                  <p  class="mb-0">Department: <span id="department" class="text-success">{{ $info->department['hr_department_name'] }}</span> </p>
-                                                 
+                                                 <p  class="mb-0">Department: <span id="department" class="text-success">{{ $info->department['hr_department_name'] }}</span> </p>
+                                                 <p class="mb-0 capitalize @if($info->as_status != 1) text-red @endif" ><b class="h-text-left">Status </b>: {{ emp_status_name($info->as_status) }} </p>
                                                 </div>
                                             </div>
                                             <div class="user-action-content1">
-                                                <a class="btn btn-outline-danger btn-sm" data-toggle="tooltip" data-placement="top" title="" data-original-title="If you can Left this employee then click button" href='{{ url("hr/payroll/benefits?associate=$info->associate_id")}}' target="_blank"><i class="las la-user-times"></i> Left</a>
+                                                <a class="btn btn-outline-danger btn-sm" data-toggle="tooltip" data-placement="top" title="" data-original-title="If you can Left/Resign this employee then click button" href='{{ url("hr/payroll/benefits?associate=$info->associate_id")}}' target="_blank"><i class="las la-user-times"></i> EOJ</a>
                                             </div>  
                                         </div>
                                     </div>

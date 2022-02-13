@@ -2,26 +2,26 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Helpers\Attendance2;
 use App\Http\Controllers\Controller;
-use App\Models\Hr\Employee;
+use App\Models\Conversation;
+use App\Models\Employee;
 use App\Models\Hr\AdvaneInfo;
-use App\Models\Hr\Ot;
-use App\Models\Hr\Unit;
 use App\Models\Hr\Attendace;
 use App\Models\Hr\AttendaceManual;
-use App\Models\Hr\Leave;
-use App\Models\Hr\TrainingAssign;
-use App\Models\Hr\ShiftRoaster;
 use App\Models\Hr\Event;
+use App\Models\Hr\Leave;
+use App\Models\Hr\Ot;
+use App\Models\Hr\ShiftRoaster;
+use App\Models\Hr\TrainingAssign;
+use App\Models\Hr\Unit;
 use App\User;
 use App\UserLog;
-use App\Models\Conversation;
-use App\Helpers\Attendance2;
-use DB, ACL,stdClass, PDF, Auth, Calendar; 
-use DateTime;
-use DatePeriod;
+use DB, ACL,stdClass, PDF, Auth, Calendar;
 use DateInterval;
+use DatePeriod;
+use DateTime;
+use Illuminate\Http\Request;
 
 
 class UserDashboardController extends Controller
@@ -262,6 +262,18 @@ class UserDashboardController extends Controller
 
         return view('conversation', compact('conversations','info'))->render();
 
+    }
+
+    public function getEmployee(Request $request)
+    {
+        try {
+            $associateId = $request->associate;
+            $employee = Employee::where('associate_id', $associateId)->first();
+            $view = view('common.employee-basic', compact('employee'))->render();
+            return $view;
+        } catch (\Exception $e) {
+            return 'error';
+        }
     }
    
 }

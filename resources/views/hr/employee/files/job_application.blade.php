@@ -146,7 +146,7 @@
                     <td colspan="2" style="border: none; border-bottom: 1px dotted">: {{ (!empty($emp->emp_adv_info_nationality )?$emp->emp_adv_info_nationality:'বাংলাদেশী') }}</td>
                 </tr>
                 <tr>
-                    <td  style="border: none;">বৈবাহিক অবস্থাঃ (Maritial Status)</td>
+                    <td  style="border: none;">বৈবাহিক অবস্থাঃ (Marital Status)</td>
                     <td colspan="2" style="border: none; border-bottom: 1px dotted">:
 
 

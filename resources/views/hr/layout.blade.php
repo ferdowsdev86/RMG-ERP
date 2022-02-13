@@ -14,15 +14,15 @@
 
     <!-- Styles -->
     <link href="{{ asset('css/app.css') }}" rel="stylesheet" media='screen,print'>
-    <link rel="stylesheet" href="{{ asset('assets/css/all.css') }}" media='screen,print'>
+    <link rel="stylesheet" href="{{ asset('assets/css/all.css?v=2.0') }}" media='screen,print'>
     @stack('css')
     {{-- Custom CSS --}}
-    <link rel="stylesheet" href="{{ asset('assets/css/custom.css?v=1.3') }}" media='screen,print'>
+    <link rel="stylesheet" href="{{ asset('assets/css/custom.css?v=2.0') }}" media='screen,print'>
     <!-- Responsive CSS -->
-    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
+    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.0') }}" media='screen,print'>
     
 </head>
-<body class="@if(request()->segment(3) =='monthly-attendance-activity' || request()->segment(3) =='salary' || request()->segment(3) =='increment-approval' || request()->segment(3) =='assessment-approval') sidebar-main-menu @endif">
+<body class="@if(request()->segment(3) =='monthly-attendance-activity' || request()->segment(3) =='salary' || request()->segment(3) =='increment-approval' || request()->segment(3) =='assessment-approval' || request()->segment(3) =='assessment') sidebar-main-menu @endif">
     <!-- loader Start -->
     <div id="loading">
         <div id="loading-center">
@@ -82,12 +82,7 @@
                             <a href="#" class="iq-waves-effect" id="btnFullscreen"><i class="ri-fullscreen-line"></i></a>
                          </div>
                          <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                            <ul class="navbar-nav ml-auto navbar-list">
-
-                              <li class="nav-item">
-                                 {{-- <a class="iq-waves-effect" title="Shortcut Menu" data-original-title="Shortcut Menu" id="apps_modal_btn" data-toggle="modal" data-target="#appsModal"><i class="fa fa-th-large"></i></a> --}}
-                              </li>
-                            </ul>
+                            {{-- @include('common.notification-icon') --}}
                          </div>
                          <ul class="navbar-list">
                            

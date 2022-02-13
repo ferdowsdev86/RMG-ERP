@@ -585,7 +585,7 @@ class UserController extends Controller
         $data = []; 
         if($request->has('keyword')){
             $search = $request->keyword;
-            $data = Employee::select("associate_id", DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS user_name'))
+            $data = Employee::select("associate_id", DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS user_name'), 'as_designation_id')
                 ->whereIn('as_unit_id', auth()->user()->unit_permissions())
                 ->whereIn('as_location', auth()->user()->location_permissions())
                 // ->whereIn('as_status', [1,6])
@@ -596,6 +596,9 @@ class UserController extends Controller
                 })
                 ->take(10)
                 ->get();
+            // if(count($data) > 0){
+            //     $data = $this->employeeHierarchy($data);
+            // }
         }
 
         return response()->json($data);
@@ -660,5 +663,30 @@ class UserController extends Controller
         }
 
         return response()->json($data);
+    }
+
+    public function employeeHierarchy($data)
+    {
+        $getGrade = designation_grade_by_id();
+        $designation = designation_by_id();
+
+        $employees = collect($data)->map(function($q) use ($getGrade, $designation) {
+            $designationGrade = $designation[$q->as_designation_id]['grade_id']??'';
+            if($designationGrade == ''){
+                $gradeSequence = 0;
+                $gradeName = $designation[$q->as_designation_id]['hr_designation_grade']??'';
+            }else{
+                $gradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
+                $gradeName = $getGrade[$designationGrade]->grade_name??'';
+            }
+            
+            $q->grade_sequence = $gradeSequence;
+            $q->grade_name = $gradeName;
+            return $q;
+        })->all();
+
+        return collect($employees)->sortByDesc(function ($d) {
+            return $d->grade_sequence;
+        })->toArray();
     }
 }

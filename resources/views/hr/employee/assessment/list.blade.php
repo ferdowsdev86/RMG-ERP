@@ -280,7 +280,7 @@
 <script src="{{ asset('assets/js/moment.min.js')}}"></script>
 <script type="text/javascript"> 
     $(document).ready(function(){
-        $(".filter").click();
+        advFilter();
     });
     $(document).on('click', '.filterBtnSubmit', function(e) {
       $('#report-section').removeClass('hide');

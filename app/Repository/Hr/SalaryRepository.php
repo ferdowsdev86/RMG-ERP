@@ -115,7 +115,12 @@ class SalaryRepository implements SalaryInterface
             $q->food_deduct = $getFoodDeduct[$q->as_id]??0;
             $q->serial = $q->as_oracle_sl.$q->temp_id;
             $q->service_length = Carbon::createFromFormat('Y-m-d', $q->as_doj)->diff(Carbon::now())->format('%y');
-
+            if(isset($employee[$q->as_id]->as_gender)){
+                $q->as_gender = $employee[$q->as_id]->as_gender;
+            }
+            if(isset($employee[$q->as_id]->as_status_date)){
+                $q->as_status_date = $employee[$q->as_id]->as_status_date;
+            }
             $q->grade_sequence = $gradeSequence;
             $q->grade_name = $gradeName;
             unset($q->unit_id, $q->location_id, $q->sub_section_id, $q->designation_id);

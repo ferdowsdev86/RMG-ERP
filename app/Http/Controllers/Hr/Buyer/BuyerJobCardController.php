@@ -33,6 +33,7 @@ class BuyerJobCardController extends Controller
         	$month = $request->month_year??date('Y-m');
 
         	$employee = DB::table('hr_as_basic_info')
+                        ->select('as_id', 'associate_id', 'as_oracle_code', 'as_doj', 'as_status', 'as_status_date', 'as_unit_id', 'as_name', 'as_section_id', 'as_subsection_id', 'as_designation_id', 'as_department_id', 'as_location', 'as_ot', 'as_gender')
         				->where('associate_id', $associate)->first();
 
         	// get job card start and end date
@@ -59,29 +60,37 @@ class BuyerJobCardController extends Controller
             }
 
         	$buyer = DB::table('hr_buyer_template')->where('table_alias', auth()->user()->name)->first();
-
-
+            $mFlag = 0; // Maternity Leave flag
+            // get leave data
+            if($employee->as_gender == 'Female'){
+                $mStart = date('Y-m-d', strtotime($month.'-01'));
+                $mEnd = date('Y-m-t', strtotime($start_date));
+                $getMLeave = DB::table('hr_leave')
+                    ->select('leave_ass_id', 'leave_from', 'leave_to')
+                    ->where('leave_ass_id', $employee->associate_id)
+                    ->where('leave_type', 'Maternity')
+                    ->where(function($q) use($month) {
+                        $q->where(DB::raw('DATE_FORMAT(leave_from, "%Y-%m")'), $month);
+                        $q->orWhere(DB::raw('DATE_FORMAT(leave_to, "%Y-%m")'), $month);
+                    })
+                    ->first();
+                if($getMLeave != null){
+                    $mFlag = 1;
+                    if(date('Y-m', strtotime($getMLeave->leave_from)) == $month){
+                        $mStart = date('Y-m-d', strtotime($getMLeave->leave_from));
+                    }else{
+                        $mEnd = date('Y-m-d', strtotime($getMLeave->leave_to));
+                    }
+                    
+                }
+            }
 
         	// get job card history
-
         	$att = DB::table('hr_buyer_att_'.$buyer->table_alias)
         			->whereBetween('in_date', [$start_date, $end_date])
         			->where('as_id', $employee->as_id)
         			->orderBy('in_date')
         			->get()->keyBy('in_date');
-
-            /*$sum = DB::table('hr_buyer_att_'.$buyer->table_alias)
-                    ->select(
-                        DB::raw("
-                            COUNT(CASE WHEN att_status = 'p' THEN as_id END) AS males,
-                            COUNT(CASE WHEN att_status = 'l' THEN as_id END) AS females,
-                            COUNT(CASE WHEN att_status = 'h' THEN as_id END) AS females,
-                            COUNT(CASE WHEN as_ot = '0' THEN as_id END) AS non_ot")
-                    )
-                    ->whereBetween('in_date', [$start_date, $end_date])
-                    ->where('as_id', $employee->as_id)
-                    ->orderBy('in_date')
-                    ->get()*/
 
         	$attdata = [];
 
@@ -99,15 +108,24 @@ class BuyerJobCardController extends Controller
             $sum['p'] = 0;
             $sum['a'] = 0;
             $sum['ot'] = 0;
+            // dd($period);
     		foreach ($period as $key => $dt) {
+                
                 $at = $att[$dt->format('Y-m-d')]??'';
     			if($at){
+                    if($mFlag == 1){
+                        if($mEnd >= $dt->format('Y-m-d') && $mStart <= $dt->format('Y-m-d')){
+                            $at->att_status = 'l';
+                            $at->remarks = 'Maternity';
+                        }
+                    }
+                    
     				$attdata[$dt->format('Y-m-d')] = $at;
                     if($at->att_status == 'p') $sum['p']++;
                     else if($at->att_status == 'a') $sum['a']++;
 
                     $sum['ot'] += $at->ot_hour;
-
+                    
     			}else{
                     if(in_array($employee->as_status,[0,2,3,4,5]) != false && $employee->as_status_date == $dt->format('Y-m-d')) { 
 

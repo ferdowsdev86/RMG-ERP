@@ -71,7 +71,7 @@
             <div class="page-content">
                 <div class="row">
                     <div class="col-12">
-                        <form class="" role="form" id="activityReport" method="get" action="">
+                        <form role="form" id="activityReport" method="get" action="#">
                             <div class="panel">
                                 <div class="panel-body pb-0">
                                     @php
@@ -802,28 +802,13 @@
     }
     });
     }
-
+    $(document).keypress(
+      function(event){
+        if (event.which == '13') {
+          event.preventDefault();
+        }
+    });
 
 </script>
 @endpush
 @endsection
-            {{-- } --}}
-            // $('#reportType').on("change", function(){
-            //     var type = $(this).val();
-            //     // console.log(type);
-            //     $('input[name="employee"]').val('');
-            //     if(type == 'ot'){
-            //         $('#reportGroupHead').append('<option value="ot_hour">OT Hour</option>');
-            //         $('#reportGroupHead').val('ot_hour');
-            //         $('#reportGroup').val('ot_hour').change();
-            //     }else{
-            //         $("#reportGroupHead option[value='ot_hour']").remove();
-            //         $('#reportGroupHead').val('as_section_id');
-            //         $('#reportGroup').val('as_section_id');
-            //     }
-            // });
-{{-- 
-        </script>
-    @endpush
-@endsection --}}
-

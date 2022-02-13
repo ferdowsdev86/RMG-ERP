@@ -90,7 +90,7 @@
                                 <h5 style="margin:4px 10px">Job Card Report</h5>
                                 <h5 style="margin:4px 10px">For the month of {{date('F, Y', strtotime($info['yearMonth']))}}</h5>
                             </div>
-                            <table class="table" style="width:100%;border:1px solid #ccc;margin-bottom:0;padding:10px 0px;font-size:14px;text-align:left" cellpadding="5">
+                            <table class="table" id="employee-info-jobcard" style="width:100%;border:1px solid #ccc;margin-bottom:0;padding:10px 0px;font-size:14px;text-align:left" cellpadding="5">
                                 <tr>
                                     <th style="width:40%">
                                        <p style="margin-left: 10px;">ID  # {{ $associate }}</p>

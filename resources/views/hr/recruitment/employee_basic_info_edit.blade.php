@@ -24,8 +24,8 @@
         padding: 10px;
     }
     .slide_upload img {
-        width: 220px;
-        height: 220px;
+        width: 150px;
+        height: 160px;
         padding: 2px;
         border-radius: 15px;
         object-fit: cover;
@@ -147,7 +147,10 @@
                                             <label  for="as_designation_id">Designation </label>
                                         </div>
                                         @endif
-
+                                        <div class="form-group  has-float-label">
+                                            <input name="as_level" type="text" id="level" placeholder="Employee Level" class="form-control" value="{{ $employee->as_level }}" autocomplete="off"  />
+                                            <label for="level"> Level </label>
+                                        </div>
                                         <div class="form-group has-required has-float-label">
 
                                             <input type="date" name="as_doj" id="as_doj" placeholder="Date of Joining" class="form-control" required="required"  value="{{ $employee->as_doj->format('Y-m-d') }}" />
@@ -158,12 +161,13 @@
                                             <input name="as_rfid_code" type="text" id="as_rfid_code" placeholder="RFID Code" class="form-control"   value="{{ $employee->as_rfid_code }}"  />
                                             <label  for="as_rfid_code"> RFID Code </label>
                                         </div>
-                                        <div class="form-group  has-float-label">
+                                        {{-- <div class="form-group  has-float-label">
                                             <input name="as_oracle_code" type="text" id="as_oracle_code" placeholder="Oracle Code" class="form-control"  value="{{ $employee->as_oracle_code }}"  />
                                             <label  for="as_oracle_code"> Oracle Code </label>
-                                        </div>
+                                        </div> --}}
+                                        <input name="as_oracle_code" type="hidden" id="as_oracle_code" placeholder="Oracle Code" class="form-control"  value="{{ $employee->as_oracle_code }}"  />
                                     </div>
-                                
+                                    
                                     <div class="col-sm-6">
                                         <div class="form-group has-required has-float-label">
 

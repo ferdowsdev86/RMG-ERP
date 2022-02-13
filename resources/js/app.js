@@ -33,7 +33,7 @@ Vue.use(Vuetify)
 //Vue.component('create-shift', require('./components/hr/shift/ShiftCreate.vue').default);
 
 // import  hr js components
-// require('./resources/hr');
+require('./resources/hr');
 require('./resources/commercial');
 
 const app = new Vue({

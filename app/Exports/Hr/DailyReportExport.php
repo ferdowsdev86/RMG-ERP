@@ -47,6 +47,10 @@ class DailyReportExport implements FromView, WithHeadingRow
             return view('hr.employee.assessment.list_report', $fields);
         }
 
+        if($this->report == 'leave'){
+            return view('hr.reports.summary.leave', $fields);
+        }
+
     }
     public function headingRow(): int
     {

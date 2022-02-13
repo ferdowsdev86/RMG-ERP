@@ -63,7 +63,7 @@
       color: #04a0b2;
     }
 </style>
-<table class="leave-balance-table" >
+<table class="leave-balance-table table table-head" >
     <thead>
         <tr>
             <th>Leave</th>
@@ -73,6 +73,11 @@
         </tr>
     </thead>
     <tbody>
+        @php
+            $casual = $balance->casual->total - $balance->casual->enjoyed;
+            $sick = $balance->sick->total - $balance->sick->enjoyed;
+            $earned = (isset($employee->as_doj) && \Carbon\Carbon::parse($employee->as_doj)->age >= 1)?round((($balance->earned->total) - $balance->earned->enjoyed),2):0;
+        @endphp
         <tr>
             <td class="text-left pl-3 font-weight-bold">Casual</td>
             <td>{{$balance->casual->total??0}}</td>
@@ -98,11 +103,19 @@
                       </div> --}}
                     </div>
             </td>
-            <td>{{$balance->earned->total??0}}</td>
+            <td>
+                @if(isset($employee->as_doj) && \Carbon\Carbon::parse($employee->as_doj)->age >= 1)
+                {{$balance->earned->total??0}}
+                @else
+                0
+                @endif
+            </td>
             <td>{{$balance->earned->enjoyed??0}}</td>
             <td>
-                @if(\Carbon\Carbon::parse($employee->as_doj)->age >= 1)
+                @if(isset($employee->as_doj) && \Carbon\Carbon::parse($employee->as_doj)->age >= 1)
                 {{round((($balance->earned->total) - $balance->earned->enjoyed),2) }}
+                @else
+                0
                 @endif
             </td>
         </tr>
@@ -112,6 +125,12 @@
             <td>{{$balance->special??0}}</td>
             <td></td>
             <td></td>
+        </tr>
+        <tr>
+            <td colspan="3" class="text-center">Total</td>
+            <td>
+                {{ $casual + $sick + $earned }}
+            </td>
         </tr>
     </tbody>
 </table>

@@ -278,7 +278,11 @@
                                                     </span>
                                                     <span style="text-align: right;width: 30%; float: right;  white-space: wrap;"><font style="color:hotpink">
                                                         
-                                                        {{ Custom::engToBnConvert(number_format($list->adv_deduct,2)??'0.0') }}
+                                                        @if(array_key_exists($list->associate_id, $salaryAddDeduct))
+                                                            {{ eng_to_bn(number_format($salaryAddDeduct[$list->associate_id]->advp_deduct,2)??'0.0') }}
+                                                        @else
+                                                            {{ eng_to_bn('0.00') }}
+                                                        @endif
                                                         
                                                         
                                                     </font>

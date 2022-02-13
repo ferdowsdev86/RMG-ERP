@@ -41,8 +41,28 @@ class LeaveWorkerController extends Controller
         try{
 
             $employee = Employee::where('associate_id', $request->associate_id)->first();
+            $cDate = Carbon::parse($employee->as_doj);
+            $dojCount = $cDate->diffInDays();
             $balance  = $this->leaveRepository->getLeaveBalance($request->associate_id, $employee->as_doj);
             $view     = view('hr.timeattendance.leave.leave-balance-employee', compact('employee','balance'))->render();
+
+            return [
+                'view' => $view,
+                'balance' => $balance,
+                'dojCount' => $dojCount
+            ];
+        }catch(\Exception $e){
+
+        }
+    }
+
+    public function yearLeaveBalance(Request $request)
+    {
+        try{
+
+            $employee = Employee::where('associate_id', $request->associate_id)->first();
+            $balance  = $this->leaveRepository->getLeaveBalanceByYear($request->associate_id, date('Y', strtotime($request->date)), $employee->as_doj);
+            $view = view('hr.timeattendance.leave.leave-balance-table', compact('employee','balance'))->render();
 
             return [
                 'view' => $view,
@@ -93,9 +113,36 @@ class LeaveWorkerController extends Controller
     # store data
     public function leaveApprove($id, $type)
     {
-        
-        
+        DB::beginTransaction();
+        try {
+            $leave = Leave::findOrFail($id);
+            $leave->update([
+                'leave_status' => $type,
+                'leave_updated_by' => auth()->user()->associate_id,
+                'updated_by' => auth()->user()->id
+            ]);
+            if($type == 1){
+                // remove absent data
+                // $absent = $this->attendanceRepository->removeAbsent($associateId, $request->leave_days);
+                // // remove attendance data
+                // $absent = $this->attendanceRepository->removePresent(
+                //         $employee->as_unit_id, $employee->as_id, $request->leave_days
+                //     );
 
+                // // now call salary process of last month
+                // if($processLastMonthSalary){
+                //     $this->callSalaryProcess($employee->as_id, $employee->as_unit_id, $lastMonth);
+                // }
+            }
+            DB::commit();
+            toastr()->success("Successfully Done!");
+            return back();
+        } catch (\Exception $e) {
+            DB::rollback();
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
 
 

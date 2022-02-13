@@ -42,7 +42,7 @@
                                 </div>
                                 <div class="col-2">
                                     <div class="form-group has-float-label has-required select-search-group">
-                                        <input type="year" class="report_date form-control" id="year" name="year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" />
+                                        <input type="year" class="report_date form-control" id="year" name="year" placeholder="Y" required="required" value="{{ Request::get('year')??date('Y') }}" autocomplete="off" />
                                         
                                         <label  for="year"> Year </label>
                                     </div>

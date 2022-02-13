@@ -160,6 +160,16 @@ class BuyerAddressController extends Controller
      */
     public function destroy(BuyerAddress $buyerAddress)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $buyer_address = BuyerAddress::findOrFail($buyerAddress->id);
+            $buyer_address->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

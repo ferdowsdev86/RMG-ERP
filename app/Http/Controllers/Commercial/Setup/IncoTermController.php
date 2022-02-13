@@ -149,6 +149,16 @@ class IncoTermController extends Controller
      */
     public function destroy(IncoTerm $incoTerm)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $inco_term = IncoTerm::findOrFail($incoTerm->id);
+            $inco_term->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

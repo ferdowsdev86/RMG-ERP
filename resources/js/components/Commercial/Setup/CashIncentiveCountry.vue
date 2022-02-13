@@ -127,8 +127,8 @@
                                                             {{ tableData.indexOf(item) +1 }}
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
-                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editAccountType(item, bank_account.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteAccountType(item, bank_account.indexOf(item))" ><i class="fa fa-trash"></i></a>  
+                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editCashIncentiveCountry(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteCashIncentiveCountry(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>  
                                                         </template>
                                                         </v-data-table>
                                                     </div>
@@ -137,6 +137,72 @@
                                             </v-col>
                                             
                                         </v-row>
+                                        <!-- edit-modal -->
+                                        <v-row justify="center">
+                                            <v-dialog
+                                            v-model="dialog"
+                                            persistent
+                                            max-width="500px"
+                                            >
+                                            
+                                            <v-card>
+                                                
+                                                <v-card-title class="modal-card-title">
+                                                <h6 class="font-weight-bold modal-h4 text-center">Edit Cash Incentive Country</h6>
+                                                </v-card-title>
+                                               
+                                                <v-card-text class="card-padding">
+                                                <v-container>
+                                                    <v-row>
+                                                        <v-col cols="12">
+                                                            <v-select v-model="fieldsEdit.country" :options="country" label="cnt_name" :reduce="cnt_name=>cnt_name.cnt_id" placeholder="Select Country">
+                                                                <template slot="option.cnt_id" slot-scope="option">
+                                                                <div style="display: flex; align-items: baseline">
+                                                                    <p>{{ option.cnt_name }}</p>
+                                                                </div>
+                                                                </template>
+                                                            </v-select>
+                                                        </v-col>
+                                                        <v-col
+                                                            cols="12"
+                                                            sm="12"
+                                                            md="12"
+                                                        >
+                                                            <v-text-field
+                                                            v-model="fieldsEdit.percentage"
+                                                            placeholder="Enter Incentive Percantige"
+                                                            label="Incentive Percantige"
+                                                            class="v-text-custom-font"
+                                                            
+                                                            ></v-text-field>
+                                                        </v-col>
+                                                        
+                                                        
+                                                    </v-row>
+                                                </v-container>
+                                                <small class="required-indicator-color">*indicates required field</small>
+                                                </v-card-text>
+                                                <v-card-actions>
+                                                <v-spacer></v-spacer>
+                                                <v-btn
+                                                    color="blue darken-1"
+                                                    text
+                                                    @click="dialog = false"
+                                                >
+                                                    Close
+                                                </v-btn>
+                                                <v-btn
+                                                    color="blue darken-1"
+                                                    text
+                                                    @click="update()"
+                                                >
+                                                    Update
+                                                </v-btn>
+                                                </v-card-actions>
+                                            </v-card>
+                                            </v-dialog>
+                                        </v-row>
+                                        <!-- edit-modal -->
                                         
                                         
                                 <!-- </v-container> -->
@@ -196,17 +262,17 @@
                     
                 </div>
                 <!-- delete modal -->
-                <!-- <v-dialog v-model="dialogDelete" max-width="500px">
+                <v-dialog v-model="dialogDelete" max-width="500px">
                     <v-card>
-                        <v-card-title class="text-h5">Are you sure you want to delete {{fieldsEdit.acc_type_name}}?</v-card-title>
+                        <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fieldsEdit.country}}?</v-card-title>
                         <v-card-actions>
                         <v-spacer></v-spacer>
-                        <v-btn color="blue darken-1" text @click="closeDelete">Cancel</v-btn>
+                        <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
                         <v-btn color="blue darken-1" text @click="deleteConfirm">OK</v-btn>
                         <v-spacer></v-spacer>
                         </v-card-actions>
                     </v-card>
-                </v-dialog> -->
+                </v-dialog>
                 <!-- delete modal -->
                 <!-- modal -->
                     <!-- <div class="modal fade apps-modal" id="editModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
@@ -240,18 +306,20 @@
 
 <script>
 export default {
-    name: "BankType",
+    name: "CashIncentiveCountry",
     data() {
         return {
             filterCountryInput: '',
             filterIncentiveInput: '',
             dialogDelete: false,
+            dialog :false,
             fields:{
                 country:'',
                 percentage:''
             },
             fieldsEdit:{
-                acc_type_name:"",
+                country:'',
+                percentage:'',
                 id:""
             },
             search:"",
@@ -335,11 +403,65 @@ export default {
                 console.log(e)
             }
         },
-        deleteTel(id){
+        editCashIncentiveCountry(data, k){
+            // console.log(data);
+            this.fieldsEdit.country = data.country.cnt_id;
+            this.fieldsEdit.percentage = data.insentive_percentage;
+            this.fieldsEdit.id = data.id;
+            this.fieldsEdit.index = k;
+            // $("#editModal").modal('show');
+            this.dialog = true;
+        },
+        update(){
+            
             try{
-                axios.delete(`/api/tel/${id}`)
-                .then(res=>this.fetchAll())
-            }catch(e){
+                axios.patch('/commercial/setup/cash_incentive_country/'+this.fieldsEdit.id, this.fieldsEdit)
+               
+                .then(response => {
+                        // console.log(response.data);
+                        if(response.data.type === 'success'){
+                            var k = this.fieldsEdit.index;
+                            // console.log(this.filteredData[k]);
+                            this.filteredData[k].country.cnt_id = response.data.value[0].country.cnt_id;
+                            this.filteredData[k].country.cnt_name = response.data.value[0].country.cnt_name;
+                            this.filteredData[k].insentive_percentage = response.data.value[0].insentive_percentage;
+                            this.fieldsEdit={
+                                country:'',
+                                percentage:'',
+                                id:""
+                            };
+                            this.dialog = false;
+                        }
+                        
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        deleteCashIncentiveCountry(data, k){
+
+            this.dialogDelete = true
+            this.fieldsEdit.id = data.id;
+            this.fieldsEdit.country = data.country.cnt_name;
+            this.fieldsEdit.index = k;
+        },
+        
+        
+        deleteConfirm(){
+            try{
+                axios.delete('/commercial/setup/cash_incentive_country/'+this.fieldsEdit.id)
+               
+                .then(response => {
+                        if(response.data.type === 'success'){
+                            var k = this.fieldsEdit.index;
+                            this.filteredData.splice(k, 1);
+                             this.dialogDelete = false;
+                        }
+                        
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
                 console.log(e)
             }
         }

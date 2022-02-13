@@ -105,7 +105,44 @@ class CashIncentiveCountryController extends Controller
      */
     public function update(Request $request, CashIncentiveCountry $cashIncentiveCountry)
     {
-        //
+        // dd($request->all());
+        $validator= Validator::make($request->all(),[
+            'country' => 'required',
+            'percentage' => 'required|numeric'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+
+        }
+        $data['type'] = 'error';
+        try {
+            $cash_incentive_country = CashIncentiveCountry::find($request->id);
+            $cash_incentive_country->country_id = $request->country;
+            $cash_incentive_country->insentive_percentage = $request->percentage;
+            $cash_incentive_country->updated_by = auth()->user()->id;
+            $cash_incentive_country->save();
+            $id = $request->id;
+            $this->logFileWrite("Cash Incentive Country Updated", $id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            $cashIncentiveCountry = CashIncentiveCountry::with(['country'])->where('id',$request->id)->get();
+            $data['value'] = $cashIncentiveCountry;
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = $e->errorInfo[2];
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            
+            return response($data);
+        }
     }
 
     /**
@@ -116,6 +153,16 @@ class CashIncentiveCountryController extends Controller
      */
     public function destroy(CashIncentiveCountry $cashIncentiveCountry)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $cash_incentive_country = CashIncentiveCountry::findOrFail($cashIncentiveCountry->id);
+            $cash_incentive_country->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

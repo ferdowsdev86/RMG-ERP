@@ -162,6 +162,16 @@ class PassbookVolumeController extends Controller
      */
     public function destroy(PassbookVolume $passbookVolume)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $pass_book_volume = PassbookVolume::findOrFail($passbookVolume->id);
+            $pass_book_volume->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

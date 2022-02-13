@@ -150,6 +150,16 @@ class ExportHubNameController extends Controller
      */
     public function destroy(ExportHubName $exportHubName)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $export_hub_name = ExportHubName::findOrFail($exportHubName->id);
+            $export_hub_name->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

@@ -153,6 +153,16 @@ class InsuranceCompanyNameController extends Controller
      */
     public function destroy(InsuranceCompanyName $insuranceCompanyName)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $insurance_company_name = InsuranceCompanyName::findOrFail($insuranceCompanyName->id);
+            $insurance_company_name->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

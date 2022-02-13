@@ -149,6 +149,16 @@ class LcPaymentTypeController extends Controller
      */
     public function destroy(LcPaymentType $lcPaymentType)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $lc_payment_type = LcPaymentType::findOrFail($lcPaymentType->id);
+            $lc_payment_type->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

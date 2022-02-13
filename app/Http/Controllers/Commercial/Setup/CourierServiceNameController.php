@@ -154,6 +154,16 @@ class CourierServiceNameController extends Controller
      */
     public function destroy(CourierServiceName $courierServiceName)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $courier_service_name = CourierServiceName::findOrFail($courierServiceName->id);
+            $courier_service_name->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

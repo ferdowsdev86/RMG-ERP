@@ -9,11 +9,8 @@
     }
     .view:hover, .view:hover{
       color: #ccc !important;
-      
     }
-    .grid_view{
-
-    }
+    
     .view i{
       font-size: 25px;
       border: 1px solid #000;

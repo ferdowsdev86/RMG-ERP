@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class ExportHubName extends Model
 {
-	protected $table = '';
+	protected $table = 'mbmcomm.setup_export_hub_name';
 	protected $primaryKey = 'id';
-    protected $guarded = [];
+    protected $fillable = ['hub_name'];
 
     protected $dates = [
         'created_at', 'updated_at'

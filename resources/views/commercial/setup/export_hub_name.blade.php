@@ -1,5 +1,5 @@
 @extends('commercial.layout')
-@section('title', 'Btb From Date')
+@section('title', 'Export Hub Name')
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <export-hub-name/>
+        <export-hub-name :dbdata="{{ json_encode($export_hub_name) }}"/>
 
     </div>
 </div>

@@ -15,7 +15,8 @@ class CurrencyController extends Controller
      */
     public function index()
     {
-        return view('commercial.setup.currency');
+        $currency = Currency::orderBy('id', 'desc')->get();
+        return view('commercial.setup.currency',compact('currency'));
     }
 
     /**
@@ -60,6 +61,7 @@ class CurrencyController extends Controller
             $this->logFileWrite("Currency Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $data['value'] = $currency;
             return response($data);
         } catch (\Exception $e) {
             $errorCode = $e->errorInfo[1];
@@ -103,7 +105,43 @@ class CurrencyController extends Controller
      */
     public function update(Request $request, Currency $currency)
     {
-        //
+        $validator= Validator::make($request->all(),[
+            'name' =>'required',
+            'symbol' =>'required'
+    	]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+
+        }
+        $data['type'] = 'error';
+        try {
+            
+            $currency = Currency::find($request->id);
+            $currency->currency_name = $request->name;
+            $currency->currency_symbol = $request->symbol;
+            $currency->updated_by = auth()->user()->id;
+            $currency->save();
+            $id = $request->id;
+            $this->logFileWrite("Currency Updated", $id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            $data['value'] = $currency;
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = $e->errorInfo[2];
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            
+            return response($data);
+        }
     }
 
     /**
@@ -114,6 +152,16 @@ class CurrencyController extends Controller
      */
     public function destroy(Currency $currency)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $currency = Currency::findOrFail($currency->id);
+            $currency->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

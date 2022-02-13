@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <cash-incentive-country :country="{{ json_encode($country) }}">
+        <cash-incentive-country :country="{{ json_encode($country) }}" :dbdata="{{ json_encode($cashIncentiveCountry) }}">
         <cash-incentive-country />
 
     </div>

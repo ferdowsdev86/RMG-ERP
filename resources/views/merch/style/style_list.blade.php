@@ -138,13 +138,13 @@
 $(document).ready(function(){ 
     var searchable = [2,3,4,5,6,7,8];
     // var selectable = [5];
-    var exportColName = ['Image','Product Type','Style Reference 1', 'Season', 'Buyer','Brand','Style Reference 2'];
+    var exportColName = ['Sl','Image','Product Type','Style Reference 1', 'Season', 'Buyer','Brand','Style Reference 2','Sewing SMV','FOB','Local Agent'];
     // var dropdownList = {
 
     //     '5' :[@foreach($buyerList as $e) <?php echo "\"$e\"," ?> @endforeach],
     //     //'5' :[@foreach($seasonList as $e) <?php echo "\"$e\"," ?> @endforeach]
     // };
-    var exportCol = [0,1,2,3,4,5,6,7,8];
+    var exportCol = [0,1,2,3,4,5,6,7,8,9,10];
     var dt = $('#example').DataTable({
         responsive: true,
           order: [], //reset auto order
@@ -181,23 +181,23 @@ $(document).ready(function(){
                   "action": allExport,
                   messageTop: ''
               }, 
-            //   {
-            //       extend: 'excel', 
-            //       className: 'btn btn-sm btn-warning',
-            //       title: 'Style list',
-            //       header: true,
-            //       footer: false,
-            //       exportOptions: {
-            //           columns: exportCol,
-            //           format: {
-            //               header: function ( data, columnIdx ) {
-            //                   return exportColName[columnIdx];
-            //               }
-            //           }
-            //       },
-            //       "action": allExport,
-            //       messageTop: ''
-            //   }, 
+              {
+                  extend: 'excel', 
+                  className: 'btn btn-sm btn-warning',
+                  title: 'Style list',
+                  header: true,
+                  footer: false,
+                  exportOptions: {
+                      columns: exportCol,
+                      format: {
+                          header: function ( data, columnIdx ) {
+                              return exportColName[columnIdx];
+                          }
+                      }
+                  },
+                  "action": allExport,
+                  messageTop: ''
+              }, 
               {
                   extend: 'pdf', 
                   className: 'btn btn-sm btn-primary', 

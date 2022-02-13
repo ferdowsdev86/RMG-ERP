@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Commercial\Setup;
 use App\Models\Commercial\Setup\LcType;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Validator;
 
 class LcTypeController extends Controller
 {
@@ -15,7 +16,8 @@ class LcTypeController extends Controller
      */
     public function index()
     {
-        return view('commercial.setup.lc_type');
+        $lc_type = LcType::orderBy('id', 'desc')->get();
+        return view('commercial.setup.lc_type',compact('lc_type'));
     }
 
     /**
@@ -36,7 +38,39 @@ class LcTypeController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validator= Validator::make($request->all(),[
+            'name' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+        }
+        $data['type'] = 'error';
+
+        try {
+            $lc_type = new LcType();
+            $lc_type->lc_type_name = $request->name;
+            $lc_type->created_by = auth()->user()->id;
+            $lc_type->save();
+            $last_id  = $lc_type->id;
+            $this->logFileWrite("LC Type Saved", $last_id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Created';
+            $data['value'] = $lc_type;
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = $e->errorInfo[2];
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            return response($data);
+        }
     }
 
     /**
@@ -70,7 +104,41 @@ class LcTypeController extends Controller
      */
     public function update(Request $request, LcType $lcType)
     {
-        //
+        $validator= Validator::make($request->all(),[
+            'name' =>'required'
+    	]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+
+        }
+        $data['type'] = 'error';
+        try {
+            
+            $lc_type = LcType::find($request->id);
+            $lc_type->lc_type_name = $request->name;
+            $lc_type->updated_by = auth()->user()->id;
+            $lc_type->save();
+            $id = $request->id;
+            $this->logFileWrite("Lc Type Updated", $id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            $data['value'] = $lc_type;
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = 'This Lc Type already exists, Please choose another';
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            
+            return response($data);
+        }
     }
 
     /**
@@ -81,6 +149,16 @@ class LcTypeController extends Controller
      */
     public function destroy(LcType $lcType)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $lc_type = LcType::findOrFail($lcType->id);
+            $lc_type->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

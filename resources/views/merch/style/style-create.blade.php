@@ -4,89 +4,130 @@
 @push('css')
 
 <style>
-  .ui-autocomplete {
-    position: absolute;
-    z-index: 2150000000 !important;
-    cursor: default;
-    border: 2px solid #ccc;
-    padding: 5px 0;
-    border-radius: 2px;
-}
-.close-button {
-    position: absolute;
-    z-index: 100;
-    right: 5px;
-    border: none;
-    padding: 4px 6px;
-    color: #fff;
-    font-size: 13px;
-    top: -10px;
-    background: rgb(8 155 171);
-    border-radius: 50%;
-    font-weight: 500;
-}
-.opr-item{
-    border: 1px solid #d1d1d1;
-    margin: 3px;
-}
+    .ui-autocomplete {
+        position: absolute;
+        z-index: 2150000000 !important;
+        cursor: default;
+        border: 2px solid #ccc;
+        padding: 5px 0;
+        border-radius: 2px;
+    }
+
+    .close-button {
+        position: absolute;
+        z-index: 100;
+        right: 5px;
+        border: none;
+        padding: 4px 6px;
+        color: #fff;
+        font-size: 13px;
+        top: -10px;
+        background: rgb(8 155 171);
+        border-radius: 50%;
+        font-weight: 500;
+    }
+
+    .opr-item {
+        border: 1px solid #d1d1d1;
+        margin: 3px;
+    }
 
 
-@media only screen and (max-width: 767px) {
+    @media only screen and (max-width: 767px) {
 
-    .modal{margin-top: 45px;}
-    .checkbox label input[type=checkbox].ace+.lbl, .radio label input[type=radio].ace+.lbl{margin-left: 10px;}
-    input[type=checkbox].ace+.lbl, input[type=radio].ace+.lbl{ margin-left: 10px; }
+        .modal {
+            margin-top: 45px;
+        }
 
-}
-@media only screen and (max-width: 480px) {
+        .checkbox label input[type=checkbox].ace+.lbl,
+        .radio label input[type=radio].ace+.lbl {
+            margin-left: 10px;
+        }
 
-    .modal{margin-top: 85px;}
-    .checkbox label input[type=checkbox].ace+.lbl, .radio label input[type=radio].ace+.lbl{margin-left: 10px;}
-    input[type=checkbox].ace+.lbl, input[type=radio].ace+.lbl{margin-left: 10px;}
-    .modalDiv .col-xs-8 {width: 100% !important; padding-top: 10px;}
-    .modalDiv .col-xs-4 {padding-left: 0px;}
+        input[type=checkbox].ace+.lbl,
+        input[type=radio].ace+.lbl {
+            margin-left: 10px;
+        }
 
-}
+    }
 
-.slide_upload {
-    width: auto;
-    height: 100px;
-    position: relative;
-    cursor: pointer;
-    background: #eee;
-    border: 1px solid rgb(8 155 171);
-    border-radius: 5px;
-    overflow: hidden;
-}
-.slide_upload img {
-    width: 100%;
-    padding: 2px;
-    object-fit: cover;
-}
-.slide_upload::before{content: "+";position: absolute;top: 50%;color: rgb(8 155 171);left: 50%;font-size: 52px;margin-left: -17px;margin-top: -37px;}
+    @media only screen and (max-width: 480px) {
 
-  span.toggle-handle.btn.btn-light {
-      width: 44px !important;
-  }
+        .modal {
+            margin-top: 85px;
+        }
 
+        .checkbox label input[type=checkbox].ace+.lbl,
+        .radio label input[type=radio].ace+.lbl {
+            margin-left: 10px;
+        }
+
+        input[type=checkbox].ace+.lbl,
+        input[type=radio].ace+.lbl {
+            margin-left: 10px;
+        }
+
+        .modalDiv .col-xs-8 {
+            width: 100% !important;
+            padding-top: 10px;
+        }
+
+        .modalDiv .col-xs-4 {
+            padding-left: 0px;
+        }
+
+    }
+
+    .slide_upload {
+        width: auto;
+        height: 100px;
+        position: relative;
+        cursor: pointer;
+        background: #eee;
+        border: 1px solid rgb(8 155 171);
+        border-radius: 5px;
+        overflow: hidden;
+    }
+
+    .slide_upload img {
+        width: 100%;
+        padding: 2px;
+        object-fit: cover;
+    }
+
+    .slide_upload::before {
+        content: "+";
+        position: absolute;
+        top: 50%;
+        color: rgb(8 155 171);
+        left: 50%;
+        font-size: 52px;
+        margin-left: -17px;
+        margin-top: -37px;
+    }
+
+    span.toggle-handle.btn.btn-light {
+        width: 44px !important;
+    }
 </style>
 @endpush
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
-          <ul class="breadcrumb">
-            <li>
-                <i class="ace-icon fa fa-home home-icon"></i>
-                <a href="#">Merchandising</a>
-            </li>
-            <li>
-                <a href="#">Style</a>
-            </li>
-            <li class="active">Style Create</li>
-            <li class="top-nav-btn">
-                <a class="btn btn-sm btn-primary" href="{{ url('merch/style/style_list') }}"><i class="las la-list"></i></a>
-            </li>
-          </ul><!-- /.breadcrumb -->
+            <ul class="breadcrumb">
+                <li>
+                    <i class="ace-icon fa fa-home home-icon"></i>
+                    <a href="#">Merchandising</a>
+                </li>
+                <li>
+                    <a href="#">Style</a>
+                </li>
+                <li class="active">Style Create</li>
+                <li class="top-nav-btn">
+                    <a class="btn btn-sm btn-primary" href="{{ url('merch/style/style_list') }}"><i
+                            class="las la-list"></i></a>
+                </li>
+            </ul><!-- /.breadcrumb -->
 
         </div>
         @include('inc/message')
@@ -95,189 +136,238 @@
 
                 <div class="style_section">
                     {{ Form::open(["url" => "merch/style/style_store", "class"=>"form-horizontal", "files"=>true]) }}
-                        <div class="row">
-                            <div class="col-sm-6">
-                                <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development" required="required" readonly>
-                                <!-- <span style="color: green">* Buyer Agent</span> -->
-                                <div class="row mt-3">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development"
+                                required="required" readonly>
+                            <!-- <span style="color: green">* Buyer Agent</span> -->
+                            <div class="row mt-3">
 
-                                    <div class="col-sm-6" id="buyerSection">
+                                <div class="col-sm-6" id="buyerSection">
 
-                                        @php
-                                        if (request()->bNewId) {
-                                            $bNewId = request()->bNewId;
-                                        }
-                                        @endphp
-                                        <div class="form-group has-float-label select-search-group has-required">
-                                            {{ Form::select('b_id', $buyer, isset($bNewId)?$bNewId:null, ['placeholder'=>'Select Buyer', 'class'=> 'col-xs-12 form-control', 'id'=>"b_id", 'required' => 'required']) }}
-                                            <label for="b_id" >Buyer </label>
-
-                                        </div>
-                                        
-                                        {{-- <div class="form-group has-float-label select-search-group  ">
-                                             <input type="text" id="localAgent" name="localAgent" value="" readonly="readonly" class="form-control">
-
-                                            <label for="mr_brand_br_id" >Local Agent </label>
-                                        </div> --}}
-
-                                        <div class="form-group has-float-label select-search-group  ">
-                                            {{ Form::select('agent_id', $agents,null, ['placeholder'=>'Select Agents', 'class'=> 'col-xs-12 form-control', 'id'=>"agent_id"]) }}
-
-                                           <label for="agent_id" >Local Agent </label>
-                                       </div>
-
-                                         <div class="form-group has-float-label select-search-group has-required">
-
-                                            {{ Form::select('mr_brand_br_id', $brand, null, ['id'=> 'mr_brand_br_id', 'placeholder' => 'Select Brand', 'required' => 'required']) }}
-                                            <label for="mr_brand_br_id" >Brand</label>
-                                        </div>
-
-                                        <div class="form-group has-float-label select-search-group">
-
-                                            {{ Form::select('prd_type_id', $productType, null, ['placeholder'=>'Select Product Type', 'class'=> 'col-xs-12  form-control', 'id'=>'prd_type_id', 'required' => 'required']) }}
-                                            <label for="prd_type_id" > Product Type  </label>
-                                        </div>
-
-                                    
-
-                                        <div class="form-group has-float-label select-search-group">
-                                            {{ Form::select('gmt_id', $garmentsType, null, ['placeholder'=>'Please Select Garments Type', 'id'=>'gmt_id', 'class'=> 'form-control', 'required' => 'required']) }}
-                                            <label for="gmt_id" > Garments Type  </label>
-                                           @hasanyrole("Super Admin|merchandiser")
-                                                <div class="col-sm-1 col-xs-1" style="padding-left: 0px;position: absolute;z-index: 10;top: 3px;right: -10px;">
-                                                <button class="addart btn btn-sm btn-primary" style=" padding-bottom: 2px; padding-right: 0px; padding-left: 1px; display: none;" data-toggle="modal" data-target="#new_garments_type" id="new_garments_type_btn_id" type="button"><i class="fa fa-plus"></i></button>
-                                            </div>
-                                            @endhasanyrole
-                                        </div>
-
-                                        <div class="form-group has-float-label">
-                                            <label for="se_id"> Season  </label>
-
-                                              <div class="row">
-                                                  <div class="col-sm-9">
-                                                    {{ Form::select('se_id', [], null, ['placeholder'=>'Please Select season', 'id'=>'se_id', 'class'=> 'form-control col-xs-12 ', 'required' => 'required']) }}
-                                                </div>
-
-                                                <div class="col-sm-3 pl-0">
-                                                    <input type="year" class=" form-control" id="year" name="stl_year" placeholder="{{ date('Y') }}" required="required" value="{{ date('Y') }}"  autocomplete="off" onClick="this.select()">
-                                                    <label for="year"> Year </label>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="form-group has-float-label select-search-group has-required">
-                                            @php $gender = ['Male'=>'Male','Female'=>'Female']; @endphp
-                                            {{ Form::select('gender', $gender, null, ['placeholder'=>'Please Select Gender', 'id'=>'gender', 'class'=> 'form-control col-xs-12 ', 'required' => 'required']) }}
-                                            <label for="gender"> Gender  </label>
-
-                                        </div>
-
-                                        <div class="form-group">
-                                            <button style="width: 100px;" class="btn btn-success" type="submit">
-                                                Save  &nbsp;
-                                            </button>
-                                        </div>
-
+                                    @php
+                                    if (request()->bNewId) {
+                                    $bNewId = request()->bNewId;
+                                    }
+                                    @endphp
+                                    <div class="form-group has-float-label select-search-group has-required">
+                                        {{ Form::select('b_id', $buyer, isset($bNewId)?$bNewId:null,
+                                        ['placeholder'=>'Select Buyer', 'class'=> 'col-xs-12 form-control',
+                                        'id'=>"b_id", 'required' => 'required']) }}
+                                        <label for="b_id">Buyer </label>
 
                                     </div>
 
-                                    <div class="col-sm-6">
-                                        <div class="form-group has-float-label " id="style-form">
-                                            <input type="text" id="stl_no" name="stl_no" placeholder="Style Reference 1" class="col-xs-12 form-control" autocomplete="off" />
-                                            <label for="stl_no" > Style Reference 1 </label>
-                                        </div>
-                                        <div class="form-group">
-                                            <span id="error_stl_no"></span>
-                                        </div>
+                                    {{-- <div class="form-group has-float-label select-search-group  ">
+                                        <input type="text" id="localAgent" name="localAgent" value=""
+                                            readonly="readonly" class="form-control">
 
-                                        <div class="form-group has-float-label ">
-                                            <input type="text" id="stl_product_name" name="stl_product_name" placeholder="Style Reference 2" autocomplete="off" class=" form-control"  />
-                                            <label for="stl_product_name" > Style Reference 2</label>
-                                        </div>
+                                        <label for="mr_brand_br_id">Local Agent </label>
+                                    </div> --}}
 
-                                        <div class="form-group has-float-label">
-                                            <input type="text" id="stl_smv" name="stl_smv" placeholder="Enter Value" class=" form-control" autocomplete="off" required="number" required-allowing="float"/>
-                                            <label for="stl_smv" > Sewing SMV </label>
-                                        </div>
+                                    <div class="form-group has-float-label select-search-group  ">
+                                        {{ Form::select('agent_id', $agents,null, ['placeholder'=>'Select Agents',
+                                        'class'=> 'col-xs-12 form-control', 'id'=>"agent_id"]) }}
 
-
-                                        <div class="form-group has-float-label ">
-                                            <textarea name="stl_description" id="stl_description" placeholder="Enter Style Description"  class="form-control" ></textarea>
-                                            <label for="stl_description" > Description</label>
-                                        </div>
-
-                                        <div class="form-group has-float-label select-search-group">
-                                            {{ Form::select('mr_sample_style[]', $sampleType, null, ['id'=>'mr_sample_style', 'class'=> 'form-control ','multiple']) }}
-                                            <label for="mr_sample_style"> Sample Type  </label>
-                                        </div>
-
-                                                                                
-
-                                   <div class="form-group file-zone ">
-
-                                        <label> Techpack Upload </label>
-                                        <input type="file" name="techpack" id="techpack" data-validation="mime size" data-validation-allowing="docx, doc, pdf, jpg, png, jpeg" data-validation-max-size="1M"
-                                        data-validation-error-msg-size="You can not upload file larger than 1MB" data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
-                                        <span id="upload_error" class="red" style="display: none; font-size: 14px;">You can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(<1 MB).</span>
-
-                                    </div> 
-
+                                        <label for="agent_id">Local Agent </label>
                                     </div>
-                                    <div class="col-sm-12">
+
+                                    <div class="form-group has-float-label select-search-group has-required">
+
+                                        {{ Form::select('mr_brand_br_id', $brand, null, ['id'=> 'mr_brand_br_id',
+                                        'placeholder' => 'Select Brand', 'required' => 'required']) }}
+                                        <label for="mr_brand_br_id">Brand</label>
+                                    </div>
+
+                                    <div class="form-group has-float-label select-search-group">
+
+                                        {{ Form::select('prd_type_id', $productType, null, ['placeholder'=>'Select
+                                        Product Type', 'class'=> 'col-xs-12 form-control', 'id'=>'prd_type_id',
+                                        'required' => 'required']) }}
+                                        <label for="prd_type_id"> Product Type </label>
+                                    </div>
 
 
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-sm-6 ">
-                                <label> Image  </label>
-                                <div class="image-block mb-3">
-                                    <div class="row" id="multi-image-div" style="padding:0;">
-                                        <div class="col-sm-3 multi-image">
-                                            <label class="slide_upload" for="file_image_0">
-                                                <img id="imagepreview_0" src='{{asset('assets/files/style/placeholder.png')}}'>
-                                            </label>
-                                            <input type="file" class="multi-image-input" id="file_image_0" name="style_img_n" onchange="readURL(this,this.id)" style="display:none">
-                                            <input type="hidden" class="setfile" name="style_img" value="/assets/files/style/placeholder.png">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="core-selecting-area">
-                                    <div class="form-group">
-                                        <button type="button" class="btn btn-primary btn-sm" id="operationModalId" data-toggle="modal" data-target="#operationModal" style="width:145px;border-radius: 5px;">Select Operation</button>
-                                        <div  id="show_selected_operations" class="mb-3" >
-                                        </div>
-                                    </div>
-                                    <div class="form-group has-float-label  wash" style="display:none;">
-                                        <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" id="washTypeModalId" data-target="#washTypeSelectModal" style="border-radius: 5px;">Select Wash Type</button>
+
+                                    <div class="form-group has-float-label select-search-group">
+                                        {{ Form::select('gmt_id', $garmentsType, null, ['placeholder'=>'Please Select
+                                        Garments Type', 'id'=>'gmt_id', 'class'=> 'form-control', 'required' =>
+                                        'required']) }}
+                                        <label for="gmt_id"> Garments Type </label>
                                         @hasanyrole("Super Admin|merchandiser")
-                                            <a href="{{ url('merch/setup/wash_type') }}" class="btn btn-sm btn-info" target="_blank"><i class="fa fa-plus"></i></a>
+                                        <div class="col-sm-1 col-xs-1"
+                                            style="padding-left: 0px;position: absolute;z-index: 10;top: 3px;right: -10px;">
+                                            <button class="addart btn btn-sm btn-primary"
+                                                style=" padding-bottom: 2px; padding-right: 0px; padding-left: 1px; display: none;"
+                                                data-toggle="modal" data-target="#new_garments_type"
+                                                id="new_garments_type_btn_id" type="button"><i
+                                                    class="fa fa-plus"></i></button>
+                                        </div>
                                         @endhasanyrole
                                     </div>
-                                    <div  id="show_selected_wash_type" class="mb-3"></div>
 
-                                    <div class="form-group mb-3">
-                                        <button type="button" class="btn btn-primary btn-sm" id="specialMachineModalId" data-toggle="modal" data-target="#specialMachineModal" style="width:145px;border-radius: 5px;">Special Machine</button>
+                                    <div class="form-group has-float-label">
+                                        <label for="se_id"> Season </label>
+
+                                        <div class="row">
+                                            <div class="col-sm-9">
+                                                {{ Form::select('se_id', [], null, ['placeholder'=>'Please Select
+                                                season', 'id'=>'se_id', 'class'=> 'form-control col-xs-12 ', 'required'
+                                                => 'required']) }}
+                                            </div>
+
+                                            <div class="col-sm-3 pl-0">
+                                                <input type="year" class=" form-control" id="year" name="stl_year"
+                                                    placeholder="{{ date('Y') }}" required="required"
+                                                    value="{{ date('Y') }}" autocomplete="off" onClick="this.select()">
+                                                <label for="year"> Year </label>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div  id="show_selected_machines" class="mb-3"></div>
-                                    <div class="form-group " >
-                                            <button type="button" class="btn btn-primary btn-sm"  data-toggle="modal" id="sizeGroupModalId" data-target="#sizeGroupModal" style="border-radius: 5px;">Select Size Group</button>
-                                            @hasanyrole("Super Admin|merchandiser")
-                                                <a id="size-group-buyer" href="{{ url('/merch/setup/productsize?buyer=&&p_type=')}}" target="_blank" class="addart btn btn-sm btn-info" ><i class="fa fa-plus"></i></a>
-                                            @endhasanyrole
+
+                                    <div class="form-group has-float-label select-search-group has-required">
+                                        @php $gender = ['Male'=>'Male','Female'=>'Female']; @endphp
+                                        {{ Form::select('gender', $gender, null, ['placeholder'=>'Please Select Gender',
+                                        'id'=>'gender', 'class'=> 'form-control col-xs-12 ', 'required' => 'required'])
+                                        }}
+                                        <label for="gender"> Gender </label>
+
                                     </div>
-                                    <div  id="show_selected_size_group" ></div>
+
+                                    <div class="form-group">
+                                        <button style="width: 100px;" class="btn btn-success" type="submit">
+                                            Save &nbsp;
+                                        </button>
+                                    </div>
+
+
+                                </div>
+
+                                <div class="col-sm-6">
+                                    <div class="form-group has-float-label " id="style-form">
+                                        <input type="text" id="stl_no" name="stl_no" placeholder="Style Reference 1"
+                                            class="col-xs-12 form-control" autocomplete="off" />
+                                        <label for="stl_no"> Style Reference 1 </label>
+                                    </div>
+                                    <div class="form-group">
+                                        <span id="error_stl_no"></span>
+                                    </div>
+                                    <div class="form-group">
+                                        <span id="error_stl_max_character"></span>
+                                    </div>
+
+                                    <div class="form-group has-float-label ">
+                                        <input type="text" id="stl_product_name" name="stl_product_name"
+                                            placeholder="Style Reference 2" autocomplete="off" class=" form-control" />
+                                        <label for="stl_product_name"> Style Reference 2</label>
+                                    </div>
+
+                                    <div class="form-group has-float-label">
+                                        <input type="text" id="stl_smv" name="stl_smv" placeholder="Enter Value"
+                                            class=" form-control" autocomplete="off" required="number"
+                                            required-allowing="float" />
+                                        <label for="stl_smv"> Sewing SMV </label>
+                                    </div>
+
+
+                                    <div class="form-group has-float-label ">
+                                        <textarea name="stl_description" id="stl_description"
+                                            placeholder="Enter Style Description" class="form-control"></textarea>
+                                        <label for="stl_description"> Description</label>
+                                    </div>
+
+                                    <div class="form-group has-float-label select-search-group">
+                                        {{ Form::select('mr_sample_style[]', $sampleType, null,
+                                        ['id'=>'mr_sample_style', 'class'=> 'form-control ','multiple']) }}
+                                        <label for="mr_sample_style"> Sample Type </label>
+                                    </div>
 
 
 
+                                    <div class="form-group file-zone ">
+
+                                        <label> Techpack Upload </label>
+                                        <input type="file" name="techpack" id="techpack" data-validation="mime size"
+                                            data-validation-allowing="docx, doc, pdf, jpg, png, jpeg"
+                                            data-validation-max-size="1M"
+                                            data-validation-error-msg-size="You can not upload file larger than 1MB"
+                                            data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
+                                        <span id="upload_error" class="red" style="display: none; font-size: 14px;">You
+                                            can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(
+                                            <1 MB).</span>
+
+                                    </div>
+
+                                </div>
+                                <div class="col-sm-12">
 
 
                                 </div>
                             </div>
-
-
-
                         </div>
+                        <div class="col-sm-6 ">
+                            <label> Image </label>
+                            <div class="image-block mb-3">
+                                <div class="row" id="multi-image-div" style="padding:0;">
+                                    <div class="col-sm-3 multi-image">
+                                        <label class="slide_upload" for="file_image_0">
+                                            <img id="imagepreview_0" src='{{asset('
+                                                assets/files/style/placeholder.png')}}'>
+                                        </label>
+                                        <input type="file" class="multi-image-input" id="file_image_0"
+                                            name="style_img_n" onchange="readURL(this,this.id)" style="display:none">
+                                        <input type="hidden" class="setfile" name="style_img"
+                                            value="/assets/files/style/placeholder.png">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="core-selecting-area">
+                                <div class="form-group">
+                                    <button type="button" class="btn btn-primary btn-sm" id="operationModalId"
+                                        data-toggle="modal" data-target="#operationModal"
+                                        style="width:145px;border-radius: 5px;">Select Operation</button>
+                                    <div id="show_selected_operations" class="mb-3">
+                                    </div>
+                                </div>
+                                <div class="form-group has-float-label  wash" style="display:none;">
+                                    <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
+                                        id="washTypeModalId" data-target="#washTypeSelectModal"
+                                        style="border-radius: 5px;">Select Wash Type</button>
+                                    @hasanyrole("Super Admin|merchandiser")
+                                    <a href="{{ url('merch/setup/wash_type') }}" class="btn btn-sm btn-info"
+                                        target="_blank"><i class="fa fa-plus"></i></a>
+                                    @endhasanyrole
+                                </div>
+                                <div id="show_selected_wash_type" class="mb-3"></div>
+
+                                <div class="form-group mb-3">
+                                    <button type="button" class="btn btn-primary btn-sm" id="specialMachineModalId"
+                                        data-toggle="modal" data-target="#specialMachineModal"
+                                        style="width:145px;border-radius: 5px;">Special Machine</button>
+                                </div>
+                                <div id="show_selected_machines" class="mb-3"></div>
+                                <div class="form-group ">
+                                    <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
+                                        id="sizeGroupModalId" data-target="#sizeGroupModal"
+                                        style="border-radius: 5px;">Select Size Group</button>
+                                    @hasanyrole("Super Admin|merchandiser")
+                                    <a id="size-group-buyer" href="{{ url('/merch/setup/productsize?buyer=&&p_type=')}}"
+                                        target="_blank" class="addart btn btn-sm btn-info"><i
+                                            class="fa fa-plus"></i></a>
+                                    @endhasanyrole
+                                </div>
+                                <div id="show_selected_size_group"></div>
+
+
+
+
+
+                            </div>
+                        </div>
+
+
+
+                    </div>
 
                     {{ Form::close() }}
                 </div>
@@ -301,61 +391,71 @@
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="form-group col-sm-9">
-                            <label for="march_buyer_name" > Buyer Name </label>
+                            <label for="march_buyer_name"> Buyer Name </label>
                             <div class="col-sm-8">
-                                <input type="text" id="march_buyer_name" name="march_buyer_name" placeholder="Buyer name" class="col-xs-12 march_buyer_name" required="required length custom" required-length="1-50" />
+                                <input type="text" id="march_buyer_name" name="march_buyer_name"
+                                    placeholder="Buyer name" class="col-xs-12 march_buyer_name"
+                                    required="required length custom" required-length="1-50" />
                             </div>
                         </div>
                         <div class="form-group col-sm-9">
-                            <label for="march_buyer_short_name" > Buyer Short Name </label>
+                            <label for="march_buyer_short_name"> Buyer Short Name </label>
                             <div class="col-sm-8">
-                                <input type="text" id="march_buyer_short_name" name="march_buyer_short_name" placeholder="Buyer short name" class="col-xs-12 march_buyer_short_name" required="required length custom" required-length="1-50"/>
+                                <input type="text" id="march_buyer_short_name" name="march_buyer_short_name"
+                                    placeholder="Buyer short name" class="col-xs-12 march_buyer_short_name"
+                                    required="required length custom" required-length="1-50" />
                             </div>
                         </div>
                         <div class="form-group col-sm-9">
-                          <label for="action_type" > Country </label>
-                          <div class="col-sm-8">
-                              {{ Form::select('country', $country, null, ['placeholder'=>'Select Country','id'=>'country','class'=> 'col-xs-10 country', 'style'=>'width:100%', 'required' => 'required']) }}
-                          </div>
-                      </div>
+                            <label for="action_type"> Country </label>
+                            <div class="col-sm-8">
+                                {{ Form::select('country', $country, null, ['placeholder'=>'Select
+                                Country','id'=>'country','class'=> 'col-xs-10 country', 'style'=>'width:100%',
+                                'required' => 'required']) }}
+                            </div>
+                        </div>
 
-                      <div class="form-group col-sm-9">
-                        <label for="march_buyer_address" >  Address </label>
-                        <div class="col-sm-8">
-                          <textarea name="march_buyer_address" class="col-xs-12 march_buyer_address" id="march_buyer_address"  required="required length" required-length="0-128"></textarea>
-                      </div>
-                  </div>
-              </div>
+                        <div class="form-group col-sm-9">
+                            <label for="march_buyer_address"> Address </label>
+                            <div class="col-sm-8">
+                                <textarea name="march_buyer_address" class="col-xs-12 march_buyer_address"
+                                    id="march_buyer_address" required="required length"
+                                    required-length="0-128"></textarea>
+                            </div>
+                        </div>
+                    </div>
 
-              <div id="contactPersonData" class="col-sm-12">
-                <div class="form-group">
-                    <label class="col-sm-3 control-label no-padding-right" for="march_buyer_contact" > Contact Person </label>
-                    <div class="col-sm-8">
-                        <textarea name="march_buyer_contact[]" class="col-sm-8 march_buyer_contact"  required="required length" required-length="0-128" cl></textarea>
-                        <!--  <a href=""><h5>+ Add More</h5></a>-->
-                        <div class="form-group col-xs-3 col-sm-3">
-                            <button type="button" class="btn btn-sm btn-success AddBtn_bu">+</button>
-                            <button type="button" class="btn btn-sm btn-danger RemoveBtn_bu">-</button>
+                    <div id="contactPersonData" class="col-sm-12">
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label no-padding-right" for="march_buyer_contact"> Contact
+                                Person </label>
+                            <div class="col-sm-8">
+                                <textarea name="march_buyer_contact[]" class="col-sm-8 march_buyer_contact"
+                                    required="required length" required-length="0-128" cl></textarea>
+                                <!--  <a href=""><h5>+ Add More</h5></a>-->
+                                <div class="form-group col-xs-3 col-sm-3">
+                                    <button type="button" class="btn btn-sm btn-success AddBtn_bu">+</button>
+                                    <button type="button" class="btn btn-sm btn-danger RemoveBtn_bu">-</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
+
             </div>
+
+            <div class="modal-footer clearfix">
+                <div class="col-md-8">
+                    <button type="button btn-sm" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
+                    <button class="btn btn-info btn-sm size-add-modal" type="submit" id="buyer-add-modal">
+                        DONE
+                    </button>
+                </div>
+            </div>
+
+            {{ Form::close() }}
         </div>
-
     </div>
-
-    <div class="modal-footer clearfix">
-        <div class="col-md-8">
-            <button type="button btn-sm" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-            <button class="btn btn-info btn-sm size-add-modal" type="submit" id="buyer-add-modal" >
-               DONE
-           </button>
-       </div>
-   </div>
-
-   {{ Form::close() }}
-</div>
-</div>
 </div>
 
 <!-- Product Type -->
@@ -372,18 +472,20 @@
                 <div class="message"></div>
                 <div class="row">
                     <div class="form-group col-sm-9">
-                        <label for="prd_type_name" > Product Type </label>
+                        <label for="prd_type_name"> Product Type </label>
                         <div class="col-sm-8">
-                            <input type="text" name="prd_type_name" id="prd_type_name" placeholder="Product Type" class="form-control col-xs-12" required="required length custom" required-length="1-50"/>
+                            <input type="text" name="prd_type_name" id="prd_type_name" placeholder="Product Type"
+                                class="form-control col-xs-12" required="required length custom"
+                                required-length="1-50" />
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="modal-footer clearfix " >
+            <div class="modal-footer clearfix ">
                 <div class="col-md-8">
                     <button type="button btn-sm" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-                    <button class="btn btn-info btn-sm product_add" type="submit" id="product_add" >DONE</button>
+                    <button class="btn btn-info btn-sm product_add" type="submit" id="product_add">DONE</button>
                 </div>
             </div>
 
@@ -400,61 +502,62 @@
 
 
 <div class="modal right fade" id="operationModal" tabindex="-1" role="dialog" aria-labelledby="operationModal">
-  <div class="modal-dialog modal-lg right-modal-width" role="document" >
-    <div class="modal-content">
-      <div class="modal-header">
-        <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
-          <i class="las la-chevron-left"></i>
-        </a>
-        <h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="modal-content-result" id="operationModalBody"></div>
-        <button type="button" id="operationModalDone" class="btn btn-primary btn-sm">Done</button>
-      </div>
+    <div class="modal-dialog modal-lg right-modal-width" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
+                    data-original-title="Back to Report">
+                    <i class="las la-chevron-left"></i>
+                </a>
+                <h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-content-result" id="operationModalBody"></div>
+                <button type="button" id="operationModalDone" class="btn btn-primary btn-sm">Done</button>
+            </div>
 
+        </div>
     </div>
-  </div>
 </div>
 
 <!-- Select Operation  -->
 <div class="modal fade" id="specialMachineModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
-  <div class="modal-dialog modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title">Special Machine</h4>
-    </div>
-    <div class="modal-body" style="padding:0 15px">
-        <div class="row" style="padding: 20px;" id="specialMachineModalBody">
-        </div>
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Special Machine</h4>
+            </div>
+            <div class="modal-body" style="padding:0 15px">
+                <div class="row" style="padding: 20px;" id="specialMachineModalBody">
+                </div>
 
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
+                <button type="button" id="specialMachineModalDone" class="btn btn-primary btn-sm">Done</button>
+            </div>
+        </div>
     </div>
-    <div class="modal-footer">
-        <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-        <button type="button" id="specialMachineModalDone" class="btn btn-primary btn-sm">Done</button>
-    </div>
-</div>
-</div>
 </div>
 <!-- Select Wash Data  -->
 <div class="modal fade" id="washTypeSelectModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
-  <div class="modal-dialog modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title">Wash Type</h4>
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Wash Type</h4>
+            </div>
+            <div class="modal-body" style="padding:0 15px">
+                <div class="row" id="washTypeModalBody" style="padding: 20px;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
+                <button type="button" id="washTypeSelectModalDone" class="btn btn-primary btn-sm">Done</button>
+            </div>
+        </div>
     </div>
-    <div class="modal-body" style="padding:0 15px">
-        <div class="row" id="washTypeModalBody" style="padding: 20px;"></div>
-    </div>
-    <div class="modal-footer">
-        <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-        <button type="button" id="washTypeSelectModalDone" class="btn btn-primary btn-sm">Done</button>
-    </div>
-</div>
-</div>
 </div>
 
 @include('merch.modals.add_garment_type')
@@ -466,6 +569,9 @@
 <script type="text/javascript">
     var url = "{{ url('/') }}";
 //autocomplete placement script
+
+
+
 
 $(document).on('focus','.autocomplete_pla',function(){
     var type = $(this).data('type');
@@ -1382,6 +1488,7 @@ $(document).ready(function(){
                 data:{stl_no:stl, _token:_token},
                 success:function(result)
                 {
+                    console.log(result);
                     if(result === 'no'){
                      $('#error_stl_no').html('<label class="control-label status-label" for="inputSuccess">Style number available</label>');
                      $('#style-form').removeClass('has-error');
@@ -1396,6 +1503,30 @@ $(document).ready(function(){
         });
         }
     });
+
+    $('#stl_no').keyup(function(){
+        //
+        var Max_Length = 30;
+        var length = $("#stl_no").val().length;
+        if(length != '' && length != null){
+        
+            if (length > Max_Length) {
+                $('#error_stl_max_character').html('<label style="color:red;" class="control-label status-label" for="inputError">The max length of <b>'+Max_Length + '</b> characters is reached</label>');
+                $('#style-form').removeClass('has-success');
+                $('#style-form').addClass('has-error');
+            }else{
+                $('#error_stl_max_character').html('');
+                $('#style-form').removeClass('has-error');
+                $('#style-form').addClass('has-success');
+            }
+        }
+
+    });
+
+
+
+
+
 });
 </script>
 

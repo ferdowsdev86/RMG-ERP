@@ -49,7 +49,7 @@ class StyleController extends Controller
       // $data['local_agent']   = collect(sample_type_by_id())->pluck('local_agent','b_id');
       $data['agents'] = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
 
-      return view('merch/style/style-create', $data);
+      return view('merch.style.style-create', $data);
     }
 
    public function buyerAgent(Request $request){

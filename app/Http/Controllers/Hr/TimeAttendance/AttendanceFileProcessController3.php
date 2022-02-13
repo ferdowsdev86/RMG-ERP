@@ -14,7 +14,7 @@ use Carbon\Carbon;
 use DB, Validator, Input, FastExcel, File;
 use Illuminate\Http\Request;
 
-class AttendanceFileProcessController extends Controller
+class AttendanceFileProcessController3 extends Controller
 {
     public function importFile(Request $request)
     {   

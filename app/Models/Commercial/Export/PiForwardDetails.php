@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\Commercial;
+namespace App\Models\Commercial\Export;
 
 use Illuminate\Database\Eloquent\Model;
 

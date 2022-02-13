@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 use Collective\Html\HtmlFacade;
 use Validator, Auth, ACL, DB, DataTables,stdClass;
 
-class TeamQueryController extends Controller
+class TeamQueryController2 extends Controller
 {
     public function merchTeamQuery(Request $request)
     {

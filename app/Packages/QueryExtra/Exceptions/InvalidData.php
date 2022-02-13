@@ -4,7 +4,7 @@ namespace App\Packages\QueryExtra\Exceptions;
 
 use Exception;
 
-class InvalidKey extends Exception
+class InvalidData extends Exception
 {
     /**
      * Report the exception.

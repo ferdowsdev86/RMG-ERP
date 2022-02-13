@@ -14,6 +14,7 @@
                 </li>
                 <li class="active"> Currency </li>
             </ul><!-- /.breadcrumb --> 
+            
         </div>
         @include('inc/message')
         <currency :dbdata="{{ json_encode($currency) }}"/>

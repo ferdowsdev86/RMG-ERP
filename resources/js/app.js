@@ -26,7 +26,7 @@ import Popper from 'vue-popperjs';
 import 'vue-popperjs/dist/vue-popper.css';
 Vue.component('popper', Popper);
 import Vuetify from 'vuetify'
-import 'vuetify/dist/vuetify.min.css'
+// import 'vuetify/dist/vuetify.min.css'
 
 Vue.use(Vuetify)
 // import mixin from './plugins/mixin' 

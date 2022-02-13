@@ -17,7 +17,8 @@ class BankAccountTypeController extends Controller
     public function index()
     {
         //
-        return view('commercial.setup.bank_account_type');
+        $bank_account = BankAccountType::orderBy('id', 'desc')->get();
+        return view('commercial.setup.bank_account_type',compact('bank_account'));
     }
 
     /**
@@ -61,6 +62,7 @@ class BankAccountTypeController extends Controller
             $this->logFileWrite("Bank Account Type Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
+            $data['value'] = $bank_acc_type;
             return response($data);
         } catch (\Exception $e) {
             $errorCode = $e->errorInfo[1];
@@ -106,6 +108,41 @@ class BankAccountTypeController extends Controller
     public function update(Request $request, BankAccountType $bankAccountType)
     {
         //
+        $validator= Validator::make($request->all(),[
+            'acc_type_name' =>'required'
+    	]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['type'] = 'error';
+                $data['message']= $message;
+            }
+            return response($data);
+
+        }
+        $data['type'] = 'error';
+        try {
+            
+            $bank_acc_type = BankAccountType::find($request->id);
+            $bank_acc_type->acc_type_name = $request->acc_type_name;
+            $bank_acc_type->updated_by = auth()->user()->id;
+            $bank_acc_type->save();
+            $id = $request->id;
+            $this->logFileWrite("Bank Account Type Updated", $id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            $data['value'] = $bank_acc_type;
+            return response($data);
+        } catch (\Exception $e) {
+            $errorCode = $e->errorInfo[1];
+            if($errorCode == 1062){
+                $data['message'] = 'This account type already exists, Please choose another';
+              }else{
+                $data['message'] = $e->getMessage();
+              }
+            
+            return response($data);
+        }
     }
 
     /**
@@ -116,6 +153,22 @@ class BankAccountTypeController extends Controller
      */
     public function destroy(BankAccountType $bankAccountType)
     {
-        //
+        // 
+
+        $data['type'] = 'error';
+        try {
+            
+            $bank_acc_type = BankAccountType::findOrFail($bankAccountType->id);
+            
+            $bank_acc_type->delete();
+            
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            $data['value'] = $bank_acc_type;
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

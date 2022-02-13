@@ -204,13 +204,13 @@
         <div class="row">
         	<div class="col-12">
                 <div class="panel">
-                    <div class="panel-body" id="PrintArea">
+                <div class="panel-body" id="PrintArea">
                  <div class="col-sm-12 text-center page-header" style="margin-bottom: 15px;">
                 <h3 style="margin:4px 10px;text-align:center;font-weight:600">{{ $unit->hr_unit_name??'' }}</h3>
                 <h5 style="margin:4px 10px;text-align:center;font-weight:600">Order & Po Details</h5>
                 </div>
 
-        		<table class="table table-bordered" border="1">
+        		<table class="table table-bordered table-responsive" border="1">
 
                     <tr>
                         <th colspan="13" class="border-0"></th>
@@ -218,10 +218,13 @@
                     </tr>
                     <tr>
                         <th>Order No </th>
+                        <th>File No </th>
                         <th>Month</th>
                         <th>Year</th>
                         <th>Buyer</th>
+                        <th>Brand</th>
                         <th>Style</th>
+                        <th>Style Ref 2</th>
                         <th>Season</th>
                         <th>Order Quantity</th>
                         <th>Ex-Factory Date</th>
@@ -230,6 +233,7 @@
                         <th>Wash CM</th>
                         <th>Total FOB</th>
                         <th>Po Number</th>
+                        <th>Po Color</th>
                         <th>Po Ex-Factory Date</th>
                         <th>Po Quantity</th>
 
@@ -249,10 +253,13 @@
 
                         <tr>
                             <td rowspan="{{ $rowNumber }}"> {{$data->order_code}}</td>
+                            <td rowspan="{{ $rowNumber }}"> {{$data->file_no}}</td>
                             <td rowspan="{{ $rowNumber }}"> {{$data->order_mon}}</td>
                             <td rowspan="{{ $rowNumber }}"> {{$data->order_year}}</td>
                             <td rowspan="{{ $rowNumber }}"> {{$data->b_name}}</td>
+                            <td rowspan="{{ $rowNumber }}"> {{$data->br_name}}</td>
                             <td rowspan="{{ $rowNumber }}"> {{$data->stl_no}}</td>
+                            <td rowspan="{{ $rowNumber }}"> {{$data->style_ref_2}}</td>
                             <td rowspan="{{ $rowNumber }}"> {{$data->se_name}}</td>
                             <td rowspan="{{ $rowNumber }}"> {{$data->order_qty}}</td>
                             <td rowspan="{{ $rowNumber }}"> {{$data->order_delivery_date}}</td>
@@ -262,10 +269,11 @@
                             <td rowspan="{{ $rowNumber }}"> {{$data->styleFob}}</td>
 
                             @if(count($data->poList) == 0)
-                                <td>0</td>
-                                <td>0</td>
-                                <td>0</td>
-                                <td>0</td>
+                                <td rowspan="{{ $rowNumber }}">0</td>
+                                <td rowspan="{{ $rowNumber }}">0</td>
+                                <td rowspan="{{ $rowNumber }}">0</td>
+                                <td rowspan="{{ $rowNumber }}">0</td>
+                                <td rowspan="{{ $rowNumber }}">0</td>
                             @endif
                             
                             
@@ -280,8 +288,9 @@
 
 
                             <tr>
-                                <td>{{ $po->po_no }}</td>
-                                <td>{{ $po->po_ex_fty }}</td>
+                                <td>{{ $po->po_no??0 }}</td>
+                                <td>{{ $po->clr_name??0 }}</td>
+                                <td>{{ $po->po_ex_fty??0 }}</td>
                                 <td>{{ $po->po_qty??0 }}</td>
 
                                 

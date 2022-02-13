@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <btb-from-date/>
+        <btb-from-date :dbdata="{{ json_encode($btb_from_date) }}"/>
 
     </div>
 </div>

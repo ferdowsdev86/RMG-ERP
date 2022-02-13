@@ -25,6 +25,10 @@ Vue.use(require('vue-moment'));
 import Popper from 'vue-popperjs';
 import 'vue-popperjs/dist/vue-popper.css';
 Vue.component('popper', Popper);
+import Vuetify from 'vuetify'
+import 'vuetify/dist/vuetify.min.css'
+
+Vue.use(Vuetify)
 // import mixin from './plugins/mixin' 
 //Vue.component('create-shift', require('./components/hr/shift/ShiftCreate.vue').default);
 
@@ -38,6 +42,7 @@ const app = new Vue({
         headers: {
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         }
-    } 
+    },
+    vuetify: new Vuetify(), 
 });
 

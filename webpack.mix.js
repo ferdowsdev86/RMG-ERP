@@ -18,6 +18,7 @@ mix.styles([
     'public/assets/css/typography.css',
     'public/assets/css/style.css',
     'public/assets/css/bootstrap-float-label.min.css',
+    // 'node_modules/vuetify/dist/vuetify.min.css',
     'public/assets/css/toastr.min.css',
     'public/plugins/DataTables/datatables.css',
     // 'public/assets/css/select2.min.css',

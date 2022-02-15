@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
 use DB;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 
 class BuyerJobCardController extends Controller
@@ -60,37 +61,38 @@ class BuyerJobCardController extends Controller
             }
 
         	$buyer = DB::table('hr_buyer_template')->where('table_alias', auth()->user()->name)->first();
-            $mFlag = 0; // Maternity Leave flag
+            $mDates = []; // for maternity dates
             // get leave data
             if($employee->as_gender == 'Female'){
-                $mStart = date('Y-m-d', strtotime($month.'-01'));
-                $mEnd = date('Y-m-t', strtotime($start_date));
-                $getMLeave = DB::table('hr_leave')
-                    ->select('leave_ass_id', 'leave_from', 'leave_to')
-                    ->where('leave_ass_id', $employee->associate_id)
+                $leaveDate = DB::table('hr_leave')
+                    ->select('leave_ass_id', 'leave_from', 'leave_to', 'leave_comment', 'leave_type')
+                    ->where('leave_status', 1)
                     ->where('leave_type', 'Maternity')
-                    ->where(function($q) use($month) {
-                        $q->where(DB::raw('DATE_FORMAT(leave_from, "%Y-%m")'), $month);
-                        $q->orWhere(DB::raw('DATE_FORMAT(leave_to, "%Y-%m")'), $month);
-                    })
-                    ->first();
-                if($getMLeave != null){
-                    $mFlag = 1;
-                    if(date('Y-m', strtotime($getMLeave->leave_from)) == $month){
-                        $mStart = date('Y-m-d', strtotime($getMLeave->leave_from));
-                    }else{
-                        $mEnd = date('Y-m-d', strtotime($getMLeave->leave_to));
+                    ->where('leave_ass_id', $employee->associate_id)
+                    ->where('leave_to','>=', $start_date)
+                    ->where('leave_from','<=', $end_date)
+                    ->get();
+
+                foreach ($leaveDate as $key => $leave) {
+                    if($leave->leave_from < $start_date){
+                        $leave->leave_from = $start_date;
                     }
-                    
+                    $period = CarbonPeriod::create($leave->leave_from, $leave->leave_to);
+                    foreach ($period as $date) {
+                        if($date->format('Y-m-d') <= $end_date){
+                            
+                            $mDates[$date->format('Y-m-d')] = $leave->leave_type.' Leave ';
+                        }
+                    }
                 }
             }
 
         	// get job card history
         	$att = DB::table('hr_buyer_att_'.$buyer->table_alias)
-        			->whereBetween('in_date', [$start_date, $end_date])
-        			->where('as_id', $employee->as_id)
-        			->orderBy('in_date')
-        			->get()->keyBy('in_date');
+    			->whereBetween('in_date', [$start_date, $end_date])
+    			->where('as_id', $employee->as_id)
+    			->orderBy('in_date')
+    			->get()->keyBy('in_date');
 
         	$attdata = [];
 
@@ -107,24 +109,24 @@ class BuyerJobCardController extends Controller
 
             $sum['p'] = 0;
             $sum['a'] = 0;
-            $sum['ot'] = 0;
-            // dd($period);
+            $sum['ot'] = collect($att)->sum('ot_hour');
+            
     		foreach ($period as $key => $dt) {
                 
                 $at = $att[$dt->format('Y-m-d')]??'';
-    			if($at){
-                    if($mFlag == 1){
-                        if($mEnd >= $dt->format('Y-m-d') && $mStart <= $dt->format('Y-m-d')){
-                            $at->att_status = 'l';
-                            $at->remarks = 'Maternity';
-                        }
-                    }
-                    
+
+    			if(isset($mDates[$dt->format('Y-m-d')])){
+                    $mdata = [
+                        'att_status' => 'l',
+                        'remarks' => 'Maternity'
+                    ];
+                    $attdata[$dt->format('Y-m-d')] = (object)$mdata;
+                }elseif($at){
     				$attdata[$dt->format('Y-m-d')] = $at;
                     if($at->att_status == 'p') $sum['p']++;
                     else if($at->att_status == 'a') $sum['a']++;
 
-                    $sum['ot'] += $at->ot_hour;
+                    // $sum['ot'] += $at->ot_hour;
                     
     			}else{
                     if(in_array($employee->as_status,[0,2,3,4,5]) != false && $employee->as_status_date == $dt->format('Y-m-d')) { 
@@ -137,6 +139,22 @@ class BuyerJobCardController extends Controller
     				
     			}
     		}
+            
+            if($month < date('Y-m')){
+                $salary = DB::table('hr_buyer_salary_'.$buyer->table_alias)
+                        ->select('as_id', 'present', 'absent', 'ot_hour')
+                        ->where('as_id', $employee->as_id)
+                        ->where('month', date('m', strtotime($month.'-01')))
+                        ->where('year',  date('Y', strtotime($month.'-01')))
+                        ->first();
+                if($salary != null){
+                    $sum['p'] = $salary->present;
+                    $sum['a'] = $salary->absent;
+                    $sum['ot'] = $salary->ot_hour;
+                }elseif($sum['p'] == 0){
+                    $sum['a'] = 0;
+                }
+            }
             $getShift = $this->shiftRepository->getMonthlyShiftPropertiesByEmployee($associate, date('Y-m', strtotime($month)));
             
         	$jobcardview =  view('hr.buyer.front.buyer_job_card', 

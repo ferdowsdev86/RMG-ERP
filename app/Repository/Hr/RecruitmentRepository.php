@@ -136,6 +136,7 @@ class RecruitmentRepository
                             $ben_current_salary = $worker->final_salary;
                             if($worker->final_salary > $other){
                                 $basic=($ben_current_salary - ($structure->medical+$structure->transport+$structure->food))/$structure->basic;
+                                $basic = ceil($basic);
                                 $ben_basic= number_format($basic, 3, '.', '');
 
                                 $current = ($ben_current_salary-($structure->medical+$structure->transport+$structure->food))-$basic;

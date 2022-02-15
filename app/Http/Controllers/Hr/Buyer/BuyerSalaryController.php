@@ -108,8 +108,8 @@ class BuyerSalaryController extends Controller
             $subSectionDataSql = $subSectionData->toSql();
 
             $queryData = DB::table($salarytable.' as s')
-            ->whereIn('emp.as_unit_id', auth()->user()->unit_permissions())
-            ->whereIn('emp.as_location', auth()->user()->location_permissions())
+           ->whereIn('s.unit_id', auth()->user()->unit_permissions())
+            ->whereIn('s.location_id', auth()->user()->location_permissions())
             ->where('s.year', $input['year'])
             ->where('s.month', $input['month'])
             ->whereBetween('s.gross', [$input['min_sal'], $input['max_sal']])
@@ -456,8 +456,8 @@ class BuyerSalaryController extends Controller
 
             $queryData = DB::table($salarytable.' AS s')
             ->whereNotIn('s.as_id', config('base.ignore_salary'))
-            ->whereIn('emp.as_unit_id', auth()->user()->unit_permissions())
-            ->whereIn('emp.as_location', auth()->user()->location_permissions());
+            ->whereIn('s.unit_id', auth()->user()->unit_permissions())
+            ->whereIn('s.location_id', auth()->user()->location_permissions());
             if($input['report_format'] == 0 && !empty($input['employee'])){
                 $queryData->where('s.as_id', 'LIKE', '%'.$input['employee'] .'%');
             }
@@ -646,8 +646,8 @@ class BuyerSalaryController extends Controller
 
             $queryData = DB::table($salarytable.' AS s')
             ->whereNotIn('s.as_id', config('base.ignore_salary'))
-            ->whereIn('emp.as_unit_id', auth()->user()->unit_permissions())
-            ->whereIn('emp.as_location', auth()->user()->location_permissions())
+            ->whereIn('s.unit_id', auth()->user()->unit_permissions())
+            ->whereIn('s.location_id', auth()->user()->location_permissions())
             ->where('emp.'.$input['report_group'], $input['selected']);
             $queryData->where('s.year', $year)
             ->where('s.month', $month)
@@ -831,8 +831,8 @@ class BuyerSalaryController extends Controller
             $subSectionDataSql = $subSectionData->toSql();
 
             $queryData = DB::table($salarytable.' as s')
-            ->whereIn('emp.as_unit_id', auth()->user()->unit_permissions())
-            ->whereIn('emp.as_location', auth()->user()->location_permissions())
+            ->whereIn('s.unit_id', auth()->user()->unit_permissions())
+            ->whereIn('s.location_id', auth()->user()->location_permissions())
             ->where('s.year', $input['year'])
             ->where('s.month', $input['month'])
             ->whereBetween('s.gross', [$input['min_sal'], $input['max_sal']])
@@ -1055,8 +1055,8 @@ class BuyerSalaryController extends Controller
             $subSectionDataSql = $subSectionData->toSql();
 
             $queryData = DB::table($salarytable.' as s')
-            ->whereIn('emp.as_unit_id', auth()->user()->unit_permissions())
-            ->whereIn('emp.as_location', auth()->user()->location_permissions())
+            ->whereIn('s.unit_id', auth()->user()->unit_permissions())
+            ->whereIn('s.location_id', auth()->user()->location_permissions())
             ->where('s.year', $input['year'])
             ->where('s.month', $input['month'])
             ->when(isset($input['max_sal']), function ($query) use($input){
@@ -1110,6 +1110,13 @@ class BuyerSalaryController extends Controller
             })
             ->when(!empty($input['subSection']), function ($query) use($input){
                return $query->where('s.subsection_id', $input['subSection']);
+            })
+            ->when(!empty($input['pay_status']), function ($query) use($input){
+                if($input['pay_status'] == "cash"){
+                    return $query->where('s.cash_payable', '>', 0);
+                }elseif($input['pay_status'] != 'all'){
+                    return $query->where('s.pay_type',$input['pay_status']);
+                }
             });
            /* if($ignore == 1){
                 $queryData->where( function ($q) use ($ignore){
@@ -1134,19 +1141,19 @@ class BuyerSalaryController extends Controller
                 $join->on('subsec.hr_subsec_id','s.subsection_id')->addBinding($subSectionData->getBindings());
             });
             
-            if(!empty($input['pay_status'])){
-                // employee benefit sql binding
-                $benefitData = DB::table('hr_benefits');
-                $benefitData_sql = $benefitData->toSql();
-                $queryData->leftjoin(DB::raw('(' . $benefitData_sql. ') AS ben'), function($join) use ($benefitData) {
-                    $join->on('ben.ben_as_id','s.as_id')->addBinding($benefitData->getBindings());
-                });
-                if($input['pay_status'] == "cash"){
-                    $queryData->where('s.cash_payable', '>', 0);
-                }elseif($input['pay_status'] != 'all'){
-                    $queryData->where('s.pay_type',$input['pay_status']);
-                }
-            }
+            // if(!empty($input['pay_status'])){
+            //     // employee benefit sql binding
+            //     $benefitData = DB::table('hr_benefits');
+            //     $benefitData_sql = $benefitData->toSql();
+            //     $queryData->leftjoin(DB::raw('(' . $benefitData_sql. ') AS ben'), function($join) use ($benefitData) {
+            //         $join->on('ben.ben_as_id','s.as_id')->addBinding($benefitData->getBindings());
+            //     });
+            //     if($input['pay_status'] == "cash"){
+            //         $queryData->where('s.cash_payable', '>', 0);
+            //     }elseif($input['pay_status'] != 'all'){
+            //         $queryData->where('s.pay_type',$input['pay_status']);
+            //     }
+            // }
             
             $queryData->leftjoin(DB::raw('(' . $employeeBanDataSql. ') AS bemp'), function($join) use ($employeeBanData) {
                 $join->on('bemp.hr_bn_associate_id','emp.associate_id')->addBinding($employeeBanData->getBindings());
@@ -1154,7 +1161,7 @@ class BuyerSalaryController extends Controller
 
             $queryData->select('s.*','emp.associate_id', 'emp.as_doj', 's.unit_id AS as_unit_id','s.location_id AS as_location', 's.designation_id AS as_designation_id', 's.ot_status AS as_ot', 'emp.as_section_id', 's.location_id', 'bemp.hr_bn_associate_name', 'emp.as_oracle_code',DB::raw('s.ot_hour * s.ot_rate as ot_amount'), 'subsec.hr_subsec_area_id AS as_area_id', 'subsec.hr_subsec_department_id AS as_department_id', 'subsec.hr_subsec_section_id AS as_section_id');
             $getSalaryList = $queryData->orderBy('emp.as_oracle_sl', 'asc')->orderBy('emp.temp_id','asc')->get();
-
+            //dd($getSalaryList);
             $totalSalary = round($getSalaryList->sum("total_payable"));
             $totalCashSalary = round($getSalaryList->sum("cash_payable"));
             $totalBankSalary = round($getSalaryList->sum("bank_payable"));

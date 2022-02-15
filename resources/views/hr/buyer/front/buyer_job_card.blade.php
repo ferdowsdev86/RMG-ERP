@@ -193,7 +193,7 @@
                                     @endif
                                 </td>
                                 <td>
-                                    @if($val->att_status == 'a' || $val->att_status == 'l' || $val->att_status == 'h')
+                                    @if(isset($val->att_status) && ($val->att_status == 'a' || $val->att_status == 'l' || $val->att_status == 'h'))
                                     -
                                     @elseif(isset($val->ot_hour) && $employee->as_ot==1)
                                         {{numberToTimeClockFormat($val->ot_hour)}}

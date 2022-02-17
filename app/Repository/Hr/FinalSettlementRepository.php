@@ -661,7 +661,6 @@ class FinalSettlementRepository extends BaseRepository
 
     	$result = $this->getMonthlyAttendance($associateId, $yearMonth);
 
-
     	$lastLeave = collect($result['leaveDate'])->keys()->last();
         $lastPresent = collect($result['presentKeyDate'])->last();
 
@@ -685,6 +684,12 @@ class FinalSettlementRepository extends BaseRepository
             $effectiveDate = $lastDate;
         }else{
             $effectiveDate = Carbon::parse($lastDate)->addDay()->toDateString();
+        }
+        $lastYearMonth = date('Y-m', strtotime($lastDate));
+        $checkMonthStatus = $this->getSalaryLockStatus($lastYearMonth, $unit);
+        if($checkMonthStatus == 1){
+            $lastDate = date('Y-m-d', strtotime('+1 month', strtotime($lastYearMonth.'-01')));
+            $effectiveDate = $lastDate;
         }
 
         $lastOfLastDate = Carbon::parse($lastDate)->endOfMonth()->toDateString();

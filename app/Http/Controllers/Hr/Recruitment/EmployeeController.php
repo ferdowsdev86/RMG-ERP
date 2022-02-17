@@ -1130,8 +1130,14 @@ class EmployeeController extends Controller
 
             //Earned Leave Calculation
 
-            $earnedLeaves = get_earned_leave($leaves,$info->as_id,$info->associate_id,$info->as_unit_id);
-
+            // $earnedLeaves = get_earned_leave($leaves,$info->as_id,$info->associate_id,$info->as_unit_id);
+            $earnedLeaves = DB::table('hr_earned_leave')
+                ->select('leave_year', 'carried', 'earned', 'enjoyed', 'paid')   
+                ->where('associate_id', $request->associate_id)
+                ->get();
+            $earnedLeaves = collect($earnedLeaves)->groupBy('leave_year', true)->map(function($q){
+                return $q->first();
+            });
             $records = DB::table('hr_dis_rec AS r')
                 ->select(
                     'r.*',

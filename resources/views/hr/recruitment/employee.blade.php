@@ -1253,10 +1253,23 @@ table th {
 																<td >{{ (10-$leave->casual) }}</td>
 															</tr>
 															<tr>
+																@php
+																	$earnLeave = $earnedLeaves[$leave->year]??'';
+																	if($earnLeave != ''){
+																		$earned = $earnLeave->carried + $earnLeave->earned;
+																		$enjoyed = $leave->earned !=null?($leave->earned + $earnLeave->paid):$earnLeave->paid;
+																		$remain = $earned - $enjoyed;
+																	}else{
+																		$earned = 0;
+																		$enjoyed = 0;
+																		$remain = 0;
+																	}
+																	
+																@endphp
 																<th >Earned</th>
-																<td > {{$earnedLeaves[$leave->year]['earned']}} </td>
-																<td > {{$earnedLeaves[$leave->year]['enjoyed']??0}} </td>
-																<td > {{$earnedLeaves[$leave->year]['remain']}} </td>
+																<td > {{ $earned }} </td>
+																<td > {{ $enjoyed }} </td>
+																<td > {{ $remain }} </td>
 															</tr>
 															<tr>
 																<th >Sick</th>
@@ -1292,30 +1305,30 @@ table th {
 															<tfoot>
 																<tr>
 																	<th >Subtotal</th>
-																	<td >{{ (14)+(10)+(112)+($earnedLeaves[$leave->year]['earned'])-112 }}</td>
-																	<td> {{(!empty($leave->maternity)?112:0)+(!empty($leave->sick)?$leave->sick:0)+($earnedLeaves[$leave->year]['enjoyed']) + (!empty($leave->casual)?$leave->casual:0)}}</td>
+																	<td >{{ (14)+(10)+(112)+($earned)-112 }}</td>
+																	<td> {{(!empty($leave->maternity)?112:0)+(!empty($leave->sick)?$leave->sick:0)+($enjoyed) + (!empty($leave->casual)?$leave->casual:0)}}</td>
 																	
-																	<td >{{ (10-$leave->casual)+($earnedLeaves[$leave->year]['remain'])+(14-$leave->sick)+(empty($display)?112:0) }}</td>
+																	<td >{{ (10-$leave->casual)+($remain)+(14-$leave->sick)+(empty($display)?112:0) }}</td>
 																	
 																</tr>
 																<!-- <tr>
 																	<th >Total Leave</th>
-																	<td colspan="3"  ><center><b> {{ (14)+(10)+(112)+($earnedLeaves[$leave->year]['earned'])-112 }} </b></center></td>
+																	<td colspan="3"  ><center><b> {{ (14)+(10)+(112)+($earned)-112 }} </b></center></td>
 																</tr> -->
 															</tfoot>
 															@else
 															<tfoot>
 																<tr>
 																	<th >Subtotal</th>
-																	<td >{{ (14)+(10)+(112)+($earnedLeaves[$leave->year]['earned']) }}</td>
-																	<td> {{(!empty($leave->maternity)?112:0)+(!empty($leave->sick)?$leave->sick:0)+($earnedLeaves[$leave->year]['enjoyed']) + (!empty($leave->casual)?$leave->casual:0)}}</td>
+																	<td >{{ (14)+(10)+(112)+($earned) }}</td>
+																	<td> {{(!empty($leave->maternity)?112:0)+(!empty($leave->sick)?$leave->sick:0)+($enjoyed) + (!empty($leave->casual)?$leave->casual:0)}}</td>
 																	
-																	<td >{{ (10-$leave->casual)+($earnedLeaves[$leave->year]['remain'])+(14-$leave->sick)+(empty($display)?112:0) }}</td>
+																	<td >{{ (10-$leave->casual)+($remain)+(14-$leave->sick)+(empty($display)?112:0) }}</td>
 																	
 																</tr>
 																<!-- <tr>
 																	<th >Total Leave</th>
-																	<td colspan="3"  ><center><b> {{ (14)+(10)+(112)+($earnedLeaves[$leave->year]['earned']) }} </b></center></td>
+																	<td colspan="3"  ><center><b> {{ (14)+(10)+(112)+($earned) }} </b></center></td>
 																</tr> -->
 															</tfoot>
 															@endif

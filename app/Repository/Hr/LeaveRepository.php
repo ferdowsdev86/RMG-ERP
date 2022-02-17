@@ -577,75 +577,82 @@ class LeaveRepository
      */
     public function processEarnLeave($year = null)
     {
-        $year = ($year == null)?date('Y'):$year;
-        $employees = Employee::getActiveEmployeeList(['associate_id', 'as_emp_type_id', 'as_ot']);
-        $employeeAtt = $this->getThisYearAttendance(collect($employees)->keys(), $year);
+        try {
+            $year = ($year == null)?date('Y'):$year;
+            $employees = Employee::getActiveEmployeeList(['associate_id', 'as_emp_type_id', 'as_ot']);
+            $employeeAtt = $this->getThisYearAttendance(collect($employees)->keys(), $year);
 
-        $previousLeave = $this->getEarnedLeaveBalanceInfo($year);
-        
-        $leaveEnjoy = $this->getEarnLeaveEnjoy($year);
+            $previousLeave = $this->getEarnedLeaveBalanceInfo($year);
+            
+            $leaveEnjoy = $this->getEarnLeaveEnjoy($year);
 
-        $insert = [];
+            $insert = [];
 
-        $update = [];
+            $update = [];
 
-        foreach($employeeAtt as $key => $att){
-            if(isset($employees[$key])){
-                $associateId = $employees[$key]->associate_id;
-                $enjoyLeave = $leaveEnjoy[$associateId]??0;
-                $elEarn = round($att/18, 2);
+            foreach($employeeAtt as $key => $att){
+                if(isset($employees[$key])){
+                    $associateId = $employees[$key]->associate_id;
+                    $enjoyLeave = $leaveEnjoy[$associateId]??0;
+                    $elEarn = round($att/18, 2);
 
-                // check previous record 
-                if(isset($previousLeave[$associateId])){
-                    // organist data for bulk update
-                    if($employees[$key]->as_emp_type_id != 3){ // 3 for worker
-                        $empEl = $previousLeave[$associateId];
-                        $currentB = ($empEl->carried + $elEarn) - ($enjoyLeave + $empEl->paid);
-                        if($currentB > self::MAX_EL){
-                            $elEarn = $elEarn - ($currentB - self::MAX_EL);
-                            if($elEarn < 0){
-                                $elEarn = 0;
+                    // check previous record 
+                    if(isset($previousLeave[$associateId])){
+                        // organist data for bulk update
+                        if($employees[$key]->as_emp_type_id != 3){ // 3 for worker
+                            $empEl = $previousLeave[$associateId];
+                            $currentB = ($empEl->carried + $elEarn) - ($enjoyLeave + $empEl->paid);
+                            if($currentB > self::MAX_EL){
+                                $elEarn = $elEarn - ($currentB - self::MAX_EL);
+                                if($elEarn < 0){
+                                    $elEarn = 0;
+                                }
                             }
                         }
-                    }
-                    $update[$associateId] = [
-                        'data'  => [
+                        $update[$associateId] = [
+                            'data'  => [
+                                'earned' => $elEarn,
+                                'enjoyed' => $enjoyLeave
+                            ],
+                            'keyval' => $previousLeave[$associateId]->id
+                        ];
+                    }else{
+                        // bulk insert
+                        $insert[$associateId] = [
+                            'associate_id' => $associateId,
+                            'leave_year' => $year,
+                            'carried' => 0,
                             'earned' => $elEarn,
                             'enjoyed' => $enjoyLeave
-                        ],
-                        'keyval' => $previousLeave[$associateId]->id
-                    ];
-                }else{
-                    // bulk insert
-                    $insert[$associateId] = [
-                        'associate_id' => $associateId,
-                        'leave_year' => $year,
-                        'carried' => 0,
-                        'earned' => $elEarn,
-                        'enjoyed' => $enjoyLeave
-                    ];
+                        ];
+                    }
                 }
+
             }
 
-        }
+            // bulk update query
+            // DB::table('error')->insert(['msg' => count($update).'-'.count($insert)]);
 
-        // bulk update query
-        DB::table('error')->insert(['msg' => count($update).'-'.count($insert)]);
+            $update = collect($update)->chunk(200)->toArray();
 
-        $update = collect($update)->chunk(200)->toArray();
+            foreach($update as $key => $up){
+                (new QueryExtra)
+                    ->table('hr_earned_leave') 
+                    ->whereKey('id')  
+                    ->bulkup($up); 
+            }
 
-        foreach($update as $key => $up){
-            (new QueryExtra)
-                ->table('hr_earned_leave') 
-                ->whereKey('id')  
-                ->bulkup($up); 
-        }
+            // bulk insert
+            $insert = collect($insert)->chunk(200)->toArray();
 
-        // bulk insert
-        $insert = collect($insert)->chunk(200)->toArray();
+            foreach($insert as $key => $ins){
+                DB::table('hr_earned_leave')->insertOrIgnore($ins);
+            }
+            return 'success';
 
-        foreach($insert as $key => $ins){
-            DB::table('hr_earned_leave')->insertOrIgnore($ins);
+        } catch (\Exception $e) {
+            DB::table('error')->insert(['msg' => 'Earn leave process problem - '.$e->getMessage()]);
+            return 'error';
         }
 
     }
@@ -714,7 +721,9 @@ class LeaveRepository
         $previousYear = date('Y', strtotime('-1 year'));
 
         // $employees = Employee::getActiveEmployeeAsId();
-        $employees = Employee::getActiveEmployeeList(['as_id', 'as_emp_type_id', 'as_ot'], 'associate_id');
+        $employees = Employee::getActiveEmployeeList(['as_id', 'as_emp_type_id', 'as_ot', 'as_unit_id'], 'associate_id');
+
+        $employees = collect($employees)->whereIn('as_unit_id',[1,4,5]);
 
         $getPreviousEarn = DB::table('hr_earned_leave')
             ->where('leave_year', $previousYear)

@@ -1248,7 +1248,7 @@ class BuyerModeController extends Controller
 
         if(isset($request->process)){
             if(count($inserts) > 0){
-                $chunked = array_chunk($inserts, 20);
+                $chunked = array_chunk($inserts, 15);
                 foreach ($chunked as $key => $insert) {
                     $queue = (new ProcessBuyerSalary($buyer, date('m', strtotime($date)), date('Y', strtotime($date)), $insert))
                                 ->onQueue('buyersalary')
@@ -1257,7 +1257,7 @@ class BuyerModeController extends Controller
                 }
             }
             if(count($updates) > 0){
-                $chunked = array_chunk($updates, 20);
+                $chunked = array_chunk($updates, 15);
                 foreach ($chunked as $key => $insert) {
 
                     $queue = (new ProcessBuyerSalary($buyer, date('m', strtotime($date)), date('Y', strtotime($date)), array_keys($insert)))

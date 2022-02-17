@@ -280,4 +280,10 @@ class BenefitsCalculationController extends Controller
 
         return 'success';
     }
+
+    public function leaveJobs()
+    {
+        // return $this->leave->earnLeaveCarrie();
+        return $this->leave->processEarnLeave();
+    }
 }

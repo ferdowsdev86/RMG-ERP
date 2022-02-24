@@ -160,7 +160,7 @@ class LoadVsCapacity extends Controller
             WHEN a.order_month = "12" THEN "Dec" 
             ELSE 0 
             END) AS order_mon'),'d.b_name','a.order_id','c.stl_id',
-	    DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'))
+	    DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),DB::raw('null as file_no'))
 		->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
 		->join('mr_style as c','a.mr_style_stl_id','=','c.stl_id')
 		->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
@@ -187,10 +187,10 @@ class LoadVsCapacity extends Controller
 
 		// ,'a.order_id','c.stl_id'
 
-		  // dd($monthlyOrder);
+		//   dd($monthlyOrder);
 
 		$MonthlyOracleOrders=DB::table('mbm_orders as a')
-         ->select('a.company','a.mbm_order as order_code','a.qty as order_qty','a.gdd as order_delivery_date','a.ssn as se_name','a.br1 as stl_no','a.smv as stl_smv','a.pcd','a.yr as order_year','a.mon as order_mon','a.byr as b_name','a.cm as styleCM',
+         ->select('a.company','a.mbm_order as order_code','a.qty as order_qty','a.gdd as order_delivery_date','a.ssn as se_name','a.br1 as stl_no','a.smv as stl_smv','a.pcd','a.yr as order_year','a.mon as order_mon','a.byr as b_name','a.cm as styleCM','a.fno as file_no',
          DB::raw('null as order_id'),DB::raw('null as br_name'),DB::raw('null as stl_id'),
          DB::raw('round((a.qty*a.smv)/60) as sah'))
          ->join('mr_buyer as b','a.mbm_byrID','=','b.b_id')
@@ -204,7 +204,7 @@ class LoadVsCapacity extends Controller
 		->where('a.company','=',$request->unit)
 		 ->get();
 
-		 // dd($MonthlyOracleOrders);
+		//  dd($MonthlyOracleOrders);
 
 		 // ,'a.gdes as description','a.fno','a.fob','a.erp_id'
     // dd($request->all(),$MonthlyOracleOrders);

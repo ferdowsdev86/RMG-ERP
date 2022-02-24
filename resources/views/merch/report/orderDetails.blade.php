@@ -234,9 +234,11 @@
                             </tr>
                             <tr>
                                 <th>Order No </th>
+                                <th>File No </th>
                                 <th>Month</th>
                                 <th>Year</th>
                                 <th>Buyer</th>
+                                <th>Brand</th>
                                 <th>Style</th>
                                 <th>Season</th>
                                 <th>Order Quantity</th>
@@ -247,16 +249,17 @@
                                 <th>Wash CM</th>
                                 <th>Total FOB</th>
                                 <th>Sah</th>
-                                <th>Brand</th>
                             </tr>    
                             <tbody>
 
                             @foreach($monthlyOrder as $data)
                                 <tr>
                                     <td> {{$data->order_code}}</td>
+                                    <td> {{$data->file_no}}</td>
                                     <td> {{$data->order_mon}}</td>
                                     <td> {{$data->order_year}}</td>
                                     <td> {{$data->b_name}}</td>
+                                    <td> {{$data->br_name?$data->br_name:' '}}</td>
                                     <td> {{$data->stl_no}}</td>
                                     <td> {{$data->se_name}}</td>
                                     <td> {{$data->order_qty}}</td>
@@ -267,7 +270,6 @@
                                     <td> {{$data->stylewashcm}}</td>
                                     <td> {{$data->styleFob}}</td>
                                     <td> {{$data->sah}}</td>
-                                    <td> {{$data->br_name?$data->br_name:' '}}</td>
                                 </tr>
                             @endforeach    
                             </tbody>

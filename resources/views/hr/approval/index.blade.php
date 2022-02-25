@@ -23,8 +23,11 @@
     .title-box { margin-bottom: 30px;}
   </style>
 @endpush
-   @php $user = auth()->user(); @endphp
-   <div class="row">
+  @php 
+    $user = auth()->user(); 
+    $flag = 0;
+  @endphp
+  <div class="row">
       
       <div class="col-12">
         <div id="breadcrumbs" class="breadcrumbs ace-save-state">
@@ -61,6 +64,7 @@
                               <div class="container-fluid p-0">
                                   <div class="row">
                                       @if(isset($typeWiseCount[5]) && $typeWiseCount[5] > 0)
+                                      @php $flag = 1; @endphp
                                       <div class="col-md-3">
                                         <a class="approval" href="{{ url('hr/approval/process/5') }}" data-count="{{ $typeWiseCount[5]??0 }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
@@ -76,6 +80,7 @@
                                       </div>
                                       @endif
                                       @if(isset($typeWiseCount[2]) && $typeWiseCount[2] > 0)
+                                      @php $flag = 1; @endphp
                                       <div class="col-md-3 ">
                                         <a class="approval" href="{{ url('hr/approval/process/2') }}" data-count="{{ $typeWiseCount[2]??0 }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -91,6 +96,7 @@
                                       </div>
                                       @endif
                                       @if($maternityCount > 0)
+                                      @php $flag = 1; @endphp
                                       <div class="col-md-3 ">
                                         <a class="approval" href="{{ url('hr/approval/process/6') }}" data-count="{{ $maternityCount??0 }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -107,6 +113,7 @@
                                       @endif
 
                                       @if($leaveCount > 0)
+                                      @php $flag = 1; @endphp
                                       <div class="col-md-3 ">
                                         <a class="approval" href="{{ url('hr/approval/process/leave') }}" data-count="{{ $leaveCount }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
@@ -122,6 +129,7 @@
                                       </div>
                                       @endif
                                       @if($recruitCount > 0)
+                                      @php $flag = 1; @endphp
                                       <div class="col-md-3 ">
                                         <a class="approval" href="{{ url('hr/approval/process/recruitment') }}" data-count="{{ $recruitCount }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
@@ -137,6 +145,7 @@
                                       </div>
                                       @endif
                                       @if($assessmentCount > 0)
+                                      @php $flag = 1; @endphp
                                       <div class="col-md-3 ">
                                         <a class="approval" href="{{ url('hr/approval/process/assessment') }}" data-count="{{ $assessmentCount }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
@@ -152,6 +161,7 @@
                                       </div>
                                       @endif
                                       @if($earnleaveCount > 0)
+                                      @php $flag = 1; @endphp
                                       <div class="col-md-3 ">
                                         <a class="approval" href="{{ url('hr/approval/process/earn-leave') }}" data-count="{{ $earnleaveCount }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
@@ -167,6 +177,24 @@
                                       </div>
                                       @endif
                                   </div>
+                                  @if($flag == 0)
+                                  <div class="row">
+                                    <div class="col-sm-12">
+                                      <div class="iq-card">
+                                          <div class="iq-card-body pt-2 pb-2 pr-2">
+                                            <div class="row justify-content-center">
+                                              <div class="col-sm-8 text-center">
+                                                <div class="iq-comingsoon-info">
+                                                  <a class="btn filter" style="font-size: 50px; color: rgb(2, 117, 129);"><i class="fa fa-exclamation-circle"></i></a> 
+                                                  <h2 class="mb-4">No Approval Process Found!</h2>
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </div>
+                                      </div>
+                                    </div>
+                                  </div>  
+                                  @endif  
                                 </div>
                             </section>
                           </div>

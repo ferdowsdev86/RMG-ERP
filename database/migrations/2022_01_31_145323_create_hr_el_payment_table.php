@@ -30,9 +30,12 @@ class CreateHrElPaymentTable extends Migration
             $table->float('enjoy');
             $table->tinyInteger('pay_status');
             $table->string('pay_type',10);
+            $table->string('bank_no',20)->nullable();
             $table->tinyInteger('emp_status');
             $table->float('total_day');
             $table->float('total_payable');
+            $table->float('cash_payable')->default('0');
+            $table->float('bank_payable')->default('0');
             $table->float('stamp')->default('0');
             $table->integer('unit_id');
             $table->integer('designation_id');

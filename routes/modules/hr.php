@@ -531,11 +531,15 @@ Route::post('hr/payroll/earn-leave-process', 'Hr\Payroll\EarnleavePaymentControl
 Route::post('hr/payroll/earn-leave-generate-process', 'Hr\Payroll\EarnleavePaymentController@generate');
 // approval
 Route::get('hr/operation/earn-leave-sheet-for-approval/{id}', 'Hr\Payroll\EarnleavePaymentController@approval');
+Route::post('hr/operation/earn-leave-approval-process', 'Hr\Payroll\EarnleavePaymentController@approvalProcess');
 // disburse
 Route::get('hr/payroll/earn-leave-disburse', 'Hr\Payroll\EarnleavePaymentController@disburse');
 Route::get('hr/payroll/earn-leave-disburse-sheet', 'Hr\Payroll\EarnleavePaymentController@disburseSheet');
 // report 
 Route::get('hr/payroll/earn-leave-report','Hr\Payroll\EarnleavePaymentController@report');
+
+Route::get('hr/reports/earn-leave', 'Hr\Payroll\EarnleavePaymentController@elIndex');
+Route::get('hr/reports/earn-leave-report', 'Hr\Payroll\EarnleavePaymentController@elReport');
 
 //---------Hr/ Payroll-----------//
 Route::get('hr/payroll/bank-sheet', 'Hr\Payroll\BankSheetController@index');
@@ -1801,4 +1805,7 @@ Route::get('hr/preview/partial-salary', 'Hr\Reports\SalaryReportController@previ
 // approval process
 Route::resource('hr/administrator/approval-process', 'ApprovalProcessController');
 Route::get('hr/administrator/approval-process-list', 'ApprovalProcessController@list');
+
+// extra
+Route::get('hr/command-opinion', 'Hr\AnalyticsController@opinion');
 

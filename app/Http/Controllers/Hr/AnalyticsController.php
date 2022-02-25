@@ -53,4 +53,40 @@ class AnalyticsController extends Controller
 
     	dd($new_recruited_salary, count($new_recruit),count($left),$left_salary, $ot);
     }
+
+    public function opinion(Request $request)
+    {
+    	$input = $request->all();
+    	$result['type'] = 'warning';
+    	$flag = 1;
+    	try {
+    		if($input['keyword'] != null && $input['keyword'] != ''){
+    			$keyword = trim($input['keyword']);
+    			if($keyword == 'template' && auth()->user()->can('Buyer Mode')){
+    				$result['url'] = url('hr/buyer');
+    			}else if($keyword == 'job card'){
+    				$result['url'] = url('hr/operation/job_card');
+    			}else{
+    				$flag = 0;
+    			}
+
+    			if($flag == 1){
+    				$result['type'] = 'success';
+    				$message = 'Successfully Process recognition!';
+    			}else{
+    				$message = "I don't understand, what you mean?";
+    			}
+    			$result['message'] = $message;
+    			$message = htmlspecialchars($message);
+    			$message = rawurlencode($message);
+    			$message = file_get_contents('https://translate.google.com/translate_tts?ie=UTF-&&client=gtx&q='.$message.'&tl=en-US');
+    			$result['player'] = "<audio controls='controls' autoplay><source src='data:audio/mpeg;base64,".base64_encode($message)."'></audio>";
+    			return response()->json($result);
+    		}
+    	} catch (\Exception $e) {
+    		$result['type'] = 'error';
+    		$result['message'] = $e->getMessage();
+    		return response()->json($result);
+    	}
+    }
 }

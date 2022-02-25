@@ -155,10 +155,10 @@
                                     <th>Non OT Holder Amount</th>
                                     <th>OT Holder Amount</th>
                                     <th>Total Amount</th>
-                                    {{-- <th>Cash Amount</th> --}}
-                                    {{-- <th>Bank Amount</th> --}}
-                                    {{-- <th>Paid Amount</th> --}}
-                                    {{-- <th>Due Amount</th> --}}
+                                    <th>Cash Amount</th>
+                                    <th>Bank Amount</th>
+                                    <th>Paid Amount</th>
+                                    <th>Due Amount</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -220,18 +220,20 @@
                                         {{ round($groupSal->incentiveAmount) }}
                                     </td>
                                     
-                                    {{-- <td class="text-right">
-                                        {{ round($groupSal->cashPayable) }}
+                                    <td class="text-right">
+                                        {{-- {{ round($groupSal->cashPayable) }} --}}
+                                        {{ round($groupSal->incentiveAmount) }}
                                     </td>
                                     <td class="text-right">
-                                        {{ round($groupSal->bankPayable) }}
+                                        {{-- {{ round($groupSal->bankPayable) }} --}}
+                                        0
                                     </td>
                                     <td class="text-right">
                                         {{ round($groupSal->paidAmount) }}
                                     </td>
                                     <td class="text-right">
                                         {{ round($groupSal->incentiveAmount - $groupSal->paidAmount) }}
-                                    </td> --}}
+                                    </td>
                                 </tr>
                                 @endforeach
                                 <tr>
@@ -244,10 +246,16 @@
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ round($summary->totalOtAmount) }}</td>
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ round($summary->totalIncentive) }}</td>
                                     
-                                    {{-- <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ round($summary->totalCash) }}</td>
-                                    <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ round($summary->totalBank) }}</td>
+                                    <td class="text-right fwb" style="font-weight: bold; font-size:13px;">
+                                        {{-- {{ round($summary->totalCash) }} --}}
+                                        {{ round($summary->totalIncentive) }}
+                                    </td>
+                                    <td class="text-right fwb" style="font-weight: bold; font-size:13px;">
+                                        {{-- {{ round($summary->totalBank) }} --}}
+                                        0
+                                    </td>
                                     <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ round($summary->totalPaidAmount) }}</td>
-                                    <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ round($summary->totalIncentive - $summary->totalPaidAmount) }}</td> --}}
+                                    <td class="text-right fwb" style="font-weight: bold; font-size:13px;">{{ round($summary->totalIncentive - $summary->totalPaidAmount) }}</td>
                                 </tr>
                                 
                                 @else

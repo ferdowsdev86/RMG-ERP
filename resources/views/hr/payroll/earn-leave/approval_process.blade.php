@@ -8,11 +8,7 @@
       margin-top: 82px !important;
     }
     .view:hover{
-      color: #ccc !important;
-      
-    }
-    .grid_view{
-
+      color: #ccc !important; 
     }
     .view i{
       font-size: 25px;
@@ -52,7 +48,6 @@
         @php
           $reFor = 1;
           $reGro = 'as_department_id';
-
         @endphp
         <div class="page-content"> 
             <div class="row">
@@ -62,7 +57,6 @@
                             <div class="panel-heading">
                                 <h6>
                                   Earn Leave Sheet Process
-                                  
                                 </h6>
                             </div>
                             <div class="panel-body">
@@ -151,14 +145,14 @@
                                           <input type="text" class="report_date form-control" id="year" placeholder="Year" value="{{ $elProcess->year }}"autocomplete="off" readonly>
                                           <label for="year">Year</label>
                                         </div>
-                                        <div class="form-group has-float-label has-required select-search-group">
+                                        <div class="form-group has-float-label select-search-group">
                                             <?php
                                               $bonusStatus = [
                                                 '1' => 'Active',
                                                 '6' => 'Maternity'
                                               ];
                                             ?>
-                                            {{ Form::select('emp_status[]', $bonusStatus, null, ['placeholder'=>'Select Status ', 'class'=>'form-control capitalize select-search', 'id'=>'estatus', 'required']) }}
+                                            {{ Form::select('emp_status[]', $bonusStatus, null, ['placeholder'=>'Select Status ', 'class'=>'form-control capitalize select-search', 'id'=>'estatus']) }}
                                             <label for="estatus">Status</label>
                                         </div>
                                         <div class="form-group has-float-label has-required select-search-group">
@@ -181,35 +175,31 @@
                                        <div class="modal-content">
                                         <form class="form-horizontal" role="form" action="#" id="auditBonus">
                                           <div class="modal-header">
-                                             <h5 class="modal-title" id="exampleModalCenteredScrollableTitle"><strong> </strong> Bonus for </h5>
+                                             <h5 class="modal-title" id="exampleModalCenteredScrollableTitle"><strong> </strong> Earn Leave for {{ $unitList[$elProcess->unit_id]['hr_unit_short_name']??'' }} - {{ $elProcess->year }}</h5>
                                              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                              <span aria-hidden="true">×</span>
                                              </button>
                                           </div>
                                           <div class="modal-body">
-                                            <h4>Bonus process  </h4>
+                                            <h4>Earn Leave process  </h4>
                                               <p class="text-muted">-by {{ Auth::user()->name }}</p>
                                             <div class="custom-control custom-switch text-center mb-3">
                                               <input name="status" type="checkbox" class="custom-control-input" id="status" value="1" checked>
                                               <label class="custom-control-label" for="status">Confirm</label>
                                            </div>
                                            <div class="form-group has-float-label">
-                                              <input type="text" class="form-control" id="comments" name="comment" placeholder="Type Audit Comments" value="" autocomplete="off" />
+                                              <input type="text" class="form-control" id="comments" name="comment" placeholder="Type Comments" value="" autocomplete="off" />
                                               <label for="comments">Comments</label>
                                            </div>
-                                           @if($elProcess->unit_id == 1)
-                                           <input type="hidden" name="unit[]" value="1">
-                                           <input type="hidden" name="unit[]" value="4">
-                                           <input type="hidden" name="unit[]" value="5">
-                                           @else
-                                            <input type="hidden" name="unit[]" value="{{ $elProcess->unit_id }}">
-                                           @endif
+                                           
+                                            <input type="hidden" name="unit" value="{{ $elProcess->unit_id }}">
+                                           
                                            <input type="hidden" name="year" value="{{ $elProcess->year }}">
                                            
                                           </div>
                                           <div class="modal-footer">
                                              <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                                             <button type="button" id="auditBonus" class="btn btn-primary auditbtn">Save</button>
+                                             <button type="button" id="auditEl" class="btn btn-primary auditbtn"> <i class="fa fa-save"></i> Save</button>
                                           </div>
                                         </form>
                                        </div>
@@ -339,13 +329,12 @@
               success: function(response)
               {
                 // console.log(response);
-                if(response !== 'error'){
-                  $("#result-data").html(response);
+                if(response.type === 'success'){
+                  $("#result-data").html(response.view);
                 }else{
-                  // console.log(response);
-                  $("#result-data").html('');
+                  $.notify(response.message, response.type);
                 }
-                if(format == 0 && response !== 'error'){
+                if(response.format == 0 && response.type !== 'error'){
                   $("#single-employee-search").show();
                   $('.list_view').addClass('active').attr('disabled', true);
                   $('.grid_view').removeClass('active').attr('disabled', false);
@@ -463,41 +452,43 @@
       //   $('input[name="employee"]').val('');
       // });
 
-    $('#auditBonus').on("click", function(){
+    $('#auditEl').on("click", function(){
         var status = 0;
         if ($("#status").is(":checked")) { 
             status = 1;
         }
-        var sheetId = $('input[name="sheet_id"]').val();
+        var year = $('input[name="year"]').val();
+        var unitId = $('input[name="unit"]').val();
         var comment = $('input[name="comment"]').val();
-        var stage = $('input[name="stage"]').val();
+        
         if(status == 0 && comment == ''){
-            $.notify('If Audit Reject then Type Comment', 'error');
+            $.notify('If Process Reject then Type Comment', 'error');
         }else{
             $('.auditbtn').attr('disabled','disabled');
             $.ajax({
-                url : "{{ url('hr/operation/bonus-audit') }}",
+                url : "{{ url('hr/operation/earn-leave-approval-process') }}",
                 type: 'post',
                 headers: {
                   'X-CSRF-TOKEN': '{{ csrf_token() }}',
                 },
                 data: {
                     status: status,
-                    id: sheetId,
+                    unit_id: unitId,
+                    year: year,
                     comment: comment,
-                    stage:stage
                 },
                 success: function(data)
                 {
-                    console.log(data);
+                    // console.log(data);
                     $.notify(data.message, data.type);
                     if(data.type === 'success'){
-                        window.location.href = data.url;
+                        window.location.href = "{{ url('/hr/approval/process/earn-leave') }}";
                     }
                 },
                 error: function(reject)
                 {
-                    $.notify(data.message, data.type);
+                    console.log(reject);
+                    // $.notify(data.message, data.type);
                 }
             });
         }

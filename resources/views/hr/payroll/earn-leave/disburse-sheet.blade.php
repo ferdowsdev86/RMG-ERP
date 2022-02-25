@@ -16,7 +16,6 @@
         $elYear = eng_to_bn($input['year']);
         $year = date('Y', strtotime($input['year'].'-01-01'));
         $preYear = date('Y', strtotime('-1 year', strtotime($year.'-01-01')));
-        $totalPayable = 0;
         $sl = 0;
     @endphp
 
@@ -195,19 +194,12 @@
                                     </p>
                                 </td>
                                 <td style="text-align: center;">
-                                    
                                     {{ eng_to_bn($emp->total_day) }}
-                                    
                                 </td>
                                 <td style="text-align: center;">
-                                    @php
-                                        $totalPayable += $emp->total_payable;
-                                    @endphp
                                     {{ eng_to_bn(bn_money($emp->total_payable)) }}
-                                    
                                 </td>
                                 <td></td>
-                                
                                 
                             </tr>
                             
@@ -245,7 +237,7 @@
                 
                 <td style="width:25%; text-align:right;">
                     <p style="margin:0;padding: 0"><strong>সর্বমোট টাকার পরিমানঃ </strong>
-                        {{ eng_to_bn(bn_money($sum->totalSalary - $sum->totalStamp)) }}
+                        {{ eng_to_bn(bn_money($sum->totalEl)) }}
                     </p>
                 </td>
                 

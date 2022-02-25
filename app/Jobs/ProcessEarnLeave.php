@@ -54,7 +54,7 @@ class ProcessEarnLeave implements ShouldQueue
             ->pluck('id', 'associate_id');
 
         $elPayment = DB::table('hr_el_payment')
-            ->select('associate_id', 'year')
+            ->select('id','associate_id', 'year')
             ->where('process_id', $process_id)
             ->where('unit_id', $unit_id)
             ->where('year', $year)
@@ -68,7 +68,7 @@ class ProcessEarnLeave implements ShouldQueue
             ->get()
             ->keyBy('associate_id');
         $getBenefit = DB::table('hr_benefits')
-            ->select('ben_as_id', 'ben_current_salary', 'ben_basic', 'ben_house_rent', 'ben_medical', 'ben_transport', 'ben_food', 'bank_name', 'ben_cash_amount', 'ben_bank_amount')
+            ->select('ben_as_id', 'ben_current_salary', 'ben_basic', 'ben_house_rent', 'ben_medical', 'ben_transport', 'ben_food', 'bank_name', 'ben_cash_amount', 'ben_bank_amount', 'bank_no')
             ->whereIn('ben_as_id', $asIds)
             ->get()
             ->keyBy('ben_as_id');
@@ -83,6 +83,7 @@ class ProcessEarnLeave implements ShouldQueue
             $q->bank_name = $getBenefit[$q->associate_id]->bank_name??'';
             $q->cash_amount = $getBenefit[$q->associate_id]->ben_cash_amount??0;
             $q->bank_amount = $getBenefit[$q->associate_id]->ben_bank_amount??0;
+            $q->bank_no = $getBenefit[$q->associate_id]->bank_no??null;
             return $q;
         });
 
@@ -125,16 +126,25 @@ class ProcessEarnLeave implements ShouldQueue
                     $stamp = 10;
                     $bankName = 'cash';
                     $payStatus = 1;
-
+                    $bankNo = null;
                     if($emp->bank_amount > 0){
                         $stamp = 0;
                         $payStatus = 2;
                         $bankName = $emp->bank_name;
+                        $bankNo = $emp->bank_no;
                     }
 
                     $totalDay = $totalDay/2;
-                    $totalPayable = ceil((float)($emp->gross * $totalDay) - $stamp);
-
+                    $perDayGross = $emp->gross / 30;
+                    $totalPayable = ceil((float)($perDayGross * $totalDay) - $stamp);
+                    if($payStatus == 2){
+                        $totalCashPayable = 0;
+                        $totalBankPayable = $totalPayable;
+                    }else{
+                        $totalCashPayable = $totalPayable;
+                        $totalBankPayable = 0;
+                    }
+                    
                     $paymentData = [
                         'associate_id' => $emp->associate_id,
                         'year' => $year,
@@ -151,20 +161,24 @@ class ProcessEarnLeave implements ShouldQueue
                         'enjoy' => $enjoy,
                         'pay_status' => $payStatus,
                         'pay_type' => $bankName,
+                        'bank_no' => $bankNo,
                         'emp_status' => $emp->as_status,
                         'total_day' => $totalDay,
                         'total_payable' => $totalPayable,
+                        'cash_payable' => $totalCashPayable,
+                        'bank_payable' => $totalBankPayable,
                         'stamp' => $stamp,
                         'unit_id' => $emp->as_unit_id,
                         'designation_id' => $emp->as_designation_id,
                         'sub_section_id' => $emp->as_subsection_id,
                         'location_id' => $emp->as_location
                     ];
+
                     if($elP != ''){
                         // update
                         $update[] = [
                             'data' => $paymentData,
-                            'keyval' => $earn->id
+                            'keyval' => $elP->id
                         ];
                     }else{
                         // insert

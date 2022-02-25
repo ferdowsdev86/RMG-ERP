@@ -3,10 +3,11 @@
 		@php
 			$urldata = http_build_query($input) . "\n";
 		@endphp
-		
-		<a href='{{ url("hr/payroll/earn-leave-report?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print bonus-excel" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download"><i class="fa fa-file-excel-o"></i></a>
-		
+		@if(!isset($input['export']))
+		<a href='{{ url("hr/payroll/earn-leave-report?$urldata&export=excel")}}' target="_blank" class="btn btn-sm btn-info hidden-print bonus-excel" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="top: 21px; left: 65px;"><i class="fa fa-file-excel-o"></i></a>
+		@endif
 		<div class="content_list_section"  id="report_section">
+			@if(!isset($input['export']))
 			<style type="text/css">
 				.page-data{
 				    border: 1px solid #d1d1d1;
@@ -18,113 +19,135 @@
     			}
     			.amount{text-align: right;width: 100px;display: inline-block;float: right;padding-right: 10px;}
 			</style>
+			@endif
 			<div class="page-header report_section">
-				<h3 style="font-weight: bold; text-align: center;">{{ $unit[$elProcess->unit_id]['hr_unit_name']??'' }}</h3>
-				<h3 style=" text-align: center;">Earn Leave - {{ $elProcess->year }} @if($input['report_format'] == 0) Details @else Summary @endif Report </h3>
-
+				<div class="header-top w-100" style="overflow: hidden;">
+					@if(!isset($input['export']))
+					<div style="width:33%;float:left">
+						@if(isset($report_type) && $report_type == 'approval' && auth()->user()->can('Earn Leave Process'))
+				    		<button type="button" data-toggle="modal" data-target="#exampleModalCenteredScrollable" class="btn btn-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="EL Approval Process" ><i class="las la-radiation-alt"></i> Approve EL</button>
+					    @endif
+					</div>
+					<div style="width:33%;float:left">
+						<h3 style="font-weight: bold; text-align: center;">
+							{{ $unit[$elProcess->unit_id]['hr_unit_name']??'' }}
+						</h3>
+						<h4 style=" text-align: center;">
+							Earn Leave - {{ $elProcess->year }} @if($input['report_format'] == 0) Details @else Summary @endif Report 
+						</h4>
+					</div>
+					<div style="width:33%;float:left">
+						
+						<table border="0" width="100%" class="p-3">
+		            		<tr>
+		            			<td style="width:20%"> &nbsp; </td>
+		            			<td style="width: 35%">Total Employee </td>
+		            			<td style="width:44.99%; padding-right:25px;">: <b class="amount" >{{ bn_money($summary->totalEmployees) }}</b></td>
+		            		</tr>
+		            		<tr>
+		            			<td style="width:20%"> &nbsp; </td>
+		            			<td style="width: 35%">Total Amount</td>
+		            			<td style="width:44.99%; padding-right:25px;">: <b class="amount" >{{ bn_money($summary->totalEl) }}</b></td>
+		            		</tr>
+		            	</table>
+					</div>
+					@else
+					
+					<table border="0" width="100%" class="p-3">
+						<tr>
+							<td colspan="10">
+								<h4>{{ $unit[$elProcess->unit_id]['hr_unit_name']??'' }}</h4>
+							</td>
+						</tr>
+	            		<tr>
+	            			<td>Total Employee </td>
+	            			<td>{{ $summary->totalEmployees }}</td>
+	            		</tr>
+	            		<tr>
+	            			<td>Total Amount</td>
+	            			<td>{{ $summary->totalEl }}</td>
+	            		</tr>
+	            	</table>
+					@endif
+				</div>
+				@if(!isset($input['export']))
+				<hr>
 	            <table border="0" width="100%" class="p-3">
             		<tr>
-            			<td style="width: 20%">Active Employee</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >{{ $summary->active }}</span></td>
-            			<td style="width: 20%">Cash Employee</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >{{$summary->cash_emp}}</span></td>
-            			<td style="width: 20%">OT Employee</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >{{$summary->ot}}</span></td>
-            		</tr>
-            		<tr style="font-weight: bold;">
-            			<td style="width: 20%">Active Amount</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >৳ {{bn_money($summary->active_amount)}}</span></td>
-            			<td style="width: 20%">Cash Amount</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <b><span class="amount" >৳ {{bn_money($summary->cash_amount)}}</td>
-            			<td style="width: 20%;font-weight:  normal;">Non-OT Employee</td>
-            			<td style="width:13.3333%; padding-right:32px;;font-weight:  normal;">: <span class="amount" >{{$summary->nonot}}</span></td>
-            		</tr >
-            		<tr>
-            			<td style="width: 20%">Maternity Employee</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >{{$summary->maternity}}</span></td>
-            			<td style="width: 20%">DBBL Employee</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >
-            				@if(isset($summary->payment_group['dbbl']))
-            					{{($summary->payment_group['dbbl']?$summary->payment_group['dbbl']->emp:0)}}
-            				@else
-            					0
-            				@endif
-            			</span></td>
-            			<td style="width: 20%"><b>Total Employee</b></td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" ><b>{{$summary->active + $summary->maternity}}</td>
-            		</tr>
-            		<tr style="font-weight: bold;">
-            			<td style="width: 20%">Maternity Amount</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >৳ {{bn_money($summary->maternity_amount)}}</span> </td>
-            			<td style="width: 20%">DBBL Amount</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >
-            				৳
-            				@if(isset($summary->payment_group['dbbl']))
-            				 	{{bn_money($summary->payment_group['dbbl']?$summary->payment_group['dbbl']->amount:0)}}
-            				@else
-            					0
-            				@endif
-            			</td>
-            			<td style="width: 20%;font-weight:  normal;">OT Employee Bonus</td>
-            			<td style="width:13.3333%; padding-right:32px;;font-weight:  normal;">: <span class="amount" >৳ {{bn_money($summary->ot_amount)}}</span> </td>
-            		</tr>
-            		<tr>
-            			<td style="width: 20%">Less Than a Year Employee</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >{{$summary->partial}}</span></td>
-            			<td style="width: 20%">Rocket Employee</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >
-
+            			<td style="width: 12%">Active Employee</td>
+            			<td style="width: 12.3333%; padding-right:20px;">: <span class="amount" >{{ $summary->totalActive }}</span></td>
+            			<td style="width: 12%">Rocket Employee</td>
+            			<td style="width:12.3333%; padding-right:20px;">: <span class="amount" >
             				@if(isset($summary->payment_group['rocket']))
             				 {{($summary->payment_group['rocket']?$summary->payment_group['rocket']->emp:0)}}
             				@else
             				0
             				@endif
-            			</span></td>
+            				</span>
+            			</td>
+            			<td style="width: 12%">Cash Employee</td>
+            			<td style="width:12.3333%; padding-right:20px;">: <span class="amount" >{{$summary->totalCash}}</span></td>
 
-            			<td style="width: 20%">Non-OT Employee Bonus</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >৳ {{bn_money($summary->nonot_amount)}}</span> </td>
+            			<td style="width: 12%">OT Employee</td>
+            			<td style="width:12.3333%; padding-right:20px;">: <span class="amount" >{{$summary->totalOt}}</span></td>
             		</tr>
             		<tr style="font-weight: bold;">
-            			<td style="width: 20%">Less Than a Year Amount</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >৳ {{bn_money($summary->partial_amount)}}</span> </td>
-            			<td style="width: 20%"><b>Rocket Amount</td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" >
-            				৳
+            			<td style="width: 12%">Active Amount</td>
+            			<td style="width:12.3333%; padding-right:20px;">: <span class="amount" > {{bn_money($summary->totalActiveAmount)}}</span> </td>
+            			<td style="width: 12%">Rocket Amount</td>
+            			<td style="width:12.3333%; padding-right:20px;">: <span class="amount" >
+            				
             				@if(isset($summary->payment_group['rocket']))
-            				 {{bn_money($summary->payment_group['rocket']?$summary->payment_group['rocket']->amount:0)}}
+            				 	{{bn_money($summary->payment_group['rocket']?$summary->payment_group['rocket']->amount:0)}}
             				@else
-            				0
+            					0
             				@endif
+            				</span>
             			</td>
-            			<td style="width: 20%"><b>Total Bonus</b></td>
-            			<td style="width:13.3333%; padding-right:32px;">: <span class="amount" ><b>৳ {{bn_money($summary->active_amount + $summary->maternity_amount)}}</td>
-
+            			<td style="width: 12%">Cash Amount</td>
+            			<td style="width:12.3333%; padding-right:20px;">: <span class="amount" > {{bn_money($summary->totalCashPayable)}}</span> </td>
+            			<td style="width: 12%">OT Amount</td>
+            			<td style="width:12.3333%; padding-right:20px;">: <span class="amount" > {{bn_money($summary->totalOtAmount)}}</span> </td>
+            			
             		</tr>
             		<tr>
+            			<td style="width: 12%">Maternity Employee</td>
+            			<td style="width:12.3333%; padding-right:20px;">: <span class="amount" >{{$summary->totalMaternity}}</span></td>
+            			<td style="width: 12%">DBBL Employee</td>
+            			<td style="width:12.3333%; padding-right:20px;">: <span class="amount" >
+            				@if(isset($summary->payment_group['dbbl']))
+            					{{($summary->payment_group['dbbl']?$summary->payment_group['dbbl']->emp:0)}}
+            				@else
+            					0
+            				@endif
+	            			</span>
+	            		</td>
+            			<td style="width: 12%"><b>Stamp Amount</b></td>
+            			<td style="width:12.3333%; padding-right:20px;">: <b><span class="amount" > {{bn_money($summary->totalStamp)}}</span></b> </td>
+            			<td style="width: 11%;font-weight:  normal;">Non-OT Employee</td>
+            			<td style="width:12.3333%; padding-right:20px;;font-weight:  normal;">: <span class="amount" >{{$summary->totalNonot}}</span></td>
+            		</tr>
+            		<tr style="font-weight: bold;">
+            			<td style="width: 12%">Maternity Amount</td>
+            			<td style="width:12.3333%; padding-right:20px;">: <span class="amount" > {{bn_money($summary->totalMaternityAmount)}}</span> </td>
+            			<td style="width: 12%">DBBL Amount</td>
+            			<td style="width:12.3333%; padding-right:20px;">: <span class="amount" >
+            				
+            				@if(isset($summary->payment_group['dbbl']))
+            				 	{{bn_money($summary->payment_group['dbbl']?$summary->payment_group['dbbl']->amount:0)}}
+            				@else
+            					0
+            				@endif
+            				</span>
+            			</td>
             			<td colspan="2"></td>
-            			<td style="width: 20%"><b>Stamp Amount</b></td>
-            			<td style="width:13.3333%; padding-right:32px;">: <b><span class="amount" >৳ {{bn_money($summary->stamp)}}</span></b></span> </td>
-            			<td style="width: 20%"><b>Stamp Amount</b></td>
-            			<td style="width:13.3333%; padding-right:32px;">: <b><span class="amount" >৳ {{bn_money($summary->stamp)}}</span></b></span> </td>
-            		</tr>
-            		<tr>
-            			<td colspan="4"></td>
-
-            			<td style="width: 20%"><b>Total Payable</b></td>
-            			<td style="width:13.3333%; padding-right:32px;">: <b><span class="amount" >৳ {{bn_money(($summary->active_amount + $summary->maternity_amount) - $summary->stamp)}}</span></b></span> </td>
+            			<td style="width: 12%">Non-OT Amount</td>
+            			<td style="width:12.3333%; padding-right:20px;">: <span class="amount" > {{bn_money($summary->totalNonOtAmount)}}</span> </td>
+            			
             		</tr>
 
             	</table>
-            	
-            	@if(!isset($input['selected']) && Request::get('stage') != null && $bonusSheet->approved_by == null && auth()->user()->can('Bonus Approval'))
-    			<div class="col-12">
-            		<div class="salary-section text-right ">
-                        <button type="button" data-toggle="modal" data-target="#exampleModalCenteredScrollable" class="btn btn-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bonus Approval Process" ><i class="fa fa-save"></i> Approve Bonus</button>
-
-                    </div>
-
-    			</div>
-	            @endif
+            	@endif
 	        </div>
 			<input type="hidden" id="reportFormat" value="{{$input['report_format']}}">
 			@if($input['report_format'] == 0)
@@ -169,16 +192,17 @@
 
 		                @endif
 		                <tr>
-		                    <th width="5%">Sl</th>
+		                    <th width="5%">SL</th>
 		                    <th width="8%">Associate ID</th>
 		                    <th width="10%">Name</th>
 		                    <th width="11%">Designation</th>
 		                    <th width="14%">Department</th>
 		                    <th width="10%">DOJ</th>
+		                    <th width="10%">OT/Non-OT</th>
 		                    <th width="10%">Gross</th>
 		                    <th width="10%">Basic</th>
-		                    <th width="6%">Month</th>
-		                    <th width="10%">Bonus Amount</th>
+		                    <th width="6%">Year</th>
+		                    <th width="6%">Days</th>
 		                    <th width="6%">Stamp</th>
 		                    <th width="10%">Cash Amount</th>
 			                <th width="10%">Bank Amount</th>
@@ -186,7 +210,7 @@
 		                </tr>
 		            </thead>
 		            <tbody>
-		            @php $i = 0; $otHourSum=0; $salarySum=0; @endphp
+		            @php $i = 0; @endphp
 		            @if(count($employees) > 0)
 			            @foreach($employees as $employee)
 			            	@php
@@ -201,20 +225,19 @@
 				            	<td>{{ $designation[$employee->as_designation_id]['hr_designation_name']??'' }}</td>
 				            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
 				            	<td style="white-space: nowrap;">{{$employee->as_doj}}</td>
-				            	<td>{{$employee->gross_salary }}</td>
-				            	<td>{{$employee->basic}}</td>
-				            	<td class="@if($employee->duration < 12) highlight @endif">
-				            		@if($employee->duration < 12)
-				            			{{$employee->duration}}/12
-
-				            		@endif
+				            	<td>
+				            		{{ $employee->ot_status =='0'?'Non-OT':'OT' }}
 				            	</td>
-
-				            	<td>{{$employee->bonus_amount }}</td>
+				            	<td>
+				            		{{ $employee->gross }}
+				            	</td>
+				            	<td>{{$employee->basic}}</td>
+				            	<td>{{$employee->year }}</td>
+				            	<td>{{$employee->total_day }}</td>
 				            	<td>{{$employee->stamp }}</td>
 				            	<td>{{$employee->cash_payable }}</td>
 				            	<td>{{$employee->bank_payable }}</td>
-				            	<td @if($employee->override == 1) style="background: yellow;" @endif>{{$employee->net_payable }}</td>
+				            	<td >{{$employee->total_payable }}</td>
 			            	</tr>
 
 			            @endforeach
@@ -269,9 +292,9 @@
 						</tr>
 					</thead>
 					<tbody>
-						@php $i = 0; $totalNonOtAmount =0; $totalOtAmount =0; @endphp
+						@php $i = 0; @endphp
 						@if(count($uniqueGroup) > 0)
-							@foreach($uniqueGroup as $group => $employee)
+						@foreach($uniqueGroup as $group => $employee)
 						<tr>
 
 							<td>{{ ++$i }}</td>
@@ -306,10 +329,14 @@
 										$exPar = '';
 									}
 									$secUrl = $urldata.$exPar;
-									$totalNonOtAmount += $employee->nonot_amount;
-									$totalOtAmount += $employee->ot_amount;
+									
 								@endphp
-								<a onClick="selectedGroup(this.id, '{{ $body }}')" data-body="{{ $body }}" id="{{$exPar}}" class="select-group">{{ ($body == null)?'N/A':$body }}</a>
+								
+								@if(!isset($input['export']))
+			            		<a onClick="selectedGroup(this.id, '{{ $body }}')" data-body="{{ $body }}" id="{{$exPar}}" class="select-group">{{ ($body == null)?'N/A':$body }}</a>
+			            		@else
+			            		{{ ($body == null)?'N/A':$body }}
+			            		@endif
 							</td>
 							<td style="text-align: center;">
 								{{ $employee->nonot }}
@@ -317,32 +344,32 @@
 
 							<td style="text-align: right;padding-right: 5px;">
 
-								{{ bn_money($employee->nonot_amount) }}
+								{{ (!isset($input['export']))?bn_money($employee->nonot_amount):$employee->nonot_amount }}
 							</td>
 							<td style="text-align: center;">
 								{{ $employee->ot }}
 							</td>
 
 							<td style="text-align: right;padding-right: 5px;">
-								{{ bn_money($employee->ot_amount) }}
+								{{ (!isset($input['export']))?bn_money($employee->ot_amount):$employee->ot_amount }}
 							</td>
 							<td style="text-align: center;">
-								{{ $employee->ot + $employee->nonot }}
+								{{ $employee->total_emp }}
 							</td>
 
 							<td style="text-align: right;padding-right: 5px;">
-								{{ bn_money($employee->ot_amount + $employee->nonot_amount) }}
+								{{ (!isset($input['export']))?bn_money($employee->total_payable):$employee->total_payable }}
 							</td>
 						</tr>
 						@endforeach
 						<tr>
 							<td colspan="2" class="text-center"> <b>Total</b> </td>
-							<td class="text-center"><b>{{$summary->nonot}}</b></td>
-							<td class="text-right"><b>{{bn_money($totalNonOtAmount)}}</b></td>
-							<td class="text-center"><b>{{$summary->ot}}</b></td>
-							<td class="text-right"><b>{{bn_money($totalOtAmount)}}</b></td>
-							<td class="text-center"><b>{{$summary->active + $summary->maternity}}</b></td>
-							<td class="text-right"><b>{{$totalNonOtAmount + $totalOtAmount}}</b></td>
+							<td class="text-center"><b>{{ $summary->totalNonot }}</b></td>
+							<td class="text-right"><b>{{ (!isset($input['export']))?bn_money($summary->totalNonOtAmount):$summary->totalNonOtAmount }}</b></td>
+							<td class="text-center"><b>{{ $summary->totalOt }}</b></td>
+							<td class="text-right"><b>{{ (!isset($input['export']))?bn_money($summary->totalOtAmount):$summary->totalOtAmount }}</b></td>
+							<td class="text-center"><b>{{ $summary->totalEmployees }}</b></td>
+							<td class="text-right"><b>{{ (!isset($input['export']))?bn_money($summary->totalEl):$summary->totalEl }}</b></td>
 						</tr>
 						@else
 						<tr>
@@ -356,6 +383,7 @@
 		</div>
 	</div>
 </div>
+@if(!isset($input['export']))
 
 <script>
 	@if(auth()->user()->hasRole('Buyer Mode'))
@@ -391,3 +419,4 @@
 
     }
 </script>
+@endif

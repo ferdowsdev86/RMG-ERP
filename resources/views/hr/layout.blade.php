@@ -180,6 +180,7 @@
 
         </div>
         @include('hr.modal-menu')
+        @include('hr.modal_command')
     </div>
     <script src="{{ asset('js/app.js') }}"></script>
     <script src="{{asset('assets/js/all.js')}}"></script>
@@ -203,6 +204,7 @@
     <script>
       var loaderContent = '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>';
       let afterLoader = '<div class="loading-select left"><img src="{{ asset('images/loader.gif')}}" /></div>';
+      let afterLoaderNormal = '<div class="loading-select-normal left"><img src="{{ asset('images/loader.gif')}}" /></div>';
     </script>
     <!-- Custom JavaScript -->
     @stack('js')

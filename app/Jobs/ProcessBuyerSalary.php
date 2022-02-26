@@ -92,11 +92,11 @@ class ProcessBuyerSalary implements ShouldQueue
                             $statusMonth = date('Y-m', strtotime($getEmployee->as_status_date));
                             if($statusMonth == $yearMonth){
                                 
-                                if(in_array($getEmployee->as_status, [2,3,4,7] )){
+                                if(in_array($getEmployee->as_status, [3,4,7] )){
                                     $maxDay = date('d', strtotime($getEmployee->as_status_date));
                                     $end_date = $getEmployee->as_status_date;
                                     $partial = 1;
-                                }else if($getEmployee->as_status == 5){
+                                }else if(in_array($getEmployee->as_status, [2,5] )){
                                     $salary_date = DB::table('hr_all_given_benefits')
                                                     ->where('associate_id', $getEmployee->associate_id)
                                                     ->first()
@@ -181,17 +181,18 @@ class ProcessBuyerSalary implements ShouldQueue
                         $absent = $maxDay - ($present + $leave + $holiday);
 
                         $ot_hour = 0;
-                        $ot_num_min = min_to_ot();
-
+                        
                         if($att->ot > 0){
-                            $otfm = explode(".", $att->ot);
-
-                            if(isset($otfm[1])){
-                                $ot_min = round((('0.'.$otfm[1]) * 60));
-                                $ot_hour = $otfm[0] + ($ot_min == 1? 1:($ot_num_min[$ot_min]));
-                            }else{
-                                $ot_hour = $att->ot;
+                            $diffExplode = explode('.', $att->ot);
+                            $minutes = (isset($diffExplode[1]) ? $diffExplode[1] : 0);
+                            $minutes = floatval('0.'.$minutes);
+                            if($minutes > 0 && $minutes != 1){
+                                $min = (int)round($minutes*60);
+                                $minOT = min_to_ot();
+                                $minutes = $minOT[$min]??0;
                             }
+
+                            $ot_hour = $diffExplode[0]+$minutes;
                         }
 
                         $adv_deduct = 0;

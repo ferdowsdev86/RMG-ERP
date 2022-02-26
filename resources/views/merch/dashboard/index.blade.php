@@ -328,13 +328,13 @@
         var options = {
               series: [{
                 name: 'Orders ',
-                data: @php echo json_encode(array_values($unitWiseOrder[3])); @endphp
+                data: @php echo json_encode(array_values($unitWiseOrder[3]??[])); @endphp
               },{
                 name: 'Reservation (k) ',
-                data: @php echo json_encode(array_values($unitWiseReservation[3])); @endphp
+                data: @php echo json_encode(array_values($unitWiseReservation[3]??[])); @endphp
               }, {
                 name: 'Capacity ',
-                data: @php echo json_encode(array_values($unitWiseCapacity[3])); @endphp
+                data: @php echo json_encode(array_values($unitWiseCapacity[3]??[])); @endphp
               }],
             colors: ['#089bab','#43cc0b','#FC9F5B'],
               chart: {
@@ -364,7 +364,7 @@
               },
             },
             xaxis: {
-              categories: @php echo json_encode(array_values($unitWiseMonth[3])); @endphp,
+              categories: @php echo json_encode(array_values($unitWiseMonth[3]??[])); @endphp,
             },
             /*yaxis:{
                 labels: {
@@ -392,13 +392,13 @@
         var options = {
               series: [{
                 name: 'Orders ',
-                data: @php echo json_encode(array_values($unitWiseOrder[3])); @endphp
+                data: @php echo json_encode(array_values($unitWiseOrder[3]??[])); @endphp
               },{
                 name: 'Reservation (k) ',
-                data: @php echo json_encode(array_values($unitWiseReservation[3])); @endphp
+                data: @php echo json_encode(array_values($unitWiseReservation[3]??[])); @endphp
               }, {
                 name: 'Capacity ',
-                data: @php echo json_encode(array_values($unitWiseCapacity[3])); @endphp
+                data: @php echo json_encode(array_values($unitWiseCapacity[3]??[])); @endphp
               }],
             colors: ['#089bab','#43cc0b','#FC9F5B'],
               chart: {
@@ -428,7 +428,7 @@
               },
             },
             xaxis: {
-              categories: @php echo json_encode(array_values($unitWiseMonth[3])); @endphp,
+              categories: @php echo json_encode(array_values($unitWiseMonth[3]??[])); @endphp,
             },
             /*yaxis:{
                 labels: {

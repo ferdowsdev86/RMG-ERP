@@ -10,14 +10,12 @@ Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 	// Route::get('/', 'DashboardController@barChart');
 });
 
-
-
 /*
 *--------------------------------------------------------------
 * Style
 *--------------------------------------------------------------
 */
-    Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(){
+Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style','middleware' => 'permission:Style'], function(){
 	Route::get('/', 'StyleController@showList');
 	Route::get('/create', 'StyleController@showForm');
 	Route::get('/edit/{stl_id}', 'StyleController@editForm');
@@ -125,7 +123,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 *--------------------------------------------------------------
 */
 
-    Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('reservation', 'ReservationController');
 	Route::get('reservation_list_data', 'ReservationController@getData');
 	Route::get('reservation/order-entry/{resid}', 'ReservationController@orderEntry');

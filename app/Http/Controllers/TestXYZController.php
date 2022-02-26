@@ -43,7 +43,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
 
-        return $this->buyerSalaryProcess();
+        return $this->benefitUpdateBasic();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -7441,6 +7441,39 @@ class TestXYZController extends Controller
             ])
             ->whereIn('as_id', $getIds)
             ->delete();
+        return $d;
+    }
+
+    public function benefitUpdateBasic($value='')
+    {
+        $data = [];
+        $getBenefit = DB::table('hr_benefits')
+            ->whereIn('ben_as_id', $data)
+            ->get()
+            ->keyBy('ben_as_id');
+
+        $d = [];
+        $b = [];
+        foreach ($data as $key => $value) {
+            $benefit = $getBenefit[$value]??'';
+            if($benefit != ''){
+                $basic = ceil($benefit->ben_basic);
+                $ben_basic= number_format($basic, 3, '.', '');
+
+                $current = ($benefit->ben_current_salary-($benefit->ben_medical+$benefit->ben_transport+$benefit->ben_food))-$basic;
+                $ben_house_rent =number_format($current, 3, '.', '');
+                
+                $b[] = DB::table('hr_benefits')
+                    ->where('ben_id', $benefit->ben_id)
+                    ->update([
+                        'ben_basic' => $ben_basic,
+                        'ben_house_rent' => $ben_house_rent
+                    ]);
+            }else{
+                $d[] = $value;
+            }
+        }
+
         return $d;
     }
 } 

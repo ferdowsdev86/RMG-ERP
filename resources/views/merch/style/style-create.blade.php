@@ -135,7 +135,8 @@
             <div class="panel-body">
 
                 <div class="style_section">
-                    {{ Form::open(["url" => "merch/style/style_store", "class"=>"form-horizontal", "files"=>true]) }}
+                    {{ Form::open(["url" => "merch/style/style_store", "class"=>"form-horizontal", "files"=>true,
+                    'id'=>"form-action"]) }}
                     <div class="row">
                         <div class="col-sm-6">
                             <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development"
@@ -312,7 +313,7 @@
                                     <div class="col-sm-3 multi-image">
                                         <label class="slide_upload" for="file_image_0">
                                             <img id="imagepreview_0" src='{{asset('
-                                                assets/files/style/placeholder.png')}}'>
+                                                /assets/files/style/placeholder.png')}}'>
                                         </label>
                                         <input type="file" class="multi-image-input" id="file_image_0"
                                             name="style_img_n" onchange="readURL(this,this.id)" style="display:none">
@@ -1556,16 +1557,26 @@ function readURL(input,image_load_id) {
     if (input.files && input.files[0]) {
         var reader = new FileReader();
 
-        reader.onload = function (e) {
-            $(target_image).attr('src', e.target.result);
-        }
-                //console.log(image_load_id);
-                reader.readAsDataURL(input.files[0]);
-                appendImageInput(image_load_id); //append new image div
+            reader.onload = function (e) {
+                $(target_image).attr('src', e.target.result);
             }
+            //console.log(image_load_id);
+            reader.readAsDataURL(input.files[0]);
+            appendImageInput(image_load_id); //append new image div
         }
-
     }
+
+}
+
+$('#form-action').on('submit', function(e){
+   
+    var sizeGroup = $('input[name="prdsz_id[]"]').val();
+    if(sizeGroup === undefined){
+        $.notify('Please Select Size Group', 'error');
+        return false;
+    }
+    return true;
+});
 </script>
 
 @endpush

@@ -28,7 +28,8 @@ class FileController extends Controller
 	        	'background_verification' => 'Background Verification',
 	            // 'increment'=> 'Increment',
 	            'night_concern'=> 'Night Concern',
-	            'rocket_requisition'=> 'Rocket Account Requisition'
+	            'rocket_requisition'=> 'Rocket Account Requisition',
+	            'performance_appraisal_form'=> 'Performance Appraisal'
 	        ];
         $data['files'] = $type;
         $data['files']['increment'] = 'Increment';
@@ -144,7 +145,7 @@ class FileController extends Controller
 		    }
 
 		    $data['employees'] = $emp->get();
-
+			// dd($data);
 	        $data['unit'] = unit_by_id();
             $data['line'] = line_by_id();
             $data['floor'] = floor_by_id();
@@ -154,7 +155,6 @@ class FileController extends Controller
             $data['subSection'] = subSection_by_id();
             $data['area'] = area_by_id();
             $data['location'] = location_by_id();
-            
             $view = '';
             if($input['files'] == 'increment'){
             	$view = $this->getMultiIncrement($data, $input);
@@ -189,6 +189,8 @@ class FileController extends Controller
 		        $view = view('hr.employee.files.background_verification', $data)->render();
 		    }else if($input['files'] == 'rocket_requisition'){
 		        $view = view('hr.employee.files.rocket_requisition', $data)->render();
+		    }else if($input['files'] == 'performance_appraisal_form'){
+		        $view = view('hr.employee.files.performance_appraisal_form', $data)->render();
 		    }
 
 	        return response([

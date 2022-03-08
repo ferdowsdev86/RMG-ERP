@@ -36,7 +36,7 @@
                 /* auto is the initial value */
 
                 /* this affects the margin in the printer settings */
-                /* margin: 25mm 25mm 25mm 25mm; */
+                margin-top: 25mm;
             }
 
             .table-data-width td {
@@ -180,7 +180,23 @@
                 .b-1p-b-pr {
                     border: 1px solid black !important;
                 }
+                .fnt-size-pr{
+                    font-size: 8pt !important;
+                    font-weight: 500 !important;
+                }
 
+                .fnt-style-grade{
+                    font-size: 8pt !important;
+                    font-weight: 700 !important;
+                    background: #e6e6e6 !important;
+                }
+
+                .td-fnt-size-pr{
+                    font-size: 7pt !important;
+                }
+                .print-margin{
+                    margin-left: 15% !important;
+                }
                 .pagebreak {
                     page-break-before: always;
                 }
@@ -239,9 +255,9 @@
             <br>
 
             <div class="row">
-                <div style="width:10%;"></div>
+                <div  style="width:10%;"></div>
                 <div style="width:80%;">
-                    <table style="width:100%;">
+                    <table class="print-margin" style="width:100%;">
                         <tr>
                             <td class="fbb-600">
                                 Mode of Appraisal:
@@ -389,14 +405,14 @@
             <br>
             <div class="row b-1p-b-pr b-2p-b">
                 <div class="col-md-12 p-0">
-                    <h3 class="text-center fbb-700" style="background: #e6e6e6;">Grade Determinants</h3>
+                    <h3 class="text-center fbb-700 fnt-style-grade text-center-print" style="background: #e6e6e6;">Grade Determinants</h3>
                     <table style="width:100%;">
                         <tr>
-                            <td class="fs-italic fbb-700">(E) Unsatisfactory: 0-2.00</td>
-                            <td class="fs-italic fbb-700">(D) Average: 2.01-2.99</td>
-                            <td class="fs-italic fbb-700">(C) Good: 3.00-3.59</td>
-                            <td class="fs-italic fbb-700">(B) Very Good: 3.60-4.49</td>
-                            <td class="fs-italic fbb-700">(A) Outstanding: 4.50-5.00</td>
+                            <td class="fs-italic fbb-700 td-fnt-size-pr">(E) Unsatisfactory: 0-2.00</td>
+                            <td class="fs-italic fbb-700 td-fnt-size-pr">(D) Average: 2.01-2.99</td>
+                            <td class="fs-italic fbb-700 td-fnt-size-pr">(C) Good: 3.00-3.59</td>
+                            <td class="fs-italic fbb-700 td-fnt-size-pr">(B) Very Good: 3.60-4.49</td>
+                            <td class="fs-italic fbb-700 td-fnt-size-pr">(A) Outstanding: 4.50-5.00</td>
                         </tr>
                     </table>
                 </div>
@@ -669,7 +685,7 @@
                 </div>
             </div>
             <br>
-            <h3 class="fbb-600 fs-italic">Observation/Recommendation of Supervisor/HOD</h3>
+            <h3 class="fbb-600 fs-italic fnt-size-pr">Observation/Recommendation of Supervisor/HOD</h3>
             <div class="row b-1p-b-pr b-2p-b">
                 <div class="col-md-12">
 
@@ -683,7 +699,7 @@
                 </div>
             </div>
             <br>
-            <h3 class="fbb-600 fs-italic">Observation/Recommendation of Supervisor/HOD</h3>
+            <h3 class="fbb-600 fs-italic fnt-size-pr">Observation/Recommendation of Supervisor/HOD</h3>
             <div class="row b-1p-b-pr b-2p-b">
                 <div class="col-md-12">
 
@@ -697,7 +713,7 @@
                 </div>
             </div>
             <br>
-            <h3 class="fbb-600 fs-italic">Observation/Recommendation of Unit HR :</h3>
+            <h3 class="fbb-600 fs-italic fnt-size-pr">Observation/Recommendation of Unit HR :</h3>
             <div class="row b-1p-b-pr b-2p-b">
                 <div class="col-md-12">
 
@@ -716,7 +732,7 @@
 
                     <table style="width:100%;">
                         <tr>
-                            <h3>Recommended Increament Amount & Position (If Any):</h3>
+                            <h3 class="fnt-size-pr">Recommended Increament Amount & Position (If Any):</h3>
 
                         </tr>
                     </table>
@@ -728,7 +744,7 @@
 
                     <table style="width:100%;">
                         <tr>
-                            <h3>Approved Increament Amount & Position (If Any):</h3>
+                            <h3 class="fnt-size-pr">Approved Increament Amount & Position (If Any):</h3>
 
                         </tr>
                     </table>

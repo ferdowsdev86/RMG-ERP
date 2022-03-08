@@ -243,41 +243,52 @@ class MedicalInfoController extends Controller
                  $med_doct_signature =$check->med_doct_signature;
             }
 
-            if(!empty($request->vaccine_file)){
-                $vaccine_file =  $request->vaccine_file;
-                if($request->hasFile('vaccine_file'))
-                {
-                    $file = $request->file('vaccine_file');
-                    $filename = uniqid() . '.' . $file->getClientOriginalExtension();
-                    $vaccine_file = '/'.$directory . $filename;
-                    $file->move( public_path($directory) , $filename );
-
-                }
-            }
-            else{
-                 $vaccine_file = null;
-            }
+            
             // dd($request->all());
-            // $data['no'] = $request->n('no','date','name');
             
-
+            
             $vaccine_data = [];
-            for($i = 0; $i < sizeof($request->no); $i++){
-                if($request->no[$i] != null){
-                    $vaccine_data[] = [
-                        'no' => $request->no[$i],
-                        'date' => $request->date[$i],
-                        'name' => $request->name[$i]
-                    ];
+            if(isset($request->name)){
+                for($i = 0; $i < sizeof($request->name); $i++){
+                    if($request->name[$i] != null){
+                        $vaccine_data[] = [
+                            // 'no' => $request->no[$i],
+                            'date' => $request->date[$i],
+                            'name' => $request->name[$i]
+                        ];
+                    }
                 }
             }
             
-            if(count($request->no) > 1){
-                $vaccine_info['result'] = 1;
+            $vaccine_data = collect($vaccine_data)->sortBy('date');
+            $getVaccineData = json_decode($check->vaccine_info);
+
+            if($request->hasFile('vaccine_file'))
+            {
+                $file = $request->file('vaccine_file');
+                $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+                $vaccine_file = '/'.$directory . $filename;
+                $file->move( public_path($directory) , $filename );
+                // unset old file
+                if(isset($getVaccineData->file)){
+                    if($getVaccineData->file != null){
+                        unlink(public_path($getVaccineData->file));
+    
+                    }
+                }
+
             }else{
-                $vaccine_info['result'] = 0;
-            }
-            
+                $vaccine_file = $getVaccineData->file??null;
+           }
+
+           if(isset($request->name)){
+                if(count($request->name) > 1){
+                    $vaccine_info['result'] = 1;
+                }else{
+                    $vaccine_info['result'] = 0;
+                }
+           }
+
             $vaccine_info['data'] = $vaccine_data;
             $vaccine_info['file'] = $vaccine_file;
             $vaccine_info_json = json_encode($vaccine_info);

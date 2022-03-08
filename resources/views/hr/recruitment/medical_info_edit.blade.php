@@ -213,13 +213,13 @@
                                 <label for="vaccine_file">Vaccine File <span>(pdf|jpg|jpeg|png)</span> </label> <br>
 
                                 @if(!empty($vaccineInfo->file))
-                                <a href="{{ url($vaccineInfo->file) }}" class="btn btn-xs btn-primary"
-                                    target="_blank" title="View">
+                                <a href="{{ url($vaccineInfo->file) }}" class="btn btn-xs btn-primary" target="_blank"
+                                    title="View">
                                     <i class="fa fa-eye"></i>
                                     View
                                 </a>
-                                <a href="{{ url($vaccineInfo->file) }}" class="btn btn-xs btn-success"
-                                    target="_blank" download title="Download">
+                                <a href="{{ url($vaccineInfo->file) }}" class="btn btn-xs btn-success" target="_blank"
+                                    download title="Download">
                                     <i class="fa fa-eye"></i>
                                     Download
                                 </a>
@@ -238,32 +238,45 @@
                                             <button class="btn btn-sm btn-outline-success addmore" type="button"><i
                                                     class="las la-plus-circle"></i></button>
                                         </th>
-                                        <th>Dose No</th>
-                                        <th>Date</th>
-                                        <th>Vaccine Name</th>
+                                        {{-- <th>Dose No</th> --}}
+                                        <th width="49%">Date</th>
+                                        <th width="49%">Vaccine Name</th>
                                     </tr>
                                 </thead>
+                                
+                                @php
+                                // $dose = ['1st'=>'1st','2nd'=>'2nd','3rd' => '3rd'];
+                                $vaccineName = ['Moderna'=>'Moderna','Pfizer'=>'Pfizer','astrazeneca'
+                                =>'Oxford/AstraZeneca','sputnic' => 'Gameleya/Sputnic V','verocell' => 'Sinopharm Verocell','sinovac' => 'sinovac/coronavac'];
+                                @endphp
+
                                 <tbody>
-                                    <tr>
-                                        <td>
-                                            <button class="btn btn-sm btn-outline-danger delete" type="button"
-                                                id="deleteItem1" onClick="deleteItem(this.id)">
-                                                <i class="las la-trash"></i>
-                                            </button>
-                                        </td>
-                                        <td>
-                                            <input type="text" id="no_1" name="no[]" class="form-control"
-                                                autofocus="autofocus" autocomplete="off" value="1st" required>
-                                        </td>
-                                        <td>
-                                            <input type="date" name="date[]" id="date_1" value="1st" class="form-control"
-                                                autocomplete="off" required>
-                                        </td>
-                                        <td>
-                                            <input type="text" name="name[]" id="name_1" value="1st" class="form-control"
-                                                autocomplete="off" required>
-                                        </td>
-                                    </tr>
+                                    @if($vaccineInfo != null)
+                                    @for ($i = 0;$i < sizeof($vaccineInfo->data); $i++)
+                                        <tr>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-danger delete" type="button"
+                                                    id="deleteItem{{$medical->med_id}}{{$i}}"
+                                                    onClick="deleteItem(this.id)">
+                                                    <i class="las la-trash"></i>
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <input type="date" name="date[]" id="date_{{$medical->med_id}}{{$i}}"
+                                                value="{{$vaccineInfo->data[$i]->date}}" class="form-control" autocomplete="off" required>
+                                            </td>
+                                            <td>
+                                                {{ Form::select('name[]', $vaccineName, $vaccineInfo->data[$i]->name, [
+                                                'id'=>"name_$medical->med_id$i", 'class'=> 'form-control col-xs-12 ',
+                                                'required' =>
+                                                'required','autocomplete'=> 'off','style' =>'width: 100% !important;'])
+                                                }}
+                                            </td>
+                                        </tr>
+                                        @endfor
+
+
+                                        @endif
                                 </tbody>
                             </table>
 
@@ -330,9 +343,8 @@ $(".addmore").on('click',function(){
 	if(lastItem !== ''){
 		html = '<tr id="itemRow_'+i+'">';
 		html += '<td><button class="btn btn-sm btn-outline-danger delete" type="button" id="deleteItem'+i+'" onClick="deleteItem(this.id)"><i class="las la-trash"></i></button></td>';
-		html += '<td><input type="text"  id="no_'+i+'" name="no[]" class="form-control" autofocus="autofocus" autocomplete="off"></td>';
 		html += '<td><input type="date"  name="date[]" id="date_'+i+'" class="form-control" autocomplete="off"></td>';
-		html += '<td><input type="text" name="name[]" id="name_'+i+'" class="form-control"  autocomplete="off"></td>';
+		html += '<td>{{ Form::select("name[]", $vaccineName, null, ["id"=>"name_'+i+'", "class"=> "form-control col-xs-12", "required" => "required","autocomplete"=> "off"])}} </td>';
 		html += '</tr>';
 		$('table').append(html);
 		$('#no_'+i).focus();

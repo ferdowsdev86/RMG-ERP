@@ -493,7 +493,7 @@
             <li class="@if($segment3 == 'salary') active @endif"><a href="{{ url('hr/reports/salary') }}"><i class="las la-fingerprint"></i>Monthly Salary</a></li>
             
             @endif
-            @if($user->hasRole('Super Admin'))
+            @if($user->hasRole('Super Admin') || $user->can('Salary Report'))
             <li class="@if($segment3 == 'salary-summary') active @endif"><a href="{{ url('hr/reports/salary-summary') }}"><i class="las la-dollar-sign"></i>Salary Summary</a></li>
             @endif
             @if($user->can('Bill Announcement'))

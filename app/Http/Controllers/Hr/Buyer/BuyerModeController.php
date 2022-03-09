@@ -760,6 +760,7 @@ class BuyerModeController extends Controller
                     });
 
                 });
+            //$query->whereIn('associate_id', ['18B100943N', '17J100749N', '11M000041A']);
             return $query->get();
         }
     }

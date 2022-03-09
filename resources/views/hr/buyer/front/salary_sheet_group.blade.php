@@ -201,6 +201,14 @@
                                             <td>
                                                 <p style="margin:0;padding:0;text-align: center;">
                                                     {{ Custom::engToBnConvert($list->gross) }}
+                                                    @if(isset($salaryIncrement[$list->associate_id]) && $salaryIncrement[$list->associate_id] != null)
+                                                       <br>
+
+                                                       <p style="font-size:11px;margin:0;padding:0;color:blueviolet">বর্ধিত বেতন:</p>
+                                                        <p style="font-size:11px;margin:0;padding:0;color:blueviolet">
+                                                            {{ Custom::engToBnConvert($salaryIncrement[$list->associate_id]->increment_amount??'0.00') }}
+                                                        </p>
+                                                    @endif
                                                 </p>
                                             </td>
                                             <td>

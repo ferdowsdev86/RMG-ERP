@@ -1,19 +1,21 @@
 <div class="row">
 	<div class="col-6 p-0" style="border-right:1px solid #ccc;">
+		<div class="leave-balance" style="">
+			<div class="panel">
+				<div class="panel-heading text-center pt-1 pb-1">
+					<h5>Leave history</h5>
+				</div>
+				<div class="panel-body pb-0">
+			        @include('hr.timeattendance.leave.leave-balance-table')
+				</div>
+			</div>
+		</div>
+
 		{!! $jobCard !!}
 	</div>
 	<div class="col-6">
 		<div class="section">
-			<div class="leave-balance" style="">
-				<div class="panel">
-					<div class="panel-heading text-center pt-1 pb-1">
-						<h5>Leave history</h5>
-					</div>
-					<div class="panel-body pb-0">
-				        @include('hr.timeattendance.leave.leave-balance-table')
-					</div>
-				</div>
-			</div>
+			
 
 			@if($page_type == 'acknowledge')
 			<div class="leave-person">
@@ -70,7 +72,8 @@
 					<p>{{ $toName }}</p>
 					<p>The {{ $toDesignation }}</p>
 					<p>{{ $toUnit }}</p>
-					<b>Subject : Leave Application for {{ $getApproval->type }}</b>
+					
+					<p style="margin: 7px 0;"><b>Subject : Leave Application for {{ $getApproval->type }}</b></p>
 					
 					<p>Dear {{ $dear }},</p>
 					

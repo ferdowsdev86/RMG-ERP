@@ -268,6 +268,7 @@
                     @endif
                 </tr>
                 @endif
+                @if(!isset($input['export']))
                 <tr>
                     <th width="5%">SL</th>
                     <th width="8%">Associate ID</th>
@@ -285,6 +286,25 @@
 	                <th width="10%">Bank Amount</th>
 	                <th width="10%">Net Payable</th>
                 </tr>
+                @else
+                <tr>
+                    <th>SL</th>
+                    <th>Associate ID</th>
+                    <th>Name</th>
+                    <th>Designation</th>
+                    <th>Department</th>
+                    <th>DOJ</th>
+                    <th>OT/NonOT</th>
+                    <th>Gross</th>
+                    <th>Basic</th>
+                    <th>Year</th>
+                    <th>Days</th>
+                    <th>Stamp</th>
+                    <th>Cash Amount</th>
+	                	<th>Bank Amount</th>
+	                	<th>Net Payable</th>
+                </tr>
+                @endif
             </thead>
             <tbody>
             @php $i = 0; @endphp

@@ -36,18 +36,20 @@ class SummaryReportController extends Controller
             'ot'=>'OT', 
             'ot_analysis'=>'OT Analysis', 
             'working_hour' => 'Working Hour',
-            'leave' => 'Leave',
+            'ot_levis' => 'OT (Ls format)',
         ];
-        if(auth()->user()->can('OT Report')){
-        $reportType['ot_levis'] = 'OT (Levis format)';
+        
+        if(!auth()->user()->hasRole('Buyer Mode')){
+            $reportType['hourly_ot_lnf'] = 'LNF (Hourly OT)';
+            $reportType['hourly_ot'] = 'Hourly OT Report';
+            $reportType['leave'] = 'Leave';
+            $reportType['left_resign'] = 'Left & Resign';
+            $reportType['recruitment'] = 'Recruitment';
+            $reportType['absentreason'] = 'Habitual Absent List';
+            $reportType['latewarning'] = 'late warning Letter';
+            $reportType['linechangedaily'] = 'Current Line Wise Manpower';
         }
-        $reportType['hourly_ot'] = 'Hourly OT Report';
-        $reportType['hourly_ot_lnf'] = 'LNF (Hourly OT)';
-        $reportType['left_resign'] = 'Left & Resign';
-        $reportType['recruitment'] = 'Recruitment';
-        $reportType['absentreason'] = 'Habitual Absent List';
-        $reportType['latewarning'] = 'late warning Letter';
-        $reportType['linechangedaily'] = 'Current Line Wise Manpower';
+        
         $signatory_name= DB::table('hr_signatory_name')
         ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
         ->orderBy('as_name','asc')
@@ -119,10 +121,19 @@ class SummaryReportController extends Controller
             $tableName = get_att_table($request['unit']).' AS a';
 
             if($input['report_type'] == 'ot' || $input['report_type'] == 'working_hour' || $input['report_type'] == 'late' || $input['report_type'] == 'ot_levis'){
-                
-                $attData = DB::table($tableName)
+                if(auth()->user()->hasRole('Buyer Mode')){
+                    $buyer = DB::table('hr_buyer_template')->select('table_alias')->where('table_alias', auth()->user()->name)->first();
+
+                    $attData = DB::table('hr_buyer_att_'.$buyer->table_alias.' AS a')
+                        ->where('a.in_date','>=', $input['from_date'])
+                        ->where('a.in_date','<=', $input['to_date'])
+                        ->where('a.att_status', 'p');
+                }else{
+                    $attData = DB::table($tableName)
                         ->where('a.in_date','>=', $input['from_date'])
                         ->where('a.in_date','<=', $input['to_date']);
+                }
+                
             }else if($input['report_type'] == 'left_resign'){
 
                 $attData = DB::table('hr_as_basic_info AS emp')
@@ -576,11 +587,23 @@ class SummaryReportController extends Controller
             ->get()
             ->keyBy('as_id');
 
-        $getAtt = DB::table($tableName)
+        
+        if(auth()->user()->hasRole('Buyer Mode')){
+            $buyer = DB::table('hr_buyer_template')->select('table_alias')->where('table_alias', auth()->user()->name)->first();
+
+            $getAtt = DB::table('hr_buyer_att_'.$buyer->table_alias.' AS a')
+                ->select('a.as_id', 'a.in_date', 'a.ot_hour', 'a.line_id', 'a.hr_shift_code')
+                ->whereBetween('a.in_date', [$input['from_date'], $input['to_date']])
+                ->where('a.att_status', 'p')
+                ->orderBy('in_date', 'asc')
+                ->get();
+        }else{
+            $getAtt = DB::table($tableName)
             ->select('a.as_id', 'a.in_date', 'a.ot_hour', 'a.line_id', 'a.hr_shift_code')
             ->whereBetween('a.in_date', [$input['from_date'], $input['to_date']])
             ->orderBy('in_date', 'asc')
             ->get();
+        }
 
         // group by as id
         $getAttAsid = collect($getAtt)->groupBy('as_id', true);

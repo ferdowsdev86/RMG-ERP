@@ -61,11 +61,21 @@ class AnalyticsController extends Controller
     	$flag = 1;
     	try {
     		if($input['keyword'] != null && $input['keyword'] != ''){
-    			$keyword = trim($input['keyword']);
-    			if($keyword == 'template' && auth()->user()->can('Buyer Mode')){
+    			$keyword = strtolower(trim($input['keyword']));
+    			if((strpos($keyword, 'template') !== false) && auth()->user()->can('Buyer Mode')){
     				$result['url'] = url('hr/buyer');
-    			}else if($keyword == 'job card'){
+    			}else if(strpos($keyword, 'job card') !== false){
     				$result['url'] = url('hr/operation/job_card');
+    			}else if(strpos($keyword, 'rectify') !== false){
+    				$result['url'] = url('hr/operation/support-process');
+    			}else if(strpos($keyword, 'attendance excel') !== false){
+    				$result['url'] = url('hr/operation/support-process/attendance');
+    			}else if(strpos($keyword, 'monthly holiday assign') !== false){
+    				$result['url'] = url('hr/operation/support-process/holiday-roster');
+    			}else if(strpos($keyword, 'maternity active') !== false){
+    				$result['url'] = url('hr/operation/support-process/maternity-active');
+    			}else if(strpos($keyword, 'lefty process') !== false){
+    				$result['url'] = url('hr/operation/support-process/lefty-process');
     			}else{
     				$flag = 0;
     			}

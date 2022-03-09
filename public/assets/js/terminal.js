@@ -55,7 +55,8 @@ try {
     var recognition = new SpeechRecognition();
 }
 catch(e) {
-  $.notify(e, 'error');
+    console.log(e);
+  // $.notify(e, 'error');
 }
 
 var voiceText = $('#opinion');
@@ -135,4 +136,9 @@ $('#microphone').on('click', function(e) {
 // Sync the text inside the text area with the noteContent variable.
 voiceText.on('input', function() {
   noteContent = $(this).val();
+});
+
+// 
+window.addEventListener("offline", function() {
+  $.notify('Oops! You are offline now!', 'error');
 });

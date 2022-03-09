@@ -1194,6 +1194,14 @@ class BuyerSalaryController extends Controller
                 $locationList = array_column($locationDataSet, 'unit_id');
                 $uniqueLocation = array_unique($locationList);
             }
+            $firstDateMonth = date('Y-m-d', strtotime($request->month_year.'-01'));
+            $lastDateMonth = date('Y-m-t', strtotime($firstDateMonth));
+
+            $salaryIncrement = DB::table('hr_increment')
+                ->select('associate_id','increment_amount')
+                ->where('effective_date','>=',$firstDateMonth)
+                ->where('effective_date','<=', $lastDateMonth)
+                ->get()->keyBy('associate_id')->toArray();
 
             $salaryAdjust = DB::table('hr_salary_adjust_master AS m')
             ->select(DB::raw("concat(IFNULL(d.date, ''),' ',IFNULL(d.comment, '')) as data"),'m.associate_id','d.*')
@@ -1233,9 +1241,9 @@ class BuyerSalaryController extends Controller
 
             if($input['sheet'] == 0){
                 
-                $view =  view('hr.buyer.front.salary_sheet_group', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer', 'salaryAdjust', 'com'))->render();
+                $view =  view('hr.buyer.front.salary_sheet_group', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer', 'salaryAdjust', 'com', 'salaryIncrement'))->render();
             }else{
-                $view =  view('hr.buyer.front.buyer_pay_slip', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer', 'com'))->render();
+                $view =  view('hr.buyer.front.buyer_pay_slip', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer', 'com', 'salaryIncrement'))->render();
             }
 
             return response(['view' => $view]);

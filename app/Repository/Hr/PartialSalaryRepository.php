@@ -191,7 +191,9 @@ class PartialSalaryRepository
                 ->first();
 
         if($this->attendance){
-        	$this->calculateOt();
+        	if($this->employee->as_ot == 1){
+               $this->calculateOt();
+            }
 	        $this->structure['present'] = $this->attendance->present;
 	        $this->structure['late_count'] = $this->attendance->late;
 
@@ -342,19 +344,19 @@ class PartialSalaryRepository
     public function proceed()
     {
         $response = (object)[];
-        // $params['month'] = date('m', strtotime($this->salaryDate));
-        // $params['year'] = date('Y', strtotime($this->salaryDate));
-        // $params['unit_id'] = $this->employee->as_unit_id;
-        // $lockActivity = monthly_activity_close($params);
-        // if($lockActivity == 0){
+        $response->status = 0;
+        $params['month'] = date('m', strtotime($this->salaryDate));
+        $params['year'] = date('Y', strtotime($this->salaryDate));
+        $params['unit_id'] = $this->employee->as_unit_id;
+        $lockActivity = monthly_activity_close($params);
+        if($lockActivity == 0 || in_array($this->status, [2,5])){
             $salary = $this->getSalaryOfThisMonth();
             if(($this->structure['present'] + $this->structure['leave']) > 0){
-                if($salary){
+                if($salary && $salary->emp_status != 1){
                     $st = HrMonthlySalary::where('id', $salary->id)
                         ->update($this->structure);  
                 }else{
                     $st = HrMonthlySalary::create($this->structure);
-                    
                 }
 
                 $finalSalary = $this->getSalaryOfThisMonth();
@@ -372,7 +374,7 @@ class PartialSalaryRepository
                     HrMonthlySalary::where('id', $salary->id)->delete();
                 }
             }
-        // }
+        }
     	
         // after salary remove if exists
         $nextMonthYear = date('Y-m-d', strtotime('+1 month', strtotime($this->salaryDate)));

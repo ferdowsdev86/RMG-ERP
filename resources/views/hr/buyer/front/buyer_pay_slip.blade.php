@@ -85,6 +85,7 @@
                                     <td colspan="2" style="">
                                         <br>
                                         <p style="">নামঃ <strong style="color:hotpink;">{{ $list->hr_bn_associate_name }}</strong></p>
+                                        <p style="">সেকশন: <strong style="color:hotpink;">{{ $com['section'][$list->as_section_id]['hr_section_name_bn']??'' }}</strong></p>
                                         <p style="">পদবীঃ <span style="color:hotpink;">{{ $designation[$list->as_designation_id]['hr_designation_name_bn']}}</span></p>
                                         
                                         <p >যোগদানের তারিখঃ <span style="color:hotpink;">{{ Custom::engToBnConvert($list->as_doj) }}</span></p>
@@ -151,6 +152,9 @@
                                         @if($list->as_ot>0)
                                         <p>অতিরিক্ত কাজের মজুরী হার </p>
                                         @endif
+                                        @if(isset($salaryIncrement[$list->associate_id]) && $salaryIncrement[$list->associate_id] != null)
+                                           <p><b>বর্ধিত বেতন </b></p>
+                                        @endif
                                     </td>
                                     <td style="width: 9%;text-align: right;color:hotpink;">
                                         <p></p>
@@ -171,6 +175,11 @@
                                         </p>
                                         @if($list->as_ot>0)
                                         <p > {{ Custom::engToBnConvert($list->ot_rate) }} </p>
+                                        @endif
+                                        @if(isset($salaryIncrement[$list->associate_id]) && $salaryIncrement[$list->associate_id] != null)
+                                            <p>
+                                                <b>{{ eng_to_bn($salaryIncrement[$list->associate_id]->increment_amount??'0.00') }}</b>
+                                            </p>
                                         @endif
                                     </td>
                                     <td style="width: 32%;padding-left: 15px; ">

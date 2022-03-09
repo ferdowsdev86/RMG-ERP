@@ -1809,3 +1809,10 @@ Route::get('hr/administrator/approval-process-list', 'ApprovalProcessController@
 // extra
 Route::get('hr/command-opinion', 'Hr\AnalyticsController@opinion');
 
+// rectify process
+Route::group(['prefix' => 'hr/operation', 'namespace' => 'Hr\Operation'], function(){
+	Route::get('/support-process', 'SupportController@index');
+	Route::get('/support-process/{type}', 'SupportController@typeWise');
+	Route::post('/support-process', 'SupportController@process');
+});
+

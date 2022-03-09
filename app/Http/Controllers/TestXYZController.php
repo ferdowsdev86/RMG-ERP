@@ -17,8 +17,13 @@ use App\Models\Hr\SalaryAddDeduct;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\YearlyHolyDay;
 use App\Packages\QueryExtra\QueryExtra;
+use App\Repository\Hr\AttDataProcessRepository;
+use App\Repository\Hr\AttendacneSynRepository;
 use App\Repository\Hr\AttendanceProcessRepository;
 use App\Repository\Hr\LeaveRepository;
+use App\Repository\Hr\RecruitmentRepository;
+use App\Repository\Hr\SalaryRepository;
+use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
@@ -29,9 +34,21 @@ class TestXYZController extends Controller
 
     public $leave;
     public $att;
+    public $attProcess;
+    public $salary;
+    public $shiftRepository;
+    public $attDataProcess;
+    public $recruit;
+    public $attSyn;
 
-    function __construct(LeaveRepository $leave, AttendanceProcessRepository $att)
+    function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository, AttDataProcessRepository $attDataProcess, RecruitmentRepository $recruit, AttendacneSynRepository $attSyn, LeaveRepository $leave, AttendanceProcessRepository $att)
     {
+        $this->attProcess = $attProcess;
+        $this->salary = $salary;
+        $this->shiftRepository = $shiftRepository;
+        $this->attDataProcess = $attDataProcess;
+        $this->recruit = $recruit;
+        $this->attSyn = $attSyn;
         $this->leave = $leave;
         $this->att = $att;
     }
@@ -43,7 +60,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
 
-        //return $this->earnLeaveProcessByYear();
+        return $this->slaryjob();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -2316,6 +2333,7 @@ class TestXYZController extends Controller
 
         return $a;
     }
+
     public function unitTransfer(){
         $getData = [];
         $unit = 1;
@@ -2629,6 +2647,7 @@ class TestXYZController extends Controller
 
         return $d;
     }
+
     public function holidayEntry()
     {
         $getEmployee = DB::table('hr_as_basic_info')
@@ -2699,6 +2718,7 @@ class TestXYZController extends Controller
         }
         return 'success';
     }
+
     public function holidayRosterEntry()
     {
         $getEmployee = DB::table('hr_as_basic_info')
@@ -2801,6 +2821,7 @@ class TestXYZController extends Controller
         }
         return $d;
     }
+    
     public function absentListBeforeHoliday()
     {
         $getEmployee = DB::table('hr_as_basic_info')
@@ -4337,5 +4358,95 @@ class TestXYZController extends Controller
         }
 
         return $d;
+    }
+
+    public function presentCheckForHistory($value='')
+    {
+        $unit = [1,4,5];
+        $startDate = '2022-02-22';
+        $endDate = '2022-02-22';
+        // $endDate = date('Y-m-t', strtotime($startDate));
+        $getAbsent = DB::table('hr_absent AS a')
+            ->select('b.as_id', 'a.date', 'b.associate_id')
+            ->join('hr_as_basic_info AS b', 'a.associate_id', 'b.associate_id')
+            ->whereIn('b.as_unit_id', $unit)
+            ->where('b.as_status', 1)
+            ->whereBetween('date', [$startDate, $endDate])
+            ->get();
+        $getAbsentDate = collect($getAbsent)->groupBy('date', true);
+
+        $emIds = array_column($getAbsent->toArray(), 'as_id');
+        $emIds = array_unique($emIds);
+        // dd($getAbsentDate);
+
+        $getHistory = DB::table('hr_attendance_history AS a')
+            ->select('a.as_id', 'a.att_date', 'a.raw_data')
+            ->whereIn('a.as_id', $emIds)
+            ->whereBetween('att_date', [$startDate, $endDate])
+            ->get()
+            ->groupBy('att_date', true);
+        $d = [];
+        foreach ($getAbsentDate as $date => $value) {
+            $history = $getHistory[$date]??'';
+            if($history != ''){
+                foreach ($value as $key => $v) {
+                    $check = collect($history)->where('as_id', $v->as_id);
+
+                    if(count($check)> 0){
+                        $d[$v->associate_id][] = $check;
+                    }
+                }
+            }
+        }
+
+        dd($d);
+        dd($getHistory['2022-02-01']);
+    }
+
+    public function salaryCheckForAbsent($value='')
+    {
+        $unit = [1,4,5];
+        $startDate = '2022-02-01';
+        $endDate = date('Y-m-t', strtotime($startDate));
+        $month = date('m', strtotime($startDate));
+        $year = date('Y', strtotime($startDate));
+        // dd($year);
+        $getSalary = DB::table('hr_monthly_salary')
+            ->select('as_id', 'absent', 'emp_status')
+            // ->whereIn('unit_id', $unit)
+            ->where('emp_status', 1)
+            ->where('absent', '>', 0)
+            ->where('month', $month)
+            ->where('year', $year)
+            ->get();
+
+        $empIds = array_column($getSalary->toArray(), 'as_id');
+
+        $getAbsent = DB::table('hr_absent AS a')
+            ->select('a.date', 'a.associate_id')
+            ->whereIn('a.associate_id', $empIds)
+            ->whereBetween('date', [$startDate, $endDate])
+            ->get();
+        $d = [];
+        foreach ($getSalary as $key => $value) {
+            
+            $check = collect($getAbsent)->where('associate_id', $value->as_id);
+            // dd($check);
+            if(count($check) > 0){
+                
+            }else{
+                $d[] = $value->as_id;
+            }
+        }
+        return $d;
+        
+    }
+    public function slaryjob()
+    {
+        $asId =18204; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $year = 2022;
+        $month = '02';
+        $totalDay = 28;
+        return $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
     }
 } 

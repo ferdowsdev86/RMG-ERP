@@ -95,23 +95,23 @@ class TestController extends Controller
     
     public function processLeftSalary()
     {
-        $data = DB::table('hr_attendance_mbm as a')
+        $data = DB::table('hr_attendance_cew as a')
         ->select('b.associate_id', DB::raw('max(in_date) as in_date'))
         ->leftJoin('hr_as_basic_info as b','b.as_id','a.as_id')
-        ->where('in_date', '>=', '2021-11-01')
-        ->where('in_date', '<=', '2021-11-31')
+        ->where('in_date', '>=', '2022-02-01')
+        ->where('in_date', '<=', '2022-02-31')
         ->whereIn('b.as_status',[2,5])
-        ->where('b.as_status_date', '<=', '2021-11-31')
-        ->whereIn('b.associate_id',['19E101159N'])
+        ->where('b.as_status_date', '<=', '2022-02-31')
+        ->whereIn('b.associate_id',['21F113677N'])
         ->groupBy('a.as_id')
         ->pluck('in_date','associate_id');
         
-        //return $data;
+        // return $data;
         //$data = ['20F025016D' =>  '2021-08-31'];
         
         $leave = DB::table('hr_leave')
          ->select('leave_ass_id', DB::raw('max(leave_to) as in_date'))
-         ->where('leave_to','>=', '2021-11-01')
+         ->where('leave_to','>=', '2022-02-01')
          ->whereIn('leave_ass_id', collect($data)->keys()->toArray())
          ->groupBy('leave_ass_id')
          ->pluck('in_date', 'leave_ass_id');
@@ -148,7 +148,7 @@ class TestController extends Controller
             $sp = clone $this->partialSalaryRepository;
             $pq = $sp->process($v, $dt ,$v->as_status);
              $h[$v->associate_id] = $pq->status.'-'.$dt;
-            //dd($pq);
+            
 
             if(isset($ben[$v->associate_id])){
                 $ldt = $ben[$v->associate_id]->status_date??$dt;

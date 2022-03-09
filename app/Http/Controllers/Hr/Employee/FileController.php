@@ -41,7 +41,7 @@ class FileController extends Controller
 	public function getFile(Request $request)
 	{
 		$input = $request->all();
-		// dd($input);
+		//  dd($input);
 		$input['area'] = isset($request['area'])?$request['area']:'';
 		$input['unit'] = isset($request['unit'])?$request['unit']:'';
 		$input['location'] = isset($request['location'])?$request['location']:'';
@@ -144,8 +144,13 @@ class FileController extends Controller
 		    	$emp->where('as_gender','Female');
 		    }
 
+			$increment_details = DB::table('hr_increment')
+			->where('associate_id',$input['as_id'])
+			->orderby('effective_date','desc')
+			->first();
+
 		    $data['employees'] = $emp->get();
-			// dd($data);
+			// dd($increment_details);
 	        $data['unit'] = unit_by_id();
             $data['line'] = line_by_id();
             $data['floor'] = floor_by_id();
@@ -155,6 +160,10 @@ class FileController extends Controller
             $data['subSection'] = subSection_by_id();
             $data['area'] = area_by_id();
             $data['location'] = location_by_id();
+            $data['emp_type'] = emp_type_by_id();
+			
+			$data['increment_details'] = $increment_details;
+			// dd($data['emp_type']);
             $view = '';
             if($input['files'] == 'increment'){
             	$view = $this->getMultiIncrement($data, $input);

@@ -180,30 +180,34 @@
                 .b-1p-b-pr {
                     border: 1px solid black !important;
                 }
-                .fnt-size-pr{
+
+                .fnt-size-pr {
                     font-size: 8pt !important;
                     font-weight: 500 !important;
                 }
 
-                .fnt-style-grade{
+                .fnt-style-grade {
                     font-size: 8pt !important;
                     font-weight: 700 !important;
                     background: #e6e6e6 !important;
                 }
 
-                .td-fnt-size-pr{
+                .td-fnt-size-pr {
                     font-size: 7pt !important;
                 }
-                .print-margin-left{
+
+                .print-margin-left {
                     margin-left: 15% !important;
                 }
 
-                .print-padding{
-                    padding:5px !important;
+                .print-padding {
+                    padding: 5px !important;
                 }
-                .print-padding-left{
-                    padding:5px !important;
+
+                .print-padding-left {
+                    padding: 5px !important;
                 }
+
                 .pagebreak {
                     page-break-before: always;
                 }
@@ -239,6 +243,9 @@
             if(isset($department[$emp->as_department_id])){
             $dept = $department[$emp->as_department_id]['hr_department_name'];
             }
+            if(isset($emp_type[$emp->as_emp_type_id])){
+            $employee_type = $emp_type[$emp->as_emp_type_id]['hr_emp_type_name'];
+            }
 
             @endphp
             <div class="row">
@@ -262,7 +269,7 @@
             <br>
 
             <div class="row">
-                <div  style="width:10%;"></div>
+                <div style="width:10%;"></div>
                 <div style="width:80%;">
                     <table class="print-margin-left" style="width:100%;">
                         <tr>
@@ -309,7 +316,7 @@
                             <td class="text-left">
                                 <p style="width: 45%; float:left">Employee Type</p>
                                 <span class="fbb-500">
-                                    : {{$des['en']}}
+                                    : {{$employee_type}}
                                 </span>
                             </td>
                         </tr>
@@ -383,23 +390,33 @@
                             <td class="text-left">
                                 <p style="width: 45%; float:left">Last Increament Details </p>
                                 <span class="fbb-500">
-                                    : {{$des['en']}}
+                                    @if (isset($increment_details))
+                                    : {{$increment_details->increment_amount}} (effective from {{date('d-m-Y',
+                                    strtotime($increment_details->effective_date))}})
+                                    @else
+                                    : ......................
+                                    @endif
+                                    
                                 </span>
                             </td>
 
                         </tr>
+
                         <tr>
                             <td class="text-left">
                                 <p style="width: 45%; float:left">Related Experience </p>
                                 <span class="fbb-500">
-                                    : {{$des['en']}}
+                                    : {{$emp->emp_adv_info_work_exp}}
+                                    @if($emp->emp_adv_info_work_exp != '')
+                                    {{ ($emp->emp_adv_info_work_exp == 1)?'year':'years' }}
+                                    @endif
                                 </span>
                             </td>
 
                             <td class="text-left">
                                 <p style="width: 45%; float:left">Confirmation/Appraisal Date </p>
                                 <span class="fbb-500">
-                                    : {{$des['en']}}
+                                    : {{date('m-d-Y')}}
                                 </span>
                             </td>
 
@@ -412,7 +429,8 @@
             <br>
             <div class="row b-1p-b-pr b-2p-b">
                 <div class="col-md-12 p-0">
-                    <h3 class="text-center fbb-700 fnt-style-grade text-center-print" style="background: #e6e6e6;border-bottom:1px solid black;">Grade Determinants</h3>
+                    <h3 class="text-center fbb-700 fnt-style-grade text-center-print"
+                        style="background: #e6e6e6;border-bottom:1px solid black;">Grade Determinants</h3>
                     <table class="print-padding-left" style="width:100%;">
                         <tr>
                             <td class="fs-italic fbb-700 td-fnt-size-pr">(E) Unsatisfactory: 0-2.00</td>
@@ -742,7 +760,8 @@
 
                     <table style="width:100%;">
                         <tr>
-                            <h3 class="fnt-size-pr print-padding">Recommended Increament Amount & Position (If Any):</h3>
+                            <h3 class="fnt-size-pr print-padding">Recommended Increament Amount & Position (If Any):
+                            </h3>
 
                         </tr>
                     </table>

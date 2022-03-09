@@ -194,8 +194,15 @@
                 .td-fnt-size-pr{
                     font-size: 7pt !important;
                 }
-                .print-margin{
+                .print-margin-left{
                     margin-left: 15% !important;
+                }
+
+                .print-padding{
+                    padding:5px !important;
+                }
+                .print-padding-left{
+                    padding:5px !important;
                 }
                 .pagebreak {
                     page-break-before: always;
@@ -241,7 +248,7 @@
                             <p style="font-size: 14px !important;">Date: {{date('m/d/Y')}}</p>
                         </div>
                         <div class="col-md-4 cm-2">
-                            <h3 class="text-center fbb-700"
+                            <h3 class="text-center text-center-print fbb-700"
                                 style="border:1px solid black;padding:5px; border-radius:3px;">PERFORMANCE APPRAISAL
                                 FORM</h3>
                         </div>
@@ -257,7 +264,7 @@
             <div class="row">
                 <div  style="width:10%;"></div>
                 <div style="width:80%;">
-                    <table class="print-margin" style="width:100%;">
+                    <table class="print-margin-left" style="width:100%;">
                         <tr>
                             <td class="fbb-600">
                                 Mode of Appraisal:
@@ -291,7 +298,7 @@
             <br>
             <div class="row b-1p-b-pr b-2p-b">
                 <div class="col-md-12">
-                    <table style="width:100%;">
+                    <table class="print-padding-left" style="width:100%;">
                         <tr>
                             <td class="text-left">
                                 <p style="width: 45%; float:left">Business Unit</p>
@@ -405,8 +412,8 @@
             <br>
             <div class="row b-1p-b-pr b-2p-b">
                 <div class="col-md-12 p-0">
-                    <h3 class="text-center fbb-700 fnt-style-grade text-center-print" style="background: #e6e6e6;">Grade Determinants</h3>
-                    <table style="width:100%;">
+                    <h3 class="text-center fbb-700 fnt-style-grade text-center-print" style="background: #e6e6e6;border-bottom:1px solid black;">Grade Determinants</h3>
+                    <table class="print-padding-left" style="width:100%;">
                         <tr>
                             <td class="fs-italic fbb-700 td-fnt-size-pr">(E) Unsatisfactory: 0-2.00</td>
                             <td class="fs-italic fbb-700 td-fnt-size-pr">(D) Average: 2.01-2.99</td>
@@ -693,6 +700,7 @@
                         <tr>
                             <br>
                             <br>
+                            <br>
 
                         </tr>
                     </table>
@@ -705,6 +713,7 @@
 
                     <table style="width:100%;">
                         <tr>
+                            <br>
                             <br>
                             <br>
 
@@ -721,6 +730,7 @@
                         <tr>
                             <br>
                             <br>
+                            <br>
 
                         </tr>
                     </table>
@@ -732,7 +742,7 @@
 
                     <table style="width:100%;">
                         <tr>
-                            <h3 class="fnt-size-pr">Recommended Increament Amount & Position (If Any):</h3>
+                            <h3 class="fnt-size-pr print-padding">Recommended Increament Amount & Position (If Any):</h3>
 
                         </tr>
                     </table>
@@ -744,12 +754,13 @@
 
                     <table style="width:100%;">
                         <tr>
-                            <h3 class="fnt-size-pr">Approved Increament Amount & Position (If Any):</h3>
+                            <h3 class="fnt-size-pr print-padding">Approved Increament Amount & Position (If Any):</h3>
 
                         </tr>
                     </table>
                 </div>
             </div>
+            <br>
             <br>
             <br>
             <br>
@@ -773,6 +784,8 @@
                     </table>
                 </div>
             </div>
+            <br>
+            <br>
             <br>
             <br>
             <div class="row">

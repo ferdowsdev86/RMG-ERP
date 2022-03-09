@@ -394,7 +394,7 @@
                                     : {{$increment_details->increment_amount}} (effective from {{date('d-m-Y',
                                     strtotime($increment_details->effective_date))}})
                                     @else
-                                    : ......................
+                                    : 
                                     @endif
                                     
                                 </span>

@@ -349,10 +349,10 @@ class PartialSalaryRepository
         $params['year'] = date('Y', strtotime($this->salaryDate));
         $params['unit_id'] = $this->employee->as_unit_id;
         $lockActivity = monthly_activity_close($params);
-        if($lockActivity == 0 || in_array($this->status, [2,5])){
-            $salary = $this->getSalaryOfThisMonth();
+        $salary = $this->getSalaryOfThisMonth();
+        if($lockActivity == 0 || (in_array($this->status, [2,5]) && $salary->emp_status != 1)){
             if(($this->structure['present'] + $this->structure['leave']) > 0){
-                if($salary && $salary->emp_status != 1){
+                if($salary){
                     $st = HrMonthlySalary::where('id', $salary->id)
                         ->update($this->structure);  
                 }else{

@@ -2,13 +2,14 @@
 
 namespace App\Jobs;
 
+use App\Models\Hr\Leave;
 use App\Packages\QueryExtra\QueryExtra;
+use DB;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use DB;
 
 class ProcessEarnLeave implements ShouldQueue
 {
@@ -47,6 +48,22 @@ class ProcessEarnLeave implements ShouldQueue
             ->whereIn('associate_id', $asIds)
             ->get()
             ->keyBy('associate_id');
+        $currentEnjoy = [];
+        if($year < date('Y')){
+            $currentEnjoy = Leave::select(
+                'leave_ass_id',
+                DB::raw("
+                    YEAR(leave_from) AS year,
+                    SUM(CASE WHEN leave_type = 'Earned' THEN DATEDIFF(leave_to, leave_from)+1 END) AS earned
+                ")
+            )
+            ->where('leave_status', '1')
+            ->whereYear('leave_from', date('Y'))
+            ->groupBy('year', 'leave_ass_id')
+            ->pluck('earned','leave_ass_id')
+            ->toArray();
+            $currentEnjoy = array_filter($currentEnjoy);
+        }
         $currentYear = date('Y', strtotime('+1 Year', strtotime($year.'-01-01')));
         $getCurrentEarn = DB::table('hr_earned_leave')
             ->where('leave_year', $currentYear)
@@ -100,7 +117,9 @@ class ProcessEarnLeave implements ShouldQueue
 
                     $carried = $earn->carried;
                     $earnL = $earn->earned;
-                    $enjoy = $earn->enjoyed - $earn->paid;
+                    $curEnjoy = $currentEnjoy[$v['associate']]??0;
+                    $enjoy = ($earn->enjoyed - $earn->paid) + $curEnjoy;
+
                     if($v['status'] == 1){
                         $tableName = get_att_table($v['as_unit_id']);
                         $endDate = date('Y-m-d', strtotime('-1 month', strtotime($v['month_year'].'-01')));

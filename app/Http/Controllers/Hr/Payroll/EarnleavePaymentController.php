@@ -71,6 +71,9 @@ class EarnleavePaymentController extends Controller
 				if($flag == 1){
 					toastr()->success($result['unitName'].' - '.$input['year'].' - Earn leave process already proceed!');
 					return back();
+				}else{
+					// delete previous el payment 
+					DB::table('hr_el_payment')->where('process_id', $elLeave->id)->delete();
 				}
 			}
 
@@ -121,38 +124,44 @@ class EarnleavePaymentController extends Controller
 				$unit_id[] = (int)$input['unit_id'];
 			}
 
+			$getEmployee = Employee::select('associate_id', 'as_doj', 'as_ot', 'as_unit_id')
+				->whereIn('as_unit_id', $unit_id)
+				->whereIn('as_status', [1,6])
+				// ->where('as_ot', 1)
+				->get()
+				->keyBy('associate_id')
+				->toArray();
+			// last month OT list
 			$getSalary = DB::table('hr_monthly_salary')
 				->select('as_id')
 				->where('month', date('m', strtotime($endDate)))
 				->where('year', date('Y', strtotime($endDate)))
-				//->whereIn('unit_id', $unit_id)
+				->whereIn('unit_id', $unit_id)
 				->where('ot_status', 1)
 				->whereIn('emp_status', [1,6])
 				->pluck('as_id')
 				->toArray();
 
-			$getEmployee = Employee::select('associate_id', 'as_doj', 'as_ot', 'as_unit_id')
-				->whereIn('as_unit_id', $unit_id)
-				->whereIn('as_status', [1,6])
-				->get()
-				->keyBy('associate_id')
-				->toArray();
+			$getEmployeeData = collect($getEmployee)->where('as_ot', 1)->all();
+			$getEmpId = collect($getEmployeeData)->pluck('associate_id')->toArray();
+			$eligibleEmp = array_merge($getSalary, $getEmpId);
+			$eligibleEmp = array_unique($eligibleEmp);
 
-			$empKey = collect($getEmployee)->keys()->toArray();
-			$eligibleEmp = array_intersect($empKey, $getSalary);
 			$getElEmp = collect($eligibleEmp)->map(function($q) use ($getEmployee, $endDate){
-				$emp = $getEmployee[$q];
-				$dojCount = Carbon::parse($emp['as_doj'])->diffInDays($endDate);
-				if($dojCount > 364){
-					$p = [];
-					$p['associate'] = $q;
-					$p['status'] = 0;
-					return $p;
+				$emp = $getEmployee[$q]??'';
+				if($emp != ''){
+					$dojCount = Carbon::parse($emp['as_doj'])->diffInDays($endDate);
+					if($dojCount > 364){
+						$p = [];
+						$p['associate'] = $q;
+						$p['status'] = 0;
+						return $p;
+					}
 				}
 			});
 			$getElEmp = array_filter($getElEmp->toArray());
-			$getElEmp = collect($getElEmp)->keyBy('associate');
-
+			// $getElEmp = array_keys($getElEmp);
+			
 			// partial eligible list
 			$getPartialEmp = DB::table('hr_monthly_salary')
 		        ->select('as_id', 'month', 'year', 'ot_status', DB::raw("CONCAT_WS('-', year, month) as month_year"))
@@ -189,7 +198,8 @@ class EarnleavePaymentController extends Controller
 			});
 			$getPartialEmp = array_filter($getPartialEmp->toArray());
 			$result['input'] = $input;
-			$getEligibleEmp = array_merge($getElEmp->toArray(), $getPartialEmp);
+			$getEligibleEmp = array_merge($getElEmp, $getPartialEmp);
+			
 			if(count($getEligibleEmp) == 0){
 				DB::rollback();
 				toastr()->error("No employees found in this unit for earn leave!");

@@ -60,7 +60,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
 
-        return $this->slaryjob();
+        // return $this->earnLeaveProcessByYear();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -4195,7 +4195,7 @@ class TestXYZController extends Controller
 
     public function earnLeaveProcessByYear()
     {
-        //return $this->leave->processEarnLeave(2022);
+        return $this->leave->processEarnLeave(2022);
         return $this->leave->earnLeaveCarrie();
     }
 

@@ -154,8 +154,10 @@ class ProcessEarnLeave implements ShouldQueue
                     }
 
                     $totalDay = $totalDay/2;
-                    $perDayGross = $emp->gross / 30;
-                    $totalPayable = ceil((float)($perDayGross * $totalDay) - $stamp);
+                    $perDayGross = $emp->gross/30;
+                    $totalPayable = ($perDayGross * $totalDay) - $stamp;
+                    $totalPayable = ceil($totalPayable);
+
                     if($payStatus == 2){
                         $totalCashPayable = 0;
                         $totalBankPayable = $totalPayable;

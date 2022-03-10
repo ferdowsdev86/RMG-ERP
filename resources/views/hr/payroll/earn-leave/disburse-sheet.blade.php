@@ -101,8 +101,8 @@
                             <th width="100">অর্জিত ছুটি (দিন)</th>
                             <th width="100">ভোগকৃত ছুটির পরিমাণ (দিন) </th>
                             <th width="100">অবশিষ্ট ছুটির পরিমাণ (দিন)</th>
-                            <th width="100">প্র্রদের ছুটির পরিমাণ (দিন)</th>
-                            <th>প্র্রাপ্ত টাকার পরিমাণ </th>
+                            <th width="100">প্রদেয় ছুটির পরিমাণ (দিন)</th>
+                            <th>প্রাপ্ত টাকার পরিমাণ </th>
                             <th width="80">দস্তখত</th>
                         </tr>
                     </thead>
@@ -194,7 +194,7 @@
                                     </p>
                                 </td>
                                 <td style="text-align: center;">
-                                    {{ eng_to_bn($emp->total_day) }}
+                                    {{ eng_to_bn(number_format($emp->total_day, 4,'.', ',')) }}
                                 </td>
                                 <td style="text-align: center;">
                                     {{ eng_to_bn(bn_money($emp->total_payable)) }}

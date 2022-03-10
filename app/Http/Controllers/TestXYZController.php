@@ -60,6 +60,14 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
 
+        $gross = 19745;
+        $totalDay = 29.18;
+        $totalDay = $totalDay/2;
+        $perDayGross = $gross / 30;
+        $stamp = 0;
+        $totalPayable = ceil((float)($perDayGross * $totalDay) - $stamp);
+        return $totalPayable;
+
         // return $this->earnLeaveProcessByYear();
         return "";
         $data = array();

@@ -401,6 +401,18 @@ function printDiv(divName)
     myWindow.print();
     myWindow.close();
 }
+function performanceApprisal(divName)
+{ 
+    var myWindow=window.open('','','width=800,height=800');
+    myWindow.document.write('<html><head><title></title>');
+    myWindow.document.write('<style></style>');
+    myWindow.document.write('</head><body>');
+    myWindow.document.write(document.getElementById(divName).innerHTML); 
+    myWindow.document.close();
+    myWindow.focus();
+    myWindow.print();
+    myWindow.close();
+}
 function printDiv1(divName)
 { 
     var myWindow=window.open('','','width=800,height=800');

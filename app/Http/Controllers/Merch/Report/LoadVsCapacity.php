@@ -160,7 +160,7 @@ class LoadVsCapacity extends Controller
             WHEN a.order_month = "12" THEN "Dec" 
             ELSE 0 
             END) AS order_mon'),'d.b_name','a.order_id','c.stl_id',
-	    DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'))
+	    DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),DB::raw('null as file_no'))
 		->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
 		->join('mr_style as c','a.mr_style_stl_id','=','c.stl_id')
 		->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
@@ -184,17 +184,33 @@ class LoadVsCapacity extends Controller
 		->where('a.order_year','=',$request->year)
 		->where('e.hr_unit_short_name','=',$request->unit)
 		->get();
+		
+		$getPoList = DB::table('mr_purchase_order')
+			->select('mr_order_entry_order_id as order_id', DB::raw('SUM(po_qty) as po_qty'))
+			->groupBy('mr_order_entry_order_id')
+			->pluck('po_qty', 'order_id');
+		
+			
+		$monthlyOrder = collect($monthlyOrder)->map(function($q) use ($getPoList){
+			$q->po_qty = $getPoList[$q->order_id]??0;
+			$q->status = 0;
+			if(!isset($getPoList[$q->order_id])){
+				$q->status = 0; // 0 for Danger
+			}elseif($q->order_qty != $q->po_qty){
+				$q->status = 1; // 1 for warning
+			}elseif($q->po_qty == $q->order_qty){
+				$q->status = 2; // 2 for sucess
+			}
 
-		// ,'a.order_id','c.stl_id'
-
-		  // dd($monthlyOrder);
+			return $q;
+		})->all();
 
 		$MonthlyOracleOrders=DB::table('mbm_orders as a')
-         ->select('a.company','a.mbm_order as order_code','a.qty as order_qty','a.gdd as order_delivery_date','a.ssn as se_name','a.br1 as stl_no','a.smv as stl_smv','a.pcd','a.yr as order_year','a.mon as order_mon','a.byr as b_name','a.cm as styleCM',
+         ->select('a.company','a.mbm_order as order_code','a.qty as order_qty','a.gdd as order_delivery_date','a.ssn as se_name','a.br1 as stl_no','a.smv as stl_smv','a.pcd','a.yr as order_year','a.mon as order_mon','a.byr as b_name','a.cm as styleCM','a.fno as file_no',
          DB::raw('null as order_id'),DB::raw('null as br_name'),DB::raw('null as stl_id'),
          DB::raw('round((a.qty*a.smv)/60) as sah'))
          ->join('mr_buyer as b','a.mbm_byrID','=','b.b_id')
-         ->when(substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3) != null, function($q) use($request){
+         ->when(!empty($request->month) && substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3) != null, function($q) use($request){
                 $q->where('a.mon',substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3));
             })
          ->when($request->buyer_id != null, function($q) use($request){
@@ -202,25 +218,39 @@ class LoadVsCapacity extends Controller
             })
 		->where('a.yr','=',substr($request->year,2,2))
 		->where('a.company','=',$request->unit)
-		 ->get();
+		->where('a.mbm_order', 'Y0269C')
+		->get();
 
-		 // dd($MonthlyOracleOrders);
+		$mbmPoList= DB::table('order_po_infos')
+			->select('mbm_order',DB::raw('SUM(qty) as po_qty'))
+			->groupBy('mbm_order')
+			->pluck('po_qty', 'mbm_order');
+		// dd($mbmPoList);
 
-		 // ,'a.gdes as description','a.fno','a.fob','a.erp_id'
-    // dd($request->all(),$MonthlyOracleOrders);
+		$MonthlyOracleOrders = collect($MonthlyOracleOrders)->map(function($q) use ($mbmPoList){
+			$q->po_qty = $mbmPoList[$q->order_code]??0;
+			$q->status = 0;
+			if(!isset($mbmPoList[$q->order_code])){
+				$q->status = 0; // 0 for Danger
+			}elseif($q->order_qty != $q->po_qty){
+				$q->status = 1; // 1 for warning
+			}elseif($q->po_qty == $q->order_qty){
+				$q->status = 2; // 2 for sucess
+			}
+			return $q;
+		})->all();
 
-	$monthlyOrder = array_merge($monthlyOrder->toArray(), $MonthlyOracleOrders->toArray());
+		
+		$monthlyOrder = array_merge($monthlyOrder, $MonthlyOracleOrders);
+		// dd($monthlyOrder);
 
-	// dd($monthlyOrder);
-
+		
 		$orderStlId = collect($monthlyOrder)->pluck('stl_id','order_id')->toArray();
 
-		// dd(array_column($orderStlId, column_key));
+		
 
 		$styleFob=DB::table('mr_stl_bom_other_costing')->select('mr_style_stl_id','cm as styleCM','agent_fob as styleFob')
 		->whereIn('mr_style_stl_id',array_values($orderStlId))->get()->keyBy('mr_style_stl_id');
-
-		// dd($styleFob);
 
 		$orderFob=DB::table('mr_order_bom_other_costing')->select('mr_style_stl_id','cm as orderCM','agent_fob as orderFob')
 		->whereIn('mr_order_entry_order_id',array_keys($orderStlId))->get()->keyBy('mr_style_stl_id');
@@ -231,11 +261,7 @@ class LoadVsCapacity extends Controller
 		->where('mr_operation_opr_id',9)
 		->get()->keyBy('mr_style_stl_id');
 
-  // dd($washCost);
 
-		// select mr_style_stl_id,opr_type,mr_operation_opr_id,unit_price  from mr_style_operation_n_cost where mr_style_stl_id=35 and mr_operation_opr_id=9
-
-		//  dd($monthlyOrder);
 
 		$monthlyOrder = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob,$washCost){
 			$q->styleCM =  $q->styleCM != null?$q->styleCM:($styleFob[$q->stl_id]->styleCM??0);
@@ -247,30 +273,8 @@ class LoadVsCapacity extends Controller
 		});
 		
 
-		// $monthlyOrder = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob,$washCost){
-		// 	$q->CM = $styleFob[$q->stl_id]->styleCM??0;
-		// 	return $q;
-		// });
-
 		$totalOrder = collect($monthlyOrder)->sum('order_qty');
-		// dd($totalSum);
 
- //    $Ordermap = collect($monthlyOrder)->groupBy('order_year', true)
-	// 			->map(function($q){
-	// 				return (object)[
-	// 					// 'month' => $q->month_yr,
-	// 					'totalOrderQty' => collect($q)->sum('order_qty')
-	// 				];
-	// 			});	
-
-	// 			// dd($Ordermap);
-
-				
- 
-
-	// $totalOrder=collect($Ordermap)->pluck('totalOrderQty')->first();
-
-	// dd($totalOrder);
 
 		$unit=DB::table('hr_unit')->where('hr_unit_short_name','=',$request->unit)->first();
 

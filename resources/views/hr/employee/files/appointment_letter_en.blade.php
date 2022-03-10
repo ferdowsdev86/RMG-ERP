@@ -57,7 +57,7 @@
       <div id="jc-{{$emp->associate_id}}" class="bn-form-output page-break" {{-- style="page-break-after: always;" --}} >
 
 
-         @php
+        @php
                $des['bn'] = '';
                $des['en'] = '';
                $des['grade'] = '';

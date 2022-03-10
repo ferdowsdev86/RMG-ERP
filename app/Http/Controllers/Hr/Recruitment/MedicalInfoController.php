@@ -14,7 +14,7 @@ class MedicalInfoController extends Controller
         // ACL::check(["permission" => "hr_recruitment_op_medical_info"]);
         #-----------------------------------------------------------#
 
-    	return view('hr/recruitment/medical_info');
+    	return view('hr.recruitment.medical_info');
     }
 
     public function medicalInfoStore(Request $request)
@@ -162,7 +162,7 @@ class MedicalInfoController extends Controller
         #-----------------------------------------------------------#
 
         $medical= DB::table('hr_med_info')->where('med_as_id', $med_as_id)->first();
-        return view('hr/recruitment/medical_info_edit',compact('medical'));
+        return view('hr.recruitment.medical_info_edit',compact('medical'));
    }
 
    public function medicalInfoUpdate(Request $request)
@@ -170,7 +170,7 @@ class MedicalInfoController extends Controller
 
         // ACL::check(["permission" => "hr_recruitment_op_medical_list"]);
         #-----------------------------------------------------------#
-
+// dd($request->all());
         $validator= Validator::make($request->all(), [
             'med_height' => 'required|max:50',
             'med_weight' => 'required|max:50',
@@ -243,7 +243,57 @@ class MedicalInfoController extends Controller
                  $med_doct_signature =$check->med_doct_signature;
             }
 
+            
+            // dd($request->all());
+            
+            
+            $vaccine_data = [];
+            if(isset($request->name)){
+                for($i = 0; $i < sizeof($request->name); $i++){
+                    if($request->name[$i] != null){
+                        $vaccine_data[] = [
+                            // 'no' => $request->no[$i],
+                            'date' => $request->date[$i],
+                            'name' => $request->name[$i]
+                        ];
+                    }
+                }
+            }
+            
+            $vaccine_data = collect($vaccine_data)->sortBy('date');
+            $getVaccineData = json_decode($check->vaccine_info);
 
+            if($request->hasFile('vaccine_file'))
+            {
+                $file = $request->file('vaccine_file');
+                $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+                $vaccine_file = '/'.$directory . $filename;
+                $file->move( public_path($directory) , $filename );
+                // unset old file
+                if(isset($getVaccineData->file)){
+                    if($getVaccineData->file != null){
+                        unlink(public_path($getVaccineData->file));
+    
+                    }
+                }
+
+            }else{
+                $vaccine_file = $getVaccineData->file??null;
+           }
+
+           if(isset($request->name)){
+                if(count($request->name) > 1){
+                    $vaccine_info['result'] = 1;
+                }else{
+                    $vaccine_info['result'] = 0;
+                }
+           }
+
+            $vaccine_info['data'] = $vaccine_data;
+            $vaccine_info['file'] = $vaccine_file;
+            $vaccine_info_json = json_encode($vaccine_info);
+            
+            // dd($vaccine_info_json);
 
             DB::table('hr_med_info')->where('hr_med_info.med_id', '=', $request->med_id)
                 ->update([
@@ -257,12 +307,13 @@ class MedicalInfoController extends Controller
             'med_doct_conf_age' => $request->med_doct_conf_age,
             'med_signature' => $med_signature,
             'med_auth_signature' => $med_auth_signature,
-            'med_doct_signature' => $med_doct_signature
+            'med_doct_signature' => $med_doct_signature,
+            'vaccine_info' => $vaccine_info_json
             ]);
 
             $this->logFileWrite("Medical information Updated", $request->med_id);
 
-            return redirect()->intended('hr/recruitment/operation/medical_info_list')
+            return redirect()->intended('hr/employee/list')
                     ->with('success','Medical Information Updated Successfully');
         }
    }

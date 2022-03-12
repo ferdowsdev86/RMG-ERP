@@ -102,6 +102,7 @@
                             <th width="100">ভোগকৃত ছুটির পরিমাণ (দিন) </th>
                             <th width="100">অবশিষ্ট ছুটির পরিমাণ (দিন)</th>
                             <th width="100">প্রদেয় ছুটির পরিমাণ (দিন)</th>
+                            <th>স্ট্যাম্প বাবদ </th>
                             <th>প্রাপ্ত টাকার পরিমাণ </th>
                             <th width="80">দস্তখত</th>
                         </tr>
@@ -119,38 +120,21 @@
                                     <p style="margin:0;padding:0;">{{ !empty($emp->as_doj)?(eng_to_bn(date('d-m-Y', strtotime($emp->as_doj)))):'' }}</p>
                                     <p style="margin:0;padding:0;">
                                         {{$designation[$emp->as_designation_id]['hr_designation_name_bn']}}
-                                        {{-- @if($emp->ot_status == 0)
-                                        - {{ $getSection[$emp->as_section_id]['hr_section_name_bn']??''}}
-                                        @endif  --}}
+                                        
                                     </p>
-                                    {{-- <p style="margin:0;padding:0;color:hotpink">মূল বেতন+বাড়ি ভাড়া+চিকিৎসা+যাতায়াত+খাদ্য </p>
-                                    <p style="margin:0;padding:0;">
-                                        {{ eng_to_bn($emp->basic.'+'.$emp->house.'+'.$emp->medical.'+'.$emp->transport.'+'.$emp->food) }}
-                                    </p>
-                                    <p style="margin:0;padding:0;color:hotpink">
-                                       {{ $elYear}}
-                                    </p> --}}
+                                    
                                 </td>
                                 <td>
                                     <p style="font-size:14px;margin:0;padding:0;color:blueviolet">
                                         {{ $emp->associate_id }}
                                     </p>
-                                    {{-- পূর্বের আইডিঃ  --}}
-                                    {{-- <p style="font-size:11px;margin:0;padding:0;color:blueviolet">
-                                        {{ $emp->as_oracle_code }}
-                                    </p> --}}
+                                    
                                     <p style="margin:0;padding:0;">
                                         {{$department[$emp->as_department_id]['hr_department_name_bn'] ?? ''}} / 
                                         {{ $section[$emp->as_section_id]['hr_section_name_bn']??''}}
-                                        {{-- @if($emp->ot_status == 0)
-                                        - {{ $getSection[$emp->as_section_id]['hr_section_name_bn']??''}}
-                                        @endif  --}}
+                                        
                                     </p>
-                                    {{-- @if(isset($designation[$emp->as_designation_id]))
-                                        @if($designation[$emp->as_designation_id]['hr_designation_grade'] > 0 || $designation[$emp->as_designation_id]['hr_designation_grade'] != null)
-                                        <p style="margin:0;padding:0">গ্রেডঃ {{ eng_to_bn($designation[$emp->as_designation_id]['hr_designation_grade'])}}</p>
-                                        @endif
-                                    @endif --}}
+                                    
                                 </td>
                                 <td>
                                     <p style="margin:0;padding:0;text-align: center;">
@@ -186,15 +170,23 @@
                                         {{ eng_to_bn($emp->enjoy) }}
                                     </p>
                                 </td>
-
-                                
+                                @php
+                                    $totalDays = $emp->total_day;
+                                    $total2Days = $totalDays*2;
+                                    $day = explode('.', $totalDays);
+                                    $payDay = $day[0];
+                                @endphp
                                 <td>
                                     <p style="margin:0;padding:0;text-align: center;">
-                                        {{ eng_to_bn($emp->total_day*2) }}
+                                        {{ eng_to_bn(number_format(($emp->total_day*2), 3,'.', ',')) }}
                                     </p>
                                 </td>
                                 <td style="text-align: center;">
-                                    {{ eng_to_bn(number_format($emp->total_day, 4,'.', ',')) }}
+                                    {{ eng_to_bn(number_format($emp->total_day, 3,'.', ',')) }}
+                                </td>
+                                
+                                <td style="text-align: center;">
+                                    {{ eng_to_bn($emp->stamp) }}
                                 </td>
                                 <td style="text-align: center;">
                                     {{ eng_to_bn(bn_money($emp->total_payable)) }}
@@ -227,17 +219,17 @@
             <tr>
                 <td style="width:25%">
                     <p style="margin:0;padding: 0"><strong>মোট কর্মী/কর্মচারীঃ </strong>
-                        {{ eng_to_bn(bn_money($sum->totalEmployees)) }}
+                        {{ eng_to_bn(bn_money($sum->totalEmployees??0)) }}
                     </p>
                     <p style="margin:0;padding: 0"><strong>স্ট্যাম্প বাবদঃ </strong>
-                        {{ eng_to_bn(bn_money($sum->totalStamp)) }}
+                        {{ eng_to_bn(bn_money($sum->totalStamp??0)) }}
                     </p>
                     
                 </td>
                 
                 <td style="width:25%; text-align:right;">
                     <p style="margin:0;padding: 0"><strong>সর্বমোট টাকার পরিমানঃ </strong>
-                        {{ eng_to_bn(bn_money($sum->totalEl)) }}
+                        {{ eng_to_bn(bn_money($sum->totalEl??0)) }}
                     </p>
                 </td>
                 

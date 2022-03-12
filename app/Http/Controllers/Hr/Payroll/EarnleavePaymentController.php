@@ -256,7 +256,7 @@ class EarnleavePaymentController extends Controller
 	public function disburseSheet(Request $request)
 	{
 		$input = $request->all();
-
+		$com['elList'] = [];
 		try {
 			$getEl = $this->getElByYear($request);
 			
@@ -467,6 +467,7 @@ class EarnleavePaymentController extends Controller
     		$proApproval = ElProcessApproval::findOrFail($input['approval_id']);
     		
     		$input['unit_id'] = $input['unit'];
+    		
     		if(auth()->user()->can($proApproval->permission)){
 		        $result = $this->getELReport($input);
 

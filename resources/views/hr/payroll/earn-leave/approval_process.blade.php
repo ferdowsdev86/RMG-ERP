@@ -137,7 +137,14 @@
                                         
                                         <input type="hidden" name="el_id" value="{{ $elProcess->id}}">
                                         <input type="hidden" name="approval_id" value="{{ $proApproval->id}}">
-                                        
+                                        @if($elProcess->unit_id == 1)
+                                        <input type="hidden" name="unit[]" value="1">
+                                        <input type="hidden" name="unit[]" value="4">
+                                        <input type="hidden" name="unit[]" value="5">
+                                        @else
+                                        <input type="hidden" name="unit[]" value="{{ $elProcess->unit_id }}">
+                                        @endif
+                                        <input type="hidden" name="year" value="{{ $elProcess->year }}">
                                     </div>
                                     <div class="col-3">
                                         
@@ -169,44 +176,6 @@
                                     </div>   
                                 </div>
                                 
-                                <div class="row">
-                                  <div id="exampleModalCenteredScrollable" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenteredScrollableTitle" aria-hidden="true">
-                                    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered" role="document">
-                                       <div class="modal-content">
-                                        <form class="form-horizontal" role="form" action="#" id="auditBonus">
-                                          <div class="modal-header">
-                                             <h5 class="modal-title" id="exampleModalCenteredScrollableTitle"><strong> </strong> Earn Leave for {{ $unitList[$elProcess->unit_id]['hr_unit_short_name']??'' }} - {{ $elProcess->year }}</h5>
-                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                             <span aria-hidden="true">×</span>
-                                             </button>
-                                          </div>
-                                          <div class="modal-body">
-                                            <h4>Earn Leave process  </h4>
-                                              <p class="text-muted">-by {{ Auth::user()->name }}</p>
-                                            <div class="custom-control custom-switch text-center mb-3">
-                                              <input name="status" type="checkbox" class="custom-control-input" id="status" value="1" checked>
-                                              <label class="custom-control-label" for="status">Confirm</label>
-                                           </div>
-                                           <div class="form-group has-float-label">
-                                              <input type="text" class="form-control" id="comments" name="comment" placeholder="Type Comments" value="" autocomplete="off" />
-                                              <label for="comments">Comments</label>
-                                           </div>
-                                           
-                                            <input type="hidden" name="unit" value="{{ $elProcess->unit_id }}">
-                                           
-                                           <input type="hidden" name="year" value="{{ $elProcess->year }}">
-                                           
-                                          </div>
-                                          <div class="modal-footer">
-                                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                                             <button type="button" id="auditEl" class="btn btn-primary auditbtn"> <i class="fa fa-save"></i> Save</button>
-                                          </div>
-                                        </form>
-                                       </div>
-                                    </div>
-                                 </div> 
-                                </div>
-
                             </div>
                             
                         </div>
@@ -281,6 +250,43 @@
             </div>
         </div><!-- /.page-content -->
     </div>
+</div>
+<div class="row">
+  <div id="exampleModalCenteredScrollable" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenteredScrollableTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered" role="document">
+       <div class="modal-content">
+        <form class="form-horizontal" role="form" action="#" id="auditBonus">
+          <div class="modal-header">
+             <h5 class="modal-title" id="exampleModalCenteredScrollableTitle"><strong> </strong> Earn Leave for {{ $unitList[$elProcess->unit_id]['hr_unit_short_name']??'' }} - {{ $elProcess->year }}</h5>
+             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+             <span aria-hidden="true">×</span>
+             </button>
+          </div>
+          <div class="modal-body">
+            <h4>Earn Leave process  </h4>
+              <p class="text-muted">-by {{ Auth::user()->name }}</p>
+            <div class="custom-control custom-switch text-center mb-3">
+              <input name="status" type="checkbox" class="custom-control-input" id="status" value="1" checked>
+              <label class="custom-control-label" for="status">Confirm</label>
+           </div>
+           <div class="form-group has-float-label">
+              <input type="text" class="form-control" id="comments" name="comment" placeholder="Type Comments" value="" autocomplete="off" />
+              <label for="comments">Comments</label>
+           </div>
+           
+            <input type="hidden" name="unit" value="{{ $elProcess->unit_id }}">
+           
+           <input type="hidden" name="year" value="{{ $elProcess->year }}">
+           
+          </div>
+          <div class="modal-footer">
+             <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+             <button type="button" id="auditEl" class="btn btn-primary auditbtn"> <i class="fa fa-save"></i> Save</button>
+          </div>
+        </form>
+       </div>
+    </div>
+ </div> 
 </div>
 @include('hr.common.right-modal')
 @push('js')

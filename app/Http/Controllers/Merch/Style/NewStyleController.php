@@ -41,26 +41,7 @@ use App\Models\Employee;
 class NewStyleController extends Controller
 {
   # show form
-  public function showForm()
-  {
-    $buyerList        = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
-    $buyer = $buyerList;
-    $productTypeList  = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
-    $machineList      = collect(special_machine_by_id())->pluck('spmachine_name', 'spmachine_id');
-    $garmentsTypeList = collect(product_type_by_id())->pluck('gmt_name','gmt_id');
-    $country          = collect(country_by_id())->pluck('cnt_name','cnt_name');
-    $brand            = collect(brand_by_id())->pluck('br_name', 'br_id');
-
-    return view('merch/style/style_new', compact(
-      'buyerList',
-      'country',
-      'productTypeList',
-      'machineList',
-      'garmentsTypeList',
-      'buyer',
-      'brand'
-    ));
-  }
+  
 
   public function fetchWashGroup(Request $request)
   {

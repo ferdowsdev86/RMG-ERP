@@ -95,16 +95,16 @@
                     <thead>
                         <tr style="color:hotpink">
                             <th style="color:lightseagreen">ক্রমিক নং</th>
-                            <th width="180" style="width: 225px;">কর্মী/কর্মচারীদের বিস্তারিত</th>
+                            <th width="180" style="width: 150px;">কর্মী/কর্মচারীদের বিস্তারিত</th>
                             <th>আই ডি নং, বিভাগ/উপ বিভাগ </th>
                             <th>মাসিক বেতন/মজুরী</th>
-                            <th width="100">অর্জিত ছুটি (দিন)</th>
+                            <th width="100" style="width: 150px;">অর্জিত ছুটি (দিন)</th>
                             <th width="100">ভোগকৃত ছুটির পরিমাণ (দিন) </th>
                             <th width="100">অবশিষ্ট ছুটির পরিমাণ (দিন)</th>
                             <th width="100">প্রদেয় ছুটির পরিমাণ (দিন)</th>
                             <th>স্ট্যাম্প বাবদ </th>
                             <th>প্রাপ্ত টাকার পরিমাণ </th>
-                            <th width="80">দস্তখত</th>
+                            <th width="100" style="width: 100px;">দস্তখত</th>
                         </tr>
                     </thead>
                     <tbody>

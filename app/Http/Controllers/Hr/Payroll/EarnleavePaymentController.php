@@ -256,6 +256,7 @@ class EarnleavePaymentController extends Controller
 	public function disburseSheet(Request $request)
 	{
 		$input = $request->all();
+
 		$com['elList'] = [];
 		try {
 			$getEl = $this->getElByYear($request);
@@ -295,8 +296,11 @@ class EarnleavePaymentController extends Controller
             $com['section']     = section_by_id();
             $com['subSection']  = subSection_by_id();
             $com['area']        = area_by_id();
-
-            $view = view('hr.payroll.earn-leave.disburse-sheet', $com)->render();
+            if($input['sheet'] == 0){
+            	$view = view('hr.payroll.earn-leave.disburse-sheet', $com)->render();
+            }else{
+            	$view = view('hr.payroll.earn-leave.payslip', $com)->render();
+            }
             return response(['view' => $view]);
         } catch (\Exception $e) {
             return $e->getMessage();

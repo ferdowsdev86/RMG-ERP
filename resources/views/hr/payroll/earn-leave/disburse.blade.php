@@ -241,6 +241,14 @@
                                                     {{ Form::select('emp_status[]', $status, 1, ['placeholder'=>'Select Employee Status ', 'class'=>'form-control capitalize select-search', 'id'=>'estatus']) }}
                                                     <label for="estatus">Status</label>
                                                 </div>
+                                                <div class="form-group has-float-label select-search-group has-required">
+                                                    <select name="sheet" class="form-control capitalize select-search" id="sheet" required="required">
+                                                        <option selected="" value="">Choose...</option>
+                                                        <option value="0" selected="">EL Sheet</option>
+                                                        <option value="1">Payslip</option>
+                                                    </select>
+                                                    <label for="sheet">Sheet</label>
+                                                </div>
                                                 
                                                 <div class="form-group">
                                                   <button onclick="multiple()" class="btn btn-primary nextBtn btn-lg pull-right" type="button" id="unitFromBtn"><i class="fa fa-save"></i> Generate</button>

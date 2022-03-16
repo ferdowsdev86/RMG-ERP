@@ -188,11 +188,11 @@
                                 </div>
 		                	</div>
 		                	<div class="col pr-0">
-		                		<div class="form-group has-float-label has-required select-search-group">
+		                		<div class="form-group has-float-label  select-search-group">
                                 	{{-- <select name="port_id" id="port" class="form-control" required>
                                         <option value=""> - Select - </option>
                                     </select> --}}
-                                    {{ Form::select('port_id', $getPort, $po->port_id, ['placeholder'=>'Select Port', 'id'=>'port', 'class'=> 'form-control', 'required'=>'required']) }}
+                                    {{ Form::select('port_id', $getPort, $po->port_id, ['placeholder'=>'Select Port', 'id'=>'port', 'class'=> 'form-control']) }}
                                     <label  for="port"> Port </label>
                                 </div>
 		                	</div>

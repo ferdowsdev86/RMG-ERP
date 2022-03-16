@@ -200,17 +200,19 @@ class POController extends Controller
             $totalPoQty = PurchaseOrder::getPoOrderSumQtyOrderIdWise($order->order_id);
             $totalPoQty = $totalPoQty??0;
             $orderNo = $input['order_id'];
-            $polist = DB::select("select a.po_id as id, a.po_no as PO, b.clr_name as Color, c.cnt_name as Country, d.port_name as Port, a.po_qty as Quantity, a.po_ex_fty as Exfactory_Date
-                from mr_purchase_order as a,
-                    mr_material_color as b,
-                    mr_country as c,
-                    cm_port as d
-                where a.mr_order_entry_order_id = $orderNo
-                and b.clr_id = a.clr_id
-                and c.cnt_id = a.po_delivery_country
-                and d.id = a.port_id
-                order by a.po_id DESC
-                ");
+            
+
+            $polist = DB::table('mr_purchase_order as a')
+                ->select('a.po_id as id', 'a.po_no as PO', 'b.clr_name as Color', 'c.cnt_name as Country', 'd.port_name as Port', 'a.po_qty as Quantity', 'a.po_ex_fty as Exfactory_Date')
+                ->leftjoin('mr_material_color as b','b.clr_id', 'a.clr_id')
+                ->leftjoin('mr_country as c','c.cnt_id', 'a.po_delivery_country')
+                ->leftjoin('cm_port as d','d.id', 'a.port_id')
+                ->where('a.mr_order_entry_order_id',$orderNo)
+                ->orderBy('a.po_id','desc')
+                ->get();
+
+
+
             return view('merch.po.create', compact('input', 'order', 'getSizeGroup', 'sizeValue', 'totalPoQty', 'polist'));
         } catch (\Exception $e) {
             $bug = $e->getMessage();
@@ -333,17 +335,15 @@ class POController extends Controller
 
             $order = OrderEntry::orderInfoWithStyle($po->mr_order_entry_order_id);
 
-            $polist = DB::select("select a.po_id as id, a.po_no as PO, b.clr_name as Color, c.cnt_name as Country, d.port_name as Port, a.po_qty as Quantity, a.po_ex_fty as Exfactory_Date
-from mr_purchase_order as a,
-     mr_material_color as b,
-     mr_country as c,
-     cm_port as d
-where a.mr_order_entry_order_id = $order->order_id
-and b.clr_id = a.clr_id
-and c.cnt_id = a.po_delivery_country
-and d.id = a.port_id
-order by a.po_id DESC
-");
+            $polist = DB::table('mr_purchase_order as a')
+                ->select('a.po_id as id', 'a.po_no as PO', 'b.clr_name as Color', 'c.cnt_name as Country', 'd.port_name as Port', 'a.po_qty as Quantity', 'a.po_ex_fty as Exfactory_Date')
+                ->leftjoin('mr_material_color as b','b.clr_id', 'a.clr_id')
+                ->leftjoin('mr_country as c','c.cnt_id', 'a.po_delivery_country')
+                ->leftjoin('cm_port as d','d.id', 'a.port_id')
+                ->where('a.mr_order_entry_order_id',$order->order_id)
+                ->orderBy('a.po_id','desc')
+                ->get();
+
 
             if($order == null || $order->style == null){
                 toastr()->error("Order Not Found!");

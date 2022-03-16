@@ -10,6 +10,9 @@
             .disburse-button{
                 display: none;
             }
+            p, h3, h2{
+                margin-bottom: 3px;
+            }
         }
     </style>
     @php
@@ -43,18 +46,16 @@
                         </td>
                         <td style="padding:5px;color:hotpink;text-align:center;">
                             <h2 style="margin:0;text-align:center;font-weight:600;font-size:16px;">{{ $unit[$emp->as_unit_id]['hr_unit_name_bn']}}</h2>
-                            <h3 style="font-size: 14px;margin: 0">
+                            <h3 style="font-size: 14px;margin: 3px;line-height:18px;">
                                 অর্জিত ছুটির ভাতা মজুরী
                             
                                 <br/>
                                 সময়কাল: {{ eng_to_bn($preYear) }} হইতে {{ eng_to_bn($elYear) }}
                             </h3>
-                           <p style="color:black;">
+                           <p style="color:black;margin: 3px;">
                                 <font style="font-size: 12px;">আইডি  <strong>{{ $emp->associate_id }}</strong>  
-                                </font> (পূর্বের আইডি: {{ $emp->as_oracle_code }} )
+                                </font> (পূর্বের : {{ $emp->as_oracle_code }} )
                            </p>
-
-                            
                         </td>
                         <td style="padding:5px;">
 
@@ -71,25 +72,52 @@
                     </tr>
                     <tr>
                         <!-- first -->
-                        <td style="width: 33%;padding-left: 15px; ">
-                            <p></p>
-                            <p style="border-top:1px solid #999; text-align:center">মোট মজুরি : {{ eng_to_bn($emp->gross) }}</p>
+                        <td style="width: 33%; ">
+                            <div class="distribute_left" style="width:35%; float:left; border:1px solid #ccc; padding:10px;">
+                                <p style="margin:0;padding:0">
+                                    <span style="text-align: left; width: 55%; float: left;  white-space: wrap;"> {{ eng_to_bn($preYear) }} 
+                                    </span>
+                                    <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
+                                    </span>
+                                    <span style="text-align: right;width: 40%; float: right;  white-space: wrap;">
+                                        <font style="color:hotpink;" > {{ eng_to_bn($emp->previous_earn) }}</font>
+                                    </span>
+
+                                </p>
+                                <p style="margin:0;padding:0">
+                                    <span style="text-align: left; width: 55%; float: left;  white-space: wrap;"> {{ eng_to_bn($year) }} 
+                                    </span>
+                                    <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
+                                    </span>
+                                    <span style="text-align: right;width: 40%; float: right;  white-space: wrap;">
+                                        <font style="color:hotpink;" > {{ eng_to_bn($emp->current_earn) }}</font>
+                                    </span>
+                                </p>
+                            </div>
                         </td>
                         
                         <!-- second -->
                         <td  style="width: 33%;">
-                            <p></p>
-                            <p style="border-top:1px solid #999; text-align:center">মোট দেয়: {{ eng_to_bn($emp->total_day) }} দিন</p>
+                            <div class="distribute_right" >
+                                @php
+                                    $totalD = ($emp->current_earn + $emp->previous_earn);
+                                @endphp
+                                <p style="width:100%; float:left; margin-top: 8px; margin-left: 10px; border:1px solid #ccc; padding:10px; text-align:center">({{ eng_to_bn($totalD)}} - {{ eng_to_bn($emp->enjoy) }})/2 = {{ eng_to_bn($emp->total_day) }}</p>
+                            </div>
+                            
                             
                         </td>
                         
                         <td style="width: 32%;padding-left: 15px; ">
-                            <p></p>
-                            <p style="border-top:1px solid #999; text-align:right">মোট প্রদেয়: {{ eng_to_bn($emp->total_payable) }} =/টঃ</p>
+                            <p style="text-align:right">মোট মজুরি : {{ eng_to_bn($emp->gross) }}</p>
+                            <p style="text-align:right">মোট দেয়: <b>{{ eng_to_bn($emp->total_day) }} দিন</b></p>
+                            <p style="text-align:right">মোট প্রদেয়: <b>{{ eng_to_bn($emp->total_payable) }} =/টঃ</b></p>
                         </td>
                         
                     </tr>
+                    
                 </table>
+                <hr>
                 @endforeach
                 
                 <div class="page-break page-break-{{$pageno}}">

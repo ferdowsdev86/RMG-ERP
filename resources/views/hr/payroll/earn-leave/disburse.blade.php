@@ -218,7 +218,7 @@
                                                   </div>
                                                 </div>
                                                 <div class="form-group has-float-label has-required">
-                                                  <input type="number" class="perpage form-control" id="perpage" name="perpage" placeholder="Per Page" required="required" value="22" min="0" autocomplete="off" />
+                                                  <input type="number" class="perpage form-control" id="perpage" name="perpage" placeholder="Per Page" required="required" value="12" min="0" autocomplete="off" />
                                                   <label for="perpage">Per Page</label>
                                                 </div>
                                                 <div class="form-group has-float-label select-search-group">

@@ -260,8 +260,12 @@ class EarnleavePaymentController extends Controller
 		$com['elList'] = [];
 		try {
 			$getEl = $this->getElByYear($request);
-			
+			$disburseDate = '';
 			if(count($getEl) > 0){
+				$elProIndex= array_key_first($getEl->toArray());
+				$elProId = $getEl[$elProIndex]->process_id;
+				$disburseDate = EarnLeaveProcess::where('id', $elProId)->pluck('disburse_date')->first()??'';
+				
 	            $getEmployee = collect($this->employee->getEmployeeByAssociateId(['associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact', 'as_gender', 'as_status_date']))->keyBy('associate_id');
 	            $dataRow = $this->getElByFilter($request, $getEl, $getEmployee);
 
@@ -286,6 +290,7 @@ class EarnleavePaymentController extends Controller
 	            ->pluck('hr_bn_associate_name', 'hr_bn_associate_id');
 	           	
 	        }
+	        $com['disburseDate']= $disburseDate;
 	        $com['input']       = $request->all();
             $com['unit']        = unit_by_id();
             $com['location']    = location_by_id();
@@ -328,13 +333,6 @@ class EarnleavePaymentController extends Controller
         ->whereIn('location_id', auth()->user()->location_permissions())
         ->when(isset($params['as_id']) && !empty($params['as_id']), function ($query) use($params){
            return $query->whereIn('associate_id',$params['as_id']);
-        })
-        ->when(isset($params['disbursed']) && !empty($params['disbursed']), function ($query) use($params){
-           if($params['disbursed'] == 1){
-                return $query->whereNotNull('disburse_date');
-            }else{
-                return $query->whereNull('disburse_date');
-            }
         })
         ->orderBy('gross', 'desc')
         ->get();

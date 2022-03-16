@@ -19,6 +19,7 @@ class CreateHrElProcessTable extends Migration
             $table->year('year');
             $table->string('month', 2)->nullable();
             $table->tinyInteger('status')->default('0');
+            $table->date('disburse_date')->nullable();
             $table->integer('created_by')->nullable();
             $table->integer('updated_by')->nullable();
             $table->timestamps();

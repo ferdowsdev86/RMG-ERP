@@ -205,6 +205,7 @@ class ProcessBuyerSalary implements ShouldQueue
                         $productionBonus = 0;
 
                         $getAddDeduct = DB::table('hr_salary_add_deduct')
+                            ->select('associate_id', 'advp_deduct', 'cg_deduct', 'food_deduct', 'others_deduct', 'salary_add', 'bonus_add')
                             ->where('associate_id', $getEmployee->associate_id)
                             ->where('month', '=', $this->month)
                             ->where('year', '=', $this->year)
@@ -262,10 +263,10 @@ class ProcessBuyerSalary implements ShouldQueue
                                     $attBonus = $monthlySalary->attendance_bonus;
                                 }else{
                                     $getLastMonthSalary = DB::table($this->salaryTable)
-                                                        ->where('as_id', $as_id)
-                                                        ->where('month', $l_month)
-                                                        ->where('year', $l_year)
-                                                        ->first();
+                                                ->where('as_id', $as_id)
+                                                ->where('month', $l_month)
+                                                ->where('year', $l_year)
+                                                ->first();
 
                                     if (($getLastMonthSalary != null) && ($getLastMonthSalary->attendance_bonus > 0)) {
                                         if(isset($getBonusRule->second_month)) {
@@ -326,11 +327,12 @@ class ProcessBuyerSalary implements ShouldQueue
 
 
                         $getSalary = DB::table($this->salaryTable)
-                                        ->where([
-                                            'as_id' => $as_id,
-                                            'month' => $this->month,
-                                            'year'  => $this->year
-                                        ])->first();
+                                ->select('id', 'as_id')
+                                ->where([
+                                    'as_id' => $as_id,
+                                    'month' => $this->month,
+                                    'year'  => $this->year
+                                ])->first();
 
                         $salary = [
                             'gross' => $monthlySalary->gross,

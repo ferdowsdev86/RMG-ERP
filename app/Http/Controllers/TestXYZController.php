@@ -60,15 +60,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
 
-        $gross = 19745;
-        $totalDay = 29.18;
-        $totalDay = $totalDay/2;
-        $perDayGross = $gross / 30;
-        $stamp = 0;
-        $totalPayable = ceil((float)($perDayGross * $totalDay) - $stamp);
-        return $totalPayable;
-
-        // return $this->earnLeaveProcessByYear();
+        return $this->buyerSalaryProcess();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -3244,9 +3236,9 @@ class TestXYZController extends Controller
     public function buyerSalaryProcess($value='')
     {
 
-        // $as_id = 4789;
-        // $maxDay = 31;
-        // $yearMonth = '2021-12';
+        // $as_id = 3769;
+        // $maxDay = 28;
+        // $yearMonth = '2022-02';
         // $getEmployee = DB::table('hr_as_basic_info')->where('as_id', $as_id)->first();
         // $start_date = '';
         // $end_date = '';
@@ -3271,14 +3263,13 @@ class TestXYZController extends Controller
         //         $partial = 1;
         //     }
         // }
-        // dd($start_date, $end_date, $maxDay, date('t', strtotime($yearMonth.'-01')), date('d', strtotime($start_date)));
+        
         // $value = [];
         // $value['as_doj'] = $getEmployee->as_doj;
         // $value['totalDay'] = $maxDay;
         // $value['yearMonth'] = $yearMonth;
         // $value['as_status'] = $getEmployee->as_status;
         // $value['as_status_date'] = $getEmployee->as_status_date;
-        // dd($value);
 
         // $empStartEnd = $this->att->getEmployeeMonthStartNEndInfo($value);
         // $partial = $empStartEnd['partial'];
@@ -3286,7 +3277,7 @@ class TestXYZController extends Controller
         // $start_date = $empStartEnd['firstDayMonth'];
         // $end_date = $empStartEnd['lastDayMonth'];
         // $empdojMonth = $empStartEnd['empdojMonth'];
-        // $att = DB::table('hr_buyer_att_ceil')
+        // $att = DB::table('hr_buyer_att_ceil2')
         //     ->select(
         //         DB::raw('SUM(ot_hour) as ot'),
         //         DB::raw('COUNT(*) as days'),
@@ -3303,7 +3294,12 @@ class TestXYZController extends Controller
         //     ->where('in_date', '<=', $end_date)
         //     ->where('as_id', $as_id)
         //     ->first();
-        // dd($att);
+
+        // $present = $att->present ?? 0;
+        // $leave = $att->leaves ?? 0;
+        // $holiday = $att->holiday ?? 0;
+        // $absent = $maxDay - ($present + $leave + $holiday);
+        // dd($present, $leave, $holiday, $absent);
 
 
         $buyerId = 8; //3 = ceil2, 4 = ceil4, 8 =ceil
@@ -4456,5 +4452,17 @@ class TestXYZController extends Controller
         $month = '02';
         $totalDay = 28;
         return $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
+    }
+
+    public function holidayRosterDelete()
+    {
+        $d = DB::table('holiday_roaster AS h')
+            ->select('h.id')
+            ->leftJoin('hr_as_basic_info AS b', 'h.as_id', 'b.associate_id')
+            ->where('b.as_unit_id', 8)
+            ->where('h.remarks', 'Holiday')
+            ->whereBetween('h.date', ['2022-03-12', '2022-03-25'])
+            ->get();
+        return $d;
     }
 } 

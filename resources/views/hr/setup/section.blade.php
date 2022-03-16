@@ -108,10 +108,14 @@
                                             <td>{{ $section->hr_section_name }}</td>
                                             <td>{{ $section->hr_section_name_bn }}</td>
                                             <td>
-                                                @if(auth()->user()->hasRole('Super Admin'))
+                                                @if(auth()->user()->hasRole('HR POWER USER'))
                                                 <div class="btn-group">
+                                                    @if(auth()->user()->hasRole('HR POWER USER'))
                                                     <a type="button" href="{{ url('hr/setup/section_update/'.$section->hr_section_id) }}" class='btn btn-xs btn-primary' data-toggle="tooltip" title="Edit"> <i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                                    @endif
+                                                    @if(auth()->user()->hasRole('Super Admin'))
                                                     <a href="{{ url('hr/setup/section/'.$section->hr_section_id) }}" type="button" class='btn btn-xs btn-danger' data-toggle="tooltip" title="Delete" onclick="return confirm('Are you sure?')"><i class="ace-icon fa fa-trash bigger-120"></i></a>
+                                                    @endif
                                                 </div>
                                                 @endif
                                             </td>

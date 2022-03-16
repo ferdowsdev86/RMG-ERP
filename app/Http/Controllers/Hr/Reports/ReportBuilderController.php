@@ -1,0 +1,317 @@
+<?php
+
+namespace App\Http\Controllers\Hr\Reports;
+
+use App\Exports\Hr\SalarySheetExport;
+use App\Http\Controllers\Controller;
+use App\Models\Hr\Benefits;
+use App\Repository\Hr\EmployeeRepository;
+use App\Repository\Hr\SalaryRepository;
+use Carbon\Carbon;
+use DB, Excel;
+use Illuminate\Http\Request;
+
+class ReportBuilderController extends Controller
+{
+    protected $salary;
+    protected $employee;
+    public function __construct(SalaryRepository $salary, EmployeeRepository $employee)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->salary = $salary;
+        $this->employee = $employee;
+    }
+
+    public function index(Request $request)
+    {
+        $yearMonth = $request->year_month??date('Y-m');
+        if(date('d') < 10){
+            $yearMonth = date('Y-m', strtotime('-1 month'));
+        }
+        $data['yearMonth'] = $yearMonth;
+        $data['months'] = monthly_navbar($data['yearMonth']);
+        $data['salaryMin'] = 0;
+        $data['salaryMax'] = Benefits::getSalaryRangeMax();
+        $data['unitList']  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['locationList']  = collect(location_by_id())->pluck('hr_location_name', 'hr_location_id');
+        $data['areaList']  = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
+        $data['empType']  = collect(emp_type_by_id())->pluck('hr_emp_type_name', 'emp_type_id');
+        $data['department']  = collect(department_by_id())->values();
+        $data['section']  = collect(section_by_id())->values();
+        $data['empStatus']  = ['1'=>'Active', '6'=>'Maternity', '2'=>'Resign', '5'=>'Left'];
+        $data['reportType'] = ['employee'=>'Employees'];
+
+        return view('hr.reports.employee.index', compact('data'));
+    }
+
+    public function getSection(Request $request)
+    {
+        $input = $request->all();
+        $result['type'] = 'error';
+        try {
+            $section = section_by_id();
+            if(count($input['department_id']) > 0){
+                $section = collect(section_by_id())->whereIn('hr_section_department_id', $input['department_id'])->all();
+            }
+            $getSection = collect($section)->values();
+            $result['type'] = 'success';
+            $result['value'] = $getSection;
+            return $result;
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage;
+            return $result;
+        }
+    }
+
+    public function empReport(Request $request)
+    {
+        $result['type'] = 'success';
+        if(!isset($request->unit)){
+            $request->unit = array_keys(unit_authorization_by_id()->toArray());
+        }
+        if(!isset($request->emp_status)){
+            $request->emp_status = [1,6,2,5];
+        }
+
+        try {
+            $getGrade = designation_grade_by_id();
+            $getDesignation = designation_by_id();
+            $getDepartment = department_by_id();
+            $getSection = section_by_id();
+            $getUnit = unit_by_id();
+            $getLocation = location_by_id();
+            $getLine = line_by_id();
+            $getFloor = floor_by_id();
+            $getSubSection = subSection_by_id();
+            $getArea = area_by_id();
+            $getEmpType = emp_type_by_id();
+
+            $query = DB::table('hr_as_basic_info')
+                ->select('associate_id as id', 'as_name as name', 'as_status AS emp_status', 'as_status_date', 'as_ot AS ot_status', 'as_gender as gender', 'as_pic', 'as_emp_type_id', 'as_designation_id', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_oracle_code', 'as_doj', 'as_line_id', 'as_floor_id', 'temp_id', 'as_oracle_sl', 'as_area_id', 'as_unit_id', 'as_location', 'as_rfid_code as rfid', 'as_shift_id as shift', 'as_contact as phone')
+                ->whereIn('as_unit_id', $request->unit)
+                // ->whereIn('as_location', $request->location)
+                ->whereIn('as_status', $request->emp_status);
+            if(isset($request->department) && count($request->department) > 0){
+                $query->whereIn('as_department_id', $request->department);
+            }
+
+            if(isset($request->section) && count($request->section) > 0){
+                $query->whereIn('as_section_id', $request->section);
+            }
+
+            $getEmployees = $query->get();
+            // dd($getEmployees);
+
+            $getBenefit = DB::table('hr_benefits')
+                ->select('ben_as_id', 'ben_current_salary', 'bank_no', 'bank_name', 'ben_cash_amount', 'ben_bank_amount', 'ben_tds_amount')
+                ->get()
+                ->keyBy('ben_as_id');
+
+            $advData = DB::table('hr_as_adv_info')
+                ->select('emp_adv_info_as_id', 'emp_adv_info_per_vill', 'emp_adv_info_per_po', 'emp_adv_info_pres_house_no', 'emp_adv_info_pres_road', 'emp_adv_info_pres_po', 'emp_adv_info_per_dist', 'emp_adv_info_per_upz', 'emp_adv_info_spouse', 'emp_adv_info_nid', 'emp_adv_info_fathers_name', 'emp_adv_info_mothers_name', 'emp_adv_info_religion')
+                ->get()
+                ->keyBy('emp_adv_info_as_id');
+
+            $medicalData = DB::table('hr_med_info')->pluck('med_blood_group', 'med_as_id');
+            // education
+            $educationDegree = DB::table('hr_education_degree_title')->pluck('education_degree_title', 'id');
+            $educations = DB::table('hr_education AS e')
+                ->select(DB::raw('t.*'))
+                ->from(DB::raw('(SELECT * FROM hr_education ORDER BY id DESC) t'))
+                ->groupBy('t.education_as_id')
+                ->pluck('education_degree_id_1', 'education_as_id');
+            // dis
+            $getDist = DB::table('hr_dist')
+                ->pluck('dis_name', 'dis_id');
+            // dis
+            $getUpa = DB::table('hr_upazilla')
+                ->pluck('upa_name', 'upa_id');
+
+            $employees = collect($getEmployees)->map(function($q) use ($getGrade, $getDesignation, $getDepartment, $getSection, $getUnit, $getBenefit, $getLocation, $getSubSection, $getLine, $getFloor, $getEmpType, $advData, $medicalData, $educationDegree, $educations, $getDist, $getUpa) {
+                $benefit = $getBenefit[$q->id]??'';
+                if($benefit != ''){
+                    $designationGrade = $getDesignation[$q->as_designation_id]['grade_id']??'';
+                    if($designationGrade == ''){
+                        $gradeSequence = 0;
+                        $gradeName = $getDesignation[$q->as_designation_id]['hr_designation_grade']??'';
+                    }else{
+                        $gradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
+                        $gradeName = $getGrade[$designationGrade]->grade_name??'';
+                    }
+                    $q->ot_nonot = ($q->ot_status == 1?'OT':'Non-OT');
+                    $q->doj = date('Y-m-d', strtotime($q->as_doj));
+
+                    $q->unit  = $getUnit[$q->as_unit_id]['hr_unit_short_name']??'';
+                    $q->location  = $getLocation[$q->as_location]['hr_location_short_name']??'';
+                    $q->designation = $getDesignation[$q->as_designation_id]['hr_designation_name']??'';
+                    $q->department = $getDepartment[$q->as_department_id]['hr_department_name']??'';
+                    $q->section = $getSection[$q->as_section_id]['hr_section_name']??'';
+                    $q->sub_section = $getSubSection[$q->as_subsection_id]['hr_subsec_name']??'';
+                    $q->line = $getLine[$q->as_line_id]['hr_line_name']??'';
+                    $q->floor = $getFloor[$q->as_floor_id]['hr_floor_name']??'';
+                    $q->emp_type = $getEmpType[$q->as_emp_type_id]['hr_emp_type_name']??'';
+                    
+                    $q->serial = $q->as_oracle_sl.$q->temp_id;
+                    $doj = date('Y-m-d', strtotime($q->as_doj));
+                    $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y');
+                    $q->grade_sequence = $gradeSequence;
+                    $q->grade_name = $gradeName;
+                    
+                    $q->bank_no = $benefit->bank_no??'';
+                    $q->bank_name = $benefit->bank_name??'';
+                    $q->cash_payable = $benefit->ben_cash_amount??0;
+                    $q->bank_payable = $benefit->ben_bank_amount??0;
+                    $q->salary = $benefit->ben_current_salary??0;
+
+                    $q->nid = $advData[$q->id]->emp_adv_info_nid??'';
+                    $edu = $educations[$q->id]??'';
+                    if($edu != ''){
+                        $educationDeg = $educationDegree[$edu]??'';
+                    }else{
+                        $educationDeg = '';
+                    }
+                    $q->last_education = $educationDeg;
+                    $q->blood_group = $medicalData[$q->id]??'';
+
+                    $per_vill = $advData[$q->id]->emp_adv_info_per_vill??'';
+                    $per_po = $advData[$q->id]->emp_adv_info_per_po??'';
+                    $q->permanent_address = $per_vill.', '.$per_po;
+                    $per_dist = $advData[$q->id]->emp_adv_info_per_dist??'';
+                    $q->permanent_district = $getDist[$per_dist]??'';
+                    $permanent_upazila = $advData[$q->id]->emp_adv_info_per_upz??'';
+                    $q->permanent_upazila = $getUpa[$permanent_upazila]??'';
+
+                    $pres_house_no = $advData[$q->id]->emp_adv_info_pres_house_no??'';
+                    $pres_road = $advData[$q->id]->emp_adv_info_pres_road??'';
+                    $pres_po = $advData[$q->id]->emp_adv_info_pres_po??'';
+
+                    $q->present_address = $pres_house_no.', '.$pres_road.', '.$pres_po;
+
+                    $q->spouse_name = $advData[$q->id]->emp_adv_info_spouse??'';
+
+                    $q->father_name = $advData[$q->id]->emp_adv_info_fathers_name??'';
+                    $q->mother_name = $advData[$q->id]->emp_adv_info_mothers_name??'';
+                    $q->religion = $advData[$q->id]->emp_adv_info_religion??'';
+                    return $q;
+                }
+                
+            })->all();
+            $employees = array_filter($employees);
+            
+            $getData = collect($employees)->sortByDesc(function ($d) {
+                return ($d->grade_sequence.$d->salary);
+            })->values();
+            $getData = $this->getEmployeeByFilterAll($request, $getData);
+
+            $result['totalEmployees'] = collect($getData)->count();
+            $result['totalSalary'] = collect($getData)->sum('salary');
+            $result['data']        = $getData;
+            $result['data']        = $getData;
+            $result['input']       = $request->all();
+            $result['format']      = $request->report_group;
+            $result['unit']        = $getUnit;
+            $result['location']    = $getLocation;
+            $result['line']        = $getLine;
+            $result['floor']       = $getFloor;
+            $result['department']  = $getDepartment;
+            $result['designation'] = $getDesignation;
+            $result['section']     = $getSection;
+            $result['subSection']  = $getSubSection;
+            $result['area']        = $getArea;
+            
+            if(isset($request->export)){
+                $filename = 'Employee Report - ';
+                $filename .= '.xlsx';
+                return Excel::download(new SalarySheetExport($result, 'summery_report'), $filename);
+            }
+            return response()->json($result);
+
+        } catch (\Exception $e) {
+            $result['type'] = 'error';
+            $result['message'] = $e->getMessage();
+            return response()->json($result);
+        }
+        
+    }
+
+    public function getEmployeeByFilterAll($input, $dataRow)
+    {
+        $input['unit'] = collect($input['unit'])->filter()->toArray();
+        
+        $collection = collect($dataRow);
+        if(isset($input['employee']) && $input['employee'] != null && $input['report_format'] == 0){
+            $collection = collect($collection)->where('as_id', 'LIKE', '%'.$input['employee'] .'%');
+        }
+
+        if(isset($input['min_sal']) && $input['min_sal'] != null){
+            $collection = collect($collection)->whereBetween('salary', [$input['min_sal'], $input['max_sal']]);
+        }
+        
+        // if(isset($input['unit']) && count($input['unit']) > 0){
+        //     $collection = collect($collection)->whereIn('as_unit_id', $input['unit']);
+        // }
+
+        if(isset($input['location']) && count($input['location']) > 0){
+            $collection = collect($collection)->whereIn('as_location', $input['location']);
+        }
+
+        if(isset($input['area']) && $input['area'] != null){
+            $collection = collect($collection)->where('as_area_id', $input['area']);
+        }
+
+        // if(isset($input['department']) && count($input['department']) > 0){
+        //     $collection = collect($collection)->whereIn('as_department_id', $input['department']);
+        // }
+
+        // if(isset($input['section']) && count($input['section']) > 0){
+        //     $collection = collect($collection)->whereIn('as_section_id', $input['section']);
+        // }
+
+        if(isset($input['subSection']) && $input['subSection'] != null){
+            $collection = collect($collection)->where('as_subsection_id', $input['subSection']);
+        }
+        if(isset($input['designation']) && $input['designation'] != null){
+            $collection = collect($collection)->where('as_designation_id', $input['designation']);
+        }
+        if(isset($input['emp_type']) && count($input['emp_type']) > 0){
+            $collection = collect($collection)->whereIn('as_emp_type_id', $input['emp_type']);
+        }
+
+        if(isset($input['otnonot']) && count($input['otnonot']) > 0){
+            $collection = collect($collection)->whereIn('ot_status', $input['otnonot']);
+        }
+
+        if(isset($input['min_len']) && $input['min_len'] != null){
+            $collection = collect($collection)->where('service_length', '>=', $input['min_len']);
+        }
+
+        if(isset($input['max_len']) && $input['max_len'] != null){
+            $collection = collect($collection)->where('service_length', '<=', $input['max_len']);
+        }
+        
+        if(isset($input['from_doj']) && $input['from_doj'] != null){
+            $collection = collect($collection)->where('doj', '>=', date('Y-m-d', strtotime($input['from_doj'].'-01')));
+        }
+        if(isset($input['to_doj']) && $input['to_doj'] != null){
+            $collection = collect($collection)->where('doj', '<=', $input['to_doj'].'-31');
+        }
+
+        if(isset($input['from_grade']) && $input['from_grade'] != null){
+            $collection = collect($collection)->where('grade_sequence', '>=', $input['from_grade']);
+        }
+
+        if(isset($input['to_grade']) && $input['to_grade'] != null){
+            $collection = collect($collection)->where('grade_sequence', '<=', $input['to_grade']);
+        }
+        
+        if(isset($input['selected'])){
+            if($input['selected'] == 'null'){
+                $collection = collect($collection)->whereNull($input['report_group']);
+            }else{
+                $collection = collect($collection)->where($input['report_group'], $input['selected']);
+            }
+        }
+
+        return $collection;
+    }
+}

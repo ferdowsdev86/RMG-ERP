@@ -506,4 +506,5 @@ class SalaryReportController extends Controller
             return response(['type'=>'error', 'msg' => $e->getMessage()]);
         }
     }
+
 }

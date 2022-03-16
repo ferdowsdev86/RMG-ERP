@@ -406,7 +406,7 @@
             </li>
             @endif
 
-            {{-- aminul create  --}}
+            {{--  create  --}}
             @if($user->can('Partial Salary'))
             <li class="@if($segment3 == 'partial-salary-sheet') active @endif">
                <a href="{{ url('hr/operation/partial-salary-sheet') }}"><i class="las la-file-invoice-dollar"></i>Partial Salary Initialized</a>
@@ -495,6 +495,7 @@
             @endif
             @if($user->hasRole('Super Admin') || $user->can('Salary Report'))
             <li class="@if($segment3 == 'salary-summary') active @endif"><a href="{{ url('hr/reports/salary-summary') }}"><i class="las la-dollar-sign"></i>Salary Summary</a></li>
+            <li class="@if($segment3 == 'employees') active @endif"><a href="{{ url('hr/reports/employees') }}"><i class="las la-file-alt"></i>Report Builder</a></li>
             @endif
             @if($user->can('Bill Announcement'))
             <li class="@if($segment3 == 'bill-announcement') active @endif"><a href="{{ url('hr/reports/bill-announcement') }}"><i class="las la-file-alt"></i>Bill </a></li>
@@ -548,7 +549,7 @@
             <li class="@if($segment3 == 'employee-daily-attendance') active @endif"><a href="{{ url('hr/reports/employee-daily-attendance') }}"><i class="las la-calendar-alt"></i>Employee  Excel</a></li>
             @endif
 
-            <!-- aminul route create menu -->
+            <!--  route create menu -->
             @if($user->can('Date Wise Employee'))
             <li class="@if($segment3 == 'date-wise-employee') active @endif"><a href="{{ url('hr/reports/date-wise-employee') }}"><i class="las la-calendar-alt"></i>Date Wise Employee</a></li>
             @endif
@@ -561,7 +562,7 @@
             <li class="@if($segment3 == 'management-in-out') active @endif"><a href="{{ url('hr/reports/management-in-out') }}"><i class="las la-calendar-alt"></i>Management In Out</a></li>
             @endif
 
-            <!-- aminul route create menu -->
+            <!--  route create menu -->
           
 
             @if($user->id == 17)
@@ -613,7 +614,7 @@
                <a href="{{ url('/hr/adminstrator/roles') }}"><i class="las la-list"></i>All Role</a>
             </li>
             @endif
-            @if($user->can('Approval Process'))
+            @if($user->hasRole('Super Admin'))
             <li class="@if($segment4 == '') active @endif">
                <a href="{{ url('/hr/administrator/approval-process') }}"><i class="las la-user-shield"></i>Approval Process</a>
             </li>

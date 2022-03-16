@@ -285,6 +285,7 @@
                     <th width="10%">Cash Amount</th>
 	                <th width="10%">Bank Amount</th>
 	                <th width="10%">Net Payable</th>
+	                <th width="10%">Bank No</th>
                 </tr>
                 @else
                 <tr>
@@ -303,6 +304,7 @@
                     <th>Cash Amount</th>
 	                	<th>Bank Amount</th>
 	                	<th>Net Payable</th>
+	                	<th>Bank No</th>
                 </tr>
                 @endif
             </thead>
@@ -326,12 +328,13 @@
 		            	<td>{{$employee->cash_payable }}</td>
 		            	<td>{{$employee->bank_payable }}</td>
 		            	<td >{{$employee->total_payable }}</td>
+		            	<td>{{ ($employee->bank_payable > 0)?$employee->bank_no:'' }}</td>
 	            	</tr>
 	            	
 	            @endforeach
             @else
 	            <tr>
-	            	<td colspan="15" class="text-center">No Employee Found!</td>
+	            	<td colspan="16" class="text-center">No Employee Found!</td>
 	            </tr>
             @endif
             	<tr style="border:0 !important;"><td colspan="16" style="border: 0 !important;height: 20px;"></td> </tr>

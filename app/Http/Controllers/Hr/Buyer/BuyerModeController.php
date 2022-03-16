@@ -28,6 +28,7 @@ class BuyerModeController extends Controller
         ['name' => 'ot_hour', 'type' => 'float', 'length' => [8, 3], 'null' => 1, 'deafult' => null],
         ['name' => 'late_status', 'type' => 'tinyInteger', 'null' => 1, 'deafult' => null],
         ['name' => 'line_id', 'type' => 'integer', 'null' => 1, 'deafult' => null],
+        ['name' => 'additional_flag', 'type' => 'tinyInteger', 'null' => 1, 'deafult' => 0],
         ['name' => 'created_by', 'type' => 'integer', 'null' => 1, 'deafult' => null]
 	];
 
@@ -62,6 +63,7 @@ class BuyerModeController extends Controller
         ['name' => 'production_bonus', 'type' => 'float', 'deafult' => null],
         ['name' => 'stamp', 'type' => 'float', 'deafult' => null],
         ['name' => 'partial_amount', 'type' => 'float', 'deafult' => null],
+        ['name' => 'additional_amount', 'type' => 'float', 'deafult' => null],
         ['name' => 'salary_payable', 'type' => 'float', 'deafult' => null],
         ['name' => 'total_payable', 'type' => 'float', 'deafult' => null],
         ['name' => 'bank_payable', 'type' => 'float', 'deafult' => null],
@@ -239,8 +241,6 @@ class BuyerModeController extends Controller
         return $overtimes;
     }
 
-
-
     public function index(Request $request)
     {
         $unit = unit_authorization_by_id()->toArray();
@@ -298,10 +298,10 @@ class BuyerModeController extends Controller
         $buyer = DB::table('hr_buyer_template')->where('id', $id)->first();
 
         $temp_info = DB::table('hr_buyer_template_detail')
-                     ->where('month', $reqMonth->copy()->format('m'))
-                     ->where('year', $reqMonth->copy()->format('Y'))
-                     ->where('buyer_template_id', $id)
-                     ->first();
+                 ->where('month', $reqMonth->copy()->format('m'))
+                 ->where('year', $reqMonth->copy()->format('Y'))
+                 ->where('buyer_template_id', $id)
+                 ->first();
 
         $months = [];
         $months[date('Y-m')] = 'Current';
@@ -630,8 +630,6 @@ class BuyerModeController extends Controller
         return $emplist;
     }
 
-    
-
     protected function getMaxMin($date, $shift, $max)
     {
         $shift_start = $date." ".$shift->hr_shift_start_time;
@@ -650,7 +648,6 @@ class BuyerModeController extends Controller
         return $sft;
 
     }
-
 
     protected function getTodayEmployee($date, $buyer)
     {
@@ -765,7 +762,6 @@ class BuyerModeController extends Controller
         }
     }
 
-
     protected function getEmployeeByType($emp, $type)
     {
         return collect($emp)
@@ -798,7 +794,6 @@ class BuyerModeController extends Controller
         return Carbon::createFromFormat('Y-m-d H:i:s', ($this->date." ".$time));
     }
 
-
     protected function getShift()
     {
         $query = DB::table('hr_shift');
@@ -814,19 +809,16 @@ class BuyerModeController extends Controller
             ->toArray();
     }
 
-
     protected function setInlimit($time)
     {
         return $time->copy()->subMinutes(7)->format('Y-m-d H:i:s'); 
     }
-
 
     protected function setOutLimit($time, $max, $break, $shift_in)
     {
         $shift_out_time = $time->copy()->addMinutes(($max*60 + $break))->format('Y-m-d H:i:s'); 
         return $this->modifyOutLimit($shift_out_time, $shift_in);
     }
-
 
     protected function setBreakTime($shift_start, $break, $outpunch, $designation, $shift_end)
     {
@@ -845,7 +837,6 @@ class BuyerModeController extends Controller
 
         return $break;
     }
-
     
     protected function modifyOutLimit($time, $shift_in)
     {
@@ -860,7 +851,6 @@ class BuyerModeController extends Controller
         return $time;
 
     }
-
 
     protected function mapShiftData($designation, $shift, $date, $max, $outpunch)
     {
@@ -883,7 +873,6 @@ class BuyerModeController extends Controller
 
         return $sf;
     }
-
 
     public function syncAtt($date, $buyer)
     {
@@ -1143,8 +1132,12 @@ class BuyerModeController extends Controller
 
                     }
 
+                    // extra payment 
+                    if($ins[$w]['in_time'] != null && $ins[$w]['remarks'] == 'OT' && $emplist[$w]->as_ot == 1){
+
+                    }
+
                     // if full day ot
-                    
                     if($ins[$w]['in_time'] != null && $ins[$w]['out_time'] != null && $ins[$w]['remarks'] == 'OT' && $emplist[$w]->as_ot == 1){
 
                         // overwrite break-time

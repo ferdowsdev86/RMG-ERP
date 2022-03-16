@@ -556,78 +556,16 @@ class IncrementController extends Controller
 
         $ignore = array_merge($get_from_process, $increment);
 
+        $query = DB::table('hr_as_basic_info as b')
+            ->select('b.as_id', 'b.as_name', 'b.associate_id', 'b.as_oracle_code', 'b.as_emp_type_id', 'b.as_unit_id', 'b.as_location', 'b.as_department_id', 'b.as_area_id', 'b.as_pic', 'b.as_gender', 'b.as_floor_id', 'b.as_line_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_designation_id',  'b.as_gender', 'b.as_pic', 'b.as_doj', 'ben.ben_current_salary', 'i.month', 'i.remarks', DB::raw("(DATE_FORMAT(as_doj,'%b')) as as_month")
+            )
+            ->leftJoin('hr_benefits as ben','ben.ben_as_id','b.associate_id')
+            ->leftJoin('hr_increment_month as i','i.associate_id','b.associate_id')
+            ->whereIn('b.as_status',[1,6]);
         if(isset($input['select_category'])){
-            $data = DB::table('hr_as_basic_info as b')
-            ->select(
-                'b.as_id',
-                'b.as_name',
-                'b.associate_id',
-                'b.as_oracle_code',
-                'b.as_emp_type_id',
-                'b.as_unit_id',
-                'b.as_location',
-                'b.as_department_id',
-                'b.as_area_id',
-                'b.as_pic',
-                'b.as_gender',
-                'b.as_floor_id',
-                'b.as_line_id',
-                'b.as_section_id',
-                'b.as_subsection_id',
-                'b.as_designation_id', 
-                'b.as_gender',
-                'b.as_pic',
-                'b.as_doj',
-                'ben.ben_current_salary',
-                'i.month',
-                'i.remarks'
-            )
-            ->leftJoin('hr_benefits as ben','ben.ben_as_id','b.associate_id')
-            ->leftJoin('hr_increment_month as i','i.associate_id','b.associate_id')
-            ->whereIn('b.as_status',[1,6])
-            // ->whereNotIn('b.associate_id', $ignore)
-            // ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
-            // ->whereIn('b.as_location', auth()->user()->location_permissions())
-            // ->when(!empty($input['unit']), function ($query) use($input){
-            //     if($input['unit'] == 145){
-            //         return $query->whereIn('b.as_unit_id',[1, 4, 5]);
-            //     }else{
-            //         return $query->where('b.as_unit_id',$input['unit']);
-            //     }
-            // })
-            ->whereIn('b.associate_id', $request->associate_id)
-            ->get()
-            ->keyBy('associate_id');
+            $query->whereIn('b.associate_id', $request->associate_id);
         }else{
-            $data = DB::table('hr_as_basic_info as b')
-            ->select(
-                'b.as_id',
-                'b.as_name',
-                'b.associate_id',
-                'b.as_oracle_code',
-                'b.as_emp_type_id',
-                'b.as_unit_id',
-                'b.as_location',
-                'b.as_department_id',
-                'b.as_area_id',
-                'b.as_pic',
-                'b.as_gender',
-                'b.as_floor_id',
-                'b.as_line_id',
-                'b.as_section_id',
-                'b.as_subsection_id',
-                'b.as_designation_id', 
-                'b.as_gender',
-                'b.as_pic',
-                'b.as_doj',
-                'ben.ben_current_salary',
-                'i.month',
-                'i.remarks'
-            )
-            ->leftJoin('hr_benefits as ben','ben.ben_as_id','b.associate_id')
-            ->leftJoin('hr_increment_month as i','i.associate_id','b.associate_id')
-            ->whereIn('b.as_status',[1,6])
-            ->whereNotIn('b.associate_id', $ignore)
+            $query->whereNotIn('b.associate_id', $ignore)
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             ->whereIn('b.as_location', auth()->user()->location_permissions())
             ->when(!empty($input['unit']), function ($query) use($input){
@@ -668,17 +606,23 @@ class IncrementController extends Controller
             ->when((isset($input['min_salary']) && isset($input['max_salary'])), function ($query) use($input){
                return $query->where('ben.ben_current_salary','>=' ,$input['min_salary'])->where('ben.ben_current_salary','<=' ,$input['max_salary']);
             })
-            ->where('b.as_doj', '<', $range_start)
-            ->get()
-            ->keyBy('associate_id');
+            ->where('b.as_doj', '<', $range_start);
         }
         
+        $data = $query->get()->keyBy('associate_id');
+
         if($request->type == 'running' ){
 
             $data = collect($data)->filter(function ($item) use ($inc_month) {
+                if($item->month != null){
                     if($item->month == date('M', strtotime($inc_month))){
                         return $item;
                     }
+                }else{
+                    if($item->as_month == date('M', strtotime($inc_month))){
+                        return $item;
+                    }
+                }
             })->values()->toArray();
             
         }else if($request->type == 'pending'){

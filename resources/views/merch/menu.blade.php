@@ -273,12 +273,12 @@
                         </li>
                     @endif
 
-                    @if($user->can('Product Type') || $user->hasRole('Super Admin'))
+                    {{-- @if($user->can('Product Type') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='product_type') active @endif">
                             <a href="{{ url('merch/setup/product_type') }}"><i class="las la-folder-plus"></i> Product
                                 Type</a>
                         </li>
-                    @endif
+                    @endif --}}
 
                     @if($user->can('Garments Type') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='garments_type') active @endif">

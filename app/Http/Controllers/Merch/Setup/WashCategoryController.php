@@ -12,7 +12,7 @@ class WashCategoryController extends Controller
 
         $wash_category=DB::table('mr_wash_category')->get();
     	
-    	return view('merch/setup/wash_category',compact('wash_category') );
+    	return view('merch.setup.wash_category',compact('wash_category') );
     }
     
     public function saveForm(Request $request){

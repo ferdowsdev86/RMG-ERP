@@ -53,7 +53,7 @@ class ArticleController extends Controller
       ->leftJoin('mr_country', 'mr_country.cnt_id', 'mr_supplier.cnt_id')
       ->pluck(DB::raw('CONCAT_WS(" - ", sup_name, cnt_name) AS sup_name'), 'sup_id');
     }
-    return view('merch/setup/article', compact('supplier','articleList','supId'));
+    return view('merch.setup.article', compact('supplier','articleList','supId'));
   }
   public function articleStore(Request $request){
 

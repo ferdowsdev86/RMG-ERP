@@ -16,7 +16,7 @@ class WashTypeController extends Controller
         
         $washCategory = WashCategory::pluck('category_name','id')->toArray();
         //dd($washList);
-    	return view('merch/setup/wash_type', compact('washList','washCategory'));
+    	return view('merch.setup.wash_type', compact('washList','washCategory'));
     }
     
     public function saveForm(Request $request){

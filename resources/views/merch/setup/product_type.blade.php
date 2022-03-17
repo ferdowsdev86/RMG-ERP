@@ -17,7 +17,7 @@
         </div>
         @include('inc/message')
         <div class="row">
-            <div class="col-sm-4">
+            {{-- <div class="col-sm-4">
                 
                 <div class="panel panel-info">
                     <div class="panel-heading">
@@ -46,8 +46,8 @@
                         </form>  
                     </div>
                 </div>
-            </div>
-            <div class="col-sm-8">
+            </div> --}}
+            <div class="col-sm-12">
                 <div class="panel panel-info">
                     <div class="panel-body table-responsive"  style="margin-bottom: 5px;">
                         <table id="global-datatable" class="table table-bordered  table-hover">

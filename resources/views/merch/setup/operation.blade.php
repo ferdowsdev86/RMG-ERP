@@ -68,7 +68,7 @@
                                     <td width="20%">
                                         <div class="btn-group">
                                             <a type="button" class='btn btn-sm btn-primary text-white type-update' title="Update" data-operation="{{ $operation->opr_name }}" data-id="{{ $operation->opr_id }}" id="operation-click-{{ $operation->opr_id }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                            <a href="{{ url('merch/setup/operationdelete/'.$operation->opr_id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Operation?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a>
+                                            {{-- <a href="{{ url('merch/setup/operationdelete/'.$operation->opr_id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Operation?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a> --}}
                                         </div>
                                     </td>
                                   </tr>

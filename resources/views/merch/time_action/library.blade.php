@@ -69,7 +69,7 @@
                                     <td width="20%">
                                         <div class="btn-group">
                                             <a type="button" class='btn btn-sm btn-primary text-white type-update' title="Update" data-tna-name="{{ $lib->tna_lib_action }}" data-tna-code="{{ $lib->tna_lib_code }}" data-id="{{ $lib->id }}" id="tna-click-{{ $lib->id }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                            <a href="{{url('merch/setup/tna_library_delete/'.$lib->id)}}" type="button" class='btn btn-xs btn-danger' onclick="return confirm('Are you sure you want to delete this Library?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a>
+                                            {{-- <a href="{{url('merch/setup/tna_library_delete/'.$lib->id)}}" type="button" class='btn btn-xs btn-danger' onclick="return confirm('Are you sure you want to delete this Library?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a> --}}
                                         </div>
                                     </td>
                                   </tr>

@@ -27,7 +27,7 @@ class SampleController extends Controller
             ->get();
 
 
-        return view('merch/setup/sample_type', compact('sample', 'buyer'));
+        return view('merch.setup.sample_type', compact('sample', 'buyer'));
 
     }
 

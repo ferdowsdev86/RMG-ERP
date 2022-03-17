@@ -13,7 +13,7 @@ class SpmachineController extends Controller
     public function spmachine(){
       $spmachine= Spmachine::get();
 
-      return view('merch/setup/spmachine', compact('spmachine'));
+      return view('merch.setup.spmachine', compact('spmachine'));
 
     }
 

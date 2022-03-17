@@ -39,7 +39,7 @@ class MaterialController extends Controller
          // dd($buyerList);
          
 
-        return view('merch/setup/item', compact('categoryList','cat_list','itemList','uom','buyerList'));
+        return view('merch.setup.item', compact('categoryList','cat_list','itemList','uom','buyerList'));
     }
 
     public function itemData(Request $request)
@@ -95,7 +95,10 @@ class MaterialController extends Controller
 
         ->addColumn('action', function ($data) {
 
-            return '<div class="btn-group"><a type="button" class="btn btn-sm btn-primary generate-drawer text-white" title="Update" data-url="'.url('merch/setup/item_edit_ajax/'.$data->id).'" data-headline="'.$data->item_name.'"><i class="ace-icon fa fa-pencil bigger-120"></i></a><a  href="'.url('merch/setup/item_delete/'.$data->id).'" type="button" class="btn btn-sm btn-danger" onclick=\'return confirm("Are you sure you want to delete this Item?");\' title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a></div>';
+            // return '<div class="btn-group"><a type="button" class="btn btn-sm btn-primary generate-drawer text-white" title="Update" data-url="'.url('merch/setup/item_edit_ajax/'.$data->id).'" data-headline="'.$data->item_name.'"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+            // <a  href="'.url('merch/setup/item_delete/'.$data->id).'" type="button" class="btn btn-sm btn-danger" onclick=\'return confirm("Are you sure you want to delete this Item?");\' title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a></div>';
+            return '<div class="btn-group"><a type="button" class="btn btn-sm btn-primary generate-drawer text-white" title="Update" data-url="'.url('merch/setup/item_edit_ajax/'.$data->id).'" data-headline="'.$data->item_name.'"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+            </div>';
         })
         ->rawColumns(['DT_RowIndex', 'main_category', 'sub_category'
             ,'item_name','uom','depends','action'])
@@ -541,7 +544,7 @@ class MaterialController extends Controller
 
         $color= MaterialColor::with('attached_files')
                   ->orderBy('clr_id', 'desc')->get();
-        return view('merch/setup/color', compact('color'));
+        return view('merch.setup.color', compact('color'));
     }
     /// Color Store
     public function colorStore(Request $request){

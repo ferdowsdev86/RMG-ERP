@@ -544,7 +544,7 @@ class MaterialController extends Controller
 
         $color= MaterialColor::with('attached_files')
                   ->orderBy('clr_id', 'desc')->get();
-        return view('merch/setup/color', compact('color'));
+        return view('merch.setup.color', compact('color'));
     }
     /// Color Store
     public function colorStore(Request $request){

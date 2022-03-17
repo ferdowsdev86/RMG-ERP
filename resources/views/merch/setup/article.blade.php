@@ -90,7 +90,7 @@
                                         <div class="btn-group">
                                             <a type="button" class='btn btn-sm btn-primary text-white article-update' title="Update" data-supplierId="{{ $article->mr_supplier_sup_id }}" data-articlename="{{ $article->art_name }}" data-id="{{ $article->id }}" data-construction="{{ $article->construction_name }}" data-compname="{{ $article->comp_name }}" data-suppliername="{{ $article->sup_name }}" id="sample-click-{{ $article->id }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
 
-                                            <a href="{{ url('merch/setup/article_delete/'.$article->id) }}" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure?')"><i class="fa fa-trash"></i></a>
+                                            {{-- <a href="{{ url('merch/setup/article_delete/'.$article->id) }}" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure?')"><i class="fa fa-trash"></i></a> --}}
                                         </div>
                                     </td>
                                   </tr>

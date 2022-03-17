@@ -170,7 +170,7 @@
                                         <th width="15%">Buyer Name</th>
                                         <th width="10%">Buyer Brand</th>
                                         <!-- <th width="15%">Country</th> -->
-                                        <th width="10%">Action</th>
+                                        {{-- <th width="10%">Action</th> --}}
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -180,11 +180,11 @@
                                             <td>{{ ++$i }}</td>
                                             <td>{!! $brand->b_name !!}</td>
                                             <td>{!! $brand->br_name !!}</td>
-                                            <td>
+                                            {{-- <td>
                                               <div class="btn-group">
                                                  <a href="{{ url('merch/setup/buyerdelete/'.$brand->br_id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Buyer?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a>
                                               </div>
-                                            </td>
+                                            </td> --}}
                                             
                                         </tr>
                                     @endforeach

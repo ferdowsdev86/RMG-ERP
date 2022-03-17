@@ -68,7 +68,7 @@
                                     <td width="20%">
                                         <div class="btn-group">
                                             <a type="button" class='btn btn-sm btn-primary text-white type-update' title="Update" data-category_name="{{ $wc->category_name }}" data-id="{{ $wc->id }}" id="category_name-click-{{ $wc->id }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                            <a href="{{ url('merch/setup/wash_category_delete/'.$wc->id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Wash Category?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a>
+                                            {{-- <a href="{{ url('merch/setup/wash_category_delete/'.$wc->id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Wash Category?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a> --}}
                                         </div>
                                     </td>
                                   </tr>

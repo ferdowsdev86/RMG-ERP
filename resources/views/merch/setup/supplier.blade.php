@@ -25,15 +25,15 @@
        
        <div class="col mail-box-detail">
             <div class="iq-accordion career-style mat-style  ">
-                <div class="iq-card iq-accordion-block ">
+                {{-- <div class="iq-card iq-accordion-block ">
                    <div class="active-mat clearfix">
                       <div class="container-fluid">
                          <div class="row">
                             <div class="col-sm-12"><a class="accordion-title"><span class="header-title">  Create New Supplier </span> </a></div>
                          </div>
                       </div>
-                   </div>
-                   <div class="accordion-details">
+                   </div> --}}
+                   {{-- <div class="accordion-details">
                       <div class="row1">
                           <div class="col-12">
                             <div class="panel-body pb-0">
@@ -103,7 +103,7 @@
                           </div>
                       </div>
                    </div>
-                </div>
+                </div> --}}
                 <div class="iq-card iq-accordion-block accordion-active">
                    <div class="active-mat clearfix">
                       <div class="container-fluid">
@@ -126,7 +126,7 @@
                                         <th width="20%">Address</th>
                                         <th width="20%">Contact Persons</th>
                                         {{-- <th>Status</th> --}}
-                                        <th>Action</th>
+                                        {{-- <th>Action</th> --}}
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
@@ -348,7 +348,7 @@
                    {data: 'sup_address', name: 'sup_address'}, 
                    {data: 'contact_person', name: 'contact_person'}, 
                    // {data: 'status', name: 'status'}, 
-                   {data: 'action', name: 'action', orderable: false, searchable: false}
+                //    {data: 'action', name: 'action', orderable: false, searchable: false}
                 ],
 
                 initComplete: function () {   

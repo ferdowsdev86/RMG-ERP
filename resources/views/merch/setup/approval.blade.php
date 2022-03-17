@@ -85,7 +85,7 @@
                                     <th>Level 1</th>
                                     <th>Level 2</th>
                                     <th>Level 3</th>
-                                    <th>Action</th>
+                                    {{-- <th>Action</th> --}}
                                 </tr>
                             </thead>
                             <tbody>
@@ -101,13 +101,13 @@
                                     <td>{{ $getAsName[$approv->level_2]??'' }}<br/>{{ $approv->level_2 }}</td>
                                     <td>{{ $getAsName[$approv->level_3]??'' }}<br/>{{ $approv->level_3 }}</td>
 
-                                    <td width="20%">
+                                    {{-- <td width="20%">
                                         <div class="btn-group">
                                             
 
                                             <a href="{{ url('merch/setup/approv_delete/'.$approv->id) }}" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure?')"><i class="fa fa-trash"></i></a>
                                         </div>
-                                    </td>
+                                    </td> --}}
                                   </tr>
                                 @endforeach
                             </tbody>

@@ -77,7 +77,7 @@
                                         <div class="btn-group">
                                             <a type="button" class='btn btn-sm btn-primary text-white garments-update' title="Update" data-gmtname="{{ $garment->gmt_name }}" data-id="{{ $garment->gmt_id }}" data-prdtype="{{ $garment->prd_id }}" data-gmtremark="{{ $garment->gmt_remarks }}" id="sample-click-{{ $garment->gmt_id }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
 
-                                            <a href="{{ url('merch/setup/garments_type_delete/'.$garment->gmt_id) }}" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure?')"><i class="fa fa-trash"></i></a>
+                                            {{-- <a href="{{ url('merch/setup/garments_type_delete/'.$garment->gmt_id) }}" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure?')"><i class="fa fa-trash"></i></a> --}}
                                         </div>
                                     </td>
                                   </tr>

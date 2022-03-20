@@ -325,10 +325,10 @@ class SalaryRepository implements SalaryInterface
         }
 
         return [
-            'leaveAdjust' => ceil((float) $leaveAdjust),
-            'incrementAdjust' => ceil((float) $incrementAdjust),
-            'salaryAdd' => ceil((float) $salaryAdd),
-            'bonusAdjust' => ceil((float) $bonusAdjust)
+            'leaveAdjust' => ((float) $leaveAdjust),
+            'incrementAdjust' => ((float) $incrementAdjust),
+            'salaryAdd' => ((float) $salaryAdd),
+            'bonusAdjust' => ((float) $bonusAdjust)
         ];
         
     }

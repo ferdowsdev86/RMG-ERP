@@ -59,7 +59,7 @@ class TestXYZController extends Controller
         //         ->delay(Carbon::now()->addSeconds(2));
         //         dispatch($queue);
         // return "success";
-
+        
         return $this->buyerSalaryProcess();
         return "";
         $data = array();
@@ -3305,13 +3305,9 @@ class TestXYZController extends Controller
         $buyerId = 8; //3 = ceil2, 4 = ceil4, 8 =ceil
         
         $insert = [
-            4090,
-            4093,
-            6344,
-            7742,
-            10093
+            20922
         ];
-        $date = '2021-11-01';
+        $date = '2022-02-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
 

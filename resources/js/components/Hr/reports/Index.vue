@@ -275,8 +275,8 @@
                             <hr class="mt-2"> 
                             <div class="column_section_content">
                                 <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column in availableColumn">
-                                    <input type="checkbox" v-model="fields.columns" :value="column" :id="'top-'+column" checked="checked" class="custom-control-input bg-primary sta"> 
-                                    <label :for="'top-'+column" class="custom-control-label capitalize" v-html="columnName(column)"></label>
+                                    <input type="checkbox" v-model="fields.columns" :value="column" :id="'top-'+column.sl" checked="checked" class="custom-control-input bg-primary sta"> 
+                                    <label :for="'top-'+column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
                                 </div>
                             </div>
                         </div>
@@ -302,8 +302,8 @@
                                 <label for="" class="m-0 fwb"><h5>Available Column </h5></label> 
                                 <hr class="mt-2"> 
                                 <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column in availableColumn">
-                                    <input type="checkbox" v-model="fields.columns" :value="column" :id="column" checked="checked" class="custom-control-input bg-primary sta"> 
-                                    <label :for="column" class="custom-control-label capitalize" v-html="columnName(column)"></label>
+                                    <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta"> 
+                                    <label :for="column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
                                 </div>
                             </div>
                         </div>
@@ -337,12 +337,12 @@
                                     <thead>
                                         <tr>
                                           <!-- <th>SL</th> -->
-                                          <th v-for="col in fields.columns" class="capitalize" v-html="columnName(col)"></th>
+                                          <th v-for="col in columnSequence" class="capitalize" v-html="columnName(col)"></th>
                                         </tr>
                                     </thead>
                                     <tbody>  
                                         <tr v-for="(d) in resultData.data">
-                                            <td v-for="col in fields.columns">{{ d[col] }}</td>
+                                            <td v-for="col in columnSequence">{{ d[col.name] }}</td>
                                         </tr>
                                         <tr v-if="resultData.data.length === 0">
                                             <td :colspan="fields.columns.length"> <p class="text-center">No Data Found!</p> </td>
@@ -386,7 +386,8 @@
                     emp_status:['1'],
                     report_format: 0,
                     report_group:'as_unit_id',
-                    columns:['name', 'unit', 'designation', 'department', 'section', 'doj'],
+                    // columns:['name', 'unit', 'designation', 'department', 'section', 'doj'],
+                    columns:[{'sl':3,'name':'name'},{'sl':4,'name':'unit'},{'sl':9,'name':'designation'},{'sl':10,'name':'department'},{'sl':11,'name':'section'},{'sl':13,'name':'doj'}],
                     department:[],
                     designation:[],
                     section:[],
@@ -398,16 +399,20 @@
                 },
                 getSection:[],
                 resultData:[],
-                availableColumn:['id', 'rfid', 'name', 'unit', 'location', 'employee type', 'gender', 'phone', 'designation', 'department', 'section', 'sub_section', 'doj', 'ot_nonot', 'service_length', 'grade_name', 'salary', 'floor', 'line', 'nid', 'blood_group', 'shift', 'last_education', 'father_name', 'mother_name', 'present_address', 'permanent_address', 'permanent_district', 'permanent_upazila', 'spouse_name', 'religion'],
+                availableColumn:[{'sl':1,'name':'id'},{'sl':2,'name':'rfid'},{'sl':3,'name':'name'},{'sl':4,'name':'unit'},{'sl':5,'name':'location'},{'sl':6,'name':'employee_type'},{'sl':7,'name':'gender'},{'sl':8,'name':'phone'},{'sl':9,'name':'designation'},{'sl':10,'name':'department'},{'sl':11,'name':'section'},{'sl':12,'name':'sub_section'},{'sl':13,'name':'doj'},{'sl':14,'name':'ot_nonot'},{'sl':15,'name':'service_length'},{'sl':16,'name':'grade_name'},{'sl':17,'name':'salary'},{'sl':18,'name':'floor'},{'sl':19,'name':'line'},{'sl':20,'name':'nid'},{'sl':21,'name':'blood_group'},{'sl':22,'name':'shift'},{'sl':23,'name':'last_education'},{'sl':24,'name':'father_name'},{'sl':25,'name':'mother_name'},{'sl':26,'name':'present_address'},{'sl':27,'name':'permanent_address'},{'sl':28,'name':'permanent_district'},{'sl':29,'name':'permanent_upazila'},{'sl':30,'name':'spouse_name'},{'sl':31,'name':'religion'}],
+                // availableColumn:['id', 'rfid', 'name', 'unit', 'location', 'employee type', 'gender', 'phone', 'designation', 'department', 'section', 'sub_section', 'doj', 'ot_nonot', 'service_length', 'grade_name', 'salary', 'floor', 'line', 'nid', 'blood_group', 'shift', 'last_education', 'father_name', 'mother_name', 'present_address', 'permanent_address', 'permanent_district', 'permanent_upazila', 'spouse_name', 'religion'],
                 desigCondition:[{'label':'=', 'name':'='},{'label':'<', 'name':'<'},{'label':'>', 'name':'>'},{'label':'<=', 'name':'<='},{'label':'>=', 'name':'>='}]
             }
         },
         props:['attributes'],
         
         computed: {
+            columnSequence(){
+                // return this.fields.columns;
+                return _.orderBy(this.fields.columns, 'sl', 'asc');
+            }
 
         },
-
         methods:{
             openNav(type){
                 let flag = 0;
@@ -493,7 +498,7 @@
                 }
             },
             columnName(text){
-                return text.replace(/(?:_)/g, ' ');
+                return text.name.replace(/(?:_)/g, ' ');
             },
             filter(){
                 $('html, body').animate({

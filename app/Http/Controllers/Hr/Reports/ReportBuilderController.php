@@ -74,7 +74,7 @@ class ReportBuilderController extends Controller
         if(!isset($request->emp_status)){
             $input['emp_status'] = [1,6,2,5];
         }
-
+        // dd($input);
         try {
             $getGrade = designation_grade_by_id();
             $getDesignation = designation_by_id();
@@ -161,7 +161,7 @@ class ReportBuilderController extends Controller
                     $q->sub_section = $getSubSection[$q->as_subsection_id]['hr_subsec_name']??'';
                     $q->line = $getLine[$q->as_line_id]['hr_line_name']??'';
                     $q->floor = $getFloor[$q->as_floor_id]['hr_floor_name']??'';
-                    $q->emp_type = $getEmpType[$q->as_emp_type_id]['hr_emp_type_name']??'';
+                    $q->employee_type = $getEmpType[$q->as_emp_type_id]['hr_emp_type_name']??'';
                     
                     $q->serial = $q->as_oracle_sl.$q->temp_id;
                     $doj = date('Y-m-d', strtotime($q->as_doj));

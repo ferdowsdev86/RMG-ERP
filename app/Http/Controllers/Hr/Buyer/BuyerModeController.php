@@ -1087,7 +1087,6 @@ class BuyerModeController extends Controller
 
         foreach ($attprocess as $key => $w) {
             
-            
             $ins[$w]            = $common;
             $ins[$w]['as_id']   = $w;
             $ins[$w]['remarks'] = '';
@@ -1154,15 +1153,6 @@ class BuyerModeController extends Controller
                         $ins[$w]['ot_hour']     =  $attendance[$w]->ot_hour;
 
                     }
-                    
-                    // extra payment 
-                    if($ins[$w]['in_time'] != null && $emplist[$w]->as_ot == 1){
-                        if($festivalFlag == 1){
-                            $ins[$w]['additional_flag'] = 2;
-                        }else if($ins[$w]['remarks'] == 'OT'){
-                            $ins[$w]['additional_flag'] = 1;
-                        }
-                    }
 
                     // if full day ot
                     if($ins[$w]['in_time'] != null && $ins[$w]['out_time'] != null && $ins[$w]['remarks'] == 'OT' && $emplist[$w]->as_ot == 1){
@@ -1180,6 +1170,15 @@ class BuyerModeController extends Controller
                         $ins[$w]['ot_hour'] = $this->calculateOt($start, $outpunch, $breaktime);
                         
                     }                
+                }
+
+                // extra payment 
+                if($ins[$w]['in_time'] != null && $emplist[$w]->as_ot == 1){
+                    if($festivalFlag == 1){
+                        $ins[$w]['additional_flag'] = 2;
+                    }else if($ins[$w]['remarks'] == 'OT'){
+                        $ins[$w]['additional_flag'] = 1;
+                    }
                 }
                 
                 // make weekend if OT and 

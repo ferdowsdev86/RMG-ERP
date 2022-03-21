@@ -211,11 +211,14 @@
                                         <div class="col-sm-6">
                                             <div class="form-group has-float-label " id="style-form">
                                                 {{-- <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No" class="col-xs-12 form-control" autocomplete="off" value="{{ $style->stl_no.'-'.$season[$style->mr_season_se_id] }}" /> --}}
-                                                <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No" class="col-xs-12 form-control" autocomplete="off" value="{{ $style->stl_no }}" />
+                                                <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No" class="col-xs-12 form-control" autocomplete="off" required value="{{ $style->stl_no }}" />
                                                 <label for="stl_no" > New Style Reference </label>
                                             </div>
                                             <div class="form-group">
                                                 <span id="error_stl_no"></span>
+                                            </div>
+                                            <div class="form-group">
+                                                <span id="error_stl_max_character"></span>
                                             </div>
                                             <div class="form-group has-float-label " id="style-form">
                                                 <input type="text" id="stl_no_old" name="stl_no_old" placeholder="Enter Style No" class="col-xs-12 form-control" autocomplete="off" value="{{ $style->stl_no }}" />
@@ -1434,6 +1437,25 @@ $(document).ready(function(){
             }
         });
         }
+    });
+
+    $('#stl_no').keyup(function(){
+        //
+        var Max_Length = 30;
+        var length = $("#stl_no").val().length;
+        if(length != '' && length != null){
+        
+            if (length > Max_Length) {
+                $('#error_stl_max_character').html('<label style="color:red;" class="control-label status-label" for="inputError">The max length of <b>'+Max_Length + '</b> characters is reached</label>');
+                $('#style-form').removeClass('has-success');
+                $('#style-form').addClass('has-error');
+            }else{
+                $('#error_stl_max_character').html('');
+                $('#style-form').removeClass('has-error');
+                $('#style-form').addClass('has-success');
+            }
+        }
+
     });
 });
 </script>

@@ -2764,7 +2764,7 @@ class StyleController extends Controller
     ]);
     $validator = Validator::make($request->all(), [
       "style_id" => "required",
-      "stl_no"           => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
+      "stl_no"   => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
     ]);
     if ($validator->fails()) {
         $failedRules = $validator->failed();
@@ -3081,11 +3081,11 @@ class StyleController extends Controller
 
         DB::commit();
         $this->logFileWrite("Style ".$request->style_id." copied to ", $stl_id );
-
-        return redirect('merch/style/style_list/')
-        ->with('success', "Style Copied Successfully!!");
+        toastr()->success("Style Copied Successfully!!");
+        return redirect('merch/style/style_list/');
       } else {
-        return back()->withInput()->with('error', 'Please try again.');
+        toastr()->error("Something Wrong, Please try again");
+        return back()->withInput();
       }
     } catch (\Exception $e) {
       DB::rollback();

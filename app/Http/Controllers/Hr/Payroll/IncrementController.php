@@ -12,6 +12,7 @@ use App\Models\Hr\Designation;
 use App\Models\Hr\EmpType;
 use App\Models\Hr\FixedSalary;
 use App\Models\Hr\Increment;
+use App\Models\Hr\IncrementApproval;
 use App\Models\Hr\IncrementType;
 use App\Models\Hr\OtherBenefitAssign;
 use App\Models\Hr\OtherBenefits;
@@ -1293,9 +1294,6 @@ class IncrementController extends Controller
         $set['extype'] = 'HR Proposed';
         $set['next'] = 'Approve';
 
-
-
-
         $unit = unit_by_id();
         $location = location_by_id();
         $department = department_by_id();
@@ -1862,5 +1860,19 @@ class IncrementController extends Controller
             ->whereIn('associate_id', $ids)
             ->where('created_at','>=','2021-03-25')
             ->delete();      
+    }
+
+    public function deleteOnApproval($id)
+    {
+        try {
+            $getIncrement = IncrementApproval::findOrFail($id);
+            $getIncrement->delete();
+            toastr()->success("Successfully delete On Process Increment");
+            return back();
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
     }
 }

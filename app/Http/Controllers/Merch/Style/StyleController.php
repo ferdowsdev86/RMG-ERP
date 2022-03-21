@@ -335,7 +335,7 @@ class StyleController extends Controller
       $stlImageGallery = StyleImage::where('mr_stl_id',$id)->get();
 
     $style_id = $id;
-    return view('merch/style/style-edit', compact(
+    return view('merch.style.style-edit', compact(
       'buyerList',
       'agents',
       'country',
@@ -1374,7 +1374,8 @@ class StyleController extends Controller
       //"stl_product_name" => "required|max:50",
       "stl_smv"          => "required|max:20",
       // "stl_no"           => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id,ignore-$request->style_id",
-      "stl_no"           => "required",
+      "stl_no"           => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
+      // "stl_no"           => "required",
       "gmt_id"           => "required|max:11",
       //"stl_description"  => "required|max:128",
       "se_id"            => "required|max:11",
@@ -2763,7 +2764,7 @@ class StyleController extends Controller
     ]);
     $validator = Validator::make($request->all(), [
       "style_id" => "required",
-      "stl_no"           => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
+      "stl_no"   => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
     ]);
     if ($validator->fails()) {
         $failedRules = $validator->failed();
@@ -3080,11 +3081,11 @@ class StyleController extends Controller
 
         DB::commit();
         $this->logFileWrite("Style ".$request->style_id." copied to ", $stl_id );
-
-        return redirect('merch/style/style_list/')
-        ->with('success', "Style Copied Successfully!!");
+        toastr()->success("Style Copied Successfully!!");
+        return redirect('merch/style/style_list/');
       } else {
-        return back()->withInput()->with('error', 'Please try again.');
+        toastr()->error("Something Wrong, Please try again");
+        return back()->withInput();
       }
     } catch (\Exception $e) {
       DB::rollback();

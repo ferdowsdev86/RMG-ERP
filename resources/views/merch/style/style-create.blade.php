@@ -247,7 +247,7 @@
                                 <div class="col-sm-6">
                                     <div class="form-group has-float-label " id="style-form">
                                         <input type="text" id="stl_no" name="stl_no" placeholder="Style Reference 1"
-                                            class="col-xs-12 form-control" autocomplete="off" />
+                                            class="col-xs-12 form-control" autocomplete="off" required/>
                                         <label for="stl_no"> Style Reference 1 </label>
                                     </div>
                                     <div class="form-group">

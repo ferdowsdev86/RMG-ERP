@@ -128,7 +128,7 @@
                             @if (!empty(request()->has('style_no')))
                      
                             
-                            {{ Form::open(["url" => "merch/style/style_copy_store", "class"=>"form-horizontal", "files"=>true]) }}
+                            {{ Form::open(["url" => "merch/style/style_copy_store", "class"=>"form-horizontal", "files"=>true,'id'=>"form-action"]) }}
                             @csrf
                            <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development" data-validation="required" readonly>
                            <input type="hidden" name="style_id" value="{{ $style->stl_id }}">
@@ -1496,6 +1496,16 @@ function readURL(input,image_load_id) {
         }
 
     }
+
+    $('#form-action').on('submit', function(e){
+   
+        var sizeGroup = $('input[name="prdsz_id[]"]').val();
+        if(sizeGroup === undefined){
+            $.notify('Please Select Size Group', 'error');
+            return false;
+        }
+        return true;
+    });    
 </script>
 
 @endpush

@@ -37,6 +37,7 @@ class ReportBuilderController extends Controller
         $data['areaList']  = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
         $data['empType']  = collect(emp_type_by_id())->pluck('hr_emp_type_name', 'emp_type_id');
         $data['department']  = collect(department_by_id())->values();
+        $data['designation']  = collect(designation_by_id())->values();
         $data['section']  = collect(section_by_id())->values();
         $data['empStatus']  = ['1'=>'Active', '6'=>'Maternity', '2'=>'Resign', '5'=>'Left'];
         $data['reportType'] = ['employee'=>'Employees'];
@@ -66,11 +67,12 @@ class ReportBuilderController extends Controller
     public function empReport(Request $request)
     {
         $result['type'] = 'success';
+        $input = $request->all();
         if(!isset($request->unit)){
-            $request->unit = array_keys(unit_authorization_by_id()->toArray());
+            $input['unit'] = array_keys(unit_authorization_by_id()->toArray());
         }
         if(!isset($request->emp_status)){
-            $request->emp_status = [1,6,2,5];
+            $input['emp_status'] = [1,6,2,5];
         }
 
         try {
@@ -85,12 +87,22 @@ class ReportBuilderController extends Controller
             $getSubSection = subSection_by_id();
             $getArea = area_by_id();
             $getEmpType = emp_type_by_id();
+            
+            if(isset($input['designation']) && count($input['designation']) == 1 && isset($input['designation_condition'])){
+                $designationGrade = $getDesignation[$input['designation'][0]]['grade_id']??'';
+                if($designationGrade == ''){
+                    $dGradeSequence = 0;
+                }else{
+                    $dGradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
+                }
+                $input['designation_sequence'] = $dGradeSequence;
+            }
 
             $query = DB::table('hr_as_basic_info')
                 ->select('associate_id as id', 'as_name as name', 'as_status AS emp_status', 'as_status_date', 'as_ot AS ot_status', 'as_gender as gender', 'as_pic', 'as_emp_type_id', 'as_designation_id', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_oracle_code', 'as_doj', 'as_line_id', 'as_floor_id', 'temp_id', 'as_oracle_sl', 'as_area_id', 'as_unit_id', 'as_location', 'as_rfid_code as rfid', 'as_shift_id as shift', 'as_contact as phone')
-                ->whereIn('as_unit_id', $request->unit)
-                // ->whereIn('as_location', $request->location)
-                ->whereIn('as_status', $request->emp_status);
+                ->whereIn('as_unit_id', $input['unit'])
+                // ->whereIn('as_location', $input['location'])
+                ->whereIn('as_status', $input['emp_status']);
             if(isset($request->department) && count($request->department) > 0){
                 $query->whereIn('as_department_id', $request->department);
             }
@@ -201,13 +213,13 @@ class ReportBuilderController extends Controller
             $getData = collect($employees)->sortByDesc(function ($d) {
                 return ($d->grade_sequence.$d->salary);
             })->values();
-            $getData = $this->getEmployeeByFilterAll($request, $getData);
-
+            $getData = $this->getEmployeeByFilterAll($input, $getData);
+            
             $result['totalEmployees'] = collect($getData)->count();
             $result['totalSalary'] = collect($getData)->sum('salary');
             $result['data']        = $getData;
             $result['data']        = $getData;
-            $result['input']       = $request->all();
+            $result['input']       = $input;
             $result['format']      = $request->report_group;
             $result['unit']        = $getUnit;
             $result['location']    = $getLocation;
@@ -270,8 +282,14 @@ class ReportBuilderController extends Controller
         if(isset($input['subSection']) && $input['subSection'] != null){
             $collection = collect($collection)->where('as_subsection_id', $input['subSection']);
         }
-        if(isset($input['designation']) && $input['designation'] != null){
-            $collection = collect($collection)->where('as_designation_id', $input['designation']);
+        if(isset($input['designation']) && count($input['designation']) > 0){
+            // condition
+            if(count($input['designation']) == 1 && isset($input['designation_condition']) && $input['designation_condition'] != "equal"){
+                // $conditionSymbol = $this->getConditionSymbol($input['designation_condition']);
+                $collection = collect($collection)->where('grade_sequence', $input['designation_condition'], $input['designation_sequence']);
+            }else{
+                $collection = collect($collection)->whereIn('as_designation_id', $input['designation']);
+            }
         }
         if(isset($input['emp_type']) && count($input['emp_type']) > 0){
             $collection = collect($collection)->whereIn('as_emp_type_id', $input['emp_type']);
@@ -296,13 +314,13 @@ class ReportBuilderController extends Controller
             $collection = collect($collection)->where('doj', '<=', $input['to_doj'].'-31');
         }
 
-        if(isset($input['from_grade']) && $input['from_grade'] != null){
-            $collection = collect($collection)->where('grade_sequence', '>=', $input['from_grade']);
-        }
+        // if(isset($input['from_grade']) && $input['from_grade'] != null){
+        //     $collection = collect($collection)->where('grade_sequence', '>=', $input['from_grade']);
+        // }
 
-        if(isset($input['to_grade']) && $input['to_grade'] != null){
-            $collection = collect($collection)->where('grade_sequence', '<=', $input['to_grade']);
-        }
+        // if(isset($input['to_grade']) && $input['to_grade'] != null){
+        //     $collection = collect($collection)->where('grade_sequence', '<=', $input['to_grade']);
+        // }
         
         if(isset($input['selected'])){
             if($input['selected'] == 'null'){
@@ -313,5 +331,21 @@ class ReportBuilderController extends Controller
         }
 
         return $collection;
+    }
+
+    public function getConditionSymbol($value='')
+    {
+        if($value == 'less than'){
+            $sym = '<';
+        }elseif($value == 'greater than'){
+            $sym = '>';
+        }elseif($value == 'equal less than'){
+            $sym = '<=';
+        }elseif($value == 'equal greater than'){
+            $sym = '>=';
+        }else{
+            $sym = '=';
+        }
+        return $sym;
     }
 }

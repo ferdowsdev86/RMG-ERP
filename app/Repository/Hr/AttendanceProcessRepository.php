@@ -484,7 +484,12 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
                 if($value['as_status'] == 1){
                     $firstDateMonth = $value['as_status_date'];
                     $totalDay = $totalDay - ((int) $sDay-1);
-                    $lastDateMonth = date('Y-m-t', strtotime($value['yearMonth'].'-01'));
+                    
+                    if(date('Y-m', strtotime($value['yearMonth'].'-01')) == date('Y-m') && date('t', strtotime($value['yearMonth'].'-01')) > date('d')){
+                        $lastDateMonth = date('Y-m-d');
+                    }else{
+                        $lastDateMonth = date('Y-m-t', strtotime($value['yearMonth'].'-01'));
+                    }
                 }
 
                 // left,terminate,resign, suspend, delete

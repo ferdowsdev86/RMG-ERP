@@ -99,19 +99,64 @@
                         </div>
                         <div class="row pt-3">
                             <div class="col-sm-3">
+                                <button class="btn btn-sm btn-outline-primary w-100p" @click="openNav('designationShow')">Designation</button> 
+                            </div>
+                            <div class="col-sm-9">
+                                <div class="row w-100">
+                                    <div class="col">
+                                        <div id="designationShow" class="sidepanel z-index-3 w-100">
+                                            <div class="form-group has-float-label select-search-group" v-if="designationShow">
+                                                <v-select @input="designationChange" multiple v-model="fields.designation" :options="attributes.designation" label="hr_designation_name" :reduce="hr_designation_name=>hr_designation_name.hr_designation_id" placeholder="Choose Designation..." >
+                                                    <template slot="option.hr_designation_id" slot-scope="option">
+                                                      <div style="display: flex; align-items: baseline">
+                                                        <p>{{ option.hr_designation_name }}</p>
+                                                      </div>
+                                                    </template>
+                                                  </v-select>
+                                                <label for="designation"> Designation </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col" v-if="desigConShow">
+                                        <div class="row">
+                                            <div class="col">
+                                                <div class="form-group has-float-label select-search-group" v-if="designationShow">
+                                                    <v-select v-model="fields.designation_condition" :options="desigCondition" label="name" :reduce="name=>name.label" placeholder="Choose Condition..." >
+                                                        <template slot="option.label" slot-scope="option">
+                                                          <div style="display: flex; align-items: baseline">
+                                                            <p>{{ option.name }}</p>
+                                                          </div>
+                                                        </template>
+                                                      </v-select>
+                                                    <label for="designation"> Condition </label>
+                                                </div>
+                                            </div>
+                                            <div class="col"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                                 
+                        </div>
+                        <div class="row pt-3">
+                            <div class="col-sm-3">
                                 <button class="btn btn-sm btn-outline-primary w-100p" @click="openNav('departShow')">Department</button> 
                             </div>
                             <div class="col-sm-9">
-                                <div id="departShow" class="sidepanel z-index-3 w-100">
-                                    <div class="form-group has-float-label select-search-group" v-if="departShow">
-                                        <v-select @input="departmentChange" multiple v-model="fields.department" :options="attributes.department" label="hr_department_name" :reduce="hr_department_name=>hr_department_name.hr_department_id" placeholder="Choose Department..." >
-                                            <template slot="option.hr_department_id" slot-scope="option">
-                                              <div style="display: flex; align-items: baseline">
-                                                <p>{{ option.hr_department_name }}</p>
-                                              </div>
-                                            </template>
-                                          </v-select>
-                                        <label for="department"> Department </label>
+                                <div class="row">
+                                    <div class="col-sm-11">
+                                        <div id="departShow" class="sidepanel z-index-2 w-100">
+                                            <div class="form-group has-float-label select-search-group" v-if="departShow">
+                                                <v-select @input="departmentChange" multiple v-model="fields.department" :options="attributes.department" label="hr_department_name" :reduce="hr_department_name=>hr_department_name.hr_department_id" placeholder="Choose Department..." >
+                                                    <template slot="option.hr_department_id" slot-scope="option">
+                                                      <div style="display: flex; align-items: baseline">
+                                                        <p>{{ option.hr_department_name }}</p>
+                                                      </div>
+                                                    </template>
+                                                  </v-select>
+                                                <label for="department"> Department </label>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -122,16 +167,20 @@
                                 <button class="btn btn-sm btn-outline-primary w-100p" @click="openNav('sectionShow')">Section</button> 
                             </div>
                             <div class="col-sm-9">
-                                <div id="sectionShow" class="sidepanel z-index-1 w-100"  v-if="sectionShow">
-                                    <div class="form-group has-float-label select-search-group">
-                                        <v-select @input="lineChange" multiple v-model="fields.section" :options="getSection" label="hr_section_name" :reduce="hr_section_name=>hr_section_name.hr_section_id" placeholder="Choose section...">
-                                            <template slot="option.hr_section_id" slot-scope="option">
-                                              <div style="display: flex; align-items: baseline">
-                                                <p>{{ option.hr_section_name }}</p>
-                                              </div>
-                                            </template>
-                                          </v-select>
-                                        <label for="section"> Section </label>
+                                <div class="row">
+                                    <div class="col-sm-11">
+                                        <div id="sectionShow" class="sidepanel z-index-1 w-100"  v-if="sectionShow">
+                                            <div class="form-group has-float-label select-search-group">
+                                                <v-select multiple v-model="fields.section" :options="getSection" label="hr_section_name" :reduce="hr_section_name=>hr_section_name.hr_section_id" placeholder="Choose section...">
+                                                    <template slot="option.hr_section_id" slot-scope="option">
+                                                      <div style="display: flex; align-items: baseline">
+                                                        <p>{{ option.hr_section_name }}</p>
+                                                      </div>
+                                                    </template>
+                                                  </v-select>
+                                                <label for="section"> Section </label>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -219,34 +268,6 @@
                             </div>
                                  
                         </div>
-                        <!-- <div class="row pt-3">
-                            <div class="col-sm-3">
-                                <button class="btn btn-sm btn-outline-primary w-100p" @click="openNav('gradeShow')">Grade</button> 
-                            </div>
-                            <div class="col-sm-9">
-                                <div id="gradeShow" class="sidepanel" v-if="gradeShow">
-                                    <div class="row">
-                                        <div class="col-5 pr-0">
-                                            <div class="form-group has-float-label">
-                                                <input type="number" id="from_grade" v-model="fields.from_grade" placeholder="Min Service Length" min="0" autocomplete="off" class="from_grade form-control">
-                                                <label for="from_grade">From</label>
-                                            </div>
-                                        </div> 
-                                        <div class="col-1 p-0" style="line-height: 35px;">
-                                            <div class="c1DHiF text-center">-</div>
-                                        </div> 
-                                        <div class="col-6 pl-0">
-                                            <div class="form-group has-float-label">
-                                                <input type="number" id="to_grade" v-model="fields.to_grade" placeholder="Max Service Length" min="0" autocomplete="off" class="report_date to_grade form-control">
-                                                <label for="to_grade">To</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                                 
-                        </div> -->
-                        
                     </div>
                     <div class="col-sm-3">
                         <div class="form-group mb-2">
@@ -351,6 +372,8 @@
                 empStaShow: false,
                 otShow: false,
                 departShow: false,
+                designationShow: false,
+                desigConShow: true,
                 sectionShow: false,
                 salaryShow: false,
                 solShow: false,
@@ -365,15 +388,18 @@
                     report_group:'as_unit_id',
                     columns:['name', 'unit', 'designation', 'department', 'section', 'doj'],
                     department:[],
+                    designation:[],
                     section:[],
                     min_sal: 0,
                     max_sal: 0,
                     min_len: 0,
                     max_len: null,
+                    designation_condition: '=',
                 },
                 getSection:[],
                 resultData:[],
-                availableColumn:['id', 'rfid', 'name', 'unit', 'location', 'employee type', 'gender', 'phone', 'designation', 'department', 'section', 'sub_section', 'doj', 'ot_nonot', 'service_length', 'grade_name', 'salary', 'floor', 'line', 'nid', 'blood_group', 'shift', 'last_education', 'father_name', 'mother_name', 'present_address', 'permanent_address', 'permanent_district', 'permanent_upazila', 'spouse_name', 'religion'] 
+                availableColumn:['id', 'rfid', 'name', 'unit', 'location', 'employee type', 'gender', 'phone', 'designation', 'department', 'section', 'sub_section', 'doj', 'ot_nonot', 'service_length', 'grade_name', 'salary', 'floor', 'line', 'nid', 'blood_group', 'shift', 'last_education', 'father_name', 'mother_name', 'present_address', 'permanent_address', 'permanent_district', 'permanent_upazila', 'spouse_name', 'religion'],
+                desigCondition:[{'label':'=', 'name':'='},{'label':'<', 'name':'<'},{'label':'>', 'name':'>'},{'label':'<=', 'name':'<='},{'label':'>=', 'name':'>='}]
             }
         },
         props:['attributes'],
@@ -414,7 +440,15 @@
                         this.otShow = true;
                         flag = 1;
                     }
-                }else if(type === 'departShow'){
+                }else if(type === 'designationShow'){
+                    if(this.designationShow === true){
+                        this.designationShow = false;
+                    }else{
+                        this.designationShow = true;
+                        flag = 1;
+                    }
+                }
+                else if(type === 'departShow'){
                     if(this.departShow === true){
                         this.departShow = false;
                     }else{
@@ -474,11 +508,10 @@
                     params: self.fields
                 })
                 .then(response => {
-                    $('.app-loader').hide();
+                    // $('.app-loader').hide();
+                    // console.log(response.data)
                     if(response.data.type === 'success'){
-                        // console.log(response.data)
                         setTimeout(function(){
-                            
                             self.resultData = response.data;
                             self.loader = false;
                             
@@ -505,16 +538,19 @@
                     }
                 })
             },
-            lineChange(){
-                // console.log(this.fields.section)
+            designationChange(){
+                let designLength = this.fields.designation.length;
+                if(designLength > 1){
+                    this.desigConShow = false;
+                }else{
+                    this.desigConShow = true;
+                }
             }
         },
         mounted(){
             this.getSection = this.attributes.section;
             this.fields.min_sal = this.attributes.salaryMin;
             this.fields.max_sal = this.attributes.salaryMax;
-            // this.fields.from_doj = this.attributes.yearMonth;
-            // this.fields.to_doj = this.attributes.yearMonth;
         }
     }
 </script>
@@ -529,26 +565,11 @@
         height: auto;
         top: 0;
         left: 0;
-        color: #212121;
-        text-align: center;
         display: inline-block;
-        border-radius: 3px;
-        position: absolute;
-        font-size: 14px;
-        font-weight: normal;
     }
     .form-control {
         height: 28px;
     }
-    .openbtn {
-        font-size: 20px;
-        cursor: pointer;
-        background-color: #111;
-        color: white;
-        padding: 10px 15px;
-        border: none;
-    }
-
     .report-section-fixed{
         height: calc(100vh - 180px);
         padding-bottom: 10px;
@@ -573,11 +594,14 @@
     .z-index-1{
         z-index:1
     }
+    .z-index-2{
+        z-index:2
+    }
     .z-index-3{
         z-index:3
     }
     .column_section_content{
-        height: 310px;
+        height: 355px;
         overflow: auto;
         width: auto;
     }

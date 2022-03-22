@@ -18,6 +18,7 @@ class PurchaseOrder extends Model
     	->where('po_no', $value['po_no'])
     	->where('po_delivery_country', $value['po_delivery_country'])
     	->where('clr_id', $value['clr_id'])
+    	->where('mr_order_entry_order_id', $value['order_id'])
     	->exists();
     }
 

@@ -84,11 +84,19 @@ table th {
                     @php 
                         $act_page = ''; 
                         $associate_id = $info->associate_id;
+
                     @endphp
                     @include('hr.common.emp_profile_pagination')
 
                 </li>
                 @endif
+                @php
+                	$seftId = auth()->user()->employee->associate_id;
+                	$accFlag = 0;
+                	if($seftId == $info->associate_id){
+                		$accFlag = 1;
+                	}
+                @endphp
             </ul>
  
         </div>
@@ -298,7 +306,7 @@ table th {
 									Advance Info
 								</a>
 							</li>
-							@if(auth()->user()->canany(['Salary Sheet','Salary Report','Assign Benefit']) || auth()->user()->hasRole('Super Admin'))
+							@if(auth()->user()->canany(['Salary Sheet','Salary Report','Assign Benefit']) || $accFlag == 1)
 							<li class="nav-item">
 								<a data-toggle="tab" class="nav-link" role="tab" aria-controls="home" aria-selected="true" href="#benefit">
 									<i class="orange ace-icon fa fa-gift bigger-120"></i>
@@ -313,7 +321,7 @@ table th {
 									Employment History
 								</a>
 							</li>
-							@if(auth()->user()->canany(['Salary Sheet','Salary Report']) || auth()->user()->hasRole('Super Admin'))
+							@if(auth()->user()->canany(['Salary Sheet','Salary Report']) || $accFlag == 1)
 							<li class="nav-item">
 								<a data-toggle="tab" class="nav-link" role="tab" aria-controls="home" aria-selected="true" href="#salary">
 									<i class="pink ace-icon fa fa-money bigger-120"></i>
@@ -334,7 +342,7 @@ table th {
 									Leave History
 								</a>
 							</li>
-							@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || auth()->user()->hasRole('Super Admin'))
+							@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || $accFlag == 1)
 							<li class="nav-item">
 								<a data-toggle="tab" class="nav-link" role="tab" aria-controls="home" aria-selected="true" id="attload" href="#attendance">
 									<i class="orange ace-icon fa fa-list bigger-120"></i>
@@ -366,7 +374,7 @@ table th {
 									<!-- /.row -->
 
 									
-									@if(auth()->user()->canany(['Advance Info List','Manage Employee']) || auth()->user()->hasRole('Super Admin'))
+									@if(auth()->user()->canany(['Advance Info List','Manage Employee']) || $accFlag == 1)
 									<div class="row">
 										<div class="col-xs-12 col-sm-5">
 										
@@ -485,11 +493,6 @@ table th {
 														<span> {{ $info->emp_adv_info_pres_house_no }} {{ $info->emp_adv_info_pres_road }} {{ $info->emp_adv_info_pres_po }} {{ $info->emp_adv_info_pres_upz }} {{ $info->present_district }} </span>
 													</div>
 												</div>
-
-												
-												
-												
-
 
 												<div class="profile-info-row">
 													<div class="profile-info-name">Emergency Contact Name</div>
@@ -903,7 +906,7 @@ table th {
 										You are not permitted to see!
 									@endif
 								</div><!-- /#home -->
-								@if(auth()->user()->canany(['Salary Sheet','Salary Report','Assign Benefit']) || auth()->user()->hasRole('Super Admin'))
+								@if(auth()->user()->canany(['Salary Sheet','Salary Report','Assign Benefit']) || $accFlag == 1)
 								<div id="benefit" class="tab-pane">
 									<div class=" transparent">
 										<div class="row">
@@ -1022,7 +1025,7 @@ table th {
 									
 								</div><!-- /#feed -->
 								@endif
-								@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || auth()->user()->hasRole('Super Admin'))
+								@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || $accFlag == 1)
 								<div id="attendance" class="tab-pane">
                     				<div class="row"> 
                     				   <div class="offset-sm-2 col-sm-8">
@@ -1064,7 +1067,7 @@ table th {
 					                </div>
 					            </div>
 					            @endif
-					            @if(auth()->user()->canany(['Salary Sheet','Salary Report','Manage Promotion','Manage Increment']) || auth()->user()->hasRole('Super Admin'))
+					            @if(auth()->user()->canany(['Salary Sheet','Salary Report','Manage Promotion','Manage Increment']) || $accFlag == 1)
 								<div id="employment" class="tab-pane">
                     						<div class="row"> 
 							                    <div class="col-sm-6">
@@ -1634,7 +1637,7 @@ table th {
 										
 									  </div>
 								</div>
-								@if(auth()->user()->canany(['Salary Sheet','Salary Report']) || auth()->user()->hasRole('Super Admin'))
+								@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || $accFlag == 1)
 								<div id="salary" class="tab-pane">
 								    <div class=" transparent">
 										

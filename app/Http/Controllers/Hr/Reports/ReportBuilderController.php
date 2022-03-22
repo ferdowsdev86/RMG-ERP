@@ -59,7 +59,26 @@ class ReportBuilderController extends Controller
             $result['value'] = $getSection;
             return $result;
         } catch (\Exception $e) {
-            $result['message'] = $e->getMessage;
+            $result['message'] = $e->getMessage();
+            return $result;
+        }
+    }
+
+    public function getDesignation(Request $request)
+    {
+        $input = $request->all();
+        $result['type'] = 'error';
+        try {
+            $designation = designation_by_id();
+            if(count($input['emp_type_id']) > 0){
+                $designation = collect(designation_by_id())->whereIn('hr_designation_emp_type', $input['emp_type_id'])->all();
+            }
+            $getDesignation = collect($designation)->values();
+            $result['type'] = 'success';
+            $result['value'] = $getDesignation;
+            return $result;
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
             return $result;
         }
     }
@@ -68,6 +87,7 @@ class ReportBuilderController extends Controller
     {
         $result['type'] = 'success';
         $input = $request->all();
+        
         if(!isset($request->unit)){
             $input['unit'] = array_keys(unit_authorization_by_id()->toArray());
         }
@@ -96,8 +116,19 @@ class ReportBuilderController extends Controller
                     $dGradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
                 }
                 $input['designation_sequence'] = $dGradeSequence;
-            }
 
+                // 
+                if($input['designation_condition'] == '-' && isset($input['to_designation'])){
+                    $toDesignationGrade = $getDesignation[$input['to_designation']]['grade_id']??'';
+                    if($toDesignationGrade == ''){
+                        $toDGradeSequence = 0;
+                    }else{
+                        $toDGradeSequence = $getGrade[$toDesignationGrade]->grade_sequence??0;
+                    }
+                    $input['to_designation_sequence'] = $toDGradeSequence;
+                }
+            }
+            
             $query = DB::table('hr_as_basic_info')
                 ->select('associate_id as id', 'as_name as name', 'as_status AS emp_status', 'as_status_date', 'as_ot AS ot_status', 'as_gender as gender', 'as_pic', 'as_emp_type_id', 'as_designation_id', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_oracle_code', 'as_doj', 'as_line_id', 'as_floor_id', 'temp_id', 'as_oracle_sl', 'as_area_id', 'as_unit_id', 'as_location', 'as_rfid_code as rfid', 'as_shift_id as shift', 'as_contact as phone')
                 ->whereIn('as_unit_id', $input['unit'])
@@ -284,9 +315,12 @@ class ReportBuilderController extends Controller
         }
         if(isset($input['designation']) && count($input['designation']) > 0){
             // condition
-            if(count($input['designation']) == 1 && isset($input['designation_condition']) && $input['designation_condition'] != "equal"){
-                // $conditionSymbol = $this->getConditionSymbol($input['designation_condition']);
-                $collection = collect($collection)->where('grade_sequence', $input['designation_condition'], $input['designation_sequence']);
+            if(count($input['designation']) == 1 && isset($input['designation_condition'])){
+                if(isset($input['to_designation_sequence'])){
+                    $collection = collect($collection)->whereBetween('grade_sequence', [$input['designation_sequence'], $input['to_designation_sequence']]);
+                }else{
+                    $collection = collect($collection)->where('grade_sequence', $input['designation_condition'], $input['designation_sequence']);
+                }
             }else{
                 $collection = collect($collection)->whereIn('as_designation_id', $input['designation']);
             }

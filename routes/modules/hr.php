@@ -1233,6 +1233,7 @@ Route::get('hr/reports/salary-summary-report', 'Hr\Reports\SalaryReportControlle
 // report builder summery
 Route::get('hr/reports/employees', 'Hr\Reports\ReportBuilderController@index');
 Route::get('hr/reports/get-section-by-multi-department', 'Hr\Reports\ReportBuilderController@getSection');
+Route::get('/hr/reports/get-designation-by-multi-emptype', 'Hr\Reports\ReportBuilderController@getDesignation');
 Route::get('hr/reports/employees-report', 'Hr\Reports\ReportBuilderController@empReport');
 
 // salary data-table

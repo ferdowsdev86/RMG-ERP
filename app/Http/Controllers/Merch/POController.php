@@ -241,6 +241,7 @@ class POController extends Controller
                 $data['message'] = "PO Already Exists";
                 return $data;
             }
+            // dd($getPo);
             // Order BOM other costing
             $orderOtherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($input['order_id']);
             // PO create

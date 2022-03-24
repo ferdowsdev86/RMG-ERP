@@ -789,23 +789,7 @@ class ParmissionSeeder extends Seeder
                 'groups' => 'Setup',
                 'created_at' => now()->toDateTimeString(),
                 'updated_at' => now()->toDateTimeString(),
-            ],
-            [
-                'name' => 'Approval Hirarchy Manage',
-                'guard_name' => 'web',
-                'module' => 'Merchandising',
-                'groups' => 'Setup',
-                'created_at' => now()->toDateTimeString(),
-                'updated_at' => now()->toDateTimeString(),
-            ],
-            [
-                'name' => 'Approval Hirarchy List',
-                'guard_name' => 'web',
-                'module' => 'Merchandising',
-                'groups' => 'Setup',
-                'created_at' => now()->toDateTimeString(),
-                'updated_at' => now()->toDateTimeString(),
-            ],
+            ]
         ];
 
         

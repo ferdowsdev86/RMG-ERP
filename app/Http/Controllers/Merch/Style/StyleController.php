@@ -950,9 +950,7 @@ class StyleController extends Controller
                   <i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i>
             </a>";
             //View
-            $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style">
-            <i class="las la-eye icon-action"></i>
-        </a>';
+            
           }else{
             $return .= "<a href=".url('merch/style/edit/'.$data->stl_id)." class=\"dropdown-item btn btn-sm btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\">
                   <i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i>
@@ -967,9 +965,9 @@ class StyleController extends Controller
             </a>';
 
             //View
-              $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style">
-                <i class="las la-eye icon-action"></i>
-            </a>';
+            //   $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style">
+            //     <i class="las la-eye icon-action"></i>
+            // </a>';
 
             // Costing
             $costingStatus = ($data->costing_status == 1)?'Edit Style Costing':'Create Style Costing';
@@ -986,7 +984,10 @@ class StyleController extends Controller
             }
 
             //Bom
-            $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white" data-toggle="tooltip" title="View Bom">
+        //     $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white" data-toggle="tooltip" title="View Bom">
+        //     <i class="las la-eye icon-action"></i>
+        // </a>';
+        $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style">
             <i class="las la-eye icon-action"></i>
         </a>';
           $return .= "</div></div></center>";

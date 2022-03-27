@@ -23,7 +23,7 @@ $segment4 = request()->segment(4);
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                <li class="@if($segment2 == 'setup' && $segment3 == 'Menu') active @endif"><a href="{{ url('') }}"><i class="las la-folder-plus"></i>Menu</a></li>
+                <li class="@if($segment2 == 'setup' && $segment3 == 'supplier') active @endif"><a href="{{ url('') }}"><i class="las la-folder-plus"></i>Supplier</a></li>
             </ul>
         </li>
     </ul>

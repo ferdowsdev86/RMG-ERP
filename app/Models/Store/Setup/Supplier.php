@@ -6,9 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Supplier extends Model
 {
-	protected $table = '';
+	// protected $connection = 'mbmcomm';
+	protected $table = 'mb_store.setup_bank_account_type';
 	protected $primaryKey = 'id';
-    protected $guarded = [];
+    protected $fillable = ['acc_type_name'];
 
     protected $dates = [
         'created_at', 'updated_at'

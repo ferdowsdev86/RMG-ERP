@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateSuppliersTable extends Migration
+class CreateSetupSuppliersTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,7 +13,7 @@ class CreateSuppliersTable extends Migration
      */
     public function up()
     {
-        Schema::connection('mysql_store')->create('suppliers', function (Blueprint $table) {
+        Schema::connection('mysql_store')->create('setup_suppliers', function (Blueprint $table) {
             $table->id();
             $table->string('sup_name');
             $table->string('sup_address');
@@ -30,6 +30,6 @@ class CreateSuppliersTable extends Migration
      */
     public function down()
     {
-        Schema::connection('mysql_store')->dropIfExists('suppliers');
+        Schema::dropIfExists('setup_suppliers');
     }
 }

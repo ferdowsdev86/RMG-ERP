@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateItemsTable extends Migration
+class CreateSetupRacksTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,11 +13,10 @@ class CreateItemsTable extends Migration
      */
     public function up()
     {
-        Schema::connection('mysql_store')->create('items', function (Blueprint $table) {
+        Schema::connection('mysql_store')->create('setup_racks', function (Blueprint $table) {
             $table->id();
-            $table->integer('category_id');
-            $table->string('item_name');
-            $table->integer('status')->dufault(1);
+            $table->string('rack_name');
+            $table->integer('status')->default(1);
             $table->timestamps();
         });
     }
@@ -29,6 +28,6 @@ class CreateItemsTable extends Migration
      */
     public function down()
     {
-        Schema::connection('mysql_store')->dropIfExists('items');
+        Schema::connection('mysql_store')->dropIfExists('setup_racks');
     }
 }

@@ -4,13 +4,14 @@ namespace App\Http\Controllers\Hr\Buyer;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessBuyerSalary;
+use App\Repository\Hr\OvertimeRepository;
+use App\Repository\Hr\ShiftRepository;
+use App\User;
+use Carbon\Carbon;
+use DB,Hash,Validator,Auth;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
-use Carbon\Carbon;
-
-use App\User;
-use DB,Hash,Validator,Auth;
 
 
 class BuyerModeController extends Controller
@@ -87,6 +88,15 @@ class BuyerModeController extends Controller
 
 
     protected $shift;
+
+    protected $shiftRepository;
+    protected $overtimeRepository;
+    public function __construct(ShiftRepository $shiftRepository, OvertimeRepository $overtimeRepository)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->shiftRepository = $shiftRepository;
+        $this->overtimeRepository = $overtimeRepository;
+    }
 
     /**
      * Create dynamic table along with dynamic fields
@@ -1167,8 +1177,11 @@ class BuyerModeController extends Controller
                         }
                         $outpunch  = $ins[$w]['out_time'];
 
-                        $ins[$w]['ot_hour'] = $this->calculateOt($start, $outpunch, $breaktime);
-                        
+                        $punch = (object)$ins[$w];
+                        $as_info = (object)$emplist[$w];
+                        $ins[$w]['ot_hour'] = $this->overtimeRepository->calculateOvertime($punch, $as_info);
+                    
+                        // $ins[$w]['ot_hour'] = $this->calculateOt($start, $outpunch, $breaktime);
                     }                
                 }
 

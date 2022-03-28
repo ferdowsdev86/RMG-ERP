@@ -121,7 +121,7 @@
                                     @if(isset($input['perpage']) && $input['perpage'] > 1)
                                     <p style="margin:0;padding: 0;text-align: right;">
                                         সর্বমোট টাকার পরিমানঃ <span style="color:hotpink;border: 1px solid;padding: 2px 10px; 
-                                        @if($buyer->base_ot == 2) border-radius:20px;@endif "
+                                        @if($buyer->base_ot == 2 || $buyer->hr_unit_id == 1) border-radius:20px;@endif "
                                             
                                             
                                         >{{Custom::engToBnConvert(bn_money($totalSalary_s))}}</span>

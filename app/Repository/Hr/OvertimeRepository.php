@@ -56,7 +56,11 @@ class OvertimeRepository
 		 * check employee working status for today 
 		 * output: Leave/General/Holiday/OT
 		 */
-		$otCheck = $this->attendanceRepository->getTodayEmployeeStatus($employee->associate_id,$employee->shift_roaster_status, $date);
+		if(isset($punch->remarks) && $punch->remarks == 'OT'){
+			$otCheck = 'OT';
+		}else{
+			$otCheck = $this->attendanceRepository->getTodayEmployeeStatus($employee->associate_id,$employee->shift_roaster_status, $date);
+		}
 		
 		/* 
 		 * Get default break properties

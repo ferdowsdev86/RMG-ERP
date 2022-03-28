@@ -1231,7 +1231,8 @@ Route::get('hr/reports/salary-summary', 'Hr\Reports\SalaryReportController@summe
 Route::get('hr/reports/salary-summary-report', 'Hr\Reports\SalaryReportController@summeryReport');
 
 // report builder summery
-Route::get('hr/reports/employees', 'Hr\Reports\ReportBuilderController@index');
+Route::get('hr/employee-search', 'Hr\Reports\ReportBuilderController@index');
+Route::get('hr/reports/builder', 'Hr\Reports\ReportBuilderController@index');
 Route::get('hr/reports/get-section-by-multi-department', 'Hr\Reports\ReportBuilderController@getSection');
 Route::get('/hr/reports/get-designation-by-multi-emptype', 'Hr\Reports\ReportBuilderController@getDesignation');
 Route::get('hr/reports/employees-report', 'Hr\Reports\ReportBuilderController@empReport');

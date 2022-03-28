@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 use App\Helpers\EmployeeHelper;
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessAttendanceInOutTime;
 use App\Jobs\ProcessAttendanceIntime;
 use App\Jobs\ProcessAttendanceOuttime;
 use App\Jobs\ProcessBuyerSalary;
@@ -60,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->buyerSalaryProcess();
+        return $this->lateCheck();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -428,9 +429,9 @@ class TestXYZController extends Controller
         
         $tb = get_att_table($aunit);
         $tableName =  $tb.' AS m';
-        $yearMonth = '2021-11-';
+        $yearMonth = '2022-03-';
         $getat = [];
-        for($i=1; $i<=31; $i++) {
+        for($i=15; $i<=24; $i++) {
             $getData = DB::table($tableName)
             ->select('ba.associate_id', 'ba.as_oracle_code', 'ba.as_department_id', 'ba.as_section_id', 'ba.as_name','m.*', 'b.hr_shift_start_time')
             ->leftJoin('hr_shift AS b', function($q){
@@ -440,14 +441,15 @@ class TestXYZController extends Controller
                 $q->on('ba.as_id', 'm.as_id');
             })
             ->where('m.in_date', $yearMonth.$i)
-            ->where('m.late_status', 1)
-            ->where('ba.as_ot', 1)
+            // ->where('m.late_status', 1)
+            ->where('ba.as_ot', 0)
+            ->where('ba.as_id', 9071)
             ->get();
 
             
             foreach ($getData as $data) {
                     
-                $queue = (new ProcessAttendanceIntime($tb, $data->id, $aunit))
+                $queue = (new ProcessAttendanceInOutTime($tb, $data->id, $aunit))
                         ->delay(Carbon::now()->addSeconds(2));
                         dispatch($queue);
                 
@@ -4457,7 +4459,7 @@ class TestXYZController extends Controller
             ->leftJoin('hr_as_basic_info AS b', 'h.as_id', 'b.associate_id')
             ->where('b.as_unit_id', 8)
             ->where('h.remarks', 'Holiday')
-            ->whereBetween('h.date', ['2022-03-12', '2022-03-25'])
+            ->whereBetween('h.date', ['2022-03-25', '2022-04-08'])
             ->get();
         return $d;
     }

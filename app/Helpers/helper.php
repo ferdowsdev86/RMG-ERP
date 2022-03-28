@@ -982,11 +982,29 @@ if(!function_exists('designation_by_id')){
     function designation_by_id()
     {
        return  Cache::remember('designation', 10000000, function () {
-            return Designation::get()->keyBy('hr_designation_id')->toArray();
+            $designation = Designation::select('hr_designation.hr_designation_id', 'hr_designation.hr_designation_emp_type', 'hr_designation.hr_designation_name', 'hr_designation.hr_designation_name_bn', 'hr_designation.designation_short_name', 'hr_designation.hr_designation_status', 'hr_designation.grade_id', 'hr_designation.hr_designation_grade', DB::raw('(CASE 
+                            WHEN g.grade_sequence != "" THEN g.grade_sequence
+                            ELSE "0"
+                            END) AS grade_sequence'))
+                ->leftJoin('hr_grade AS g', 'hr_designation.grade_id', 'g.id')
+                ->get()
+                ->keyBy('hr_designation_id')
+                ->toArray();
+            return collect($designation)->sortByDesc('grade_sequence')->toArray();
         });
 
     }
 }
+
+// if(!function_exists('designation_by_id')){
+//     function designation_by_id()
+//     {
+//        return  Cache::remember('designation', 10000000, function () {
+//             return Designation::get()->keyBy('hr_designation_id')->toArray();
+//         });
+
+//     }
+// }
 
 if(!function_exists('designation_grade_by_id')){
     function designation_grade_by_id()

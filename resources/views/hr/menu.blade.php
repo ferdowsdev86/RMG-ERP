@@ -58,6 +58,9 @@
          </ul>
       </li>
       @endif
+      @if(auth()->user()->canany(['Salary Report']))
+      <li class="@if($segment2 == 'employee-search') active @endif"><a href="{{ url('hr/employee-search') }}"><i class="las la-users-cog"></i> Employee Search</a></li>
+      @endif
       <!-- Recruitment Sub menu start -->
       @if(auth()->user()->canany(['New Recruit','Recruit List','Medical List','IE List','Nominee','Background Verification','Job Application','Appointment Letter','Job Posting','Job Posting List','Interview Notes','Print File Tag','Interview Notes List','ID Card']))
 
@@ -74,30 +77,7 @@
                <a href="{{ url('/hr/recruitment/recruit') }}"><i class="las la-list-ol"></i>Recruit List</a>
             </li>
             @endif
-            {{-- @if($user->can('Recruitment Migration HR') || $user->can('Recruitment Migration Management'))
-            <li class="@if($segment3 == 'recruitment-approval-process') active @endif"><a href="{{ url('hr/recruitment/recruit-approval') }}"><i class="las la-radiation-alt"></i>Recruitment Approval</a></li>
-            @endif --}}
             
-           {{--  @if($user->can('Job Application'))
-            <li class="@if( $segment3=='job-application') active @endif">
-               <a href="{{url('hr/recruitment/job-application')}}"><i class="las la-file-contract"></i>Job Application</a>
-            </li>
-            @endif
-            @if($user->can('Appointment Letter'))
-            <li class="@if( $segment3=='appointment-letter') active @endif">
-               <a href="{{ url('hr/recruitment/appointment-letter') }}"><i class="las la-file-contract"></i>Appointment Letter</a>
-            </li>
-            @endif
-            @if($user->can('Nominee'))
-            <li class="@if($segment3 == 'nominee') active @endif">
-               <a href="{{ url('hr/recruitment/nominee') }}"><i class="las la-address-card"></i>Nominee</a>
-            </li>
-            @endif
-            @if($user->can('Background Verification'))
-            <li class="@if($segment2 == 'recruitment' && $segment3=='background-verification') active @endif">
-               <a href="{{ url('hr/recruitment/background-verification') }}"><i class="las la-user-check"></i>Background Verification</a>
-            </li>
-            @endif --}}
             @if($user->can('ID Card'))
             <li class="@if($segment4 == 'idcard') active @endif">
                <a href="{{ url('hr/recruitment/employee/idcard') }}"><i class="las la-list-ul"></i>ID Card</a>
@@ -495,7 +475,7 @@
             @endif
             @if($user->hasRole('Super Admin') || $user->can('Salary Report'))
             <li class="@if($segment3 == 'salary-summary') active @endif"><a href="{{ url('hr/reports/salary-summary') }}"><i class="las la-dollar-sign"></i>Salary Summary</a></li>
-            <li class="@if($segment3 == 'employees') active @endif"><a href="{{ url('hr/reports/employees') }}"><i class="las la-file-alt"></i>Report Builder</a></li>
+            <li class="@if($segment3 == 'builder') active @endif"><a href="{{ url('hr/reports/builder') }}"><i class="las la-file-alt"></i>Report Builder</a></li>
             @endif
             @if($user->can('Bill Announcement'))
             <li class="@if($segment3 == 'bill-announcement') active @endif"><a href="{{ url('hr/reports/bill-announcement') }}"><i class="las la-file-alt"></i>Bill </a></li>
@@ -531,7 +511,7 @@
             @if($user->can('Shift Assign'))
             <li class="@if($segment3 == 'unit-wise-shift') active @endif"><a href="{{ url('hr/reports/unit-wise-shift') }}"><i class="las la-fingerprint"></i>Unit Wise Shift</a></li>
             @endif
-            @if($user->can('Manage Employee'))
+            @if($user->can('Manage Employee') || $user->can('Leave Log'))
             <li class="@if($segment3 == 'employee-yearly-activity') active @endif"><a href="{{ url('hr/reports/employee-yearly-activity') }}"><i class="las la-fingerprint"></i>Employee Yearly Activity</a></li>
             @endif
             @if($user->can('Increment Report'))

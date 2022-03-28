@@ -1014,8 +1014,8 @@ class DailyActivityReportController extends Controller
 
     public function twoDayAtt($input, $request)
     {
-        $date[0] = $request['date'];
-        $date[1] = \Carbon\Carbon::parse($request['date'])->subDays(1)->toDateString();
+        $date[0] = $request['to_date'];
+        $date[1] = $request['from_date'];
         $unit = unit_by_id();
         $location = location_by_id();
         $line = line_by_id();

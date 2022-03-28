@@ -28,13 +28,17 @@ class ShiftRoasterDefineCOntroller extends Controller
             ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
             ->pluck('hr_unit_short_name', 'hr_unit_id');
 
+        $locationList  = collect(location_by_id())
+            ->whereIn('hr_location_id', auth()->user()->location_permissions())
+            ->pluck('hr_location_name', 'hr_location_id');
+
         $shiftList = Shift::where('hr_shift_status', 1)->pluck("hr_shift_name", "hr_shift_id");
 
         // $sectionList = Section::where('hr_section_status',1)->pluck('hr_section_name','hr_section_id');
         // $subsectionList = Subsection::where('hr_subsec_status',1)->pluck('hr_subsec_name','hr_subsec_id');
         $areaList = Area::where('hr_area_status',1)->pluck('hr_area_name','hr_area_id');
         // dd($sectionList, $subsectionList);
-        return view('hr/operation/shift_roaster_define', compact('shiftList', 'employeeTypes', 'unitList','areaList'));
+        return view('hr/operation/shift_roaster_define', compact('shiftList', 'employeeTypes', 'unitList','areaList', 'locationList'));
     }
 
     public function getAssociateByTypeUnitShiftRoaster(Request $request)
@@ -47,6 +51,10 @@ class ShiftRoasterDefineCOntroller extends Controller
             if ($request->unit != null)
             {
                 $query->where('as_unit_id', $request->unit);
+            }
+            if ($request->location != null)
+            {
+                $query->where('as_location', $request->location);
             }
             if ($request->otnonot != null)
             {

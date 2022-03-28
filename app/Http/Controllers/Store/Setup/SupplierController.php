@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Store\Setup;
 use App\Models\Store\Setup\Supplier;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Validator;
 
 class SupplierController extends Controller
 {
@@ -15,7 +16,7 @@ class SupplierController extends Controller
      */
     public function index()
     {
-        //
+        return view('store.setup.supplier');
     }
 
     /**
@@ -36,8 +37,51 @@ class SupplierController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        // dd($request->all());
+        $input = $request->all();
+        $data['type'] = 'error';
+
+        $validator = Validator::make($request->all(),[
+            'name' => 'required',
+            'address' => 'required',
+            'sup_type' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach($validator->errors()->all() as $message){
+                $data['message'][] = $message;
+            }
+            return $data;
+        }
+
+        $data['type'] = 'error';
+        try {
+
+            $check = Supplier::checkSupplierUnique($input);
+            if($check == true){
+                $data['message'] = "Supplier Already Exists";
+                return $data;
+            }
+
+            $supplier = new Supplier();
+            $supplier->sup_name = $request->name;
+            $supplier->sup_address = $request->address;
+            $supplier->sup_type = $request->sup_type;
+            $supplier->created_by = auth()->user()->id;
+            $supplier->save();
+            $last_id = $supplier->id;
+            $this->logFileWrite("Supplier Saved", $last_id);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Created';
+            //$data['value'] = $supplier;
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
+
+    
 
     /**
      * Display the specified resource.

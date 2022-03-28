@@ -1,0 +1,1 @@
+Vue.component('supplier', require('./../components/Store/Setup/Supplier.vue').default);

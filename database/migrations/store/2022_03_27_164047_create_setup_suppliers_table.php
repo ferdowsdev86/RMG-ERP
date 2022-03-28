@@ -19,6 +19,8 @@ class CreateSetupSuppliersTable extends Migration
             $table->string('sup_address');
             $table->string('sup_type');
             $table->integer('status')->default(1);
+            $table->integer('created_by')->default(0);
+            $table->integer('updated_by')->default(0);
             $table->timestamps();
         });
     }

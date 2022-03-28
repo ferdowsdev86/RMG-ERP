@@ -13,8 +13,11 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 Route::group(['prefix' => 'store/setup','namespace' => 'Store\Setup','middleware' => 'permission:Store'], function(){
 	
 	//supplier
-	Route::post('bankstore', 'SetupController@bankStore' );
-	Route::get('bank_edit/{id}', 'SetupController@bankEdit' );
-	Route::post('bank_update', '\SetupController@bankUpdate' );
-	Route::get('bank_delete/{id}', 'SetupController@bankDelete' );
+	Route::resource('supplier', 'SupplierController');
+	//category
+	Route::resource('supplier', 'SupplierController');
+	//item
+	Route::resource('supplier', 'SupplierController');
+	//rack
+	Route::resource('supplier', 'SupplierController');
 });

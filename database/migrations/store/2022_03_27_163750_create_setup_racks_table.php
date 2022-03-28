@@ -17,6 +17,8 @@ class CreateSetupRacksTable extends Migration
             $table->id();
             $table->string('rack_name');
             $table->integer('status')->default(1);
+            $table->integer('created_by')->default(0);
+            $table->integer('updated_by')->default(0);
             $table->timestamps();
         });
     }

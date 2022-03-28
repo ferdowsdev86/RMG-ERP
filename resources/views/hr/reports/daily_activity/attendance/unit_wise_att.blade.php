@@ -204,7 +204,7 @@
 			            	@endphp
 			            	<tr class="table-row">
 				            	<td class="@if(in_array($employee->as_unit_id, [1,4,5])) lib-roster @elseif(in_array($employee->as_unit_id, [2,8])) lib-roster-holiday @elseif($employee->as_unit_id == 3) lib-roster-ot @endif ">
-				            		<a class="job_card text-white" data-name="{{ $employee->as_name }}" data-associate="{{ $employee->associate_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">
+				            		<a class="job_card @if($employee->as_unit_id != 9) text-white @endif" data-name="{{ $employee->as_name }}" data-associate="{{ $employee->associate_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">
 				            			@if($employee->as_oracle_code != null)
 				            				{{ $employee->as_oracle_code }}
 				            			@else
@@ -213,11 +213,11 @@
 					            	</a>
 					            </td>
 				            	<td class="@if(in_array($employee->as_unit_id, [1,4,5])) lib-roster @elseif(in_array($employee->as_unit_id, [2,8])) lib-roster-holiday @elseif($employee->as_unit_id == 3) lib-roster-ot @endif ">
-				            		<span class="font-weight-bold text-white">
+				            		<span class="font-weight-bold @if($employee->as_unit_id != 9) text-white @endif">
 				            			{{ $employee->as_name }}
 				            		</span>
 				            	</td>
-				            	<td style="cursor:pointer;" data-toggle="tooltip" data-placement="top"  data-original-title="{{$designation[$employee->as_designation_id]['hr_designation_name']??'' }}" class="@if(in_array($employee->as_unit_id, [1,4,5])) lib-roster @elseif(in_array($employee->as_unit_id, [2,8])) lib-roster-holiday @elseif($employee->as_unit_id == 3) lib-roster-ot @endif "><span class="text-white">
+				            	<td style="cursor:pointer;" data-toggle="tooltip" data-placement="top"  data-original-title="{{$designation[$employee->as_designation_id]['hr_designation_name']??'' }}" class="@if(in_array($employee->as_unit_id, [1,4,5])) lib-roster @elseif(in_array($employee->as_unit_id, [2,8])) lib-roster-holiday @elseif($employee->as_unit_id == 3) lib-roster-ot @endif "><span class="@if($employee->as_unit_id != 9) text-white @endif">
 				            		{{ $short_designation[$employee->as_designation_id]??'' }}
 				            	</span></td>
 				            	@if(isset($pr[$employee->as_id][$date[0]]))

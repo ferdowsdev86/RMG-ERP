@@ -301,11 +301,35 @@
                         <div class="report_format_section">
                             <hr>
                             <div class="month_section" v-if="monthSection">
-                                <div class="form-group has-float-label">
+                                <div class="form-inline mb-3 mt-10">
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                       <input type="radio" id="form-month" class="date_type custom-control-input" v-model="fields.date_type" value="month" checked>
+                                       <label class="custom-control-label cursor-pointer" for="form-month"> Month </label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                       <input type="radio" id="form-range" class="date_type custom-control-input" v-model="fields.date_type" value="range">
+                                       <label class="custom-control-label cursor-pointer" for="form-range"> Range </label>
+                                    </div>
+                                </div>
+                                <div class="form-group has-float-label" v-if="fields.date_type === 'month'">
                                     <input type="month" id="month" v-model="fields.year_month" 
                                     :max="attributes.yearMonth" placeholder="Select month" required="required" autocomplete="off" class="report_date month form-control">
                                     <label for="month">Month</label>
-                                </div>    
+                                </div>
+                                <div class="row" id="range-form" v-else>
+                                    <div class="col">
+                                        <div class="form-group has-float-label has-required">
+                                            <input type="date" v-model="fields.from_date" class="report_date datepicker form-control" id="from_date" placeholder="Y-m-d" :max="attributes.date" autocomplete="off" />
+                                            <label for="from_date">From Date</label>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-group has-float-label has-required">
+                                            <input type="date" v-model="fields.to_date" class="report_date datepicker form-control" id="to_date" placeholder="Y-m-d" :max="attributes.date" autocomplete="off" />
+                                            <label for="to_date">To Date</label>
+                                        </div>
+                                    </div>
+                                </div>  
                             </div>
                             <div class="column_section" v-if="columnSection">
                                 
@@ -344,7 +368,7 @@
                                 <label for="" class="m-0 fwb"><h5>Available Column </h5></label> 
                                 <hr class="mt-2"> 
                                 <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column in availableColumn">
-                                    <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta"> 
+                                    <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta" @change="availableColumnChagne"> 
                                     <label :for="column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
                                 </div>
                             </div>
@@ -360,13 +384,17 @@
                                         <button type="button" class="btn btn-sm btn-primary hidden-print"
                                         onclick="printDiv('report-section')" data-toggle="tooltip"
                                         data-placement="top" title=""
-                                        data-original-title="Print Report" style="font-size: 12px;"><i
+                                        data-original-title="Print Report" style="font-size: 14px;"><i
                                         class="las la-print"></i></button>
+
+                                        <a :href="urldata" target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download"><i class="fa fa-file-excel-o"></i></a>
                                     </div>
                                     <div class="col-sm-6" style="width: 50%; float:left">
-                                        <h4 style="margin:4px 10px; font-weight: bold; text-align: center;">Employee Report </h4>
+                                        <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize">{{ fields.report_type }} Report </h4>
                                         <h5 style="text-align: center;">Total Employee <b>: {{ getData.totalEmployees }}</b></h5>
-                                        <h5 v-if="fields.report_type === 'attendance'" style="text-align: center;">Month of <b>: {{ fields.year_month }}</b></h5>
+                                        <h5 v-if="fields.report_type === 'attendance'" style="text-align: center;">
+                                            {{ getData.start_date }} To {{ getData.end_date }}
+                                        </h5>
                                         <h5 v-if="fields.columns.includes('salary')"  style="text-align: center;">Total Salary <b>: {{ getData.totalSalary }}</b></h5>
                                     </div>
                                     <div class="col-sm-3" style="width: 25%; float:left"></div>
@@ -379,15 +407,17 @@
                                 <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">   
                                     <thead>
                                         <tr>
-                                          <!-- <th>SL</th> -->
-                                          <th v-for="col in columnSequence" class="capitalize cursor-pointer" @click="sortBy(col.name)"> 
+                                          <th v-for="col in columnSequence" class="capitalize cursor-pointer text-center" @click="sortBy(col.name)"> 
                                                 <span v-html="columnName(col)"></span> 
                                                 <span v-if="sort.field === col.name" class="dataTables_filter">
                                                     <i :class="sort.desc?'las la-sort-amount-down':'las la-sort-amount-up'"></i>
                                                 </span>
                                             </th>
-                                            <th v-if="fields.report_type === 'attendance'" v-for="addcol in getData.add_column" class="capitalize cursor-pointer"> 
+                                            <th v-if="fields.report_type === 'attendance'" v-for="addcol in getData.addColumnInfo" class="capitalize cursor-pointer text-center"> 
                                                 <span>{{ addcol }}</span>
+                                            </th>
+                                            <th v-if="fields.report_type === 'attendance'" v-for="addcolsum in getData.addColumnSummary" class="capitalize cursor-pointer text-center"> 
+                                                <span>{{ addcolsum }}</span>
                                             </th>
                                         </tr>
                                     </thead>
@@ -401,15 +431,28 @@
                                                     {{ d[col.name] }}
                                                 </p>
                                             </td>
-                                            <td v-if="fields.report_type === 'attendance'" v-for="addcol in getData.add_column" :class="d.attendance[addcol].status === 'absent'?'table-danger':d.attendance[addcol].status === 'present'?d.attendance[addcol].info.late_status === '1'?'table-warning':'table-success':''" class="capitalize">
+                                            <td v-if="fields.report_type === 'attendance'" v-for="addcol in getData.addColumnInfo" :class="d.attendance[addcol].status === 'absent'?'table-danger':d.attendance[addcol].status === 'present'?d.attendance[addcol].info.late_status === '1'?'table-warning':'table-success':''" class="capitalize">
                                                 <span v-if="d.attendance[addcol].status === 'present'">
                                                     <p class="text-block"> 
-                                                        {{ d.attendance[addcol].info.intime }} - {{ d.attendance[addcol].info.outtime }}
+                                                        <span v-if="d.attendance[addcol].info.intime !== null && d.attendance[addcol].info.remarks !== 'DSI'">
+                                                            {{ d.attendance[addcol].info.intime }}
+                                                        </span>
+                                                        <span v-else>
+                                                            &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
+                                                        </span>
+                                                         - 
+                                                        <span>
+                                                            {{ d.attendance[addcol].info.outtime }}
+                                                        </span>
                                                     </p>
                                                 </span>
                                                 <span v-else >
                                                     {{ d.attendance[addcol].status }}
                                                 </span>
+                                            </td>
+                                            
+                                            <td v-if="fields.report_type === 'attendance'" v-for="adcolsum in getData.addColumnSummary">
+                                                {{ d.attendance[adcolsum].status }}
                                             </td>
                                         </tr>
                                         <tr v-if="resultData.length === 0">
@@ -463,6 +506,9 @@
                     report_format: 0,
                     report_group:'as_unit_id',
                     year_month: '',
+                    to_date: '',
+                    from_date: '',
+                    date_type: 'month',
                     columns:[{'sl':1,'name':'unit'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'}],
                     department:[],
                     designation:[],
@@ -489,7 +535,8 @@
                 availableColumn:[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':5,'name':'employee_type'},{'sl':6,'name':'gender'},{'sl':7,'name':'phone'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'},{'sl':11,'name':'sub_section'},{'sl':12,'name':'doj'},{'sl':13,'name':'ot_nonot'},{'sl':14,'name':'service_length'},{'sl':15,'name':'grade_name'},{'sl':16,'name':'salary'},{'sl':17,'name':'floor'},{'sl':18,'name':'line'},{'sl':19,'name':'nid'},{'sl':20,'name':'blood_group'},{'sl':21,'name':'shift'},{'sl':22,'name':'last_education'},{'sl':23,'name':'father_name'},{'sl':24,'name':'mother_name'},{'sl':25,'name':'present_address'},{'sl':26,'name':'permanent_address'},{'sl':27,'name':'permanent_district'},{'sl':28,'name':'permanent_upazila'},{'sl':29,'name':'spouse_name'},{'sl':30,'name':'religion'},{'sl':31,'name':'rfid'}],
                 
                 desigCondition:[{'label':'=', 'name':'='},{'label':'<', 'name':'<'},{'label':'>', 'name':'>'},{'label':'<=', 'name':'<='},{'label':'>=', 'name':'>='},{'label':'-', 'name':'To'}],
-                getType:['employee', 'attendance']
+                getType:['employee', 'attendance'],
+                urldata:''
             }
         },
         props:['attributes'],
@@ -625,6 +672,7 @@
                 }, 2000);
 
                 let self = this;
+                self.fields.export = '';
                 self.reportShow = true;
                 self.loader = true;
 
@@ -642,6 +690,7 @@
                             self.resultData = response.data.data;
                             self.loader = false;
                             self.dataCount = self.dataLimit;
+                            self.availableColumnChagne();
                         }, 1000); 
                     }else{
                         $.notify(response.data.message, response.data.type);
@@ -704,6 +753,11 @@
                     this.fields.columns =[{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'}];
                 }
                 
+            },
+            availableColumnChagne(){
+                let self = this;
+                var query = $.param(self.fields);
+                self.urldata = '/hr/reports/employees-report?'+query+'&export=excel';
             }
             
         },
@@ -713,6 +767,8 @@
             this.fields.min_sal = this.attributes.salaryMin;
             this.fields.max_sal = this.attributes.salaryMax;
             this.fields.year_month = this.attributes.yearMonth;
+            this.fields.to_date = this.attributes.date;
+            this.fields.from_date = this.attributes.date;
         }
     }
 </script>

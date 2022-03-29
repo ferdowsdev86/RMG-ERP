@@ -31,6 +31,8 @@ class SalarySheetExport implements FromView, WithHeadingRow
             return view('hr.reports.salary.excel',$fields);
         }elseif($this->page_type == 'summery_report'){
             return view('hr.reports.salary_summery.excel',$fields);
+        }elseif($this->page_type == 'report_builder'){
+            return view('hr.reports.employee.builder_excel',$fields);
         }
 
     }

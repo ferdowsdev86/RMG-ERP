@@ -31,6 +31,7 @@ class ReportBuilderController extends Controller
             $yearMonth = date('Y-m', strtotime('-1 month'));
         }
         $data['yearMonth'] = $yearMonth;
+        $data['date'] = date('Y-m-d');
         $data['months'] = monthly_navbar($data['yearMonth']);
         $data['salaryMin'] = 0;
         $data['salaryMax'] = Benefits::getSalaryRangeMax();
@@ -115,23 +116,13 @@ class ReportBuilderController extends Controller
             $getEmpType = emp_type_by_id();
             
             if(isset($input['designation']) && count($input['designation']) == 1 && isset($input['designation_condition'])){
-                // $designationGrade = $getDesignation[$input['designation'][0]]['grade_id']??'';
-                // if($designationGrade == ''){
-                //     $dGradeSequence = 0;
-                // }else{
-                //     $dGradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
-                // }
+                
                 $dGradeSequence = $getDesignation[$input['designation'][0]]['grade_sequence']??0;
                 $input['designation_sequence'] = $dGradeSequence;
 
                 // 
                 if($input['designation_condition'] == '-' && isset($input['to_designation'])){
-                    // $toDesignationGrade = $getDesignation[$input['to_designation']]['grade_id']??'';
-                    // if($toDesignationGrade == ''){
-                    //     $toDGradeSequence = 0;
-                    // }else{
-                    //     $toDGradeSequence = $getGrade[$toDesignationGrade]->grade_sequence??0;
-                    // }
+                    
                     $toDGradeSequence = $getDesignation[$input['to_designation']]['grade_sequence']??0;
                     $input['to_designation_sequence'] = $toDGradeSequence;
                 }
@@ -259,10 +250,13 @@ class ReportBuilderController extends Controller
             })->values();
             $getData = $this->getEmployeeByFilterAll($input, $getData);
             
+            $urldata = http_build_query($input) . "\n";
+            $input['columns'] = collect($input['columns'])->sortBy('sl');
             $result['data'] = $getData;
             $result['totalEmployees'] = collect($getData)->count();
             $result['totalSalary'] = collect($getData)->sum('salary');
             $result['input'] = $input;
+            $result['url_data'] = url("/hr/reports/employees-report?$urldata&export=excel");
             // $result['format']      = $request->report_group;
             $result['unit']        = $getUnit;
             $result['location']    = $getLocation;
@@ -273,18 +267,22 @@ class ReportBuilderController extends Controller
             $result['section']     = $getSection;
             $result['subSection']  = $getSubSection;
             $result['area']        = $getArea;
+            
+            // $result['columns'] = json_decode($input['columns']);
             if($input['report_type'] == 'attendance'){
                 return $this->getAttendanceReport($result);
             }
 
-            if(isset($request->export)){
-                $filename = 'Employee Report - ';
+            if(isset($input['export']) && $input['export'] == 'excel'){
+
+                $filename = $input['report_type'].' Report - ';
                 $filename .= '.xlsx';
-                return Excel::download(new SalarySheetExport($result, 'summery_report'), $filename);
+                return Excel::download(new SalarySheetExport($result, 'report_builder'), $filename);
             }
             return response()->json($result);
 
         } catch (\Exception $e) {
+            dd($e->getMessage());
             $result['type'] = 'error';
             $result['message'] = $e->getMessage();
             return response()->json($result);
@@ -296,12 +294,19 @@ class ReportBuilderController extends Controller
     {
         try {
             $input = $params['input'];
-            $startDate = date('Y-m-d', strtotime($input['year_month'].'-01'));
-            if($input['year_month'] == date('Y-m')){
-                $endDate = date('Y-m-d');
+            if($input['date_type'] == 'month'){
+                $startDate = date('Y-m-d', strtotime($input['year_month'].'-01'));
+                if($input['year_month'] == date('Y-m')){
+                    $endDate = date('Y-m-d');
+                }else{
+                    $endDate = date('Y-m-t', strtotime($startDate));
+                }
             }else{
-                $endDate = date('Y-m-t', strtotime($startDate));
+                $startDate = $input['from_date'];
+                $endDate = $input['to_date'];
             }
+            $params['start_date'] = $startDate;
+            $params['end_date'] = $endDate;
             
             $startDate = new \DateTime($startDate);
             $endDate = new \DateTime($endDate);
@@ -360,12 +365,20 @@ class ReportBuilderController extends Controller
                 return $q;
             });
 
-            
+            // dd($params['data'][0]);
             foreach($dates as $key => $dt){
                 $additionColumn[] = $dt->format('d');
             }
-            array_push($additionColumn,'total present', 'total absent', 'total late');
-            $params['add_column'] = $additionColumn;
+            // $additionColumn['summary'] = ['total present', 'total absent', 'total late'];
+            
+            $params['addColumnInfo'] = $additionColumn;
+            $params['addColumnSummary'] = ['total present', 'total absent', 'total late'];
+            if(isset($input['export']) && $input['export'] == 'excel'){
+                
+                $filename = $input['report_type'].' Report - ';
+                $filename .= '.xlsx';
+                return Excel::download(new SalarySheetExport($params, 'report_builder'), $filename);
+            }
             return response()->json($params);
         } catch (\Exception $e) {
             $result['type'] = 'error';
@@ -490,7 +503,7 @@ class ReportBuilderController extends Controller
         $getAtt = [];
         foreach ($getUnitTable as $table) {
             $att = DB::table($table)
-                ->select('as_id', 'in_date', 'late_status', DB::raw('DATE_FORMAT(in_time, "%H:%i") as intime'), DB::raw('DATE_FORMAT(out_time, "%H:%i") as outtime'))
+                ->select('as_id', 'in_date', 'late_status', 'remarks', DB::raw('DATE_FORMAT(in_time, "%H:%i") as intime'), DB::raw('DATE_FORMAT(out_time, "%H:%i") as outtime'))
                 ->whereBetween('in_date', [$startDate, $endDate])
                 ->orderBy('in_date')
                 ->get()

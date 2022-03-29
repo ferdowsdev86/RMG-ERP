@@ -180,7 +180,7 @@
                   }
               })
               .then(response => {
-                  console.log(response.data)
+                  // console.log(response.data)
                   this.jobcard = response.data;
                   if(response.data.lock === 1 && this.viewtype === 'edit'){
                     $.notify('This monthly activity close', 'error');

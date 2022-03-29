@@ -6,13 +6,13 @@ use App\Helpers\EmployeeHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Hr\Recruitment\CostMappingController AS CostMappingController;
 use App\Jobs\ProcessUnitWiseSalary;
+use App\Models\Employee;
 use App\Models\Hr\Area;
 use App\Models\Hr\Department;
 use App\Models\Hr\Designation;
 use App\Models\Hr\DesignationUpdateLog;
 use App\Models\Hr\EducationLevel;
 use App\Models\Hr\EmpType;
-use App\Models\Employee;
 use App\Models\Hr\EmployeeBengali;
 use App\Models\Hr\Floor;
 use App\Models\Hr\HrMonthlySalary;
@@ -30,6 +30,7 @@ use App\Models\Hr\Station;
 use App\Models\Hr\Subsection;
 use App\Models\Hr\Unit;
 use App\Models\Hr\promotion;
+use App\Repository\Hr\LeaveRepository;
 use Auth, DB, Validator, Image, Session, ACL, PDF, Response, Cache;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -37,9 +38,13 @@ use Yajra\Datatables\Datatables;
 
 class EmployeeController extends Controller
 {
-    public function __construct()
+    
+    protected $leaveRepository;
+
+    public function __construct(LeaveRepository $leaveRepository)
     {
         ini_set('zlib.output_compression', 1);
+        $this->leaveRepository = $leaveRepository;
     }
 
     public function showEmployeeForm()
@@ -1127,11 +1132,26 @@ class EmployeeController extends Controller
                 ->groupBy('year')
                 ->orderBy('year', 'DESC')
                 ->get();
+            $leaves = collect($leaves)->groupBy('year', true)->map(function($q){
+                return $q->first();
+            })->toArray();
+
+            $getYear = array_keys($leaves);
+            $leaveBalance = '';
+            if(!in_array($year, $getYear)){
+                array_unshift($getYear, $year);
+                $leaveBalance = $this->leaveRepository->getLeaveBalance($info->associate_id, $info->as_doj);
+            }
 
             //Earned Leave Calculation
-
-            $earnedLeaves = get_earned_leave($leaves,$info->as_id,$info->associate_id,$info->as_unit_id);
-
+            // $earnedLeaves = get_earned_leave($leaves,$info->as_id,$info->associate_id,$info->as_unit_id);
+            $earnedLeaves = DB::table('hr_earned_leave')
+                ->select('leave_year', 'carried', 'earned', 'enjoyed', 'paid')   
+                ->where('associate_id', $request->associate_id)
+                ->get();
+            $earnedLeaves = collect($earnedLeaves)->groupBy('leave_year', true)->map(function($q){
+                return $q->first();
+            });
             $records = DB::table('hr_dis_rec AS r')
                 ->select(
                     'r.*',
@@ -1222,7 +1242,9 @@ class EmployeeController extends Controller
                     'status',
                     'per_complete',
                     'roasterShift',
-                    'getAssessment'
+                    'getAssessment',
+                    'getYear',
+                    'leaveBalance'
                 ));
         }
         else

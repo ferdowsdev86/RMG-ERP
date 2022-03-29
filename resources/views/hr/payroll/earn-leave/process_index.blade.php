@@ -33,9 +33,8 @@
             </div>
             <div class="row1">
               @if(count($unitGroup) > 0)
-                @foreach($unitGroup as $key => $getUnitEl)
-                
                 <div class="row justify-content-sm-center">
+                @foreach($unitGroup as $key => $getUnitEl)
                   @foreach($getUnitEl as $el) 
 
                     <div class="col-md-3 pr-0">
@@ -47,12 +46,12 @@
 
                                     <h4 class="card-title">
                                         <a class="bonus_single_rule" data-value="{{ json_encode($el) }}" data-ruleid="{{ $el->id }}" data-headline="Earn Leave - {{ $y }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Process History" style="font-size:16px;">
-                                        {{ $unit[$el->unit_id]['hr_unit_short_name']??''}} Earn Leave - {{ $el->year }}
+                                        {{ $unit[$el->unit_id]['hr_unit_short_name']??'' }} Earn Leave - {{ $el->year }}
                                         </a>
                                     </h4>
                                     <hr>
                                     <div class="card-content">
-                                         @php
+                                        @php
                                             $btn = '';
                                         @endphp
                                         @if($el->status == 1)
@@ -67,6 +66,13 @@
                                                     $icon = '<i class="fa fa-check"></i>';
                                                 @endphp
                                             @endif
+                                        @elseif($el->status == 2)
+                                            @php
+                                                $approvalProcess = collect($el->process)->where('status', 2)->sortByDesc('id')->pluck('comment', 'id')??[];
+                                                
+                                                $statusMsg = $approvalProcess->first();
+                                            @endphp
+                                            <b> &nbsp; &nbsp; -  Rejected for {{ $statusMsg }} </b>
                                         @else
                                             <p><i>Status </i><br></p>
                                             @if(count($el->process) > 0)
@@ -95,15 +101,14 @@
                                         @endif
                                     </div>
                                      
-                                    
                                   </div>
                                </div>
                             </div>
                         </div>
                     </div>
                   @endforeach
-                </div>
                 @endforeach
+                </div>
                 @else
                 <div class="col">
                     <div class="panel w-100">

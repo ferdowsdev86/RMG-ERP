@@ -85,6 +85,7 @@
                                     <td colspan="2" style="">
                                         <br>
                                         <p style="">নামঃ <strong style="color:hotpink;">{{ $list->hr_bn_associate_name }}</strong></p>
+                                        <p style="">সেকশন: <strong style="color:hotpink;">{{ $com['section'][$list->as_section_id]['hr_section_name_bn']??'' }}</strong></p>
                                         <p style="">পদবীঃ <span style="color:hotpink;">{{ $designation[$list->as_designation_id]['hr_designation_name_bn']}}</span></p>
                                         
                                         <p >যোগদানের তারিখঃ <span style="color:hotpink;">{{ Custom::engToBnConvert($list->as_doj) }}</span></p>
@@ -123,6 +124,7 @@
                                         <p style="margin:0;padding:0k">অনুপস্থিত দিবস</p>
                                         <p>ছুটি মঞ্জুর</p>
                                         <p style="border-top:1px solid #999">মোট দেয়</p>
+                                        <p style="">বিলম্ব উপস্থিতি</p>
                                         @if($list->as_ot>0)
                                         <p>মোট অতিরিক্ত দেয় </p>
                                         @endif
@@ -134,6 +136,7 @@
                                         <p style="margin:0;padding:0k">=&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->absent + $list->leave) }}</p>
                                         <p>=&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->leave) }} </p>
                                         <p style="border-top:1px solid #999">=&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->present + $list->holiday + $list->leave)}} দিন</p>
+                                        <p style="">&nbsp;&nbsp;&nbsp;{{ eng_to_bn($list->late_count) }} দিন</p>
                                         @if($list->as_ot>0)
                                         <p>{{ $list->as_ot==1?Custom::engToBnConvert($otHour):Custom::engToBnConvert('00') }} ঘন্টা </p>
                                         @endif
@@ -150,6 +153,9 @@
                                         <p style="border-top:1px solid #999">মোট মজুরি</p>
                                         @if($list->as_ot>0)
                                         <p>অতিরিক্ত কাজের মজুরী হার </p>
+                                        @endif
+                                        @if(isset($salaryIncrement[$list->associate_id]) && $salaryIncrement[$list->associate_id] != null)
+                                           <p><b>বর্ধিত বেতন </b></p>
                                         @endif
                                     </td>
                                     <td style="width: 9%;text-align: right;color:hotpink;">
@@ -172,6 +178,11 @@
                                         @if($list->as_ot>0)
                                         <p > {{ Custom::engToBnConvert($list->ot_rate) }} </p>
                                         @endif
+                                        @if(isset($salaryIncrement[$list->associate_id]) && $salaryIncrement[$list->associate_id] != null)
+                                            <p>
+                                                <b>{{ eng_to_bn($salaryIncrement[$list->associate_id]->increment_amount??'0.00') }}</b>
+                                            </p>
+                                        @endif
                                     </td>
                                     <td style="width: 32%;padding-left: 15px; ">
                                         <p>ভোগ্যপণ্য ক্রয়/অন্যান্য কর্তন</p>
@@ -180,7 +191,11 @@
                                         <p>অতিরিক্ত কাজের মজুরি &nbsp;&nbsp;&nbsp;</p>
                                         <p>হাজিরা বোনাস&nbsp;&nbsp;&nbsp;</p>
                                         <p>প্রোডাকশন বোনাস&nbsp;&nbsp;&nbsp;</p>
-                                        <p>মজুরি সমন্বয়&nbsp;&nbsp;&nbsp;</p>
+                                        <p>মজুরি সমন্বয়&nbsp;&nbsp;&nbsp;
+                                            @if(isset($additionDate[$list->as_id]))
+                                                ( {!! eng_to_bn($additionDate[$list->as_id]->days??'') !!})
+                                            @endif
+                                        </p>
                                         <p>ছুটি সমন্বয়&nbsp;&nbsp;&nbsp;</p>
                                         <p style="border-top:1px solid #999">মোট প্রদেয়&nbsp;&nbsp;&nbsp;</p>
                                     </td>
@@ -204,7 +219,12 @@
                                         <p>&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($ot) }} =/টঃ</p>
                                         <p>&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->attendance_bonus) }} =/টঃ</p>
                                         <p>&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->production_bonus) }} =/টঃ</p>
-                                        <p>&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->salary_add) }} =/টঃ</p>
+                                        <p>&nbsp;&nbsp;&nbsp;
+                                            @php
+                                                $saAdjustAmount = $list->salary_add + $list->additional_amount;
+                                            @endphp
+                                            {{ Custom::engToBnConvert($saAdjustAmount) }}
+                                             =/টঃ</p>
                                         <p>&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->leave_adjust) }} =/টঃ</p>
                                         <p style="border-top:1px solid #999">&nbsp;&nbsp;&nbsp; {{ Custom::engToBnConvert(bn_money($list->total_payable)) }}=/টঃ</p>
                                     </td>

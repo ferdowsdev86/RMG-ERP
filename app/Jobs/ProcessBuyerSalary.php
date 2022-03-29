@@ -149,7 +149,7 @@ class ProcessBuyerSalary implements ShouldQueue
                         }
 
                         // remove att doj previous record
-                        $monthStart = $this->year.'-'.$this->month.'-01';
+                        $monthStart = $this->year . '-'.$this->month.'-01';
                         if($getEmployee->as_doj > date('Y-m-d', strtotime($monthStart))){
                             DB::table($this->attTable)
                                 ->where('as_id', $getEmployee->as_id)
@@ -195,6 +195,24 @@ class ProcessBuyerSalary implements ShouldQueue
                             $ot_hour = $diffExplode[0]+$minutes;
                         }
 
+                        $addiAtt = DB::table($this->attTable)
+                            ->select('additional_flag')
+                            ->where('in_date', '>=', $start_date)
+                            ->where('in_date', '<=', $end_date)
+                            ->where('as_id', $as_id)
+                            ->where('additional_flag', '>', 0)
+                            ->pluck('additional_flag');
+                        $additionAmount = 0;
+                        $perDGross = ($monthlySalary->gross/date('t', strtotime($yearMonth.'-01')));
+                        foreach ($addiAtt as $value) {
+                            if($value == 2){
+                                $additionAmount += ($perDGross *2);
+                            }elseif($value == 1){
+                                $additionAmount += $perDGross;
+                            }
+                        }
+
+
                         $adv_deduct = 0;
                         $cg_deduct = 0;
                         $food_deduct = 0;
@@ -205,6 +223,7 @@ class ProcessBuyerSalary implements ShouldQueue
                         $productionBonus = 0;
 
                         $getAddDeduct = DB::table('hr_salary_add_deduct')
+                            ->select('associate_id', 'advp_deduct', 'cg_deduct', 'food_deduct', 'others_deduct', 'salary_add', 'bonus_add')
                             ->where('associate_id', $getEmployee->associate_id)
                             ->where('month', '=', $this->month)
                             ->where('year', '=', $this->year)
@@ -262,10 +281,10 @@ class ProcessBuyerSalary implements ShouldQueue
                                     $attBonus = $monthlySalary->attendance_bonus;
                                 }else{
                                     $getLastMonthSalary = DB::table($this->salaryTable)
-                                                        ->where('as_id', $as_id)
-                                                        ->where('month', $l_month)
-                                                        ->where('year', $l_year)
-                                                        ->first();
+                                                ->where('as_id', $as_id)
+                                                ->where('month', $l_month)
+                                                ->where('year', $l_year)
+                                                ->first();
 
                                     if (($getLastMonthSalary != null) && ($getLastMonthSalary->attendance_bonus > 0)) {
                                         if(isset($getBonusRule->second_month)) {
@@ -298,7 +317,7 @@ class ProcessBuyerSalary implements ShouldQueue
 
                         $partialAmount = $monthlySalary->partial_amount??0;
                         
-                        $totalPayable = ceil((float)($salaryPayable + $ot + $salary_add + $bonus_add + $attBonus + $productionBonus + $monthlySalary->leave_adjust - $partialAmount));
+                        $totalPayable = ceil((float)($salaryPayable + $ot + $salary_add + $bonus_add + $attBonus + $productionBonus + $additionAmount + $monthlySalary->leave_adjust - $partialAmount));
 
                         $tds = $monthlySalary->tds??0;
                         if($monthlySalary->pay_status == 1){
@@ -326,11 +345,12 @@ class ProcessBuyerSalary implements ShouldQueue
 
 
                         $getSalary = DB::table($this->salaryTable)
-                                        ->where([
-                                            'as_id' => $as_id,
-                                            'month' => $this->month,
-                                            'year'  => $this->year
-                                        ])->first();
+                                ->select('id', 'as_id')
+                                ->where([
+                                    'as_id' => $as_id,
+                                    'month' => $this->month,
+                                    'year'  => $this->year
+                                ])->first();
 
                         $salary = [
                             'gross' => $monthlySalary->gross,
@@ -360,6 +380,7 @@ class ProcessBuyerSalary implements ShouldQueue
                             'stamp' => $monthlySalary->stamp,
                             'salary_payable' => $salaryPayable,
                             'partial_amount' => $partialAmount,
+                            'additional_amount' => $additionAmount,
                             'total_payable' => $totalPayable,
                             'cash_payable' => $cashPayable,
                             'bank_payable' => $bankPayable,

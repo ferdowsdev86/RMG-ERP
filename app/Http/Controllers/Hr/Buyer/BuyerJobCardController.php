@@ -44,6 +44,9 @@ class BuyerJobCardController extends Controller
 
         	$empdojMonth = date('Y-m', strtotime($employee->as_doj));
 
+            if(date('Y-m', strtotime($start_date)) == date('Y-m')){
+                $plusend = Carbon::now()->addDay()->toDateString();
+            }
             if($employee->as_status_date){
                 $statusMonth = date('Y-m', strtotime($employee->as_status_date));
                 if($statusMonth == $month){
@@ -55,7 +58,8 @@ class BuyerJobCardController extends Controller
 
                 }
             }
-
+            
+            $plusend = Carbon::parse($end_date)->addDay()->toDateString();
             if($empdojMonth == $month){
             	$start_date = $employee->as_doj;
             }
@@ -95,11 +99,6 @@ class BuyerJobCardController extends Controller
     			->get()->keyBy('in_date');
 
         	$attdata = [];
-
-        	$plusend = Carbon::parse($end_date)->addDay()->toDateString();
-            if(date('Y-m', strtotime($start_date)) == date('Y-m')){
-                $plusend = Carbon::now()->addDay()->toDateString();
-            }
             
         	$period = new \DatePeriod(
     		     new \DateTime($start_date),
@@ -155,6 +154,7 @@ class BuyerJobCardController extends Controller
                     $sum['a'] = 0;
                 }
             }
+
             $getShift = $this->shiftRepository->getMonthlyShiftPropertiesByEmployee($associate, date('Y-m', strtotime($month)));
             
         	$jobcardview =  view('hr.buyer.front.buyer_job_card', 

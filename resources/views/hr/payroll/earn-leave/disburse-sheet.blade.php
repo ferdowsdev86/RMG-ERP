@@ -16,7 +16,6 @@
         $elYear = eng_to_bn($input['year']);
         $year = date('Y', strtotime($input['year'].'-01-01'));
         $preYear = date('Y', strtotime('-1 year', strtotime($year.'-01-01')));
-        $totalPayable = 0;
         $sl = 0;
     @endphp
 
@@ -30,6 +29,9 @@
                 <table class="table" style="width:100%;border-bottom:1px solid #ccc;margin-bottom:0;font-size:12px;color:lightseagreen;text-align:left" cellpadding="5">
                     <tr>
                         <td style="width:30%">
+                            <p style="margin:0;padding: 0"><strong>বিতরণ তারিখ: </strong>
+                                {{ eng_to_bn(date('d-m-Y', strtotime($disburseDate))) }}
+                            </p>
                             <p style="margin:0;padding: 0"><strong>লোকেশনঃ </strong>
                                 {{ $location[$l]['hr_location_name']??'' }}
                             </p>
@@ -95,16 +97,17 @@
                 <table class="table" style="width:100%;border:1px solid #ccc; font-size:12px !important; color: #2A86FF"  cellpadding="2" cellspacing="0" border="1" align="center"> 
                     <thead>
                         <tr style="color:hotpink">
-                            <th style="color:lightseagreen">ক্রমিক নং</th>
-                            <th width="180" style="width: 225px;">কর্মী/কর্মচারীদের বিস্তারিত</th>
-                            <th>আই ডি নং, বিভাগ/উপ বিভাগ </th>
-                            <th>মাসিক বেতন/মজুরী</th>
-                            <th width="100">অর্জিত ছুটি (দিন)</th>
-                            <th width="100">ভোগকৃত ছুটির পরিমাণ (দিন) </th>
-                            <th width="100">অবশিষ্ট ছুটির পরিমাণ (দিন)</th>
-                            <th width="100">প্র্রদের ছুটির পরিমাণ (দিন)</th>
-                            <th>প্র্রাপ্ত টাকার পরিমাণ </th>
-                            <th width="80">দস্তখত</th>
+                            <th width="40" style="width: 40px;" style="color:lightseagreen">ক্রমিক নং</th>
+                            <th width="180" style="width: 120px;">কর্মী/কর্মচারীদের <br> বিস্তারিত</th>
+                            
+                            <th width="80" style="width: 80px;">মাসিক বেতন/মজুরী</th>
+                            <th width="120" style="width: 120px;">অর্জিত ছুটি (দিন)</th>
+                            <th width="80" style="width: 80px;">ভোগকৃত ছুটির পরিমাণ (দিন) </th>
+                            <th width="70" style="width: 70px;">অবশিষ্ট ছুটির পরিমাণ (দিন)</th>
+                            <th width="80" style="width: 80px;">প্রদেয় ছুটির পরিমাণ (দিন)</th>
+                            <th width="50" style="width: 50px;">স্ট্যাম্প বাবদ </th>
+                            <th width="120" style="width: 120px;">প্রাপ্ত টাকার পরিমাণ </th>
+                            <th width="100" style="width: 100px;">দস্তখত</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -116,42 +119,20 @@
                                 @endphp
                                 <td style="text-align: center;">{{ eng_to_bn($sl) }}</td>
                                 <td>
+                                    <p style="font-size:12px;margin:0;padding:0;color:blueviolet;line-height:18px;">
+                                        {{ $emp->associate_id }}
+                                    </p>
                                     <p style="margin:0;padding:0;">{{ $empBanglaName }}</p>
                                     <p style="margin:0;padding:0;">{{ !empty($emp->as_doj)?(eng_to_bn(date('d-m-Y', strtotime($emp->as_doj)))):'' }}</p>
                                     <p style="margin:0;padding:0;">
                                         {{$designation[$emp->as_designation_id]['hr_designation_name_bn']}}
-                                        {{-- @if($emp->ot_status == 0)
-                                        - {{ $getSection[$emp->as_section_id]['hr_section_name_bn']??''}}
-                                        @endif  --}}
                                     </p>
-                                    {{-- <p style="margin:0;padding:0;color:hotpink">মূল বেতন+বাড়ি ভাড়া+চিকিৎসা+যাতায়াত+খাদ্য </p>
-                                    <p style="margin:0;padding:0;">
-                                        {{ eng_to_bn($emp->basic.'+'.$emp->house.'+'.$emp->medical.'+'.$emp->transport.'+'.$emp->food) }}
-                                    </p>
-                                    <p style="margin:0;padding:0;color:hotpink">
-                                       {{ $elYear}}
-                                    </p> --}}
-                                </td>
-                                <td>
-                                    <p style="font-size:14px;margin:0;padding:0;color:blueviolet">
-                                        {{ $emp->associate_id }}
-                                    </p>
-                                    {{-- পূর্বের আইডিঃ  --}}
-                                    {{-- <p style="font-size:11px;margin:0;padding:0;color:blueviolet">
-                                        {{ $emp->as_oracle_code }}
-                                    </p> --}}
-                                    <p style="margin:0;padding:0;">
-                                        {{$department[$emp->as_department_id]['hr_department_name_bn'] ?? ''}} / 
+                                    <p style="margin:0;padding:0;line-height:18px;">
+                                        {{-- {{$department[$emp->as_department_id]['hr_department_name_bn'] ?? ''}} / 
+                                        <br> --}}
                                         {{ $section[$emp->as_section_id]['hr_section_name_bn']??''}}
-                                        {{-- @if($emp->ot_status == 0)
-                                        - {{ $getSection[$emp->as_section_id]['hr_section_name_bn']??''}}
-                                        @endif  --}}
                                     </p>
-                                    {{-- @if(isset($designation[$emp->as_designation_id]))
-                                        @if($designation[$emp->as_designation_id]['hr_designation_grade'] > 0 || $designation[$emp->as_designation_id]['hr_designation_grade'] != null)
-                                        <p style="margin:0;padding:0">গ্রেডঃ {{ eng_to_bn($designation[$emp->as_designation_id]['hr_designation_grade'])}}</p>
-                                        @endif
-                                    @endif --}}
+
                                 </td>
                                 <td>
                                     <p style="margin:0;padding:0;text-align: center;">
@@ -187,27 +168,28 @@
                                         {{ eng_to_bn($emp->enjoy) }}
                                     </p>
                                 </td>
-
-                                
+                                @php
+                                    $totalDays = $emp->total_day;
+                                    $total2Days = $totalDays*2;
+                                    $day = explode('.', $totalDays);
+                                    $payDay = $day[0];
+                                @endphp
                                 <td>
                                     <p style="margin:0;padding:0;text-align: center;">
-                                        {{ eng_to_bn($emp->total_day*2) }}
+                                        {{ eng_to_bn(number_format(($emp->total_day*2), 3,'.', ',')) }}
                                     </p>
                                 </td>
                                 <td style="text-align: center;">
-                                    
-                                    {{ eng_to_bn($emp->total_day) }}
-                                    
+                                    {{ eng_to_bn(number_format($emp->total_day, 3,'.', ',')) }}
+                                </td>
+                                
+                                <td style="text-align: center;">
+                                    {{ eng_to_bn($emp->stamp) }}
                                 </td>
                                 <td style="text-align: center;">
-                                    @php
-                                        $totalPayable += $emp->total_payable;
-                                    @endphp
                                     {{ eng_to_bn(bn_money($emp->total_payable)) }}
-                                    
                                 </td>
                                 <td></td>
-                                
                                 
                             </tr>
                             
@@ -235,17 +217,17 @@
             <tr>
                 <td style="width:25%">
                     <p style="margin:0;padding: 0"><strong>মোট কর্মী/কর্মচারীঃ </strong>
-                        {{ eng_to_bn(bn_money($sum->totalEmployees)) }}
+                        {{ eng_to_bn(bn_money($sum->totalEmployees??0)) }}
                     </p>
                     <p style="margin:0;padding: 0"><strong>স্ট্যাম্প বাবদঃ </strong>
-                        {{ eng_to_bn(bn_money($sum->totalStamp)) }}
+                        {{ eng_to_bn(bn_money($sum->totalStamp??0)) }}
                     </p>
                     
                 </td>
                 
                 <td style="width:25%; text-align:right;">
                     <p style="margin:0;padding: 0"><strong>সর্বমোট টাকার পরিমানঃ </strong>
-                        {{ eng_to_bn(bn_money($sum->totalSalary - $sum->totalStamp)) }}
+                        {{ eng_to_bn(bn_money($sum->totalEl??0)) }}
                     </p>
                 </td>
                 

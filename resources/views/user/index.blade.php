@@ -173,6 +173,20 @@
                             <section id="features">
                               <div class="container-fluid p-0">
                                   <div class="row">
+                                    @if($user->can('Salary Report'))
+                                      <div class="col-md-4 pr-0">
+                                        <a href="{{ url('hr/employee-search') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i iq-bg-success">
+                                                <i class="las la-users-cog"></i>
+                                              </div>
+                                              <div class="feature-icon">
+                                                  <h5>Employee Search</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                      @endif
                                     @if($user->can('Attendance Summary Report'))
                                     <div class="col-md-4 pr-0">
                                         <a href="{{ url('hr/reports/attendance_summary_report') }}">

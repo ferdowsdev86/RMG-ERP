@@ -43,6 +43,10 @@
                                     {{ Form::select('unit', $unitList, null, ['placeholder'=>'Select Unit','id'=>'unit_shift', 'class'=> 'form-control', 'required'=> 'required']) }} 
                                     <label  for="unit">Unit </label>
                                 </div>
+                                <div class="form-group has-float-label select-search-group">
+                                    {{ Form::select('location', $locationList, null, ['placeholder'=>'Select location','id'=>'location', 'class'=> 'form-control filter', 'required'=> 'required']) }} 
+                                    <label  for="location">Location </label>
+                                </div>
                                 <div class="form-group has-required has-float-label select-search-group">
                                     {{ Form::select('area', $areaList, null, ['placeholder'=>'Select Area','id'=>'area_shift', 'class'=> 'form-control filter', 'disabled']) }} 
                                     <label  for="area">Area </label>
@@ -189,6 +193,7 @@ $(document).ready(function(){
     var userFilter 	= $("#user_filter");
     var emp_type 	= $("select[name=emp_type]");
     var unit     	= $("select[name=unit]");
+    var location    = $("select[name=location]");
     var otnonot     = $("select[name=otnonot]");
     var shift    	= $("select[name=shift_id]");
     var section  	= $("select[name=section]"); 
@@ -207,6 +212,7 @@ $(document).ready(function(){
                 data: {
                     emp_type: emp_type.val(),
                     unit    : unit.val(),
+                    location : location.val(),
                     otnonot    : otnonot.val(),
                     shift   : shift.val(),
                     section : section.val(),

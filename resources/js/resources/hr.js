@@ -3,6 +3,7 @@ window.Vue = require('vue');
 // Vue.component('bar-chart', require('./../components/Hr/BarChart.vue').default);
 // report
 Vue.component('cross-analysis', require('./../components/Hr/cross_analysis/Index.vue').default);
+Vue.component('hr-adv-report', require('./../components/Hr/reports/Index.vue').default);
 
 
 Vue.component('job-card', require('./../components/Hr/job_card/Index.vue').default);

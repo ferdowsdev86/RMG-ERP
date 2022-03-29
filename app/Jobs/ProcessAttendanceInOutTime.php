@@ -75,48 +75,24 @@ class ProcessAttendanceInOutTime implements ShouldQueue
             $cOut = strtotime(date("H:i", strtotime($getEmpAtt->out_time)));
             // -----
             $unitId = $getEmployee->as_unit_id;
-                        
-            $day_of_date = date('j', strtotime($getEmpAtt->in_time));
-            $day_num = "day_".$day_of_date;
-            $shift= DB::table("hr_shift_roaster")
-            ->where('shift_roaster_month', $month)
-            ->where('shift_roaster_year', $year)
-            ->where("shift_roaster_user_id", $getEmployee->as_id)
-            ->select([
-                $day_num,
-                'hr_shift.hr_shift_id',
-                'hr_shift.hr_shift_start_time',
-                'hr_shift.hr_shift_end_time',
-                'hr_shift.hr_shift_break_time',
-                'hr_shift.hr_shift_night_flag',
-                'hr_shift.hr_shift_name',
-                'hr_shift.bill_eligible'
-            ])
-            ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
-                $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
-                $q->where('hr_shift.hr_shift_unit_id', $unitId);
-            })
-            ->orderBy('hr_shift.hr_shift_id', 'desc')
-            ->first();
+
+            $getShift = $shiftRepository->getEmployeeShiftByDate($getEmployee->associate_id, $getEmpAtt->in_date);
+
+            $shift = $getShift->time;
+            $shiftName    = $shift->hr_shift_name;
             
-            if(!empty($shift) && $shift->$day_num != null){
-                $cShifStartTime = strtotime(date("H:i", strtotime($shift->hr_shift_start_time)));
-                $cShifStart = $shift->hr_shift_start_time;
-                $cShifEnd = $shift->hr_shift_end_time;
-                $cBreak = $shift->hr_shift_break_time;
-                $nightFlag = $shift->hr_shift_night_flag;
-                $shiftName = $shift->hr_shift_name;
-                $billEligible = $shift->bill_eligible;
-            }
-            else{
-                $cShifStartTime = strtotime(date("H:i", strtotime($getEmployee->shift['hr_shift_start_time'])));
-                $cShifStart = $getEmployee->shift['hr_shift_start_time'];
-                $cShifEnd = $getEmployee->shift['hr_shift_end_time'];
-                $cBreak = $getEmployee->shift['hr_shift_break_time'];
-                $nightFlag = $getEmployee->shift['hr_shift_night_flag'];
-                $shiftName = $getEmployee->as_shift_id;
-                $billEligible = $getEmployee->shift['bill_eligible'];
-            }
+            $shiftStart   = $shift->hr_shift_start_time;
+            $shiftEnd     = $shift->hr_shift_end_time;
+            $shiftBreak   = $shift->hr_shift_break_time;
+            $nightFlag    = $shift->hr_shift_night_flag;
+            $billEligible = '';
+            $punch_date = $getEmpAtt->in_date;
+
+            $shiftStartHour = Carbon::createFromFormat('Y-m-d H:i:s', $punch_date." ".$shiftStart);
+            // $shiftEndHour = Carbon::createFromFormat('Y-m-d H:i:s', $punch_date." ".$shiftEnd);
+            // $cShifStart = strtotime(date("H:i", strtotime($shiftStart)));
+            // $cShifEnd = strtotime(date("H:i", strtotime($shiftEnd)));
+            // $cBreak = $shiftBreak*60;
 
             //late count
             $getLateCount = HrLateCount::getUnitShiftIdWiseCheckExists($getEmployee->as_unit_id, $shiftName);
@@ -129,11 +105,13 @@ class ProcessAttendanceInOutTime implements ShouldQueue
             }else{
                 $lateTime = 2;
             }
-            $inTime = ($cShifStartTime+($lateTime * 60));
-
+            
+            $addMin = '+'.$lateTime.' minute';
+            $cInTime = strtotime(date('Y-m-d H:i:s', strtotime($getEmpAtt->in_time)));
+            $inTime = strtotime(date('Y-m-d H:i:s', strtotime($addMin, strtotime($shiftStartHour))));
             if($dayStatus == 'OT'){
                 $late = 0;
-            }else if($cIn > $inTime  || $getEmpAtt->remarks == 'DSI'){
+            }else if($cInTime > $inTime  || $getEmpAtt->remarks == 'DSI'){
                 $late = 1;
             }else{
                 $late = 0;
@@ -143,9 +121,6 @@ class ProcessAttendanceInOutTime implements ShouldQueue
             if(!empty($cOut))
             {
                 if($getEmployee->as_ot == 1 && $getEmpAtt->remarks != 'DSI'){
-                    // $otHour = EmployeeHelper::daliyOTCalculation($getEmpAtt->in_time, $getEmpAtt->out_time, $cShifStart, $cShifEnd, $cBreak, $nightFlag, $getEmployee->associate_id, $getEmployee->shift_roaster_status, $getEmployee->as_unit_id);
-
-                    $getShift = $shiftRepository->getEmployeeShiftByDate($getEmployee->associate_id, $getEmpAtt->in_date);
 
                     $punch = (object)$getEmpAtt;
                     $otHour = $overtimeRepository->calculateOvertime($punch, $getEmployee, $getShift);

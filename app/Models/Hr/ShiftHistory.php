@@ -2,8 +2,9 @@
 
 namespace App\Models\Hr;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Hr\Shift;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
 
 class ShiftHistory extends Model
 {
@@ -11,12 +12,17 @@ class ShiftHistory extends Model
 	protected $primaryKey = 'id';
     protected $guarded = [];
 
-    protected $appends = ['hr_shift_out_time','has_default_value', 'hr_shift_night_flag', 'intime_range'];
+    protected $appends = ['hr_shift_name', 'hr_shift_out_time','has_default_value', 'hr_shift_night_flag', 'intime_range'];
 
     protected $dates = [
         'created_at', 'updated_at'
     ];
 
+
+    public function getHrShiftNameAttribute()
+    {
+        return $this->shift->hr_shift_name;
+    }
 
     public function getHrShiftOutTimeAttribute()
     {
@@ -31,5 +37,15 @@ class ShiftHistory extends Model
     public function getHrShiftNightFlagAttribute()
     {
         return ($this->hr_shift_start_time > $this->hr_shift_end_time)?1:0;
+    }
+
+    public function getIntimeRangeAttribute()
+    {
+        return $this->shift->intime_range;
+    }
+
+    public function shift()
+    {
+        return $this->hasOne(Shift::class, 'hr_shift_id', 'hr_shift_id');
     }
 }

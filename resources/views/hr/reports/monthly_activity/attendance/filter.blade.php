@@ -115,6 +115,8 @@
                                    <th>Late</th>
                                    <th>OT Hour</th>
                                    <th>Total Day</th>
+                                   <th>Unit</th>
+                                   <th>Location</th>
                                 </tr>
                              </thead>
                           </table>
@@ -177,8 +179,8 @@ $(document).ready(function () {
   let searchable = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
   let selectable = [];
   let dropdownList = {};
-  let exportColName = ['Sl.', 'ID', 'Name', 'Designation', 'Department', 'Section', 'Line', 'OT/Non-OT', 'Present', 'Absent', 'Leave', 'Holiday', 'Late', 'OT Hour', 'Total Day'];
-  let exportCol = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,14];
+  let exportColName = ['Sl.', 'ID', 'Name', 'Designation', 'Department', 'Section', 'Line', 'OT/Non-OT', 'Present', 'Absent', 'Leave', 'Holiday', 'Late', 'OT Hour', 'Total Day', 'Unit', 'Location'];
+  let exportCol = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,14,15,16];
   var dTable = $('#dataTables').DataTable({
 
       order: [], //reset auto order
@@ -381,6 +383,14 @@ $(document).ready(function () {
           {
               data: 'total_day',
               name: 'total_day'
+          },
+          {
+              data: 'unit',
+              name: 'unit'
+          },
+          {
+              data: 'location',
+              name: 'location'
           }
 
       ],

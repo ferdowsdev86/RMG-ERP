@@ -90,13 +90,14 @@ class ApprovalController extends Controller
 
                 $unitId = unit_authorization_by_id()->pluck('hr_unit_id');
                 $elData = EarnLeaveProcess::getStatusWiseElProcess();
-                $data['getYear'] = collect($elData)->pluck('year')->sortBy('year')->all();
+                $data['getYear'] = collect($elData)->groupBy('year', true)->sortBy('year')->keys('year')->all();
                 if(isset($request->year)){
                     $year = $request->year;
                 }else{
                     $year = end($data['getYear']);
                 }
                 $elData = collect($elData)->where('year', $year);
+
                 $data['year'] = $year;
                 // $elData = collect($elData)->map(function($q){
                 //     if(count($q->process) > 0){

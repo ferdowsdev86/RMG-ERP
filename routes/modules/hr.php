@@ -531,11 +531,15 @@ Route::post('hr/payroll/earn-leave-process', 'Hr\Payroll\EarnleavePaymentControl
 Route::post('hr/payroll/earn-leave-generate-process', 'Hr\Payroll\EarnleavePaymentController@generate');
 // approval
 Route::get('hr/operation/earn-leave-sheet-for-approval/{id}', 'Hr\Payroll\EarnleavePaymentController@approval');
+Route::post('hr/operation/earn-leave-approval-process', 'Hr\Payroll\EarnleavePaymentController@approvalProcess');
 // disburse
 Route::get('hr/payroll/earn-leave-disburse', 'Hr\Payroll\EarnleavePaymentController@disburse');
 Route::get('hr/payroll/earn-leave-disburse-sheet', 'Hr\Payroll\EarnleavePaymentController@disburseSheet');
 // report 
 Route::get('hr/payroll/earn-leave-report','Hr\Payroll\EarnleavePaymentController@report');
+
+Route::get('hr/reports/earn-leave', 'Hr\Payroll\EarnleavePaymentController@elIndex');
+Route::get('hr/reports/earn-leave-report', 'Hr\Payroll\EarnleavePaymentController@elReport');
 
 //---------Hr/ Payroll-----------//
 Route::get('hr/payroll/bank-sheet', 'Hr\Payroll\BankSheetController@index');
@@ -598,6 +602,7 @@ Route::post('hr/payroll/increment-action', 'Hr\Payroll\IncrementController@incre
 
 Route::get('hr/payroll/increment-process', 'Hr\Payroll\IncrementController@process');
 Route::get('hr/payroll/increment-on-process', 'Hr\Payroll\IncrementController@viewOnApproval');
+Route::get('hr/payroll/increment-on-process-delete/{id}', 'Hr\Payroll\IncrementController@deleteOnApproval');
 
 Route::get('hr/payroll/increment-approval', 'Hr\Payroll\IncrementController@approval')->middleware(['permission:Increment Approval|Increment Process']);
 Route::post('hr/payroll/increment/get-approval-data','Hr\Payroll\IncrementController@getApprovalData');
@@ -1225,6 +1230,13 @@ Route::get('hr/reports/salary-report', 'Hr\Reports\SalaryReportController@report
 Route::get('hr/reports/salary-summary', 'Hr\Reports\SalaryReportController@summeryIndex');
 Route::get('hr/reports/salary-summary-report', 'Hr\Reports\SalaryReportController@summeryReport');
 
+// report builder summery
+Route::get('hr/employee-search', 'Hr\Reports\ReportBuilderController@index');
+Route::get('hr/reports/builder', 'Hr\Reports\ReportBuilderController@index');
+Route::get('hr/reports/get-section-by-multi-department', 'Hr\Reports\ReportBuilderController@getSection');
+Route::get('/hr/reports/get-designation-by-multi-emptype', 'Hr\Reports\ReportBuilderController@getDesignation');
+Route::get('hr/reports/employees-report', 'Hr\Reports\ReportBuilderController@empReport');
+
 // salary data-table
 Route::get('hr/reports/monthly-attendance-activity-data', 'Hr\Reports\SalaryReportController@salaryDataTable');
 
@@ -1569,18 +1581,18 @@ Route::post('hr/ess/medical_incident_update', 'Hr\Ess\MedicalIncidentController@
 Route::get('hr/employee/medical_incident_list', 'Hr\Ess\MedicalIncidentController@medicalIncidentList');
 Route::post('hr/ess/medical_incident_data', 'Hr\Ess\MedicalIncidentController@medicalIncidentData');
 
-// aminul route create strat
-	Route::get('hr/reports/date-wise-employee', 'Hr\Reports\DateWiseEmployeeController@index');
-	Route::get('hr/reports/date-wiseloaddata', 'Hr\Reports\DateWiseEmployeeController@showfilterdata');
-	Route::get('hr/reports/data-annalysis', 'Hr\Reports\DataAnnalysisController@index');
-	Route::get('hr/reports/data-annalysisloaddata', 'Hr\Reports\DataAnnalysisController@showfilterdata');
-	Route::get('hr/reports/sub_section_callll', 'Hr\Reports\DataAnnalysisController@sub_section_call1');
+//  route create strat
+Route::get('hr/reports/date-wise-employee', 'Hr\Reports\DateWiseEmployeeController@index');
+Route::get('hr/reports/date-wiseloaddata', 'Hr\Reports\DateWiseEmployeeController@showfilterdata');
+Route::get('hr/reports/data-annalysis', 'Hr\Reports\DataAnnalysisController@index');
+Route::get('hr/reports/data-annalysisloaddata', 'Hr\Reports\DataAnnalysisController@showfilterdata');
+Route::get('hr/reports/sub_section_callll', 'Hr\Reports\DataAnnalysisController@sub_section_call1');
 
-	Route::get('hr/reports/management-in-out', 'Hr\Reports\DailyActivityReportController@managementinoutindex');
+Route::get('hr/reports/management-in-out', 'Hr\Reports\DailyActivityReportController@managementinoutindex');
 
-	Route::get('hr/reports/management-in-out-getdata', 'Hr\Reports\DailyActivityReportController@managementinoutgetdata');
+Route::get('hr/reports/management-in-out-getdata', 'Hr\Reports\DailyActivityReportController@managementinoutgetdata');
 
-	Route::get('hr/reports/getSectionListByDepartmentID','Hr\Reports\DailyActivityReportController@getSectionListByDepartmentID');
+Route::get('hr/reports/getSectionListByDepartmentID','Hr\Reports\DailyActivityReportController@getSectionListByDepartmentID');
 
 Route::get('hr/operation/partial-salary-sheet', 'Hr\Reports\PartialSalarySheetController@index');
 Route::post('hr/operation/partial-salary-create', 'Hr\Reports\PartialSalarySheetController@create');
@@ -1623,7 +1635,7 @@ Route::get('hr/recruitment/employee/bangla_employee_data', 'Hr\Recruitment\Emplo
 
 
 
-// aminul route create end
+//  route create end
 
 
 
@@ -1801,4 +1813,14 @@ Route::get('hr/preview/partial-salary', 'Hr\Reports\SalaryReportController@previ
 // approval process
 Route::resource('hr/administrator/approval-process', 'ApprovalProcessController');
 Route::get('hr/administrator/approval-process-list', 'ApprovalProcessController@list');
+
+// extra
+Route::get('hr/command-opinion', 'Hr\AnalyticsController@opinion');
+
+// rectify process
+Route::group(['prefix' => 'hr/operation', 'namespace' => 'Hr\Operation'], function(){
+	Route::get('/support-process', 'SupportController@index');
+	Route::get('/support-process/{type}', 'SupportController@typeWise');
+	Route::post('/support-process', 'SupportController@process');
+});
 

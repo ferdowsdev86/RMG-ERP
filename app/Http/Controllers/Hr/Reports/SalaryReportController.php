@@ -91,11 +91,14 @@ class SalaryReportController extends Controller
     public function salaryDataTable(Request $request)
     {
         $data = $this->processSalary($request);
+
         $designation = designation_by_id();
         $department = department_by_id();
         $section = section_by_id();
         $subSection = subSection_by_id();
         $line = line_by_id();
+        $unit = unit_by_id();
+        $location = location_by_id();
         return Datatables::of($data)
             ->addIndexColumn()
             ->addColumn('pic', function($data){
@@ -133,7 +136,13 @@ class SalaryReportController extends Controller
             ->addColumn('total_day', function($data){
                 return ($data->present + $data->holiday + $data->leave);
             })
-            ->rawColumns(['DT_RowIndex', 'pic', 'associate_id', 'as_name', 'hr_designation_name', 'hr_department_name','hr_line_name', 'ot_status', 'present', 'absent', 'leave', 'holiday', 'ot_hour', 'total_day'])
+            ->addColumn('unit', function($data) use ($unit){
+                return $unit[$data->as_unit_id]['hr_unit_short_name']??'';
+            })
+            ->addColumn('location', function($data) use ($location){
+                return $location[$data->as_location]['hr_location_short_name']??'';
+            })
+            ->rawColumns(['DT_RowIndex', 'pic', 'associate_id', 'as_name', 'hr_designation_name', 'hr_department_name','hr_line_name', 'ot_status', 'present', 'absent', 'leave', 'holiday', 'ot_hour', 'total_day', 'unit', 'location'])
             ->make(true);
     }
 
@@ -497,4 +506,5 @@ class SalaryReportController extends Controller
             return response(['type'=>'error', 'msg' => $e->getMessage()]);
         }
     }
+
 }

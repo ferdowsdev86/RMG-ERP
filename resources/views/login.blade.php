@@ -59,7 +59,7 @@
                                 </a>
                                 <div class="form-group">
                                     <label for="email">Email address</label>
-                                    <input name="email" type="email" class="form-control mb-0 @error('email') is-invalid @enderror" id="email" value="{{ old('email') }}" placeholder="Enter email" autofocus="autofocus">
+                                    <input name="email" type="email" class="form-control mb-0 @error('email') is-invalid @enderror" id="email" value="{{ old('email') }}" placeholder="Enter email" autofocus="autofocus" autocomplete="off">
                                     @error('email')
                                       <span class="invalid-feedback" role="alert">
                                           <strong>{{ $message }}</strong>
@@ -69,7 +69,7 @@
                                 <div class="form-group">
                                     <label for="password">Password</label>
                                     {{-- <a href="{{ route('password.request') }}" class="float-right">Forgot password?</a> --}}
-                                    <input name="password" type="password" class="form-control mb-0 @error('password') is-invalid @enderror" id="password" placeholder="Password" value="{{ old('password') }}">
+                                    <input name="password" type="password" class="form-control mb-0 @error('password') is-invalid @enderror" id="password" placeholder="Password" value="{{ old('password') }}" autocomplete="off">
                                     @error('password')
                                       <span class="invalid-feedback" role="alert">
                                           <strong>{{ $message }}</strong>

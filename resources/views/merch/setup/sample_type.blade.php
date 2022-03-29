@@ -57,13 +57,12 @@
             <div class="col-sm-8">
                 <div class="panel panel-info">
                     <div class="panel-body table-responsive"  style="margin-bottom: 5px;">
-                        <table id="global-datatable" class="table table-bordered  table-hover">
+                        <table id="global-datatable" style="width:100%" class="table table-bordered  table-hover">
                             <thead>
                                 <tr>
                                     <th>Sl.</th>
                                     <th>Buyer Name</th>
                                     <th>Sample Type</th>
-
                                     <th>Action</th>
                                 </tr>
                             </thead>
@@ -78,7 +77,7 @@
                                     <td width="20%">
                                         <div class="btn-group">
                                             <a type="button" class='btn btn-sm btn-primary text-white simple-update' title="Update" data-simple="{{ $type->sample_name }}" data-id="{{ $type->sample_id }}" data-buyerid="{{ $type->b_id }}" id="sample-click-{{ $type->sample_id }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                            <a href="{{ url('merch/setup/sampletypedelete/'.$type->sample_id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Sample Type?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a>
+                                            {{-- <a href="{{ url('merch/setup/sampletypedelete/'.$type->sample_id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Sample Type?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a> --}}
                                         </div>
                                     </td>
                                   </tr>

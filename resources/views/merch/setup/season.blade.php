@@ -86,7 +86,7 @@
                                     <th>Start Month</th>
                                     <th>End Month</th>
                                     <th>Status</th>
-                                    <th>Action</th>
+                                    {{-- <th>Action</th> --}}
                                 </tr>
                             </thead>
                             <tbody>
@@ -100,13 +100,13 @@
                                     <td id="season-end-{{ $season->se_id }}">{{ numberToMonth($season->se_end) }}</td>
                                     <td id="season-status-{{ $season->se_id }}">{{ ($season->season_status ==1)? "Active":"Inactive" }}</td>
 
-                                    <td width="20%">
-                                        <div class="btn-group">
+                                    {{-- <td width="20%">
+                                        <div class="btn-group"> --}}
                                             {{-- <a type="button" class='btn btn-sm btn-primary text-white season-update' title="Update" data-seasonname="{{ $season->se_name }}" data-id="{{ $season->se_id }}" data-buyerid="{{ $season->b_id }}" data-startmonth="{{ date('Y-m', strtotime($season->se_start)) }}" data-endmonth="{{ date('Y-m', strtotime($season->se_end)) }}" data-status="{{ $season->season_status }}" id="sample-click-{{ $season->se_id }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a> --}}
 
-                                            <a href="{{ url('merch/setup/season_delete/'.$season->se_id) }}" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure?')"><i class="fa fa-trash"></i></a>
+                                            {{-- <a href="{{ url('merch/setup/season_delete/'.$season->se_id) }}" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure?')"><i class="fa fa-trash"></i></a>
                                         </div>
-                                    </td>
+                                    </td> --}}
                                   </tr>
                                 @endforeach
                             </tbody>

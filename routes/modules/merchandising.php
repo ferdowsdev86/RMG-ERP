@@ -15,56 +15,56 @@ Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 * Style
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style','middleware' => 'permission:Style'], function(){
-	Route::get('/', 'StyleController@showList');
+Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style','middleware' => 'permission:Style|Create Style|Style List'], function(){
+	// Route::get('/', 'StyleController@showList');
 	Route::get('/create', 'StyleController@showForm');
-	Route::get('/edit/{stl_id}', 'StyleController@editForm');
+	Route::get('/edit/{stl_id}', 'StyleController@editForm')->middleware(['permission:Style Edit']);
 	Route::get('get_buyerAgent', 'StyleController@buyerAgent');
 
 
 
 
-	Route::get('style_new', 'NewStyleController@showForm');
-	Route::post('check-style-no', 'NewStyleController@checkStlNo');
-	Route::get('sample_season', 'NewStyleController@getSampleByBuyer');
-	Route::get('remove_image/', 'NewStyleController@removeGalleryImage');
-	Route::post('style_store', 'NewStyleController@store');
-	Route::get('style_list', 'NewStyleController@showList');
-	Route::get("delete/{id}", "NewStyleController@styleDelete");
-	Route::get('sample_garments', 'NewStyleController@garmentsList');
+	// Route::get('style_new', 'StyleController@showForm');
+	Route::post('check-style-no', 'StyleController@checkStlNo');
+	Route::get('sample_season', 'StyleController@getSampleByBuyer');
+	Route::get('remove_image/', 'StyleController@removeGalleryImage');
+	Route::post('style_store', 'StyleController@store');
+	Route::get('style_list', 'StyleController@showList');
+	Route::get("delete/{id}", "StyleController@styleDelete");
+	Route::get('sample_garments', 'StyleController@garmentsList');
 
-	Route::post('style_list_data', 'NewStyleController@getData');
-	Route::get('style_new_edit/{stl_id}', 'NewStyleController@styleDevelopmentEditForm');
-	Route::post('style_update', 'NewStyleController@styleUpdate');
+	Route::post('style_list_data', 'StyleController@getData');
+	Route::get('style_new_edit/{stl_id}', 'StyleController@styleDevelopmentEditForm');
+	Route::post('style_update', 'StyleController@styleUpdate');
 
-	// Route::get('style_copy/{stl_id}', 'NewStyleController@styleCopyForm');
+	// Route::get('style_copy/{stl_id}', 'StyleController@styleCopyForm');
 
-	Route::get('style_copy/{stl_id}', 'NewStyleController@styleNewCopyForm');
-	Route::post('style_copy_store', 'NewStyleController@storeNewCopy');
-	Route::get('style_copy_search', 'NewStyleController@styleNewCopySearchForm');
+	Route::get('style_copy/{stl_id}', 'StyleController@styleNewCopyForm');
+	Route::post('style_copy_store', 'StyleController@storeNewCopy');
+	Route::get('style_copy_search', 'StyleController@styleNewCopySearchForm');
 
-	Route::get('create_bulk', 'NewStyleController@styleBulkForm');
-	// Route::get('style_copy_search', 'NewStyleController@styleCopySearchForm');
-	Route::get('style_profile/{stl_id}', 'NewStyleController@getStyleProfile');
+	Route::get('create_bulk', 'StyleController@styleBulkForm');
+	// Route::get('style_copy_search', 'StyleController@styleCopySearchForm');
+	Route::get('style_profile/{stl_id}', 'StyleController@getStyleProfile');
 
-	// Route::get('find_bulk', 'NewStyleController@styleFindBulk');
+	// Route::get('find_bulk', 'StyleController@styleFindBulk');
 
-	Route::post('bulk_store', 'NewStyleController@storeBulk');
+	Route::post('bulk_store', 'StyleController@storeBulk');
 
-	Route::get('product', 'NewStyleController@productList');
-	Route::get('season', 'NewStyleController@seasonList');
-	Route::get('wash', 'NewStyleController@washList');
-	Route::get('fetchsizegroup/{buyerid}/{p_type}', 'NewStyleController@fetchSizeGroup');
-	Route::post('fetchwashgroup', 'NewStyleController@fetchWashGroup');
-	Route::get('sizegroup', 'NewStyleController@sizegroupList');
-	Route::get('buyerlist', 'NewStyleController@buyerList');
-	Route::get('get_brands_data', 'NewStyleController@getBrandsData');
+	Route::get('product', 'StyleController@productList');
+	Route::get('season', 'StyleController@seasonList');
+	Route::get('wash', 'StyleController@washList');
+	Route::get('fetchsizegroup/{buyerid}/{p_type}', 'StyleController@fetchSizeGroup');
+	Route::post('fetchwashgroup', 'StyleController@fetchWashGroup');
+	Route::get('sizegroup', 'StyleController@sizegroupList');
+	Route::get('buyerlist', 'StyleController@buyerList');
+	Route::get('get_brands_data', 'StyleController@getBrandsData');
 
-	Route::get('get_sz_grp_modal_data', 'NewStyleController@getSzGrpModalData');
-	Route::get('get_sz_grp_details', 'NewStyleController@getSzGrpDetails');
-	Route::get('fetchspecialmechines', 'NewStyleController@fetchspecialmechines');
+	Route::get('get_sz_grp_modal_data', 'StyleController@getSzGrpModalData');
+	Route::get('get_sz_grp_details', 'StyleController@getSzGrpDetails');
+	Route::get('fetchspecialmechines', 'StyleController@fetchspecialmechines');
 
-	Route::get('style-gallery', 'NewStyleController@styleGallery');
+	Route::get('style-gallery', 'StyleController@styleGallery');
 
 	// BOM
 	Route::get('/bom-list', 'BOMController@index');

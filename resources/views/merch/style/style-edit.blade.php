@@ -103,7 +103,7 @@
             <div class="panel-body">
 
                 <div class="style_section">
-                    {{ Form::open(["url" => "merch/style/style_update", "class"=>"form-horizontal", "files"=>true]) }}
+                    {{ Form::open(["url" => "merch/style/style_update", "class"=>"form-horizontal", "files"=>true,'id'=>"form-action"]) }}
                         @csrf
                        <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development" data-validation="required" readonly>
                        <input type="hidden" name="style_id" value="{{ $style->stl_id }}">
@@ -176,7 +176,7 @@
                                         </div>
 
                                         <div class="form-group has-float-label select-search-group has-required">
-                                            @php $gender = ['Male'=>'Male','Female'=>'Female']; @endphp
+                                            @php $gender = ['Male'=>'Male','Female'=>'Female',"Men's"=>"Men's",'Ladies'=>'Ladies','Boys/Girls'=>'Boys/Girls','Girls'=>'Girls',"Women's"=>"Women's","Men's & Ladies"=>"Men's & Ladies","Baby Boys/Girls"=>"Baby Boys/Girls"]; @endphp
                                             {{ Form::select('gender', $gender, $style->gender, ['placeholder'=>'Please Select Gender', 'id'=>'gender', 'class'=> 'form-control col-xs-12 ', 'required' => 'required']) }}
                                             <label for="gender"> Gender  </label>
 
@@ -191,13 +191,15 @@
                                     </div>
                                     <div class="col-sm-6">
                                         <div class="form-group has-float-label " id="style-form">
-                                            <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No" class="col-xs-12 form-control" autocomplete="off" value="{{ $style->stl_no }}" />
+                                            <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No" class="col-xs-12 form-control" autocomplete="off" required value="{{ $style->stl_no }}" />
                                             <label for="stl_no" > Style Reference 1 </label>
                                         </div>
                                         <div class="form-group">
                                             <span id="error_stl_no"></span>
                                         </div>
-
+                                        <div class="form-group">
+                                            <span id="error_stl_max_character"></span>
+                                        </div>
                                         <div class="form-group has-float-label ">
                                             <input type="text" id="stl_product_name" name="stl_product_name" placeholder="Enter Text" autocomplete="off" class=" form-control" value="{{ $style->stl_product_name }}" />
                                             <label for="stl_product_name" > Style Reference 2</label>
@@ -1432,6 +1434,25 @@ $(document).ready(function(){
         });
         }
     });
+
+    $('#stl_no').keyup(function(){
+        //
+        var Max_Length = 30;
+        var length = $("#stl_no").val().length;
+        if(length != '' && length != null){
+        
+            if (length > Max_Length) {
+                $('#error_stl_max_character').html('<label style="color:red;" class="control-label status-label" for="inputError">The max length of <b>'+Max_Length + '</b> characters is reached</label>');
+                $('#style-form').removeClass('has-success');
+                $('#style-form').addClass('has-error');
+            }else{
+                $('#error_stl_max_character').html('');
+                $('#style-form').removeClass('has-error');
+                $('#style-form').addClass('has-success');
+            }
+        }
+
+    });
 });
 </script>
 
@@ -1452,25 +1473,35 @@ $(document).ready(function(){
     }
 }
 function readURL(input,image_load_id) {
-  var target_image='#'+$('#'+image_load_id).prev().children().attr('id');
-  var filePath = input.files[0].name;
-  var fileExtension = ['jpeg', 'jpg', 'png'];
-  if ($.inArray(filePath.split('.').pop().toLowerCase(), fileExtension) == -1) {
-    alert("Only '.jpeg','.jpg', '.png' formats are allowed.");
-}else{
-    if (input.files && input.files[0]) {
-        var reader = new FileReader();
+    var target_image='#'+$('#'+image_load_id).prev().children().attr('id');
+    var filePath = input.files[0].name;
+    var fileExtension = ['jpeg', 'jpg', 'png'];
+    if ($.inArray(filePath.split('.').pop().toLowerCase(), fileExtension) == -1) {
+        alert("Only '.jpeg','.jpg', '.png' formats are allowed.");
+    }else{
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
 
-        reader.onload = function (e) {
-            $(target_image).attr('src', e.target.result);
-        }
-                //console.log(image_load_id);
-                reader.readAsDataURL(input.files[0]);
-                appendImageInput(image_load_id); //append new image div
+            reader.onload = function (e) {
+                $(target_image).attr('src', e.target.result);
             }
+            //console.log(image_load_id);
+            reader.readAsDataURL(input.files[0]);
+            appendImageInput(image_load_id); //append new image div
         }
-
     }
+
+}
+
+$('#form-action').on('submit', function(e){
+   
+   var sizeGroup = $('input[name="prdsz_id[]"]').val();
+   if(sizeGroup === undefined){
+       $.notify('Please Select Size Group', 'error');
+       return false;
+   }
+   return true;
+});
 </script>
 
 @endpush

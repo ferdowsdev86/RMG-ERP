@@ -30,7 +30,7 @@ class SupplierController extends Controller
         $itemList = DB::table("mr_material_category")
                 ->get();
 
-    	return view('merch/setup/supplier', compact('countryList','itemList','unit_id'));
+    	return view('merch.setup.supplier', compact('countryList','itemList','unit_id'));
     }
 
     public function getData(Request $request)
@@ -76,11 +76,11 @@ class SupplierController extends Controller
         //     return $data->status == 2 ? 'Approved' : "Pending";
         // })
 
-        ->addColumn('action', function ($data) {
+        // ->addColumn('action', function ($data) {
 
-            return '<div class="btn-group"><a type="button" class="btn btn-sm btn-primary generate-drawer text-white" title="Update" data-url="'.url('merch/setup/supplier_edit/'.$data->sup_id).'" data-headline="'.$data->sup_name.'"><i class="ace-icon fa fa-pencil bigger-120"></i></a><a href="'.url('merch/setup/supplier_delete/'.$data->sup_id).'" type="button" class="btn btn-sm btn-danger" onclick=\'return confirm("Are you sure you want to delete this supplier?");\' title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a></div>';
-            // return '<div class="btn-group"><a href="'.url('merch/setup/supplier_delete/'.$data->sup_id).'" type="button" class="btn btn-sm btn-danger" onclick=\'return confirm("Are you sure you want to delete this supplier?");\' title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a></div>';
-        })
+        //     return '<div class="btn-group"><a type="button" class="btn btn-sm btn-primary generate-drawer text-white" title="Update" data-url="'.url('merch/setup/supplier_edit/'.$data->sup_id).'" data-headline="'.$data->sup_name.'"><i class="ace-icon fa fa-pencil bigger-120"></i></a><a href="'.url('merch/setup/supplier_delete/'.$data->sup_id).'" type="button" class="btn btn-sm btn-danger" onclick=\'return confirm("Are you sure you want to delete this supplier?");\' title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a></div>';
+        //     // return '<div class="btn-group"><a href="'.url('merch/setup/supplier_delete/'.$data->sup_id).'" type="button" class="btn btn-sm btn-danger" onclick=\'return confirm("Are you sure you want to delete this supplier?");\' title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a></div>';
+        // })
         ->rawColumns(['DT_RowIndex', 'supplier_name', 'sup_type', 'item_type','sup_address', 'contact_person','action'])
         ->make(true);
     }

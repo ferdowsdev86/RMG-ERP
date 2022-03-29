@@ -227,7 +227,7 @@
                                     </div>
 
                                     <div class="form-group has-float-label select-search-group has-required">
-                                        @php $gender = ['Male'=>'Male','Female'=>'Female']; @endphp
+                                        @php $gender = ['Male'=>'Male','Female'=>'Female',"Men's"=>"Men's",'Ladies'=>'Ladies','Boys/Girls'=>'Boys/Girls','Girls'=>'Girls',"Women's"=>"Women's","Men's & Ladies"=>"Men's & Ladies","Baby Boys/Girls"=>"Baby Boys/Girls"]; @endphp
                                         {{ Form::select('gender', $gender, null, ['placeholder'=>'Please Select Gender',
                                         'id'=>'gender', 'class'=> 'form-control col-xs-12 ', 'required' => 'required'])
                                         }}
@@ -247,7 +247,7 @@
                                 <div class="col-sm-6">
                                     <div class="form-group has-float-label " id="style-form">
                                         <input type="text" id="stl_no" name="stl_no" placeholder="Style Reference 1"
-                                            class="col-xs-12 form-control" autocomplete="off" />
+                                            class="col-xs-12 form-control" autocomplete="off" required/>
                                         <label for="stl_no"> Style Reference 1 </label>
                                     </div>
                                     <div class="form-group">

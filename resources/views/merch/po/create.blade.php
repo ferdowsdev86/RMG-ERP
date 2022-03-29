@@ -184,8 +184,8 @@
                                             </div>
                                         </div>
                                         <div class="col pr-0">
-                                            <div class="form-group has-float-label has-required select-search-group">
-                                                <select name="port_id" id="port" class="form-control" required disabled>
+                                            <div class="form-group has-float-label select-search-group">
+                                                <select name="port_id" id="port" class="form-control" disabled>
                                                     <option value=""> - Select - </option>
                                                 </select>
                                                 <label  for="port"> Port </label>

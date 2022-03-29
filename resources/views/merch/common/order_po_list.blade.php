@@ -37,7 +37,7 @@
                                             <i class=" ace-icon fa fa-pencil bigger-120"></i>
                                         </center>
                                     </a>
-                                    <center>
+                                    {{-- <center>
                                                    <span class="las la-trash" onclick="event.preventDefault();
                                                        if(confirm('Are you really want to delete?')){
                                                        document.getElementById('form-delete-{{$po->id}}')
@@ -49,7 +49,7 @@
                                           action="{{route('po.destroy',$po->id)}}">
                                         @csrf
                                         @method('delete')
-                                    </form>
+                                    </form> --}}
                                 </div>
                             </div>
                         </center>

@@ -10,7 +10,7 @@ class OperationController extends Controller
     public function operation(){
       $operations= Operation::get();
 
-      return view('merch/setup/operation', compact('operations'));
+      return view('merch.setup.operation', compact('operations'));
     }
 
     public function fetchOperations()

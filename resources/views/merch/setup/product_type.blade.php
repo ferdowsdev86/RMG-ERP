@@ -17,7 +17,7 @@
         </div>
         @include('inc/message')
         <div class="row">
-            <div class="col-sm-4">
+            {{-- <div class="col-sm-4">
                 
                 <div class="panel panel-info">
                     <div class="panel-heading">
@@ -46,8 +46,8 @@
                         </form>  
                     </div>
                 </div>
-            </div>
-            <div class="col-sm-8">
+            </div> --}}
+            <div class="col-sm-12">
                 <div class="panel panel-info">
                     <div class="panel-body table-responsive"  style="margin-bottom: 5px;">
                         <table id="global-datatable" class="table table-bordered  table-hover">
@@ -68,7 +68,7 @@
                                     <td width="20%">
                                         <div class="btn-group">
                                             <a type="button" class='btn btn-sm btn-primary text-white type-update' title="Update" data-producttype="{{ $product->prd_type_name }}" data-id="{{ $product->prd_type_id }}" id="producttype-click-{{ $product->prd_type_id }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                            <a href="{{ url('merch/setup/product_type_delete/'.$product->prd_type_id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Product Type?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a>
+                                            {{-- <a href="{{ url('merch/setup/product_type_delete/'.$product->prd_type_id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Product Type?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a> --}}
                                         </div>
                                     </td>
                                   </tr>

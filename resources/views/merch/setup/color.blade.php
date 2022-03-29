@@ -72,11 +72,11 @@
                           <table id="global-datatable" class="table table-bordered  table-hover">
                               <thead>
                                   <tr>
-                                      <th>SL.</th>
+                                      <th width="5%">SL.</th>
                                       <th width="30%">Main Reference</th>
-                                      <th width="30%">Second Reference</th>
+                                      <th width="10%">Second Reference</th>
                                       {{-- <th width="30%">Color Image</th>  --}}
-                                      <th width="30%">Action</th>
+                                      {{-- <th width="30%">Action</th> --}}
                                   </tr>
                               </thead>
                               <tbody>
@@ -93,12 +93,12 @@
                                         @endforeach
                                       </td> --}}
 
-                                      <td width="20%">
-                                          <div class="btn-group">
+                                      {{-- <td width="20%">
+                                          <div class="btn-group"> --}}
                                               {{-- <a type="button" class='btn btn-sm btn-primary text-white type-update' title="Update" data-producttype="{{ $product->prd_type_name }}" data-id="{{ $product->clr_id }}" id="producttype-click-{{ $product->clr_id }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a> --}}
-                                              <a href="{{ url('merch/setup/colordelete/'.$col->clr_id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Color?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a>
+                                              {{-- <a href="{{ url('merch/setup/colordelete/'.$col->clr_id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Color?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a>
                                           </div>
-                                      </td>
+                                      </td> --}}
                                     </tr>
                                   @endforeach
                               </tbody>

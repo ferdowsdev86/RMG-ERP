@@ -98,7 +98,7 @@
                                     <th>Template Name</th>   
                                     <th>Buyer </th>   
 
-                                    <th>Action</th>
+                                    {{-- <th>Action</th> --}}
                                 </tr>
                             </thead>
                             <tbody>
@@ -109,12 +109,12 @@
                                   <td id="sample-name-{{ $template->id }}">{{ $template->tna_temp_name }}</td>
                                   <td id="sample-buyer-{{ $template->id }}">{!! $template->b_name !!}</td>
 
-                                  <td width="20%">
-                                      <div class="btn-group">
+                                  {{-- <td width="20%">
+                                      <div class="btn-group"> --}}
                                           {{-- <a type="button" class='btn btn-sm btn-primary text-white simple-update1' title="Update" data-simple="{{ $template->tna_temp_name }}" data-id="{{ $template->id }}" data-buyerid="{{ $template->mr_buyer_b_id }}" id="sample-click-{{ $template->id }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a> --}}
-                                          <a href="{{ url('merch/setup/tna_template_delete/'.$template->id) }}" type="button" class='btn btn-xs btn-danger' title="Delete" onclick="return confirm('Are you sure you want to delete this Action Type?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a>
+                                          {{-- <a href="{{ url('merch/setup/tna_template_delete/'.$template->id) }}" type="button" class='btn btn-xs btn-danger' title="Delete" onclick="return confirm('Are you sure you want to delete this Action Type?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a>
                                       </div>
-                                  </td>
+                                  </td> --}}
                                 </tr>
                               @endforeach
                             </tbody>

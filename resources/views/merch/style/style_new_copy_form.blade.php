@@ -128,7 +128,7 @@
                             @if (!empty(request()->has('style_no')))
                      
                             
-                            {{ Form::open(["url" => "merch/style/style_copy_store", "class"=>"form-horizontal", "files"=>true]) }}
+                            {{ Form::open(["url" => "merch/style/style_copy_store", "class"=>"form-horizontal", "files"=>true,'id'=>"form-action"]) }}
                             @csrf
                            <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development" data-validation="required" readonly>
                            <input type="hidden" name="style_id" value="{{ $style->stl_id }}">
@@ -193,7 +193,7 @@
                                             </div>
     
                                             <div class="form-group has-float-label select-search-group has-required">
-                                                @php $gender = ['Male'=>'Male','Female'=>'Female']; @endphp
+                                                @php $gender = ['Male'=>'Male','Female'=>'Female',"Men's"=>"Men's",'Ladies'=>'Ladies','Boys/Girls'=>'Boys/Girls','Girls'=>'Girls',"Women's"=>"Women's","Men's & Ladies"=>"Men's & Ladies","Baby Boys/Girls"=>"Baby Boys/Girls"]; @endphp
                                                 {{ Form::select('gender', $gender, $style->gender, ['placeholder'=>'Please Select Gender', 'id'=>'gender', 'class'=> 'form-control col-xs-12', 'data-validation' => 'required']) }}
                                                 <label for="gender"> Gender  </label>
     
@@ -211,11 +211,14 @@
                                         <div class="col-sm-6">
                                             <div class="form-group has-float-label " id="style-form">
                                                 {{-- <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No" class="col-xs-12 form-control" autocomplete="off" value="{{ $style->stl_no.'-'.$season[$style->mr_season_se_id] }}" /> --}}
-                                                <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No" class="col-xs-12 form-control" autocomplete="off" value="{{ $style->stl_no }}" />
+                                                <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No" class="col-xs-12 form-control" autocomplete="off" required value="{{ $style->stl_no }}" />
                                                 <label for="stl_no" > New Style Reference </label>
                                             </div>
                                             <div class="form-group">
                                                 <span id="error_stl_no"></span>
+                                            </div>
+                                            <div class="form-group">
+                                                <span id="error_stl_max_character"></span>
                                             </div>
                                             <div class="form-group has-float-label " id="style-form">
                                                 <input type="text" id="stl_no_old" name="stl_no_old" placeholder="Enter Style No" class="col-xs-12 form-control" autocomplete="off" value="{{ $style->stl_no }}" />
@@ -1435,6 +1438,25 @@ $(document).ready(function(){
         });
         }
     });
+
+    $('#stl_no').keyup(function(){
+        //
+        var Max_Length = 30;
+        var length = $("#stl_no").val().length;
+        if(length != '' && length != null){
+        
+            if (length > Max_Length) {
+                $('#error_stl_max_character').html('<label style="color:red;" class="control-label status-label" for="inputError">The max length of <b>'+Max_Length + '</b> characters is reached</label>');
+                $('#style-form').removeClass('has-success');
+                $('#style-form').addClass('has-error');
+            }else{
+                $('#error_stl_max_character').html('');
+                $('#style-form').removeClass('has-error');
+                $('#style-form').addClass('has-success');
+            }
+        }
+
+    });
 });
 </script>
 
@@ -1474,6 +1496,16 @@ function readURL(input,image_load_id) {
         }
 
     }
+
+    $('#form-action').on('submit', function(e){
+   
+        var sizeGroup = $('input[name="prdsz_id[]"]').val();
+        if(sizeGroup === undefined){
+            $.notify('Please Select Size Group', 'error');
+            return false;
+        }
+        return true;
+    });    
 </script>
 
 @endpush

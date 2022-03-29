@@ -177,6 +177,49 @@ class POController extends Controller
         return view('merch.po.create');
     }
 
+    public function orderWise(Request $request)
+    {
+        $input = $request->all();
+        if(!isset($input['order_id']) || $input['order_id'] == null){
+            toastr()->error("Order Not Found!");
+            return back();
+        }
+        try {
+            $order = OrderEntry::orderInfoWithStyle($input['order_id']);
+            if($order == null || $order->style == null){
+                toastr()->error("Order Not Found!");
+                return back();
+            }
+
+            $sizeGroup= StyleSizeGroup::getSizeGroupIdStyleWise($order->style->stl_id);
+            $getSizeGroup = [];
+            if($sizeGroup != null){
+                $getSizeGroup= ProductSize::getProductSizeGroupIdWiseInfo($sizeGroup);
+            }
+            $sizeValue = collect($getSizeGroup)->pluck('value','mr_product_pallete_name');
+            $totalPoQty = PurchaseOrder::getPoOrderSumQtyOrderIdWise($order->order_id);
+            $totalPoQty = $totalPoQty??0;
+            $orderNo = $input['order_id'];
+            
+
+            $polist = DB::table('mr_purchase_order as a')
+                ->select('a.po_id as id', 'a.po_no as PO', 'b.clr_name as Color', 'c.cnt_name as Country', 'd.port_name as Port', 'a.po_qty as Quantity', 'a.po_ex_fty as Exfactory_Date')
+                ->leftjoin('mr_material_color as b','b.clr_id', 'a.clr_id')
+                ->leftjoin('mr_country as c','c.cnt_id', 'a.po_delivery_country')
+                ->leftjoin('cm_port as d','d.id', 'a.port_id')
+                ->where('a.mr_order_entry_order_id',$orderNo)
+                ->orderBy('a.po_id','desc')
+                ->get();
+
+
+
+            return view('merch.po.create', compact('input', 'order', 'getSizeGroup', 'sizeValue', 'totalPoQty', 'polist'));
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
+    }
     /**
      * Store a newly created resource in storage.
      *
@@ -198,6 +241,7 @@ class POController extends Controller
                 $data['message'] = "PO Already Exists";
                 return $data;
             }
+            // dd($getPo);
             // Order BOM other costing
             $orderOtherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($input['order_id']);
             // PO create
@@ -292,17 +336,15 @@ class POController extends Controller
 
             $order = OrderEntry::orderInfoWithStyle($po->mr_order_entry_order_id);
 
-            $polist = DB::select("select a.po_id as id, a.po_no as PO, b.clr_name as Color, c.cnt_name as Country, d.port_name as Port, a.po_qty as Quantity, a.po_ex_fty as Exfactory_Date
-from mr_purchase_order as a,
-     mr_material_color as b,
-     mr_country as c,
-     cm_port as d
-where a.mr_order_entry_order_id = $order->order_id
-and b.clr_id = a.clr_id
-and c.cnt_id = a.po_delivery_country
-and d.id = a.port_id
-order by a.po_id DESC
-");
+            $polist = DB::table('mr_purchase_order as a')
+                ->select('a.po_id as id', 'a.po_no as PO', 'b.clr_name as Color', 'c.cnt_name as Country', 'd.port_name as Port', 'a.po_qty as Quantity', 'a.po_ex_fty as Exfactory_Date')
+                ->leftjoin('mr_material_color as b','b.clr_id', 'a.clr_id')
+                ->leftjoin('mr_country as c','c.cnt_id', 'a.po_delivery_country')
+                ->leftjoin('cm_port as d','d.id', 'a.port_id')
+                ->where('a.mr_order_entry_order_id',$order->order_id)
+                ->orderBy('a.po_id','desc')
+                ->get();
+
 
             if($order == null || $order->style == null){
                 toastr()->error("Order Not Found!");
@@ -421,47 +463,7 @@ order by a.po_id DESC
         }
     }
 
-    public function orderWise(Request $request)
-    {
-        $input = $request->all();
-        if(!isset($input['order_id']) || $input['order_id'] == null){
-            toastr()->error("Order Not Found!");
-            return back();
-        }
-        try {
-            $order = OrderEntry::orderInfoWithStyle($input['order_id']);
-            if($order == null || $order->style == null){
-                toastr()->error("Order Not Found!");
-                return back();
-            }
-
-            $sizeGroup= StyleSizeGroup::getSizeGroupIdStyleWise($order->style->stl_id);
-            $getSizeGroup = [];
-            if($sizeGroup != null){
-                $getSizeGroup= ProductSize::getProductSizeGroupIdWiseInfo($sizeGroup);
-            }
-            $sizeValue = collect($getSizeGroup)->pluck('value','mr_product_pallete_name');
-            $totalPoQty = PurchaseOrder::getPoOrderSumQtyOrderIdWise($order->order_id);
-            $totalPoQty = $totalPoQty??0;
-            $orderNo = $input['order_id'];
-            $polist = DB::select("select a.po_id as id, a.po_no as PO, b.clr_name as Color, c.cnt_name as Country, d.port_name as Port, a.po_qty as Quantity, a.po_ex_fty as Exfactory_Date
-from mr_purchase_order as a,
-     mr_material_color as b,
-     mr_country as c,
-     cm_port as d
-where a.mr_order_entry_order_id = $orderNo
-and b.clr_id = a.clr_id
-and c.cnt_id = a.po_delivery_country
-and d.id = a.port_id
-order by a.po_id DESC
-");
-            return view('merch.po.create', compact('input', 'order', 'getSizeGroup', 'sizeValue', 'totalPoQty', 'polist'));
-        } catch (\Exception $e) {
-            $bug = $e->getMessage();
-            toastr()->error($bug);
-            return back();
-        }
-    }
+    
 
     public function process(Request $request)
     {

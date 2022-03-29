@@ -19,7 +19,7 @@ class SeasonController extends Controller
     		->select("mr_season.*", "mr_buyer.b_name")
     		->leftJoin("mr_buyer", "mr_season.b_id", "=", "mr_buyer.b_id")
     		->get();
-    	return view('merch/setup/season', compact('buyerList', 'seasons'));
+    	return view('merch.setup.season', compact('buyerList', 'seasons'));
     }
 
     // Save Data

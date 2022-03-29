@@ -1,0 +1,42 @@
+
+@php
+$user = auth()->user();
+$segment1 = request()->segment(1);
+$segment2 = request()->segment(2);
+$segment3 = request()->segment(3);
+$segment4 = request()->segment(4);
+@endphp
+
+<nav class="iq-sidebar-menu">
+    <ul id="iq-sidebar-toggle" class="iq-menu">
+
+        <li>
+            <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
+        </li>
+        <li class="{{ $segment2 == ''?'active':'' }}">
+            <a href="{{ url('/store') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Chemical Inventory
+                </span></a>
+        </li>
+
+        @if(auth()->user()->canany(['Store Setup']) || $user->hasRole('Super Admin'))
+        <li class="menu-level @if($segment2 == 'setup') active @endif">
+            <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
+                    class="las la-tshirt"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Store Supplier' ) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'setup' && $segment3 == 'supplier') active @endif"><a href="{{ url('store/setup/supplier') }}"><i class="las la-folder-plus"></i>Supplier</a></li>
+                @endif
+                @if($user->can('Store Category' ) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'setup' && $segment3 == 'category') active @endif"><a href="{{ url('store/setup/category') }}"><i class="las la-folder-plus"></i>Category</a></li>
+                @endif
+                @if($user->can('Store Item' ) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'setup' && $segment3 == 'item') active @endif"><a href="{{ url('store/setup/item') }}"><i class="las la-folder-plus"></i>Item</a></li>
+                @endif
+                @if($user->can('Store Rack' ) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'setup' && $segment3 == 'rack') active @endif"><a href="{{ url('store/setup/rack') }}"><i class="las la-folder-plus"></i>Rack</a></li>
+                @endif
+            </ul>
+        </li>
+        @endif
+    </ul>
+</nav>

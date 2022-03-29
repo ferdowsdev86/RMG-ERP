@@ -48,9 +48,11 @@ class StyleController extends Controller
       $data['country']      = collect(country_by_id())->pluck('cnt_name','cnt_name');
       $data['brand']        = collect(brand_by_id())->pluck('br_name', 'br_id');
       $data['sampleType']   = collect(sample_type_by_id())->pluck('sample_name','sample_id');
+      $data['operations']   = collect(operation_by_id())->pluck('opr_name','opr_id');
+      $data['operationWiseSmv']   = collect(operation_by_id())->where('opr_type', 2)->pluck('opr_id');
       // $data['local_agent']   = collect(sample_type_by_id())->pluck('local_agent','b_id');
       $data['agents'] = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
-
+      
       return view('merch.style.style-create', $data);
     }
 
@@ -790,6 +792,22 @@ class StyleController extends Controller
           }
         }
 
+        // Store operation wise smv smv_opr_id
+        
+        if (is_array($request->smv_opr_id) && sizeof($request->smv_opr_id) > 0)
+
+        foreach($request->smv_opr_id as $k=>$oprSmv){
+
+          if (!empty($oprSmv)) {
+            DB::table('mr_style_operation_smv')->insert([
+              'mr_style_stl_id' => $stl_id,
+              'mr_operation_opr_id' => $oprSmv,
+              'operation_smv' => $request->operation_smv[$k],
+          ]);
+          }
+        }
+
+        // store multi image
 
         if (is_array($request->style_img_multi) && sizeof($request->style_img_multi) > 0)
         foreach($request->style_img_multi as $k=> $img) {

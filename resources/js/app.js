@@ -35,6 +35,7 @@ Vue.use(Vuetify)
 // import  hr js components
 require('./resources/hr');
 require('./resources/commercial');
+require('./resources/store');
 
 const app = new Vue({
     el: '#app',

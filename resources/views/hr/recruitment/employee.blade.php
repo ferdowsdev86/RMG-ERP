@@ -84,11 +84,19 @@ table th {
                     @php 
                         $act_page = ''; 
                         $associate_id = $info->associate_id;
+
                     @endphp
                     @include('hr.common.emp_profile_pagination')
 
                 </li>
                 @endif
+                @php
+                	$seftId = auth()->user()->employee->associate_id;
+                	$accFlag = 0;
+                	if($seftId == $info->associate_id){
+                		$accFlag = 1;
+                	}
+                @endphp
             </ul>
  
         </div>
@@ -298,7 +306,7 @@ table th {
 									Advance Info
 								</a>
 							</li>
-							@if(auth()->user()->canany(['Salary Sheet','Salary Report','Assign Benefit']) || auth()->user()->hasRole('Super Admin'))
+							@if(auth()->user()->canany(['Salary Sheet','Salary Report','Assign Benefit']) || $accFlag == 1)
 							<li class="nav-item">
 								<a data-toggle="tab" class="nav-link" role="tab" aria-controls="home" aria-selected="true" href="#benefit">
 									<i class="orange ace-icon fa fa-gift bigger-120"></i>
@@ -313,7 +321,7 @@ table th {
 									Employment History
 								</a>
 							</li>
-							@if(auth()->user()->canany(['Salary Sheet','Salary Report']) || auth()->user()->hasRole('Super Admin'))
+							@if(auth()->user()->canany(['Salary Sheet','Salary Report']) || $accFlag == 1)
 							<li class="nav-item">
 								<a data-toggle="tab" class="nav-link" role="tab" aria-controls="home" aria-selected="true" href="#salary">
 									<i class="pink ace-icon fa fa-money bigger-120"></i>
@@ -334,7 +342,7 @@ table th {
 									Leave History
 								</a>
 							</li>
-							@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || auth()->user()->hasRole('Super Admin'))
+							@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || $accFlag == 1)
 							<li class="nav-item">
 								<a data-toggle="tab" class="nav-link" role="tab" aria-controls="home" aria-selected="true" id="attload" href="#attendance">
 									<i class="orange ace-icon fa fa-list bigger-120"></i>
@@ -366,7 +374,7 @@ table th {
 									<!-- /.row -->
 
 									
-									@if(auth()->user()->canany(['Advance Info List','Manage Employee']) || auth()->user()->hasRole('Super Admin'))
+									@if(auth()->user()->canany(['Advance Info List','Manage Employee']) || $accFlag == 1)
 									<div class="row">
 										<div class="col-xs-12 col-sm-5">
 										
@@ -485,11 +493,6 @@ table th {
 														<span> {{ $info->emp_adv_info_pres_house_no }} {{ $info->emp_adv_info_pres_road }} {{ $info->emp_adv_info_pres_po }} {{ $info->emp_adv_info_pres_upz }} {{ $info->present_district }} </span>
 													</div>
 												</div>
-
-												
-												
-												
-
 
 												<div class="profile-info-row">
 													<div class="profile-info-name">Emergency Contact Name</div>
@@ -903,7 +906,7 @@ table th {
 										You are not permitted to see!
 									@endif
 								</div><!-- /#home -->
-								@if(auth()->user()->canany(['Salary Sheet','Salary Report','Assign Benefit']) || auth()->user()->hasRole('Super Admin'))
+								@if(auth()->user()->canany(['Salary Sheet','Salary Report','Assign Benefit']) || $accFlag == 1)
 								<div id="benefit" class="tab-pane">
 									<div class=" transparent">
 										<div class="row">
@@ -1022,7 +1025,7 @@ table th {
 									
 								</div><!-- /#feed -->
 								@endif
-								@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || auth()->user()->hasRole('Super Admin'))
+								@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || $accFlag == 1)
 								<div id="attendance" class="tab-pane">
                     				<div class="row"> 
                     				   <div class="offset-sm-2 col-sm-8">
@@ -1064,7 +1067,7 @@ table th {
 					                </div>
 					            </div>
 					            @endif
-					            @if(auth()->user()->canany(['Salary Sheet','Salary Report','Manage Promotion','Manage Increment']) || auth()->user()->hasRole('Super Admin'))
+					            @if(auth()->user()->canany(['Salary Sheet','Salary Report','Manage Promotion','Manage Increment']) || $accFlag == 1)
 								<div id="employment" class="tab-pane">
                     						<div class="row"> 
 							                    <div class="col-sm-6">
@@ -1223,193 +1226,372 @@ table th {
 
 								<div id="leave" class="tab-pane">
 								     <div class="transparent">
-												<div class="">
-													<h4 class="widget-title smaller border-left-heading mb-3">
-														Leave History
-													</h4>
+										<div class="">
+											<h4 class="widget-title smaller border-left-heading mb-3">
+												Leave History
+											</h4>
+										</div>
+										@if(isset($getYear))
+										@foreach($getYear as $year)
+											@if(isset($leaves[$year]))
+											@php
+												$leave = $leaves[$year];
+											@endphp
+											<div class="">
+												<div class="col-xs-2">
+													<strong>{{ $leave->year }}</strong>
 												</div>
-								            @if(!empty($leaves) && count($leaves) >0) 
-												@foreach($leaves as $leave)
-												<div class="">
-													<div class="col-xs-2">
-														<strong>{{ $leave->year }}</strong>
-													</div>
 
-													<div class="col-xs-10">
-														<table class="table" style="border:1px solid #6EAED1">
-															<thead>
-															<tr>
-																<th >Leave Type</th>
-																<th >Total</th>
-																<th >Taken</th>
-																<th >Available</th>
-															</tr>	
-															</thead>
-															<tbody>
-															<tr>
-																<th >Casual</th>
-																<td >10</td>
-																<td >{{ (!empty($leave->casual)?$leave->casual:0) }}</td>
-																<td >{{ (10-$leave->casual) }}</td>
-															</tr>
-															<tr>
-																<th >Earned</th>
-																<td > {{$earnedLeaves[$leave->year]['earned']}} </td>
-																<td > {{$earnedLeaves[$leave->year]['enjoyed']??0}} </td>
-																<td > {{$earnedLeaves[$leave->year]['remain']}} </td>
-															</tr>
-															<tr>
-																<th >Sick</th>
-																<td >14</td>
-																<td >{{ (!empty($leave->sick)?$leave->sick:0) }}</td>
-																<td >{{ (14-$leave->sick) }}</td>
-															</tr>
-															<tr>
-						                                        <th >Special</th>
-						                                        <td > - </td>
-						                                        <td >{{ (!empty($leave->special)?$leave->special:0) }}</td>
-						                                        <td > - </td>
-						                                    </tr>
-															<?php 
-																$display='';
-																if($info->as_gender =='Male')
-																{$display='display:none;';} 
-															?>
-															<tr style="{{$display}}">
-																<th >Maternity</th>
-																<td >112</td>
-																@if(!empty($leave->maternity))
-																	<td> 112 </td>
-																	<td> 0 </td>
-																@else	
-																	<td> 0 </td>
-																	<td> 112 </td>
-																@endif
+												<div class="col-xs-10">
+													<table class="table" style="border:1px solid #6EAED1">
+														<thead>
+														<tr>
+															<th >Leave Type</th>
+															<th >Total</th>
+															<th >Taken</th>
+															<th >Available</th>
+														</tr>	
+														</thead>
+														<tbody>
+														<tr>
+															<th >Casual</th>
+															<td >10</td>
+															<td >{{ (!empty($leave->casual)?$leave->casual:0) }}</td>
+															<td >{{ (10-$leave->casual) }}</td>
+														</tr>
+														<tr>
+															@php
+																$earnLeave = $earnedLeaves[$leave->year]??'';
+																if($earnLeave != ''){
+																	$earned = $earnLeave->carried + $earnLeave->earned;
+																	$enjoyed = $leave->earned !=null?($leave->earned + $earnLeave->paid):$earnLeave->paid;
+																	$remain = $earned - $enjoyed;
+																}else{
+																	$earned = 0;
+																	$enjoyed = 0;
+																	$remain = 0;
+																}
 																
-															</tr>
-															</tbody>
-															@if($info->as_gender=='Male')
-															<tfoot>
-																<tr>
-																	<th >Subtotal</th>
-																	<td >{{ (14)+(10)+(112)+($earnedLeaves[$leave->year]['earned'])-112 }}</td>
-																	<td> {{(!empty($leave->maternity)?112:0)+(!empty($leave->sick)?$leave->sick:0)+($earnedLeaves[$leave->year]['enjoyed']) + (!empty($leave->casual)?$leave->casual:0)}}</td>
-																	
-																	<td >{{ (10-$leave->casual)+($earnedLeaves[$leave->year]['remain'])+(14-$leave->sick)+(empty($display)?112:0) }}</td>
-																	
-																</tr>
-																<!-- <tr>
-																	<th >Total Leave</th>
-																	<td colspan="3"  ><center><b> {{ (14)+(10)+(112)+($earnedLeaves[$leave->year]['earned'])-112 }} </b></center></td>
-																</tr> -->
-															</tfoot>
-															@else
-															<tfoot>
-																<tr>
-																	<th >Subtotal</th>
-																	<td >{{ (14)+(10)+(112)+($earnedLeaves[$leave->year]['earned']) }}</td>
-																	<td> {{(!empty($leave->maternity)?112:0)+(!empty($leave->sick)?$leave->sick:0)+($earnedLeaves[$leave->year]['enjoyed']) + (!empty($leave->casual)?$leave->casual:0)}}</td>
-																	
-																	<td >{{ (10-$leave->casual)+($earnedLeaves[$leave->year]['remain'])+(14-$leave->sick)+(empty($display)?112:0) }}</td>
-																	
-																</tr>
-																<!-- <tr>
-																	<th >Total Leave</th>
-																	<td colspan="3"  ><center><b> {{ (14)+(10)+(112)+($earnedLeaves[$leave->year]['earned']) }} </b></center></td>
-																</tr> -->
-															</tfoot>
-															@endif
-														</table>
-													</div>
-												</div>
-												<hr>
-												@endforeach 
-											@else 
-											    <div class="row">
-													<div class="col-2">
-														<strong>{{ date('Y') }}</strong>
-													</div>
-
-													<div class="col-10">
-														<table class="table" style="border:1px solid #6EAED1">
-															<thead>
-															<tr>
-																<th >Leave Type</th>
-																<th >Total</th>
-																<th >Taken</th>
-																<th >Available</th>
-															</tr>	
-															</thead>
-															<tbody>
-															<tr>
-																<th >Casual</th>
-																<td >10</td>
-																<td >0</td>
-																<td >10</td>
-															</tr>
-															<tr>
-																<th >Earned</th>
-																<td >{{$earnedLeaves[date('Y')]['remain']}}</td>
-																<td >0</td>
-																<td >{{$earnedLeaves[date('Y')]['remain']}}</td>
-															</tr>
-															<tr>
-																<th >Sick</th>
-																<td >14</td>
-																<td >0</td>
-																<td >14</td>
-															</tr>
-															<tr>
-						                                        <th >Special</th>
-						                                        <td > - </td>
-						                                        <td >0</td>
-						                                        <td > - </td>
-						                                    </tr>
-															<?php 
-																$display='';
-																if($info->as_gender =='Male')
-																{$display='display:none;';} 
-															?>
-															<tr style="{{$display}}">
-																<th >Maternity</th>
-																<td >112</td>
-																<td >0</td>
-																<td >112</td>
-															</tr>
-															</tbody>
-															@if($info->as_gender=='Male')
-															<tfoot>
-																<tr>
-																	<th >Subtotal</th>
-																	<td >{{(136+$earnedLeaves[date('Y')]['remain']-112)}}</td>
-																	<td >0</td>
-																	<td >{{(136+$earnedLeaves[date('Y')]['remain']-112)}}</td>
-																</tr>
-																<!-- <tr>
-																	<th >Total Leave</th>
-																	<td colspan="3" ><center><b>{{(136+$earnedLeaves[date('Y')]['remain']-112)}} </b></center></td>
-																</tr> -->
-															</tfoot>
-															@else
-															<tfoot>
-																<tr>
-																	<th >Subtotal</th>
-																	<td >{{(136+$earnedLeaves[date('Y')]['remain'])}}</td>
-																	<td >0</td>
-																	<td >{{(136+$earnedLeaves[date('Y')]['remain'])}}</td>
-																</tr>
-																<!-- <tr>
-																	<th >Total Leave</th>
-																	<td colspan="3" ><center><b>{{(136+$earnedLeaves[date('Y')]['remain'])}} </b></center></td>
-																</tr> -->
-															</tfoot>
+															@endphp
+															<th >Earned</th>
+															<td > {{ $earned }} </td>
+															<td > {{ $enjoyed }} </td>
+															<td > {{ $remain }} </td>
+														</tr>
+														<tr>
+															<th >Sick</th>
+															<td >14</td>
+															<td >{{ (!empty($leave->sick)?$leave->sick:0) }}</td>
+															<td >{{ (14-$leave->sick) }}</td>
+														</tr>
+														<tr>
+					                                        <th >Special</th>
+					                                        <td > - </td>
+					                                        <td >{{ (!empty($leave->special)?$leave->special:0) }}</td>
+					                                        <td > - </td>
+					                                    </tr>
+														<?php 
+															$display='';
+															if($info->as_gender =='Male')
+															{$display='display:none;';} 
+														?>
+														<tr style="{{$display}}">
+															<th >Maternity</th>
+															<td >112</td>
+															@if(!empty($leave->maternity))
+																<td> 112 </td>
+																<td> 0 </td>
+															@else	
+																<td> 0 </td>
+																<td> 112 </td>
 															@endif
 															
-														</table>
-													</div>
+														</tr>
+														</tbody>
+														@if($info->as_gender=='Male')
+														<tfoot>
+															<tr>
+																<th >Subtotal</th>
+																<td >{{ (14)+(10)+(112)+($earned)-112 }}</td>
+																<td> {{(!empty($leave->maternity)?112:0)+(!empty($leave->sick)?$leave->sick:0)+($enjoyed) + (!empty($leave->casual)?$leave->casual:0)}}</td>
+																
+																<td >{{ (10-$leave->casual)+($remain)+(14-$leave->sick)+(empty($display)?112:0) }}</td>
+																
+															</tr>
+															<!-- <tr>
+																<th >Total Leave</th>
+																<td colspan="3"  ><center><b> {{ (14)+(10)+(112)+($earned)-112 }} </b></center></td>
+															</tr> -->
+														</tfoot>
+														@else
+														<tfoot>
+															<tr>
+																<th >Subtotal</th>
+																<td >{{ (14)+(10)+(112)+($earned) }}</td>
+																<td> {{(!empty($leave->maternity)?112:0)+(!empty($leave->sick)?$leave->sick:0)+($enjoyed) + (!empty($leave->casual)?$leave->casual:0)}}</td>
+																
+																<td >{{ (10-$leave->casual)+($remain)+(14-$leave->sick)+(empty($display)?112:0) }}</td>
+																
+															</tr>
+															<!-- <tr>
+																<th >Total Leave</th>
+																<td colspan="3"  ><center><b> {{ (14)+(10)+(112)+($earned) }} </b></center></td>
+															</tr> -->
+														</tfoot>
+														@endif
+													</table>
 												</div>
-												<hr>
-											@endif 
+											</div>
+											<hr>
+											@else
+											@php
+												$balance = $leaveBalance;
+											@endphp
+											<div class="">
+												<div class="col-xs-2">
+													<strong>{{ $year }}</strong>
+												</div>
+
+												<div class="col-xs-10">
+													<table class="table" style="border:1px solid #6EAED1">
+														<thead>
+														<tr>
+															<th >Leave Type</th>
+															<th >Total</th>
+															<th >Taken</th>
+															<th >Available</th>
+														</tr>	
+														</thead>
+														<tbody>
+														<tr>
+															<th >Casual</th>
+															<td >{{$balance->casual->total??0}}</td>
+															<td >{{ $balance->casual->enjoyed??0 }}</td>
+															<td >{{ $balance->casual->total - $balance->casual->enjoyed }}</td>
+														</tr>
+														<tr>
+															<th >Earned</th>
+															<td > {{$balance->earned->total??0}}</td>
+															<td > {{$balance->earned->enjoyed??0}} </td>
+															<td > {{round((($balance->earned->total) - $balance->earned->enjoyed),2) }} </td>
+														</tr>
+														<tr>
+															<th >Sick</th>
+															<td >{{$balance->sick->total??0}}</td>
+															<td >{{ $balance->sick->enjoyed??0 }}</td>
+															<td >{{ $balance->sick->total - $balance->sick->enjoyed }}</td>
+														</tr>
+														<tr>
+					                                        <th >Special</th>
+					                                        <td > - </td>
+					                                        <td >{{ (!empty($leave->special)?$leave->special:0) }}</td>
+					                                        <td > - </td>
+					                                    </tr>
+														
+														</tbody>
+														
+													</table>
+												</div>
+											</div>
+											<hr>
+											@endif
+										@endforeach
+										@endif
+							            {{-- @if(!empty($leaves) && count($leaves) > 0) 
+											@foreach($leaves as $leave)
+											<div class="">
+												<div class="col-xs-2">
+													<strong>{{ $leave->year }}</strong>
+												</div>
+
+												<div class="col-xs-10">
+													<table class="table" style="border:1px solid #6EAED1">
+														<thead>
+														<tr>
+															<th >Leave Type</th>
+															<th >Total</th>
+															<th >Taken</th>
+															<th >Available</th>
+														</tr>	
+														</thead>
+														<tbody>
+														<tr>
+															<th >Casual</th>
+															<td >10</td>
+															<td >{{ (!empty($leave->casual)?$leave->casual:0) }}</td>
+															<td >{{ (10-$leave->casual) }}</td>
+														</tr>
+														<tr>
+															@php
+																$earnLeave = $earnedLeaves[$leave->year]??'';
+																if($earnLeave != ''){
+																	$earned = $earnLeave->carried + $earnLeave->earned;
+																	$enjoyed = $leave->earned !=null?($leave->earned + $earnLeave->paid):$earnLeave->paid;
+																	$remain = $earned - $enjoyed;
+																}else{
+																	$earned = 0;
+																	$enjoyed = 0;
+																	$remain = 0;
+																}
+																
+															@endphp
+															<th >Earned</th>
+															<td > {{ $earned }} </td>
+															<td > {{ $enjoyed }} </td>
+															<td > {{ $remain }} </td>
+														</tr>
+														<tr>
+															<th >Sick</th>
+															<td >14</td>
+															<td >{{ (!empty($leave->sick)?$leave->sick:0) }}</td>
+															<td >{{ (14-$leave->sick) }}</td>
+														</tr>
+														<tr>
+					                                        <th >Special</th>
+					                                        <td > - </td>
+					                                        <td >{{ (!empty($leave->special)?$leave->special:0) }}</td>
+					                                        <td > - </td>
+					                                    </tr>
+														<?php 
+															$display='';
+															if($info->as_gender =='Male')
+															{$display='display:none;';} 
+														?>
+														<tr style="{{$display}}">
+															<th >Maternity</th>
+															<td >112</td>
+															@if(!empty($leave->maternity))
+																<td> 112 </td>
+																<td> 0 </td>
+															@else	
+																<td> 0 </td>
+																<td> 112 </td>
+															@endif
+															
+														</tr>
+														</tbody>
+														@if($info->as_gender=='Male')
+														<tfoot>
+															<tr>
+																<th >Subtotal</th>
+																<td >{{ (14)+(10)+(112)+($earned)-112 }}</td>
+																<td> {{(!empty($leave->maternity)?112:0)+(!empty($leave->sick)?$leave->sick:0)+($enjoyed) + (!empty($leave->casual)?$leave->casual:0)}}</td>
+																
+																<td >{{ (10-$leave->casual)+($remain)+(14-$leave->sick)+(empty($display)?112:0) }}</td>
+																
+															</tr>
+															<!-- <tr>
+																<th >Total Leave</th>
+																<td colspan="3"  ><center><b> {{ (14)+(10)+(112)+($earned)-112 }} </b></center></td>
+															</tr> -->
+														</tfoot>
+														@else
+														<tfoot>
+															<tr>
+																<th >Subtotal</th>
+																<td >{{ (14)+(10)+(112)+($earned) }}</td>
+																<td> {{(!empty($leave->maternity)?112:0)+(!empty($leave->sick)?$leave->sick:0)+($enjoyed) + (!empty($leave->casual)?$leave->casual:0)}}</td>
+																
+																<td >{{ (10-$leave->casual)+($remain)+(14-$leave->sick)+(empty($display)?112:0) }}</td>
+																
+															</tr>
+															<!-- <tr>
+																<th >Total Leave</th>
+																<td colspan="3"  ><center><b> {{ (14)+(10)+(112)+($earned) }} </b></center></td>
+															</tr> -->
+														</tfoot>
+														@endif
+													</table>
+												</div>
+											</div>
+											<hr>
+											@endforeach 
+										@else 
+										    <div class="row">
+												<div class="col-2">
+													<strong>{{ date('Y') }}</strong>
+												</div>
+
+												<div class="col-10">
+													<table class="table" style="border:1px solid #6EAED1">
+														<thead>
+														<tr>
+															<th >Leave Type</th>
+															<th >Total</th>
+															<th >Taken</th>
+															<th >Available</th>
+														</tr>	
+														</thead>
+														<tbody>
+														<tr>
+															<th >Casual</th>
+															<td >10</td>
+															<td >0</td>
+															<td >10</td>
+														</tr>
+														<tr>
+															<th >Earned</th>
+															<td >{{$earnedLeaves[date('Y')]['remain']}}</td>
+															<td >0</td>
+															<td >{{$earnedLeaves[date('Y')]['remain']}}</td>
+														</tr>
+														<tr>
+															<th >Sick</th>
+															<td >14</td>
+															<td >0</td>
+															<td >14</td>
+														</tr>
+														<tr>
+					                                        <th >Special</th>
+					                                        <td > - </td>
+					                                        <td >0</td>
+					                                        <td > - </td>
+					                                    </tr>
+														<?php 
+															$display='';
+															if($info->as_gender =='Male')
+															{$display='display:none;';} 
+														?>
+														<tr style="{{$display}}">
+															<th >Maternity</th>
+															<td >112</td>
+															<td >0</td>
+															<td >112</td>
+														</tr>
+														</tbody>
+														@if($info->as_gender=='Male')
+														<tfoot>
+															<tr>
+																<th >Subtotal</th>
+																<td >{{(136+$earnedLeaves[date('Y')]['remain']-112)}}</td>
+																<td >0</td>
+																<td >{{(136+$earnedLeaves[date('Y')]['remain']-112)}}</td>
+															</tr>
+															<!-- <tr>
+																<th >Total Leave</th>
+																<td colspan="3" ><center><b>{{(136+$earnedLeaves[date('Y')]['remain']-112)}} </b></center></td>
+															</tr> -->
+														</tfoot>
+														@else
+														<tfoot>
+															<tr>
+																<th >Subtotal</th>
+																<td >{{(136+$earnedLeaves[date('Y')]['remain'])}}</td>
+																<td >0</td>
+																<td >{{(136+$earnedLeaves[date('Y')]['remain'])}}</td>
+															</tr>
+															<!-- <tr>
+																<th >Total Leave</th>
+																<td colspan="3" ><center><b>{{(136+$earnedLeaves[date('Y')]['remain'])}} </b></center></td>
+															</tr> -->
+														</tfoot>
+														@endif
+														
+													</table>
+												</div>
+											</div>
+											<hr>
+										@endif  --}}
 								     </div>
 								</div>
 								<div id="discipline" class="tab-pane">
@@ -1455,7 +1637,7 @@ table th {
 										
 									  </div>
 								</div>
-								@if(auth()->user()->canany(['Salary Sheet','Salary Report']) || auth()->user()->hasRole('Super Admin'))
+								@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || $accFlag == 1)
 								<div id="salary" class="tab-pane">
 								    <div class=" transparent">
 										

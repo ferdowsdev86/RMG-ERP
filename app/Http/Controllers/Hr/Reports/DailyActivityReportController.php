@@ -1014,8 +1014,8 @@ class DailyActivityReportController extends Controller
 
     public function twoDayAtt($input, $request)
     {
-        $date[0] = $request['date'];
-        $date[1] = \Carbon\Carbon::parse($request['date'])->subDays(1)->toDateString();
+        $date[0] = $request['to_date'];
+        $date[1] = $request['from_date'];
         $unit = unit_by_id();
         $location = location_by_id();
         $line = line_by_id();
@@ -1027,11 +1027,11 @@ class DailyActivityReportController extends Controller
         $area = area_by_id();
         $short_designation = shortdesignation_by_id();
 
-
+        $ignoreId = ['15G999901Q', '14C020015C', '96F010023B', '90B100354N'];
         $queryData = DB::table('hr_as_basic_info AS b')
             ->select('b.as_unit_id', 'b.as_area_id', 'b.as_location', 'b.as_emp_type_id', 'b.as_id', 'b.as_gender', 'b.associate_id', 'b.as_line_id', 'b.as_designation_id', 'b.as_oracle_code', 'b.as_department_id', 'b.as_floor_id', 'b.as_pic', 'b.as_name', 'b.as_contact', 'b.as_section_id', 'b.as_subsection_id', 'b.as_oracle_sl', 'b.temp_id')
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
-            ->whereNotIn('b.associate_id', config('base.ignore_salary'))
+            ->whereNotIn('b.associate_id', $ignoreId)
             ->whereIn('b.as_location', auth()->user()->location_permissions())
             ->when(!empty($input['unit']), function ($query) use ($input) {
                 if ($input['unit'] == 145) {
@@ -1159,6 +1159,23 @@ class DailyActivityReportController extends Controller
         $unitWiseEId = [];
         $attPr = [];
         if ($input['report_type'] == 'executive_attendance') {
+            
+            $uniqueGroups = collect($uniqueGroups)->map(function($q) use ($designation){
+                return collect($q)->map(function($p) use ($designation){
+                    $gradeSequence = $designation[$p->as_designation_id]['grade_sequence']??0;
+                    $unitSequence = 1;
+                    if(in_array($p->as_unit_id, [1,4,5])){
+                        $unitSequence = 4;
+                    }elseif(in_array($p->as_unit_id, [2,8])){
+                        $unitSequence = 3;
+                    }elseif(in_array($p->as_unit_id, [3])){
+                        $unitSequence = 2;
+                    }
+                    $p->grade_sequence = $unitSequence.$gradeSequence;
+                    return $p;
+                })->sortByDesc('grade_sequence');
+            });
+            // dd($uniqueGroups);
             $gUnit = array_column($getEmployee->toArray(), 'as_unit_id');
             $gUnit = array_unique($gUnit);
             // $unitWiseEId = $getEmployee->groupBy('as_unit_id', true);

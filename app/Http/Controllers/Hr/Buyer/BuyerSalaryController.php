@@ -994,7 +994,8 @@ class BuyerSalaryController extends Controller
     {
         $buyer = DB::table('hr_buyer_template')->where('table_alias', auth()->user()->name)->first();
         $salarytable = 'hr_buyer_salary_'.$buyer->table_alias;
-
+        $attTable = 'hr_buyer_att_'.$buyer->table_alias;
+        
         $input = $request->all();
         $input['unit'] = $input['unit']??'';
         $input['location'] = $input['location']??'';
@@ -1014,17 +1015,6 @@ class BuyerSalaryController extends Controller
         $com['subSection']  = subSection_by_id();
         $com['area']        = area_by_id();
         try {
-            
-            // ignore line
-            /*$ignore = 1;
-
-            if($input['unit'] != null && $input['department'] == ''  && $input['section'] == ''){
-                $ignore = 0;
-            }
-
-            if(isset($input['line'])){
-                if($input['line'] == 324) $ignore = 0;
-            }*/
             $info = [];
             if(isset($input['area'])){
                 $info['area'] = $com['area'][$input['area']]['hr_area_name_bn']??'';
@@ -1141,27 +1131,13 @@ class BuyerSalaryController extends Controller
                 $join->on('subsec.hr_subsec_id','s.subsection_id')->addBinding($subSectionData->getBindings());
             });
             
-            // if(!empty($input['pay_status'])){
-            //     // employee benefit sql binding
-            //     $benefitData = DB::table('hr_benefits');
-            //     $benefitData_sql = $benefitData->toSql();
-            //     $queryData->leftjoin(DB::raw('(' . $benefitData_sql. ') AS ben'), function($join) use ($benefitData) {
-            //         $join->on('ben.ben_as_id','s.as_id')->addBinding($benefitData->getBindings());
-            //     });
-            //     if($input['pay_status'] == "cash"){
-            //         $queryData->where('s.cash_payable', '>', 0);
-            //     }elseif($input['pay_status'] != 'all'){
-            //         $queryData->where('s.pay_type',$input['pay_status']);
-            //     }
-            // }
-            
             $queryData->leftjoin(DB::raw('(' . $employeeBanDataSql. ') AS bemp'), function($join) use ($employeeBanData) {
                 $join->on('bemp.hr_bn_associate_id','emp.associate_id')->addBinding($employeeBanData->getBindings());
             });
 
             $queryData->select('s.*','emp.associate_id', 'emp.as_doj', 's.unit_id AS as_unit_id','s.location_id AS as_location', 's.designation_id AS as_designation_id', 's.ot_status AS as_ot', 'emp.as_section_id', 's.location_id', 'bemp.hr_bn_associate_name', 'emp.as_oracle_code',DB::raw('s.ot_hour * s.ot_rate as ot_amount'), 'subsec.hr_subsec_area_id AS as_area_id', 'subsec.hr_subsec_department_id AS as_department_id', 'subsec.hr_subsec_section_id AS as_section_id');
             $getSalaryList = $queryData->orderBy('emp.as_oracle_sl', 'asc')->orderBy('emp.temp_id','asc')->get();
-            //dd($getSalaryList);
+            // dd($getSalaryList);
             $totalSalary = round($getSalaryList->sum("total_payable"));
             $totalCashSalary = round($getSalaryList->sum("cash_payable"));
             $totalBankSalary = round($getSalaryList->sum("bank_payable"));
@@ -1194,6 +1170,14 @@ class BuyerSalaryController extends Controller
                 $locationList = array_column($locationDataSet, 'unit_id');
                 $uniqueLocation = array_unique($locationList);
             }
+            $firstDateMonth = date('Y-m-d', strtotime($request->month_year.'-01'));
+            $lastDateMonth = date('Y-m-t', strtotime($firstDateMonth));
+
+            $salaryIncrement = DB::table('hr_increment')
+                ->select('associate_id','increment_amount')
+                ->where('effective_date','>=',$firstDateMonth)
+                ->where('effective_date','<=', $lastDateMonth)
+                ->get()->keyBy('associate_id')->toArray();
 
             $salaryAdjust = DB::table('hr_salary_adjust_master AS m')
             ->select(DB::raw("concat(IFNULL(d.date, ''),' ',IFNULL(d.comment, '')) as data"),'m.associate_id','d.*')
@@ -1211,6 +1195,19 @@ class BuyerSalaryController extends Controller
                         return $s;
                     });
             });
+
+            // addition payment date
+            $additionDate = DB::table($attTable)
+                ->select('as_id', 'in_date')
+                ->where(DB::raw('DATE_FORMAT(in_date, "%Y-%m")'), $input['month_year'])
+                ->where('additional_flag', '>', 0)
+                ->get()
+                ->groupBy('as_id', true)
+                ->map(function($p){
+                    $s = (object) array();
+                    $s->days = implode(',', collect($p)->pluck('in_date')->toArray());
+                    return $s;
+                });
             
             $perPage = $input['perpage']??6;
             $locationDataSet = array_chunk($locationDataSet, $perPage, true);
@@ -1233,9 +1230,9 @@ class BuyerSalaryController extends Controller
 
             if($input['sheet'] == 0){
                 
-                $view =  view('hr.buyer.front.salary_sheet_group', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer', 'salaryAdjust', 'com'))->render();
+                $view =  view('hr.buyer.front.salary_sheet_group', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer', 'salaryAdjust', 'com', 'salaryIncrement', 'additionDate'))->render();
             }else{
-                $view =  view('hr.buyer.front.buyer_pay_slip', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer', 'com'))->render();
+                $view =  view('hr.buyer.front.buyer_pay_slip', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info', 'salaryAddDeduct', 'designation', 'getSection', 'input','buyer', 'com', 'salaryIncrement', 'additionDate'))->render();
             }
 
             return response(['view' => $view]);

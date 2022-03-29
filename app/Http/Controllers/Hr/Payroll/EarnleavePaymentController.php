@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Hr\Payroll;
 
+use App\Exports\Hr\DailyReportExport;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessEarnLeave;
 use App\Models\Employee;
@@ -45,24 +46,45 @@ class EarnleavePaymentController extends Controller
 		$startDate = date('Y-m-d', strtotime($input['year'].'-01-01'));
 		$endDate = date('Y-m-t', strtotime($input['year'].'-12-01'));
 		$monthYear = date('Y-m', strtotime($endDate));
-
+		DB::beginTransaction();
 		try {
 			$elProcess = $input;
 			$elProcess['month'] = date('m');
+			$elProcess['status'] = 0;
 			$unit = unit_by_id();
 			$result['unitName'] = $unit[$input['unit_id']]['hr_unit_name'];
 			// earn leave process check
 			$elLeave = EarnLeaveProcess::getCheckElProcess($input);
+			$flag = 0;
+			if($elLeave != null){
+				$flag = 1;
+				if($elLeave->status == 2){
+					$flag = 0;
+				}
 
-			if($elLeave != null && $elLeave->as_status == 1){
-				toastr()->success($result['unitName'].' - '.$input['year'].' - Earn leave process already proceed!');
-				return back();
+				if($elLeave->status == 0 && count($elLeave->process) > 0){
+					$lastProcessStatus = collect($elLeave->process)->where('id', $elLeave->process->max('id'))->where('stage_status', 1)->where('status', 0)->first();
+					$flag = $lastProcessStatus == null?1:0;
+
+				}
+				
+				if($flag == 1){
+					toastr()->success($result['unitName'].' - '.$input['year'].' - Earn leave process already proceed!');
+					return back();
+				}else{
+					// delete previous el payment 
+					DB::table('hr_el_payment')->where('process_id', $elLeave->id)->delete();
+				}
 			}
 
 			if($elLeave == null){
             	$elProcess['created_by'] = auth()->user()->id;
 				$input['elProcessId'] = EarnLeaveProcess::create($elProcess)->id;
 			}else{
+				if($elLeave->status == 2){
+					// delete previous el payment 
+					DB::table('hr_el_payment')->where('process_id', $elLeave->id)->delete();
+				}
             	$elProcess['updated_by'] = auth()->user()->id;
             	EarnLeaveProcess::where('id', $elLeave->id)->update($elProcess);
 				$input['elProcessId'] = $elLeave->id;
@@ -71,14 +93,18 @@ class EarnleavePaymentController extends Controller
 			$getProcess = EarnLeaveProcess::getProcess();
 			
             if($getProcess != null && count($getProcess->active_process) > 0){
-            	if($elLeave == null){
+            	$position = 1;
+            	if(isset($elLeave->status) && $elLeave->status == 2){
+            		$position = collect($elLeave->process)->max('position') + 1;
+            	}
+            	if($flag == 0){
             		$firstStage = $getProcess->active_process[0];
 	                $approval = [
 	                    'el_process_id' => $input['elProcessId'],
 	                    'process_id' => $firstStage->id,
 	                    'user_id' => auth()->user()->id,
 	                    'comment' => '',
-	                    'position' => 1,
+	                    'position' => $position,
 	                    'stage_status' => $firstStage->serial,
 	                    'permission' => $firstStage->permission,
 	                ];
@@ -93,47 +119,53 @@ class EarnleavePaymentController extends Controller
             }
 			
 			if($input['unit_id'] == 1){
-				$unit = [1,4,5];
+				$unit_id = [1,4,5];
 			}else{
-				$unit[] = (int)$input['unit_id'];
+				$unit_id[] = (int)$input['unit_id'];
 			}
 
+			$getEmployee = Employee::select('associate_id', 'as_doj', 'as_ot', 'as_unit_id')
+				->whereIn('as_unit_id', $unit_id)
+				->whereIn('as_status', [1,6])
+				// ->where('as_ot', 1)
+				->get()
+				->keyBy('associate_id')
+				->toArray();
+			// last month OT list
 			$getSalary = DB::table('hr_monthly_salary')
 				->select('as_id')
 				->where('month', date('m', strtotime($endDate)))
 				->where('year', date('Y', strtotime($endDate)))
-				//->whereIn('unit_id', $unit)
+				->whereIn('unit_id', $unit_id)
 				->where('ot_status', 1)
 				->whereIn('emp_status', [1,6])
 				->pluck('as_id')
 				->toArray();
 
-			$getEmployee = Employee::select('associate_id', 'as_doj', 'as_ot', 'as_unit_id')
-				->whereIn('as_unit_id', $unit)
-				->whereIn('as_status', [1,6])
-				->get()
-				->keyBy('associate_id')
-				->toArray();
+			$getEmployeeData = collect($getEmployee)->where('as_ot', 1)->all();
+			$getEmpId = collect($getEmployeeData)->pluck('associate_id')->toArray();
+			$eligibleEmp = array_merge($getSalary, $getEmpId);
+			$eligibleEmp = array_unique($eligibleEmp);
 
-			$empKey = collect($getEmployee)->keys()->toArray();
-			$eligibleEmp = array_intersect($empKey, $getSalary);
 			$getElEmp = collect($eligibleEmp)->map(function($q) use ($getEmployee, $endDate){
-				$emp = $getEmployee[$q];
-				$dojCount = Carbon::parse($emp['as_doj'])->diffInDays($endDate);
-				if($dojCount > 364){
-					$p = [];
-					$p['associate'] = $q;
-					$p['status'] = 0;
-					return $p;
+				$emp = $getEmployee[$q]??'';
+				if($emp != ''){
+					$dojCount = Carbon::parse($emp['as_doj'])->diffInDays($endDate);
+					if($dojCount > 364){
+						$p = [];
+						$p['associate'] = $q;
+						$p['status'] = 0;
+						return $p;
+					}
 				}
 			});
 			$getElEmp = array_filter($getElEmp->toArray());
-			$getElEmp = collect($getElEmp)->keyBy('associate');
-
+			// $getElEmp = array_keys($getElEmp);
+			
 			// partial eligible list
 			$getPartialEmp = DB::table('hr_monthly_salary')
 		        ->select('as_id', 'month', 'year', 'ot_status', DB::raw("CONCAT_WS('-', year, month) as month_year"))
-		        ->whereIn('unit_id', $unit)
+		        ->whereIn('unit_id', $unit_id)
 		        ->whereBetween(DB::raw("CONCAT_WS('-', year, month)"), [date('Y-m', strtotime($startDate)), date('Y-m', strtotime($endDate))])
 		        ->get()
 		        ->groupBy('as_id', true);
@@ -166,15 +198,18 @@ class EarnleavePaymentController extends Controller
 			});
 			$getPartialEmp = array_filter($getPartialEmp->toArray());
 			$result['input'] = $input;
-			$getEligibleEmp = array_merge($getElEmp->toArray(), $getPartialEmp);
+			$getEligibleEmp = array_merge($getElEmp, $getPartialEmp);
+			
 			if(count($getEligibleEmp) == 0){
+				DB::rollback();
 				toastr()->error("No employees found in this unit for earn leave!");
             	return back();
 			}
 			$result['chunkValues'] = array_chunk($getEligibleEmp, 20);
-			
+			DB::commit();
         	return view('hr.payroll.earn-leave.process', $result);
         } catch(\Exception $e) {
+        	DB::rollback();
             $bug = $e->getMessage();
             toastr()->error($bug);
             return back();
@@ -222,10 +257,15 @@ class EarnleavePaymentController extends Controller
 	{
 		$input = $request->all();
 
+		$com['elList'] = [];
 		try {
 			$getEl = $this->getElByYear($request);
-			
+			$disburseDate = '';
 			if(count($getEl) > 0){
+				$elProIndex= array_key_first($getEl->toArray());
+				$elProId = $getEl[$elProIndex]->process_id;
+				$disburseDate = EarnLeaveProcess::where('id', $elProId)->pluck('disburse_date')->first()??'';
+				
 	            $getEmployee = collect($this->employee->getEmployeeByAssociateId(['associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact', 'as_gender', 'as_status_date']))->keyBy('associate_id');
 	            $dataRow = $this->getElByFilter($request, $getEl, $getEmployee);
 
@@ -250,6 +290,7 @@ class EarnleavePaymentController extends Controller
 	            ->pluck('hr_bn_associate_name', 'hr_bn_associate_id');
 	           	
 	        }
+	        $com['disburseDate']= $disburseDate;
 	        $com['input']       = $request->all();
             $com['unit']        = unit_by_id();
             $com['location']    = location_by_id();
@@ -260,8 +301,11 @@ class EarnleavePaymentController extends Controller
             $com['section']     = section_by_id();
             $com['subSection']  = subSection_by_id();
             $com['area']        = area_by_id();
-
-            $view = view('hr.payroll.earn-leave.disburse-sheet', $com)->render();
+            if($input['sheet'] == 0){
+            	$view = view('hr.payroll.earn-leave.disburse-sheet', $com)->render();
+            }else{
+            	$view = view('hr.payroll.earn-leave.payslip', $com)->render();
+            }
             return response(['view' => $view]);
         } catch (\Exception $e) {
             return $e->getMessage();
@@ -281,7 +325,7 @@ class EarnleavePaymentController extends Controller
             $params['emp_status'] = [1,6];
         }
         
-		$data = DB::table('hr_el_payment')
+		return DB::table('hr_el_payment')
         ->select('hr_el_payment.*')
         ->whereIn('emp_status', $params['emp_status'])
         ->where('year', $params['year'])
@@ -290,22 +334,8 @@ class EarnleavePaymentController extends Controller
         ->when(isset($params['as_id']) && !empty($params['as_id']), function ($query) use($params){
            return $query->whereIn('associate_id',$params['as_id']);
         })
-        ->when(isset($params['disbursed']) && !empty($params['disbursed']), function ($query) use($params){
-           if($params['disbursed'] == 1){
-                return $query->whereNotNull('disburse_date');
-            }else{
-                return $query->whereNull('disburse_date');
-            }
-        })
         ->orderBy('gross', 'desc')
         ->get();
-
-        $benefit = $this->getBenefitData(['bank_no']);
-
-        return collect($data)->map(function($q) use ($benefit){
-            $q->bank_no = $benefit[$q->associate_id]->bank_no??'';
-            return $q;
-        });
     }
 
     public function getBenefitData($selected=''){
@@ -371,14 +401,42 @@ class EarnleavePaymentController extends Controller
     public function makeSummaryEl($data)
     {
         $data = collect($data);
+        // dd($data);
         $sum  = (object)[];
-        $sum->totalOt          = $data->where('ot_status', 1)->count();
-        
+        // OT  employee summery
+        $sum->totalOt       = $data->where('ot_status', 1)->count();
+        $sum->totalOtAmount = $data->where('ot_status', 1)->sum('total_payable');
+        // Non-OT employee summery
         $sum->totalNonot       = $data->where('ot_status', 0)->count();
-        $sum->totalNonotAmount = $data->where('ot_status', 0)->sum('total_payable');
-        $sum->totalSalary      = $data->sum('total_payable');
-        $sum->totalStamp       = $data->sum('stamp');
-        $sum->totalEmployees   = $data->count();
+        $sum->totalNonOtAmount = $data->where('ot_status', 0)->sum('total_payable');
+        // Active employee summery
+        $sum->totalActive       = $data->where('emp_status', 1)->count();
+        $sum->totalActiveAmount = $data->where('emp_status', 1)->sum('total_payable');
+        // Maternity employee summery
+        $sum->totalMaternity       = $data->where('emp_status', 6)->count();
+        $sum->totalMaternityAmount = $data->where('emp_status', 6)->sum('total_payable');
+        // cash part summery
+        $cash = $data->where('cash_payable', '>', 0);
+        $sum->totalCash        = $cash->count();
+        $sum->totalCashPayable = $cash->sum('cash_payable');
+        // bank part summery
+        $sum->totalBankPayable = $data->sum('bank_payable');
+        // amount details
+        $sum->totalEl        = $data->sum('total_payable');
+        $sum->totalStamp     = $data->sum('stamp');
+        $sum->totalEmployees = $data->count();
+        
+        $group = collect($data)
+            ->whereIn('pay_status', [2,3])
+            ->groupBy('pay_type', true)
+            ->map(function($q){
+                $p = (object)[];
+                $p->emp = collect($q)->count();
+                $p->amount = collect($q)->sum('bank_payable');
+                return $p;
+            })->all();
+        $sum->payment_group = $group;
+        
         return $sum;
     }
 
@@ -407,33 +465,45 @@ class EarnleavePaymentController extends Controller
     {
     	try {
     		$input = $request->all();
+    		$input['location'] = !isset($input['location'])?[]:$input['location'];
     		$proApproval = ElProcessApproval::findOrFail($input['approval_id']);
-    		$elProcess = EarnLeaveProcess::findOrFail($proApproval->el_process_id);
+    		
+    		$input['unit_id'] = $input['unit'];
     		
     		if(auth()->user()->can($proApproval->permission)){
-    			$input['unit_id'] = $input['unit'];
-    			$getEl = $this->getElByYear($input);
-				if(count($getEl) > 0){
-		            $getEmployee = collect($this->employee->getEmployeeByAssociateId(['associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact', 'as_gender', 'as_status_date']))->keyBy('associate_id');
-		            $dataRow = $this->getElByFilter($input, $getEl, $getEmployee);
-		            $getEl = $this->employee->getEmployeeByFilter($input, $dataRow); 
-		        }
+		        $result = $this->getELReport($input);
 
-		        $result = $this->getEarnLeaveSummary($input, $getEl);
+		        $elProcess = EarnLeaveProcess::findOrFail($proApproval->el_process_id);
 		        $result['proApproval'] = $proApproval;
 		        $result['elProcess'] = $elProcess;
+		        $result['report_type'] = 'approval';
+		        
+		        if(isset($input['export']) && $input['export'] == 'excel'){
+		            $filename = 'el report - '.$input['year'];
+		            $filename .= '.xlsx';
+		            return Excel::download(new DailyReportExport($result, 'el_report'), $filename);
+		        }
 	            $view = view('hr.payroll.earn-leave.report', $result)->render();
-	            return response(['view' => $view]);
+	            return response(['type'=>'success', 'view' => $view, 'format'=>$input['report_format']]);
     		}else{
-    			toastr()->error("No permission to access");
-    			return back();
+    			return response(['type'=>'error', 'message' => 'No permission to access']);
     		}
     	} catch (\Exception $e) {
     		$bug = $e->getMessage();
-    		return $bug;
-            toastr()->error($bug);
-            return back();
+            return response(['type'=>'error', 'message' => $bug]);
     	}
+    }
+
+    public function getELReport($input)
+    {
+    	$getEl = $this->getElByYear($input);
+		if(count($getEl) > 0){
+            $getEmployee = collect($this->employee->getEmployeeByAssociateId(['associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact', 'as_gender', 'as_status_date']))->keyBy('associate_id');
+            $dataRow = $this->getElByFilter($input, $getEl, $getEmployee);
+            $getEl = $this->employee->getEmployeeByFilter($input, $dataRow); 
+        }
+
+        return $this->getEarnLeaveSummary($input, $getEl);
     }
 
     public function getEarnLeaveSummary($input, $data)
@@ -450,12 +520,14 @@ class EarnleavePaymentController extends Controller
                 $sum  = (object)[];
                 $sum->ot           = $q->where('ot_status', 1)->count();
                 $sum->nonot        = $q->where('ot_status', 0)->count();
-                $sum->nonotAmount  = $q->where('ot_status', 0)->sum('total_payable');
+                $sum->total_emp    = $q->count();
+                $sum->nonot_amount  = $q->where('ot_status', 0)->sum('total_payable');
+                $sum->ot_amount  = $q->where('ot_status', 1)->sum('total_payable');
                 
-                $sum->cashPayable  = $q->sum('cash_payable');
-                $sum->bankPayable  = $q->sum('bank_payable');
+                $sum->cash_payable  = $q->sum('cash_payable');
+                $sum->bank_payable  = $q->sum('bank_payable');
                 $sum->stamp        = $q->sum('stamp');
-                $sum->totalPayable = $q->sum('total_payable');
+                $sum->total_payable = $q->sum('total_payable');
                 return $sum;
             })->all();
         }
@@ -474,4 +546,123 @@ class EarnleavePaymentController extends Controller
         $result['area']        = area_by_id();
         return $result;
     }
+
+    public function approvalProcess(Request $request)
+    {
+    	$input = $request->all();
+    	$elProcess = EarnLeaveProcess::getCheckElProcess($input);
+    	$getProcess = EarnLeaveProcess::getProcess();
+    	$message = '';
+    	$type = 'error';
+    	DB::beginTransaction();
+    	try {
+    		if($elProcess != '' && $elProcess->status == 0){
+	    		$proApproval = ElProcessApproval::where('el_process_id', $elProcess->id)
+	    						->where('status', 0)->first();
+	    		if($proApproval != ''){
+	    			$procesStatus = 0;
+		    		if($input['status'] == 1){
+			    		$approvalProcess = collect($getProcess->active_process)->groupBy('permission', true)->map(function($q){
+			    			return $q->first();
+			    		});
+			    		$approvalProcessKeys = array_keys($approvalProcess->toArray());
+			    		$currentStatus = $approvalProcess[$proApproval->permission]->approval_emp_type??'';
+			    		if($currentStatus != ''){
+			    			// final stage
+			    			$procesStatus = 1;
+			    			
+			    		}else{
+			    			// continue process
+			    			$nextPermission = $approvalProcessKeys[array_search($proApproval->permission,$approvalProcessKeys)+1];
+		                    $nextProcess = $approvalProcess[$nextPermission];
+
+		                    if($nextProcess != null){
+		                        $approval = [
+				                    'el_process_id' => $proApproval->el_process_id,
+				                    'process_id' => $nextProcess['id'],
+				                    'user_id' => auth()->user()->id,
+		                            'status' => 0,
+		                            'position' => ($proApproval->position + 1),
+		                            'stage_status' => $nextProcess['serial'],
+		                            'permission' => $nextProcess['permission']
+				                ];
+
+				                ElProcessApproval::insertOrIgnore($approval);
+		                    }
+			    		}
+			    		// update current status
+			    		
+				    	$approvalStatus = 1;
+			    	}else{
+			    		// reject process
+			    		$approvalStatus = 2;
+			    		$procesStatus = 2;
+			    	}
+
+			    	//
+			    	if($procesStatus > 0){
+			    		EarnLeaveProcess::where('id', $elProcess->id)
+							->update([
+								'status' => $procesStatus,
+								'updated_by' => auth()->user()->id
+							]);
+			    	} 
+			    	
+			    	// 
+			    	ElProcessApproval::where('id', $proApproval->id)
+			    		->update([
+			    			'status' => $approvalStatus,
+			    			'comment' => $input['comment'],
+			    			'user_id' => auth()->user()->id
+			    		]);
+			    	$message = 'Successfully Process';
+			    	$type = 'success';
+	    		}else{
+	    			$message = 'Something wrong process, please contact for IT Department!';
+	    		}
+	    	}else{
+	    		$message = 'Something wrong, please reload this page!';
+	    	}
+	    	DB::commit();
+	    	return response(['type'=>$type, 'message'=>$message]);
+
+    	} catch (\Exception $e) {
+    		DB::rollback();
+    		return response(['type'=>$type, 'message'=>$e->getMessage()]);
+    	}
+    }
+
+    public function elIndex(Request $request)
+    {
+    	if(auth()->user()->hasRole('Buyer Mode')){
+            // return redirect('hrm/reports/monthly-salary');
+        }
+    	$data['year'] = $request->year??date('Y', strtotime('-1 year'));
+        $data['salaryMax'] = Benefits::getSalaryRangeMax();
+    	return view('hr.reports.earn_leave.index', $data);
+    }
+
+    public function elReport(Request $request)
+    {
+    	try {
+    		$input = $request->all();
+    		$input['unit_id'] = $input['unit'];
+		    $result = $this->getELReport($input);
+	        if(isset($input['export']) && $input['export'] == 'excel'){
+	            $filename = 'el report - '.$input['year'];
+	            $filename .= '.xlsx';
+	            return Excel::download(new DailyReportExport($result, 'el_summery_report'), $filename);
+	        }
+            
+            return view('hr.reports.earn_leave.report', $result)->render();
+    		
+    	} catch (\Exception $e) {
+    		$bug = $e->getMessage();
+    		return $bug;
+    		// return 'error';
+            return response(['type'=>'error', 'message' => $bug]);
+    	}
+    }
+
+
 }

@@ -121,7 +121,7 @@
                                     @if(isset($input['perpage']) && $input['perpage'] > 1)
                                     <p style="margin:0;padding: 0;text-align: right;">
                                         সর্বমোট টাকার পরিমানঃ <span style="color:hotpink;border: 1px solid;padding: 2px 10px; 
-                                        @if($buyer->base_ot == 2) border-radius:20px;@endif "
+                                        @if($buyer->base_ot == 2 || $buyer->hr_unit_id == 1) border-radius:20px;@endif "
                                             
                                             
                                         >{{Custom::engToBnConvert(bn_money($totalSalary_s))}}</span>
@@ -201,6 +201,14 @@
                                             <td>
                                                 <p style="margin:0;padding:0;text-align: center;">
                                                     {{ Custom::engToBnConvert($list->gross) }}
+                                                    @if(isset($salaryIncrement[$list->associate_id]) && $salaryIncrement[$list->associate_id] != null)
+                                                       <br>
+
+                                                       <p style="font-size:11px;margin:0;padding:0;color:blueviolet">বর্ধিত বেতন:</p>
+                                                        <p style="font-size:11px;margin:0;padding:0;color:blueviolet">
+                                                            {{ Custom::engToBnConvert($salaryIncrement[$list->associate_id]->increment_amount??'0.00') }}
+                                                        </p>
+                                                    @endif
                                                 </p>
                                             </td>
                                             <td>
@@ -398,12 +406,20 @@
                                                 </p>
                                                 <p style="margin:0;padding:0">
 
-                                                    <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">বেতন/সমন্বয়</span>
+                                                    <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
+                                                        বেতন/সমন্বয়
+                                                        @if(isset($additionDate[$list->as_id]))
+                                                            ( {!! eng_to_bn($additionDate[$list->as_id]->days??'') !!})
+                                                        @endif
+                                                    </span>
                                                     <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
                                                     </span>
                                                     <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
                                                         <font style="color:hotpink">
-                                                                {{ Custom::engToBnConvert(number_format($list->salary_add,2)??'0.0') }}
+                                                            @php
+                                                                $saAdjustAmount = $list->salary_add + $list->additional_amount;
+                                                            @endphp
+                                                                {{ Custom::engToBnConvert(number_format($saAdjustAmount,2)??'0.0') }}
                                                         </font>
                                                     </span>
 

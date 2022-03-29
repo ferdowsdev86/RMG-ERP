@@ -67,9 +67,18 @@ class SummaryExport implements FromView, WithHeadingRow
 
         if($input['report_type'] == 'ot' || $input['report_type'] == 'working_hour' || $input['report_type'] == 'late' || $input['report_type'] == 'ot_levis'){
             
-            $attData = DB::table($tableName)
-                        ->where('a.in_date','>=', $input['from_date'])
-                        ->where('a.in_date','<=', $input['to_date']);
+            if(auth()->user()->hasRole('Buyer Mode')){
+                $buyer = DB::table('hr_buyer_template')->select('table_alias')->where('table_alias', auth()->user()->name)->first();
+
+                $attData = DB::table('hr_buyer_att_'.$buyer->table_alias.' AS a')
+                    ->where('a.in_date','>=', $input['from_date'])
+                    ->where('a.in_date','<=', $input['to_date'])
+                    ->where('a.att_status', 'p');
+            }else{
+                $attData = DB::table($tableName)
+                    ->where('a.in_date','>=', $input['from_date'])
+                    ->where('a.in_date','<=', $input['to_date']);
+            }
         }else if($input['report_type'] == 'absent'){
             $attData = DB::table('hr_absent AS a')
             ->where('a.date', $input['date']);
@@ -194,15 +203,10 @@ class SummaryExport implements FromView, WithHeadingRow
 
             $totalEmployees = count($data);
 
-
-            
-                
             $uniqueGroups = $data->groupBy($input['report_group'], true);
 
 
             return view('hr.reports.summary.export.ot_levis', compact('uniqueGroups', 'format', 'input', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area','totalEmployees'));
-                
-
 
         }else if($input['report_type'] == 'working_hour'){
             $attData->leftjoin(DB::raw('(' . $shiftDataSql. ') AS s'), function($join) use ($shiftData) {
@@ -281,12 +285,6 @@ class SummaryExport implements FromView, WithHeadingRow
             $format = $input['report_group'];
         }
 
-        
-
-        
-
-
-        
         if($input['report_type'] == 'ot'){
             return view('hr.reports.summary.export.ot', compact('uniqueGroups', 'format', 'getEmployee', 'input', 'totalEmployees','totalValue','totalAmount', 'unit', 'location', 'line', 'floor', 'department', 'designation', 'section', 'subSection', 'area'));
         }else if($input['report_type'] == 'working_hour'){

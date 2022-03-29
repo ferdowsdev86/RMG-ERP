@@ -296,6 +296,9 @@ div.dataTables_wrapper, div.dataTables_processing {
 .w-80{
     width: 80px;
 }
+.w-100p{
+    width: 100px;
+}
 .justify-center{
     justify-content: center;
 }
@@ -428,6 +431,11 @@ li{
     z-index: 5;
     position: absolute;
     top: 8px;
+    left: 50%;
+}
+.loading-select-normal{
+    z-index: 5;
+    position: absolute;
     left: 50%;
 }
 .select2-container--default.select2-container--disabled .select2-selection--single {
@@ -1571,6 +1579,19 @@ color:#2fa360 ;
 .nav-item span.dots {
     top: 2px;
     right: 16px;
+}
+
+.micro-input-divice{
+    font-size: 17px;
+    cursor: pointer;
+    margin-left: 30%;
+}
+
+.micro-input-divice.active{
+    color: red;
+}
+.micro-input-divice.inactive{
+    color: black;
 }
 
 

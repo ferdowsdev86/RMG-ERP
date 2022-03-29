@@ -325,10 +325,10 @@ class SalaryRepository implements SalaryInterface
         }
 
         return [
-            'leaveAdjust' => ceil((float) $leaveAdjust),
-            'incrementAdjust' => ceil((float) $incrementAdjust),
-            'salaryAdd' => ceil((float) $salaryAdd),
-            'bonusAdjust' => ceil((float) $bonusAdjust)
+            'leaveAdjust' => ((float) $leaveAdjust),
+            'incrementAdjust' => ((float) $incrementAdjust),
+            'salaryAdd' => ((float) $salaryAdd),
+            'bonusAdjust' => ((float) $bonusAdjust)
         ];
         
     }
@@ -510,11 +510,11 @@ class SalaryRepository implements SalaryInterface
                 $row = array_merge($row, $getEmployee->toArray());
                 // employee basic info
                 $startNendInfo = $this->attProcess->getEmployeeMonthStartNEndInfo($row);
-
+                
                 $row = array_merge($row, $startNendInfo);
                 // extra gross payment for Full OT and festival Holiday Attendance and Only OT holder
                 // only MBM, MBM-2, SRT unit 
-                if(in_array($getEmployee->as_unit_id, [1,4,5])){
+                // if(in_array($getEmployee->as_unit_id, [1,4,5])){
                     
                     if($getEmployee->as_ot == 1){
                        $rosterPlanner = $this->attProcess->getEmployeeRosterPlannerDateWithKey($row, [0,1,2,'festival']);
@@ -530,8 +530,8 @@ class SalaryRepository implements SalaryInterface
                             ]);
                             $master->save();
 
-                            // Full Day OT Present Payment
-                            if(isset($rosterPlanner['presentOt']) && count($rosterPlanner['presentOt']) > 0){
+                            // Full Day OT Present Payment for only mbm
+                            if(isset($rosterPlanner['presentOt']) && count($rosterPlanner['presentOt']) > 0 && in_array($getEmployee->as_unit_id, [1,4,5])){
                                 $presentOtDate = array_keys($rosterPlanner['presentOt']);
                                 // dd($presentOtDate);
                                 $oneGross = ($getBenefit->ben_current_salary/date('t', strtotime($row['yearMonth'].'-01')));
@@ -608,7 +608,7 @@ class SalaryRepository implements SalaryInterface
                         ->delete();  
                     }
                     
-                }
+                // }
                 
                 // attendance count like - present, holiday, leave, absent, late etc.
                 $attCount = $this->attProcess->makeEmployeeAttendanceCount($row);

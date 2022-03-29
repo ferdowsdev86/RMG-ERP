@@ -4,12 +4,13 @@ namespace App\Jobs;
 
 use App\Helpers\EmployeeHelper;
 use App\Jobs\ProcessUnitWiseSalary;
-use App\Models\Hr\Absent;
 use App\Models\Employee;
+use App\Models\Hr\Absent;
 use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\HrLateCount;
 use App\Models\Hr\Shift;
 use App\Models\Hr\YearlyHolyDay;
+use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Bus\Queueable;
@@ -43,7 +44,7 @@ class ProcessAttendanceIntime implements ShouldQueue
      *
      * @return void
      */
-    public function handle()
+    public function handle(ShiftRepository $shiftRepository)
     {
         $getEmpAtt = DB::table($this->tableName)->where('id', $this->tId)->first();
         if($getEmpAtt != null){
@@ -75,41 +76,22 @@ class ProcessAttendanceIntime implements ShouldQueue
                 
                 // -----
                 $unitId = $getEmployee->as_unit_id;
-                $day_of_date = date('j', strtotime($getEmpAtt->in_time));
-                $day_num = "day_".$day_of_date;
-                $shift= DB::table("hr_shift_roaster")
-                ->where('shift_roaster_month', $month)
-                ->where('shift_roaster_year', $year)
-                ->where("shift_roaster_user_id", $getEmployee->as_id)
-                ->select([
-                    $day_num,
-                    'hr_shift.hr_shift_id',
-                    'hr_shift.hr_shift_start_time',
-                    'hr_shift.hr_shift_end_time',
-                    'hr_shift.hr_shift_break_time',
-                    'hr_shift.hr_shift_name'
-                ])
-                ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
-                    $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
-                    $q->where('hr_shift.hr_shift_unit_id', $unitId);
-                })
-                ->orderBy('hr_shift.hr_shift_id', 'desc')
-                ->first();
                 
-                if(!empty($shift) && $shift->$day_num != null){
-                    $shiftStartHour = date('Y-m-d H:i:s', strtotime($getEmpAtt->in_date.' '.$shift->hr_shift_start_time));
-                    $cShifStart = strtotime(date("H:i", strtotime($shift->hr_shift_start_time)));
-                    $cShifEnd = strtotime(date("H:i", strtotime($shift->hr_shift_end_time)));
-                    $cBreak = $shift->hr_shift_break_time*60;
-                    $shiftName = $shift->hr_shift_name;
-                }
-                else{
-                    $shiftStartHour = date('Y-m-d H:i:s', strtotime($getEmpAtt->in_date.' '.$getEmployee->shift['hr_shift_start_time']));
-                    $cShifStart = strtotime(date("H:i", strtotime($getEmployee->shift['hr_shift_start_time'])));
-                    $cShifEnd = strtotime(date("H:i", strtotime($getEmployee->shift['hr_shift_end_time'])));
-                    $cBreak = $getEmployee->shift['hr_shift_break_time']*60;
-                    $shiftName = $getEmployee->as_shift_id;
-                }
+                $getShift = $shiftRepository->getEmployeeShiftByDate($getEmployee->associate_id, $getEmpAtt->in_date);
+
+                $shift = $getShift->time;
+                $shiftName    = $shift->hr_shift_name;
+                
+                $shiftStart   = $shift->hr_shift_start_time;
+                $shiftEnd     = $shift->hr_shift_end_time;
+                $shiftBreak   = $shift->hr_shift_break_time;
+                $punch_date = $getEmpAtt->in_date;
+
+                $shiftStartHour = Carbon::createFromFormat('Y-m-d H:i:s', $punch_date." ".$shiftStart);
+                // $shiftEndHour = Carbon::createFromFormat('Y-m-d H:i:s', $punch_date." ".$shiftEnd);
+                // $cShifStart = strtotime(date("H:i", strtotime($shiftStart)));
+                // $cShifEnd = strtotime(date("H:i", strtotime($shiftEnd)));
+                // $cBreak = $shiftBreak*60;
                 
                 $cOut = null;
                 $overtimes = 0;
@@ -124,7 +106,7 @@ class ProcessAttendanceIntime implements ShouldQueue
                 }else{
                     $lateTime = 2;
                 }
-                // $inTime = ($cShifStart+($lateTime * 60));
+                
                 $addMin = '+'.$lateTime.' minute';
                 $cInTime = strtotime(date('Y-m-d H:i:s', strtotime($getEmpAtt->in_time)));
                 $inTime = strtotime(date('Y-m-d H:i:s', strtotime($addMin, strtotime($shiftStartHour))));

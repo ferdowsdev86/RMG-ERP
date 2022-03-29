@@ -167,7 +167,7 @@
                                     <th rowspan="2">Effective <br> Date</th>
                                     <th rowspan="2"> Pending Stage</th>
                                     <th rowspan="2" class="disburse-button" width="40" >
-                                        <input type="checkbox" class="checkBoxGroup" onclick="checkAllGroupIncrement(this)" id="check-all"  checked />
+                                        Action
                                     </th>
                                 </tr>
                                 <tr>
@@ -184,22 +184,17 @@
                                     <tr class="row_{{ $list->associate_id }} row_{{ $list->as_oracle_code }}">
                                         <td style="text-align: center;">
                                             {{ ($k+1) }}
-                                            
                                         </td>
                                         <td>
                                             {{ $list->associate_id }}
-                                           
                                         </td>
                                         
                                         <td>
                                             {{ $list->as_name }}
-                                            
                                         </td>
                                         <td>
                                             {{ $designation[$list->as_designation_id]['hr_designation_name']}}
-                                           
                                         </td>
-                                        
                                         <td>
                                            {{ $department[$list->as_department_id]['hr_department_name']??''}}
                                         </td>
@@ -289,7 +284,10 @@
                                             @endif
                                         </td>
                                         <td class="disburse-button" id="" style="text-align: center;">
-                                            <input type='checkbox' class="checkbox-inc" style="margin: 0 auto;" onclick="checkSingle('{{$list->associate_id}}')"  name="increment[{{ $list->id }}][status]" id="check_{{$list->associate_id}}" checked />
+                                            {{-- <input type='checkbox' class="checkbox-inc" style="margin: 0 auto;" onclick="checkSingle('{{$list->associate_id}}')"  name="increment[{{ $list->id }}][status]" id="check_{{$list->associate_id}}" checked /> --}}
+                                            @if($list->level_1_amount == null)
+                                            <a href='{{ url("hr/payroll/increment-on-process-delete/$list->id") }}' onclick="return confirm('Are you sure you want to delete this?')" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"></i></a>
+                                            @endif
                                             
                                         </td>
                                     </tr>
@@ -318,13 +316,6 @@
                 </div>
             </div>
         </div>
-        
-
-        <script type="text/javascript">
-            $(document).ready(function() {
-                $('.designation').select2();
-            });
-        </script>
     </div>
 </div>
 @endsection

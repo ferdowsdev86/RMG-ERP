@@ -4,13 +4,14 @@ namespace App\Http\Controllers\Hr\Buyer;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessBuyerSalary;
+use App\Repository\Hr\OvertimeRepository;
+use App\Repository\Hr\ShiftRepository;
+use App\User;
+use Carbon\Carbon;
+use DB,Hash,Validator,Auth;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
-use Carbon\Carbon;
-
-use App\User;
-use DB,Hash,Validator,Auth;
 
 
 class BuyerModeController extends Controller
@@ -19,16 +20,17 @@ class BuyerModeController extends Controller
 	protected $atttable = [
 		['name' => 'as_id', 'type' => 'bigInteger'],
         ['name' => 'in_date', 'type' => 'date'],
-        ['name' => 'in_time', 'type' => 'timestamp', 'null' => 1, 'deafult' => null],
-        ['name' => 'out_time', 'type' => 'timestamp', 'null' => 1, 'deafult' => null],
+        ['name' => 'in_time', 'type' => 'timestamp', 'null' => 1, 'default' => null],
+        ['name' => 'out_time', 'type' => 'timestamp', 'null' => 1, 'default' => null],
         ['name' => 'att_status', 'type' => 'string', 'length' => [2]],
-        ['name' => 'flag', 'type' => 'string', 'length' => [2], 'null' => 1, 'deafult' => null],
-        ['name' => 'remarks', 'type' => 'text','null' => 1, 'deafult' => null],
-        ['name' => 'hr_shift_code', 'type' => 'string','length' => [20], 'null' => 1, 'deafult' => null],
-        ['name' => 'ot_hour', 'type' => 'float', 'length' => [8, 3], 'null' => 1, 'deafult' => null],
-        ['name' => 'late_status', 'type' => 'tinyInteger', 'null' => 1, 'deafult' => null],
-        ['name' => 'line_id', 'type' => 'integer', 'null' => 1, 'deafult' => null],
-        ['name' => 'created_by', 'type' => 'integer', 'null' => 1, 'deafult' => null]
+        ['name' => 'flag', 'type' => 'string', 'length' => [2], 'null' => 1, 'default' => null],
+        ['name' => 'remarks', 'type' => 'text','null' => 1, 'default' => null],
+        ['name' => 'hr_shift_code', 'type' => 'string','length' => [20], 'null' => 1, 'default' => null],
+        ['name' => 'ot_hour', 'type' => 'float', 'length' => [8, 3], 'null' => 1, 'default' => null],
+        ['name' => 'late_status', 'type' => 'tinyInteger', 'null' => 1, 'default' => null],
+        ['name' => 'line_id', 'type' => 'integer', 'null' => 1, 'default' => null],
+        ['name' => 'additional_flag', 'type' => 'tinyInteger', 'null' => 1, 'default' => 0, 'comments' => '0=default, 1=full ot, 2=festival holiday'],
+        ['name' => 'created_by', 'type' => 'integer', 'null' => 1, 'default' => null]
 	];
 
 
@@ -36,46 +38,47 @@ class BuyerModeController extends Controller
         ['name' => 'as_id', 'type' => 'integer'],
         ['name' => 'year', 'type' => 'integer'],
         ['name' => 'month', 'type' => 'string', 'length' => [2]],
-        ['name' => 'gross', 'type' => 'float', 'deafult' => null],
-        ['name' => 'basic', 'type' => 'float', 'deafult' => null],
-        ['name' => 'house', 'type' => 'float', 'deafult' => null],
-        ['name' => 'medical', 'type' => 'float', 'deafult' => null],
-        ['name' => 'transport', 'type' => 'float', 'deafult' => null],
-        ['name' => 'food', 'type' => 'float', 'deafult' => null],
-        ['name' => 'late_count', 'type' => 'tinyInteger', 'null' => 1, 'deafult' => null],
-        ['name' => 'present', 'type' => 'tinyInteger', 'null' => 1, 'deafult' => null],
-        ['name' => 'holiday', 'type' => 'tinyInteger', 'null' => 1, 'deafult' => null],
-        ['name' => 'absent', 'type' => 'tinyInteger', 'null' => 1, 'deafult' => null],
-        ['name' => 'leave', 'type' => 'tinyInteger', 'null' => 1, 'deafult' => null],
-        ['name' => 'absent_deduct', 'type' => 'float', 'deafult' => null],
-        ['name' => 'half_day_deduct', 'type' => 'float', 'deafult' => null],
-        ['name' => 'adv_deduct', 'type' => 'float', 'deafult' => null],
-        ['name' => 'cg_deduct', 'type' => 'float', 'deafult' => null],
-        ['name' => 'food_deduct', 'type' => 'float', 'deafult' => null],
-        ['name' => 'others_deduct', 'type' => 'float', 'deafult' => null],
-        ['name' => 'salary_add', 'type' => 'float', 'deafult' => null],
-        ['name' => 'bonus_add', 'type' => 'float', 'deafult' => null],
-        ['name' => 'leave_adjust', 'type' => 'float', 'deafult' => null],
-        ['name' => 'ot_rate', 'type' => 'float', 'deafult' => null],
-        ['name' => 'ot_hour', 'type' => 'float', 'length' => [8, 3], 'null' => 1, 'deafult' => null],
-        ['name' => 'attendance_bonus', 'type' => 'float', 'deafult' => null],
-        ['name' => 'production_bonus', 'type' => 'float', 'deafult' => null],
-        ['name' => 'stamp', 'type' => 'float', 'deafult' => null],
-        ['name' => 'partial_amount', 'type' => 'float', 'deafult' => null],
-        ['name' => 'salary_payable', 'type' => 'float', 'deafult' => null],
-        ['name' => 'total_payable', 'type' => 'float', 'deafult' => null],
-        ['name' => 'bank_payable', 'type' => 'float', 'deafult' => null],
-        ['name' => 'cash_payable', 'type' => 'float', 'deafult' => null],
-        ['name' => 'tds', 'type' => 'float', 'deafult' => null],
-        ['name' => 'pay_status', 'type' => 'tinyInteger', 'null' => 1, 'deafult' => null],
-        ['name' => 'pay_type', 'type' => 'char', 'length' => [10], 'null' => 1, 'deafult' => null],
-        ['name' => 'emp_status', 'type' => 'tinyInteger', 'null' => 1, 'deafult' => null],
-        ['name' => 'unit_id', 'type' => 'integer', 'null' => 1, 'deafult' => null],
-        ['name' => 'designation_id', 'type' => 'integer', 'null' => 1, 'deafult' => null],
-        ['name' => 'subsection_id', 'type' => 'integer', 'null' => 1, 'deafult' => null],
-        ['name' => 'location_id', 'type' => 'integer', 'null' => 1, 'deafult' => null],
-        ['name' => 'ot_status', 'type' => 'tinyInteger', 'null' => 1, 'deafult' => null],
-        ['name' => 'created_by', 'type' => 'integer', 'null' => 1, 'deafult' => null]
+        ['name' => 'gross', 'type' => 'float', 'default' => null],
+        ['name' => 'basic', 'type' => 'float', 'default' => null],
+        ['name' => 'house', 'type' => 'float', 'default' => null],
+        ['name' => 'medical', 'type' => 'float', 'default' => null],
+        ['name' => 'transport', 'type' => 'float', 'default' => null],
+        ['name' => 'food', 'type' => 'float', 'default' => null],
+        ['name' => 'late_count', 'type' => 'tinyInteger', 'null' => 1, 'default' => null],
+        ['name' => 'present', 'type' => 'tinyInteger', 'null' => 1, 'default' => null],
+        ['name' => 'holiday', 'type' => 'tinyInteger', 'null' => 1, 'default' => null],
+        ['name' => 'absent', 'type' => 'tinyInteger', 'null' => 1, 'default' => null],
+        ['name' => 'leave', 'type' => 'tinyInteger', 'null' => 1, 'default' => null],
+        ['name' => 'absent_deduct', 'type' => 'float', 'default' => null],
+        ['name' => 'half_day_deduct', 'type' => 'float', 'default' => null],
+        ['name' => 'adv_deduct', 'type' => 'float', 'default' => null],
+        ['name' => 'cg_deduct', 'type' => 'float', 'default' => null],
+        ['name' => 'food_deduct', 'type' => 'float', 'default' => null],
+        ['name' => 'others_deduct', 'type' => 'float', 'default' => null],
+        ['name' => 'salary_add', 'type' => 'float', 'default' => null],
+        ['name' => 'bonus_add', 'type' => 'float', 'default' => null],
+        ['name' => 'leave_adjust', 'type' => 'float', 'default' => null],
+        ['name' => 'ot_rate', 'type' => 'float', 'default' => null],
+        ['name' => 'ot_hour', 'type' => 'float', 'length' => [8, 3], 'null' => 1, 'default' => null],
+        ['name' => 'attendance_bonus', 'type' => 'float', 'default' => null],
+        ['name' => 'production_bonus', 'type' => 'float', 'default' => null],
+        ['name' => 'stamp', 'type' => 'float', 'default' => null],
+        ['name' => 'partial_amount', 'type' => 'float', 'default' => null],
+        ['name' => 'additional_amount', 'type' => 'float', 'default' => 0],
+        ['name' => 'salary_payable', 'type' => 'float', 'default' => null],
+        ['name' => 'total_payable', 'type' => 'float', 'default' => null],
+        ['name' => 'bank_payable', 'type' => 'float', 'default' => null],
+        ['name' => 'cash_payable', 'type' => 'float', 'default' => null],
+        ['name' => 'tds', 'type' => 'float', 'default' => null],
+        ['name' => 'pay_status', 'type' => 'tinyInteger', 'null' => 1, 'default' => null],
+        ['name' => 'pay_type', 'type' => 'char', 'length' => [10], 'null' => 1, 'default' => null],
+        ['name' => 'emp_status', 'type' => 'tinyInteger', 'null' => 1, 'default' => null],
+        ['name' => 'unit_id', 'type' => 'integer', 'null' => 1, 'default' => null],
+        ['name' => 'designation_id', 'type' => 'integer', 'null' => 1, 'default' => null],
+        ['name' => 'subsection_id', 'type' => 'integer', 'null' => 1, 'default' => null],
+        ['name' => 'location_id', 'type' => 'integer', 'null' => 1, 'default' => null],
+        ['name' => 'ot_status', 'type' => 'tinyInteger', 'null' => 1, 'default' => null],
+        ['name' => 'created_by', 'type' => 'integer', 'null' => 1, 'default' => null]
     ];
 
 
@@ -85,6 +88,15 @@ class BuyerModeController extends Controller
 
 
     protected $shift;
+
+    protected $shiftRepository;
+    protected $overtimeRepository;
+    public function __construct(ShiftRepository $shiftRepository, OvertimeRepository $overtimeRepository)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->shiftRepository = $shiftRepository;
+        $this->overtimeRepository = $overtimeRepository;
+    }
 
     /**
      * Create dynamic table along with dynamic fields
@@ -239,8 +251,6 @@ class BuyerModeController extends Controller
         return $overtimes;
     }
 
-
-
     public function index(Request $request)
     {
         $unit = unit_authorization_by_id()->toArray();
@@ -298,10 +308,10 @@ class BuyerModeController extends Controller
         $buyer = DB::table('hr_buyer_template')->where('id', $id)->first();
 
         $temp_info = DB::table('hr_buyer_template_detail')
-                     ->where('month', $reqMonth->copy()->format('m'))
-                     ->where('year', $reqMonth->copy()->format('Y'))
-                     ->where('buyer_template_id', $id)
-                     ->first();
+                 ->where('month', $reqMonth->copy()->format('m'))
+                 ->where('year', $reqMonth->copy()->format('Y'))
+                 ->where('buyer_template_id', $id)
+                 ->first();
 
         $months = [];
         $months[date('Y-m')] = 'Current';
@@ -354,12 +364,14 @@ class BuyerModeController extends Controller
 
         $tempId = null;
         if($temp_info == null){
-            $holidays = DB::table('hr_yearly_holiday_planner')
-                        ->where('hr_yhp_unit', $buyer->hr_unit_id)
-                        ->where('hr_yhp_dates_of_holidays','>=', $start_date)
-                        ->where('hr_yhp_dates_of_holidays','<=', $end_date)
-                        ->where('hr_yhp_open_status', 0)
-                        ->get();
+            $getHolidays = DB::table('hr_yearly_holiday_planner')
+                ->where('hr_yhp_unit', $buyer->hr_unit_id)
+                ->where('hr_yhp_dates_of_holidays','>=', $start_date)
+                ->where('hr_yhp_dates_of_holidays','<=', $end_date)
+                // ->where('hr_yhp_open_status', 0)
+                ->get();
+            $holidays = collect($getHolidays)->where('hr_yhp_open_status', 0);
+            $festivalHoliday = collect($getHolidays)->where('holiday_type', 2);
             $lastTempInfo = DB::table('hr_buyer_template_detail')
                     ->where(DB::raw("CONCAT(year,'-',month)"), $lastMonth)
                     ->where('buyer_template_id', $id)
@@ -369,9 +381,11 @@ class BuyerModeController extends Controller
             }
         }else{
             $holidays = json_decode($temp_info->holidays);
+            $festivalHoliday = $temp_info->festival_holidays == null?[]:json_decode($temp_info->festival_holidays);
             $otHour = $temp_info->ot_hour;
             $tempId = $temp_info->id;
         }
+        
         if($otHour == null){
             $otHour = $buyer->base_ot;
         }
@@ -383,7 +397,7 @@ class BuyerModeController extends Controller
 
         $unit = unit_list();
 
-        return view('hr.buyer.sync', compact('buyer','unit','getSynced','date_array','reqMonth','temp_info','holidays','start_date','end_date','months', 'otHour', 'tempId', 'date_ot', 'flag'));
+        return view('hr.buyer.sync', compact('buyer','unit','getSynced','date_array','reqMonth','temp_info','holidays', 'festivalHoliday','start_date','end_date','months', 'otHour', 'tempId', 'date_ot', 'flag'));
     }
 
     public function sync(Request $request, $id)
@@ -408,9 +422,9 @@ class BuyerModeController extends Controller
 
         $this->buyer = $buyer;
         $this->date  = $request->date;
-
-        $count = $this->syncAtt($request->date, $buyer);
-        // return $count;
+        $process = isset($request->process)?$request->process:0;
+        $count = $this->syncAtt($request->date, $buyer, $process);
+        
         return response([
             'status' => 'success',
             'count'  => $count
@@ -495,6 +509,18 @@ class BuyerModeController extends Controller
                     'type' => $type
                 ];
             }
+
+            $festivalHolidays = [];
+            if(isset($request->festival_holidays)){
+                foreach ($request->festival_holidays as $key => $val) {
+                
+                    $festivalHolidays[$key] = [
+                        'date' => $val,
+                        'title' => $request->festival_title[$key]
+                    ];
+                }
+            }
+            
             // day range ot hour
             $rangeOtHour = [];
             $firstDate = date('Y-m-d', strtotime($request->year.'-'.$request->month.'-01'));
@@ -536,6 +562,7 @@ class BuyerModeController extends Controller
                 ->where('id', $temp_info->id)
                 ->update([
                     'holidays' => json_encode($holidays),
+                    'festival_holidays' => json_encode($festivalHolidays),
                     'ot_hour' => $otHour,
                     'hour_type' => $request->hour_type,
                     'date_hour' => json_encode($dates),
@@ -550,6 +577,7 @@ class BuyerModeController extends Controller
                     'year'  => $request->year,
                     'ot_hour' => $otHour,
                     'holidays' => json_encode($holidays),
+                    'festival_holidays' => json_encode($festivalHolidays),
                     'hour_type' => $request->hour_type,
                     'date_hour' => json_encode($dates),
                     'created_by' => auth()->user()->id
@@ -630,8 +658,6 @@ class BuyerModeController extends Controller
         return $emplist;
     }
 
-    
-
     protected function getMaxMin($date, $shift, $max)
     {
         $shift_start = $date." ".$shift->hr_shift_start_time;
@@ -650,7 +676,6 @@ class BuyerModeController extends Controller
         return $sft;
 
     }
-
 
     protected function getTodayEmployee($date, $buyer)
     {
@@ -760,10 +785,10 @@ class BuyerModeController extends Controller
                     });
 
                 });
+            //$query->whereIn('associate_id', ['18B100943N', '17J100749N', '11M000041A']);
             return $query->get();
         }
     }
-
 
     protected function getEmployeeByType($emp, $type)
     {
@@ -797,7 +822,6 @@ class BuyerModeController extends Controller
         return Carbon::createFromFormat('Y-m-d H:i:s', ($this->date." ".$time));
     }
 
-
     protected function getShift()
     {
         $query = DB::table('hr_shift');
@@ -813,19 +837,16 @@ class BuyerModeController extends Controller
             ->toArray();
     }
 
-
     protected function setInlimit($time)
     {
         return $time->copy()->subMinutes(7)->format('Y-m-d H:i:s'); 
     }
-
 
     protected function setOutLimit($time, $max, $break, $shift_in)
     {
         $shift_out_time = $time->copy()->addMinutes(($max*60 + $break))->format('Y-m-d H:i:s'); 
         return $this->modifyOutLimit($shift_out_time, $shift_in);
     }
-
 
     protected function setBreakTime($shift_start, $break, $outpunch, $designation, $shift_end)
     {
@@ -844,7 +865,6 @@ class BuyerModeController extends Controller
 
         return $break;
     }
-
     
     protected function modifyOutLimit($time, $shift_in)
     {
@@ -859,7 +879,6 @@ class BuyerModeController extends Controller
         return $time;
 
     }
-
 
     protected function mapShiftData($designation, $shift, $date, $max, $outpunch)
     {
@@ -883,8 +902,7 @@ class BuyerModeController extends Controller
         return $sf;
     }
 
-
-    public function syncAtt($date, $buyer)
+    public function syncAtt($date, $buyer, $process = 0)
     {
         $ignore_subsec = explode(',', $buyer->ignore_subsec);
 
@@ -939,11 +957,11 @@ class BuyerModeController extends Controller
 
         // get planner data
         $planner = DB::table('hr_buyer_template_detail')
-                    ->where([
-                        'buyer_template_id' => $buyer->id,
-                        'month' => date('m', strtotime($date)), 
-                        'year' => date('Y', strtotime($date)) 
-                    ])->first();
+                ->where([
+                    'buyer_template_id' => $buyer->id,
+                    'month' => date('m', strtotime($date)), 
+                    'year' => date('Y', strtotime($date)) 
+                ])->first();
 
         $buyerHoliday = collect(json_decode($planner->holidays))
                             ->keyBy('date')->toArray();
@@ -951,6 +969,10 @@ class BuyerModeController extends Controller
         // $globalOt = collect($buyerHoliday)->where('type', 2);
 
         $holidayType = $buyerHoliday[$date]->type??1;
+        // festival holiday
+        $festivalHoliday = collect(json_decode($planner->festival_holidays))->keyBy('date')->toArray();
+        $festivalFlag = isset($festivalHoliday[$date])?1:0;
+
         $roster_ot = collect($roaster)->where('remarks', 'OT')
                     ->pluck('as_id')->toarray();
         // if(isset($globalHoliday[$date])){
@@ -1143,7 +1165,6 @@ class BuyerModeController extends Controller
                     }
 
                     // if full day ot
-                    
                     if($ins[$w]['in_time'] != null && $ins[$w]['out_time'] != null && $ins[$w]['remarks'] == 'OT' && $emplist[$w]->as_ot == 1){
 
                         // overwrite break-time
@@ -1156,9 +1177,21 @@ class BuyerModeController extends Controller
                         }
                         $outpunch  = $ins[$w]['out_time'];
 
-                        $ins[$w]['ot_hour'] = $this->calculateOt($start, $outpunch, $breaktime);
-                        
+                        $punch = (object)$ins[$w];
+                        $as_info = (object)$emplist[$w];
+                        $ins[$w]['ot_hour'] = $this->overtimeRepository->calculateOvertime($punch, $as_info);
+                    
+                        // $ins[$w]['ot_hour'] = $this->calculateOt($start, $outpunch, $breaktime);
                     }                
+                }
+
+                // extra payment 
+                if($ins[$w]['in_time'] != null && $emplist[$w]->as_ot == 1){
+                    if($festivalFlag == 1){
+                        $ins[$w]['additional_flag'] = 2;
+                    }else if($ins[$w]['remarks'] == 'OT'){
+                        $ins[$w]['additional_flag'] = 1;
+                    }
                 }
                 
                 // make weekend if OT and 
@@ -1217,7 +1250,7 @@ class BuyerModeController extends Controller
 
             if(isset($synced[$w])){
                 $atn = $synced[$w];
-                if($atn->att_status != $ins[$w]['att_status']  || $atn->ot_hour != $ins[$w]['ot_hour'] || $ins[$w]['hr_shift_code'] != $atn->hr_shift_code || $ins[$w]['remarks'] != $atn->remarks || $ins[$w]['out_time'] != $atn->out_time || $ins[$w]['in_time'] != $atn->in_time || $ins[$w]['late_status'] != $atn->late_status){
+                if($atn->att_status != $ins[$w]['att_status']  || $atn->ot_hour != $ins[$w]['ot_hour'] || $ins[$w]['hr_shift_code'] != $atn->hr_shift_code || $ins[$w]['remarks'] != $atn->remarks || $ins[$w]['out_time'] != $atn->out_time || $ins[$w]['in_time'] != $atn->in_time || $ins[$w]['late_status'] != $atn->late_status || (isset($ins[$w]['additional_flag']) && $ins[$w]['additional_flag'] != $atn->additional_flag)){
 
                     $updates[$w] = [
                         'data' => $ins[$w],
@@ -1231,7 +1264,7 @@ class BuyerModeController extends Controller
             
             $sftdata = null;
         }
-
+        
         if(count($inserts) > 0){
             $chunked = array_chunk($inserts, 300);
             foreach ($chunked as $key => $insert) {
@@ -1246,9 +1279,9 @@ class BuyerModeController extends Controller
         // build update query
         $d = $this->buildUpdateQuery('hr_buyer_att_'.$buyer->table_alias, $updates);
 
-        if(isset($request->process)){
+        if($process == 1){
             if(count($inserts) > 0){
-                $chunked = array_chunk($inserts, 20);
+                $chunked = array_chunk($inserts, 15);
                 foreach ($chunked as $key => $insert) {
                     $queue = (new ProcessBuyerSalary($buyer, date('m', strtotime($date)), date('Y', strtotime($date)), $insert))
                                 ->onQueue('buyersalary')
@@ -1257,7 +1290,7 @@ class BuyerModeController extends Controller
                 }
             }
             if(count($updates) > 0){
-                $chunked = array_chunk($updates, 20);
+                $chunked = array_chunk($updates, 15);
                 foreach ($chunked as $key => $insert) {
 
                     $queue = (new ProcessBuyerSalary($buyer, date('m', strtotime($date)), date('Y', strtotime($date)), array_keys($insert)))

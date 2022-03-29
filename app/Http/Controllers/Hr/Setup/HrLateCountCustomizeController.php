@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Hr\Setup;
 
+use App\Helpers\Custom;
 use App\Http\Controllers\Controller;
 use App\Models\Hr\HrLateCount;
 use App\Models\Hr\Shift;

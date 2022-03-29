@@ -21,8 +21,9 @@ Route::group(['middleware' => 'guest'], function(){
 Auth::routes();
 
 // need to modify this routes
-Route::get('hr/payroll/promotion-jobs', 'Hr\Recruitment\BenefitController@promotionJobs');
-Route::get('hr/payroll/increment-jobs', 'Hr\Recruitment\BenefitController@incrementJobs');
+// Route::get('hr/payroll/promotion-jobs', 'Hr\Recruitment\BenefitController@promotionJobs');
+// Route::get('hr/payroll/increment-jobs', 'Hr\Recruitment\BenefitController@incrementJobs');
+Route::get('hr/payroll/earn-leave-job', 'Hr\Payroll\BenefitsCalculationController@leaveJobs');
 
 Route::group(['middleware' => 'auth'], function(){
 
@@ -65,6 +66,7 @@ Route::group(['middleware' => 'auth'], function(){
 	@include 'modules/hr.php';
 	@include 'modules/merchandising.php';
 	@include 'modules/commercial.php';
+	@include 'modules/store.php';
 
 });
 

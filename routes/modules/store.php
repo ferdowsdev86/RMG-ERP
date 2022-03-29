@@ -1,0 +1,23 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| store
+|--------------------------------------------------------------------------
+*/
+Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
+	Route::get('/', 'DashboardController@index');
+});
+
+
+Route::group(['prefix' => 'store/setup','namespace' => 'Store\Setup','middleware' => 'permission:Store Setup'], function(){
+	
+	//supplier
+	Route::resource('supplier', 'SupplierController')->middleware(['permission:Store Supplier']);
+	//category
+	Route::resource('category', 'CategoryController')->middleware(['permission:Store Category']);
+	//item
+	Route::resource('item', 'ItemController')->middleware(['permission:Store Item']);
+	//rack
+	Route::resource('rack', 'RackController')->middleware(['permission:Store Rack']);
+});

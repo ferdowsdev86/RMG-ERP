@@ -98,7 +98,7 @@
                     <form class="" role="form" id="activityReport" method="get" action="#"> 
                         <div class="shift-filter-copy" style="display: none;"></div>
                         <div class="panel">
-                            <div class="panel-body pb-0">
+                            <div class="panel-body">
                               @php
                                 $mbmFlag = 0;
                                 $mbmAll = [1,4,5];
@@ -206,7 +206,7 @@
                                             <label for="report-date">Date</label>
                                           </div>
                                         </div>
-                                        <div id="double-date" style="display: none">
+                                        <div id="present-absent-date" style="display: none">
                                           <div class="row">
                                             <div class="col pr-0">
                                                 <div class="form-group has-float-label has-required">
@@ -218,6 +218,22 @@
                                                 <div class="form-group has-float-label has-required">
                                                     <input type="date" class="report_date datepicker form-control" id="absent_date" name="absent_date" placeholder="Y-m-d" required="required" value="{{ date('Y-m-d', strtotime('-1 day')) }}" autocomplete="off" />
                                                     <label for="absent_date">Absent Date</label>
+                                                </div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                        <div id="range-date" style="display: none">
+                                          <div class="row">
+                                            <div class="col">
+                                                <div class="form-group has-float-label has-required">
+                                                    <input type="date" class="report_date datepicker form-control" id="from_date" name="from_date" placeholder="Y-m-d" required="required" value="{{ date('Y-m-d', strtotime('-1 day')) }}" autocomplete="off" />
+                                                    <label for="from_date">From Date</label>
+                                                </div>
+                                            </div>
+                                            <div class="col">
+                                                <div class="form-group has-float-label has-required">
+                                                    <input type="date" class="report_date datepicker form-control" id="to-report-date" name="to_date" placeholder="Y-m-d" required="required" value="{{ Request::get('date')??date('Y-m-d') }}" autocomplete="off" />
+                                                    <label for="to-report-date">To Date</label>
                                                 </div>
                                             </div>
                                           </div>
@@ -345,7 +361,7 @@
                       </style>
                       <div class="result-data" id="result-data">
 
-                        xxxxxxx
+                        
                         
                       </div>
                     </div>
@@ -675,10 +691,16 @@ $(document).ready(function(){
       $("#report-date").val(date);
       if(type === 'before_absent_after_present'){
         $("#single-date").hide();
-        $("#double-date").show();
+        $("#present-absent-date").show();
+        $("#range-date").hide();
+      }else if(type === 'executive_attendance' || type === 'two_day_att'){
+        $("#single-date").hide();
+        $("#present-absent-date").hide();
+        $("#range-date").show();
       }else{
         $("#single-date").show();
-        $("#double-date").hide();
+        $("#present-absent-date").hide();
+        $("#range-date").hide();
       }
       if(type === 'executive_attendance'){
         $("#salary-range").show();

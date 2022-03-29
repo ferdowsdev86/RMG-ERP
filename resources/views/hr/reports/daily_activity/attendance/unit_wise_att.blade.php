@@ -204,7 +204,7 @@
 			            	@endphp
 			            	<tr class="table-row">
 				            	<td class="@if(in_array($employee->as_unit_id, [1,4,5])) lib-roster @elseif(in_array($employee->as_unit_id, [2,8])) lib-roster-holiday @elseif($employee->as_unit_id == 3) lib-roster-ot @endif ">
-				            		<a class="job_card text-white" data-name="{{ $employee->as_name }}" data-associate="{{ $employee->associate_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">
+				            		<a class="job_card @if($employee->as_unit_id != 9) text-white @endif" data-name="{{ $employee->as_name }}" data-associate="{{ $employee->associate_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">
 				            			@if($employee->as_oracle_code != null)
 				            				{{ $employee->as_oracle_code }}
 				            			@else
@@ -213,18 +213,18 @@
 					            	</a>
 					            </td>
 				            	<td class="@if(in_array($employee->as_unit_id, [1,4,5])) lib-roster @elseif(in_array($employee->as_unit_id, [2,8])) lib-roster-holiday @elseif($employee->as_unit_id == 3) lib-roster-ot @endif ">
-				            		<span class="font-weight-bold text-white">
+				            		<span class="font-weight-bold @if($employee->as_unit_id != 9) text-white @endif">
 				            			{{ $employee->as_name }}
 				            		</span>
 				            	</td>
-				            	<td style="cursor:pointer;" data-toggle="tooltip" data-placement="top"  data-original-title="{{$designation[$employee->as_designation_id]['hr_designation_name']??'' }}" class="@if(in_array($employee->as_unit_id, [1,4,5])) lib-roster @elseif(in_array($employee->as_unit_id, [2,8])) lib-roster-holiday @elseif($employee->as_unit_id == 3) lib-roster-ot @endif "><span class="text-white">
+				            	<td style="cursor:pointer;" data-toggle="tooltip" data-placement="top"  data-original-title="{{$designation[$employee->as_designation_id]['hr_designation_name']??'' }}" class="@if(in_array($employee->as_unit_id, [1,4,5])) lib-roster @elseif(in_array($employee->as_unit_id, [2,8])) lib-roster-holiday @elseif($employee->as_unit_id == 3) lib-roster-ot @endif "><span class="@if($employee->as_unit_id != 9) text-white @endif">
 				            		{{ $short_designation[$employee->as_designation_id]??'' }}
 				            	</span></td>
 				            	@if(isset($pr[$employee->as_id][$date[0]]))
 				            	<td style="text-align: center;">
 				            		{{-- detect today attendance --}}
 				            		@if(isset($pr[$employee->as_id][$date[0]]))
-				            		 	@if(($pr[$employee->as_id][$date[0]]->in_time || $pr[$employee->as_id][$date[0]]->in_time != null || $pr[$employee->as_id][$date[0]]->in_time != 'DSI') && in_array($pr[$employee->as_id][$date[0]]->in_unit, [1,4,5]))
+				            		 	@if(($pr[$employee->as_id][$date[0]]->in_time && $pr[$employee->as_id][$date[0]]->in_time != null && $pr[$employee->as_id][$date[0]]->in_time != 'DSI') && in_array($pr[$employee->as_id][$date[0]]->in_unit, [1,4,5]))
 					            			<p class="lib-roster text-white">{{date('H:i', strtotime($pr[$employee->as_id][$date[0]]->in_time))}}</p>
 					            			
 				            		 	@endif
@@ -235,7 +235,7 @@
 				            	<td style="text-align: center;">
 				            		{{-- detect today attendance --}}
 				            		@if(isset($pr[$employee->as_id][$date[0]]))
-				            		 	@if(($pr[$employee->as_id][$date[0]]->in_time || $pr[$employee->as_id][$date[0]]->in_time != null || $pr[$employee->as_id][$date[0]]->in_time != 'DSI') && in_array($pr[$employee->as_id][$date[0]]->in_unit, [2,8]))
+				            		 	@if(($pr[$employee->as_id][$date[0]]->in_time && $pr[$employee->as_id][$date[0]]->in_time != null && $pr[$employee->as_id][$date[0]]->in_time != 'DSI') && in_array($pr[$employee->as_id][$date[0]]->in_unit, [2,8]))
 
 					            			<p class="lib-roster-holiday text-white">{{date('H:i', strtotime($pr[$employee->as_id][$date[0]]->in_time))}}</p>
 				            		 	@endif
@@ -246,7 +246,7 @@
 				            	<td style="text-align: center;">
 				            		{{-- detect today attendance --}}
 				            		@if(isset($pr[$employee->as_id][$date[0]]))
-				            		 	@if(($pr[$employee->as_id][$date[0]]->in_time || $pr[$employee->as_id][$date[0]]->in_time != null || $pr[$employee->as_id][$date[0]]->in_time != 'DSI') && in_array($pr[$employee->as_id][$date[0]]->in_unit, [1001]))
+				            		 	@if(($pr[$employee->as_id][$date[0]]->in_time && $pr[$employee->as_id][$date[0]]->in_time != null && $pr[$employee->as_id][$date[0]]->in_time != 'DSI') && in_array($pr[$employee->as_id][$date[0]]->in_unit, [1001]))
 
 					            			<p class="lib-roster-general text-white">{{date('H:i', strtotime($pr[$employee->as_id][$date[0]]->in_time))}}</p>
 
@@ -258,7 +258,7 @@
 				            	<td style="text-align: center;">
 				            		{{-- detect today attendance --}}
 				            		@if(isset($pr[$employee->as_id][$date[0]]))
-				            		 	@if(($pr[$employee->as_id][$date[0]]->in_time || $pr[$employee->as_id][$date[0]]->in_time != null || $pr[$employee->as_id][$date[0]]->in_time != 'DSI') && in_array($pr[$employee->as_id][$date[0]]->in_unit,[3]))
+				            		 	@if(($pr[$employee->as_id][$date[0]]->in_time && $pr[$employee->as_id][$date[0]]->in_time != null && $pr[$employee->as_id][$date[0]]->in_time != 'DSI') && in_array($pr[$employee->as_id][$date[0]]->in_unit,[3]))
 				            		 	<p class="lib-roster-ot text-white">{{date('H:i', strtotime($pr[$employee->as_id][$date[0]]->in_time))}}</p>
 				            		 	@endif
 				            		
@@ -286,7 +286,7 @@
 				            	@if(isset($pr[$employee->as_id][$date[1]]))
 				            	<td style="text-align: center;">
 				            		@if(isset($pr[$employee->as_id][$date[1]]))
-				            		 	@if(($pr[$employee->as_id][$date[1]]->in_time || $pr[$employee->as_id][$date[1]]->in_time != null || $pr[$employee->as_id][$date[1]]->in_time != 'DSI') && in_array($pr[$employee->as_id][$date[1]]->in_unit,[1,4,5]))
+				            		 	@if(($pr[$employee->as_id][$date[1]]->in_time && $pr[$employee->as_id][$date[1]]->in_time != null && $pr[$employee->as_id][$date[1]]->in_time != 'DSI') && in_array($pr[$employee->as_id][$date[1]]->in_unit,[1,4,5]))
 					            			<p class="lib-roster text-white">{{date('H:i', strtotime($pr[$employee->as_id][$date[1]]->in_time))}}</p>
 				            		 	@endif
 				            		
@@ -297,7 +297,7 @@
 				            	</td>
 				            	<td style="text-align: center;">
 				            		@if(isset($pr[$employee->as_id][$date[1]]))
-				            		 	@if(($pr[$employee->as_id][$date[1]]->in_time || $pr[$employee->as_id][$date[1]]->in_time != null || $pr[$employee->as_id][$date[1]]->in_time != 'DSI') && in_array($pr[$employee->as_id][$date[1]]->in_unit,[2,8]))
+				            		 	@if(($pr[$employee->as_id][$date[1]]->in_time && $pr[$employee->as_id][$date[1]]->in_time != null && $pr[$employee->as_id][$date[1]]->in_time != 'DSI') && in_array($pr[$employee->as_id][$date[1]]->in_unit,[2,8]))
 					            			<p class="lib-roster-holiday text-white">{{date('H:i', strtotime($pr[$employee->as_id][$date[1]]->in_time))}}</p>
 				            		 	@endif
 				            		
@@ -306,7 +306,7 @@
 				            	</td>
 				            	<td style="text-align: center;">
 				            		@if(isset($pr[$employee->as_id][$date[1]]))
-				            		 	@if(($pr[$employee->as_id][$date[1]]->in_time || $pr[$employee->as_id][$date[1]]->in_time != null || $pr[$employee->as_id][$date[1]]->in_time != 'DSI') && in_array($pr[$employee->as_id][$date[1]]->in_unit, [1001]))
+				            		 	@if(($pr[$employee->as_id][$date[1]]->in_time && $pr[$employee->as_id][$date[1]]->in_time != null && $pr[$employee->as_id][$date[1]]->in_time != 'DSI') && in_array($pr[$employee->as_id][$date[1]]->in_unit, [1001]))
 					            			<p class="lib-roster-general text-white">{{date('H:i', strtotime($pr[$employee->as_id][$date[1]]->in_time))}}</p>
 				            		 	@endif
 				            		
@@ -317,7 +317,7 @@
 				            	</td>
 				            	<td style="text-align: center;">
 				            		@if(isset($pr[$employee->as_id][$date[1]]))
-				            		 	@if(($pr[$employee->as_id][$date[1]]->in_time || $pr[$employee->as_id][$date[1]]->in_time != null || $pr[$employee->as_id][$date[1]]->in_time != 'DSI') && in_array($pr[$employee->as_id][$date[1]]->in_unit,[3]))
+				            		 	@if(($pr[$employee->as_id][$date[1]]->in_time && $pr[$employee->as_id][$date[1]]->in_time != null && $pr[$employee->as_id][$date[1]]->in_time != 'DSI') && in_array($pr[$employee->as_id][$date[1]]->in_unit,[3]))
 					            			<p class="lib-roster-ot text-white">{{date('H:i', strtotime($pr[$employee->as_id][$date[1]]->in_time))}}</p>
 				            		 	@endif
 				            		
@@ -342,7 +342,7 @@
 				            	@endif
 				            	<td style="text-align: center;">
 				            		@if(isset($pr[$employee->as_id][$date[1]]))
-				            		 	@if(($pr[$employee->as_id][$date[1]]->out_time || $pr[$employee->as_id][$date[1]]->out_time != null) && in_array($pr[$employee->as_id][$date[1]]->out_unit, [1,4,5]))
+				            		 	@if(($pr[$employee->as_id][$date[1]]->out_time && $pr[$employee->as_id][$date[1]]->out_time != null) && in_array($pr[$employee->as_id][$date[1]]->out_unit, [1,4,5]))
 					            			<p class="lib-roster text-white">{{date('H:i', strtotime($pr[$employee->as_id][$date[1]]->out_time))}}</p>
 				            		 	@endif
 				            		@endif
@@ -350,7 +350,7 @@
 				            	</td>
 				            	<td style="text-align: center;">
 				            		@if(isset($pr[$employee->as_id][$date[1]]))
-				            		 	@if(($pr[$employee->as_id][$date[1]]->out_time || $pr[$employee->as_id][$date[1]]->out_time != null) && in_array($pr[$employee->as_id][$date[1]]->out_unit, [2,8]))
+				            		 	@if(($pr[$employee->as_id][$date[1]]->out_time && $pr[$employee->as_id][$date[1]]->out_time != null) && in_array($pr[$employee->as_id][$date[1]]->out_unit, [2,8]))
 					            			<p class="lib-roster-holiday text-white">{{date('H:i', strtotime($pr[$employee->as_id][$date[1]]->out_time))}}</p>
 				            		 	@endif
 				            		@endif
@@ -358,7 +358,7 @@
 				            	</td>
 				            	<td style="text-align: center;">
 				            		@if(isset($pr[$employee->as_id][$date[1]]))
-				            		 	@if(($pr[$employee->as_id][$date[1]]->out_time || $pr[$employee->as_id][$date[1]]->out_time != null) && in_array($pr[$employee->as_id][$date[1]]->out_unit,[1001]))
+				            		 	@if(($pr[$employee->as_id][$date[1]]->out_time && $pr[$employee->as_id][$date[1]]->out_time != null) && in_array($pr[$employee->as_id][$date[1]]->out_unit,[1001]))
 					            			<p class="lib-roster-general text-white">{{date('H:i', strtotime($pr[$employee->as_id][$date[1]]->out_time))}}</p>
 				            		 	@endif
 				            		@endif
@@ -366,7 +366,7 @@
 				            	</td>
 				            	<td style="text-align: center;">
 				            		@if(isset($pr[$employee->as_id][$date[1]]))
-				            		 	@if(($pr[$employee->as_id][$date[1]]->out_time || $pr[$employee->as_id][$date[1]]->out_time != null) && in_array($pr[$employee->as_id][$date[1]]->out_unit,[3]))
+				            		 	@if(($pr[$employee->as_id][$date[1]]->out_time && $pr[$employee->as_id][$date[1]]->out_time != null) && in_array($pr[$employee->as_id][$date[1]]->out_unit,[3]))
 					            			<p class="lib-roster-ot text-white">{{date('H:i', strtotime($pr[$employee->as_id][$date[1]]->out_time))}}</p>
 				            		 	@endif
 				            		@endif

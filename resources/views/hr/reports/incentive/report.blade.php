@@ -413,9 +413,9 @@
 								<th rowspan="2"> {{ $head }} Name</th>
 								<th colspan="3">No. of Employee</th>
 								<th colspan="3">Employee Amount (BDT)</th>
-								{{-- <th colspan="2">Cash & Bank (BDT)</th> --}}
-								{{-- <th rowspan="2">Paid Amount (BDT)</th> --}}
-								{{-- <th rowspan="2">Due Amount (BDT)</th> --}}
+								<th colspan="2">Cash & Bank (BDT)</th>
+								<th rowspan="2">Paid Amount (BDT)</th>
+								<th rowspan="2">Due Amount (BDT)</th>
 							</tr>
 							<tr class="text-center">
 								<th>Non OT</th>
@@ -424,8 +424,8 @@
 								<th>Non OT Holder</th>
 								<th>OT Holder</th>
 								<th>Total</th>
-								{{-- <th>Cash</th> --}}
-								{{-- <th>Bank</th> --}}
+								<th>Cash</th>
+								<th>Bank</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -494,12 +494,14 @@
 									{{ bn_money(round($groupSal->incentiveAmount)) }}
 								</td>
 								
-								{{-- <td class="text-right">
-									{{ bn_money(round($groupSal->cashPayable)) }}
+								<td class="text-right">
+									{{-- {{ bn_money(round($groupSal->cashPayable)) }} --}}
+									{{ bn_money(round($groupSal->incentiveAmount)) }}
 								</td>
 								
 								<td class="text-right">
-									{{ bn_money(round($groupSal->bankPayable)) }}
+									{{-- {{ bn_money(round($groupSal->bankPayable)) }} --}}
+									0
 								</td>
 								<td class="text-right">
 									{{ bn_money(round($groupSal->paidAmount)) }}
@@ -507,7 +509,7 @@
 
 								<td class="text-right">
 									{{ bn_money(round($groupSal->incentiveAmount - $groupSal->paidAmount)) }}
-								</td> --}}
+								</td>
 							</tr>
 							@endforeach
 							 <tr>
@@ -519,15 +521,21 @@
 								<td class="text-right fwb">{{ bn_money(round($summary->totalNonotAmount)) }}</td>
 								<td class="text-right fwb">{{ bn_money(round($summary->totalOtAmount)) }}</td>
 								<td class="text-right fwb" style="font-weight: bold">{{ bn_money(round($summary->totalIncentive)) }}</td>
-								{{-- <td class="text-right fwb">{{ bn_money(round($summary->totalCash)) }}</td> --}}
-								{{-- <td class="text-right fwb">{{ bn_money(round($summary->totalBank)) }}</td> --}}
-								{{-- <td class="text-right fwb" style="font-weight: bold">{{ bn_money(round($summary->totalPaidAmount)) }}</td> --}}
-								{{-- <td class="text-right fwb" style="font-weight: bold">{{ bn_money(round($summary->totalIncentive - $summary->totalPaidAmount)) }}</td> --}}
+								<td class="text-right fwb">
+									{{-- {{ bn_money(round($summary->totalCash)) }} --}}
+									{{ bn_money(round($summary->totalIncentive)) }}
+								</td>
+								<td class="text-right fwb">
+									{{-- {{ bn_money(round($summary->totalBank)) }} --}}
+									0
+								</td>
+								<td class="text-right fwb" style="font-weight: bold">{{ bn_money(round($summary->totalPaidAmount)) }}</td>
+								<td class="text-right fwb" style="font-weight: bold">{{ bn_money(round($summary->totalIncentive - $summary->totalPaidAmount)) }}</td>
 							</tr>
 							 
 							@else
 							<tr>
-				          <td colspan="7" class="text-center">No Data Found!</td>
+				          <td colspan="12" class="text-center">No Data Found!</td>
 				      </tr>
 							@endif
 						</tbody>

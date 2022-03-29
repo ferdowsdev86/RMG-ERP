@@ -197,7 +197,7 @@ class HolidayRosterController extends Controller
 	        					$flag = 0;
 	        				}
 	        			}elseif($type == 'General'){
-	        				if(in_array($dayCheck, ['Holiday','OT'])){
+	        				if(in_array($dayCheck, ['Holiday','OT']) || (isset($params->holiday_type) && $params->holiday_type == 2)){
 	        					$flag = 0;
 	        				}
 	        			}else{

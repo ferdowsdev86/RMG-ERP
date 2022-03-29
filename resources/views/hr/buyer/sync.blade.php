@@ -243,8 +243,11 @@
                               </div>
                             <hr>
                             <ul class="patient-role list-inline d-flex align-items-center p-0 mt-2 mb-0">
-                              <li class="text-left m-0">
-                                 <h6 class="text-primary">Holidays</h6>
+                              <li class="text-left m-0" style="width:95%">
+                                 <h5 class="text-primary">
+                                    Holidays
+                                    <button type="button" id="add-btn" class="btn btn-outline-primary btn-sm pull-right"><i class="fa fa-plus"></i> Holiday</button>
+                                </h5>
                               </li>
                            </ul>
                             <hr>
@@ -270,11 +273,35 @@
                                 @endforeach
                                 
                             </div>
-                            <div class="row pr-0 mt-2">
-                                <div class="col-sm-5 pr-0">
-                                    <button type="button" id="add-btn" class="btn btn-outline-primary btn-sm "><i class="fa fa-plus"></i> Holiday</button>
+                            
+                            {{-- festival holiday --}}
+                            <hr>
+                            <ul class="patient-role list-inline d-flex align-items-center p-0 mt-2 mb-0">
+                              <li class="text-left m-0" style="width:95%">
+                                 <h5 class="text-primary">
+                                    Festival Holidays
+                                    <button type="button" id="add-fes-btn" class="btn btn-outline-primary btn-sm pull-right"><i class="fa fa-plus"></i> Festival Holiday</button>
+                                </h5>
+                              </li>
+                           </ul>
+                            <hr>
+                            <div class="festival-holidays-block">
+                                @foreach($festivalHoliday as $key => $fhl)
+                                <div class="row">
+                                    <div class="col-sm-5 pr-0">
+                                        <input type="date" name="festival_holidays[]" class="custom-form-control festival_holiday_change" placeholder="Y-m-d" required="required" min="{{$start_date}}" max="{{$end_date}}" value="@if($temp_info){{$fhl->date}}@else{{$fhl->hr_yhp_dates_of_holidays}}@endif">
+                                    </div>
+                                    <div class="col-sm-5 pr-0">
+                                        <input type="text" name="festival_title[]" class="custom-form-control w-85" placeholder="Holiday Name" required value="@if($temp_info) {{$fhl->title}} @else{{$fhl->hr_yhp_comments}}@endif">
+                                    </div>
+                                    <div class="col-sm-2 buttons-area">
+                                        <i class="fa fa-trash" area-hidden="true"></i>
+                                    </div>
                                 </div>
+                                @endforeach
+                                
                             </div>
+                            
                             @if($temp_info == null)
                                 <div class="row">
                                     <div class="offset-sm-3 col-sm-6">
@@ -354,6 +381,7 @@
     var loaderContent = '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>';
 
     var newdate = '<div class="row"> <div class="col-sm-5 pr-0"> <input min="{{$start_date}}" max="{{$end_date}}" type="date" name="holidays[]" class="custom-form-control holiday_change" placeholder="Y-m-d" > </div><div class="col-sm-5 pr-0"><input type="checkbox" value="" name="ot[]" class="weekend-ot" style="position: relative; top: 3px;"data-toggle="tooltip" data-placement="top" title="" data-original-title="Assign full day OT" > <input type="text" name="title[]" class="custom-form-control w-85 " placeholder="Holiday Name"> </div><div class="col-sm-2 pr-0 buttons-area"> <i class="fa fa-trash" area-hidden="true"></i> </div></div>';
+    var newfesdate = '<div class="row"> <div class="col-sm-5 pr-0"> <input min="{{$start_date}}" max="{{$end_date}}" type="date" name="festival_holidays[]" class="custom-form-control festival_holiday_change" placeholder="Y-m-d" > </div><div class="col-sm-5 pr-0"><input type="text" name="festival_title[]" class="custom-form-control w-85 " value="Festival Holiday"> </div><div class="col-sm-2 pr-0 buttons-area"> <i class="fa fa-trash" area-hidden="true"></i> </div></div>';
     
     var otdate = '<div class="row"><div class="col-sm-4 pr-0"><div class="form-group has-float-label has-required"><input type="date" name="range_start_date[]" class="custom-form-control " placeholder="Y-m-d" required="required" min="{{$start_date}}" max="{{$end_date}}" value=""><label for="end-date"> Start Date </label></div></div><div class="col-sm-4 pr-0"><div class="form-group has-float-label has-required"><input type="date" name="range_end_date[]" class="custom-form-control" placeholder="Y-m-d" required="required" min="{{$start_date}}" max="{{$end_date}}" value=""><label for="end-date"> End Date </label></div></div><div class="col-sm-3 pr-0"><div class="form-group has-float-label has-required"><input type="number" step="any" class="custom-height-field" id="range_ot_hour" name="range_ot_hour[]" placeholder="Enter OT hour" required="required" value="{{ $otHour}}" autocomplete="off" onclick="this.select()" /><label  for="range_ot_hour"> OT Hour </label></div></div><div class="col-sm-1 buttons-area"><i class="fa fa-trash" area-hidden="true"></i></div></div>';
 
@@ -423,6 +451,10 @@
 
     $(document).on('click','#add-btn', function(e){
         $('.holidays-block').append(newdate);
+    });
+
+    $(document).on('click','#add-fes-btn', function(e){
+        $('.festival-holidays-block').append(newfesdate);
     });
 
     $(document).on('click','#add-date-btn', function(e){

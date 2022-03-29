@@ -154,6 +154,16 @@ if(!function_exists('sample_type_by_id')){
     }
 }
 
+if(!function_exists('operation_by_id')){
+    function operation_by_id()
+    {
+       return  Cache::remember('operation_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('mr_operation')->get()->keyBy('opr_id')->toArray();
+        });      
+
+    }
+}
+
 if(!function_exists('material_color_by_id')){
     function material_color_by_id()
     {

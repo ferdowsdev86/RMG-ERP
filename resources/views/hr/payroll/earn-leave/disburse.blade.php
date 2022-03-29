@@ -218,7 +218,7 @@
                                                   </div>
                                                 </div>
                                                 <div class="form-group has-float-label has-required">
-                                                  <input type="number" class="perpage form-control" id="perpage" name="perpage" placeholder="Per Page" required="required" value="22" min="0" autocomplete="off" />
+                                                  <input type="number" class="perpage form-control" id="perpage" name="perpage" placeholder="Per Page" required="required" value="12" min="0" autocomplete="off" />
                                                   <label for="perpage">Per Page</label>
                                                 </div>
                                                 <div class="form-group has-float-label select-search-group">
@@ -240,6 +240,14 @@
                                                     ?>
                                                     {{ Form::select('emp_status[]', $status, 1, ['placeholder'=>'Select Employee Status ', 'class'=>'form-control capitalize select-search', 'id'=>'estatus']) }}
                                                     <label for="estatus">Status</label>
+                                                </div>
+                                                <div class="form-group has-float-label select-search-group has-required">
+                                                    <select name="sheet" class="form-control capitalize select-search" id="sheet" required="required">
+                                                        <option selected="" value="">Choose...</option>
+                                                        <option value="0" selected="">EL Sheet</option>
+                                                        <option value="1">Payslip</option>
+                                                    </select>
+                                                    <label for="sheet">Sheet</label>
                                                 </div>
                                                 
                                                 <div class="form-group">

@@ -983,6 +983,7 @@ class BuyerModeController extends Controller
         //     $r_ot = $roster_ot;
         //     $shift_ot = [];
         // }
+        
         $shift_ot = [];
         if($holidayType == 2){
             $r_ot = $roster_ot;
@@ -1108,6 +1109,10 @@ class BuyerModeController extends Controller
                 $ins[$w]['remarks'] = 'OT';
             }else if($holidayType == 2){
                 $ins[$w]['remarks'] = 'OT';
+            }
+
+            if($holidayType == 2 && in_array($w, $roasterAs) && !in_array($w, $r_ot)){
+                $ins[$w]['remarks'] = '';
             }
 
             // if att exist
@@ -1275,7 +1280,7 @@ class BuyerModeController extends Controller
                 $insertIds = collect($insert)->pluck('as_id')->toArray();
             }
         }
-        // dd($inserts[149]??'', $updates[149]??'');
+        // dd($inserts[40]??'', $updates[40]??'');
         // build update query
         $d = $this->buildUpdateQuery('hr_buyer_att_'.$buyer->table_alias, $updates);
 

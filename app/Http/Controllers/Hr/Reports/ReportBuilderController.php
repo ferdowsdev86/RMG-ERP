@@ -30,9 +30,9 @@ class ReportBuilderController extends Controller
         if(date('d') < 10){
             $yearMonth = date('Y-m', strtotime('-1 month'));
         }
+        $data['input'] = $request->all();
         $data['yearMonth'] = $yearMonth;
         $data['date'] = date('Y-m-d');
-        $data['months'] = monthly_navbar($data['yearMonth']);
         $data['salaryMin'] = 0;
         $data['salaryMax'] = Benefits::getSalaryRangeMax();
         $data['unitList']  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
@@ -185,7 +185,23 @@ class ReportBuilderController extends Controller
                     }else{
                         $gradeName = $getGrade[$designationGrade]->grade_name??'';
                     }
+
+                    $unitSequence = 1;
+                    if($q->as_unit_id == 1){
+                        $unitSequence = 7;
+                    }elseif($q->as_unit_id == 4){
+                        $unitSequence = 6;
+                    }elseif($q->as_unit_id == 5){
+                        $unitSequence = 5;
+                    }elseif($q->as_unit_id == 2){
+                        $unitSequence = 4;
+                    }elseif($q->as_unit_id == 3){
+                        $unitSequence = 3;
+                    }elseif($q->as_unit_id == 8){
+                        $unitSequence = 2;
+                    }
                     
+                    $q->unit_sequence = $unitSequence;
                     $q->ot_nonot = ($q->ot_status == 1?'OT':'Non-OT');
                     $q->doj = date('Y-m-d', strtotime($q->as_doj));
 

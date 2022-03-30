@@ -50,7 +50,7 @@
 
                 <div class="col-md-6"> 
 
-                  @if($user->can('Attendance Summary Report'))
+                  @if($user->can('Load Vs Capacity'))
                   <div class="col-md-12 pr-0">
                     <a href="{{ url('merch/report/loadvscapacity') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
@@ -68,7 +68,7 @@
                   </div>
                   @endif
 
-                  @if($user->can('Attendance Summary Report'))
+                  @if($user->can('Capacity Utilization'))
                   <div class="col-md-12 pr-0">
                     <a href="{{ url('merch/report/buyerwisereservation') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
@@ -86,9 +86,7 @@
                   </div>
                   @endif
 
-                  
-
-                  @if($user->can('Attendance Report'))
+                  @if($user->can('Order Details'))
                   <div class="col-md-12 pr-0">
                     <a href="{{ url('merch/report/order_details') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
@@ -106,7 +104,7 @@
                   </div>
                   @endif
                  
-                 @if($user->can('Attendance Report'))
+                 @if($user->can('Order & Po Details'))
                   <div class="col-md-12 pr-0">
                     <a href="{{ url('merch/report/order_po_details') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
@@ -127,7 +125,7 @@
                 </div> 
                 <div class="col-md-6">  
                   
-                  @if($user->can('Attendance Summary Report'))
+                  @if($user->can('Style Details'))
                    
 
                   <div class="col-md-12 pr-0">
@@ -143,7 +141,8 @@
                       </div>
                     </a>
                   </div>
-
+                  @endif
+                  @if($user->can('Production Status'))
                    <div class="col-md-12 pr-0">
                     <a href="{{ url('merch/report/production_status') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">

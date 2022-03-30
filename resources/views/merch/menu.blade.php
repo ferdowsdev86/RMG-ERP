@@ -226,12 +226,61 @@
             </li>
 
         @endif
-        {{--  @if(auth()->user()->canany(['Manage Report']) || $user->hasRole('Super Admin'))
-        <li class="{{ $segment2 == 'reports'?'active':'' }}">
-            <a href="#" class="iq-waves-effect" style="color: #c9c9c9;"><i
-                    class="las la-file-invoice"></i><span>Reports</span></a>
-        </li>
-        @endif --}}
+        
+        @if(auth()->user()->canany(['Manage Report','Load Vs Capacity','Capacity Utilization','Style Details','Production Status','Order Details','Order & Po Details']) || $user->hasRole('Super Admin'))
+
+            <li class="@if($segment2 == 'report') active @endif">
+                <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse"
+                   aria-expanded="false"><i class="las la-file-invoice"></i><span>Reports</span><i
+                        class="las la-angle-right iq-arrow-right"></i></a>
+                <ul id="report" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                    @if($user->can('Load Vs Capacity') || $user->hasRole('Super Admin'))
+
+                        <li class="@if($segment2 == 'report' && $segment3=='loadvscapacity') active @endif">
+                            <a href="{{url('merch/report/loadvscapacity')}}"><i
+                                    class="las la-file-invoice"></i> Load Vs Capacity</a>
+                        </li>
+                    @endif
+                    @if($user->can('Capacity Utilization') || $user->hasRole('Super Admin'))
+
+                        <li class="@if($segment2 == 'report' && $segment3=='buyerwisereservation') active @endif">
+                            <a href="{{url('merch/report/buyerwisereservation')}}"><i
+                                    class="las la-file-invoice"></i> Capacity Utilization</a>
+                        </li>
+                    @endif
+                    @if($user->can('Style Details') || $user->hasRole('Super Admin'))
+
+                        <li class="@if($segment2 == 'report' && $segment3=='style_report') active @endif">
+                            <a href="{{url('merch/report/style_report')}}"><i
+                                    class="las la-file-invoice"></i> Style Details</a>
+                        </li>
+                    @endif
+                    @if($user->can('Production Status') || $user->hasRole('Super Admin'))
+
+                        <li class="@if($segment2 == 'report' && $segment3=='production_status') active @endif">
+                            <a href="{{url('merch/report/production_status')}}"><i
+                                    class="las la-file-invoice"></i> Production Status</a>
+                        </li>
+                    @endif
+                    @if($user->can('Order Details') || $user->hasRole('Super Admin'))
+
+                        <li class="@if($segment2 == 'report' && $segment3=='order_details') active @endif">
+                            <a href="{{url('merch/report/order_details')}}"><i
+                                    class="las la-file-invoice"></i>Order Details</a>
+                        </li>
+                    @endif
+                    @if($user->can('Order & Po Details') || $user->hasRole('Super Admin'))
+
+                        <li class="@if($segment2 == 'report' && $segment3=='order_po_details') active @endif">
+                            <a href="{{url('merch/report/order_po_details')}}"><i
+                                    class="las la-file-invoice"></i> Order Po Details</a>
+                        </li>
+                    @endif
+                   
+                </ul>
+            </li>
+
+        @endif
         
         @if(auth()->user()->canany(['Manage Setup', 'Buyer Manage', 'Buyer List', 'Buyer Agent Manage', 'Buyer Agent List', 'Sea Port Manage', 'Sea Port List', 'Brand Manage', 'Brand List', 'Sample Type Manage', 'Sample Type List', 'Size Group Manage', 'Size Group List', 'Product Type Manage', 'Product Type List', 'Germents Type Manage', 'Germents Type List', 'Season Manage', 'Season List', 'Supplier Manage', 'Supplier List', 'Item Manage', 'Item List', 'Color Manage', 'Color List', 'Article Manage', 'Article List', 'Operation Manage', 'Operation List', 'Special Machine Manage', 'Special Machine List', 'Wash Category Manage', 'Wash Category List', 'Wash Type Manage', 'Wash Type List', 'Booking Terms Manage', 'Booking Terms List', 'TNA Libray Manage', 'TNA Libray List', 'TNA Template Manage', 'TNA Template List']) || $user->hasRole('Super Admin'))
 

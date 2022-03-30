@@ -173,6 +173,7 @@
     </div>
   </div>
 
+@if($user->can('View Dashboard'))
 <div class="col-lg-6">
   <div class="panel iq-card-block iq-card-stretch iq-card-height">
     <div class="panel-heading d-flex justify-content-between">
@@ -219,7 +220,7 @@
         </div>
      </div>
   </div>
-
+@endif
 
 
   <!--   <div class="col-lg-4 row m-0 p-0">

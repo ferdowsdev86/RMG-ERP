@@ -139,7 +139,7 @@ class JobCardController extends Controller
                     $value['in_unit'] = $info['as_unit_id'];
                     $value['late_status'] = $this->getLateStatus($info['as_unit_id'], $shift['hr_shift_name'], $date, $intime, $shift['hr_shift_start_time']);
                 }
-
+                
                 // out time check
                 if($outtime != null){
                     $value['out_unit'] = $info['as_unit_id'];
@@ -214,9 +214,14 @@ class JobCardController extends Controller
         }else{
             $lateTime = 2;
         }
+
+        $intime = date('Y-m-d H:i:s', strtotime($date.' '.$intime));
+        $shift_start = date('Y-m-d H:i:s', strtotime($date.' '.$shift_start));
+
         $addMin = '+'.$lateTime.' minute';
-        $shiftinTime = strtotime(date('H:i:s', strtotime($addMin, strtotime($shift_start))));
-        if(strtotime(date('H:i:s', strtotime($intime))) > $shiftinTime){
+        $shiftinTime = strtotime(date('Y-m-d H:i:s', strtotime($addMin, strtotime($shift_start))));
+        
+        if(strtotime(date('Y-m-d H:i:s', strtotime($intime))) > $shiftinTime){
             $late = 1;
         }else{
             $late = 0;

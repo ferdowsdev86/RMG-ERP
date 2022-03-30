@@ -1085,7 +1085,7 @@ $(document).ready(function()
             var id = $(this).val();
             
             if ($(this).prop("checked") == true && smvOperation.includes(id)) {
-                data += '<div class="col text-center pr-2 pl-0"><div class="form-group has-float-label"><input type="text" id="opsmv_'+$(this).val()+'" name="operation_smv[]" placeholder="SMV" class=" form-control smv-calculate" autocomplete="off" required="number" required-allowing="float" />';
+                data += '<div class="col text-center pr-2 pl-0"><div class="form-group has-float-label"><input type="text" id="opsmv_'+$(this).val()+'" name="operation_smv[]" placeholder="SMV" class=" form-control smv-calculate" autocomplete="off"  />';
                 data+= '<label for="opsmv_'+$(this).val()+'"> '+$(this).data('name')+' </label>';
                 data+= '<input type="hidden" name="smv_opr_id[]" value="'+$(this).val()+'">';
                 data+= '</div></div>';

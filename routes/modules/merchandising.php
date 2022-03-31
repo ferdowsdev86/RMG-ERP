@@ -6,19 +6,20 @@
 |--------------------------------------------------------------------------
 */
 Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
-	Route::get('/', 'DashboardController@index');
+	Route::get('/', 'DashboardController@index')->middleware(['permission:Manage Dashboard']);
 	// Route::get('/', 'DashboardController@barChart');
 });
+
 
 /*
 *--------------------------------------------------------------
 * Style
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style','middleware' => 'permission:Style|Create Style|Style List'], function(){
+Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(){
 	// Route::get('/', 'StyleController@showList');
-	Route::get('/create', 'StyleController@showForm');
-	Route::get('/edit/{stl_id}', 'StyleController@editForm')->middleware(['permission:Style Edit']);
+	Route::get('/create', 'StyleController@showForm')->middleware(['permission:Manage Style|Create Style']);
+	Route::get('/edit/{stl_id}', 'StyleController@editForm')->middleware(['permission:Manage Style|Edit Style']);
 	Route::get('get_buyerAgent', 'StyleController@buyerAgent');
 
 
@@ -29,7 +30,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style','middleware
 	Route::get('sample_season', 'StyleController@getSampleByBuyer');
 	Route::get('remove_image/', 'StyleController@removeGalleryImage');
 	Route::post('style_store', 'StyleController@store');
-	Route::get('style_list', 'StyleController@showList');
+	Route::get('style_list', 'StyleController@showList')->middleware(['permission:Manage Style|Style List']);
 	Route::get("delete/{id}", "StyleController@styleDelete");
 	Route::get('sample_garments', 'StyleController@garmentsList');
 
@@ -45,7 +46,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style','middleware
 
 	Route::get('create_bulk', 'StyleController@styleBulkForm');
 	// Route::get('style_copy_search', 'StyleController@styleCopySearchForm');
-	Route::get('style_profile/{stl_id}', 'StyleController@getStyleProfile');
+	Route::get('style_profile/{stl_id}', 'StyleController@getStyleProfile')->middleware(['permission:Manage Style|Style View']);
 
 	// Route::get('find_bulk', 'StyleController@styleFindBulk');
 
@@ -69,14 +70,14 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style','middleware
 	// BOM
 	Route::get('/bom-list', 'BOMController@index');
 	Route::get("/bom-list-data", "BOMController@getListData");
-	Route::get('bom/{id}', 'BOMController@show');
+	Route::get('bom/{id}', 'BOMController@show')->middleware(['permission:Manage Style|Create Style BOM']);
 	Route::post('bom-ajax-store', 'BOMController@ajaxStore');
 	Route::get('bom-single-view/{id}', 'BOMController@bomSingleView');
 
 	// Costing
 	Route::get('/costing-list', 'CostingController@index');
 	Route::get("/costing-list-data", "CostingController@getListData");
-	Route::get('costing/{id}', 'CostingController@show');
+	Route::get('costing/{id}', 'CostingController@show')->middleware(['permission:Manage Style|Create Style Costing']);
 	Route::post('costing-ajax-store', 'CostingController@ajaxStore');
 });
 
@@ -369,7 +370,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 
 
 
-Route::group(['middleware' => ['role:Super Admin|merchandiser|merchandising_executive']], function () {
+
 
 Route::get('merch/dashboard','Merch\DashboardController@index');
 
@@ -609,13 +610,12 @@ Route::get('merch/order_bom/item-wise-placement', "Merch\OrderBOM\OrderBomDetail
 //MERCHANDISING reporting
 
 Route::get('merch/report/report_view', "Merch\Report\ReportController@getReport");
-Route::get('merch/report/loadvscapacity', "Merch\Report\LoadVsCapacity@capacityLoad");
-Route::get('merch/report/order_details', "Merch\Report\LoadVsCapacity@orderDetailsReport");
-Route::get('merch/report/style_report', "Merch\Report\LoadVsCapacity@styleDetailsReport");
-Route::get('merch/report/production_status', "Merch\Report\productionUpdateControllar@productionUpdate");
-Route::get('merch/report/order_po_details', "Merch\Report\LoadVsCapacity@orderPoDetailsReport");
-
-Route::get('merch/report/buyerwisereservation', "Merch\Report\ReservationSummaryController@buyerReservation");
+Route::get('merch/report/loadvscapacity', "Merch\Report\LoadVsCapacity@capacityLoad")->middleware(['permission:Manage Report|Load Vs Capacity']);
+Route::get('merch/report/order_details', "Merch\Report\LoadVsCapacity@orderDetailsReport")->middleware(['permission:Manage Report|Order Details']);
+Route::get('merch/report/style_report', "Merch\Report\LoadVsCapacity@styleDetailsReport")->middleware(['permission:Manage Report|Style Details']);
+Route::get('merch/report/production_status', "Merch\Report\productionUpdateControllar@productionUpdate")->middleware(['permission:Manage Report|Production Status']);
+Route::get('merch/report/order_po_details', "Merch\Report\LoadVsCapacity@orderPoDetailsReport")->middleware(['permission:Manage Report|order_po_details']);
+Route::get('merch/report/buyerwisereservation', "Merch\Report\ReservationSummaryController@buyerReservation")->middleware(['permission:Manage Report|Capacity Utilization']);
 
 
 //Query
@@ -678,7 +678,7 @@ Route::group(['prefix' => 'merch/query/','namespace' => 'Merch\Query'], function
 
 Route::get('merch/report/report_view/tna_due_report', "Merch\Report\TimeActionDueReportController@tnaDueViewReport");
 Route::get('merch/report/tna_report_ajax_call', "Merch\Report\TimeActionDueReportController@tnaDueReportResult");
-});
+
 
 
 

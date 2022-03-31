@@ -86,6 +86,8 @@ class StyleController extends Controller
       $sizegroupList    = ProductSizeGroup::pluck('size_grp_name','id');
       $wash             = WashType::pluck('wash_name','id');
       $agents = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
+      // $operations   = collect(operation_by_id())->pluck('opr_name','opr_id');
+      // $operationWiseSmv   = collect(operation_by_id())->where('opr_type', 2)->pluck('opr_id');
 
       $style = DB::table('mr_style AS s')
                 ->select("s.*","b.b_name","b.b_id","p.*")
@@ -797,8 +799,8 @@ class StyleController extends Controller
         if (is_array($request->smv_opr_id) && sizeof($request->smv_opr_id) > 0)
 
         foreach($request->smv_opr_id as $k=>$oprSmv){
-
-          if (!empty($oprSmv)) {
+          
+          if (!empty($oprSmv) && $request->operation_smv[$k] != null) {
             DB::table('mr_style_operation_smv')->insert([
               'mr_style_stl_id' => $stl_id,
               'mr_operation_opr_id' => $oprSmv,

@@ -12,19 +12,20 @@
         <li>
             <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
         </li>
-        <li class="{{ $segment2 == ''?'active':'' }}">
-            <a href="{{ url('/merchandising') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Merchandising Dashboard</span></a>
-        </li>
-
+        @if(auth()->user()->canany(['Manage Dashboard','Load Vs Capacity','Capacity Utilization','Style Details','Production Status','Order Details','Order & Po Details']) || $user->hasRole('Super Admin'))
+            <li class="{{ $segment2 == ''?'active':'' }}">
+                <a href="{{ url('/merchandising') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Merchandising Dashboard</span></a>
+            </li>
+        @endif
         <!-- Merchandising Sub menu start -->
 
-        @if(auth()->user()->can('Researvation') || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage Reservation','Create Reservation','Edit Reservation','Reservation List']) || $user->hasRole('Super Admin'))
 
             <li class="{{ $segment2 == 'reservation'?'active':'' }}">
              <a href="{{ url('merch/reservation')}}" class="iq-waves-effect"><i class="las la-list-ol"></i><span>Reservation</span></a>
             </li>
         @endif
-        @if(auth()->user()->canany(['Style','Create Style','Style List']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage Style', 'Create Style', 'Edit Style', 'Style List', 'Create Style BOM', 'Create Style Costing', 'Edit Style BOM', 'Edit Style Costing', 'Style View', 'Style Copy']) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'style') active @endif">
                 <a href="#style" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                         class="las la-tshirt"></i><span>Style</span><i
@@ -45,7 +46,7 @@
         @endif
 
      {{-- Sample start --}}
-        {{-- @if(auth()->user()->canany(['Sample Requisition','Sample List']) || $user->hasRole('Super Admin'))
+        {{-- @if(auth()->user()->canany(['Manage Sample', 'Create Sample', 'Update Sample', 'View Sample', 'Sample List']) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'sample') active @endif">
                 <a href="#sample" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
@@ -68,19 +69,19 @@
             </li>
         @endif --}}
 
-        @if(auth()->user()->canany(['Order Entry'],'Order List') || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage Order', 'Create Order', 'Edit Order', 'Order List', 'Create Order BOM', 'Edit Order BOM', 'Create Order Costing', 'Edit Order Costing', 'Order View']) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'orders') active @endif">
                 <a href="#order" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                         class="lab la-first-order"></i><span>Order</span><i
                         class="las la-angle-right iq-arrow-right"></i></a>
                 <ul id="order" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
 
-                    @if($user->can('Order Entry' ) || $user->hasRole('Super Admin'))
+                    @if($user->can('Create Order') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'orders' && $segment3=='create') active @endif">
                             <a href="{{ url('merch/orders/create') }}"><i class="las la-folder-plus"></i> New Order</a>
                         </li>
                     @endif
-                    @if($user->can('Order List' ) || $user->hasRole('Super Admin'))
+                    @if($user->can('Order List') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'orders' && $segment3=='') active @endif">
                             <a href="{{ url('merch/orders') }}"><i class="las la-list-ol"></i> Order Bom & Costing List</a>
                         </li>
@@ -89,7 +90,7 @@
                 </ul>
             </li>
         @endif
-        @if(auth()->user()->canany(['Create Po','Po List']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage Po', 'Create Po', 'Edit Po', 'Po List', 'Create Po BOM', 'Create Po Costing', 'Edit Po Bom', 'Edit Po Costing', 'View Po']) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'po') active @endif">
                 <a href="#po" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                         class="las la-shopping-cart"></i><span>PO</span><i
@@ -109,7 +110,7 @@
                 </ul>
             </li>
         @endif
-        {{-- @if(auth()->user()->canany(['Create TNA','TNA List','TNA Status']) || $user->hasRole('Super Admin'))
+        {{-- @if(auth()->user()->canany(['Manage TnA', 'Create TnA', 'Edit TnA', 'TnA List', 'TnA Status']) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'time_action') active @endif">
                 <a href="#time_action" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
@@ -150,7 +151,7 @@
                 <a href="{{ url('merch/order_breakdown')}}" class="iq-waves-effect"><i class="las la-list-ol"></i><span>Order Breakdown</span></a>
             </li>
         @endif --}}
-        @if(auth()->user()->canany(['Create Booking','Booking List']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage Booking', 'Create Booking', 'Edit Booking', 'View Booking', 'Booking List']) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'order_booking') active @endif">
                 <a href="#order_booking" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
@@ -175,7 +176,7 @@
         @endif
 
 
-        @if(auth()->user()->canany(['Create PI','PI List']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage PI', 'Create PI', 'Edit PI', 'View PI', 'PI List']) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'pi') active @endif">
                 <a href="#pi" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
@@ -196,12 +197,12 @@
             </li>
 
         @endif
-        {{-- @if($user->can('Costing Compare') || $user->hasRole('Super Admin'))
+        {{-- @if(auth()->user()->canany(['Manage Costing Compare', 'List', 'View']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment2 == 'costing-compare'?'active':'' }}">
             <a href="{{url('merch/costing-compare')}}" class="iq-waves-effect"><i class="las la-list-ol"></i><span>Costing Compare</span></a>
         </li>
         @endif --}}
-        @if(auth()->user()->canany(['Create Sales Contract','Sales Contract List']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage Sales Contract', 'Create Sales Contract', 'Edit Sales Contract', 'View Sales Contract', 'Sales Contract List']) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'sales-contract') active @endif">
                 <a href="#sales_contract" class="iq-waves-effect collapsed" data-toggle="collapse"
@@ -225,14 +226,63 @@
             </li>
 
         @endif
-        {{-- @if(auth()->user()->can('Merch Reports') || $user->hasRole('Super Admin'))
-        <li class="{{ $segment2 == 'reports'?'active':'' }}">
-            <a href="#" class="iq-waves-effect" style="color: #c9c9c9;"><i
-                    class="las la-file-invoice"></i><span>Reports</span></a>
-        </li>
-        @endif --}}
         
-        @if(auth()->user()->canany([]) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage Report','Load Vs Capacity','Capacity Utilization','Style Details','Production Status','Order Details','Order & Po Details']) || $user->hasRole('Super Admin'))
+
+            <li class="@if($segment2 == 'report') active @endif">
+                <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse"
+                   aria-expanded="false"><i class="las la-file-invoice"></i><span>Reports</span><i
+                        class="las la-angle-right iq-arrow-right"></i></a>
+                <ul id="report" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                    @if($user->can('Load Vs Capacity') || $user->hasRole('Super Admin'))
+
+                        <li class="@if($segment2 == 'report' && $segment3=='loadvscapacity') active @endif">
+                            <a href="{{url('merch/report/loadvscapacity')}}"><i
+                                    class="las la-file-invoice"></i> Load Vs Capacity</a>
+                        </li>
+                    @endif
+                    @if($user->can('Capacity Utilization') || $user->hasRole('Super Admin'))
+
+                        <li class="@if($segment2 == 'report' && $segment3=='buyerwisereservation') active @endif">
+                            <a href="{{url('merch/report/buyerwisereservation')}}"><i
+                                    class="las la-file-invoice"></i> Capacity Utilization</a>
+                        </li>
+                    @endif
+                    @if($user->can('Style Details') || $user->hasRole('Super Admin'))
+
+                        <li class="@if($segment2 == 'report' && $segment3=='style_report') active @endif">
+                            <a href="{{url('merch/report/style_report')}}"><i
+                                    class="las la-file-invoice"></i> Style Details</a>
+                        </li>
+                    @endif
+                    @if($user->can('Production Status') || $user->hasRole('Super Admin'))
+
+                        <li class="@if($segment2 == 'report' && $segment3=='production_status') active @endif">
+                            <a href="{{url('merch/report/production_status')}}"><i
+                                    class="las la-file-invoice"></i> Production Status</a>
+                        </li>
+                    @endif
+                    @if($user->can('Order Details') || $user->hasRole('Super Admin'))
+
+                        <li class="@if($segment2 == 'report' && $segment3=='order_details') active @endif">
+                            <a href="{{url('merch/report/order_details')}}"><i
+                                    class="las la-file-invoice"></i>Order Details</a>
+                        </li>
+                    @endif
+                    @if($user->can('Order & Po Details') || $user->hasRole('Super Admin'))
+
+                        <li class="@if($segment2 == 'report' && $segment3=='order_po_details') active @endif">
+                            <a href="{{url('merch/report/order_po_details')}}"><i
+                                    class="las la-file-invoice"></i> Order Po Details</a>
+                        </li>
+                    @endif
+                   
+                </ul>
+            </li>
+
+        @endif
+        
+        @if(auth()->user()->canany(['Manage Setup', 'Buyer Manage', 'Buyer List', 'Buyer Agent Manage', 'Buyer Agent List', 'Sea Port Manage', 'Sea Port List', 'Brand Manage', 'Brand List', 'Sample Type Manage', 'Sample Type List', 'Size Group Manage', 'Size Group List', 'Product Type Manage', 'Product Type List', 'Germents Type Manage', 'Germents Type List', 'Season Manage', 'Season List', 'Supplier Manage', 'Supplier List', 'Item Manage', 'Item List', 'Color Manage', 'Color List', 'Article Manage', 'Article List', 'Operation Manage', 'Operation List', 'Special Machine Manage', 'Special Machine List', 'Wash Category Manage', 'Wash Category List', 'Wash Type Manage', 'Wash Type List', 'Booking Terms Manage', 'Booking Terms List', 'TNA Libray Manage', 'TNA Libray List', 'TNA Template Manage', 'TNA Template List']) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'setup') active @endif">
                 <a href="#merch-setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
@@ -240,20 +290,20 @@
                 <ul id="merch-setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
 
 
-                    @if($user->can('Buyer') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Buyer Manage', 'Buyer List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='buyer_info') active @endif">
                             <a href="{{ url('merch/setup/buyer_info') }}"><i class="las la-folder-plus"></i> Buyer </a>
                         </li>
                     @endif
 
-                    @if($user->can('Buyer Agent') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Buyer Agent Manage', 'Buyer Agent List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='agent') active @endif">
                             <a href="{{ url('merch/setup/agent') }}"><i class="las la-folder-plus"></i> Buyer Agent</a>
                         </li>
                     @endif
 
 
-                    @if($user->can('Brand') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Brand Manage', 'Brand List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='Buyer_brand') active @endif">
                             <a href="{{ url('merch/setup/Buyer_brand') }}"><i class="las la-folder-plus"></i> Brand</a>
                         </li>
@@ -261,99 +311,99 @@
 
 
 
-                    @if($user->can('Sample Type') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Sample Type Manage', 'Sample Type List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='sampletype') active @endif">
                             <a href="{{ url('merch/setup/sampletype') }}"><i class="las la-folder-plus"></i> Sample Type</a>
                         </li>
                     @endif
 
-                    @if($user->can('Size Group') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Size Group Manage', 'Size Group List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='productsize') active @endif">
                             <a href="{{ url('merch/setup/productsize') }}"><i class="las la-folder-plus"></i> Size Group</a>
                         </li>
                     @endif
 
-                    @if($user->can('Product Type') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Product Type Manage', 'Product Type List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='product_type') active @endif">
                             <a href="{{ url('merch/setup/product_type') }}"><i class="las la-folder-plus"></i> Product
                                 Type</a>
                         </li>
                     @endif
 
-                    @if($user->can('Garments Type') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Germents Type Manage', 'Germents Type List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='garments_type') active @endif">
                             <a href="{{ url('merch/setup/garments_type') }}"><i class="las la-folder-plus"></i> Garments
                                 Type</a>
                         </li>
                     @endif
 
-                    @if($user->can('Season') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Season Manage', 'Season List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='season') active @endif">
                             <a href="{{ url('merch/setup/season') }}"><i class="las la-folder-plus"></i> Season</a>
                         </li>
                     @endif
 
-                    @if($user->can('Supplier') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Supplier Manage', 'Supplier List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='supplier') active @endif">
                             <a href="{{ url('merch/setup/supplier') }}"><i class="las la-folder-plus"></i> Supplier</a>
                         </li>
                     @endif
 
-                    @if($user->can('Materials Item') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Item Manage', 'Item List', 'Color Manage', 'Color List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='item') active @endif">
                             <a href="{{ url('merch/setup/item') }}"><i class="las la-folder-plus"></i> Materials
                                 Item</a>
                         </li>
                     @endif
 
-                    @if($user->can('Article') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Article Manage', 'Article List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='article') active @endif">
                             <a href="{{ url('merch/setup/article') }}"><i class="las la-folder-plus"></i> Article </a>
                         </li>
                     @endif
 
-                    @if($user->can('Operation') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Operation Manage', 'Operation List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='operation') active @endif">
                             <a href="{{ url('merch/setup/operation') }}"><i class="las la-folder-plus"></i>
                                 Operation</a>
                         </li>
                     @endif
 
-                    @if($user->can('Special Machine') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Special Machine Manage', 'Special Machine List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='spmachine') active @endif">
                             <a href="{{ url('merch/setup/spmachine') }}"><i class="las la-folder-plus"></i> Special
                                 Machine</a>
                         </li>
                     @endif
 
-                    @if($user->can('Wash Category') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Wash Category Manage', 'Wash Category List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='wash_category') active @endif">
                             <a href="{{ url('merch/setup/wash_category') }}"><i class="las la-folder-plus"></i> Wash
                                 Category</a>
                         </li>
                     @endif
 
-                    @if($user->can('Wash Type') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Wash Type Manage', 'Wash Type List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='wash_type') active @endif">
                             <a href="{{ url('merch/setup/wash_type') }}"><i class="las la-folder-plus"></i> Wash
                                 Type</a>
                         </li>
                     @endif
 
-                    @if($user->can('Booking Terms') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['Booking Terms Manage', 'Booking Terms List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='booking_terms') active @endif">
                             <a href="{{ url('merch/setup/booking_terms') }}"><i class="las la-folder-plus"></i> Booking Terms</a>
                         </li>
                     @endif
 
-                    @if($user->can('TNA Library') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['TNA Libray Manage', 'TNA Libray List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='tna_library') active @endif">
                             <a href="{{ url('merch/setup/tna_library') }}"><i class="las la-folder-plus"></i> TNA
                                 Library</a>
                         </li>
                     @endif
 
-                    @if($user->can('TNA Template') || $user->hasRole('Super Admin'))
+                    @if(auth()->user()->canany(['TNA Template Manage', 'TNA Template List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='tna_template') active @endif">
                             <a href="{{ url('merch/setup/tna_template') }}"><i class="las la-folder-plus"></i> TNA
                                 Template</a>

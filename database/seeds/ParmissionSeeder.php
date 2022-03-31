@@ -279,6 +279,14 @@ class ParmissionSeeder extends Seeder
                 'updated_at' => now()->toDateTimeString(),
             ],
             [
+                'name' => 'Delete Po',
+                'guard_name' => 'web',
+                'module' => 'Merchandising',
+                'groups' => 'PO',
+                'created_at' => now()->toDateTimeString(),
+                'updated_at' => now()->toDateTimeString(),
+            ],
+            [
                 'name' => 'Po List',
                 'guard_name' => 'web',
                 'module' => 'Merchandising',

@@ -797,8 +797,8 @@ class StyleController extends Controller
         if (is_array($request->smv_opr_id) && sizeof($request->smv_opr_id) > 0)
 
         foreach($request->smv_opr_id as $k=>$oprSmv){
-
-          if (!empty($oprSmv)) {
+          
+          if (!empty($oprSmv) && $request->operation_smv[$k] != null) {
             DB::table('mr_style_operation_smv')->insert([
               'mr_style_stl_id' => $stl_id,
               'mr_operation_opr_id' => $oprSmv,

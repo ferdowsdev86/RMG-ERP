@@ -78,7 +78,7 @@ class ProcessAttendanceFile implements ShouldQueue
                 }
 
 
-                $shiftStartTime = strtotime(date("H:i:s", strtotime($this->shiftStartTime)));
+                $shiftStartTime = date("H:i:s", strtotime($this->shiftStartTime));
                 // $inTime = ($shiftStartTime+($lateTime * 60));
 
                 // if($dayStatus == 'OT'){

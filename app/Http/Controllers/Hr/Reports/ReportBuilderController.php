@@ -217,7 +217,8 @@ class ReportBuilderController extends Controller
                     
                     $q->serial = $q->as_oracle_sl.$q->temp_id;
                     $doj = date('Y-m-d', strtotime($q->as_doj));
-                    $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y');
+                    $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y years, %m months, %d days');
+                    $q->service_count = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y.%M%D');
                     $q->grade_sequence = $gradeSequence;
                     $q->grade_name = $gradeName;
                     
@@ -265,7 +266,7 @@ class ReportBuilderController extends Controller
                 return ($d->grade_sequence.$d->salary);
             })->values();
             $getData = $this->getEmployeeByFilterAll($input, $getData);
-            
+
             $urldata = http_build_query($input) . "\n";
             $input['columns'] = collect($input['columns'])->sortBy('sl');
             $result['data'] = $getData;

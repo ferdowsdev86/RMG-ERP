@@ -74,7 +74,7 @@
                                 <tbody>  
                                     <tr v-for="(d) in sortedData">
                                         <td v-for="col in columnSequence">
-                                            <p v-if="col.name === 'name' ||col.name === 'designation' ||col.name === 'department'" class="text-block-extra">
+                                            <p v-if="col.name === 'name' ||col.name === 'designation' ||col.name === 'department'||col.name === 'service_length'" class="text-block-extra">
                                                 {{ d[col.name] }}
                                             </p>
                                             <p v-else>
@@ -154,6 +154,8 @@
                     field = 'grade_sequence';
                 }else if(field === 'unit'){
                     field = 'unit_sequence';
+                }else if(field === 'service_length'){
+                    field = 'service_count';
                 }
                 $('.app-loader').hide();
                 try {
@@ -229,7 +231,7 @@
             sortBy: function (field){
                 if(this.fields.report_type === 'employee'){
                     $('.app-loader').show();
-                    if(['designation', 'unit', 'salary'].includes(field)){
+                    if(['designation', 'unit', 'salary', 'service_length'].includes(field)){
                         this.sort.format = 'digit';
                     }else{
                         this.sort.format = 'text';

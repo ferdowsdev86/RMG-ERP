@@ -58,9 +58,10 @@
                                     <tr>
                                       <th v-for="col in columnSequence" class="capitalize cursor-pointer text-center" @click="sortBy(col.name)"> 
                                             <span v-html="columnName(col)"></span> 
-                                            <span v-if="sort.field === col.name" class="dataTables_filter">
-                                                <i :class="sort.desc?'las la-sort-amount-down':'las la-sort-amount-up'"></i>
+                                            <span class="dataTables_filter">
+                                                <i :class="sort.field === col.name && sort.desc?'las la-sort-amount-down':'las la-sort-amount-up'"></i>
                                             </span>
+
                                         </th>
                                         <th v-if="fields.report_type === 'attendance'" v-for="addcol in getData.addColumnInfo" class="capitalize cursor-pointer text-center"> 
                                             <span>{{ addcol }}</span>

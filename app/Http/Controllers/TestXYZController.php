@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->lateCheck();
+        return $this->holidayRosterUpdate();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -4462,5 +4462,39 @@ class TestXYZController extends Controller
             ->whereBetween('h.date', ['2022-03-25', '2022-04-08'])
             ->get();
         return $d;
+    }
+
+    public function holidayRosterUpdate()
+    {
+        $data = array(
+            '13M000050A' => array('date' => '22-02-2022'),
+            '14A000047A' => array('date' => '23-02-2022'),
+            '14B000068A' => array('date' => '23-02-2022'),
+            '15K000062A' => array('date' => '27-02-2022'),
+            '17G000064A' => array('date' => '25-02-2022'),
+            '17G000056A' => array('date' => '24-02-2022'),
+            '13L000061A' => array('date' => '25-02-2022'),
+            '20M000495A' => array('date' => '25-02-2022'),
+            '17M000072A' => array('date' => '26-02-2022'),
+            '18D000067A' => array('date' => '24-02-2022'),
+            '21H000643A' => array('date' => '28-02-2022'),
+            '13L000135A' => array('date' => '26-02-2022'),
+            '21F000622A' => array('date' => '28-02-2022'),
+            '18K000146A' => array('date' => '28-02-2022'),
+            '18L000138A' => array('date' => '27-02-2022'),
+            '15C000073A' => array('date' => '27-02-2022'),
+            '13L000071A' => array('date' => '24-02-2022'),
+            '09M000048A' => array('date' => '23-02-2022'),
+            '18J000065A' => array('date' => '22-02-2022'),
+            '10C000063A' => array('date' => '22-02-2022'),
+        );
+
+        foreach ($data as $key => $value) {
+            DB::table('holiday_roaster')
+                ->where('as_id', $key)
+                ->where('date', date('Y-m-d', strtotime($value['date'])))
+                ->update(['reference_comment' => 'Alternative Leave for 21-Feb-22']);
+        }
+        return 'success';
     }
 } 

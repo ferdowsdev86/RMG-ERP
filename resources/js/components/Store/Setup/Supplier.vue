@@ -18,6 +18,14 @@
                                   <input type="text" id="supplier_address" placeholder="Enter Supplier Address" class="form-control" v-model="fields.address" autocomplete="off" required/>
                                   <label for="supplier_address" > Supplier Address </label>
                                 </div>
+                                <div class="form-group has-required has-float-label">
+                                  <input type="text" id="supplier_phone" placeholder="Enter Phone No" class="form-control" v-model="fields.phone" autocomplete="off" required/>
+                                  <label for="supplier_phone" > Supplier Phone </label>
+                                </div>
+                                <div class="form-group has-float-label">
+                                  <input type="text" id="supplier_email" placeholder="Enter Email" class="form-control" v-model="fields.email" autocomplete="off" />
+                                  <label for="supplier_email" > Supplier Email </label>
+                                </div>
                                 <div class="form-group has-float-label select-search-group">
                                     <v-select v-model="fields.sup_type" :options="types" label="type"  placeholder="Select Type">
                                         <template>
@@ -61,7 +69,9 @@ export default {
             fields:{
                 name:"",
                 address:"",
-                sup_type:""
+                sup_type:"",
+                phone:"",
+                email:""
             },
             types:['Foreign','Local'],
         };
@@ -94,7 +104,9 @@ export default {
                             this.fields={
                                 name:"",
                                 address:"",
-                                sup_type:""
+                                sup_type:"",
+                                phone:"",
+                                email:""
                             };
                             
                         }

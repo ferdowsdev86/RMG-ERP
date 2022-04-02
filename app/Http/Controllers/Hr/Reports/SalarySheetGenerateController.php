@@ -46,24 +46,28 @@ class SalarySheetGenerateController extends Controller
             return redirect()->back()->withErrors($validator)->withInput();
         }
         $input = $request->all();
-        if($input['unit'] ==1 || $input['unit']==4 || $input['unit']==5){
-            $tableName="hr_attendance_mbm";
-        } else if($input['unit'] ==2){
-            $tableName="hr_attendance_ceil";
-        } else if($input['unit'] ==3){
-            $tableName="hr_attendance_aql";
-        } else if($input['unit'] ==6){
-            $tableName="hr_attendance_ho";
-        } else if($input['unit'] ==8){
-            $tableName="hr_attendance_cew";
-        } else{
-            $tableName="hr_attendance";
-        }
+        $yearMonth = $input['year'].'-'.$input['month']; 
+        $tableName = get_att_table($input['unit']);
+        $monthEndDate = date('Y-m-t', strtotime($yearMonth.'-01'));
         $input['employee_status'] = 1;
         $getEmployees = Employee::getEmployeeFilterWise($input)->toArray();
+        $getEmployees = collect($getEmployees)
+                ->map(function($q) use ($monthEndDate){ 
+                    if($monthEndDate >= date('Y-m-d', strtotime($q['as_doj']))){
+                        if($q['as_status_date'] != null){
+                            if($monthEndDate >= $q['as_status_date']){
+                                return $q;
+                            }
+                        }else{
+                            return $q;
+                        }
+                    }
+                });
+        $getEmployees = array_filter($getEmployees->toArray());
+
         $getData = array_column($getEmployees, 'as_id');
         $chunkValues = array_chunk($getData, 50);
-        $yearMonth = $input['year'].'-'.$input['month']; 
+        
         if($input['month'] == date('m')){
         	$totalDay = date('d');
         }else{

@@ -75,7 +75,12 @@
                                     <tr v-for="(d) in sortedData">
                                         <td v-for="col in columnSequence">
                                             <p v-if="col.name === 'name' ||col.name === 'designation' ||col.name === 'department'||col.name === 'service_length'" class="text-block-extra">
-                                                {{ d[col.name] }}
+                                                <a v-if="col.name === 'name'" :href="base_url+'/hr/recruitment/employee/show/'+d.id" target="_blank">
+                                                    {{ d[col.name] }}
+                                                </a>
+                                                <a v-else>
+                                                    {{ d[col.name] }}
+                                                </a>
                                             </p>
                                             <p v-else>
                                                 {{ d[col.name] }}
@@ -124,6 +129,7 @@
         name: "Adv-Filter-Report",
         data() {
             return {
+                base_url: window.location.origin,
                 loader:true,
                 resultData:[],
                 getData:[],

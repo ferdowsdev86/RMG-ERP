@@ -52,12 +52,52 @@
             </div>
             <div class="col-sm-7">
                 <div class="panel panel-info">
-
-                    
-                    
-                </div>
-                
-                
+                    <div class="panel-heading">
+                        <h6>Supplier List</h6>
+                    </div>
+                    <div class="panel-body">
+                            <div class="row">
+                              <div class="col">
+                                
+                                <div class="form-group has-required has-float-label">
+                                  <input type="text" id="supplier_name" placeholder="Enter Supplier Name" class="form-control" v-model="fields.name" autocomplete="off" required/>
+                                  <label for="supplier_name" > Supplier Name </label>
+                                </div>
+                                <div class="form-group has-required has-float-label">
+                                  <input type="text" id="supplier_address" placeholder="Enter Supplier Address" class="form-control" v-model="fields.address" autocomplete="off" required/>
+                                  <label for="supplier_address" > Supplier Address </label>
+                                </div>
+                                <div class="form-group has-required has-float-label">
+                                  <input type="text" id="supplier_phone" placeholder="Enter Phone No" class="form-control" v-model="fields.phone" autocomplete="off" required/>
+                                  <label for="supplier_phone" > Supplier Phone </label>
+                                </div>
+                                <div class="form-group has-float-label">
+                                  <input type="text" id="supplier_email" placeholder="Enter Email" class="form-control" v-model="fields.email" autocomplete="off" />
+                                  <label for="supplier_email" > Supplier Email </label>
+                                </div>
+                                <div class="form-group has-float-label select-search-group">
+                                    <v-select v-model="fields.sup_type" :options="types" label="type"  placeholder="Select Type">
+                                        <template>
+                                          <div style="display: flex; align-items: baseline">
+                                            <p>{{ types}}</p>
+                                          </div>
+                                        </template>
+                                      </v-select>
+                                    <label for="supplierType" >Supplier Type</label>
+                                </div>
+                                
+                              </div>
+                              
+                            </div>
+                            
+                            <div class="form-group">
+                                <button class="btn btn-outline-success" @click="save" >
+                                    <i class="fa fa-save"></i> Save
+                                </button>
+                            </div>                                 
+                        
+                    </div>
+                </div> 
             </div>
         </div><!-- /.page-content -->
 </template>

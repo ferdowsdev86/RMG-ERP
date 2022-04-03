@@ -44,7 +44,9 @@ class ItemController extends Controller
 
         $validator = Validator::make($request->all(),[
             'name' => 'required',
-            'sub_category' => 'required'
+            'sub_category' => 'required',
+            'item_code' => "required|unique:mysql_store.mbm_store.setup_items"
+
         ]);
 
         if($validator->fails()){
@@ -67,6 +69,7 @@ class ItemController extends Controller
             $item->sub_category_id = $request->sub_category;
             $item->item_name = $request->name;
             $item->description = $request->description;
+            $item->item_code = $request->item_code;
             $item->created_by = auth()->user()->id;
             $item->save();
             $last_id = $item->id;

@@ -23,6 +23,10 @@
                                   <input type="text" id="item_name" placeholder="Enter Item Name" class="form-control" v-model="fields.name" autocomplete="off" required/>
                                   <label for="item_name" > Item Name </label>
                                 </div>
+                                <div class="form-group has-required has-float-label">
+                                  <input type="text" id="item_code" placeholder="Enter Item Code" class="form-control" v-model="fields.item_code" autocomplete="off" required/>
+                                  <label for="item_code" > Item Code </label>
+                                </div>
                                 <div class="form-group has-float-label">
                                   <input type="text" id="description" placeholder="Enter Description" class="form-control" v-model="fields.description" autocomplete="off"/>
                                   <label for="description" > Description </label>
@@ -60,7 +64,8 @@ export default {
             fields:{
                 name:"",
                 sub_category:"",
-                description:""
+                description:"",
+                item_code:""
             },
         };
     },
@@ -93,7 +98,8 @@ export default {
                             this.fields={
                                 name:"",
                                 sub_category:"",
-                                description:""
+                                description:"",
+                                item_code:""
                             };
                             
                         }

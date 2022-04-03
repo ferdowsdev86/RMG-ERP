@@ -10,18 +10,22 @@
                             <div class="row">
                               <div class="col">
                                 <div class="form-group has-required has-float-label">
-                                  <v-select v-model="fields.category" :options="category" label="category_name" :reduce="category_name=>category_name.id" placeholder="Select Category">
+                                  <v-select v-model="fields.sub_category" :options="sub_category" label="name" :reduce="name=>name.id" placeholder="Select Sub Category">
                                         <template slot="option.id" slot-scope="option">
                                           <div style="display: flex; align-items: baseline">
-                                            <p>{{ option.category_name }}</p>
+                                            <p>{{ option.name }}</p>
                                           </div>
                                         </template>
                                       </v-select>
-                                  <label for="category" > Category </label>
+                                  <label for="sub_category" >Sub Category </label>
                                 </div>
                                 <div class="form-group has-required has-float-label">
                                   <input type="text" id="item_name" placeholder="Enter Item Name" class="form-control" v-model="fields.name" autocomplete="off" required/>
                                   <label for="item_name" > Item Name </label>
+                                </div>
+                                <div class="form-group has-float-label">
+                                  <input type="text" id="description" placeholder="Enter Description" class="form-control" v-model="fields.description" autocomplete="off"/>
+                                  <label for="description" > Description </label>
                                 </div>
                                 
                               </div>
@@ -50,16 +54,17 @@
 </template>
 <script>
 export default {
-    name: "Supplier",
+    name: "Item",
     data() {
         return {
             fields:{
                 name:"",
-                category:""
+                sub_category:"",
+                description:""
             },
         };
     },
-     props: ['category'],
+     props: ['sub_category'],
     
     mounted() {
         // console.log(this.bank);
@@ -87,7 +92,8 @@ export default {
                             //this.filteredData.unshift(response.data.value)
                             this.fields={
                                 name:"",
-                                category:""
+                                sub_category:"",
+                                description:""
                             };
                             
                         }

@@ -26,8 +26,11 @@ $segment4 = request()->segment(4);
                 @if($user->can('Store Supplier' ) || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'setup' && $segment3 == 'supplier') active @endif"><a href="{{ url('store/setup/supplier') }}"><i class="las la-folder-plus"></i>Supplier</a></li>
                 @endif
-                @if($user->can('Store Category' ) || $user->hasRole('Super Admin'))
+                {{-- @if($user->can('Store Category' ) || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'setup' && $segment3 == 'category') active @endif"><a href="{{ url('store/setup/category') }}"><i class="las la-folder-plus"></i>Category</a></li>
+                @endif --}}
+                @if(auth()->user()->canany(['Store Sub Category Manage','Store Sub Category List']) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'setup' && $segment3 == 'sub-category') active @endif"><a href="{{ url('store/setup/sub-category') }}"><i class="las la-folder-plus"></i>Sub Category</a></li>
                 @endif
                 @if($user->can('Store Item' ) || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'setup' && $segment3 == 'item') active @endif"><a href="{{ url('store/setup/item') }}"><i class="las la-folder-plus"></i>Item</a></li>

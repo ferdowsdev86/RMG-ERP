@@ -13,3 +13,12 @@ if(!function_exists('store_category_by_id')){
         });      
     }
 }
+
+if(!function_exists('store__sub_category_by_id')){
+    function store__sub_category_by_id()
+    {
+       return  Cache::remember('store__sub_category_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('mbm_store.setup_sub_categories')->get()->keyBy('id')->toArray();
+        });      
+    }
+}

@@ -17,8 +17,8 @@ class ItemController extends Controller
      */
     public function index()
     {   
-        $category = collect(store_category_by_id())->values();
-        return view('store.setup.item',compact('category'));
+        $subcategory = collect(store__sub_category_by_id())->values();
+        return view('store.setup.item',compact('subcategory'));
     }
 
     /**
@@ -44,7 +44,7 @@ class ItemController extends Controller
 
         $validator = Validator::make($request->all(),[
             'name' => 'required',
-            'category' => 'required'
+            'sub_category' => 'required'
         ]);
 
         if($validator->fails()){
@@ -64,8 +64,9 @@ class ItemController extends Controller
             }
 
             $item = new Item();
-            $item->category_id = $request->category;
+            $item->sub_category_id = $request->sub_category;
             $item->item_name = $request->name;
+            $item->description = $request->description;
             $item->created_by = auth()->user()->id;
             $item->save();
             $last_id = $item->id;

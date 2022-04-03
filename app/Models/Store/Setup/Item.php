@@ -16,7 +16,7 @@ class Item extends Model
     public static function checkUniqueItem($value)
     {
     	return DB::table('mbm_store.setup_items')
-    	->where('category_id', $value['category'])
+    	->where('sub_category_id', $value['sub_category'])
     	->where('item_name', $value['name'])
     	->exists();
     }

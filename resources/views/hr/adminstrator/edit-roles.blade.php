@@ -14,7 +14,7 @@
                     </h6>
                 </div>
                 <div class="panel-body">
-                    <form class="needs-validation" novalidate method="post" action="{{url('hr/adminstrator/role/store')}}">
+                    <form class="needs-validation" novalidate action="#">
                         @csrf
                         <input type="hidden" name="id" id="role_id" value="{{$role->id}}">
                         <div class="row justify-content-md-center mb-3">
@@ -75,10 +75,10 @@
                                 </div>
                         	</div>
                         </div>
-                        <div class="row">
+                        {{-- <div class="row">
                             <div class="col-12 mt-3 text-right ">
                                 <button type="submit" class="btn btn-primary btn-100"> Update</button>
-                            </div>
+                            </div> --}}
 
                     </form>
                 </div>

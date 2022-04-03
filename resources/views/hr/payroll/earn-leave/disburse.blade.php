@@ -78,6 +78,16 @@
                                                         <label for="as_id">Employees</label>
                                                     </div>
                                                 </div>
+                                                <div class="col-sm-2 pr-0">
+                                                    <div class="form-group has-float-label select-search-group has-required">
+                                                        <select name="sheet" class="form-control capitalize select-search" id="emp-sheet" required="required">
+                                                            <option selected="" value="">Choose...</option>
+                                                            <option value="0" selected="">EL Sheet</option>
+                                                            <option value="1">Payslip</option>
+                                                        </select>
+                                                        <label for="emp-sheet">Sheet</label>
+                                                    </div>
+                                                </div>
                                                 <div class="col-sm-1 pr-0">
                                                   <div class="form-group has-float-label has-required">
                                                       <input type="number" class="perpage form-control" id="siperpage" name="perpage" placeholder="Per Page" required="required" value="1" min="1" autocomplete="off" />

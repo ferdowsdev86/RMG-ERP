@@ -732,7 +732,7 @@ class BuyerModeController extends Controller
         $previousMonthY = date('Y-m', strtotime('-2 months'));
         if($previousMonthY > $monthYear){
             $query = DB::table('hr_monthly_salary AS s')
-                ->select('b.as_id','b.associate_id','b.shift_roaster_status','b.as_shift_id','b.as_line_id','b.as_unit_id','b.as_ot','b.as_subsection_id','b.as_designation_id')
+                ->select('b.as_id','b.associate_id','b.shift_roaster_status','b.as_shift_id','b.as_line_id','s.unit_id as as_unit_id','s.ot_status as as_ot','s.sub_section_id as as_subsection_id','s.designation_id as as_designation_id')
                 ->leftJoin('hr_as_basic_info AS b', 's.as_id', 'b.associate_id')
                 ->where('s.month', date('m', strtotime($date)))
                 ->where('s.year', date('Y', strtotime($date)));
@@ -800,7 +800,7 @@ class BuyerModeController extends Controller
     protected function roaster($emp, $date)
     {
         return DB::table('holiday_roaster as l')
-            ->select('l.remarks', 'b.as_id', 'b.shift_roaster_status')
+            ->select('l.remarks', 'b.as_id', 'b.shift_roaster_status', DB::raw("CONCAT_WS(' ',comment, reference_comment, reference_date) as comments"))
             ->leftJoin('hr_as_basic_info as b', 'b.associate_id','l.as_id')
             ->where('l.date', $this->date)
             ->whereIn('b.as_id', $emp)
@@ -928,13 +928,6 @@ class BuyerModeController extends Controller
 
         // roaster data
         $holidayPlanner = $this->holidayPlannerData($buyer->hr_unit_id, $date);
-        
-        // roaster data
-        // $absent = DB::table('hr_absent as h')
-        //             ->leftJoin('hr_as_basic_info as b', 'b.associate_id','h.associate_id')
-        //             ->where('h.date', $date)
-        //             ->whereIn('b.as_id', $toDayAs)
-        //             ->pluck('b.as_id')->toArray();
 
         $r_general = collect($roaster)->where('remarks', 'General')
                         ->pluck('as_id')->toarray();
@@ -966,6 +959,14 @@ class BuyerModeController extends Controller
         $buyerHoliday = collect(json_decode($planner->holidays))
                             ->keyBy('date')->toArray();
         $globalHoliday = collect($buyerHoliday)->where('type', 1)->toArray();
+        $dayHolidayComment = $buyerHoliday[$date]->title??'';
+        // roster employee wise comment
+        $rosterComment = collect($roaster)->where('remarks', 'Holiday')
+            ->pluck('comments', 'as_id')
+            ->map(function($q) use ($dayHolidayComment){
+                return $q != ''?$q:$dayHolidayComment;
+            })->all();
+
         // $globalOt = collect($buyerHoliday)->where('type', 2);
 
         $holidayType = $buyerHoliday[$date]->type??1;
@@ -975,14 +976,6 @@ class BuyerModeController extends Controller
 
         $roster_ot = collect($roaster)->where('remarks', 'OT')
                     ->pluck('as_id')->toarray();
-        // if(isset($globalHoliday[$date])){
-        //     $r_ot = collect($roaster)->where('remarks', 'OT')->where('shift_roaster_status', 1)
-        //             ->pluck('as_id')->toarray();
-        //     $shift_ot = collect($roaster)->where('remarks', 'OT')->where('shift_roaster_status', 0)->pluck('as_id')->toarray();
-        // }else{
-        //     $r_ot = $roster_ot;
-        //     $shift_ot = [];
-        // }
         $shift_ot = [];
         if($holidayType == 2){
             $r_ot = $roster_ot;
@@ -1069,7 +1062,7 @@ class BuyerModeController extends Controller
             $ins[$w]['in_time']       = null;
             $ins[$w]['out_time']      = null;
             $ins[$w]['ot_hour']       = 0;
-            $ins[$w]['remarks']       = 'Day Off'; // replace with comment
+            $ins[$w]['remarks']       = (isset($rosterComment[$w]) && $rosterComment[$w] != '')?$rosterComment[$w]:'Weekend'; // replace with comment
 
             if(isset($synced[$w])){
                 if($synced[$w]->att_status == $ins[$w]['att_status'] && $synced[$w]->remarks == $ins[$w]['remarks']){
@@ -1108,6 +1101,10 @@ class BuyerModeController extends Controller
                 $ins[$w]['remarks'] = 'OT';
             }else if($holidayType == 2){
                 $ins[$w]['remarks'] = 'OT';
+            }
+
+            if($holidayType == 2 && in_array($w, $roasterAs) && !in_array($w, $r_ot)){
+                $ins[$w]['remarks'] = '';
             }
 
             // if att exist
@@ -1197,7 +1194,7 @@ class BuyerModeController extends Controller
                 // make weekend if OT and 
                 if(($ins[$w]['remarks'] == 'OT' && $buyer->hr_unit_id == 3) || (in_array($date, array_keys($buyerHoliday)) && $ins[$w]['in_time'] == null && $ins[$w]['out_time'] == null) ){
                     $ins[$w]['att_status']      = 'h';
-                    $ins[$w]['remarks']         = 'Weekend'; 
+                    $ins[$w]['remarks']         = (isset($rosterComment[$w]) && $rosterComment[$w] != '')?$rosterComment[$w]:'Weekend'; 
                     $ins[$w]['in_time']         = null;
                     $ins[$w]['out_time']        = null;
                     $ins[$w]['ot_hour']         = null;
@@ -1221,7 +1218,7 @@ class BuyerModeController extends Controller
                     $ins[$w]['hr_shift_code']   = $emplist[$w]->as_shift_id;
                     $ins[$w]['line_id']         = $emplist[$w]->as_line_id;
                     $ins[$w]['att_status']      = 'h';
-                    $ins[$w]['remarks']         = 'Weekend'; 
+                    $ins[$w]['remarks']         = (isset($rosterComment[$w]) && $rosterComment[$w] != '')?$rosterComment[$w]:'Weekend'; 
                 }else{
                     // make weekend if OT
                     if($ins[$w]['remarks'] == 'OT'){
@@ -1232,7 +1229,7 @@ class BuyerModeController extends Controller
                         $ins[$w]['hr_shift_code']   = $emplist[$w]->as_shift_id;
                         $ins[$w]['line_id']         = $emplist[$w]->as_line_id;
                         $ins[$w]['att_status']      = 'h';
-                        $ins[$w]['remarks']         = 'Weekend'; 
+                        $ins[$w]['remarks']         = (isset($rosterComment[$w]) && $rosterComment[$w] != '')?$rosterComment[$w]:'Weekend'; 
 
                     }else{
                         $ins[$w]['in_time']         = null;
@@ -1275,7 +1272,7 @@ class BuyerModeController extends Controller
                 $insertIds = collect($insert)->pluck('as_id')->toArray();
             }
         }
-        // dd($inserts[149]??'', $updates[149]??'');
+        // dd($inserts[40]??'', $updates[40]??'');
         // build update query
         $d = $this->buildUpdateQuery('hr_buyer_att_'.$buyer->table_alias, $updates);
 

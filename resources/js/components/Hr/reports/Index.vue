@@ -565,6 +565,9 @@
             if(this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== ''){
                 this.fields.report_type = this.attributes.input.report_type;
                 this.reportChange();
+                // this.filter();
+                console.log(this.fields);
+
             }
         }
     }

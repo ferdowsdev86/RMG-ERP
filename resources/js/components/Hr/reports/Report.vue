@@ -75,7 +75,7 @@
                                     <tr v-for="(d) in sortedData">
                                         <td v-for="col in columnSequence">
                                             <p v-if="col.name === 'name' ||col.name === 'designation' ||col.name === 'department'||col.name === 'service_length'" class="text-block-extra">
-                                                <a v-if="col.name === 'name'" :href="base_url+'/hr/recruitment/employee/show/'+d.id" target="_blank">
+                                                <a class="text-black" v-if="col.name === 'name'" :href="base_url+'/hr/recruitment/employee/show/'+d.id" target="_blank" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Details">
                                                     {{ d[col.name] }}
                                                 </a>
                                                 <a v-else>
@@ -164,6 +164,9 @@
                     field = 'service_count';
                 }
                 $('.app-loader').hide();
+                this.$nextTick(() => {
+                    $('[data-toggle="tooltip"]').tooltip()
+                });
                 try {
                     let resultArray = $.map(self.resultData, function(value, index) { return [value]; });
                     $('.app-loader').hide();
@@ -281,7 +284,7 @@
         },
         mounted(){
             this.loader = true;
-            this.reportPreview()
+            this.reportPreview();
         }
     }
 </script>

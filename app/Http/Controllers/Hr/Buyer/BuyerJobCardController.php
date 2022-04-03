@@ -34,8 +34,8 @@ class BuyerJobCardController extends Controller
         	$month = $request->month_year??date('Y-m');
 
         	$employee = DB::table('hr_as_basic_info')
-                        ->select('as_id', 'associate_id', 'as_oracle_code', 'as_doj', 'as_status', 'as_status_date', 'as_unit_id', 'as_name', 'as_section_id', 'as_subsection_id', 'as_designation_id', 'as_department_id', 'as_location', 'as_ot', 'as_gender')
-        				->where('associate_id', $associate)->first();
+                ->select('as_id', 'associate_id', 'as_oracle_code', 'as_doj', 'as_status', 'as_status_date', 'as_unit_id', 'as_name', 'as_section_id', 'as_subsection_id', 'as_designation_id', 'as_department_id', 'as_location', 'as_ot', 'as_gender')
+				->where('associate_id', $associate)->first();
 
         	// get job card start and end date
         	$instance = Carbon::parse($month.'-01');
@@ -141,7 +141,7 @@ class BuyerJobCardController extends Controller
             
             if($month < date('Y-m')){
                 $salary = DB::table('hr_buyer_salary_'.$buyer->table_alias)
-                        ->select('as_id', 'present', 'absent', 'ot_hour')
+                        ->select('as_id', 'present', 'absent', 'ot_hour', 'ot_status', 'unit_id', 'location_id', 'designation_id', 'subsection_id')
                         ->where('as_id', $employee->as_id)
                         ->where('month', date('m', strtotime($month.'-01')))
                         ->where('year',  date('Y', strtotime($month.'-01')))
@@ -150,6 +150,13 @@ class BuyerJobCardController extends Controller
                     $sum['p'] = $salary->present;
                     $sum['a'] = $salary->absent;
                     $sum['ot'] = $salary->ot_hour;
+                    $employee->as_ot = $salary->ot_status;
+                    $employee->as_unit_id = $salary->unit_id;
+                    $employee->as_location = $salary->location_id;
+                    $employee->as_designation_id = $salary->designation_id;
+                    $employee->as_subsection_id = $salary->subsection_id;
+                    $employee->as_section_id = $subsection[$employee->as_subsection_id]['hr_subsec_section_id']??$employee->as_section_id;
+                    $employee->as_designation_id = $salary->designation_id;
                 }elseif($sum['p'] == 0){
                     $sum['a'] = 0;
                 }

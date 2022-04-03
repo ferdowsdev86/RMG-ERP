@@ -529,12 +529,10 @@ class SalaryRepository implements SalaryInterface
                                 'year' => $year
                             ]);
                             $master->save();
-
+                            $oneGross = ($getBenefit->ben_current_salary/30);
                             // Full Day OT Present Payment for only mbm
                             if(isset($rosterPlanner['presentOt']) && count($rosterPlanner['presentOt']) > 0 && in_array($getEmployee->as_unit_id, [1,4,5])){
                                 $presentOtDate = array_keys($rosterPlanner['presentOt']);
-                                // dd($presentOtDate);
-                                $oneGross = ($getBenefit->ben_current_salary/date('t', strtotime($row['yearMonth'].'-01')));
                                 foreach($rosterPlanner['presentOt'] as $date => $comment){
                                     
                                     SalaryAdjustDetails::updateOrCreate(
@@ -556,7 +554,7 @@ class SalaryRepository implements SalaryInterface
                             if(isset($rosterPlanner['festival']) && count($rosterPlanner['festival']) > 0){
                                 $festivalDate = $rosterPlanner['festival'];
                                 // dd($presentOtDate);
-                                $twoGross = ($getBenefit->ben_current_salary/date('t', strtotime($row['yearMonth'].'-01')))*2;
+                                $twoGross = ($oneGross*2);
                                 foreach($rosterPlanner['festival'] as $fdate){
                                     
                                     SalaryAdjustDetails::updateOrCreate(

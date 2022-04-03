@@ -203,7 +203,7 @@ class ProcessBuyerSalary implements ShouldQueue
                             ->where('additional_flag', '>', 0)
                             ->pluck('additional_flag');
                         $additionAmount = 0;
-                        $perDGross = ($monthlySalary->gross/date('t', strtotime($yearMonth.'-01')));
+                        $perDGross = ($monthlySalary->gross/30);
                         foreach ($addiAtt as $value) {
                             if($value == 2){
                                 $additionAmount += ($perDGross *2);

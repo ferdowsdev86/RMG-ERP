@@ -76,12 +76,27 @@ class ProcessAttendanceFile implements ShouldQueue
                 }else{
                     $lateTime = 2;
                 }
-                $shiftStartTime = strtotime(date("H:i", strtotime($this->shiftStartTime)));
-                $inTime = ($shiftStartTime+($lateTime * 60));
 
+
+                $shiftStartTime = date("H:i:s", strtotime($this->shiftStartTime));
+                // $inTime = ($shiftStartTime+($lateTime * 60));
+
+                // if($dayStatus == 'OT'){
+                //     $late = 0;
+                // }else if($cIn > $inTime  || $getEmpAtt->remarks == 'DSI'){
+                //     $late = 1;
+                // }else{
+                //     $late = 0;
+                // }
+
+                $shiftStartHour = Carbon::createFromFormat('Y-m-d H:i:s', $today." ".$shiftStartTime);
+
+                $addMin = '+'.$lateTime.' minute';
+                $cInTime = strtotime(date('Y-m-d H:i:s', strtotime($getEmpAtt->in_time)));
+                $inTime = strtotime(date('Y-m-d H:i:s', strtotime($addMin, strtotime($shiftStartHour))));
                 if($dayStatus == 'OT'){
                     $late = 0;
-                }else if($cIn > $inTime  || $getEmpAtt->remarks == 'DSI'){
+                }else if($cInTime > $inTime  || $getEmpAtt->remarks == 'DSI'){
                     $late = 1;
                 }else{
                     $late = 0;

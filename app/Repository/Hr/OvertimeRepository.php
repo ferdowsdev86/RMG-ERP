@@ -72,7 +72,7 @@ class OvertimeRepository
 		$break_properties  = $this->getBreakProperties($shift, $date, $employee->as_designation_id);
 		
 		
-		if($shift->time->hr_shift_night_flag == 1){
+		if($shift->time->hr_shift_night_flag == 1 || $break_properties->hr_shift_out_time == '00:00:00'){
 			$dateOut = Carbon::parse($date)->addDay()->toDateString();
 		}
 		$shiftOutTime = date('Y-m-d H:i:s', strtotime($dateOut.' '.$break_properties->hr_shift_out_time));

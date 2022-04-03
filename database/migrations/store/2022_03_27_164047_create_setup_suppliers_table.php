@@ -17,11 +17,14 @@ class CreateSetupSuppliersTable extends Migration
             $table->id();
             $table->string('sup_name');
             $table->string('sup_address');
+            $table->string('phone',20);
+            $table->string('email');
             $table->string('sup_type');
             $table->integer('status')->default(1);
             $table->integer('created_by')->default(0);
             $table->integer('updated_by')->default(0);
-            $table->timestamps();
+            $table->softDeletes();
+            $table->timestamps(); 
         });
     }
 
@@ -32,6 +35,6 @@ class CreateSetupSuppliersTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('setup_suppliers');
+        Schema::connection('mysql_store')->dropIfExists('setup_suppliers');
     }
 }

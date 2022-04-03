@@ -66,6 +66,7 @@ Route::group(['middleware' => 'auth'], function(){
 	@include 'modules/hr.php';
 	@include 'modules/merchandising.php';
 	@include 'modules/commercial.php';
+	@include 'modules/store.php';
 
 });
 

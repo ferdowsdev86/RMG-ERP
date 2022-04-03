@@ -34,6 +34,12 @@
          </li> 
          @endif
 
+         @if(auth()->user()->module_permission('Store'))
+         <li>
+            <a href="{{ url('/store') }}" class="iq-waves-effect"><i class="lab la-opencart"></i></i><span>Chemical Inventory</span></a>
+         </li> 
+         @endif
+
 
 
          @if(auth()->user()->hasRole('Super Admin'))

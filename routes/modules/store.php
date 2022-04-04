@@ -9,6 +9,14 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 	Route::get('/', 'DashboardController@index');
 });
 
+Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
+	Route::resource('store-recieve', 'StoreRecieveController');
+});
+
+Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
+	Route::resource('store-issue', 'StoreIssueController');
+});
+
 
 Route::group(['prefix' => 'store/setup','namespace' => 'Store\Setup','middleware' => 'permission:Store Setup'], function(){
 	

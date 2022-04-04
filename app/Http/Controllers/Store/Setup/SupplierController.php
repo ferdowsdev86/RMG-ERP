@@ -15,8 +15,9 @@ class SupplierController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {
-        return view('store.setup.supplier');
+    {   
+        $supplier = Supplier::orderBy('id', 'desc')->get();
+        return view('store.setup.supplier',compact('supplier'));
     }
 
     /**
@@ -76,7 +77,7 @@ class SupplierController extends Controller
             $this->logFileWrite("Supplier Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
-            //$data['value'] = $supplier;
+            $data['value'] = $supplier;
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

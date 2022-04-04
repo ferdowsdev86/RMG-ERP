@@ -12919,10 +12919,242 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Supplier",
   data: function data() {
     return {
+      filterNameInput: '',
+      filterPhoneInput: '',
+      filterTypeInput: '',
+      dialogDelete: false,
+      dialog: false,
       fields: {
         name: "",
         address: "",
@@ -12930,25 +13162,115 @@ __webpack_require__.r(__webpack_exports__);
         phone: "",
         email: ""
       },
-      types: ['Foreign', 'Local']
+      types: ['Foreign', 'Local'],
+      fieldsEdit: {
+        name: "",
+        address: "",
+        sup_type: "",
+        phone: "",
+        email: ""
+      },
+      search: "",
+      headers: [{
+        text: 'SL',
+        align: 'center',
+        sortable: false,
+        value: 'index',
+        width: '7%',
+        divider: true,
+        "class": 'custom-header'
+      }, {
+        text: 'Name',
+        value: 'sup_name',
+        align: 'center',
+        width: '20%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Address',
+        value: 'sup_address',
+        align: 'center',
+        width: '23%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Phone',
+        value: 'phone',
+        align: 'center',
+        width: '25%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Email',
+        value: 'email',
+        align: 'center',
+        width: '25%',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Supplier Type',
+        value: 'sup_type',
+        align: 'center',
+        width: '25%',
+        filterable: true,
+        divider: true
+      } // { text: 'Actions', value: 'actions',width: '25%',align: 'center', sortable: false ,divider: true},
+      ],
+      tableData: []
     };
   },
-  mounted: function mounted() {// console.log(this.bank);
-    // this.$refs.searchbar.$v-text-field.focus();
+  props: ['dbdata'],
+  mounted: function mounted() {// console.log('hi');
   },
-  created: function created() {//this.bank_account = this.bank;
-    // console.log(this.bank_account);
+  created: function created() {
+    this.tableData = this.dbdata; // console.log(this.tableData);
+  },
+  computed: {
+    filteredData: function filteredData() {
+      var conditions = [];
+
+      if (this.filterNameInput) {
+        conditions.push(this.filterName);
+      }
+
+      if (this.filterPhoneInput) {
+        conditions.push(this.filterPhone);
+      }
+
+      if (this.filterTypeInput) {
+        conditions.push(this.filterType);
+      }
+
+      if (conditions.length > 0) {
+        return this.tableData.filter(function (data) {
+          return conditions.every(function (condition) {
+            return condition(data);
+          });
+        });
+      }
+
+      return this.tableData;
+    }
   },
   methods: {
+    filterName: function filterName(item) {
+      return item.sup_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
+    },
+    filterPhone: function filterPhone(item) {
+      return item.phone.toLowerCase().includes(this.filterPhoneInput.toLowerCase());
+    },
+    filterType: function filterType(item) {
+      return item.sup_type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
+    },
     save: function save() {
       var _this = this;
 
       try {
         axios.post('/store/setup/supplier', this.fields).then(function (response) {
-          console.log(response.data);
-
+          //  console.log(response.data);
           if (response.data.type === 'success') {
-            //this.filteredData.unshift(response.data.value)
+            _this.filteredData.unshift(response.data.value);
+
             _this.fields = {
               name: "",
               address: "",
@@ -12963,7 +13285,65 @@ __webpack_require__.r(__webpack_exports__);
       } catch (e) {
         console.log(e);
       }
-    }
+    } // editBuyerAddress(data, k){
+    //     // console.log(data);
+    //     this.fieldsEdit.buyer = data.buyer.b_id
+    //     this.fieldsEdit.country = data.country.cnt_id;
+    //     this.fieldsEdit.address = data.address;
+    //     this.fieldsEdit.id = data.id;
+    //     this.fieldsEdit.index = k;
+    //     // $("#editModal").modal('show');
+    //     this.dialog = true;
+    // },
+    // update(){
+    //     try{
+    //         axios.patch('/commercial/setup/buyer_address/'+this.fieldsEdit.id, this.fieldsEdit)
+    //         .then(response => {
+    //                 // console.log(response.data);
+    //                 if(response.data.type === 'success'){
+    //                     var k = this.fieldsEdit.index;
+    //                     // console.log(this.filteredData[k]);
+    //                     this.filteredData[k].buyer.b_id = response.data.value[0].buyer.b_id;
+    //                     this.filteredData[k].buyer.b_name = response.data.value[0].buyer.b_name;
+    //                     this.filteredData[k].country.cnt_id = response.data.value[0].country.cnt_id;
+    //                     this.filteredData[k].country.cnt_name = response.data.value[0].country.cnt_name;
+    //                     this.filteredData[k].address = response.data.value[0].address;
+    //                     this.fieldsEdit={
+    //                         buyer:'',
+    //                         country:'',
+    //                         address:'',
+    //                         id:""
+    //                     };
+    //                     this.dialog = false;
+    //                 }
+    //                 $.notify(response.data.message, response.data.type);
+    //             })
+    //     } catch (e){
+    //         console.log(e)
+    //     }
+    // },
+    // deleteBuyerAddress(data, k){
+    //     this.dialogDelete = true
+    //     this.fieldsEdit.id = data.id;
+    //     this.fieldsEdit.address = data.address;
+    //     this.fieldsEdit.index = k;
+    // },
+    // deleteConfirm(){
+    //     try{
+    //         axios.delete('/commercial/setup/buyer_address/'+this.fieldsEdit.id)
+    //         .then(response => {
+    //                 if(response.data.type === 'success'){
+    //                     var k = this.fieldsEdit.index;
+    //                     this.filteredData.splice(k, 1);
+    //                      this.dialogDelete = false;
+    //                 }
+    //                 $.notify(response.data.message, response.data.type);
+    //             })
+    //     } catch (e){
+    //         console.log(e)
+    //     }
+    // }
+
   }
 });
 
@@ -108282,222 +108662,511 @@ var render = function() {
     ]),
     _vm._v(" "),
     _c("div", { staticClass: "col-sm-7" }, [
-      _c("div", { staticClass: "panel panel-info" }, [
-        _vm._m(1),
-        _vm._v(" "),
-        _c("div", { staticClass: "panel-body" }, [
-          _c("div", { staticClass: "row" }, [
-            _c("div", { staticClass: "col" }, [
+      _c(
+        "div",
+        { staticClass: "panel panel-info" },
+        [
+          _c(
+            "v-app",
+            [
               _c(
-                "div",
-                { staticClass: "form-group has-required has-float-label" },
-                [
-                  _c("input", {
-                    directives: [
-                      {
-                        name: "model",
-                        rawName: "v-model",
-                        value: _vm.fields.name,
-                        expression: "fields.name"
-                      }
-                    ],
-                    staticClass: "form-control",
-                    attrs: {
-                      type: "text",
-                      id: "supplier_name",
-                      placeholder: "Enter Supplier Name",
-                      autocomplete: "off",
-                      required: ""
-                    },
-                    domProps: { value: _vm.fields.name },
-                    on: {
-                      input: function($event) {
-                        if ($event.target.composing) {
-                          return
-                        }
-                        _vm.$set(_vm.fields, "name", $event.target.value)
-                      }
-                    }
-                  }),
-                  _vm._v(" "),
-                  _c("label", { attrs: { for: "supplier_name" } }, [
-                    _vm._v(" Supplier Name ")
-                  ])
-                ]
-              ),
-              _vm._v(" "),
-              _c(
-                "div",
-                { staticClass: "form-group has-required has-float-label" },
-                [
-                  _c("input", {
-                    directives: [
-                      {
-                        name: "model",
-                        rawName: "v-model",
-                        value: _vm.fields.address,
-                        expression: "fields.address"
-                      }
-                    ],
-                    staticClass: "form-control",
-                    attrs: {
-                      type: "text",
-                      id: "supplier_address",
-                      placeholder: "Enter Supplier Address",
-                      autocomplete: "off",
-                      required: ""
-                    },
-                    domProps: { value: _vm.fields.address },
-                    on: {
-                      input: function($event) {
-                        if ($event.target.composing) {
-                          return
-                        }
-                        _vm.$set(_vm.fields, "address", $event.target.value)
-                      }
-                    }
-                  }),
-                  _vm._v(" "),
-                  _c("label", { attrs: { for: "supplier_address" } }, [
-                    _vm._v(" Supplier Address ")
-                  ])
-                ]
-              ),
-              _vm._v(" "),
-              _c(
-                "div",
-                { staticClass: "form-group has-required has-float-label" },
-                [
-                  _c("input", {
-                    directives: [
-                      {
-                        name: "model",
-                        rawName: "v-model",
-                        value: _vm.fields.phone,
-                        expression: "fields.phone"
-                      }
-                    ],
-                    staticClass: "form-control",
-                    attrs: {
-                      type: "text",
-                      id: "supplier_phone",
-                      placeholder: "Enter Phone No",
-                      autocomplete: "off",
-                      required: ""
-                    },
-                    domProps: { value: _vm.fields.phone },
-                    on: {
-                      input: function($event) {
-                        if ($event.target.composing) {
-                          return
-                        }
-                        _vm.$set(_vm.fields, "phone", $event.target.value)
-                      }
-                    }
-                  }),
-                  _vm._v(" "),
-                  _c("label", { attrs: { for: "supplier_phone" } }, [
-                    _vm._v(" Supplier Phone ")
-                  ])
-                ]
-              ),
-              _vm._v(" "),
-              _c("div", { staticClass: "form-group has-float-label" }, [
-                _c("input", {
-                  directives: [
-                    {
-                      name: "model",
-                      rawName: "v-model",
-                      value: _vm.fields.email,
-                      expression: "fields.email"
-                    }
-                  ],
-                  staticClass: "form-control",
-                  attrs: {
-                    type: "text",
-                    id: "supplier_email",
-                    placeholder: "Enter Email",
-                    autocomplete: "off"
-                  },
-                  domProps: { value: _vm.fields.email },
-                  on: {
-                    input: function($event) {
-                      if ($event.target.composing) {
-                        return
-                      }
-                      _vm.$set(_vm.fields, "email", $event.target.value)
-                    }
-                  }
-                }),
-                _vm._v(" "),
-                _c("label", { attrs: { for: "supplier_email" } }, [
-                  _vm._v(" Supplier Email ")
-                ])
-              ]),
-              _vm._v(" "),
-              _c(
-                "div",
-                {
-                  staticClass: "form-group has-float-label select-search-group"
-                },
+                "v-main",
                 [
                   _c(
-                    "v-select",
-                    {
-                      attrs: {
-                        options: _vm.types,
-                        label: "type",
-                        placeholder: "Select Type"
-                      },
-                      model: {
-                        value: _vm.fields.sup_type,
-                        callback: function($$v) {
-                          _vm.$set(_vm.fields, "sup_type", $$v)
-                        },
-                        expression: "fields.sup_type"
-                      }
-                    },
+                    "v-row",
                     [
-                      [
+                      _c("v-col", [
                         _c(
                           "div",
-                          {
-                            staticStyle: {
-                              display: "flex",
-                              "align-items": "baseline"
-                            }
-                          },
-                          [_c("p", [_vm._v(_vm._s(_vm.types))])]
+                          { staticClass: "panel-heading" },
+                          [
+                            _c(
+                              "v-card-title",
+                              { staticClass: "custom-header" },
+                              [
+                                _vm._v(
+                                  "\n                                                    Supplier List\n                                                    "
+                                ),
+                                _c("v-spacer"),
+                                _vm._v(" "),
+                                _c("v-text-field", {
+                                  staticClass: "search-modify",
+                                  attrs: {
+                                    "append-icon": "mdi-magnify",
+                                    label: "Search",
+                                    "single-line": "",
+                                    "hide-details": ""
+                                  },
+                                  model: {
+                                    value: _vm.search,
+                                    callback: function($$v) {
+                                      _vm.search = $$v
+                                    },
+                                    expression: "search"
+                                  }
+                                })
+                              ],
+                              1
+                            )
+                          ],
+                          1
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "div",
+                          { staticClass: "panel-body " },
+                          [
+                            _c("v-data-table", {
+                              staticClass: "elevation-2",
+                              attrs: {
+                                headers: _vm.headers,
+                                items: _vm.filteredData,
+                                "items-per-page": 5,
+                                search: _vm.search
+                              },
+                              scopedSlots: _vm._u([
+                                {
+                                  key: "header.sup_name",
+                                  fn: function(ref) {
+                                    var header = ref.header
+                                    return [
+                                      _vm._v(
+                                        "\n                                                    " +
+                                          _vm._s(header.text) +
+                                          "\n                                                    "
+                                      ),
+                                      _c(
+                                        "v-menu",
+                                        {
+                                          attrs: {
+                                            "offset-y": "",
+                                            "close-on-content-click": false
+                                          },
+                                          scopedSlots: _vm._u(
+                                            [
+                                              {
+                                                key: "activator",
+                                                fn: function(ref) {
+                                                  var on = ref.on
+                                                  var attrs = ref.attrs
+                                                  return [
+                                                    _c(
+                                                      "v-btn",
+                                                      _vm._g(
+                                                        _vm._b(
+                                                          {
+                                                            attrs: { icon: "" }
+                                                          },
+                                                          "v-btn",
+                                                          attrs,
+                                                          false
+                                                        ),
+                                                        on
+                                                      ),
+                                                      [
+                                                        _c(
+                                                          "v-icon",
+                                                          {
+                                                            attrs: {
+                                                              small: "",
+                                                              color: _vm.filterNameInput
+                                                                ? "#089bab"
+                                                                : ""
+                                                            }
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              "\n                                                            mdi-filter\n                                                        "
+                                                            )
+                                                          ]
+                                                        )
+                                                      ],
+                                                      1
+                                                    )
+                                                  ]
+                                                }
+                                              }
+                                            ],
+                                            null,
+                                            true
+                                          )
+                                        },
+                                        [
+                                          _vm._v(" "),
+                                          _c(
+                                            "div",
+                                            {
+                                              staticStyle: {
+                                                "background-color": "white",
+                                                width: "280px"
+                                              }
+                                            },
+                                            [
+                                              _c("v-text-field", {
+                                                staticClass: "pa-4",
+                                                attrs: {
+                                                  autofocus: "",
+                                                  type: "text",
+                                                  label: "Enter the search term"
+                                                },
+                                                model: {
+                                                  value: _vm.filterNameInput,
+                                                  callback: function($$v) {
+                                                    _vm.filterNameInput = $$v
+                                                  },
+                                                  expression: "filterNameInput"
+                                                }
+                                              }),
+                                              _vm._v(" "),
+                                              _c(
+                                                "v-btn",
+                                                {
+                                                  staticClass: "ml-2 mb-2",
+                                                  attrs: {
+                                                    small: "",
+                                                    text: "",
+                                                    color: "primary"
+                                                  },
+                                                  on: {
+                                                    click: function($event) {
+                                                      _vm.filterNameInput = ""
+                                                    }
+                                                  }
+                                                },
+                                                [_vm._v("Clean")]
+                                              )
+                                            ],
+                                            1
+                                          )
+                                        ]
+                                      )
+                                    ]
+                                  }
+                                },
+                                {
+                                  key: "header.phone",
+                                  fn: function(ref) {
+                                    var header = ref.header
+                                    return [
+                                      _vm._v(
+                                        "\n                                                    " +
+                                          _vm._s(header.text) +
+                                          "\n                                                    "
+                                      ),
+                                      _c(
+                                        "v-menu",
+                                        {
+                                          attrs: {
+                                            "offset-y": "",
+                                            "close-on-content-click": false
+                                          },
+                                          scopedSlots: _vm._u(
+                                            [
+                                              {
+                                                key: "activator",
+                                                fn: function(ref) {
+                                                  var on = ref.on
+                                                  var attrs = ref.attrs
+                                                  return [
+                                                    _c(
+                                                      "v-btn",
+                                                      _vm._g(
+                                                        _vm._b(
+                                                          {
+                                                            attrs: { icon: "" }
+                                                          },
+                                                          "v-btn",
+                                                          attrs,
+                                                          false
+                                                        ),
+                                                        on
+                                                      ),
+                                                      [
+                                                        _c(
+                                                          "v-icon",
+                                                          {
+                                                            attrs: {
+                                                              small: "",
+                                                              color: _vm.filterPhoneInput
+                                                                ? "#089bab"
+                                                                : ""
+                                                            }
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              "\n                                                            mdi-filter\n                                                        "
+                                                            )
+                                                          ]
+                                                        )
+                                                      ],
+                                                      1
+                                                    )
+                                                  ]
+                                                }
+                                              }
+                                            ],
+                                            null,
+                                            true
+                                          )
+                                        },
+                                        [
+                                          _vm._v(" "),
+                                          _c(
+                                            "div",
+                                            {
+                                              staticStyle: {
+                                                "background-color": "white",
+                                                width: "280px"
+                                              }
+                                            },
+                                            [
+                                              _c("v-text-field", {
+                                                staticClass: "pa-4",
+                                                attrs: {
+                                                  autofocus: "",
+                                                  type: "text",
+                                                  label: "Enter the search term"
+                                                },
+                                                model: {
+                                                  value: _vm.filterPhoneInput,
+                                                  callback: function($$v) {
+                                                    _vm.filterPhoneInput = $$v
+                                                  },
+                                                  expression: "filterPhoneInput"
+                                                }
+                                              }),
+                                              _vm._v(" "),
+                                              _c(
+                                                "v-btn",
+                                                {
+                                                  staticClass: "ml-2 mb-2",
+                                                  attrs: {
+                                                    small: "",
+                                                    text: "",
+                                                    color: "primary"
+                                                  },
+                                                  on: {
+                                                    click: function($event) {
+                                                      _vm.filterPhoneInput = ""
+                                                    }
+                                                  }
+                                                },
+                                                [_vm._v("Clean")]
+                                              )
+                                            ],
+                                            1
+                                          )
+                                        ]
+                                      )
+                                    ]
+                                  }
+                                },
+                                {
+                                  key: "header.sup_type",
+                                  fn: function(ref) {
+                                    var header = ref.header
+                                    return [
+                                      _vm._v(
+                                        "\n                                                    " +
+                                          _vm._s(header.text) +
+                                          "\n                                                    "
+                                      ),
+                                      _c(
+                                        "v-menu",
+                                        {
+                                          attrs: {
+                                            "offset-y": "",
+                                            "close-on-content-click": false
+                                          },
+                                          scopedSlots: _vm._u(
+                                            [
+                                              {
+                                                key: "activator",
+                                                fn: function(ref) {
+                                                  var on = ref.on
+                                                  var attrs = ref.attrs
+                                                  return [
+                                                    _c(
+                                                      "v-btn",
+                                                      _vm._g(
+                                                        _vm._b(
+                                                          {
+                                                            attrs: { icon: "" }
+                                                          },
+                                                          "v-btn",
+                                                          attrs,
+                                                          false
+                                                        ),
+                                                        on
+                                                      ),
+                                                      [
+                                                        _c(
+                                                          "v-icon",
+                                                          {
+                                                            attrs: {
+                                                              small: "",
+                                                              color: _vm.filterTypeInput
+                                                                ? "#089bab"
+                                                                : ""
+                                                            }
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              "\n                                                            mdi-filter\n                                                        "
+                                                            )
+                                                          ]
+                                                        )
+                                                      ],
+                                                      1
+                                                    )
+                                                  ]
+                                                }
+                                              }
+                                            ],
+                                            null,
+                                            true
+                                          )
+                                        },
+                                        [
+                                          _vm._v(" "),
+                                          _c(
+                                            "div",
+                                            {
+                                              staticStyle: {
+                                                "background-color": "white",
+                                                width: "200px"
+                                              }
+                                            },
+                                            [
+                                              _c("v-text-field", {
+                                                staticClass: "pa-4",
+                                                attrs: {
+                                                  autofocus: "",
+                                                  type: "text",
+                                                  label: "Enter the search term"
+                                                },
+                                                model: {
+                                                  value: _vm.filterTypeInput,
+                                                  callback: function($$v) {
+                                                    _vm.filterTypeInput = $$v
+                                                  },
+                                                  expression: "filterTypeInput"
+                                                }
+                                              }),
+                                              _vm._v(" "),
+                                              _c(
+                                                "v-btn",
+                                                {
+                                                  staticClass: "ml-2 mb-2",
+                                                  attrs: {
+                                                    small: "",
+                                                    text: "",
+                                                    color: "primary"
+                                                  },
+                                                  on: {
+                                                    click: function($event) {
+                                                      _vm.filterTypeInput = ""
+                                                    }
+                                                  }
+                                                },
+                                                [_vm._v("Clean")]
+                                              )
+                                            ],
+                                            1
+                                          )
+                                        ]
+                                      )
+                                    ]
+                                  }
+                                },
+                                {
+                                  key: "item.index",
+                                  fn: function(ref) {
+                                    var item = ref.item
+                                    return [
+                                      _vm._v(
+                                        "\n                                                    " +
+                                          _vm._s(
+                                            _vm.tableData.indexOf(item) + 1
+                                          ) +
+                                          "\n                                                "
+                                      )
+                                    ]
+                                  }
+                                },
+                                {
+                                  key: "item.actions",
+                                  fn: function(ref) {
+                                    var item = ref.item
+                                    return [
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass:
+                                            "btn btn-xs btn-primary text-white article-update",
+                                          attrs: { type: "button" },
+                                          on: {
+                                            click: function($event) {
+                                              _vm.editBuyerAddress(
+                                                item,
+                                                _vm.tableData.indexOf(item)
+                                              )
+                                            }
+                                          }
+                                        },
+                                        [
+                                          _c("i", {
+                                            staticClass:
+                                              "ace-icon fa fa-pencil bigger-120"
+                                          })
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass:
+                                            "btn btn-xs btn-danger text-white",
+                                          on: {
+                                            click: function($event) {
+                                              _vm.deleteBuyerAddress(
+                                                item,
+                                                _vm.tableData.indexOf(item)
+                                              )
+                                            }
+                                          }
+                                        },
+                                        [
+                                          _c("i", {
+                                            staticClass: "fa fa-trash"
+                                          })
+                                        ]
+                                      )
+                                    ]
+                                  }
+                                }
+                              ])
+                            })
+                          ],
+                          1
                         )
-                      ]
+                      ])
                     ],
-                    2
-                  ),
-                  _vm._v(" "),
-                  _c("label", { attrs: { for: "supplierType" } }, [
-                    _vm._v("Supplier Type")
-                  ])
+                    1
+                  )
                 ],
                 1
-              )
-            ])
-          ]),
-          _vm._v(" "),
-          _c("div", { staticClass: "form-group" }, [
-            _c(
-              "button",
-              {
-                staticClass: "btn btn-outline-success",
-                on: { click: _vm.save }
-              },
-              [
-                _c("i", { staticClass: "fa fa-save" }),
-                _vm._v(" Save\n                        ")
-              ]
-            )
-          ])
-        ])
-      ])
+              ),
+              _vm._v(" "),
+              _c("div", {
+                staticClass: "table-footer-prepend d-flex pl-2 align-center"
+              })
+            ],
+            1
+          )
+        ],
+        1
+      )
     ])
   ])
 }
@@ -108508,14 +109177,6 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("div", { staticClass: "panel-heading" }, [
       _c("h6", [_vm._v("Supplier")])
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "panel-heading" }, [
-      _c("h6", [_vm._v("Supplier List")])
     ])
   }
 ]

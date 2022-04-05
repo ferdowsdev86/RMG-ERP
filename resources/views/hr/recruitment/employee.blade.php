@@ -79,7 +79,7 @@ table th {
                 <li>
                     <a href="{{ url("hr/recruitment/employee/show/$info->associate_id") }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='View Profile' class="font-weight-bold">{{$info->associate_id}}</a>
                 </li>
-                @if(auth()->user()->canany(['Manage Employee']) || auth()->user()->hasRole('Super Admin'))
+                @if(auth()->user()->canany(['Manage Employee']) && auth()->user()->employee)
                 <li class="top-nav-btn">
                     @php 
                         $act_page = ''; 
@@ -91,7 +91,7 @@ table th {
                 </li>
                 @endif
                 @php
-                	$seftId = auth()->user()->employee->associate_id;
+                	$seftId = auth()->user()->employee->associate_id??'';
                 	$accFlag = 0;
                 	if($seftId == $info->associate_id){
                 		$accFlag = 1;

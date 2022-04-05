@@ -27,9 +27,9 @@ class ReportBuilderController extends Controller
     {
         $data['lastSegment'] = request()->segment(count(request()->segments()));
         $yearMonth = $request->year_month??date('Y-m');
-        if(date('d') < 10){
-            $yearMonth = date('Y-m', strtotime('-1 month'));
-        }
+        // if(date('d') < 10){
+        //     $yearMonth = date('Y-m', strtotime('-1 month'));
+        // }
         $data['input'] = $request->all();
         $data['yearMonth'] = $yearMonth;
         $data['date'] = date('Y-m-d');

@@ -58,7 +58,7 @@ class ShiftRepository
 		}
 
 		if(count($shift->breaks) > 0){
-			$shifts[$k]->current_extra_breaks = $this->filterByCurrentDate($shift->breaks, $date);
+			$shift->current_extra_breaks = $this->filterByCurrentDate($shift->breaks, $date);
 		}
 
 		if(count($shift->customBreaks) > 0){

@@ -12,7 +12,7 @@ class ShiftHistory extends Model
 	protected $primaryKey = 'id';
     protected $guarded = [];
 
-    protected $appends = ['hr_shift_name', 'hr_shift_out_time','has_default_value', 'hr_shift_night_flag', 'intime_range'];
+    protected $appends = ['hr_shift_name', 'hr_shift_out_time','has_default_value', 'hr_shift_night_flag', 'intime_range', 'hr_shift_unit_id'];
 
     protected $dates = [
         'created_at', 'updated_at'
@@ -42,6 +42,11 @@ class ShiftHistory extends Model
     public function getIntimeRangeAttribute()
     {
         return $this->shift->intime_range;
+    }
+
+    public function getHrShiftUnitIdAttribute()
+    {
+        return $this->shift->hr_shift_unit_id;
     }
 
     public function shift()

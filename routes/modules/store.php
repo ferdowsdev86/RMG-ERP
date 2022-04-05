@@ -10,7 +10,7 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 });
 
 Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
-	Route::resource('store-recieve', 'StoreRecieveController');
+	Route::resource('receive', 'StoreRecieveController');
 });
 
 Route::group(['prefix' => 'store','namespace' => 'Store'], function(){

@@ -18,14 +18,13 @@ $segment4 = request()->segment(4);
                 </span></a>
         </li>
 
-        @if(auth()->user()->canany(['Store Recieve']) || $user->hasRole('Super Admin'))
-        <li class="menu-level @if($segment2 == 'store-recieve') active @endif">
-            <a href="#store_recieve" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
-                    class="las la-tshirt"></i><span>Recieve</span><i class="las la-angle-right iq-arrow-right"></i></a>
+        @if(auth()->user()->canany(['Store Receive']) || $user->hasRole('Super Admin'))
+        <li class="menu-level @if($segment2 == 'receive') active @endif">
+            <a href="#store_recieve" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-store-alt"></i><span>Receive</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="store_recieve" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if($user->can('Store Recieve' ) || $user->hasRole('Super Admin'))
-                <li class="@if($segment2 == 'store-recieve') active @endif"><a
-                        href="{{ url('store/store-recieve') }}"><i class="las la-folder-plus"></i>Create</a></li>
+                @if($user->can('Store Receive' ) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'store-receive') active @endif"><a
+                        href="{{ url('store/receive/create') }}"><i class="las la-folder-plus"></i> Create</a></li>
                 @endif
             </ul>
         </li>

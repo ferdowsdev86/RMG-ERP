@@ -37,16 +37,8 @@ export default {
                 descriptin:"",
                 description:"",
                 item_code:""
-            },
-            store_recieve: [{
-                name: "",
-                description: "",
-                invoice_no: "",
-                rack_no: "",
-                uom: "",
-                qty:"",
-                price:""
-            }]
+            }
+            
         };
     },
      props: ['sub_category'],

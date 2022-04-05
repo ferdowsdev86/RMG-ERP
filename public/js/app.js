@@ -13396,16 +13396,7 @@ __webpack_require__.r(__webpack_exports__);
         descriptin: "",
         description: "",
         item_code: ""
-      },
-      store_recieve: [{
-        name: "",
-        description: "",
-        invoice_no: "",
-        rack_no: "",
-        uom: "",
-        qty: "",
-        price: ""
-      }]
+      }
     };
   },
   props: ['sub_category'],
@@ -13510,8 +13501,20 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "StoreIssue",
+  name: "StoreRecieve",
   data: function data() {
     return {
       fields: {
@@ -13519,15 +13522,25 @@ __webpack_require__.r(__webpack_exports__);
         sub_category: "",
         description: "",
         item_code: ""
-      }
+      },
+      store_recieves: [{
+        name: "",
+        description: "",
+        invoice_no: "",
+        rack_no: "",
+        uom: "",
+        qty: "",
+        price: "",
+        value: ""
+      }],
+      search_data: []
     };
   },
-  props: ['sub_category'],
+  props: ['sub_category', 'items'],
   mounted: function mounted() {// console.log(this.bank);
     // this.$refs.searchbar.$v-text-field.focus();
   },
-  created: function created() {//this.bank_account = this.bank;
-    // console.log(this.bank_account);
+  created: function created() {// console.log(this.search_data);
   },
   methods: {
     save: function save() {
@@ -13553,7 +13566,34 @@ __webpack_require__.r(__webpack_exports__);
         console.log(e);
       }
     },
-    addRow: function addRow() {}
+    addRow: function addRow() {
+      this.store_recieves.push({
+        name: "",
+        description: "",
+        invoice_no: "",
+        rack_no: "",
+        uom: "",
+        qty: "",
+        price: "",
+        value: ""
+      });
+    },
+    removeRow: function removeRow(index, store_recieve) {
+      var idx = this.store_recieves.indexOf(store_recieve); // console.log(idx, index);
+
+      if (idx > -1) {
+        this.store_recieves.splice(idx, 1);
+      }
+    },
+    getData: function getData() {
+      this.search_data = this.items;
+      console.log(this.search_data);
+    },
+    getName: function getName(name) {
+      this.store_recieves.name = name;
+      console.log(this.store_recieves.name);
+      this.search_data = [];
+    }
   }
 });
 
@@ -109498,15 +109538,106 @@ var render = function() {
                     attrs: { id: "itemList" }
                   },
                   [
-                    _vm._m(1),
+                    _c("thead", [
+                      _c("tr", { staticClass: "text-center active" }, [
+                        _c("th", { attrs: { rowspan: "2", width: "2%" } }, [
+                          _c(
+                            "button",
+                            {
+                              staticClass: "btn btn-xs btn-success",
+                              on: { click: _vm.addRow }
+                            },
+                            [_c("i", { staticClass: "ace-icon fa fa-plus" })]
+                          )
+                        ]),
+                        _vm._v(" "),
+                        _c(
+                          "th",
+                          {
+                            staticClass: "vertical-align",
+                            attrs: { rowspan: "2", width: "15" }
+                          },
+                          [_vm._v("SL")]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "th",
+                          {
+                            staticClass: "vertical-align",
+                            attrs: { rowspan: "2", width: "150" }
+                          },
+                          [_vm._v("Item ")]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "th",
+                          {
+                            staticClass: "vertical-align",
+                            attrs: { rowspan: "2", width: "150" }
+                          },
+                          [_vm._v("Item Description")]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "th",
+                          {
+                            staticClass: "vertical-align",
+                            attrs: { rowspan: "2", width: "100" }
+                          },
+                          [_vm._v("Invoice No")]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "th",
+                          {
+                            staticClass: "vertical-align",
+                            attrs: { rowspan: "2", width: "100" }
+                          },
+                          [_vm._v("Rack No")]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "th",
+                          {
+                            staticClass: "vertical-align",
+                            attrs: { rowspan: "2", width: "130" }
+                          },
+                          [_vm._v("UOM")]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "th",
+                          {
+                            staticClass: "vertical-align",
+                            attrs: { rowspan: "2", width: "80" }
+                          },
+                          [_vm._v("Qty")]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "th",
+                          {
+                            staticClass: "vertical-align",
+                            attrs: { rowspan: "2", width: "80" }
+                          },
+                          [_vm._v("Price")]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "th",
+                          {
+                            staticClass: "vertical-align",
+                            attrs: { rowspan: "2", width: "80" }
+                          },
+                          [_vm._v("value")]
+                        )
+                      ])
+                    ]),
                     _vm._v(" "),
                     _c(
                       "tbody",
                       { staticClass: "xyz-body" },
-                      _vm._l(_vm.invoice_products, function(
-                        invoice_product,
-                        k
-                      ) {
+                      _vm._l(_vm.store_recieves, function(store_recieve, k) {
                         return _c(
                           "tr",
                           { key: k, staticClass: "text-center active" },
@@ -109515,28 +109646,284 @@ var render = function() {
                               _c(
                                 "button",
                                 {
-                                  staticClass: "btn btn-success",
-                                  on: { click: _vm.addRow }
+                                  staticClass: "btn btn-xs btn-danger",
+                                  on: {
+                                    click: function($event) {
+                                      return _vm.removeRow(k, store_recieve)
+                                    }
+                                  }
                                 },
-                                [_vm._v("+")]
+                                [
+                                  _c("i", {
+                                    staticClass: "ace-icon fa fa-minus"
+                                  })
+                                ]
                               )
                             ]),
                             _vm._v(" "),
-                            _c("td", [_vm._v("{{}}")]),
+                            _c("td", [_vm._v(_vm._s(k + 1))]),
                             _vm._v(" "),
-                            _vm._m(2, true),
+                            _c("td", [
+                              _c("div", [
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: store_recieve.name,
+                                      expression: "store_recieve.name"
+                                    }
+                                  ],
+                                  staticClass: "form-control",
+                                  attrs: { type: "text", autocomplete: "off" },
+                                  domProps: { value: store_recieve.name },
+                                  on: {
+                                    keyup: function($event) {
+                                      return _vm.getData()
+                                    },
+                                    input: function($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        store_recieve,
+                                        "name",
+                                        $event.target.value
+                                      )
+                                    }
+                                  }
+                                }),
+                                _vm._v(" "),
+                                _vm.search_data.length
+                                  ? _c("div", { staticClass: "panel-footer" }, [
+                                      _c(
+                                        "ul",
+                                        { staticClass: "list-group" },
+                                        _vm._l(_vm.search_data, function(
+                                          data1
+                                        ) {
+                                          return _c(
+                                            "a",
+                                            {
+                                              staticClass: "list-group-item",
+                                              attrs: { href: "#" },
+                                              on: {
+                                                click: function($event) {
+                                                  return _vm.getName(
+                                                    data1.item_name
+                                                  )
+                                                }
+                                              }
+                                            },
+                                            [_vm._v(_vm._s(data1.item_name))]
+                                          )
+                                        }),
+                                        0
+                                      )
+                                    ])
+                                  : _vm._e()
+                              ])
+                            ]),
                             _vm._v(" "),
-                            _vm._m(3, true),
+                            _c("td", [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
+                                    value: store_recieve.description,
+                                    expression: "store_recieve.description"
+                                  }
+                                ],
+                                staticClass: "form-control",
+                                attrs: { type: "text" },
+                                domProps: { value: store_recieve.description },
+                                on: {
+                                  input: function($event) {
+                                    if ($event.target.composing) {
+                                      return
+                                    }
+                                    _vm.$set(
+                                      store_recieve,
+                                      "description",
+                                      $event.target.value
+                                    )
+                                  }
+                                }
+                              })
+                            ]),
                             _vm._v(" "),
-                            _vm._m(4, true),
+                            _c("td", [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
+                                    value: store_recieve.invoice_no,
+                                    expression: "store_recieve.invoice_no"
+                                  }
+                                ],
+                                staticClass: "form-control",
+                                attrs: { type: "text" },
+                                domProps: { value: store_recieve.invoice_no },
+                                on: {
+                                  input: function($event) {
+                                    if ($event.target.composing) {
+                                      return
+                                    }
+                                    _vm.$set(
+                                      store_recieve,
+                                      "invoice_no",
+                                      $event.target.value
+                                    )
+                                  }
+                                }
+                              })
+                            ]),
                             _vm._v(" "),
-                            _vm._m(5, true),
+                            _c("td", [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
+                                    value: store_recieve.rack_no,
+                                    expression: "store_recieve.rack_no"
+                                  }
+                                ],
+                                staticClass: "form-control",
+                                attrs: { type: "text" },
+                                domProps: { value: store_recieve.rack_no },
+                                on: {
+                                  input: function($event) {
+                                    if ($event.target.composing) {
+                                      return
+                                    }
+                                    _vm.$set(
+                                      store_recieve,
+                                      "rack_no",
+                                      $event.target.value
+                                    )
+                                  }
+                                }
+                              })
+                            ]),
                             _vm._v(" "),
-                            _vm._m(6, true),
+                            _c("td", [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
+                                    value: store_recieve.uom,
+                                    expression: "store_recieve.uom"
+                                  }
+                                ],
+                                staticClass: "form-control",
+                                attrs: { type: "text" },
+                                domProps: { value: store_recieve.uom },
+                                on: {
+                                  input: function($event) {
+                                    if ($event.target.composing) {
+                                      return
+                                    }
+                                    _vm.$set(
+                                      store_recieve,
+                                      "uom",
+                                      $event.target.value
+                                    )
+                                  }
+                                }
+                              })
+                            ]),
                             _vm._v(" "),
-                            _vm._m(7, true),
+                            _c("td", [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
+                                    value: store_recieve.qty,
+                                    expression: "store_recieve.qty"
+                                  }
+                                ],
+                                staticClass: "form-control",
+                                attrs: { type: "text" },
+                                domProps: { value: store_recieve.qty },
+                                on: {
+                                  input: function($event) {
+                                    if ($event.target.composing) {
+                                      return
+                                    }
+                                    _vm.$set(
+                                      store_recieve,
+                                      "qty",
+                                      $event.target.value
+                                    )
+                                  }
+                                }
+                              })
+                            ]),
                             _vm._v(" "),
-                            _vm._m(8, true)
+                            _c("td", [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
+                                    value: store_recieve.price,
+                                    expression: "store_recieve.price"
+                                  }
+                                ],
+                                staticClass: "form-control",
+                                attrs: { type: "text" },
+                                domProps: { value: store_recieve.price },
+                                on: {
+                                  input: function($event) {
+                                    if ($event.target.composing) {
+                                      return
+                                    }
+                                    _vm.$set(
+                                      store_recieve,
+                                      "price",
+                                      $event.target.value
+                                    )
+                                  }
+                                }
+                              })
+                            ]),
+                            _vm._v(" "),
+                            _c("td", [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
+                                    value: store_recieve.value,
+                                    expression: "store_recieve.value"
+                                  }
+                                ],
+                                staticClass: "form-control",
+                                attrs: {
+                                  type: "text",
+                                  readonly: "",
+                                  disabled: ""
+                                },
+                                domProps: { value: store_recieve.value },
+                                on: {
+                                  input: function($event) {
+                                    if ($event.target.composing) {
+                                      return
+                                    }
+                                    _vm.$set(
+                                      store_recieve,
+                                      "value",
+                                      $event.target.value
+                                    )
+                                  }
+                                }
+                              })
+                            ])
                           ]
                         )
                       }),
@@ -109573,144 +109960,6 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("div", { staticClass: "panel-heading" }, [
       _c("h6", [_vm._v("Recieve Item")])
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("thead", [
-      _c("tr", { staticClass: "text-center active" }, [
-        _c("th", { attrs: { rowspan: "2", width: "2%" } }),
-        _vm._v(" "),
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "15" }
-          },
-          [_vm._v("SL")]
-        ),
-        _vm._v(" "),
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "150" }
-          },
-          [_vm._v("Item ")]
-        ),
-        _vm._v(" "),
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "150" }
-          },
-          [_vm._v("Item Description")]
-        ),
-        _vm._v(" "),
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "100" }
-          },
-          [_vm._v("Invoice No")]
-        ),
-        _vm._v(" "),
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "100" }
-          },
-          [_vm._v("Rack No")]
-        ),
-        _vm._v(" "),
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "130" }
-          },
-          [_vm._v("UOM")]
-        ),
-        _vm._v(" "),
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "80" }
-          },
-          [_vm._v("Qty")]
-        ),
-        _vm._v(" "),
-        _c(
-          "th",
-          {
-            staticClass: "vertical-align",
-            attrs: { rowspan: "2", width: "80" }
-          },
-          [_vm._v("Price")]
-        )
-      ])
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", [
-      _c("input", { staticClass: "form-control", attrs: { type: "text" } })
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", [
-      _c("input", { staticClass: "form-control", attrs: { type: "text" } })
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", [
-      _c("input", { staticClass: "form-control", attrs: { type: "text" } })
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", [
-      _c("input", { staticClass: "form-control", attrs: { type: "text" } })
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", [
-      _c("input", { staticClass: "form-control", attrs: { type: "text" } })
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", [
-      _c("input", { staticClass: "form-control", attrs: { type: "text" } })
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", [
-      _c("input", { staticClass: "form-control", attrs: { type: "text" } })
     ])
   }
 ]

@@ -13,7 +13,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <store-recieve/>
+        <store-recieve :items="{{ json_encode($items) }}"/>
 
     </div>
 </div>

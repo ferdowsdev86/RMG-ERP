@@ -163,8 +163,8 @@ class ReportBuilderController extends Controller
             ->pluck('education_degree_title', 'id');
             $educations = DB::table('hr_education AS e')
                 ->select(DB::raw('t.*'))
-                ->from(DB::raw('(SELECT * FROM hr_education ORDER BY id DESC) t'))
-                ->groupBy('t.education_as_id')
+                ->from(DB::raw('(SELECT * FROM hr_education ORDER BY education_passing_year DESC) t'))
+                // ->groupBy('t.education_as_id')
                 ->pluck('education_degree_id_1', 'education_as_id');
             // dis
             $getDist = DB::table('hr_dist')

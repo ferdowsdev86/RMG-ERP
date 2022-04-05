@@ -211,7 +211,7 @@ class OvertimeRepository
 			}
 		}
 		// addition break
-		if(count($shift->breaks) > 0){
+		if(isset($shift->breaks) && $shift->breaks != null){
 			$break += $this->getBreakAdditionalTime($shift, $punch, $date);
 		}
 

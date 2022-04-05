@@ -27,9 +27,9 @@ class ReportBuilderController extends Controller
     {
         $data['lastSegment'] = request()->segment(count(request()->segments()));
         $yearMonth = $request->year_month??date('Y-m');
-        if(date('d') < 10){
-            $yearMonth = date('Y-m', strtotime('-1 month'));
-        }
+        // if(date('d') < 10){
+        //     $yearMonth = date('Y-m', strtotime('-1 month'));
+        // }
         $data['input'] = $request->all();
         $data['yearMonth'] = $yearMonth;
         $data['date'] = date('Y-m-d');
@@ -163,8 +163,8 @@ class ReportBuilderController extends Controller
             ->pluck('education_degree_title', 'id');
             $educations = DB::table('hr_education AS e')
                 ->select(DB::raw('t.*'))
-                ->from(DB::raw('(SELECT * FROM hr_education ORDER BY id DESC) t'))
-                ->groupBy('t.education_as_id')
+                ->from(DB::raw('(SELECT * FROM hr_education ORDER BY education_passing_year DESC) t'))
+                // ->groupBy('t.education_as_id')
                 ->pluck('education_degree_id_1', 'education_as_id');
             // dis
             $getDist = DB::table('hr_dist')

@@ -70,8 +70,7 @@ class OvertimeRepository
 				->hr_shift_out_time
 		 */
 		$break_properties  = $this->getBreakProperties($shift, $date, $employee->as_designation_id);
-		
-		
+
 		if($shift->time->hr_shift_night_flag == 1 || $break_properties->hr_shift_out_time == '00:00:00'){
 			$dateOut = Carbon::parse($date)->addDay()->toDateString();
 		}
@@ -85,7 +84,7 @@ class OvertimeRepository
 			return 0;
 		}
 		
-		// add custom break 1 hour 
+		// add custom break
 		$totalBreak = $this->getExtraBreakMinutes($shift, $punch, $date);
 
 		$startTime  = $shiftOutTime;
@@ -107,9 +106,6 @@ class OvertimeRepository
 		// please add default break also, if you want to pass break data
 		return $this->toOtHours($minutes);
 	}
-
-
-	
 
 	/**
      * get default break properties based on custom rules
@@ -149,6 +145,41 @@ class OvertimeRepository
 	}
 
 	/**
+     * get additional break properties based on custom rules
+     *
+     * @param  Object  $shift 
+     * @param  date    $date   | to extract day name
+     * @return Object
+     */
+
+	public function getBreakAdditionalTime($shift, $punch, $date)
+	{
+		$break = 0;
+		$breakRule = collect($shift->breaks)
+			->filter(function($q) use ($date){
+				if($q->start_date != null && $q->end_date == null){
+					return $q;
+				}elseif($date >= $q->start_date && $date <= $q->end_date){
+					return $q;
+				}else{
+					return [];
+				}
+			})->sortByDesc('id')->first();
+
+		if($breakRule != ''){
+			if($shift->time->hr_shift_night_flag == 1){
+				$date = Carbon::parse($date)->addDay()->toDateString();
+			}
+			$shiftBreakStart = Carbon::parse($date.' '.$breakRule->hr_break_start_time)->format('Y-m-d H:i:s');
+			$shiftBreakEnd = Carbon::parse($shiftBreakStart)->addMinutes($breakRule->hr_shift_break_time)->format('Y-m-d H:i:s');
+			if($punch->out_time > $shiftBreakStart){
+				$break = $punch->out_time > $shiftBreakEnd ? $breakRule->hr_shift_break_time: $this->toOtMinutes($punch->out_time, $shiftBreakStart);
+			}
+		}
+		return $break;
+	}
+
+	/**
      * get extra break time, this break will act after shift ending 
      *
      * @param  Object  $break   | extra breaks from hr_shift_extra_break
@@ -176,11 +207,14 @@ class OvertimeRepository
 
 			
 			if($punch->out_time > $shiftBreakStart){
-
 				$break = $punch->out_time > $shiftBreakEnd ? 60: $this->toOtMinutes($punch->out_time, $shiftBreakStart);
 			}
-
 		}
+		// addition break
+		if(isset($shift->breaks) && $shift->breaks != null){
+			$break += $this->getBreakAdditionalTime($shift, $punch, $date);
+		}
+
 		return $break;
 	}
 

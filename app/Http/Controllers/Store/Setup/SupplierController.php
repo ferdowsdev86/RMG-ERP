@@ -15,8 +15,9 @@ class SupplierController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {
-        return view('store.setup.supplier');
+    {   
+        $supplier = Supplier::orderBy('id', 'desc')->get();
+        return view('store.setup.supplier',compact('supplier'));
     }
 
     /**
@@ -44,7 +45,8 @@ class SupplierController extends Controller
         $validator = Validator::make($request->all(),[
             'name' => 'required',
             'address' => 'required',
-            'sup_type' => 'required'
+            'sup_type' => 'required',
+            'phone' => 'required'
         ]);
 
         if($validator->fails()){
@@ -66,6 +68,8 @@ class SupplierController extends Controller
             $supplier = new Supplier();
             $supplier->sup_name = $request->name;
             $supplier->sup_address = $request->address;
+            $supplier->phone = $request->phone;
+            $supplier->email = $request->email;
             $supplier->sup_type = $request->sup_type;
             $supplier->created_by = auth()->user()->id;
             $supplier->save();
@@ -73,7 +77,7 @@ class SupplierController extends Controller
             $this->logFileWrite("Supplier Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
-            //$data['value'] = $supplier;
+            $data['value'] = $supplier;
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

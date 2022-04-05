@@ -39,7 +39,7 @@
 </template>
 <script>
 export default {
-    name: "Category",
+    name: "Rack",
     data() {
         return {
             fields:{

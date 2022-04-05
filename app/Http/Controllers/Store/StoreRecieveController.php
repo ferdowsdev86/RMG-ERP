@@ -15,8 +15,9 @@ class StoreRecieveController extends Controller
      */
     public function index()
     {
+        return "List";
         // $items = collect(store__item_by_id())->pluck('item_name', 'id');
-        $items = collect(store__item_by_id())->values();
+        $items = collect(store_item_by_id())->values();
         // dd($items);
         return view('store.store_recieve.create',compact('items'));
     }
@@ -28,7 +29,7 @@ class StoreRecieveController extends Controller
      */
     public function create()
     {
-        //
+        return "hi";
     }
 
     /**

@@ -18,7 +18,7 @@ class CreateStocksTable extends Migration
             $table->integer('item_id');
             $table->integer('rack_id');
             $table->integer('uom_id');
-            $table->integer('qty');
+            $table->integer('total_qty');
             $table->integer('loan_qty');
             $table->integer('price');
             $table->timestamps();

@@ -11,6 +11,8 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 
 Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 	Route::resource('receive', 'StoreRecieveController');
+	Route::get('supplier-autocomplete', 'StoreRecieveController@getSupplier');
+	Route::get('item-autocomplete', 'StoreRecieveController@getItem');
 });
 
 Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
@@ -21,6 +23,7 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 Route::group(['prefix' => 'store/setup','namespace' => 'Store\Setup','middleware' => 'permission:Store Setup'], function(){
 	
 	//supplier
+	Route::resource('supplier', 'SupplierController')->middleware(['permission:Store Supplier']);
 	Route::resource('supplier', 'SupplierController')->middleware(['permission:Store Supplier']);
 	//category
 	Route::resource('category', 'CategoryController')->middleware(['permission:Store Category']);

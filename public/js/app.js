@@ -12959,12 +12959,13 @@ __webpack_require__.r(__webpack_exports__);
       $('.app-loader').show();
       axios.post(this.url + '/store/receive', this.fields).then(function (response) {
         $('.app-loader').hide();
-        console.log(response.data); // if(response.data.type === 'success'){
-        //     self.jobcard.info.otHour = response.data.value.otCount;
-        //     self.jobcard.info.totalAbsent = response.data.value.absentCount;
-        //     self.jobcard.info.totalPresent = response.data.value.presentCount;
-        // }
-        // $.notify(response.data.message, response.data.type);
+        $.map(response.data.message, function (value, index) {
+          $.notify(value, response.data.type);
+        });
+
+        if (response.data.type === 'success') {
+          window.location.href = response.data.url;
+        }
       })["catch"](function (error) {
         $('.app-loader').hide();
         $.notify("Something wrong, please try again!", 'error');

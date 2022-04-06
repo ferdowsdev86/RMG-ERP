@@ -7,6 +7,7 @@ use App\Models\Store\ReceiveDetails;
 use App\Models\Store\Setup\Rack;
 use App\Models\Store\Stocks;
 use App\Models\Store\StoreReceive;
+use App\Packages\QueryExtra\QueryExtra;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Validator, DB;
@@ -252,7 +253,7 @@ class StoreRecieveController extends Controller
                     $p = (object)[];
                     $p->item_id = $q->id;
                     $p->item_name = $q->item_name;
-                    $p->rack_id = $getStock[$q->id]['rack_id']??'';
+                    $p->rack_id = (int)$getStock[$q->id]['rack_id']??'';
                     $p->uom_id = $getStock[$q->id]['uom_id']??'';
                     $p->stock_qty = $getStock[$q->id]['total_qty']??0;
                     $p->price = $getStock[$q->id]['price']??0;

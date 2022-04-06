@@ -14,7 +14,7 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 });
 
 Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
-	Route::resource('store-issue', 'StoreIssueController');
+	Route::resource('issue', 'StoreIssueController');
 });
 
 

@@ -14,10 +14,10 @@ if(!function_exists('store_category_by_id')){
     }
 }
 
-if(!function_exists('store__sub_category_by_id')){
-    function store__sub_category_by_id()
+if(!function_exists('store_sub_category_by_id')){
+    function store_sub_category_by_id()
     {
-       return  Cache::remember('store__sub_category_by_id', Carbon::now()->addHour(12), function () {
+       return  Cache::remember('store_sub_category_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mbm_store.setup_sub_categories')->get()->keyBy('id')->toArray();
         });      
     }
@@ -28,6 +28,15 @@ if(!function_exists('store_item_by_id')){
     {
        return  Cache::remember('store_item_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mbm_store.setup_items')->get()->keyBy('id')->toArray();
+        });      
+    }
+}
+
+if(!function_exists('store_supplier_by_id')){
+    function store_supplier_by_id()
+    {
+       return  Cache::remember('store_supplier_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('mbm_store.setup_suppliers')->get()->keyBy('id')->toArray();
         });      
     }
 }

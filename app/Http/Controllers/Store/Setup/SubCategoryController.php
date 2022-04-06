@@ -64,7 +64,7 @@ class SubCategoryController extends Controller
             $sub_category->save();
             $last_id = $sub_category->id;
             $this->logFileWrite("Sub Category Saved", $last_id);
-            Cache::forget('store__sub_category_by_id');
+            Cache::forget('store_sub_category_by_id');
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
             //$data['value'] = $supplier;

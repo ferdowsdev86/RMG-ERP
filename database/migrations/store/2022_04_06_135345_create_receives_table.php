@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateRecievesTable extends Migration
+class CreateReceivesTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,13 +13,17 @@ class CreateRecievesTable extends Migration
      */
     public function up()
     {
-        Schema::connection('mysql_store')->create('recieves', function (Blueprint $table) {
+        Schema::connection('mysql_store')->create('receives', function (Blueprint $table) {
             $table->id();
             $table->integer('unit_id');
             $table->integer('supplier_id');
             $table->string('invoice_no');
             $table->string('challan_no');
             $table->string('grn_no');
+            $table->float('sub_total')->default(0);
+            $table->float('discount_amount')->default(0);
+            $table->float('paid_amount')->default(0);
+            $table->float('due_amount')->default(0);
             $table->date('invoice_date');
             $table->date('challan_date');
             $table->date('store_date');
@@ -34,6 +38,6 @@ class CreateRecievesTable extends Migration
      */
     public function down()
     {
-        Schema::connection('mysql_store')->dropIfExists('recieves');
+        Schema::connection('mysql_store')->dropIfExists('receives');
     }
 }

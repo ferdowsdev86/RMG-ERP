@@ -5,12 +5,12 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\Hr\Unit;
 use App\Models\Store\Setup\Supplier;
 
-class StoreRecieve extends Model
+class StoreReceive extends Model
 {
     
 	protected $table = 'mbm_store.recieves';
 	protected $primaryKey = 'id';
-    protected $fillable = ['unit_id','supplier_id','invoice_no','challan_no','grn_no','invoice_date','challan_date','store_date','status'];
+    protected $fillable = ['unit_id','supplier_id','invoice_no','challan_no','grn_no','invoice_date','challan_date','store_date'];
 
     protected $dates = [
         'created_at', 'updated_at'

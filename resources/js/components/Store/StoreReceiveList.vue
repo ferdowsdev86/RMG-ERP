@@ -282,7 +282,7 @@
 
 <script>
 export default {
-    name: "BuyerAddress",
+    name: "StoreReceiveList",
     data() {
         return {
             filterUnitInput: '',

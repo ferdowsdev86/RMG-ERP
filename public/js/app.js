@@ -117190,6 +117190,29 @@ var render = function () {
                                           "a",
                                           {
                                             staticClass:
+                                              "btn btn-xs btn-primary text-white article-update",
+                                            attrs: { type: "button" },
+                                            on: {
+                                              click: function ($event) {
+                                                _vm.View(
+                                                  item,
+                                                  _vm.tableData.indexOf(item)
+                                                )
+                                              },
+                                            },
+                                          },
+                                          [
+                                            _c("i", {
+                                              staticClass:
+                                                "ace-icon fa fa-eye bigger-120",
+                                            }),
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "a",
+                                          {
+                                            staticClass:
                                               "btn btn-xs btn-danger text-white",
                                             on: {
                                               click: function ($event) {

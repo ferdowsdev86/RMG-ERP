@@ -26,6 +26,10 @@ $segment4 = request()->segment(4);
                 <li class="@if($segment2 == 'store-receive') active @endif"><a
                         href="{{ url('store/receive/create') }}"><i class="las la-folder-plus"></i> Create</a></li>
                 @endif
+                @if($user->can('Store Receive' ) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'receive') active @endif"><a
+                        href="{{ url('store/receive') }}"><i class="las la-folder-plus"></i> List</a></li>
+                @endif
             </ul>
         </li>
         @endif

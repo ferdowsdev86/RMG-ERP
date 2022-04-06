@@ -15,11 +15,10 @@ class StoreRecieveController extends Controller
      */
     public function index()
     {
-        return "List";
-        // $items = collect(store__item_by_id())->pluck('item_name', 'id');
-        $items = collect(store_item_by_id())->values();
-        // dd($items);
-        return view('store.store_recieve.create',compact('items'));
+        $unit = collect(unit_by_id())->values();
+        $supplier = collect(store_supplier_by_id())->values();
+        $recieve_data = StoreRecieve::with(['unit', 'supplier'])->orderBy('id', 'desc')->get();
+        return view('store.store_recieve.list',compact('recieve_data','unit','supplier'));
     }
 
     /**
@@ -83,8 +82,18 @@ class StoreRecieveController extends Controller
      * @param  \App\Models\Store\StoreRecieve  $storeRecieve
      * @return \Illuminate\Http\Response
      */
-    public function destroy(StoreRecieve $storeRecieve)
-    {
-        //
+    public function destroy(StoreRecieve $storeRecieve,$id)
+    {   
+        $data['type'] = 'error';
+        try {
+            $store_receive = StoreRecieve::findOrFail($id);
+            $store_receive->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

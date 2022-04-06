@@ -5,3 +5,4 @@ Vue.component('store-item', require('./../components/Store/Setup/Item.vue').defa
 Vue.component('store-rack', require('./../components/Store/Setup/Rack.vue').default);
 Vue.component('store-issue', require('./../components/Store/StoreIssue.vue').default);
 Vue.component('store-recieve', require('./../components/Store/StoreRecieve.vue').default);
+Vue.component('store-recieve-list', require('./../components/Store/StoreReceiveList.vue').default);

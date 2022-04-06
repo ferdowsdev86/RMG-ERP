@@ -31,3 +31,12 @@ if(!function_exists('store_item_by_id')){
         });      
     }
 }
+
+if(!function_exists('store_supplier_by_id')){
+    function store_supplier_by_id()
+    {
+       return  Cache::remember('store_supplier_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('mbm_store.setup_suppliers')->get()->keyBy('id')->toArray();
+        });      
+    }
+}

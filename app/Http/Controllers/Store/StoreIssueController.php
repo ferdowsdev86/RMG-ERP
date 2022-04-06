@@ -15,7 +15,7 @@ class StoreIssueController extends Controller
      */
     public function index()
     {
-       return view('store.store_issue.create');
+       return view('store.store_issue.list');
     }
 
     /**
@@ -25,7 +25,8 @@ class StoreIssueController extends Controller
      */
     public function create()
     {
-        //
+        return 'HI';
+
     }
 
     /**

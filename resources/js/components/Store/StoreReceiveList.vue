@@ -120,7 +120,7 @@
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
                                                                 <!-- <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editBuyerAddress(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a> -->
-                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteBuyerAddress(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>  
+                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteIssue(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>  
                                                         </template>
                                                         </v-data-table>
                                                     </div>
@@ -409,7 +409,7 @@ export default {
         //         console.log(e)
         //     }
         // },
-        deleteBuyerAddress(data, k){
+        deleteIssue(data, k){
 
             this.dialogDelete = true
             this.itemDelete.id = data.id;
@@ -420,7 +420,7 @@ export default {
         
         deleteConfirm(){
             try{
-                axios.delete('/store/receive/'+this.itemDelete.id)
+                axios.delete('/store/issue/'+this.itemDelete.id)
                
                 .then(response => {
                         if(response.data.type === 'success'){

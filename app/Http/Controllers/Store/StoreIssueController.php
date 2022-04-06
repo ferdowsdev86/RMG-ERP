@@ -18,7 +18,6 @@ class StoreIssueController extends Controller
         $unit = collect(unit_by_id())->values();
         $department = collect(department_by_id())->values();
         $issue_data = StoreIssue::with(['unit', 'department'])->orderBy('id', 'desc')->get();
-        dd($issue_data);
         return view('store.store_issue.list',compact('issue_data','unit','department'));
     }
 
@@ -84,8 +83,18 @@ class StoreIssueController extends Controller
      * @param  \App\Models\Store\StoreIssue  $storeIssue
      * @return \Illuminate\Http\Response
      */
-    public function destroy(StoreIssue $storeIssue)
+    public function destroy(StoreIssue $storeIssue,$id)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $store_receive = StoreIssue::findOrFail($id);
+            $store_receive->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

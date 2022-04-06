@@ -26,6 +26,10 @@ $segment4 = request()->segment(4);
                 <li class="@if($segment2 == 'receive' && $segment3 == 'create') active @endif"><a
                         href="{{ url('store/receive/create') }}"><i class="las la-folder-plus"></i> Create</a></li>
                 @endif
+                @if($user->can('Store Receive' ) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'receive') active @endif"><a
+                        href="{{ url('store/receive') }}"><i class="las la-folder-plus"></i> List</a></li>
+                @endif
             </ul>
         </li>
         @endif
@@ -36,8 +40,12 @@ $segment4 = request()->segment(4);
                     class="las la-tshirt"></i><span>Issue</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="store_issue" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if($user->can('Store Issue' ) || $user->hasRole('Super Admin'))
-                <li class="@if($segment2 == 'store-issue') active @endif"><a href="{{ url('store/store-issue') }}"><i
+                <li class="@if($segment2 == 'issue' && $segment3 == 'create') active @endif"><a href="{{ url('store/issue/create') }}"><i
                             class="las la-folder-plus"></i>Create</a></li>
+                @endif
+                @if($user->can('Store Issue' ) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'receive') active @endif"><a
+                        href="{{ url('store/issue') }}"><i class="las la-folder-plus"></i> List</a></li>
                 @endif
             </ul>
         </li>

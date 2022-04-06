@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Store;
 
+use App\Models\Store\StoreReceive;
 use App\Http\Controllers\Controller;
 use App\Models\Store\Setup\Rack;
 use App\Models\Store\Stocks;
-use App\Models\Store\StoreRecieve;
 use Illuminate\Http\Request;
 use Validator, DB;
 use Carbon\Carbon;
@@ -19,11 +19,10 @@ class StoreRecieveController extends Controller
      */
     public function index()
     {
-        return "List";
-        // $items = collect(store__item_by_id())->pluck('item_name', 'id');
-        $items = collect(store_item_by_id())->values();
-        // dd($items);
-        return view('store.store_recieve.create',compact('items'));
+        $unit = collect(unit_by_id())->values();
+        $supplier = collect(store_supplier_by_id())->values();
+        $recieve_data = StoreReceive::with(['unit', 'supplier'])->orderBy('id', 'desc')->get();
+        return view('store.store_recieve.list',compact('recieve_data','unit','supplier'));
     }
 
     /**
@@ -98,10 +97,10 @@ class StoreRecieveController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\Store\StoreRecieve  $storeRecieve
+     * @param  \App\Models\Store\StoreReceive  $StoreReceive
      * @return \Illuminate\Http\Response
      */
-    public function show(StoreRecieve $storeRecieve)
+    public function show(StoreReceive $StoreReceive)
     {
         //
     }
@@ -109,10 +108,10 @@ class StoreRecieveController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Models\Store\StoreRecieve  $storeRecieve
+     * @param  \App\Models\Store\StoreReceive  $StoreReceive
      * @return \Illuminate\Http\Response
      */
-    public function edit(StoreRecieve $storeRecieve)
+    public function edit(StoreReceive $StoreReceive)
     {
         //
     }
@@ -121,10 +120,10 @@ class StoreRecieveController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Store\StoreRecieve  $storeRecieve
+     * @param  \App\Models\Store\StoreReceive  $StoreReceive
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, StoreRecieve $storeRecieve)
+    public function update(Request $request, StoreReceive $StoreReceive)
     {
         //
     }
@@ -132,12 +131,24 @@ class StoreRecieveController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\Store\StoreRecieve  $storeRecieve
+     * @param  \App\Models\Store\StoreReceive  $StoreReceive
      * @return \Illuminate\Http\Response
      */
-    public function destroy(StoreRecieve $storeRecieve)
-    {
-        //
+    public function destroy(StoreReceive $StoreReceive,$id)
+    {   
+
+        //stock will be also deleted
+        $data['type'] = 'error';
+        try {
+            $store_receive = StoreReceive::findOrFail($id);
+            $store_receive->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 
     public function getSupplier(Request $request)

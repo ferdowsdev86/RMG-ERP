@@ -17,7 +17,7 @@ class ItemController extends Controller
      */
     public function index()
     {   
-        $subcategory = collect(store__sub_category_by_id())->values();
+        $subcategory = collect(store_sub_category_by_id())->values();
         return view('store.setup.item',compact('subcategory'));
     }
 

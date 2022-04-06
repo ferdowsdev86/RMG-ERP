@@ -1,16 +1,26 @@
 <?php
 
 namespace App\Models\Store;
-
+use App\Models\Hr\Unit;
+use App\Models\Hr\Department;
 use Illuminate\Database\Eloquent\Model;
 
 class StoreIssue extends Model
 {
-	protected $table = '';
+	protected $table = 'mbm_store.issue';
 	protected $primaryKey = 'id';
-    protected $guarded = [];
+    protected $fillable = ['unit_id','department_id','issue_no','issue_date'];
 
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    public function unit(){
+        return $this->belongsTo(Unit::class,'unit_id','hr_unit_id');
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class,'department_id','hr_department_id');
+    }
 }

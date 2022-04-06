@@ -4,7 +4,10 @@ Vue.component('store-sub-category', require('./../components/Store/Setup/SubCate
 Vue.component('store-item', require('./../components/Store/Setup/Item.vue').default);
 Vue.component('store-rack', require('./../components/Store/Setup/Rack.vue').default);
 Vue.component('store-issue', require('./../components/Store/StoreIssue.vue').default);
-Vue.component('store-recieve', require('./../components/Store/StoreRecieve.vue').default);
-
 
 Vue.component('store-receive-create', require('./../components/Store/Receive/Create.vue').default);
+
+Vue.component('store-issue-list', require('./../components/Store/StoreIssueList.vue').default);
+Vue.component('store-recieve', require('./../components/Store/StoreRecieve.vue').default);
+Vue.component('store-recieve-list', require('./../components/Store/StoreReceiveList.vue').default);
+

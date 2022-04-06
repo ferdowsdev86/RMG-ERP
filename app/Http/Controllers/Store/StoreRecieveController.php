@@ -7,6 +7,7 @@ use App\Models\Store\ReceiveDetails;
 use App\Models\Store\Setup\Rack;
 use App\Models\Store\Stocks;
 use App\Models\Store\StoreReceive;
+use App\Packages\QueryExtra\QueryExtra;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Validator, DB;
@@ -81,8 +82,10 @@ class StoreRecieveController extends Controller
 
             // process item
             $receiveItem = [];
-            $stockItem = [];
+            $stockInsert = [];
+            $stockUpdate = [];
             for ($i=0; $i < $totalItem; $i++) {
+                $itemId = $input['item_id'][$i];
                 $itemData = [
                     'item_id' => $input['item_id'][$i],
                     'uom_id' => $input['uom'][$i],
@@ -93,7 +96,14 @@ class StoreRecieveController extends Controller
                 // stock
                 $stockData = $itemData;
                 $stockData['total_qty'] = $input['qty'][$i] + $input['stock_qty'][$i];
-                $stockItem[] = $stockData;
+                if(isset($getStock[$itemId])){
+                    $stockUpdate[] = [
+                        'data' => $stockData,
+                        'keyval' => $getStock[$itemId]->id
+                    ];
+                }else{
+                    $stockInsert[] = $stockData;
+                }
 
                 // receive details
                 $receiveData = $itemData;
@@ -111,12 +121,29 @@ class StoreRecieveController extends Controller
                 }
             }
 
-            // create/update stock
-            
+            // create stock
+            if(count($stockInsert) > 0){
+                $stockInChunk = collect($stockInsert)->chunk(10);
+                foreach ($stockInChunk as $key => $n) {        
+                    Stocks::insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            // update stock
+            if(count($stockUpdate) > 0){
+                $chunkUpd = collect($stockUpdate)->chunk(10);
+                foreach ($chunkUpd as $key => $n) {      
+                    (new QueryExtra)
+                    ->table('mbm_store.stocks')
+                    ->whereKey('id')
+                    ->bulkup(collect($n)->toArray());
+                }
+                
+            }
 
-            return $input;
             DB::commit();
-            $result['value'] = '';
+            $result['type'] = 'success';
+            $result['url'] = url("store/receive/$receiveId");
+            $result['message'][] = 'Successfully Receive Create';
             return $result;
         } catch (\Exception $e) {
             DB::rollback();
@@ -131,9 +158,9 @@ class StoreRecieveController extends Controller
      * @param  \App\Models\Store\StoreReceive  $StoreReceive
      * @return \Illuminate\Http\Response
      */
-    public function show(StoreReceive $StoreReceive)
+    public function show($id)
     {
-        //
+        return $id;   
     }
 
     /**
@@ -226,9 +253,9 @@ class StoreRecieveController extends Controller
                     $p = (object)[];
                     $p->item_id = $q->id;
                     $p->item_name = $q->item_name;
-                    $p->rack_id = $getStock[$q->id]['rack_id']??'';
+                    $p->rack_id = (int)$getStock[$q->id]['rack_id']??'';
                     $p->uom_id = $getStock[$q->id]['uom_id']??'';
-                    $p->stock_qty = $getStock[$q->id]['qty']??0;
+                    $p->stock_qty = $getStock[$q->id]['total_qty']??0;
                     $p->price = $getStock[$q->id]['price']??0;
                     return $p;
                 });

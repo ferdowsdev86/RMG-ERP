@@ -17,7 +17,7 @@ class Stocks extends Model
 
     public static function getItemIdWiseStocksList($itemIds)
     {
-        return Stocks::select('item_id', 'rack_id', 'uom_id', 'qty', 'price')->whereIn('item_id', $itemIds)
+        return Stocks::select('item_id', 'rack_id', 'uom_id', 'total_qty', 'price')->whereIn('item_id', $itemIds)
             ->get()
             ->keyBy('item_id');
     }

@@ -325,12 +325,6 @@ class ReportBuilderController extends Controller
             $params['start_date'] = $startDate;
             $params['end_date'] = $endDate;
             
-            $startDate = new \DateTime($startDate);
-            $endDate = new \DateTime($endDate);
-            $endDate->modify("+1 day");
-            $interval = DateInterval::createFromDateString('1 day');
-            $dates = new DatePeriod($startDate, $interval, $endDate);
-            
             // attendance
             $getAtt = $this->getAttendanceData($input['unit'], $startDate, $endDate);
             // leave
@@ -342,6 +336,13 @@ class ReportBuilderController extends Controller
             // holiday roster
             $rosterHoliday = $this->getRosterHolidayData($startDate, $endDate);
             $additionColumn = [];
+            $startDate = new \DateTime($startDate);
+            $endDate = new \DateTime($endDate);
+            $endDate->modify("+1 day");
+            $interval = DateInterval::createFromDateString('1 day');
+            $dates = new DatePeriod($startDate, $interval, $endDate);
+
+            
             // data
             $params['data'] = collect($params['data'])->map(function($q) use ($getAtt, $getLeave, $getHoliday, $rosterHoliday, $dates){
                 $asId = $q->as_id;

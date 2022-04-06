@@ -4,7 +4,7 @@ namespace App\Models\Store;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Stock extends Model
+class IssueDetails extends Model
 {
 	protected $table = '';
 	protected $primaryKey = 'id';

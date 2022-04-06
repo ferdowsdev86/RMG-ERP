@@ -129,7 +129,7 @@ class SubCategoryController extends Controller
         }
 
         try {
-            $sub_category = SubCategory::with('category')->findOrFail($id);
+            $sub_category = SubCategory::findOrFail($id);
             $sub_category->category_id = $request->category;
             $sub_category->name = $request->name;
             $sub_category->description = $request->remarks;
@@ -139,7 +139,7 @@ class SubCategoryController extends Controller
 
             $data['type'] = 'success';
             $data['message']= 'Successfully Updated';
-            $data['value'] = $sub_category;
+            $data['value'] = SubCategory::with('category')->findOrFail($sub_category->id);
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

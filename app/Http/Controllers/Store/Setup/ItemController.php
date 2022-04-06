@@ -137,7 +137,7 @@ class ItemController extends Controller
         }
 
         try {
-            $item = Item::with('sub_category')->findOrFail($id);
+            $item = Item::findOrFail($id);
             $item->sub_category_id = $request->sub_category;
             $item->item_name = $request->name;
             $item->description = $request->description;
@@ -148,7 +148,7 @@ class ItemController extends Controller
 
             $data['type'] = 'success';
             $data['message']= 'Successfully Updated';
-            $data['value'] = $item;
+            $data['value'] = Item::with('sub_category')->findOrFail($item->id);
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

@@ -7,7 +7,7 @@
                         <div class='row'>
                             <div class='col-xs-12 col-sm-2 pr0'>
                                 <div class="form-group has-float-label has-required mb-0">
-                                    <v-select v-model="fields.unit" :options="attributes.unit" label="hr_unit_short_name" :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose unit..." >
+                                    <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name" :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose unit..." >
                                         <template slot="option.hr_unit_id" slot-scope="option">
                                           <div style="display: flex; align-items: baseline">
                                             <p>{{ option.hr_unit_short_name }}</p>
@@ -32,7 +32,7 @@
                                       </vue-autosuggest>
                                       <label for="autosuggest__input">Supplier Name</label>
                                 </div>
-                                <input type="hidden" v-model="fields.sup_id">
+                                <input type="hidden" v-model="fields.supplier_id">
                             </div>
                             <div class='col-xs-12 col-sm-2 pr0'>
                                 <div class="form-group has-float-label has-required mb-0">
@@ -56,7 +56,7 @@
                             
                             <div class='col-xs-12 col-sm-2'>
                                 <div class="form-group has-float-label has-required mb-0">
-                                    <input type="date" class="form-control" id="serviceDate" placeholder="Invoice Date" v-model="fields.date" required>
+                                    <input type="date" class="form-control" id="serviceDate" placeholder="Invoice Date" v-model="fields.invoice_date" required>
                                     <label for="serviceDate">Invoice Date</label>
                                 </div>
                             </div>
@@ -181,9 +181,9 @@ export default {
         return {
             url: window.location.origin,
             fields:{
-                unit: '',
+                unit_id: '',
                 sup_name: '',
-                sup_id: '',
+                supplier_id: '',
                 item: [],
                 item_id: [],
                 rack: [],
@@ -257,7 +257,7 @@ export default {
         },
         getSuggestionValue(suggestion) {
             this.fields.sup_name = suggestion.item.sup_name;
-            this.fields.sup_id = suggestion.item.id;
+            this.fields.supplier_id = suggestion.item.id;
             return suggestion.item.sup_name;
         },
         getItemValue(suggestion) {
@@ -265,6 +265,7 @@ export default {
         },
         getItemSelected(suggestion, k) {
             this.fields.item[k] = suggestion.item.item_name;
+            this.fields.item_id[k] = suggestion.item.item_id;
             this.fields.rack[k] = suggestion.item.rack_id;
             this.fields.uom[k] = suggestion.item.uom_id;
             this.fields.stock_qty[k] = suggestion.item.stock_qty;
@@ -370,8 +371,8 @@ export default {
         }
     },
     mounted() {
-        this.fields.date = this.attributes.idate;
-        this.fields.unit = this.attributes.selected_unit;
+        this.fields.invoice_date = this.attributes.idate;
+        this.fields.unit_id = this.attributes.selected_unit;
         // this.addRow()
     }
 };

@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\Models\Store\StoreReceive;
 use App\Http\Controllers\Controller;
+use App\Models\Store\ReceiveDetails;
 use App\Models\Store\Setup\Rack;
 use App\Models\Store\Stocks;
+use App\Models\Store\StoreReceive;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Validator, DB;
-use Carbon\Carbon;
 
 class StoreRecieveController extends Controller
 {
@@ -51,7 +52,7 @@ class StoreRecieveController extends Controller
         $result['type'] = 'error';
         $validator = Validator::make($request->all(), [
             'challan_no' => 'required',
-            'date' => 'required',
+            'invoice_date' => 'required',
             'grn_no' => 'required',
             'invoice_no' => 'required'
         ]);
@@ -72,16 +73,46 @@ class StoreRecieveController extends Controller
 
         DB::beginTransaction();
         try {
-            // process receive item
-            for ($i=0; $i < $totalItem; $i++) { 
-                
+            // get stock data
+            $getStock = Stocks::get()->keyBy('item_id');
+
+            // create receive master
+            $receiveId = StoreReceive::create($input)->id;
+
+            // process item
+            $receiveItem = [];
+            $stockItem = [];
+            for ($i=0; $i < $totalItem; $i++) {
+                $itemData = [
+                    'item_id' => $input['item_id'][$i],
+                    'uom_id' => $input['uom'][$i],
+                    'rack_id' => $input['rack'][$i],
+                    'price' => $input['price'][$i]
+                ];
+
+                // stock
+                $stockData = $itemData;
+                $stockData['total_qty'] = $input['qty'][$i] + $input['stock_qty'][$i];
+                $stockItem[] = $stockData;
+
+                // receive details
+                $receiveData = $itemData;
+                $receiveData['qty'] = $input['qty'][$i];
+                $receiveData['stock_qty'] = $input['stock_qty'][$i];
+                $receiveData['invoice_id'] = $receiveId;
+                $receiveItem[] = $receiveData;
             }
 
-            // process receive master
+            // create receive item
+            if(count($receiveItem) > 0){
+                $receiveChunk = collect($receiveItem)->chunk(10);
+                foreach ($receiveChunk as $key => $n) {        
+                    ReceiveDetails::insertOrIgnore(collect($n)->toArray());
+                }
+            }
 
-
-            // select/update/create stock
-
+            // create/update stock
+            
 
             return $input;
             DB::commit();
@@ -193,6 +224,7 @@ class StoreRecieveController extends Controller
                 $getStock = Stocks::getItemIdWiseStocksList($itemIds);
                 $getItem = collect($getItem)->map(function($q) use ($getStock){
                     $p = (object)[];
+                    $p->item_id = $q->id;
                     $p->item_name = $q->item_name;
                     $p->rack_id = $getStock[$q->id]['rack_id']??'';
                     $p->uom_id = $getStock[$q->id]['uom_id']??'';

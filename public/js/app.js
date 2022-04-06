@@ -12827,9 +12827,9 @@ __webpack_require__.r(__webpack_exports__);
     return {
       url: window.location.origin,
       fields: {
-        unit: '',
+        unit_id: '',
         sup_name: '',
-        sup_id: '',
+        supplier_id: '',
         item: [],
         item_id: [],
         rack: [],
@@ -12901,7 +12901,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     getSuggestionValue: function getSuggestionValue(suggestion) {
       this.fields.sup_name = suggestion.item.sup_name;
-      this.fields.sup_id = suggestion.item.id;
+      this.fields.supplier_id = suggestion.item.id;
       return suggestion.item.sup_name;
     },
     getItemValue: function getItemValue(suggestion) {
@@ -12909,6 +12909,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     getItemSelected: function getItemSelected(suggestion, k) {
       this.fields.item[k] = suggestion.item.item_name;
+      this.fields.item_id[k] = suggestion.item.item_id;
       this.fields.rack[k] = suggestion.item.rack_id;
       this.fields.uom[k] = suggestion.item.uom_id;
       this.fields.stock_qty[k] = suggestion.item.stock_qty;
@@ -13015,8 +13016,8 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   mounted: function mounted() {
-    this.fields.date = this.attributes.idate;
-    this.fields.unit = this.attributes.selected_unit; // this.addRow()
+    this.fields.invoice_date = this.attributes.idate;
+    this.fields.unit_id = this.attributes.selected_unit; // this.addRow()
   }
 });
 
@@ -109788,11 +109789,11 @@ var render = function () {
                         },
                       ]),
                       model: {
-                        value: _vm.fields.unit,
+                        value: _vm.fields.unit_id,
                         callback: function ($$v) {
-                          _vm.$set(_vm.fields, "unit", $$v)
+                          _vm.$set(_vm.fields, "unit_id", $$v)
                         },
-                        expression: "fields.unit",
+                        expression: "fields.unit_id",
                       },
                     }),
                     _vm._v(" "),
@@ -109874,18 +109875,18 @@ var render = function () {
                     {
                       name: "model",
                       rawName: "v-model",
-                      value: _vm.fields.sup_id,
-                      expression: "fields.sup_id",
+                      value: _vm.fields.supplier_id,
+                      expression: "fields.supplier_id",
                     },
                   ],
                   attrs: { type: "hidden" },
-                  domProps: { value: _vm.fields.sup_id },
+                  domProps: { value: _vm.fields.supplier_id },
                   on: {
                     input: function ($event) {
                       if ($event.target.composing) {
                         return
                       }
-                      _vm.$set(_vm.fields, "sup_id", $event.target.value)
+                      _vm.$set(_vm.fields, "supplier_id", $event.target.value)
                     },
                   },
                 }),
@@ -110032,8 +110033,8 @@ var render = function () {
                         {
                           name: "model",
                           rawName: "v-model",
-                          value: _vm.fields.date,
-                          expression: "fields.date",
+                          value: _vm.fields.invoice_date,
+                          expression: "fields.invoice_date",
                         },
                       ],
                       staticClass: "form-control",
@@ -110043,13 +110044,17 @@ var render = function () {
                         placeholder: "Invoice Date",
                         required: "",
                       },
-                      domProps: { value: _vm.fields.date },
+                      domProps: { value: _vm.fields.invoice_date },
                       on: {
                         input: function ($event) {
                           if ($event.target.composing) {
                             return
                           }
-                          _vm.$set(_vm.fields, "date", $event.target.value)
+                          _vm.$set(
+                            _vm.fields,
+                            "invoice_date",
+                            $event.target.value
+                          )
                         },
                       },
                     }),

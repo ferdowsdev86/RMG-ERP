@@ -27,7 +27,7 @@ $segment4 = request()->segment(4);
                         href="{{ url('store/receive/create') }}"><i class="las la-folder-plus"></i> Create</a></li>
                 @endif
                 @if($user->can('Store Receive' ) || $user->hasRole('Super Admin'))
-                <li class="@if($segment2 == 'receive') active @endif"><a
+                <li class="@if($segment2 == 'receive' && $segment3 == '') active @endif"><a
                         href="{{ url('store/receive') }}"><i class="las la-folder-plus"></i> List</a></li>
                 @endif
             </ul>
@@ -35,7 +35,7 @@ $segment4 = request()->segment(4);
         @endif
 
         @if(auth()->user()->canany(['Store Issue']) || $user->hasRole('Super Admin'))
-        <li class="menu-level @if($segment2 == 'store-issue') active @endif">
+        <li class="menu-level @if($segment2 == 'issue') active @endif">
             <a href="#store_issue" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Issue</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="store_issue" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -44,8 +44,20 @@ $segment4 = request()->segment(4);
                             class="las la-folder-plus"></i>Create</a></li>
                 @endif
                 @if($user->can('Store Issue' ) || $user->hasRole('Super Admin'))
-                <li class="@if($segment2 == 'receive') active @endif"><a
+                <li class="@if($segment2 == 'issue' && $segment3 == '') active @endif"><a
                         href="{{ url('store/issue') }}"><i class="las la-folder-plus"></i> List</a></li>
+                @endif
+            </ul>
+        </li>
+        @endif
+        @if(auth()->user()->canany(['Store Stock']) || $user->hasRole('Super Admin'))
+        <li class="menu-level @if($segment2 == 'stock') active @endif">
+            <a href="#stock" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
+                    class="las la-tshirt"></i><span>Stock</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="stock" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Store Stock' ) || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'stock' && $segment3 == '') active @endif"><a href="{{ url('store/stock') }}"><i
+                            class="las la-folder-plus"></i>List</a></li>
                 @endif
             </ul>
         </li>

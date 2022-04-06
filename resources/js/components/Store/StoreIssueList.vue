@@ -59,26 +59,26 @@
                                                             </v-menu>
                                                         </template>
 
-                                                        <template v-slot:header.supplier.sup_name="{ header }">
+                                                        <template v-slot:header.department.hr_department_name="{ header }">
                                                             {{ header.text }}
                                                             <v-menu offset-y :close-on-content-click="false">
                                                             <template v-slot:activator="{ on, attrs }">
                                                                 <v-btn icon v-bind="attrs" v-on="on">
-                                                                <v-icon small :color="filterSupplierInput ? '#089bab' : ''">
+                                                                <v-icon small :color="filterDepartmentInput ? '#089bab' : ''">
                                                                     mdi-filter
                                                                 </v-icon>
                                                                 </v-btn>
                                                             </template>
                                                             <div style="background-color: white; width: 280px">
                                                                 <v-text-field
-                                                                v-model="filterSupplierInput"
+                                                                v-model="filterDepartmentInput"
                                                                 autofocus
                                                                 class="pa-4"
                                                                 type="text"
                                                                 label="Enter the search term"
                                                                 ></v-text-field>
                                                                 <v-btn
-                                                                @click="filterSupplierInput = ''"
+                                                                @click="filterDepartmentInput = ''"
                                                                 small
                                                                 text
                                                                 color="primary"
@@ -87,26 +87,26 @@
                                                             </div>
                                                             </v-menu>
                                                         </template>
-                                                        <template v-slot:header.invoice_no="{ header }">
+                                                        <template v-slot:header.issue_no="{ header }">
                                                             {{ header.text }}
                                                             <v-menu offset-y :close-on-content-click="false">
                                                             <template v-slot:activator="{ on, attrs }">
                                                                 <v-btn icon v-bind="attrs" v-on="on">
-                                                                <v-icon small :color="filterInvoiceInput ? '#089bab' : ''">
+                                                                <v-icon small :color="filterIssueInput ? '#089bab' : ''">
                                                                     mdi-filter
                                                                 </v-icon>
                                                                 </v-btn>
                                                             </template>
                                                             <div style="background-color: white; width: 200px">
                                                                 <v-text-field
-                                                                v-model="filterInvoiceInput"
+                                                                v-model="filterIssueInput"
                                                                 autofocus
                                                                 class="pa-4"
                                                                 type="text"
                                                                 label="Enter the search term"
                                                                 ></v-text-field>
                                                                 <v-btn
-                                                                @click="filterInvoiceInput = ''"
+                                                                @click="filterIssueInput = ''"
                                                                 small
                                                                 text
                                                                 color="primary"
@@ -286,8 +286,8 @@ export default {
     data() {
         return {
             filterUnitInput: '',
-            filterSupplierInput: '',
-            filterInvoiceInput: '',
+            filterDepartmentInput: '',
+            filterIssueInput: '',
             dialogDelete: false,
             // dialog: false,
             itemDelete:{
@@ -306,13 +306,9 @@ export default {
 
                 },
                 { text: 'Unit', value: 'unit.hr_unit_name', align: 'center', width: '20%',filterable: true ,divider: true},
-                { text: 'Supplier', value: 'supplier.sup_name', align: 'center', width: '15%',filterable: true ,divider: true},
-                { text: 'Invoice', value: 'invoice_no', align: 'center', width: '10%',filterable: true ,divider: true},
-                { text: 'Challan', value: 'challan_no', align: 'center', width: '10%',filterable: true ,divider: true},
-                { text: 'GRN', value: 'grn_no', align: 'center', width: '10%',filterable: true ,divider: true},
-                { text: 'Invoice Date', value: 'invoice_date', align: 'center', width: '10%',divider: true},
-                { text: 'Challan Date', value: 'challan_date', align: 'center', width: '10%' ,divider: true},
-                { text: 'Store Date', value: 'store_date', align: 'center', width: '10%' ,divider: true},
+                { text: 'Department', value: 'department.hr_department_name', align: 'center', width: '15%',filterable: true ,divider: true},
+                { text: 'Issue No', value: 'issue_no', align: 'center', width: '10%',filterable: true ,divider: true},
+                { text: 'Issue Date', value: 'issue_date', align: 'center', width: '10%',filterable: true ,divider: true},
                 { text: 'Actions', value: 'actions',width: '5%',align: 'center', sortable: false ,divider: true},
                 
                 
@@ -321,7 +317,7 @@ export default {
             tableData:[]
         };
     },
-    props: ['unit','suppplier','dbdata'],
+    props: ['unit','department','dbdata'],
     mounted() {
         // console.log('hi');
     },
@@ -339,11 +335,11 @@ export default {
             if (this.filterUnitInput) {
                 conditions.push(this.filterUnit);
             }
-            if (this.filterSupplierInput) {
-                conditions.push(this.filterSupplier);
+            if (this.filterDepartmentInput) {
+                conditions.push(this.filterDepartment);
             }
-            if (this.filterInvoiceInput) {
-                conditions.push(this.filterInvoice);
+            if (this.filterIssueInput) {
+                conditions.push(this.filterIssue);
             }
             
             
@@ -362,11 +358,11 @@ export default {
         filterUnit(item) {
             return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
         },
-        filterSupplier(item) {
-            return item.supplier.sup_name.toLowerCase().includes(this.filterSupplierInput.toLowerCase());
+        filterDepartment(item) {
+            return item.department.hr_department_name.toLowerCase().includes(this.filterDepartmentInput.toLowerCase());
         },
-        filterInvoice(item) {
-            return item.invoice_no.toLowerCase().includes(this.filterInvoiceInput.toLowerCase());
+        filterIssue(item) {
+            return item.issue_no.toLowerCase().includes(this.filterIssueInput.toLowerCase());
         },
        
         // editBuyerAddress(data, k){

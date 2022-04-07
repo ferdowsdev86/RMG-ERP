@@ -421,7 +421,7 @@
                     to_date: '',
                     from_date: '',
                     date_type: 'month',
-                    columns:[{'sl':1,'name':'unit'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'}],
+                    columns:[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'}],
                     department:[],
                     designation:[],
                     to_designation:'',
@@ -545,7 +545,7 @@
                 // this.columnSection = false;
                 this.monthSection = false;
                 if(type === 'employee'){
-                    this.fields.columns =[{'sl':1,'name':'unit'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'}];
+                    this.fields.columns =[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'}];
                     // this.columnSection = true;
                 }else if(type === 'attendance'){
                     this.monthSection = true;

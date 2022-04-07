@@ -1,8 +1,9 @@
 <?php
 
 namespace App\Models\Store;
-use App\Models\Hr\Unit;
 use App\Models\Hr\Department;
+use App\Models\Hr\Unit;
+use App\Models\Store\IssueDetails;
 use Illuminate\Database\Eloquent\Model;
 
 class StoreIssue extends Model
@@ -22,5 +23,10 @@ class StoreIssue extends Model
     public function department()
     {
         return $this->belongsTo(Department::class,'department_id','hr_department_id');
+    }
+
+    public function details()
+    {
+        return $this->hasMany(IssueDetails::class, 'issue_id', 'id');
     }
 }

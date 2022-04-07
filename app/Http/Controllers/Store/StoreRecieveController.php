@@ -117,29 +117,17 @@ class StoreRecieveController extends Controller
 
             // create receive item
             if(count($receiveItem) > 0){
-                $receiveChunk = collect($receiveItem)->chunk(10);
-                foreach ($receiveChunk as $key => $n) {        
-                    ReceiveDetails::insertOrIgnore(collect($n)->toArray());
-                }
+                $this->receiveItemInsert($receiveItem);
             }
 
             // create stock
             if(count($stockInsert) > 0){
-                $stockInChunk = collect($stockInsert)->chunk(10);
-                foreach ($stockInChunk as $key => $n) {        
-                    Stocks::insertOrIgnore(collect($n)->toArray());
-                }
+                $this->stockItemInsert($stockInsert);
             }
+
             // update stock
             if(count($stockUpdate) > 0){
-                $chunkUpd = collect($stockUpdate)->chunk(10);
-                foreach ($chunkUpd as $key => $n) {      
-                    (new QueryExtra)
-                    ->table('mbm_store.stocks')
-                    ->whereKey('id')
-                    ->bulkup(collect($n)->toArray());
-                }
-                
+                $this->stockItemUpdate($stockUpdate);
             }
 
             DB::commit();
@@ -198,15 +186,48 @@ class StoreRecieveController extends Controller
     {   
         //stock will be also deleted
         $data['type'] = 'error';
+        DB::beginTransaction();
         try {
             // details 
             $receive = StoreReceive::findOrFail($id);
-            dd($receive);
+            $getStock = Stocks::get()->keyBy('item_id');
+            $stockUpdate = [];
+            $detailsId = [];
+            foreach ($receive->details as $key => $details) {
+                if(isset($getStock[$details->item_id])){
+                    $stockQty = $getStock[$details->item_id]->total_qty;
+                    $qty = 0; 
+                    if($stockQty >= $details->qty){
+                        $qty = $stockQty - $details->qty;
+                    }
+                    $stockData['total_qty'] = $qty;
+                    $stockUpdate[] = [
+                        'data' => $stockData,
+                        'keyval' => $getStock[$details->item_id]->id
+                    ];
+                    // details
+                    $detailsId[] = $details->id;
+                }
+            }
+
+            // stock update
+            if(count($stockUpdate) > 0){
+                $this->stockItemUpdate($stockUpdate);
+            }
+
+            // details delete
+            if(count($detailsId) > 0){
+                ReceiveDetails::whereIn('id', $detailsId)->delete();
+            }
+
+            // receive delete
             $receive->delete();
+            DB::commit();
             $data['type'] = 'success';
             $data['message']= 'Successfully Deleted';
             return response($data);
         } catch (\Exception $e) {
+            DB::rollback();
             $data['message'] = $e->getMessage();
             return response($data);
         }
@@ -273,6 +294,33 @@ class StoreRecieveController extends Controller
         } catch (\Exception $e) {
             $data['value'] = $e->getMessage();
             return $data;
+        }
+    }
+
+    public function stockItemUpdate($stockUpdate)
+    {
+        $chunkUpd = collect($stockUpdate)->chunk(10);
+        foreach ($chunkUpd as $key => $n) {      
+            (new QueryExtra)
+            ->table('mbm_store.stocks')
+            ->whereKey('id')
+            ->bulkup(collect($n)->toArray());
+        }
+    }
+
+    public function stockItemInsert($stockInsert)
+    {
+        $stockInChunk = collect($stockInsert)->chunk(10);
+        foreach ($stockInChunk as $key => $n) {        
+            Stocks::insertOrIgnore(collect($n)->toArray());
+        }
+    }
+
+    public function receiveItemInsert($receiveItem)
+    {
+        $receiveChunk = collect($receiveItem)->chunk(10);
+        foreach ($receiveChunk as $key => $n) {        
+            ReceiveDetails::insertOrIgnore(collect($n)->toArray());
         }
     }
 }

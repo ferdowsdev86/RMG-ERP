@@ -132,14 +132,7 @@ class StoreIssueController extends Controller
             }
             // update stock
             if(count($stockUpdate) > 0){
-                $chunkUpd = collect($stockUpdate)->chunk(10);
-                foreach ($chunkUpd as $key => $n) {      
-                    (new QueryExtra)
-                    ->table('mbm_store.stocks')
-                    ->whereKey('id')
-                    ->bulkup(collect($n)->toArray());
-                }
-                
+                $this->stockItemUpdate($stockUpdate);
             }
 
             DB::commit();
@@ -198,14 +191,52 @@ class StoreIssueController extends Controller
     {
         $data['type'] = 'error';
         try {
-            $store_receive = StoreIssue::findOrFail($id);
-            $store_receive->delete();
+            $issue = StoreIssue::findOrFail($id);
+            $getStock = Stocks::get()->keyBy('item_id');
+            $stockUpdate = [];
+            $detailsId = [];
+            foreach ($issue->details as $key => $details) {
+                if(isset($getStock[$details->item_id])){
+                    $stockQty = $getStock[$details->item_id]->total_qty;
+                    
+                    $stockData['total_qty'] = $stockQty + $details->qty;
+                    $stockUpdate[] = [
+                        'data' => $stockData,
+                        'keyval' => $getStock[$details->item_id]->id
+                    ];
+                    // details
+                    $detailsId[] = $details->id;
+                }
+            }
+
+            // stock update
+            if(count($stockUpdate) > 0){
+                $this->stockItemUpdate($stockUpdate);
+            }
+
+            // details delete
+            if(count($detailsId) > 0){
+                IssueDetails::whereIn('id', $detailsId)->delete();
+            }
+            // issue delete
+            $issue->delete();
             $data['type'] = 'success';
             $data['message']= 'Successfully Deleted';
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
             return response($data);
+        }
+    }
+
+    public function stockItemUpdate($stockUpdate)
+    {
+        $chunkUpd = collect($stockUpdate)->chunk(10);
+        foreach ($chunkUpd as $key => $n) {      
+            (new QueryExtra)
+            ->table('mbm_store.stocks')
+            ->whereKey('id')
+            ->bulkup(collect($n)->toArray());
         }
     }
 }

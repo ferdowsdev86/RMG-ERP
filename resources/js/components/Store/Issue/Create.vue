@@ -1,8 +1,8 @@
 <template>
     <div>
-        <div class="panel panel-info">
+        <div class="panel panel-info border-panel">
             <div class="panel-body">
-                <div class="panel panel-info">
+                <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class='row'>
                             <div class='col-xs-12 col-sm-2 pr0'>
@@ -88,7 +88,7 @@
                         </tbody>
                     </table>
                 </div>  
-                <div class="panel panel-info">
+                <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class='row'>
                             <div class='col-xs-12 col-sm-8 pr0'>
@@ -216,7 +216,8 @@ export default {
         calculateValue(k){
             let stockQty = this.items[k].stock_qty;
             let qty = this.items[k].qty;
-            if(qty > stockQty){
+
+            if(parseFloat(qty) > parseFloat(stockQty)){
                 $.notify('Quantity not grater then stock quantity!', 'error');
                 this.items[k].qty = this.items[k].stock_qty;
                 qty = this.items[k].qty;
@@ -264,7 +265,7 @@ export default {
         },
         addRow() {
             let k = this.items.length-1;
-            if(this.items[k].item_id !== ''){
+            if(this.items.length === 0 || this.items[k].item_id !== ''){
                 this.items.push({
                     item_name: '',
                     item_id: '',
@@ -316,7 +317,7 @@ export default {
 
 <style>
 
-    .panel{
+    .border-panel{
         border-radius: 7px;
         border: 1px solid #ccc;
     }

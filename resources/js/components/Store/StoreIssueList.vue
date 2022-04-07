@@ -12,7 +12,7 @@
                                                     
                                                     <div class="panel-heading">
                                                         <v-card-title class="custom-header">
-                                                            Store Receive List
+                                                            Store Issue List
                                                             <v-spacer></v-spacer>
                                                             <v-text-field class="search-modify"
                                                                 v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
@@ -416,7 +416,7 @@ export default {
         
         deleteConfirm(){
             try{
-                axios.delete('/store/receive/'+this.itemDelete.id)
+                axios.delete('/store/issue/'+this.itemDelete.id)
                
                 .then(response => {
                         if(response.data.type === 'success'){

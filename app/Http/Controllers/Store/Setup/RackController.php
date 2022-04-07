@@ -16,7 +16,8 @@ class RackController extends Controller
      */
     public function index()
     {
-        return view('store.setup.rack');
+        $rack = Rack::orderBy('id', 'desc')->get();
+        return view('store.setup.rack',compact('rack'));
     }
 
     /**
@@ -61,8 +62,8 @@ class RackController extends Controller
             $this->logFileWrite("Category Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
-            //$data['value'] = $supplier;
-            
+            $data['value'] = $rack;
+
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -99,9 +100,32 @@ class RackController extends Controller
      * @param  \App\Models\Store\Setup\Rack  $rack
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Rack $rack)
+    public function update($id, Request $request)
     {
-        //
+        $data['type'] = 'error';
+
+
+        $check_rack_name = Rack::where('id', '!=' , $id)->where('rack_name',$request->rack_name)->first();
+        if($check_rack_name){
+            $data['message'][] = 'Rack Name Already exist!';
+            return $data;
+        }
+
+        try {
+            $rack = Rack::findOrFail($id);
+            $rack->rack_name = $request->rack_name;
+            $rack->save();
+
+            $this->logFileWrite("Sub Category Updated", $id);
+
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            $data['value'] = $rack;
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 
     /**
@@ -110,8 +134,18 @@ class RackController extends Controller
      * @param  \App\Models\Store\Setup\Rack  $rack
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Rack $rack)
+    public function destroy($id)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $rack = Rack::findOrFail($id);
+            $rack->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

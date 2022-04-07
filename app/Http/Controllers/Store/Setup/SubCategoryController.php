@@ -15,9 +15,10 @@ class SubCategoryController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {   
+    {
         $category = collect(store_category_by_id())->values();
-        return view('store.setup.sub_category',compact('category'));
+        $subCategory = SubCategory::with('category')->orderBy('id', 'desc')->get();
+        return view('store.setup.sub_category',compact('category','subCategory'));
     }
 
     /**
@@ -64,11 +65,12 @@ class SubCategoryController extends Controller
             $sub_category->save();
             $last_id = $sub_category->id;
             $this->logFileWrite("Sub Category Saved", $last_id);
-            Cache::forget('store_sub_category_by_id');
+            Cache::forget('store__sub_category_by_id');
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
-            //$data['value'] = $supplier;
-            
+
+            $data['value'] =  SubCategory::with('category')->findOrFail($sub_category->id);
+
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -105,9 +107,44 @@ class SubCategoryController extends Controller
      * @param  \App\Models\Store\Setup\SubCategory  $subCategory
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, SubCategory $subCategory)
+    public function update($id, Request $request)
     {
-        //
+        $data['type'] = 'error';
+
+        $validator = Validator::make($request->all(),[
+            'category' => "required"
+        ]);
+
+        if($validator->fails()){
+            foreach($validator->errors()->all() as $message){
+                $data['message'][] = $message;
+            }
+            return $data;
+        }else{
+            $check_sub_category_name = SubCategory::where('id', '!=' , $id)->where('name',$request->name)->first();
+            if($check_sub_category_name){
+                $data['message'][] = 'Sub Category Name Already exist!';
+                return $data;
+            }
+        }
+
+        try {
+            $sub_category = SubCategory::findOrFail($id);
+            $sub_category->category_id = $request->category;
+            $sub_category->name = $request->name;
+            $sub_category->description = $request->remarks;
+            $sub_category->save();
+
+            $this->logFileWrite("Sub Category Updated", $id);
+
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            $data['value'] = SubCategory::with('category')->findOrFail($sub_category->id);
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 
     /**
@@ -116,8 +153,18 @@ class SubCategoryController extends Controller
      * @param  \App\Models\Store\Setup\SubCategory  $subCategory
      * @return \Illuminate\Http\Response
      */
-    public function destroy(SubCategory $subCategory)
+    public function destroy($id)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $sub_category = SubCategory::findOrFail($id);
+            $sub_category->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

@@ -49,16 +49,11 @@ $segment4 = request()->segment(4);
             </ul>
         </li>
         @endif
+        
+
         @if(auth()->user()->canany(['Store Stock']) || $user->hasRole('Super Admin'))
-        <li class="menu-level @if($segment2 == 'stock') active @endif">
-            <a href="#stock" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
-                    class="las la-tshirt"></i><span>Stock</span><i class="las la-angle-right iq-arrow-right"></i></a>
-            <ul id="stock" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if($user->can('Store Stock' ) || $user->hasRole('Super Admin'))
-                <li class="@if($segment2 == 'stock' && $segment3 == '') active @endif"><a href="{{ url('store/stock') }}"><i
-                            class="las la-folder-plus"></i>List</a></li>
-                @endif
-            </ul>
+        <li class="{{ $segment2 == 'stock'?'active':'' }}">
+            <a href="{{url('store/stock')}}" class="iq-waves-effect"><i class="las la-list-ol"></i><span>Stock</span></a>
         </li>
         @endif
         <li class="{{ $segment2 == ''?'active':'' }}">

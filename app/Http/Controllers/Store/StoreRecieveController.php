@@ -21,10 +21,8 @@ class StoreRecieveController extends Controller
      */
     public function index()
     {
-        $unit = collect(unit_by_id())->values();
-        $supplier = collect(store_supplier_by_id())->values();
         $recieve_data = StoreReceive::with(['unit', 'supplier'])->orderBy('id', 'desc')->get();
-        return view('store.store_recieve.list',compact('recieve_data','unit','supplier'));
+        return view('store.store_recieve.list',compact('recieve_data'));
     }
 
     /**

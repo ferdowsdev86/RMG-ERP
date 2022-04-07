@@ -1,7 +1,7 @@
 <template>
         <div class="row">
             <div class="col-sm-5">
-                
+
                 <div class="panel panel-info">
                     <div class="panel-heading">
                         <h6>Supplier</h6>
@@ -9,7 +9,7 @@
                     <div class="panel-body">
                             <div class="row">
                               <div class="col">
-                                
+
                                 <div class="form-group has-required has-float-label">
                                   <input type="text" id="supplier_name" placeholder="Enter Supplier Name" class="form-control" v-model="fields.name" autocomplete="off" required/>
                                   <label for="supplier_name" > Supplier Name </label>
@@ -36,17 +36,17 @@
                                       </v-select>
                                     <label for="supplierType" >Supplier Type</label>
                                 </div>
-                                
+
                               </div>
-                              
+
                             </div>
-                            
+
                             <div class="form-group">
                                 <button class="btn btn-outline-success" @click="save" >
                                     <i class="fa fa-save"></i> Save
                                 </button>
-                            </div>                                 
-                        
+                            </div>
+
                     </div>
                 </div>
             </div>
@@ -58,7 +58,7 @@
                                         <v-row>
                                             <v-col>
                                                 <!-- <v-card> -->
-                                                    
+
                                                     <div class="panel-heading">
                                                         <v-card-title class="custom-header">
                                                             Supplier List
@@ -68,9 +68,9 @@
                                                             ></v-text-field>
                                                         </v-card-title>
                                                     </div>
-                    
+
                                                     <div class="panel-body ">
-                        
+
                                                         <v-data-table
                                                         :headers="headers"
                                                         :items="filteredData"
@@ -168,67 +168,60 @@
                                                             {{ tableData.indexOf(item) +1 }}
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
-                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editBuyerAddress(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteBuyerAddress(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>  
+                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editSupplier(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                                                <a  class='btn btn-xs btn-danger text-white' @click="deleteSupplier(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                                         </template>
                                                         </v-data-table>
                                                     </div>
-                                                    
+
                                                 <!-- </v-card> -->
                                             </v-col>
-                                            
+
                                         </v-row>
                                         <!-- edit-modal -->
-                                        <!-- <v-row justify="center">
+                                        <v-row justify="center">
                                             <v-dialog
                                             v-model="dialog"
                                             persistent
                                             max-width="500px"
                                             >
-                                            
+
                                             <v-card>
-                                                
+
                                                 <v-card-title class="modal-card-title">
-                                                <h6 class="font-weight-bold modal-h4 text-center">Edit Buyer Address</h6>
+                                                <h6 class="font-weight-bold modal-h4 text-center">Edit Supplier Information</h6>
                                                 </v-card-title>
-                                               
+
                                                 <v-card-text class="card-padding">
                                                 <v-container>
-                                                    <v-row>
-                                                        <v-col cols="12">
-                                                            <v-select v-model="fieldsEdit.buyer" :options="buyer" label="b_name" :reduce="b_name=>b_name.b_id" placeholder="Select Buyer">
-                                                                <template slot="option.b_id" slot-scope="option">
+                                                    <div class="col">
+                                                        <div class="form-group has-required has-float-label">
+                                                        <input type="text" id="supplier_name" placeholder="Enter Supplier Name" class="form-control" v-model="fieldsEdit.name" autocomplete="off" required/>
+                                                        <label for="supplier_name" > Supplier Name </label>
+                                                        </div>
+                                                        <div class="form-group has-required has-float-label">
+                                                        <input type="text" id="supplier_address" placeholder="Enter Supplier Address" class="form-control" v-model="fieldsEdit.address" autocomplete="off" required/>
+                                                        <label for="supplier_address" > Supplier Address </label>
+                                                        </div>
+                                                        <div class="form-group has-required has-float-label">
+                                                        <input type="text" id="supplier_phone" placeholder="Enter Phone No" class="form-control" v-model="fieldsEdit.phone" autocomplete="off" required/>
+                                                        <label for="supplier_phone" > Supplier Phone </label>
+                                                        </div>
+                                                        <div class="form-group has-float-label">
+                                                        <input type="text" id="supplier_email" placeholder="Enter Email" class="form-control" v-model="fieldsEdit.email" autocomplete="off" />
+                                                        <label for="supplier_email" > Supplier Email </label>
+                                                        </div>
+                                                        <div class="form-group has-float-label select-search-group">
+                                                            <v-select v-model="fieldsEdit.sup_type" :options="types" label="type"  placeholder="Select Type">
+                                                                <template>
                                                                 <div style="display: flex; align-items: baseline">
-                                                                    <p>{{ option.b_name }}</p>
+                                                                    <p>{{ types}}</p>
                                                                 </div>
                                                                 </template>
                                                             </v-select>
-                                                        </v-col>
-                                                        <v-col cols="12">
-                                                            <v-select v-model="fieldsEdit.country" :options="country" label="cnt_name" :reduce="cnt_name=>cnt_name.cnt_id" placeholder="Select Country">
-                                                                <template slot="option.cnt_id" slot-scope="option">
-                                                                <div style="display: flex; align-items: baseline">
-                                                                    <p>{{ option.cnt_name }}</p>
-                                                                </div>
-                                                                </template>
-                                                            </v-select>
-                                                        </v-col>
-                                                        <v-col
-                                                            cols="12"
-                                                            sm="12"
-                                                            md="12"
-                                                        >
-                                                            <v-text-field
-                                                            v-model="fieldsEdit.address"
-                                                            placeholder="Enter Page No"
-                                                            label="Page No"
-                                                            class="v-text-custom-font"
-                                                            
-                                                            ></v-text-field>
-                                                        </v-col>
-                                                        
-                                                        
-                                                    </v-row>
+                                                            <label for="supplierType" >Supplier Type</label>
+                                                        </div>
+                                                    </div>
                                                 </v-container>
                                                 <small class="required-indicator-color">*indicates required field</small>
                                                 </v-card-text>
@@ -251,24 +244,24 @@
                                                 </v-card-actions>
                                             </v-card>
                                             </v-dialog>
-                                        </v-row> -->
+                                        </v-row>
                                         <!-- edit-modal -->
-                                        
-                                        
+
+
                                 <!-- </v-container> -->
                             </v-main>
                             <!-- export button -->
                                 <div class="table-footer-prepend d-flex pl-2 align-center">
                                     <!-- <v-tooltip bottom>
                                         <template v-slot:activator="{ on }">
-                                        
+
                                         <v-btn small
                                                 class="ma-1"
                                                 color="#089bab"
                                                 v-on="on"
-                                                
+
                                             >
-                                                
+
                                             <i class="las la-print"></i>
                                         </v-btn>
                                         </template>
@@ -276,14 +269,14 @@
                                     </v-tooltip>
                                     <v-tooltip bottom>
                                         <template v-slot:activator="{ on }">
-                                        
+
                                         <v-btn small
                                                 class="ma-1"
                                                 color="red"
                                                 v-on="on"
-                                                
+
                                             >
-                                                
+
                                             <i class="fa fa-file-excel-o"></i>
                                         </v-btn>
                                         </template>
@@ -291,15 +284,15 @@
                                     </v-tooltip>
                                     <v-tooltip bottom>
                                         <template v-slot:activator="{ on }">
-                                        
+
                                         <v-btn small
                                                 class="ma-1"
                                                 color="green"
                                                 v-on="on"
-                                                
+
                                             >
-                                                
-                                            
+
+
                                             <i class="las la-file-csv"></i>
                                         </v-btn>
                                         </template>
@@ -308,13 +301,13 @@
                                 </div>
                                 <!-- export button -->
                         </v-app>
-                    
-                    
+
+
                 </div>
                 <!-- delete modal -->
-                <!-- <v-dialog v-model="dialogDelete" max-width="500px">
+                <v-dialog v-model="dialogDelete" max-width="500px">
                     <v-card>
-                        <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fieldsEdit.address}}?</v-card-title>
+                        <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fieldsEdit.name}}?</v-card-title>
                         <v-card-actions>
                         <v-spacer></v-spacer>
                         <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
@@ -322,9 +315,9 @@
                         <v-spacer></v-spacer>
                         </v-card-actions>
                     </v-card>
-                </v-dialog> -->
+                </v-dialog>
                 <!-- delete modal -->
-                
+
             </div>
         </div><!-- /.page-content -->
 </template>
@@ -347,6 +340,7 @@ export default {
             },
             types:['Foreign','Local'],
             fieldsEdit:{
+                id:"",
                 name:"",
                 address:"",
                 sup_type:"",
@@ -370,15 +364,15 @@ export default {
                 { text: 'Phone', value: 'phone', align: 'center', width: '25%',filterable: true ,divider: true},
                 { text: 'Email', value: 'email', align: 'center', width: '25%',filterable: true ,divider: true},
                 { text: 'Supplier Type', value: 'sup_type', align: 'center', width: '25%',filterable: true ,divider: true},
-                // { text: 'Actions', value: 'actions',width: '25%',align: 'center', sortable: false ,divider: true},
-                
-                
-                
+                { text: 'Actions', value: 'actions',width: '25%',align: 'center', sortable: false ,divider: true},
+
+
+
             ],
             tableData:[]
         };
     },
-    
+
     props: ['dbdata'],
     mounted() {
         // console.log('hi');
@@ -389,36 +383,36 @@ export default {
 
         },
         computed: {
-        filteredData() {
+            filteredData() {
 
-            let conditions = [];
-            
-            
-            if (this.filterNameInput) {
-                conditions.push(this.filterName);
-            }
-            if (this.filterPhoneInput) {
-                conditions.push(this.filterPhone);
-            }
-            if (this.filterTypeInput) {
-                conditions.push(this.filterType);
-            }
-            
-            
-            if (conditions.length > 0) {
-                return this.tableData.filter((data) => {
-                    return conditions.every((condition) => {
-                        return condition(data);
+                let conditions = [];
+
+
+                if (this.filterNameInput) {
+                    conditions.push(this.filterName);
+                }
+                if (this.filterPhoneInput) {
+                    conditions.push(this.filterPhone);
+                }
+                if (this.filterTypeInput) {
+                    conditions.push(this.filterType);
+                }
+
+
+                if (conditions.length > 0) {
+                    return this.tableData.filter((data) => {
+                        return conditions.every((condition) => {
+                            return condition(data);
+                        })
                     })
-                })
-            } 
+                }
 
-            return this.tableData;
-        }
-    },
-    
-   
-   
+                return this.tableData;
+            }
+        },
+
+
+
     methods: {
       filterName(item) {
             return item.sup_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
@@ -429,14 +423,14 @@ export default {
         filterType(item) {
             return item.sup_type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
         },
-        
+
         save(){
-            
+
             try{
                 axios.post('/store/setup/supplier', this.fields)
-               
+
                 .then(response => {
-                      //  console.log(response.data);
+                    //    console.log(response.data);
                         if(response.data.type === 'success'){
                             this.filteredData.unshift(response.data.value)
                             this.fields={
@@ -446,7 +440,7 @@ export default {
                                 phone:"",
                                 email:""
                             };
-                            
+
                         }
                         $.notify(response.data.message, response.data.type);
                     })
@@ -455,73 +449,73 @@ export default {
             }
         },
 
-        // editBuyerAddress(data, k){
-        //     // console.log(data);
-        //     this.fieldsEdit.buyer = data.buyer.b_id
-        //     this.fieldsEdit.country = data.country.cnt_id;
-        //     this.fieldsEdit.address = data.address;
-        //     this.fieldsEdit.id = data.id;
-        //     this.fieldsEdit.index = k;
-        //     // $("#editModal").modal('show');
-        //     this.dialog = true;
-        // },
-        // update(){
-            
-        //     try{
-        //         axios.patch('/commercial/setup/buyer_address/'+this.fieldsEdit.id, this.fieldsEdit)
-               
-        //         .then(response => {
-        //                 // console.log(response.data);
-        //                 if(response.data.type === 'success'){
-        //                     var k = this.fieldsEdit.index;
-        //                     // console.log(this.filteredData[k]);
-        //                     this.filteredData[k].buyer.b_id = response.data.value[0].buyer.b_id;
-        //                     this.filteredData[k].buyer.b_name = response.data.value[0].buyer.b_name;
-        //                     this.filteredData[k].country.cnt_id = response.data.value[0].country.cnt_id;
-        //                     this.filteredData[k].country.cnt_name = response.data.value[0].country.cnt_name;
-        //                     this.filteredData[k].address = response.data.value[0].address;
-        //                     this.fieldsEdit={
-        //                         buyer:'',
-        //                         country:'',
-        //                         address:'',
-        //                         id:""
-        //                     };
-        //                     this.dialog = false;
-        //                 }
-                        
-        //                 $.notify(response.data.message, response.data.type);
-        //             })
-        //     } catch (e){
-        //         console.log(e)
-        //     }
-        // },
-        // deleteBuyerAddress(data, k){
+        editSupplier(data, k){
+            this.fieldsEdit.id = data.id;
+            this.fieldsEdit.name = data.sup_name;
+            this.fieldsEdit.address = data.sup_address;
+            this.fieldsEdit.sup_type = data.sup_type;
+            this.fieldsEdit.phone = data.phone;
+            this.fieldsEdit.email = data.email;
+            this.fieldsEdit.index = k;
+            this.dialog = true;
+        },
+        update(){
+            try{
+                axios.patch('/store/setup/supplier/'+this.fieldsEdit.id, this.fieldsEdit)
 
-        //     this.dialogDelete = true
-        //     this.fieldsEdit.id = data.id;
-        //     this.fieldsEdit.address = data.address;
-        //     this.fieldsEdit.index = k;
-        // },
-        
-        
-        // deleteConfirm(){
-        //     try{
-        //         axios.delete('/commercial/setup/buyer_address/'+this.fieldsEdit.id)
-               
-        //         .then(response => {
-        //                 if(response.data.type === 'success'){
-        //                     var k = this.fieldsEdit.index;
-        //                     this.filteredData.splice(k, 1);
-        //                      this.dialogDelete = false;
-        //                 }
-                        
-        //                 $.notify(response.data.message, response.data.type);
-        //             })
-        //     } catch (e){
-        //         console.log(e)
-        //     }
-        // }
-        
+                .then(response => {
+                        // console.log(response);
+                        if(response.data.type === 'success'){
+                            var k = this.fieldsEdit.index;
+                            // console.log(this.filteredData[k]);
+                            this.filteredData[k].sup_name = response.data.value.sup_name;
+                            this.filteredData[k].sup_address = response.data.value.sup_address;
+                            this.filteredData[k].phone = response.data.value.phone;
+                            this.filteredData[k].email = response.data.value.email;
+                            this.filteredData[k].sup_type = response.data.value.sup_type;
+                            this.fieldsEdit={
+                                id:"",
+                                name:"",
+                                address:"",
+                                sup_type:"",
+                                phone:"",
+                                email:""
+                            };
+                            this.dialog = false;
+                        }
+
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        deleteSupplier(data, k){
+            this.dialogDelete = true
+            this.fieldsEdit.id = data.id;
+            this.fieldsEdit.name = data.sup_name;
+            this.fieldsEdit.index = k;
+        },
+
+
+        deleteConfirm(){
+            try{
+                axios.delete('/store/setup/supplier/'+this.fieldsEdit.id)
+
+                .then(response => {
+                        if(response.data.type === 'success'){
+                            var k = this.fieldsEdit.index;
+                            this.filteredData.splice(k, 1);
+                             this.dialogDelete = false;
+                        }
+
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        }
+
     }
 };
 </script>

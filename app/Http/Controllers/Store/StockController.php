@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\Models\Store\Stock;
+use App\Models\Store\Stocks;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
@@ -15,7 +15,8 @@ class StockController extends Controller
      */
     public function index()
     {
-        return 'HI';
+        $stock_data = Stocks::with(['item','rack'])->orderBy('id', 'desc')->get();
+        return view('store.stock.list',compact('stock_data'));
     }
 
     /**

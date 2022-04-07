@@ -10,4 +10,5 @@ Vue.component('store-receive-create', require('./../components/Store/Receive/Cre
 Vue.component('store-issue-list', require('./../components/Store/StoreIssueList.vue').default);
 Vue.component('store-recieve', require('./../components/Store/StoreRecieve.vue').default);
 Vue.component('store-recieve-list', require('./../components/Store/StoreReceiveList.vue').default);
+Vue.component('store-stock-list', require('./../components/Store/StoreStockList.vue').default);
 

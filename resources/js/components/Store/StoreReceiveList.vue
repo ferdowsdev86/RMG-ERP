@@ -321,7 +321,7 @@ export default {
             tableData:[]
         };
     },
-    props: ['unit','suppplier','dbdata'],
+    props: ['dbdata'],
     mounted() {
         // console.log('hi');
     },
@@ -420,7 +420,7 @@ export default {
         
         deleteConfirm(){
             try{
-                axios.delete('/store/issue/'+this.itemDelete.id)
+                axios.delete('/store/receive/'+this.itemDelete.id)
                
                 .then(response => {
                         if(response.data.type === 'success'){

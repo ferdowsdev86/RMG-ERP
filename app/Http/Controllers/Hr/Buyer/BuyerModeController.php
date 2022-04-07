@@ -1018,7 +1018,7 @@ class BuyerModeController extends Controller
                 $ins[$w]['out_time']      = null;
                 $ins[$w]['ot_hour']       = 0;
                 $ins[$w]['remarks']       = $globalHoliday[$date]->title;
-
+                $ins[$w]['additional_flag'] = 0;
                 if(isset($synced[$w])){
                     if($synced[$w]->att_status == $ins[$w]['att_status'] && $synced[$w]->remarks == $ins[$w]['remarks']){
 
@@ -1063,6 +1063,7 @@ class BuyerModeController extends Controller
             $ins[$w]['out_time']      = null;
             $ins[$w]['ot_hour']       = 0;
             $ins[$w]['remarks']       = (isset($rosterComment[$w]) && $rosterComment[$w] != '')?$rosterComment[$w]:'Weekend'; // replace with comment
+            $ins[$w]['additional_flag'] = 0;
 
             if(isset($synced[$w])){
                 if($synced[$w]->att_status == $ins[$w]['att_status'] && $synced[$w]->remarks == $ins[$w]['remarks']){
@@ -1181,7 +1182,7 @@ class BuyerModeController extends Controller
                         // $ins[$w]['ot_hour'] = $this->calculateOt($start, $outpunch, $breaktime);
                     }                
                 }
-
+                $ins[$w]['additional_flag'] = 0;
                 // extra payment 
                 if($ins[$w]['in_time'] != null && $emplist[$w]->as_ot == 1){
                     if($festivalFlag == 1){
@@ -1199,6 +1200,7 @@ class BuyerModeController extends Controller
                     $ins[$w]['out_time']        = null;
                     $ins[$w]['ot_hour']         = null;
                     $ins[$w]['late_status']     = null;
+                    $ins[$w]['additional_flag'] = 0;
 
                 }
             }else if(isset($leave[$w])){
@@ -1207,6 +1209,7 @@ class BuyerModeController extends Controller
                 $ins[$w]['line_id']         = $emplist[$w]->as_line_id;
                 $ins[$w]['att_status']      = 'l';
                 $ins[$w]['remarks']         = $leave[$w]->leave_type;
+                $ins[$w]['additional_flag'] = 0;
 
             }else{
                 
@@ -1219,6 +1222,7 @@ class BuyerModeController extends Controller
                     $ins[$w]['line_id']         = $emplist[$w]->as_line_id;
                     $ins[$w]['att_status']      = 'h';
                     $ins[$w]['remarks']         = (isset($rosterComment[$w]) && $rosterComment[$w] != '')?$rosterComment[$w]:'Weekend'; 
+                    $ins[$w]['additional_flag'] = 0;
                 }else{
                     // make weekend if OT
                     if($ins[$w]['remarks'] == 'OT'){
@@ -1230,6 +1234,7 @@ class BuyerModeController extends Controller
                         $ins[$w]['line_id']         = $emplist[$w]->as_line_id;
                         $ins[$w]['att_status']      = 'h';
                         $ins[$w]['remarks']         = (isset($rosterComment[$w]) && $rosterComment[$w] != '')?$rosterComment[$w]:'Weekend'; 
+                        $ins[$w]['additional_flag'] = 0;
 
                     }else{
                         $ins[$w]['in_time']         = null;
@@ -1240,6 +1245,7 @@ class BuyerModeController extends Controller
                         $ins[$w]['hr_shift_code']   = $emplist[$w]->as_shift_id;
                         $ins[$w]['line_id']         = $emplist[$w]->as_line_id;
                         $ins[$w]['att_status']      = 'a';
+                        $ins[$w]['additional_flag'] = 0;
                     }
                 }
                 

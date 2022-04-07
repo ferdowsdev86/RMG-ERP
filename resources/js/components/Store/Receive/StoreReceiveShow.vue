@@ -97,8 +97,7 @@
                                                             <td>{{data.uom_name}}</td>
                                                             <td>{{data.qty}}</td>
                                                             <td>{{data.price}}</td>
-                                                            <td>{{data.qty * data.price}}</td>
-                                                            
+                                                            <td>{{data.qty * data.price}}</td>   
                                                         </tr>                                                   
                                                 </tbody>
                                             </table>

@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <store-sub-category :category="{{ json_encode($category) }}"/>
+        <store-sub-category :category="{{ json_encode($category) }}" :subcategory="{{ json_encode($subCategory) }}"/>
 
     </div>
 </div>

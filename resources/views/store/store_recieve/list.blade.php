@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <store-recieve-list :dbdata="{{ json_encode($recieve_data) }}" :unit="{{ json_encode($unit) }}" :supplier="{{ json_encode($supplier) }}"/>
+        <store-recieve-list :dbdata="{{ json_encode($recieve_data) }}" />
 
     </div>
 </div>

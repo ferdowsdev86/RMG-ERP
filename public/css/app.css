@@ -10968,7 +10968,7 @@ a.text-dark:focus {
 
 .custom-header {
   font-weight: bold !important;
-  color: #089bab;
+  color: rgb(8, 155, 171);
   padding: 0 !important;
 }
 
@@ -10987,11 +10987,11 @@ a.text-dark:focus {
 }
 
 .v-input--is-focused .v-input__slot {
-  color: #089bab !important;
+  color: rgb(8, 155, 171) !important;
 }
 
 .v-input--is-focused .v-input__slot .primary--text {
-  color: #089bab !important;
+  color: rgb(8, 155, 171) !important;
   font-size: 20px !important;
 }
 

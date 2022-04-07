@@ -3,6 +3,8 @@
 namespace App\Models\Store;
 
 use App\Models\Store\Stocks;
+use App\Models\Store\Setup\Item;
+use App\Models\Store\Setup\Rack;
 use Illuminate\Database\Eloquent\Model;
 
 class Stocks extends Model
@@ -21,4 +23,18 @@ class Stocks extends Model
             ->get()
             ->keyBy('item_id');
     }
+
+    public function item(){
+        return $this->belongsTo(Item::class,'item_id','id');
+    }
+
+    public function rack()
+    {
+        return $this->belongsTo(Rack::class,'rack_id','id');
+    }
+
+    // public function uom()
+    // {
+    //     return $this->belongsTo(Supplier::class, 'supplier_id', 'id');
+    // }
 }

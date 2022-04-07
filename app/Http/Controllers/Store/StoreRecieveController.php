@@ -158,7 +158,28 @@ class StoreRecieveController extends Controller
      */
     public function show($id)
     {
-        return $id;   
+        try {
+            $uom = uom_by_id();
+            $unit = unit_authorization_by_id();
+            $supplier = store_supplier_by_id();
+            $item = store_item_by_id();
+            $rack = store_rack_by_id();
+            $receive = StoreReceive::findOrFail($id);
+            $receive->unit_name = $unit[$receive->unit_id]['hr_unit_name']??'';
+            $receive->supplier_name = $supplier[$receive->supplier_id]['sup_name']??'';
+            $details = collect($receive->receiveDetails)->map(function($q) use ($uom,$item,$rack){
+                $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+                $q->item_name = $item[$q->item_id]->item_name??'';
+                $q->rack_name = $rack[$q->rack_id]['rack_name']??'';
+                return $q;
+            });
+
+            return view('store.store_recieve.show',compact('receive'));
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
+        
     }
 
     /**

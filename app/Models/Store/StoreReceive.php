@@ -24,4 +24,9 @@ class StoreReceive extends Model
     {
         return $this->belongsTo(Supplier::class, 'supplier_id', 'id');
     }
+
+    public function receiveDetails()
+    {
+        return $this->hasMany(ReceiveDetails::class, 'invoice_id', 'id');
+    }
 }

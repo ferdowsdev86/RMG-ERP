@@ -1,0 +1,159 @@
+<template>
+        <div class="row">
+            
+            <div class="col-sm-12">
+                <div class="panel">
+                <div class="panel-body">
+
+                    <div id="printExcell" class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="panel panel-info">
+                                        <div class="panel-heading">
+                                            <h4 class="text-center">
+                                                Store Receive Information
+                                            </h4>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <br>
+
+                            <div class="row">
+
+                                <div class="col-md-12">
+    
+                                    <div class="" style="border:1px solid #d9d9d9;border-radius:5px;">
+
+                                        <table class="table custom-font-table" width="50%" cellpadding="0"
+                                            cellspacing="0" border="0">
+                                            <tr>
+                                                <th>Challan No</th>
+                                                <td>{{tableData.challan_no}}</td>
+                                                <th>GRN NO</th>
+                                                <td>{{tableData.grn_no}}</td>
+                                                <th>Invoice No</th>
+                                                <td>{{tableData.invoice_no}}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Unit</th>
+                                                <td>{{tableData.unit_name}}</td>
+                                                <th>Supplier</th>
+                                                <td>{{tableData.supplier_name}}</td>
+                                                <th>Invoice Date</th>
+                                                <td>{{tableData.invoice_date}}</td>
+                                            </tr>
+                                        </table>
+
+                                    </div>
+
+
+                                </div> <!-- end col-md-9 -->
+
+                            </div>
+
+
+
+
+
+
+                        </div> <!-- end row -->
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+
+                            <!-- Basic Information -->
+                            <div class="panel panel-default printArea ">
+
+                                <div class="panel-collapse " style="">
+                                    <div class=" table-responsive">
+
+                                        <div id="" style="border-radius:5px; width: 100%;">
+                                            <table class="custom-font-table table table-bordered">
+                                                <thead>
+                                                    <tr>
+                                                        <th>SL No</th>
+                                                        <th>Item</th>
+                                                        <th>Rack Name</th>
+                                                        <th>UOM</th>
+                                                        <th>Quantity</th>
+                                                        <th>Price</th>
+                                                        <th>Value</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>                                                                                                                                                            
+                                                        <tr v-if="table_length < 1">
+                                                            <td colspan="7">
+                                                                <h4 class="text-center">No BOM
+                                                                    found for this style</h4>
+                                                            </td>
+                                                        </tr>                                                  
+                                                        <tr v-for="data in this.details" v-else>
+                                                            <td>{{details.indexOf(data)+1}}</td>
+                                                            <td>{{data.item_name}}</td>
+                                                            <td>{{data.rack_name}}</td>
+                                                            <td>{{data.uom_name}}</td>
+                                                            <td>{{data.qty}}</td>
+                                                            <td>{{data.price}}</td>
+                                                            <td>{{data.qty * data.price}}</td>
+                                                            
+                                                        </tr>                                                   
+                                                </tbody>
+                                            </table>
+                                        </div><!-- /.col -->
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Advance Information -->
+
+
+
+                        </div> <!-- END col md 12 -->
+
+
+                    </div><!-- end row -->
+
+                </div> <!-- panel body  -->
+            </div><!-- panel  -->
+
+                
+            </div>
+        </div><!-- /.page-content -->
+</template>
+
+<script>
+export default {
+    name: "StoreReceiveShow",
+    data() {
+        return {
+            table_length:'',
+            tableData:"",
+            details:[]
+        };
+    },
+    props: ['dbdata'],
+    mounted() {
+        // console.log(this.dbdata);
+    },
+    created() {
+            this.tableData = this.dbdata;
+            this.table_length = this.tableData.receive_details.length;
+            this.details = this.tableData.receive_details;
+            console.log(this.details)
+        },
+    computed: {
+        
+        
+    },
+    methods: {
+        
+       
+       
+
+    }
+};
+</script>

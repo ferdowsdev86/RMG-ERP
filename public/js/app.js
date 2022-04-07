@@ -16585,29 +16585,12 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreStockList",
   data: function data() {
     return {
-      filterUnitInput: '',
-      filterSupplierInput: '',
-      filterInvoiceInput: '',
+      filterItemInput: '',
+      filterRackInput: '',
       dialogDelete: false,
       // dialog: false,
       itemDelete: {
@@ -16619,21 +16602,21 @@ __webpack_require__.r(__webpack_exports__);
         align: 'center',
         sortable: false,
         value: 'index',
-        width: '3%',
+        width: '5%',
         divider: true,
         "class": 'custom-header'
       }, {
         text: 'Item',
         value: 'item.item_name',
         align: 'center',
-        width: '20%',
+        width: '15%',
         filterable: true,
         divider: true
       }, {
         text: 'Rack',
         value: 'rack.rack_name',
         align: 'center',
-        width: '15%',
+        width: '10%',
         filterable: true,
         divider: true
       }, {
@@ -16665,19 +16648,19 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: 'Stock Value',
-        value: 'challan_date',
+        value: 'stock_value',
         align: 'center',
         width: '10%',
         divider: true
       }, {
         text: 'Loan Value',
-        value: 'challan_date',
+        value: 'loan_value',
         align: 'center',
         width: '10%',
         divider: true
       }, {
         text: 'Total Value',
-        value: 'challan_date',
+        value: 'total_value',
         align: 'center',
         width: '10%',
         divider: true
@@ -16690,23 +16673,18 @@ __webpack_require__.r(__webpack_exports__);
   mounted: function mounted() {// console.log(this.dbdata);
   },
   created: function created() {
-    this.tableData = this.dbdata;
-    console.log(this.tableData);
+    this.tableData = this.dbdata; // console.log(this.tableData);
   },
   computed: {
     filteredData: function filteredData() {
       var conditions = [];
 
-      if (this.filterUnitInput) {
-        conditions.push(this.filterUnit);
+      if (this.filterItemInput) {
+        conditions.push(this.filterItem);
       }
 
-      if (this.filterSupplierInput) {
-        conditions.push(this.filterSupplier);
-      }
-
-      if (this.filterInvoiceInput) {
-        conditions.push(this.filterInvoice);
+      if (this.filterRackInput) {
+        conditions.push(this.filterRack);
       }
 
       if (conditions.length > 0) {
@@ -16721,14 +16699,11 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    filterUnit: function filterUnit(item) {
-      return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
+    filterItem: function filterItem(item) {
+      return item.item.item_name.toLowerCase().includes(this.filterItemInput.toLowerCase());
     },
-    filterSupplier: function filterSupplier(item) {
-      return item.supplier.sup_name.toLowerCase().includes(this.filterSupplierInput.toLowerCase());
-    },
-    filterInvoice: function filterInvoice(item) {
-      return item.invoice_no.toLowerCase().includes(this.filterInvoiceInput.toLowerCase());
+    filterRack: function filterRack(item) {
+      return item.rack.rack_name.toLowerCase().includes(this.filterRackInput.toLowerCase());
     },
     // editBuyerAddress(data, k){
     //     // console.log(data);
@@ -16770,8 +16745,7 @@ __webpack_require__.r(__webpack_exports__);
     deleteIssue: function deleteIssue(data, k) {
       this.dialogDelete = true;
       this.itemDelete.id = data.id;
-      this.itemDelete.index = k;
-      console.log(this.itemDelete.id);
+      this.itemDelete.index = k; // console.log(this.itemDelete.id)
     },
     deleteConfirm: function deleteConfirm() {
       var _this = this;
@@ -118367,7 +118341,51 @@ var render = function () {
                                 },
                                 scopedSlots: _vm._u([
                                   {
-                                    key: "header.unit.hr_unit_name",
+                                    key: "item.stock_value",
+                                    fn: function (ref) {
+                                      var item = ref.item
+                                      return [
+                                        _vm._v(
+                                          "\n                                                    " +
+                                            _vm._s(
+                                              item.total_qty * item.price
+                                            ) +
+                                            "\n                                                "
+                                        ),
+                                      ]
+                                    },
+                                  },
+                                  {
+                                    key: "item.loan_value",
+                                    fn: function (ref) {
+                                      var item = ref.item
+                                      return [
+                                        _vm._v(
+                                          "\n                                                    " +
+                                            _vm._s(item.loan_qty * item.price) +
+                                            "\n                                                "
+                                        ),
+                                      ]
+                                    },
+                                  },
+                                  {
+                                    key: "item.total_value",
+                                    fn: function (ref) {
+                                      var item = ref.item
+                                      return [
+                                        _vm._v(
+                                          "\n                                                    " +
+                                            _vm._s(
+                                              item.total_qty * item.price +
+                                                item.loan_qty * item.price
+                                            ) +
+                                            "\n                                                "
+                                        ),
+                                      ]
+                                    },
+                                  },
+                                  {
+                                    key: "header.item.item_name",
                                     fn: function (ref) {
                                       var header = ref.header
                                       return [
@@ -118413,7 +118431,7 @@ var render = function () {
                                                               attrs: {
                                                                 small: "",
                                                                 color:
-                                                                  _vm.filterUnitInput
+                                                                  _vm.filterItemInput
                                                                     ? "#089bab"
                                                                     : "",
                                                               },
@@ -118455,12 +118473,12 @@ var render = function () {
                                                       "Enter the search term",
                                                   },
                                                   model: {
-                                                    value: _vm.filterUnitInput,
+                                                    value: _vm.filterItemInput,
                                                     callback: function ($$v) {
-                                                      _vm.filterUnitInput = $$v
+                                                      _vm.filterItemInput = $$v
                                                     },
                                                     expression:
-                                                      "filterUnitInput",
+                                                      "filterItemInput",
                                                   },
                                                 }),
                                                 _vm._v(" "),
@@ -118475,7 +118493,7 @@ var render = function () {
                                                     },
                                                     on: {
                                                       click: function ($event) {
-                                                        _vm.filterUnitInput = ""
+                                                        _vm.filterItemInput = ""
                                                       },
                                                     },
                                                   },
@@ -118490,7 +118508,7 @@ var render = function () {
                                     },
                                   },
                                   {
-                                    key: "header.supplier.sup_name",
+                                    key: "header.rack.rack_name",
                                     fn: function (ref) {
                                       var header = ref.header
                                       return [
@@ -118536,7 +118554,7 @@ var render = function () {
                                                               attrs: {
                                                                 small: "",
                                                                 color:
-                                                                  _vm.filterSupplierInput
+                                                                  _vm.filterRackInput
                                                                     ? "#089bab"
                                                                     : "",
                                                               },
@@ -118578,14 +118596,12 @@ var render = function () {
                                                       "Enter the search term",
                                                   },
                                                   model: {
-                                                    value:
-                                                      _vm.filterSupplierInput,
+                                                    value: _vm.filterRackInput,
                                                     callback: function ($$v) {
-                                                      _vm.filterSupplierInput =
-                                                        $$v
+                                                      _vm.filterRackInput = $$v
                                                     },
                                                     expression:
-                                                      "filterSupplierInput",
+                                                      "filterRackInput",
                                                   },
                                                 }),
                                                 _vm._v(" "),
@@ -118600,134 +118616,7 @@ var render = function () {
                                                     },
                                                     on: {
                                                       click: function ($event) {
-                                                        _vm.filterSupplierInput =
-                                                          ""
-                                                      },
-                                                    },
-                                                  },
-                                                  [_vm._v("Clean")]
-                                                ),
-                                              ],
-                                              1
-                                            ),
-                                          ]
-                                        ),
-                                      ]
-                                    },
-                                  },
-                                  {
-                                    key: "header.invoice_no",
-                                    fn: function (ref) {
-                                      var header = ref.header
-                                      return [
-                                        _vm._v(
-                                          "\n                                                    " +
-                                            _vm._s(header.text) +
-                                            "\n                                                    "
-                                        ),
-                                        _c(
-                                          "v-menu",
-                                          {
-                                            attrs: {
-                                              "offset-y": "",
-                                              "close-on-content-click": false,
-                                            },
-                                            scopedSlots: _vm._u(
-                                              [
-                                                {
-                                                  key: "activator",
-                                                  fn: function (ref) {
-                                                    var on = ref.on
-                                                    var attrs = ref.attrs
-                                                    return [
-                                                      _c(
-                                                        "v-btn",
-                                                        _vm._g(
-                                                          _vm._b(
-                                                            {
-                                                              attrs: {
-                                                                icon: "",
-                                                              },
-                                                            },
-                                                            "v-btn",
-                                                            attrs,
-                                                            false
-                                                          ),
-                                                          on
-                                                        ),
-                                                        [
-                                                          _c(
-                                                            "v-icon",
-                                                            {
-                                                              attrs: {
-                                                                small: "",
-                                                                color:
-                                                                  _vm.filterInvoiceInput
-                                                                    ? "#089bab"
-                                                                    : "",
-                                                              },
-                                                            },
-                                                            [
-                                                              _vm._v(
-                                                                "\n                                                            mdi-filter\n                                                        "
-                                                              ),
-                                                            ]
-                                                          ),
-                                                        ],
-                                                        1
-                                                      ),
-                                                    ]
-                                                  },
-                                                },
-                                              ],
-                                              null,
-                                              true
-                                            ),
-                                          },
-                                          [
-                                            _vm._v(" "),
-                                            _c(
-                                              "div",
-                                              {
-                                                staticStyle: {
-                                                  "background-color": "white",
-                                                  width: "200px",
-                                                },
-                                              },
-                                              [
-                                                _c("v-text-field", {
-                                                  staticClass: "pa-4",
-                                                  attrs: {
-                                                    autofocus: "",
-                                                    type: "text",
-                                                    label:
-                                                      "Enter the search term",
-                                                  },
-                                                  model: {
-                                                    value:
-                                                      _vm.filterInvoiceInput,
-                                                    callback: function ($$v) {
-                                                      _vm.filterInvoiceInput =
-                                                        $$v
-                                                    },
-                                                    expression:
-                                                      "filterInvoiceInput",
-                                                  },
-                                                }),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "v-btn",
-                                                  {
-                                                    staticClass: "ml-2 mb-2",
-                                                    attrs: {
-                                                      small: "",
-                                                      text: "",
-                                                      color: "primary",
-                                                    },
-                                                    on: {
-                                                      click: function ($event) {
-                                                        _vm.filterInvoiceInput =
-                                                          ""
+                                                        _vm.filterRackInput = ""
                                                       },
                                                     },
                                                   },

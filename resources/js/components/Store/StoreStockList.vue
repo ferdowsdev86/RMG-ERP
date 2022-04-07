@@ -30,26 +30,37 @@
                                                         class="elevation-2"
                                                         >
 
-                                                        <template v-slot:header.unit.hr_unit_name="{ header }">
+                                                        <template v-slot:item.stock_value="{ item }">
+                                                            {{ item.total_qty * item.price}}
+                                                        </template>
+                                                        <template v-slot:item.loan_value="{ item }">
+                                                            {{ item.loan_qty * item.price}}
+                                                        </template>
+
+                                                        <template v-slot:item.total_value="{ item }">
+                                                            {{ (item.total_qty * item.price) + (item.loan_qty * item.price)}}
+                                                        </template>
+
+                                                        <template v-slot:header.item.item_name="{ header }">
                                                             {{ header.text }}
                                                             <v-menu offset-y :close-on-content-click="false">
                                                             <template v-slot:activator="{ on, attrs }">
                                                                 <v-btn icon v-bind="attrs" v-on="on">
-                                                                <v-icon small :color="filterUnitInput ? '#089bab' : ''">
+                                                                <v-icon small :color="filterItemInput ? '#089bab' : ''">
                                                                     mdi-filter
                                                                 </v-icon>
                                                                 </v-btn>
                                                             </template>
                                                             <div style="background-color: white; width: 280px">
                                                                 <v-text-field
-                                                                v-model="filterUnitInput"
+                                                                v-model="filterItemInput"
                                                                 autofocus
                                                                 class="pa-4"
                                                                 type="text"
                                                                 label="Enter the search term"
                                                                 ></v-text-field>
                                                                 <v-btn
-                                                                @click="filterUnitInput = ''"
+                                                                @click="filterItemInput = ''"
                                                                 small
                                                                 text
                                                                 color="primary"
@@ -59,26 +70,26 @@
                                                             </v-menu>
                                                         </template>
 
-                                                        <template v-slot:header.supplier.sup_name="{ header }">
+                                                        <template v-slot:header.rack.rack_name="{ header }">
                                                             {{ header.text }}
                                                             <v-menu offset-y :close-on-content-click="false">
                                                             <template v-slot:activator="{ on, attrs }">
                                                                 <v-btn icon v-bind="attrs" v-on="on">
-                                                                <v-icon small :color="filterSupplierInput ? '#089bab' : ''">
+                                                                <v-icon small :color="filterRackInput ? '#089bab' : ''">
                                                                     mdi-filter
                                                                 </v-icon>
                                                                 </v-btn>
                                                             </template>
                                                             <div style="background-color: white; width: 280px">
                                                                 <v-text-field
-                                                                v-model="filterSupplierInput"
+                                                                v-model="filterRackInput"
                                                                 autofocus
                                                                 class="pa-4"
                                                                 type="text"
                                                                 label="Enter the search term"
                                                                 ></v-text-field>
                                                                 <v-btn
-                                                                @click="filterSupplierInput = ''"
+                                                                @click="filterRackInput = ''"
                                                                 small
                                                                 text
                                                                 color="primary"
@@ -87,34 +98,7 @@
                                                             </div>
                                                             </v-menu>
                                                         </template>
-                                                        <template v-slot:header.invoice_no="{ header }">
-                                                            {{ header.text }}
-                                                            <v-menu offset-y :close-on-content-click="false">
-                                                            <template v-slot:activator="{ on, attrs }">
-                                                                <v-btn icon v-bind="attrs" v-on="on">
-                                                                <v-icon small :color="filterInvoiceInput ? '#089bab' : ''">
-                                                                    mdi-filter
-                                                                </v-icon>
-                                                                </v-btn>
-                                                            </template>
-                                                            <div style="background-color: white; width: 200px">
-                                                                <v-text-field
-                                                                v-model="filterInvoiceInput"
-                                                                autofocus
-                                                                class="pa-4"
-                                                                type="text"
-                                                                label="Enter the search term"
-                                                                ></v-text-field>
-                                                                <v-btn
-                                                                @click="filterInvoiceInput = ''"
-                                                                small
-                                                                text
-                                                                color="primary"
-                                                                class="ml-2 mb-2"
-                                                                >Clean</v-btn>
-                                                            </div>
-                                                            </v-menu>
-                                                        </template>
+                                                        
                                                         <template #item.index="{ item }">
                                                             {{ tableData.indexOf(item) +1 }}
                                                         </template>
@@ -285,9 +269,8 @@ export default {
     name: "StoreStockList",
     data() {
         return {
-            filterUnitInput: '',
-            filterSupplierInput: '',
-            filterInvoiceInput: '',
+            filterItemInput: '',
+            filterRackInput: '',
             dialogDelete: false,
             // dialog: false,
             itemDelete:{
@@ -300,20 +283,20 @@ export default {
                     align: 'center',
                     sortable: false,
                     value: 'index',
-                    width: '3%',
+                    width: '5%',
                     divider: true,
                     class: 'custom-header'
 
                 },
-                { text: 'Item', value: 'item.item_name', align: 'center', width: '20%',filterable: true ,divider: true},
-                { text: 'Rack', value: 'rack.rack_name', align: 'center', width: '15%',filterable: true ,divider: true},
+                { text: 'Item', value: 'item.item_name', align: 'center', width: '15%',filterable: true ,divider: true},
+                { text: 'Rack', value: 'rack.rack_name', align: 'center', width: '10%',filterable: true ,divider: true},
                 { text: 'Uom', value: 'uom_id', align: 'center', width: '10%',filterable: true ,divider: true},
                 { text: 'Total Qty', value: 'total_qty', align: 'center', width: '10%',filterable: true ,divider: true},
                 { text: 'Loan Qty', value: 'loan_qty', align: 'center', width: '10%',filterable: true ,divider: true},
                 { text: 'Unit Price', value: 'price', align: 'center', width: '10%',divider: true},
-                { text: 'Stock Value', value: 'challan_date', align: 'center', width: '10%' ,divider: true},
-                { text: 'Loan Value', value: 'challan_date', align: 'center', width: '10%' ,divider: true},
-                { text: 'Total Value', value: 'challan_date', align: 'center', width: '10%' ,divider: true},
+                { text: 'Stock Value', value: 'stock_value', align: 'center', width: '10%' ,divider: true},
+                { text: 'Loan Value', value: 'loan_value', align: 'center', width: '10%' ,divider: true},
+                { text: 'Total Value', value: 'total_value', align: 'center', width: '10%' ,divider: true},
                 // { text: 'Actions', value: 'actions',width: '5%',align: 'center', sortable: false ,divider: true},
                 
                 
@@ -328,7 +311,7 @@ export default {
     },
     created() {
             this.tableData = this.dbdata;
-            console.log(this.tableData);
+            // console.log(this.tableData);
         },
     computed: {
         filteredData() {
@@ -336,15 +319,13 @@ export default {
             let conditions = [];
             
             
-            if (this.filterUnitInput) {
-                conditions.push(this.filterUnit);
+            if (this.filterItemInput) {
+                conditions.push(this.filterItem);
             }
-            if (this.filterSupplierInput) {
-                conditions.push(this.filterSupplier);
+            if (this.filterRackInput) {
+                conditions.push(this.filterRack);
             }
-            if (this.filterInvoiceInput) {
-                conditions.push(this.filterInvoice);
-            }
+
             
             
             if (conditions.length > 0) {
@@ -359,14 +340,11 @@ export default {
         }
     },
     methods: {
-        filterUnit(item) {
-            return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
+        filterItem(item) {
+            return item.item.item_name.toLowerCase().includes(this.filterItemInput.toLowerCase());
         },
-        filterSupplier(item) {
-            return item.supplier.sup_name.toLowerCase().includes(this.filterSupplierInput.toLowerCase());
-        },
-        filterInvoice(item) {
-            return item.invoice_no.toLowerCase().includes(this.filterInvoiceInput.toLowerCase());
+        filterRack(item) {
+            return item.rack.rack_name.toLowerCase().includes(this.filterRackInput.toLowerCase());
         },
        
         // editBuyerAddress(data, k){
@@ -414,7 +392,7 @@ export default {
             this.dialogDelete = true
             this.itemDelete.id = data.id;
             this.itemDelete.index = k;
-            console.log(this.itemDelete.id)
+            // console.log(this.itemDelete.id)
         },
         
         

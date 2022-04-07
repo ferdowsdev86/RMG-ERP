@@ -6,6 +6,7 @@ Vue.component('store-rack', require('./../components/Store/Setup/Rack.vue').defa
 Vue.component('store-issue', require('./../components/Store/StoreIssue.vue').default);
 
 Vue.component('store-receive-create', require('./../components/Store/Receive/Create.vue').default);
+Vue.component('store-issue-create', require('./../components/Store/Issue/Create.vue').default);
 
 Vue.component('store-issue-list', require('./../components/Store/StoreIssueList.vue').default);
 Vue.component('store-recieve', require('./../components/Store/StoreRecieve.vue').default);

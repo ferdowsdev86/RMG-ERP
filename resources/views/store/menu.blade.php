@@ -36,8 +36,7 @@ $segment4 = request()->segment(4);
 
         @if(auth()->user()->canany(['Store Issue']) || $user->hasRole('Super Admin'))
         <li class="menu-level @if($segment2 == 'issue') active @endif">
-            <a href="#store_issue" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
-                    class="las la-tshirt"></i><span>Issue</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <a href="#store_issue" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-share-square"></i><span>Issue</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="store_issue" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if($user->can('Store Issue' ) || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'issue' && $segment3 == 'create') active @endif"><a href="{{ url('store/issue/create') }}"><i
@@ -57,7 +56,10 @@ $segment4 = request()->segment(4);
             <a href="{{url('store/stock')}}" class="iq-waves-effect"><i class="las la-list-ol"></i><span>Stock</span></a>
         </li>
         @endif
-
+        <li class="{{ $segment2 == ''?'active':'' }}">
+            <a href="{{ url('/store/barcode') }}" class="iq-waves-effect"><i class="las la-barcode"></i><span> Barcode
+                </span></a>
+        </li>
         @if(auth()->user()->canany(['Store Setup']) || $user->hasRole('Super Admin'))
         <li class="menu-level @if($segment2 == 'setup') active @endif">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i

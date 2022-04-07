@@ -65,9 +65,10 @@ class StoreRecieveController extends Controller
             return $result;
         }
         $input = $request->all();
+        
         // check item
-        $totalItem = count($input['item_id']);
-        if(count($input['item_id']) == 0){
+        $totalItem = count($input['item_details']);
+        if($input['item_details'][0]['item_id'] == ''){
             $result['message'][] = 'No Item Choose!';
             return $result;
         }
@@ -85,32 +86,35 @@ class StoreRecieveController extends Controller
             $stockInsert = [];
             $stockUpdate = [];
             for ($i=0; $i < $totalItem; $i++) {
-                $itemId = $input['item_id'][$i];
-                $itemData = [
-                    'item_id' => $input['item_id'][$i],
-                    'uom_id' => $input['uom'][$i],
-                    'rack_id' => $input['rack'][$i],
-                    'price' => $input['price'][$i]
-                ];
-
-                // stock
-                $stockData = $itemData;
-                $stockData['total_qty'] = $input['qty'][$i] + $input['stock_qty'][$i];
-                if(isset($getStock[$itemId])){
-                    $stockUpdate[] = [
-                        'data' => $stockData,
-                        'keyval' => $getStock[$itemId]->id
+                $singleItem = $input['item_details'][$i];
+                if($singleItem['item_id'] != ''){
+                    $itemId = $singleItem['item_id'];
+                    $itemData = [
+                        'item_id' => $singleItem['item_id'],
+                        'uom_id' => $singleItem['uom_id'],
+                        'rack_id' => $singleItem['rack_id'],
+                        'price' => $singleItem['price']
                     ];
-                }else{
-                    $stockInsert[] = $stockData;
-                }
 
-                // receive details
-                $receiveData = $itemData;
-                $receiveData['qty'] = $input['qty'][$i];
-                $receiveData['stock_qty'] = $input['stock_qty'][$i];
-                $receiveData['invoice_id'] = $receiveId;
-                $receiveItem[] = $receiveData;
+                    // stock
+                    $stockData = $itemData;
+                    $stockData['total_qty'] = $singleItem['qty'] + $singleItem['stock_qty'];
+                    if(isset($getStock[$itemId])){
+                        $stockUpdate[] = [
+                            'data' => $stockData,
+                            'keyval' => $getStock[$itemId]->id
+                        ];
+                    }else{
+                        $stockInsert[] = $stockData;
+                    }
+
+                    // receive details
+                    $receiveData = $itemData;
+                    $receiveData['qty'] = $singleItem['qty'];
+                    $receiveData['stock_qty'] = $singleItem['stock_qty'];
+                    $receiveData['invoice_id'] = $receiveId;
+                    $receiveItem[] = $receiveData;
+                }
             }
 
             // create receive item
@@ -169,7 +173,7 @@ class StoreRecieveController extends Controller
      * @param  \App\Models\Store\StoreReceive  $StoreReceive
      * @return \Illuminate\Http\Response
      */
-    public function edit(StoreReceive $StoreReceive)
+    public function edit($id)
     {
         //
     }
@@ -181,7 +185,7 @@ class StoreRecieveController extends Controller
      * @param  \App\Models\Store\StoreReceive  $StoreReceive
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, StoreReceive $StoreReceive)
+    public function update(Request $request, $id)
     {
         //
     }
@@ -192,14 +196,15 @@ class StoreRecieveController extends Controller
      * @param  \App\Models\Store\StoreReceive  $StoreReceive
      * @return \Illuminate\Http\Response
      */
-    public function destroy(StoreReceive $StoreReceive,$id)
+    public function destroy($id)
     {   
-
         //stock will be also deleted
         $data['type'] = 'error';
         try {
-            $store_receive = StoreReceive::findOrFail($id);
-            $store_receive->delete();
+            // details 
+            $receive = StoreReceive::findOrFail($id);
+            dd($receive);
+            $receive->delete();
             $data['type'] = 'success';
             $data['message']= 'Successfully Deleted';
             return response($data);
@@ -250,13 +255,16 @@ class StoreRecieveController extends Controller
                 $itemIds = array_keys($getItem->toArray());
                 $getStock = Stocks::getItemIdWiseStocksList($itemIds);
                 $getItem = collect($getItem)->map(function($q) use ($getStock){
+                    $rackId = isset($getStock[$q->id]['rack_id'])?(int)$getStock[$q->id]['rack_id']:'';
                     $p = (object)[];
                     $p->item_id = $q->id;
                     $p->item_name = $q->item_name;
-                    $p->rack_id = (int)$getStock[$q->id]['rack_id']??'';
+                    $p->rack_id = $rackId;
                     $p->uom_id = $getStock[$q->id]['uom_id']??'';
                     $p->stock_qty = $getStock[$q->id]['total_qty']??0;
                     $p->price = $getStock[$q->id]['price']??0;
+                    $p->qty = 0;
+                    $p->value = 0;
                     return $p;
                 });
             }

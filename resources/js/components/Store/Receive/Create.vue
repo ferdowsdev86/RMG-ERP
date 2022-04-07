@@ -87,9 +87,10 @@
                                 <td>{{k+1}}</td>
                                 <td>
                                     <vue-autosuggest
-                                        v-model="fields.item[k]"
+                                        v-model="item.item_name"
                                         :suggestions="filteredOptionsItem"
-                                        @input="onItemChange(k)"
+                                        @focus="itemFocus(k)"
+                                        @input="onItemChange(item, k)"
                                         @selected="getItemSelected"
                                         :get-suggestion-value="getItemValue"
                                         :input-props="{id:'autosuggest__input', placeholder:'Item Name', class:'form-control', autofocus:'autofocus'}">
@@ -97,10 +98,10 @@
                                           <div style="{ display: 'flex', color: 'navyblue'}">{{suggestion.item.item_name}}</div>
                                         </div>
                                     </vue-autosuggest>
-                                    <input type="hidden" v-model="fields.item_id[k]">
+                                    <input type="hidden" v-model="item.item_name">
                                 </td>
                                 <td>
-                                    <v-select v-model="fields.rack[k]" :options="attributes.rack" label="rack_name" :reduce="rack_name=>rack_name.id" placeholder="Choose..." >
+                                    <v-select v-model="item.rack_id" :options="attributes.rack" label="rack_name" :reduce="rack_name=>rack_name.id" placeholder="Choose..." >
                                         <template slot="option.id" slot-scope="option">
                                           <div style="display: flex; align-items: baseline">
                                             <p>{{ option.rack_name }}</p>
@@ -109,7 +110,7 @@
                                     </v-select>
                                 </td>
                                 <td>
-                                    <v-select v-model="fields.uom[k]" :options="attributes.uom" label="measurement_name" :reduce="measurement_name=>measurement_name.id" placeholder="Choose..." >
+                                    <v-select v-model="item.uom_id" :options="attributes.uom" label="measurement_name" :reduce="measurement_name=>measurement_name.id" placeholder="Choose..." >
                                         <template slot="option.id" slot-scope="option">
                                           <div style="display: flex; align-items: baseline">
                                             <p>{{ option.measurement_name }}</p>
@@ -117,10 +118,10 @@
                                         </template>
                                     </v-select>
                                 </td>
-                                <td><input type="number" class="form-control" v-model="fields.stock_qty[k]" readonly></td>
-                                <td><input type="number" class="form-control" v-model="fields.qty[k]" :ref="'qty-'+k" @input="calculateValue(k)"></td>
-                                <td><input type="number" class="form-control" v-model="fields.price[k]" @input="calculateValue(k)"></td>
-                                <td><input type="number" class="form-control" v-model="fields.value[k]" readonly disabled></td>
+                                <td><input type="number" class="form-control" v-model="item.stock_qty" readonly></td>
+                                <td><input type="number" class="form-control" v-model="item.qty" :ref="'qty-'+k" @input="calculateValue(k)" min="0"></td>
+                                <td><input type="number" class="form-control" v-model="item.price" @input="calculateValue(k)"></td>
+                                <td><input type="number" class="form-control" v-model="item.value" readonly disabled></td>
                             </tr>
                         </tbody>
                     </table>
@@ -184,24 +185,17 @@ export default {
                 unit_id: '',
                 sup_name: '',
                 supplier_id: '',
-                item: [],
-                item_id: [],
-                rack: [],
-                uom: [],
-                stock_qty: [],
-                qty: [],
-                price: [],
-                value: [],
                 sub_total: 0,
                 discount_amount: 0,
                 paid_amount: 0,
                 due_amount: 0,
             },
             items: [{
-                name: '',
+                item_name: '',
+                item_id: '',
                 description: '',
-                rack_no: "",
-                uom: "",
+                rack_id: "",
+                uom_id: "",
                 stock_qty:"",
                 qty:"0",
                 price:"0",
@@ -209,6 +203,7 @@ export default {
             }],
             getSupplier: [],
             getItems: [],
+            selectedKey: ''
         };
     },
     props: ['attributes'],
@@ -231,9 +226,6 @@ export default {
             }
           ];
         }
-    },
-    created() {
-
     },
     
     methods: {
@@ -261,43 +253,44 @@ export default {
             return suggestion.item.sup_name;
         },
         getItemValue(suggestion) {
-            return suggestion.item.item_name;
-        },
-        getItemSelected(suggestion, k) {
-            this.fields.item[k] = suggestion.item.item_name;
-            this.fields.item_id[k] = suggestion.item.item_id;
-            this.fields.rack[k] = suggestion.item.rack_id;
-            this.fields.uom[k] = suggestion.item.uom_id;
-            this.fields.stock_qty[k] = suggestion.item.stock_qty;
-            this.fields.price[k] = suggestion.item.price;
-            this.fields.value[k] = 0;
-            this.fields.qty[k] = 0;
-            let refqty = 'qty-'+k;
+            let k = this.selectedKey;
+            this.items[k] = suggestion.item;
             this.addRow();
             this.calculateTotal();
+            return suggestion.item.item_name;
+
         },
-        reloadItem(){
-            console.log('hi')
+        getItemSelected(suggestion, k) {
+            
         },
         onSelected(data) {
             this.$refs.challanno.focus();
             this.$refs.challanno.select(); 
         },
+        itemFocus(k){
+            this.selectedKey = k;
+        },
         calculateValue(k){
-            let qty = this.fields.qty[k];
-            let price = this.fields.price[k];
-            this.fields.value[k] = price * qty;
+            let qty = this.items[k].qty;
+            if(qty < 0){
+                $.notify('Quantity not less then 0', 'error');
+                this.items[k].qty = 0;
+                qty = this.items[k].qty;
+            }
+            let price = this.items[k].price;
+            this.items[k].value = price * qty;
             this.calculateTotal();
         },
         calculateTotal(){
             let subTotal = 0;
-            
-            $.each(this.fields.value, function(index, val){
-                subTotal += val;
+            $.each(this.items, function(index, val){
+                if(val.value !== ''){
+                    subTotal += val.value;
+                }
             });
 
-            let discount = this.fields.discount_amount;
             this.fields.sub_total = subTotal;
+            let discount = this.fields.discount_amount;
             this.fields.paid_amount = subTotal - discount;
             this.calculateDue()
         },
@@ -315,6 +308,7 @@ export default {
         },
         saveInvoice(){
             $('.app-loader').show();
+            this.fields.item_details = this.items;
             axios.post(this.url+'/store/receive', this.fields)
             .then(response => {
                 $('.app-loader').hide();
@@ -335,27 +329,32 @@ export default {
             })
         },
         addRow() {
-            this.items.push({
-                name: '',
-                description: '',
-                rack_no: "",
-                uom: "",
-                stock_qty:"",
-                qty:"0",
-                price:"",
-                value:""
-            });
+            let k = this.items.length-1;
+            if(this.items[k].item_id !== ''){
+                this.items.push({
+                    item_name: '',
+                    item_id: '',
+                    description: '',
+                    rack_id: "",
+                    uom_id: "",
+                    stock_qty:"",
+                    qty:"0",
+                    price:"",
+                    value:""
+                });
+            }
         },
         removeRow(index, store_recieve) {
             var idx = this.items.indexOf(store_recieve);
             if (idx > -1) {
                 this.items.splice(idx, 1);
             }
+            this.calculateTotal()
         },
-        onItemChange(k){
-            if(this.fields.item[k].length > 0 && this.fields.item[k] !== ' '){
+        onItemChange(item, k){
+            if(item.item_name.length > 0 && item.item_name !== ' '){
                 axios.get(this.url+'/store/item-autocomplete', {
-                    params: {name: this.fields.item[k]}
+                    params: {name: item.item_name}
                 })
                 .then(response => {
                     // console.log(response.data)

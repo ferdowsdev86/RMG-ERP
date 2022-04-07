@@ -9,7 +9,7 @@ class StoreIssue extends Model
 {
 	protected $table = 'mbm_store.issue';
 	protected $primaryKey = 'id';
-    protected $fillable = ['unit_id','department_id','issue_no','issue_date'];
+    protected $fillable = ['unit_id','department_id','issue_no','issue_date', 'remarks'];
 
     protected $dates = [
         'created_at', 'updated_at'

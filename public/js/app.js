@@ -17439,19 +17439,100 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreReceiveShow",
   data: function data() {
     return {
       fields: {
         total: 0,
-        isHidden: false
+        isHidden: true
       },
-      table_length: '',
+      table_length: "",
       tableData: ""
     };
   },
-  props: ['dbdata'],
+  props: ["dbdata"],
   mounted: function mounted() {// console.log(this.dbdata);
   },
   created: function created() {
@@ -17460,14 +17541,18 @@ __webpack_require__.r(__webpack_exports__);
     this.items = this.tableData.details;
     var total = 0;
     $.each(this.items, function (index, val) {
-      if (val.value !== '') {
+      if (val.value !== "") {
         total += val.qty * val.price;
       }
     });
     this.fields.total = total;
   },
   computed: {},
-  methods: {}
+  methods: {
+    printBarcode: function printBarcode() {
+      var prtContent = document.getElementById("printBarcode");
+    }
+  }
 });
 
 /***/ }),
@@ -20438,45 +20523,45 @@ __webpack_require__.r(__webpack_exports__);
         text: 'Invoice',
         value: 'invoice_no',
         align: 'center',
-        width: '10%',
+        width: '8%',
         filterable: true,
         divider: true
       }, {
         text: 'Challan',
         value: 'challan_no',
         align: 'center',
-        width: '10%',
+        width: '8%',
         filterable: true,
         divider: true
       }, {
         text: 'GRN',
         value: 'grn_no',
         align: 'center',
-        width: '10%',
+        width: '8%',
         filterable: true,
         divider: true
       }, {
         text: 'Invoice Date',
         value: 'invoice_date',
         align: 'center',
-        width: '10%',
+        width: '9%',
         divider: true
       }, {
         text: 'Challan Date',
         value: 'challan_date',
         align: 'center',
-        width: '10%',
+        width: '8%',
         divider: true
       }, {
         text: 'Store Date',
         value: 'store_date',
         align: 'center',
-        width: '10%',
+        width: '8%',
         divider: true
       }, {
         text: 'Actions',
         value: 'actions',
-        width: '5%',
+        width: '9%',
         align: 'center',
         sortable: false,
         divider: true
@@ -117934,7 +118019,7 @@ var render = function () {
                       [
                         _c("h4", { staticClass: "text-center" }, [
                           _vm._v(
-                            "\n                                        Store Receive Information\n                                    "
+                            "\n                                            Store Receive Information\n                                        "
                           ),
                         ]),
                         _vm._v(" "),
@@ -117952,11 +118037,7 @@ var render = function () {
                               {
                                 staticClass:
                                   "btn btn-xs btn-success text-white",
-                                on: {
-                                  click: function ($event) {
-                                    _vm.fields.isHidden = true
-                                  },
-                                },
+                                on: { click: _vm.printBarcode },
                               },
                               [_c("i", { staticClass: "fa fa-barcode" })]
                             ),
@@ -117997,7 +118078,11 @@ var render = function () {
                             _c("th", [_vm._v("Challan No")]),
                             _vm._v(" "),
                             _c("td", [
-                              _vm._v(_vm._s(_vm.tableData.challan_no)),
+                              _vm._v(
+                                "\n                                                " +
+                                  _vm._s(_vm.tableData.challan_no) +
+                                  "\n                                            "
+                              ),
                             ]),
                             _vm._v(" "),
                             _c("th", [_vm._v("GRN NO")]),
@@ -118007,25 +118092,43 @@ var render = function () {
                             _c("th", [_vm._v("Invoice No")]),
                             _vm._v(" "),
                             _c("td", [
-                              _vm._v(_vm._s(_vm.tableData.invoice_no)),
+                              _vm._v(
+                                "\n                                                " +
+                                  _vm._s(_vm.tableData.invoice_no) +
+                                  "\n                                            "
+                              ),
                             ]),
                           ]),
                           _vm._v(" "),
                           _c("tr", [
                             _c("th", [_vm._v("Unit")]),
                             _vm._v(" "),
-                            _c("td", [_vm._v(_vm._s(_vm.tableData.unit_name))]),
+                            _c("td", [
+                              _vm._v(
+                                "\n                                                " +
+                                  _vm._s(_vm.tableData.unit_name) +
+                                  "\n                                            "
+                              ),
+                            ]),
                             _vm._v(" "),
                             _c("th", [_vm._v("Supplier")]),
                             _vm._v(" "),
                             _c("td", [
-                              _vm._v(_vm._s(_vm.tableData.supplier_name)),
+                              _vm._v(
+                                "\n                                                " +
+                                  _vm._s(_vm.tableData.supplier_name) +
+                                  "\n                                            "
+                              ),
                             ]),
                             _vm._v(" "),
                             _c("th", [_vm._v("Invoice Date")]),
                             _vm._v(" "),
                             _c("td", [
-                              _vm._v(_vm._s(_vm.tableData.invoice_date)),
+                              _vm._v(
+                                "\n                                                " +
+                                  _vm._s(_vm.tableData.invoice_date) +
+                                  "\n                                            "
+                              ),
                             ]),
                           ]),
                         ]
@@ -118039,14 +118142,14 @@ var render = function () {
           _vm._v(" "),
           _c("div", { staticClass: "row" }, [
             _c("div", { staticClass: "col-md-12" }, [
-              _c("div", { staticClass: "panel panel-default printArea " }, [
-                _c("div", { staticClass: "panel-collapse " }, [
-                  _c("div", { staticClass: " table-responsive" }, [
+              _c("div", { staticClass: "panel panel-default printArea" }, [
+                _c("div", { staticClass: "panel-collapse" }, [
+                  _c("div", { staticClass: "table-responsive" }, [
                     _c(
                       "div",
                       {
                         staticStyle: { "border-radius": "5px", width: "100%" },
-                        attrs: { id: "printMe" },
+                        attrs: { id: "printReport" },
                       },
                       [
                         _c(
@@ -118067,28 +118170,54 @@ var render = function () {
                                       return _c("tr", { key: k }, [
                                         _c("td", [
                                           _vm._v(
-                                            _vm._s(_vm.items.indexOf(data) + 1)
+                                            "\n                                                        " +
+                                              _vm._s(
+                                                _vm.items.indexOf(data) + 1
+                                              ) +
+                                              "\n                                                    "
                                           ),
                                         ]),
                                         _vm._v(" "),
                                         _c("td", [
-                                          _vm._v(_vm._s(data.item_name)),
+                                          _vm._v(
+                                            "\n                                                        " +
+                                              _vm._s(data.item_name) +
+                                              "\n                                                    "
+                                          ),
                                         ]),
                                         _vm._v(" "),
                                         _c("td", [
-                                          _vm._v(_vm._s(data.rack_name)),
+                                          _vm._v(
+                                            "\n                                                        " +
+                                              _vm._s(data.rack_name) +
+                                              "\n                                                    "
+                                          ),
                                         ]),
                                         _vm._v(" "),
                                         _c("td", [
-                                          _vm._v(_vm._s(data.uom_name)),
+                                          _vm._v(
+                                            "\n                                                        " +
+                                              _vm._s(data.uom_name) +
+                                              "\n                                                    "
+                                          ),
                                         ]),
                                         _vm._v(" "),
                                         _c("td", [_vm._v(_vm._s(data.qty))]),
                                         _vm._v(" "),
-                                        _c("td", [_vm._v(_vm._s(data.price))]),
+                                        _c("td", [
+                                          _vm._v(
+                                            "\n                                                        " +
+                                              _vm._s(data.price) +
+                                              "\n                                                    "
+                                          ),
+                                        ]),
                                         _vm._v(" "),
                                         _c("td", [
-                                          _vm._v(_vm._s(data.qty * data.price)),
+                                          _vm._v(
+                                            "\n                                                        " +
+                                              _vm._s(data.qty * data.price) +
+                                              "\n                                                    "
+                                          ),
                                         ]),
                                       ])
                                     }),
@@ -118100,10 +118229,20 @@ var render = function () {
                                       staticClass: "text-right",
                                       attrs: { colspan: "6" },
                                     },
-                                    [_vm._v("Total")]
+                                    [
+                                      _vm._v(
+                                        "\n                                                        Total\n                                                    "
+                                      ),
+                                    ]
                                   ),
                                   _vm._v(" "),
-                                  _c("td", [_vm._v(_vm._s(this.fields.total))]),
+                                  _c("td", [
+                                    _vm._v(
+                                      "\n                                                        " +
+                                        _vm._s(this.fields.total) +
+                                        "\n                                                    "
+                                    ),
+                                  ]),
                                 ]),
                               ],
                               2
@@ -118119,11 +118258,11 @@ var render = function () {
           ]),
           _vm._v(" "),
           _vm.fields.isHidden
-            ? _c("div", { staticClass: "row" }, [
+            ? _c("div", { staticClass: "row", attrs: { id: "printBarcode" } }, [
                 _c("div", { staticClass: "col-md-12" }, [
-                  _c("div", { staticClass: "panel panel-default printArea " }, [
-                    _c("div", { staticClass: "panel-collapse " }, [
-                      _c("div", { staticClass: " table-responsive" }, [
+                  _c("div", { staticClass: "panel panel-default printArea" }, [
+                    _c("div", { staticClass: "panel-collapse" }, [
+                      _c("div", { staticClass: "table-responsive" }, [
                         _c(
                           "div",
                           {
@@ -118131,7 +118270,6 @@ var render = function () {
                               "border-radius": "5px",
                               width: "100%",
                             },
-                            attrs: { id: "" },
                           },
                           [
                             _c(
@@ -118211,7 +118349,11 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("td", { attrs: { colspan: "7" } }, [
-      _c("h4", { staticClass: "text-center" }, [_vm._v("No Data Found")]),
+      _c("h4", { staticClass: "text-center" }, [
+        _vm._v(
+          "\n                                                            No Data Found\n                                                        "
+        ),
+      ]),
     ])
   },
 ]

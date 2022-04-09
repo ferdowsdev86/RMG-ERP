@@ -118,7 +118,24 @@ class RequisitionController extends Controller
      */
     public function show($id)
     {
-        //
+        try {
+            $uom = uom_by_id();
+            $unit = unit_authorization_by_id();
+            $item = store_item_by_id();
+            $department = department_by_id();
+            $requisition = Requisition::findOrFail($id);
+            $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_name']??'';
+            $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
+            $details = collect($requisition->details)->map(function($q) use ($uom,$item){
+                $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+                $q->item_name = $item[$q->item_id]->item_name??'';
+                return $q;
+            });
+            return view('store.requisition.show',compact('requisition'));
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 
     /**

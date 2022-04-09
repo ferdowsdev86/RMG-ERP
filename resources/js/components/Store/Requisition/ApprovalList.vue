@@ -119,7 +119,7 @@
                                                             {{ tableData.indexOf(item) +1 }}
                                                         </template>
                                                         <template v-slot:item.actions="{ item }">
-                                                                
+                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/requisition/'+item.id"><i class="ace-icon fa fa-eye bigger-120"></i></a>
                                                                 <a  class='btn btn-xs btn-success text-white' @click="approvalStatus(item, tableData.indexOf(item))" ><i class="fa fa-check"></i></a>  
                                                         </template>
                                                         </v-data-table>
@@ -162,7 +162,7 @@
 
 <script>
 export default {
-    name: "StoreReceiveList",
+    name: "RequisitionApprovalList",
     data() {
         return {
             filterUnitInput: '',
@@ -191,7 +191,7 @@ export default {
                 
                 { text: 'Requisition Date', value: 'requisition_date', align: 'center', width: '10%',divider: true},
                 { text: 'Status', value: 'request_status', align: 'center', width: '10%',divider: true},
-                { text: 'Actions', value: 'actions',width: '5%',align: 'center', sortable: false ,divider: true},
+                { text: 'Actions', value: 'actions',width: '10%',align: 'center', sortable: false ,divider: true},
                 
                 
                 

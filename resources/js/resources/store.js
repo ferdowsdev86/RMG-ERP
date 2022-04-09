@@ -5,10 +5,15 @@ Vue.component('store-item', require('./../components/Store/Setup/Item.vue').defa
 Vue.component('store-rack', require('./../components/Store/Setup/Rack.vue').default);
 Vue.component('store-issue', require('./../components/Store/StoreIssue.vue').default);
 
+Vue.component('store-requisition-create', require('./../components/Store/Requisition/Create.vue').default);
 Vue.component('store-receive-create', require('./../components/Store/Receive/Create.vue').default);
 Vue.component('store-issue-create', require('./../components/Store/Issue/Create.vue').default);
+Vue.component('store-issue-pending-create', require('./../components/Store/Issue/PendingCreate.vue').default);
 
+Vue.component('store-requisition-approval', require('./../components/Store/Requisition/ApprovalList.vue').default);
+Vue.component('store-requisition-list', require('./../components/Store/Requisition/List.vue').default);
 Vue.component('store-issue-list', require('./../components/Store/StoreIssueList.vue').default);
+Vue.component('store-issue-pending-list', require('./../components/Store/Issue/PendingList.vue').default);
 Vue.component('store-recieve', require('./../components/Store/StoreRecieve.vue').default);
 Vue.component('store-recieve-list', require('./../components/Store/StoreReceiveList.vue').default);
 Vue.component('store-stock-list', require('./../components/Store/StoreStockList.vue').default);

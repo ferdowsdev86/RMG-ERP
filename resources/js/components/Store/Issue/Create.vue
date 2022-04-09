@@ -265,7 +265,13 @@ export default {
         },
         addRow() {
             let k = this.items.length-1;
-            if(this.items.length === 0 || this.items[k].item_id !== ''){
+            let itemLength = this.items.length;
+            if(this.items[k].item_id === ''){
+                itemLength = 0
+                this.removeRow(k, this.items[k]);
+            }
+
+            if(itemLength === 0 || (this.items[k] && this.items[k].item_id !== '')){
                 this.items.push({
                     item_name: '',
                     item_id: '',

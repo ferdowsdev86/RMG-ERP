@@ -128038,27 +128038,6 @@ var render = function () {
                                             }),
                                           ]
                                         ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "a",
-                                          {
-                                            staticClass:
-                                              "btn btn-xs btn-danger text-white",
-                                            on: {
-                                              click: function ($event) {
-                                                _vm.deleteBuyerAddress(
-                                                  item,
-                                                  _vm.tableData.indexOf(item)
-                                                )
-                                              },
-                                            },
-                                          },
-                                          [
-                                            _c("i", {
-                                              staticClass: "fa fa-trash",
-                                            }),
-                                          ]
-                                        ),
                                       ]
                                     },
                                   },

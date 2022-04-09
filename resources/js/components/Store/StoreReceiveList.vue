@@ -307,13 +307,13 @@ export default {
                 },
                 { text: 'Unit', value: 'unit.hr_unit_name', align: 'center', width: '20%',filterable: true ,divider: true},
                 { text: 'Supplier', value: 'supplier.sup_name', align: 'center', width: '15%',filterable: true ,divider: true},
-                { text: 'Invoice', value: 'invoice_no', align: 'center', width: '10%',filterable: true ,divider: true},
-                { text: 'Challan', value: 'challan_no', align: 'center', width: '10%',filterable: true ,divider: true},
-                { text: 'GRN', value: 'grn_no', align: 'center', width: '10%',filterable: true ,divider: true},
-                { text: 'Invoice Date', value: 'invoice_date', align: 'center', width: '10%',divider: true},
-                { text: 'Challan Date', value: 'challan_date', align: 'center', width: '10%' ,divider: true},
-                { text: 'Store Date', value: 'store_date', align: 'center', width: '10%' ,divider: true},
-                { text: 'Actions', value: 'actions',width: '5%',align: 'center', sortable: false ,divider: true},
+                { text: 'Invoice', value: 'invoice_no', align: 'center', width: '8%',filterable: true ,divider: true},
+                { text: 'Challan', value: 'challan_no', align: 'center', width: '8%',filterable: true ,divider: true},
+                { text: 'GRN', value: 'grn_no', align: 'center', width: '8%',filterable: true ,divider: true},
+                { text: 'Invoice Date', value: 'invoice_date', align: 'center', width: '9%',divider: true},
+                { text: 'Challan Date', value: 'challan_date', align: 'center', width: '8%' ,divider: true},
+                { text: 'Store Date', value: 'store_date', align: 'center', width: '8%' ,divider: true},
+                { text: 'Actions', value: 'actions',width: '9%',align: 'center', sortable: false ,divider: true},
                 
                 
                 

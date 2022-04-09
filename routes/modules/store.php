@@ -34,6 +34,10 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 	Route::resource('stock', 'StockController');
 });
 
+Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
+	Route::resource('barcode', 'BarcodeController');
+});
+
 
 Route::group(['prefix' => 'store/setup','namespace' => 'Store\Setup','middleware' => 'permission:Store Setup'], function(){
 	

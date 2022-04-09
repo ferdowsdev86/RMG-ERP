@@ -10,7 +10,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="panel panel-info">
-                                        <div class="panel-heading">
+                                        <div class="panel-heading" style="border:1px solid #d9d9d9;border-radius:5px;">
                                             <h4 class="text-center">
                                                 Store Receive Information
                                             </h4>
@@ -139,9 +139,9 @@ export default {
     },
     created() {
             this.tableData = this.dbdata;
-            this.table_length = this.tableData.receive_details.length;
-            this.details = this.tableData.receive_details;
-            console.log(this.details)
+            this.table_length = this.tableData.details.length;
+            this.details = this.tableData.details;
+            // console.log(this.tableData)
         },
     computed: {
         

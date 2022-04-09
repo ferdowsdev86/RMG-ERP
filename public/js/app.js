@@ -13506,9 +13506,8 @@ __webpack_require__.r(__webpack_exports__);
   },
   created: function created() {
     this.tableData = this.dbdata;
-    this.table_length = this.tableData.receive_details.length;
-    this.details = this.tableData.receive_details;
-    console.log(this.details);
+    this.table_length = this.tableData.details.length;
+    this.details = this.tableData.details; // console.log(this.tableData)
   },
   computed: {},
   methods: {}
@@ -113723,13 +113722,23 @@ var staticRenderFns = [
     return _c("div", { staticClass: "row" }, [
       _c("div", { staticClass: "col-md-12" }, [
         _c("div", { staticClass: "panel panel-info" }, [
-          _c("div", { staticClass: "panel-heading" }, [
-            _c("h4", { staticClass: "text-center" }, [
-              _vm._v(
-                "\n                                        Store Receive Information\n                                    "
-              ),
-            ]),
-          ]),
+          _c(
+            "div",
+            {
+              staticClass: "panel-heading",
+              staticStyle: {
+                border: "1px solid #d9d9d9",
+                "border-radius": "5px",
+              },
+            },
+            [
+              _c("h4", { staticClass: "text-center" }, [
+                _vm._v(
+                  "\n                                        Store Receive Information\n                                    "
+                ),
+              ]),
+            ]
+          ),
         ]),
       ]),
     ])

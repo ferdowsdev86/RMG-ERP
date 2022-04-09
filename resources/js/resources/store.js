@@ -17,4 +17,5 @@ Vue.component('store-issue-pending-list', require('./../components/Store/Issue/P
 Vue.component('store-recieve', require('./../components/Store/StoreRecieve.vue').default);
 Vue.component('store-recieve-list', require('./../components/Store/StoreReceiveList.vue').default);
 Vue.component('store-stock-list', require('./../components/Store/StoreStockList.vue').default);
+Vue.component('store-recieve-show', require('./../components/Store/Receive/StoreReceiveShow.vue').default);
 

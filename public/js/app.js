@@ -13492,7 +13492,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreReceiveShow",
   data: function data() {
@@ -113762,11 +113761,7 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("td", { attrs: { colspan: "7" } }, [
-      _c("h4", { staticClass: "text-center" }, [
-        _vm._v(
-          "No BOM\n                                                            found for this style"
-        ),
-      ]),
+      _c("h4", { staticClass: "text-center" }, [_vm._v("No Data Found")]),
     ])
   },
 ]

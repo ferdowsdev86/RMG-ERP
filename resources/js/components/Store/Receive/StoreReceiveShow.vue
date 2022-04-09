@@ -86,8 +86,7 @@
                                                 <tbody>                                                                                                                                                            
                                                         <tr v-if="table_length < 1">
                                                             <td colspan="7">
-                                                                <h4 class="text-center">No BOM
-                                                                    found for this style</h4>
+                                                                <h4 class="text-center">No Data Found</h4>
                                                             </td>
                                                         </tr>                                                  
                                                         <tr v-for="data in this.details" v-else>

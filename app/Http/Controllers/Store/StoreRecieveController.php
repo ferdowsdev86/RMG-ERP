@@ -162,6 +162,7 @@ class StoreRecieveController extends Controller
             $details = collect($receive->details)->map(function($q) use ($uom,$item,$rack){
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
                 $q->item_name = $item[$q->item_id]->item_name??'';
+                $q->item_code = $item[$q->item_id]->item_code??'';
                 $q->rack_name = $rack[$q->rack_id]['rack_name']??'';
                 return $q;
             });

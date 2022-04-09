@@ -9,11 +9,18 @@
                         <div class="col-md-12">
                             <div class="row">
                                 <div class="col-md-12">
-                                    <div class="panel panel-info">
+                                    <div class="panel panel-info">              
                                         <div class="panel-heading" style="border:1px solid #d9d9d9;border-radius:5px;">
                                             <h4 class="text-center">
                                                 Store Receive Information
                                             </h4>
+                                            <div class="float-right" style="margin-top: -24px !important;">
+                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' ><i class="ace-icon fa fa-print bigger-120"></i></a>
+                                                <a @click="fields.isHidden = true"  class='btn btn-xs btn-success text-white'><i class="fa fa-barcode"></i></a> 
+                                            </div>
+                                            
+                                        
+                                             
                                         </div>
                                     </div>
 
@@ -70,7 +77,7 @@
                                 <div class="panel-collapse " style="">
                                     <div class=" table-responsive">
 
-                                        <div id="" style="border-radius:5px; width: 100%;">
+                                        <div id="printMe" style="border-radius:5px; width: 100%;">
                                             <table class="custom-font-table table table-bordered">
                                                 <thead>
                                                     <tr>
@@ -120,6 +127,39 @@
 
                     </div><!-- end row -->
 
+                    <div v-if="fields.isHidden" class="row">
+                        <div class="col-md-12">
+
+                            <!-- Basic Information -->
+                            <div class="panel panel-default printArea ">
+
+                                <div class="panel-collapse " style="">
+                                    <div class=" table-responsive">
+
+                                        <div id="" style="border-radius:5px; width: 100%;">
+                                            <table class="custom-font-table table table-bordered">
+                                                
+                                                <tbody>                                                                                                                                                                                                           
+                                                        <tr  >
+                                                            <td><barcode v-for="(data, k) in items" :key="k" :value="data.item_code"></barcode></td> 
+                                                        </tr>                                                   
+                                                </tbody>
+                                            </table>
+                                        </div><!-- /.col -->
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Advance Information -->
+
+
+
+                        </div> <!-- END col md 12 -->
+
+
+                    </div><!-- end row -->
+
                 </div> <!-- panel body  -->
             </div><!-- panel  -->
 
@@ -129,16 +169,20 @@
 </template>
 
 <script>
+
+
 export default {
+    
+    
     name: "StoreReceiveShow",
     data() {
         return {
             fields:{
-                total: 0
+                total: 0,
+                isHidden: false
             },
             table_length:'',
-            tableData:"",
-            items:[]
+            tableData:""
         };
     },
     props: ['dbdata'],

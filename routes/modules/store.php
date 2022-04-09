@@ -5,14 +5,25 @@
 | store
 |--------------------------------------------------------------------------
 */
-Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
-	Route::get('/', 'DashboardController@index');
-});
 
 Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
+	// dashboard
+	Route::get('/', 'DashboardController@index');
+
+	// requisition
+	Route::resource('requisition', 'RequisitionController');
+	Route::get('requisition-approval-list', 'RequisitionController@approvalList');
+	Route::get('requisition-approval/{id}', 'RequisitionController@approval');
+
+	// issue pending 
+	Route::resource('issue-pending', 'IssuePendingController');
+
+	// receive
 	Route::resource('receive', 'StoreRecieveController');
-	Route::get('supplier-autocomplete', 'StoreRecieveController@getSupplier');
-	Route::get('item-autocomplete', 'StoreRecieveController@getItem');
+
+	// autocomplete section
+	Route::get('supplier-autocomplete', 'AutocompleteController@getSupplier');
+	Route::get('item-autocomplete', 'AutocompleteController@getItem');
 });
 
 Route::group(['prefix' => 'store','namespace' => 'Store'], function(){

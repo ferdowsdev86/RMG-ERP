@@ -31,7 +31,7 @@ class StoreIssueController extends Controller
     public function create()
     {
         $data['idate'] = date("Y-m-d");
-        $data['selected_unit'] = (int)auth()->user()->employee->as_unit_id??'';
+        $data['selected_unit'] = auth()->user()->employee != ''?(int)auth()->user()->employee->as_unit_id:'';
         $data['unit'] = collect(unit_authorization_by_id())->values();
         $data['department'] = collect(department_by_id())->values();
         $data['uom'] = collect(uom_by_id())->values();
@@ -76,10 +76,11 @@ class StoreIssueController extends Controller
 
             // create issue master
             $input['issue_no'] = $input['unit_id'].$input['department_id'].date('ymdhis');
+            $input['created_by'] = auth()->user()->id;
             $issueId = StoreIssue::create($input)->id;
 
             // process item
-            $receiveItem = [];
+            $issueItem = [];
             $stockInsert = [];
             $stockUpdate = [];
             for ($i=0; $i < $totalItem; $i++) {

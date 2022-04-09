@@ -13081,6 +13081,10 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreIssueCreate",
   data: function data() {
@@ -114247,55 +114251,11 @@ var render = function () {
                     [
                       _c("td", [_vm._v(_vm._s(k + 1))]),
                       _vm._v(" "),
-                      _c("td", [_c("p", [_vm._v(_vm._s(item.item_id))])]),
+                      _c("td", [_c("p", [_vm._v(_vm._s(item.item_name))])]),
                       _vm._v(" "),
-                      _c("td", [
-                        _c("input", {
-                          directives: [
-                            {
-                              name: "model",
-                              rawName: "v-model",
-                              value: item.rack_id,
-                              expression: "item.rack_id",
-                            },
-                          ],
-                          staticClass: "form-control",
-                          attrs: { type: "text", readonly: "" },
-                          domProps: { value: item.rack_id },
-                          on: {
-                            input: function ($event) {
-                              if ($event.target.composing) {
-                                return
-                              }
-                              _vm.$set(item, "rack_id", $event.target.value)
-                            },
-                          },
-                        }),
-                      ]),
+                      _c("td", [_c("p", [_vm._v(_vm._s(item.rack_name))])]),
                       _vm._v(" "),
-                      _c("td", [
-                        _c("input", {
-                          directives: [
-                            {
-                              name: "model",
-                              rawName: "v-model",
-                              value: item.uom_id,
-                              expression: "item.uom_id",
-                            },
-                          ],
-                          staticClass: "form-control",
-                          attrs: { type: "text", readonly: "" },
-                          domProps: { value: item.uom_id },
-                          on: {
-                            input: function ($event) {
-                              if ($event.target.composing) {
-                                return
-                              }
-                              _vm.$set(item, "uom_id", $event.target.value)
-                            },
-                          },
-                        }),
-                      ]),
+                      _c("td", [_c("p", [_vm._v(_vm._s(item.uom_name))])]),
                       _vm._v(" "),
                       _c("td", [
                         _c("input", {

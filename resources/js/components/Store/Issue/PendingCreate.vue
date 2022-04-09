@@ -50,11 +50,15 @@
                             <tr v-for="(item, k) in attributes.requisition.details" :key="k" class="text-center active">
                                 <td>{{k+1}}</td>
                                 <td>
-                                    <p>{{ item.item_id }}</p>
+                                    <p>{{ item.item_name }}</p>
                                 </td>
                                 
-                                <td><input type="text" class="form-control" v-model="item.rack_id" readonly></td>
-                                <td><input type="text" class="form-control" v-model="item.uom_id" readonly></td>
+                                <td>
+                                    <p>{{ item.rack_name }}</p>
+                                </td>
+                                <td>
+                                    <p>{{ item.uom_name }}</p>
+                                </td>
                                 <td><input type="number" class="form-control" v-model="item.stock_qty" readonly></td>
                                 <td><input type="number" class="form-control" v-model="item.request_qty" readonly></td>
                                 <td><input type="number" class="form-control" v-model="item.qty" :ref="'qty-'+k" @input="calculateValue(k)" min="0" :max="item.stock_qty"></td>

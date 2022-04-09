@@ -58,13 +58,16 @@ class IssuePendingController extends Controller
             $requisition = Requisition::with(['details'])->findOrFail($id);
             $unit = unit_by_id();
             $department = department_by_id();
+            $uom = uom_by_id();
+            $item = store_item_by_id();
+            $rack = store_rack_by_id();
             $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_short_name']??'';
             $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
 
-            $details = collect($requisition->details)->map(function($q) use ($data){
-                $q->item_name = '';
-                $q->rack_name = '';
-                $q->uom_name = '';
+            $details = collect($requisition->details)->map(function($q) use ($uom,$item,$rack){
+                $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+                $q->item_name = $item[$q->item_id]->item_name??'';
+                $q->rack_name = $rack[$q->rack_id]['rack_name']??'';
                 return $q;
             });
             $data['requisition'] = $requisition;

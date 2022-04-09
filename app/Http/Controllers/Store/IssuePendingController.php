@@ -165,18 +165,20 @@ class IssuePendingController extends Controller
             $data['uom'] = collect(uom_by_id())->values();
             $data['rack'] = collect(store_rack_by_id())->values();
             $requisition = Requisition::with(['details'])->findOrFail($id);
+
             $unit = unit_by_id();
             $department = department_by_id();
             $uom = uom_by_id();
             $item = store_item_by_id();
             $rack = store_rack_by_id();
             $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_short_name']??'';
+
             $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
             $itemIds = array_column($requisition->details->toArray(), 'item_id');
             $getStock = Stocks::getItemIdWiseStocksList($itemIds);
             $details = collect($requisition->details)->map(function($q) use ($uom,$item,$rack, $getStock){
 
-                $rackId = isset($getStock[$q->item_id]['rack_id'])?(int)$getStock[$q->id]['rack_id']:'';
+                $rackId = isset($getStock[$q->item_id]['rack_id'])?(int)$getStock[$q->item_id]['rack_id']:'';
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
                 $q->item_name = $item[$q->item_id]->item_name??'';
                 $q->rack_id = $rackId;
@@ -188,6 +190,7 @@ class IssuePendingController extends Controller
                 // unset($q->qty);
                 return $q;
             });
+            
             $data['requisition'] = $requisition;
             return view('store.store_issue.pending', compact('data'));
         } catch (\Exception $e) {

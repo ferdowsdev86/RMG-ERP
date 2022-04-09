@@ -89,15 +89,20 @@
                                                                 <h4 class="text-center">No Data Found</h4>
                                                             </td>
                                                         </tr>                                                  
-                                                        <tr v-for="data in this.details" v-else>
-                                                            <td>{{details.indexOf(data)+1}}</td>
+                                                        <tr v-for="(data, k) in items" :key="k" v-else>
+                                                            <td>{{items.indexOf(data)+1}}</td>
                                                             <td>{{data.item_name}}</td>
                                                             <td>{{data.rack_name}}</td>
                                                             <td>{{data.uom_name}}</td>
                                                             <td>{{data.qty}}</td>
                                                             <td>{{data.price}}</td>
                                                             <td>{{data.qty * data.price}}</td>   
-                                                        </tr>                                                   
+                                                        </tr>
+
+                                                        <tr>
+                                                            <td class="text-right" colspan="6">Total</td>
+                                                            <td >{{this.fields.total}}</td>
+                                                        </tr>                                                     
                                                 </tbody>
                                             </table>
                                         </div><!-- /.col -->
@@ -128,9 +133,12 @@ export default {
     name: "StoreReceiveShow",
     data() {
         return {
+            fields:{
+                total: 0
+            },
             table_length:'',
             tableData:"",
-            details:[]
+            items:[]
         };
     },
     props: ['dbdata'],
@@ -140,8 +148,16 @@ export default {
     created() {
             this.tableData = this.dbdata;
             this.table_length = this.tableData.details.length;
-            this.details = this.tableData.details;
-            // console.log(this.tableData)
+            this.items = this.tableData.details;
+            let total = 0;
+            $.each(this.items, function(index, val){
+                if(val.value !== ''){
+                    total += val.qty * val.price;
+                }
+            });
+
+            this.fields.total = total;
+
         },
     computed: {
         
@@ -149,9 +165,6 @@ export default {
     },
     methods: {
         
-       
-       
-
     }
 };
 </script>

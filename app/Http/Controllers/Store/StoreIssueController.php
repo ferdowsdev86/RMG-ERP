@@ -153,9 +153,29 @@ class StoreIssueController extends Controller
      * @param  \App\Models\Store\StoreIssue  $storeIssue
      * @return \Illuminate\Http\Response
      */
-    public function show(StoreIssue $storeIssue)
+    public function show(StoreIssue $storeIssue,$id)
     {
-        //
+        try {
+            $uom = uom_by_id();
+            $unit = unit_authorization_by_id();
+            $item = store_item_by_id();
+            $rack = store_rack_by_id();
+            $department = department_by_id();
+            $issue = StoreIssue::findOrFail($id);
+            
+            $issue->unit_name = $unit[$issue->unit_id]['hr_unit_name']??'';
+            $issue->department_name = $department[$issue->department_id]['hr_department_name']??'';
+            $details = collect($issue->details)->map(function($q) use ($uom,$item,$rack){
+                $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+                $q->item_name = $item[$q->item_id]->item_name??'';
+                $q->rack_name = $rack[$q->rack_id]['rack_name']??'';
+                return $q;
+            });
+            return view('store.store_issue.show',compact('issue'));
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 
     /**

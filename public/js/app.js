@@ -16795,6 +16795,9 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreIssueCreate",
   data: function data() {
@@ -16805,18 +16808,18 @@ __webpack_require__.r(__webpack_exports__);
         department_id: 67,
         sub_total: 0
       },
-      items: [{
-        item_name: '',
-        item_id: '',
-        description: '',
-        rack_id: "",
-        uom_id: "",
-        stock_qty: "",
-        qty: "0",
-        price: "0",
-        value: "0"
-      }],
-      getSupplier: [],
+      items: [],
+      // items: [{
+      //     item_name: '',
+      //     item_id: '',
+      //     description: '',
+      //     rack_id: "",
+      //     uom_id: "",
+      //     stock_qty:"",
+      //     qty:"0",
+      //     price:"0",
+      //     value:"0"
+      // }],
       getItems: [],
       selectedKey: ''
     };
@@ -16883,23 +16886,29 @@ __webpack_require__.r(__webpack_exports__);
       this.selectedKey = k;
     },
     calculateValue: function calculateValue(k) {
-      var stockQty = this.items[k].stock_qty;
-      var qty = this.items[k].qty;
+      var items = this.attributes.requisition.details;
+      var stockQty = items[k].stock_qty;
+      var requestQty = items[k].request_qty;
+      var qty = items[k].qty;
 
       if (parseFloat(qty) > parseFloat(stockQty)) {
         $.notify('Quantity not grater then stock quantity!', 'error');
-        this.items[k].qty = this.items[k].stock_qty;
-        qty = this.items[k].qty;
+        items[k].qty = items[k].stock_qty;
+        qty = items[k].qty;
+      } else if (parseFloat(qty) > parseFloat(requestQty)) {
+        $.notify('Quantity not grater then request quantity!', 'error');
+        items[k].qty = items[k].request_qty;
+        qty = items[k].qty;
       }
 
       if (qty < 0) {
         $.notify('Quantity not less then 0', 'error');
-        this.items[k].qty = 0;
-        qty = this.items[k].qty;
+        items[k].qty = 0;
+        qty = items[k].qty;
       }
 
-      var price = this.items[k].price;
-      this.items[k].value = price * qty;
+      var price = items[k].price;
+      items[k].value = price * qty;
       this.calculateTotal();
     },
     calculateTotal: function calculateTotal() {
@@ -16914,8 +16923,9 @@ __webpack_require__.r(__webpack_exports__);
     saveInvoice: function saveInvoice() {
       $('.app-loader').show();
       this.fields.item_details = this.items;
-      axios.post(this.url + '/store/issue', this.fields).then(function (response) {
+      axios.post(this.url + '/store/issue-pending', this.fields).then(function (response) {
         $('.app-loader').hide();
+        console.log(response.data);
         $.map(response.data.message, function (value, index) {
           $.notify(value, response.data.type);
         });
@@ -16928,29 +16938,6 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("Something wrong, please try again!", 'error');
         console.log(error);
       });
-    },
-    addRow: function addRow() {
-      var k = this.items.length - 1;
-      var itemLength = this.items.length;
-
-      if (this.items[k].item_id === '') {
-        itemLength = 0;
-        this.removeRow(k, this.items[k]);
-      }
-
-      if (itemLength === 0 || this.items[k] && this.items[k].item_id !== '') {
-        this.items.push({
-          item_name: '',
-          item_id: '',
-          description: '',
-          rack_id: "",
-          uom_id: "",
-          stock_qty: "",
-          qty: "0",
-          price: "",
-          value: ""
-        });
-      }
     },
     removeRow: function removeRow(index, store_recieve) {
       var idx = this.items.indexOf(store_recieve);
@@ -16987,8 +16974,12 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   mounted: function mounted() {
+    this.items = this.attributes.requisition.details;
     this.fields.issue_date = this.attributes.idate;
-    this.fields.unit_id = this.attributes.selected_unit; // this.addRow()
+    this.fields.unit_id = this.attributes.requisition.unit_id;
+    this.fields.department_id = this.attributes.requisition.department_id;
+    this.fields.requisition_id = this.attributes.requisition.id;
+    this.calculateTotal();
   }
 });
 
@@ -118638,6 +118629,31 @@ var render = function () {
                       domProps: { value: _vm.attributes.requisition.unit_name },
                     }),
                     _vm._v(" "),
+                    _c("input", {
+                      directives: [
+                        {
+                          name: "model",
+                          rawName: "v-model",
+                          value: _vm.fields.requisition_id,
+                          expression: "fields.requisition_id",
+                        },
+                      ],
+                      attrs: { type: "hidden" },
+                      domProps: { value: _vm.fields.requisition_id },
+                      on: {
+                        input: function ($event) {
+                          if ($event.target.composing) {
+                            return
+                          }
+                          _vm.$set(
+                            _vm.fields,
+                            "requisition_id",
+                            $event.target.value
+                          )
+                        },
+                      },
+                    }),
+                    _vm._v(" "),
                     _c("label", { attrs: { for: "unit" } }, [_vm._v("Unit ")]),
                   ]
                 ),
@@ -118734,14 +118750,58 @@ var render = function () {
               _c(
                 "tbody",
                 { staticClass: "xyz-body" },
-                _vm._l(_vm.attributes.requisition.details, function (item, k) {
+                _vm._l(_vm.items, function (item, k) {
                   return _c(
                     "tr",
                     { key: k, staticClass: "text-center active" },
                     [
                       _c("td", [_vm._v(_vm._s(k + 1))]),
                       _vm._v(" "),
-                      _c("td", [_c("p", [_vm._v(_vm._s(item.item_name))])]),
+                      _c("td", [
+                        _c("input", {
+                          directives: [
+                            {
+                              name: "model",
+                              rawName: "v-model",
+                              value: item.item_id,
+                              expression: "item.item_id",
+                            },
+                          ],
+                          attrs: { type: "hidden" },
+                          domProps: { value: item.item_id },
+                          on: {
+                            input: function ($event) {
+                              if ($event.target.composing) {
+                                return
+                              }
+                              _vm.$set(item, "item_id", $event.target.value)
+                            },
+                          },
+                        }),
+                        _vm._v(" "),
+                        _c("input", {
+                          directives: [
+                            {
+                              name: "model",
+                              rawName: "v-model",
+                              value: item.rack_id,
+                              expression: "item.rack_id",
+                            },
+                          ],
+                          attrs: { type: "hidden" },
+                          domProps: { value: item.rack_id },
+                          on: {
+                            input: function ($event) {
+                              if ($event.target.composing) {
+                                return
+                              }
+                              _vm.$set(item, "rack_id", $event.target.value)
+                            },
+                          },
+                        }),
+                        _vm._v(" "),
+                        _c("p", [_vm._v(_vm._s(item.item_name))]),
+                      ]),
                       _vm._v(" "),
                       _c("td", [_c("p", [_vm._v(_vm._s(item.rack_name))])]),
                       _vm._v(" "),
@@ -118811,7 +118871,7 @@ var render = function () {
                           attrs: {
                             type: "number",
                             min: "0",
-                            max: item.stock_qty,
+                            max: item.request_qty,
                           },
                           domProps: { value: item.qty },
                           on: {
@@ -128581,8 +128641,7 @@ var render = function () {
                                               "btn btn-xs btn-primary text-white article-update",
                                             attrs: {
                                               type: "button",
-                                              href:
-                                                "/store/requisition/" + item.id,
+                                              href: "/store/receive/" + item.id,
                                             },
                                           },
                                           [

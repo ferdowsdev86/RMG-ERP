@@ -8,6 +8,7 @@
                             <div class='col-xs-12 col-sm-2 pr0'>
                                 <div class="form-group has-float-label has-required mb-0">
                                     <input type="text" class="form-control" id="unit" placeholder="Unit name" :value="attributes.requisition.unit_name" readonly>
+                                    <input type="hidden" v-model="fields.requisition_id">
                                     <label for="unit">Unit </label>
                                 </div>
                             </div>
@@ -47,9 +48,11 @@
                         </thead>
                         
                         <tbody class="xyz-body">
-                            <tr v-for="(item, k) in attributes.requisition.details" :key="k" class="text-center active">
+                            <tr v-for="(item, k) in items" :key="k" class="text-center active">
                                 <td>{{k+1}}</td>
                                 <td>
+                                    <input type="hidden" v-model="item.item_id" >
+                                    <input type="hidden" v-model="item.rack_id" >
                                     <p>{{ item.item_name }}</p>
                                 </td>
                                 
@@ -61,7 +64,7 @@
                                 </td>
                                 <td><input type="number" class="form-control" v-model="item.stock_qty" readonly></td>
                                 <td><input type="number" class="form-control" v-model="item.request_qty" readonly></td>
-                                <td><input type="number" class="form-control" v-model="item.qty" :ref="'qty-'+k" @input="calculateValue(k)" min="0" :max="item.stock_qty"></td>
+                                <td><input type="number" class="form-control" v-model="item.qty" :ref="'qty-'+k" @input="calculateValue(k)" min="0" :max="item.request_qty"></td>
                                 <td><input type="number" class="form-control" v-model="item.price" @input="calculateValue(k)"></td>
                                 <td><input type="number" class="form-control" v-model="item.value" readonly disabled></td>
                             </tr>
@@ -112,18 +115,18 @@ export default {
                 department_id: 67,
                 sub_total: 0,
             },
-            items: [{
-                item_name: '',
-                item_id: '',
-                description: '',
-                rack_id: "",
-                uom_id: "",
-                stock_qty:"",
-                qty:"0",
-                price:"0",
-                value:"0"
-            }],
-            getSupplier: [],
+            items:[],
+            // items: [{
+            //     item_name: '',
+            //     item_id: '',
+            //     description: '',
+            //     rack_id: "",
+            //     uom_id: "",
+            //     stock_qty:"",
+            //     qty:"0",
+            //     price:"0",
+            //     value:"0"
+            // }],
             getItems: [],
             selectedKey: ''
         };
@@ -194,21 +197,27 @@ export default {
             this.selectedKey = k;
         },
         calculateValue(k){
-            let stockQty = this.items[k].stock_qty;
-            let qty = this.items[k].qty;
+            let items = this.attributes.requisition.details;
+            let stockQty = items[k].stock_qty;
+            let requestQty = items[k].request_qty;
+            let qty = items[k].qty;
 
             if(parseFloat(qty) > parseFloat(stockQty)){
                 $.notify('Quantity not grater then stock quantity!', 'error');
-                this.items[k].qty = this.items[k].stock_qty;
-                qty = this.items[k].qty;
+                items[k].qty = items[k].stock_qty;
+                qty = items[k].qty;
+            }else if(parseFloat(qty) > parseFloat(requestQty)){
+                $.notify('Quantity not grater then request quantity!', 'error');
+                items[k].qty = items[k].request_qty;
+                qty = items[k].qty;
             }
             if(qty < 0){
                 $.notify('Quantity not less then 0', 'error');
-                this.items[k].qty = 0;
-                qty = this.items[k].qty;
+                items[k].qty = 0;
+                qty = items[k].qty;
             }
-            let price = this.items[k].price;
-            this.items[k].value = price * qty;
+            let price = items[k].price;
+            items[k].value = price * qty;
             this.calculateTotal();
         },
         calculateTotal(){
@@ -224,9 +233,10 @@ export default {
         saveInvoice(){
             $('.app-loader').show();
             this.fields.item_details = this.items;
-            axios.post(this.url+'/store/issue', this.fields)
+            axios.post(this.url+'/store/issue-pending', this.fields)
             .then(response => {
                 $('.app-loader').hide();
+                console.log(response.data);
                 $.map(response.data.message, function(value, index) { 
                     $.notify(value, response.data.type);
                 });
@@ -243,28 +253,7 @@ export default {
                 console.log(error)
             })
         },
-        addRow() {
-            let k = this.items.length-1;
-            let itemLength = this.items.length;
-            if(this.items[k].item_id === ''){
-                itemLength = 0
-                this.removeRow(k, this.items[k]);
-            }
-
-            if(itemLength === 0 || (this.items[k] && this.items[k].item_id !== '')){
-                this.items.push({
-                    item_name: '',
-                    item_id: '',
-                    description: '',
-                    rack_id: "",
-                    uom_id: "",
-                    stock_qty:"",
-                    qty:"0",
-                    price:"",
-                    value:""
-                });
-            }
-        },
+        
         removeRow(index, store_recieve) {
             var idx = this.items.indexOf(store_recieve);
             if (idx > -1) {
@@ -293,9 +282,12 @@ export default {
         }
     },
     mounted() {
+        this.items = this.attributes.requisition.details;
         this.fields.issue_date = this.attributes.idate;
-        this.fields.unit_id = this.attributes.selected_unit;
-        // this.addRow()
+        this.fields.unit_id = this.attributes.requisition.unit_id;
+        this.fields.department_id = this.attributes.requisition.department_id;
+        this.fields.requisition_id = this.attributes.requisition.id;
+        this.calculateTotal();
     }
 };
 </script>

@@ -12,7 +12,7 @@ class Requisition extends Model
 {
 	protected $table = 'mbm_store.requisition';
     protected $primaryKey = 'id';
-    protected $fillable = ['unit_id','department_id','requisition_no','requisition_date', 'remarks', 'status', 'approve_by', 'created_by', 'updated_by'];
+    protected $fillable = ['unit_id','department_id','requisition_no','requisition_date', 'remarks', 'status', 'approve_by', 'delivery_status', 'created_by', 'updated_by'];
     protected $appends = ['request_status'];
     protected $dates = [
         'created_at', 'updated_at'

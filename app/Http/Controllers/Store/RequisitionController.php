@@ -1,0 +1,205 @@
+<?php
+
+namespace App\Http\Controllers\Store;
+
+use App\Http\Controllers\Controller;
+use App\Models\Store\Requisition;
+use App\Models\Store\RequisitionDetails;
+use Illuminate\Http\Request;
+use Validator, DB;
+
+class RequisitionController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        $getRequisition = Requisition::with(['unit', 'department'])->orderBy('id', 'desc')->get();
+        return view('store.requisition.list',compact('getRequisition'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        $data['idate'] = date("Y-m-d");
+        $data['selected_unit'] = auth()->user()->employee != ''?(int)auth()->user()->employee->as_unit_id:'';
+        $data['unit'] = collect(unit_authorization_by_id())->values();
+        $data['department'] = collect(department_by_id())->values();
+        $data['uom'] = collect(uom_by_id())->values();
+        return view('store.requisition.create', compact('data'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        $result['type'] = 'error';
+        $validator = Validator::make($request->all(), [
+            'unit_id' => 'required',
+            'department_id' => 'required',
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $result['message'][] = $message;
+            }
+            return $result;
+        }
+        $input = $request->all();
+        
+        // check item
+        $totalItem = count($input['item_details']);
+        if($input['item_details'][0]['item_id'] == ''){
+            $result['message'][] = 'No Item Choose!';
+            return $result;
+        }
+
+        DB::beginTransaction();
+        try {
+            // create requisition master
+            $input['requisition_no'] = $input['unit_id'].$input['department_id'].date('ymdhis');
+            $input['created_by'] = auth()->user()->id;
+            $requisitionId = Requisition::create($input)->id;
+
+            // process item
+            $requisitionItem = [];
+            for ($i=0; $i < $totalItem; $i++) {
+                $singleItem = $input['item_details'][$i];
+                if($singleItem['item_id'] != ''){
+                    $itemId = $singleItem['item_id'];
+                    $itemData = [
+                        'item_id' => $singleItem['item_id'],
+                        'uom_id' => $singleItem['uom_id'],
+                        'qty' => $singleItem['qty'],
+                        'requisition_id' => $requisitionId
+                    ];
+
+                    $requisitionItem[] = $itemData;
+                }
+                
+            }
+
+            // create requisition item
+            if(count($requisitionItem) > 0){
+                $requisitionChunk = collect($requisitionItem)->chunk(10);
+                foreach ($requisitionChunk as $key => $n) {        
+                    RequisitionDetails::insertOrIgnore(collect($n)->toArray());
+                }
+            }
+
+            DB::commit();
+            $result['type'] = 'success';
+            $result['url'] = url("store/requisition");
+            $result['message'][] = 'Successfully requisition create';
+            return $result;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $result['message'][] = $e->getMessage();
+            return $result;
+        }
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $requisition = Requisition::findOrFail($id);
+            if($requisition->status > 0){
+                $data['message'] = "Requisition cannot be deleted because this Requisition is processed";
+                return response($data);
+            }
+            $detailsId = [];
+            foreach ($requisition->details as $key => $details) {
+                $detailsId[] = $details->id;
+            }
+
+            // details delete
+            if(count($detailsId) > 0){
+                RequisitionDetails::whereIn('id', $detailsId)->delete();
+            }
+            // requisition delete
+            $requisition->delete();
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
+    }
+
+    public function approvalList()
+    {
+        $getRequisition = Requisition::with(['unit', 'department'])->where('status', 0)->orderBy('id', 'desc')->get();
+        return view('store.requisition.approval-list',compact('getRequisition'));
+    }
+
+    public function approval($id)
+    {
+        $data['type'] = 'error';
+        try {
+            $requisition = Requisition::findOrFail($id);
+            $requisition->update(['status'=>1, 'approve_by' => auth()->user()->id]);
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Approved';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
+    }
+}

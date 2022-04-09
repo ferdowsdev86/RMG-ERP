@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
 use App\Models\Store\Requisition;
+use App\Models\Store\Stocks;
 use Illuminate\Http\Request;
 
 class IssuePendingController extends Controller
@@ -63,11 +64,15 @@ class IssuePendingController extends Controller
             $rack = store_rack_by_id();
             $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_short_name']??'';
             $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
-
-            $details = collect($requisition->details)->map(function($q) use ($uom,$item,$rack){
+            $itemIds = array_column($requisition->details->toArray(), 'item_id');
+            $getStock = Stocks::getItemIdWiseStocksList($itemIds);
+            $details = collect($requisition->details)->map(function($q) use ($uom,$item,$rack, $getStock){
+                // $rackId = isset($getStock[$q->item_id]['rack_id'])?(int)$getStock[$q->id]['rack_id']:'';
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
                 $q->item_name = $item[$q->item_id]->item_name??'';
-                $q->rack_name = $rack[$q->rack_id]['rack_name']??'';
+                // $q->rack_name = $rack[$rackId]['rack_name']??'';
+                // $p->stock_qty = $getStock[$q->item_id]['total_qty']??0;
+                // $p->price = $getStock[$q->item_id]['price']??0;
                 return $q;
             });
             $data['requisition'] = $requisition;

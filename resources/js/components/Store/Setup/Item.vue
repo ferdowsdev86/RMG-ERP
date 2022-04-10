@@ -483,9 +483,10 @@ export default {
 
                 .then(response => {
                         if(response.data.type === 'success'){
-                            console.log(response.data.value);
+                            console.log(response.data);
                             var k = this.fieldsEdit.index;
-                            this.filteredData[k].name = response.data.value.item_name;
+                            // console.log(this.filteredData[k]);
+                            this.filteredData[k].item_name = response.data.value.item_name;
                             this.filteredData[k].sub_category.name = response.data.value.sub_category.name;
                             this.filteredData[k].item_code = response.data.value.item_code;
                             this.filteredData[k].description = response.data.value.description;

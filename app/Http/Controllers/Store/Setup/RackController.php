@@ -16,8 +16,9 @@ class RackController extends Controller
      */
     public function index()
     {
+        $location = collect(location_by_id())->values();
         $rack = Rack::orderBy('id', 'desc')->get();
-        return view('store.setup.rack',compact('rack'));
+        return view('store.setup.rack',compact('rack','location'));
     }
 
     /**

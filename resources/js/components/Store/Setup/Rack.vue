@@ -13,6 +13,16 @@
                                   <input type="text" id="rack_name" placeholder="Enter Rack Name" class="form-control" v-model="fields.rack_name" autocomplete="off" required/>
                                   <label for="rack_name" > Rack Name </label>
                                 </div>
+                                <div class="form-group has-required has-float-label">
+                                  <v-select v-model="fields.rack_location" :options="location" label="hr_location_short_name" :reduce="hr_location_short_name=>hr_location_short_name.id"  placeholder="Select Location">
+                                        <template slot="option.id" slot-scope="option">
+                                          <div style="display: flex; align-items: baseline">
+                                            <p>{{ option.hr_location_short_name }}</p>
+                                          </div>
+                                        </template>
+                                      </v-select>
+                                  <label for="category" > Location </label>
+                                </div>
                               </div>
 
                             </div>
@@ -226,11 +236,13 @@ export default {
             dialogDelete: false,
             dialog: false,
             fields:{
-                rack_name:""
+                rack_name:"",
+                rack_location:""
             },
             fieldsEdit:{
                 id: "",
-                rack_name:""
+                rack_name:"",
+                rack_location:""
             },
             search:"",
             headers: [
@@ -253,9 +265,9 @@ export default {
             tableData:[]
         };
     },
-    props: ['rack'],
+    props: ['rack','location'],
     mounted() {
-        // console.log(this.bank);
+        console.log(this.location);
         // this.$refs.searchbar.$v-text-field.focus();
 
     },

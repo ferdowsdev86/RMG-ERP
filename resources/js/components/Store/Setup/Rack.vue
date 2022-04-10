@@ -14,7 +14,7 @@
                                   <label for="rack_name" > Rack Name </label>
                                 </div>
                                 <div class="form-group has-required has-float-label">
-                                  <v-select v-model="fields.rack_location" :options="location" label="hr_location_short_name" :reduce="hr_location_short_name=>hr_location_short_name.id"  placeholder="Select Location">
+                                  <v-select v-model="fields.rack_location" :options="location" label="hr_location_short_name" :reduce="location=>location.hr_location_short_name"  placeholder="Select Location">
                                         <template slot="option.id" slot-scope="option">
                                           <div style="display: flex; align-items: baseline">
                                             <p>{{ option.hr_location_short_name }}</p>
@@ -85,6 +85,34 @@
                                                         ></v-text-field>
                                                         <v-btn
                                                         @click="filterNameInput = ''"
+                                                        small
+                                                        text
+                                                        color="primary"
+                                                        class="ml-2 mb-2"
+                                                        >Clean</v-btn>
+                                                    </div>
+                                                    </v-menu>
+                                                </template>
+                                                <template v-slot:header.rack_location="{ header }">
+                                                    {{ header.text }}
+                                                    <v-menu offset-y :close-on-content-click="false">
+                                                    <template v-slot:activator="{ on, attrs }">
+                                                        <v-btn icon v-bind="attrs" v-on="on">
+                                                        <v-icon small :color="filterLocationInput ? '#089bab' : ''">
+                                                            mdi-filter
+                                                        </v-icon>
+                                                        </v-btn>
+                                                    </template>
+                                                    <div style="background-color: white; width: 280px">
+                                                        <v-text-field
+                                                        v-model="filterLocationInput"
+                                                        autofocus
+                                                        class="pa-4"
+                                                        type="text"
+                                                        label="Enter the search term"
+                                                        ></v-text-field>
+                                                        <v-btn
+                                                        @click="filterLocationInput = ''"
                                                         small
                                                         text
                                                         color="primary"
@@ -187,6 +215,16 @@
                                 <input type="text" id="rack_name" placeholder="Enter Rack Name" class="form-control" v-model="fieldsEdit.rack_name" autocomplete="off" required/>
                                 <label for="rack_name" > Rack Name </label>
                             </div>
+                            <div class="form-group has-required has-float-label">
+                                  <v-select v-model="fieldsEdit.rack_location" :options="location" label="hr_location_short_name" :reduce="location=>location.hr_location_short_name"  placeholder="Select Location">
+                                        <template slot="option.id" slot-scope="option">
+                                          <div style="display: flex; align-items: baseline">
+                                            <p>{{ option.hr_location_short_name }}</p>
+                                          </div>
+                                        </template>
+                                      </v-select>
+                                  <label for="category" > Location </label>
+                            </div>
                         </div>
                     </v-container>
                     <small class="required-indicator-color">*indicates required field</small>
@@ -233,6 +271,7 @@ export default {
     data() {
         return {
             filterNameInput: '',
+            filterLocationInput: '',
             dialogDelete: false,
             dialog: false,
             fields:{
@@ -257,6 +296,7 @@ export default {
 
                 },
                 { text: 'Rack Name', value: 'rack_name', align: 'center', width: '23%',filterable: true ,divider: true},
+                { text: 'Rack Location', value: 'rack_location', align: 'center', width: '23%',filterable: true ,divider: true},
                 { text: 'Actions', value: 'actions',width: '25%',align: 'center', sortable: false ,divider: true},
 
 
@@ -267,7 +307,7 @@ export default {
     },
     props: ['rack','location'],
     mounted() {
-        console.log(this.location);
+        // console.log(this.location);
         // this.$refs.searchbar.$v-text-field.focus();
 
     },
@@ -284,6 +324,9 @@ export default {
 
             if (this.filterNameInput) {
                 conditions.push(this.filterName);
+            }
+            if (this.filterLocationInput) {
+                conditions.push(this.filterLocation);
             }
 
             if (conditions.length > 0) {
@@ -303,6 +346,9 @@ export default {
         filterName(item) {
             return item.rack_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
         },
+        filterLocation(item) {
+            return item.rack_location.toLowerCase().includes(this.filterLocationInput.toLowerCase());
+        },
         save(){
 
             try{
@@ -313,7 +359,8 @@ export default {
                         if(response.data.type === 'success'){
                             this.filteredData.unshift(response.data.value)
                             this.fields={
-                                rack_name:""
+                                rack_name:"",
+                                rack_location:""
                             };
 
                         }
@@ -326,6 +373,7 @@ export default {
         editRack(data, k){
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.rack_name = data.rack_name;
+            this.fieldsEdit.rack_location = data.rack_location;
             this.fieldsEdit.index = k;
             this.dialog = true;
         },
@@ -337,11 +385,13 @@ export default {
                         console.log(response);
                         if(response.data.type === 'success'){
                             var k = this.fieldsEdit.index;
-                            console.log(this.filteredData[k]);
+                            // console.log(this.filteredData[k]);
                             this.filteredData[k].rack_name = response.data.value.rack_name;
+                            this.filteredData[k].rack_location = response.data.value.rack_location;
                             this.fieldsEdit={
                                 id: "",
                                 rack_name:"",
+                                rack_location:""
                             };
                             this.dialog = false;
                         }

@@ -20057,11 +20057,50 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Rack",
   data: function data() {
     return {
       filterNameInput: '',
+      filterLocationInput: '',
       dialogDelete: false,
       dialog: false,
       fields: {
@@ -20090,6 +20129,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: 'Rack Location',
+        value: 'rack_location',
+        align: 'center',
+        width: '23%',
+        filterable: true,
+        divider: true
+      }, {
         text: 'Actions',
         value: 'actions',
         width: '25%',
@@ -20101,8 +20147,8 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   props: ['rack', 'location'],
-  mounted: function mounted() {
-    console.log(this.location); // this.$refs.searchbar.$v-text-field.focus();
+  mounted: function mounted() {// console.log(this.location);
+    // this.$refs.searchbar.$v-text-field.focus();
   },
   created: function created() {
     this.tableData = this.rack; // console.log(this.bank_account);
@@ -20113,6 +20159,10 @@ __webpack_require__.r(__webpack_exports__);
 
       if (this.filterNameInput) {
         conditions.push(this.filterName);
+      }
+
+      if (this.filterLocationInput) {
+        conditions.push(this.filterLocation);
       }
 
       if (conditions.length > 0) {
@@ -20130,6 +20180,9 @@ __webpack_require__.r(__webpack_exports__);
     filterName: function filterName(item) {
       return item.rack_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
     },
+    filterLocation: function filterLocation(item) {
+      return item.rack_location.toLowerCase().includes(this.filterLocationInput.toLowerCase());
+    },
     save: function save() {
       var _this = this;
 
@@ -20141,7 +20194,8 @@ __webpack_require__.r(__webpack_exports__);
             _this.filteredData.unshift(response.data.value);
 
             _this.fields = {
-              rack_name: ""
+              rack_name: "",
+              rack_location: ""
             };
           }
 
@@ -20154,6 +20208,7 @@ __webpack_require__.r(__webpack_exports__);
     editRack: function editRack(data, k) {
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.rack_name = data.rack_name;
+      this.fieldsEdit.rack_location = data.rack_location;
       this.fieldsEdit.index = k;
       this.dialog = true;
     },
@@ -20165,12 +20220,14 @@ __webpack_require__.r(__webpack_exports__);
           console.log(response);
 
           if (response.data.type === 'success') {
-            var k = _this2.fieldsEdit.index;
-            console.log(_this2.filteredData[k]);
+            var k = _this2.fieldsEdit.index; // console.log(this.filteredData[k]);
+
             _this2.filteredData[k].rack_name = response.data.value.rack_name;
+            _this2.filteredData[k].rack_location = response.data.value.rack_location;
             _this2.fieldsEdit = {
               id: "",
-              rack_name: ""
+              rack_name: "",
+              rack_location: ""
             };
             _this2.dialog = false;
           }
@@ -124580,8 +124637,8 @@ var render = function () {
                       attrs: {
                         options: _vm.location,
                         label: "hr_location_short_name",
-                        reduce: function (hr_location_short_name) {
-                          return hr_location_short_name.id
+                        reduce: function (location) {
+                          return location.hr_location_short_name
                         },
                         placeholder: "Select Location",
                       },
@@ -124833,6 +124890,132 @@ var render = function () {
                                     },
                                   },
                                   {
+                                    key: "header.rack_location",
+                                    fn: function (ref) {
+                                      var header = ref.header
+                                      return [
+                                        _vm._v(
+                                          "\n                                            " +
+                                            _vm._s(header.text) +
+                                            "\n                                            "
+                                        ),
+                                        _c(
+                                          "v-menu",
+                                          {
+                                            attrs: {
+                                              "offset-y": "",
+                                              "close-on-content-click": false,
+                                            },
+                                            scopedSlots: _vm._u(
+                                              [
+                                                {
+                                                  key: "activator",
+                                                  fn: function (ref) {
+                                                    var on = ref.on
+                                                    var attrs = ref.attrs
+                                                    return [
+                                                      _c(
+                                                        "v-btn",
+                                                        _vm._g(
+                                                          _vm._b(
+                                                            {
+                                                              attrs: {
+                                                                icon: "",
+                                                              },
+                                                            },
+                                                            "v-btn",
+                                                            attrs,
+                                                            false
+                                                          ),
+                                                          on
+                                                        ),
+                                                        [
+                                                          _c(
+                                                            "v-icon",
+                                                            {
+                                                              attrs: {
+                                                                small: "",
+                                                                color:
+                                                                  _vm.filterLocationInput
+                                                                    ? "#089bab"
+                                                                    : "",
+                                                              },
+                                                            },
+                                                            [
+                                                              _vm._v(
+                                                                "\n                                                    mdi-filter\n                                                "
+                                                              ),
+                                                            ]
+                                                          ),
+                                                        ],
+                                                        1
+                                                      ),
+                                                    ]
+                                                  },
+                                                },
+                                              ],
+                                              null,
+                                              true
+                                            ),
+                                          },
+                                          [
+                                            _vm._v(" "),
+                                            _c(
+                                              "div",
+                                              {
+                                                staticStyle: {
+                                                  "background-color": "white",
+                                                  width: "280px",
+                                                },
+                                              },
+                                              [
+                                                _c("v-text-field", {
+                                                  staticClass: "pa-4",
+                                                  attrs: {
+                                                    autofocus: "",
+                                                    type: "text",
+                                                    label:
+                                                      "Enter the search term",
+                                                  },
+                                                  model: {
+                                                    value:
+                                                      _vm.filterLocationInput,
+                                                    callback: function ($$v) {
+                                                      _vm.filterLocationInput =
+                                                        $$v
+                                                    },
+                                                    expression:
+                                                      "filterLocationInput",
+                                                  },
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "v-btn",
+                                                  {
+                                                    staticClass: "ml-2 mb-2",
+                                                    attrs: {
+                                                      small: "",
+                                                      text: "",
+                                                      color: "primary",
+                                                    },
+                                                    on: {
+                                                      click: function ($event) {
+                                                        _vm.filterLocationInput =
+                                                          ""
+                                                      },
+                                                    },
+                                                  },
+                                                  [_vm._v("Clean")]
+                                                ),
+                                              ],
+                                              1
+                                            ),
+                                          ]
+                                        ),
+                                      ]
+                                    },
+                                  },
+                                  {
                                     key: "item.index",
                                     fn: function (ref) {
                                       var item = ref.item
@@ -124999,6 +125182,69 @@ var render = function () {
                                 _vm._v(" Rack Name "),
                               ]),
                             ]
+                          ),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            {
+                              staticClass:
+                                "form-group has-required has-float-label",
+                            },
+                            [
+                              _c("v-select", {
+                                attrs: {
+                                  options: _vm.location,
+                                  label: "hr_location_short_name",
+                                  reduce: function (location) {
+                                    return location.hr_location_short_name
+                                  },
+                                  placeholder: "Select Location",
+                                },
+                                scopedSlots: _vm._u([
+                                  {
+                                    key: "option.id",
+                                    fn: function (option) {
+                                      return [
+                                        _c(
+                                          "div",
+                                          {
+                                            staticStyle: {
+                                              display: "flex",
+                                              "align-items": "baseline",
+                                            },
+                                          },
+                                          [
+                                            _c("p", [
+                                              _vm._v(
+                                                _vm._s(
+                                                  option.hr_location_short_name
+                                                )
+                                              ),
+                                            ]),
+                                          ]
+                                        ),
+                                      ]
+                                    },
+                                  },
+                                ]),
+                                model: {
+                                  value: _vm.fieldsEdit.rack_location,
+                                  callback: function ($$v) {
+                                    _vm.$set(
+                                      _vm.fieldsEdit,
+                                      "rack_location",
+                                      $$v
+                                    )
+                                  },
+                                  expression: "fieldsEdit.rack_location",
+                                },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "category" } }, [
+                                _vm._v(" Location "),
+                              ]),
+                            ],
+                            1
                           ),
                         ]),
                       ]),

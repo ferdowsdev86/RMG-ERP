@@ -4,7 +4,7 @@
                 
                 <div class="panel panel-info">
                     <div class="panel-heading">
-                        <h6>Recieve Item</h6>
+                        <h6>Receive Item</h6>
                     </div>
                     <div class="panel-body">
                             <div class='row'>

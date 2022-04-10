@@ -58,7 +58,7 @@ $segment4 = request()->segment(4);
         <li class="menu-level @if($segment2 == 'issue' || $segment2 == 'issue-pending') active @endif">
             <a href="#store_issue" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-share-square"></i><span>Issue</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="store_issue" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if($user->can('Pending Issue'))
+                @if($user->can('Manage Issue'))
                 <li class="@if($segment2 == 'issue-pending') active @endif"><a href="{{ url('store/issue-pending') }}"><i class="las la-folder-plus"></i>Pending</a></li>
                 @endif
                 @if($user->can('Create Issue'))
@@ -80,7 +80,7 @@ $segment4 = request()->segment(4);
         </li>
         @endif
         @if(auth()->user()->canany(['Manage Barcode','Create Barcode']))
-        <li class="{{ $segment2 == ''?'active':'' }}">
+        <li class="{{ $segment2 == 'barcode'?'active':'' }}">
             <a href="{{ url('/store/barcode') }}" class="iq-waves-effect"><i class="las la-barcode"></i><span> Barcode
                 </span></a>
         </li>

@@ -39,17 +39,16 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 });
 
 
-Route::group(['prefix' => 'store/setup','namespace' => 'Store\Setup','middleware' => 'permission:Store Setup'], function(){
+Route::group(['prefix' => 'store/setup','namespace' => 'Store\Setup','middleware' => 'permission:Manage Store Setup'], function(){
 	
 	//supplier
-	Route::resource('supplier', 'SupplierController')->middleware(['permission:Store Supplier']);
-	Route::resource('supplier', 'SupplierController')->middleware(['permission:Store Supplier']);
+	Route::resource('supplier', 'SupplierController')->middleware(['permission:Store Supplier Manage']);
 	//category
 	Route::resource('category', 'CategoryController')->middleware(['permission:Store Category']);
 	//Store Sub Category
-	Route::resource('sub-category', 'SubCategoryController')->middleware(['permission:Store Sub Category Manage|Store Sub Category List']);
+	Route::resource('sub-category', 'SubCategoryController')->middleware(['permission:Store Sub Category Manage']);
 	//item
-	Route::resource('item', 'ItemController')->middleware(['permission:Store Item']);
+	Route::resource('item', 'ItemController')->middleware(['permission:Store Item Manage']);
 	//rack
-	Route::resource('rack', 'RackController')->middleware(['permission:Store Rack']);
+	Route::resource('rack', 'RackController')->middleware(['permission:Rack Manage']);
 });

@@ -17,8 +17,8 @@ class CreateReceivesTable extends Migration
             $table->id();
             $table->integer('unit_id');
             $table->integer('supplier_id');
-            $table->string('invoice_no');
-            $table->string('challan_no');
+            $table->string('invoice_no')->unique();
+            $table->string('challan_no')->unique();
             $table->string('grn_no');
             $table->float('sub_total')->default(0);
             $table->float('discount_amount')->default(0);

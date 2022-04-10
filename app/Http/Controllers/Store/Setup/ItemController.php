@@ -75,6 +75,7 @@ class ItemController extends Controller
             $item->save();
             $last_id = $item->id;
             $this->logFileWrite("Item Saved", $last_id);
+            Cache::forget('store_item_by_id');
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
             $data['value'] = Item::with('sub_category')->findOrFail($item->id);

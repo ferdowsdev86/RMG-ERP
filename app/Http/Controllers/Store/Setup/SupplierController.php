@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Store\Setup;
 use App\Models\Store\Setup\Supplier;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Validator;
+use DB, Cache,Validator;
 
 class SupplierController extends Controller
 {
@@ -75,6 +75,7 @@ class SupplierController extends Controller
             $supplier->save();
             $last_id = $supplier->id;
             $this->logFileWrite("Supplier Saved", $last_id);
+            Cache::forget('store_supplier_by_id');
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
             $data['value'] = $supplier;

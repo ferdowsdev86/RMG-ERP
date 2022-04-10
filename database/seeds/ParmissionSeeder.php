@@ -13,6 +13,8 @@ class ParmissionSeeder extends Seeder
      
     public function run()
     {
+        //merchandisisn permission
+
         // $data = [
         //     [
         //         'name' => 'Manage Dashboard',
@@ -904,7 +906,7 @@ class ParmissionSeeder extends Seeder
         //         'updated_at' => now()->toDateTimeString(),
         //     ]
         // ];
-
+// store permission
         $data = [
             [
                 'name' => 'Manage Dashboard',
@@ -1051,7 +1053,7 @@ class ParmissionSeeder extends Seeder
                 'updated_at' => now()->toDateTimeString(),
             ],
             [
-                'name' => 'Manage Setup',
+                'name' => 'Manage Store Setup',
                 'guard_name' => 'web',
                 'module' => 'Store',
                 'groups' => 'Setup',

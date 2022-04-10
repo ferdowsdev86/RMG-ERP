@@ -12,7 +12,7 @@ $segment4 = request()->segment(4);
         <li>
             <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
         </li>
-        @if(auth()->user()->canany(['Manage Dashboard']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage Store Dashboard']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment2 == ''?'active':'' }}">
             <a href="{{ url('/store') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Chemical
                     Inventory
@@ -85,26 +85,26 @@ $segment4 = request()->segment(4);
                 </span></a>
         </li>
         @endif
-        @if(auth()->user()->canany(['Manage Setup','Category Manage','Category List','Supplier Manage','Supplier List','Sub Category Manage','Sub Category List','Item Manage','Item List','Rack Manage','Rack List']))
+        @if(auth()->user()->canany(['Manage Store Setup','Store Category Manage','Store Category List','Store Supplier Manage','Store Supplier List','Store Sub Category Manage','Store Sub Category List','Store Item Manage','Store Item List','Rack Manage','Rack List']))
         <li class="menu-level @if($segment2 == 'setup') active @endif">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if(auth()->user()->canany(['Supplier Manage','Supplier List']) || $user->hasRole('Super Admin'))
+                @if(auth()->user()->canany(['Store Supplier Manage','Store Supplier List']) || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'setup' && $segment3 == 'supplier') active @endif"><a
                         href="{{ url('store/setup/supplier') }}"><i class="las la-folder-plus"></i>Supplier</a></li>
                 @endif
-                {{-- @if(auth()->user()->canany(['Category Manage','Category List']) || $user->hasRole('Super Admin'))
+                {{-- @if(auth()->user()->canany(['Store Category Manage','Store Category List']) || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'setup' && $segment3 == 'category') active @endif"><a
                         href="{{ url('store/setup/category') }}"><i class="las la-folder-plus"></i>Category</a></li>
                 @endif --}}
-                @if(auth()->user()->canany(['Sub Category Manage','Sub Category List']) ||
+                @if(auth()->user()->canany(['Store Sub Category Manage','Store Sub Category List']) ||
                 $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'setup' && $segment3 == 'sub-category') active @endif"><a
                         href="{{ url('store/setup/sub-category') }}"><i class="las la-folder-plus"></i>Sub Category</a>
                 </li>
                 @endif
-                @if(auth()->user()->canany(['Item Manage','Item List']) || $user->hasRole('Super Admin'))
+                @if(auth()->user()->canany(['Store Item Manage','Store Item List']) || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'setup' && $segment3 == 'item') active @endif"><a
                         href="{{ url('store/setup/item') }}"><i class="las la-folder-plus"></i>Item</a></li>
                 @endif

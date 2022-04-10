@@ -60,6 +60,7 @@ class RackController extends Controller
             $rack->save();
             $last_id = $rack->id;
             $this->logFileWrite("Category Saved", $last_id);
+            Cache::forget('store_rack_by_id');
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
             $data['value'] = $rack;

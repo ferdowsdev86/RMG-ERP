@@ -16,8 +16,9 @@ class RackController extends Controller
      */
     public function index()
     {
+        $location = collect(location_by_id())->values();
         $rack = Rack::orderBy('id', 'desc')->get();
-        return view('store.setup.rack',compact('rack'));
+        return view('store.setup.rack',compact('rack','location'));
     }
 
     /**
@@ -42,7 +43,8 @@ class RackController extends Controller
         $data['type'] = 'error';
 
         $validator = Validator::make($request->all(),[
-            'rack_name' => "required|unique:mysql_store.mbm_store.setup_racks"
+            'rack_name' => "required",
+            'rack_location' => "required"
         ]);
 
         if($validator->fails()){
@@ -51,11 +53,15 @@ class RackController extends Controller
             }
             return $data;
         }
-
-        $data['type'] = 'error';
+        $check = Rack::checkUniqueRack($input);
+        if($check == true){
+            $data['message'] = "Rack Already Exists";
+            return $data;
+        }
         try {
             $rack = new Rack();
             $rack->rack_name = $request->rack_name;
+            $rack->rack_location = $request->rack_location;
             $rack->created_by = auth()->user()->id;
             $rack->save();
             $last_id = $rack->id;
@@ -103,21 +109,33 @@ class RackController extends Controller
      */
     public function update($id, Request $request)
     {
+        $input = $request->all();
         $data['type'] = 'error';
 
+        $validator = Validator::make($request->all(),[
+            'rack_name' => "required",
+            'rack_location' => "required"
+        ]);
 
-        $check_rack_name = Rack::where('id', '!=' , $id)->where('rack_name',$request->rack_name)->first();
-        if($check_rack_name){
-            $data['message'][] = 'Rack Name Already exist!';
+        if($validator->fails()){
+            foreach($validator->errors()->all() as $message){
+                $data['message'][] = $message;
+            }
+            return $data;
+        }
+        $check = Rack::checkUniqueRack($input);
+        if($check == true){
+            $data['message'] = "Rack Already Exists";
             return $data;
         }
 
         try {
             $rack = Rack::findOrFail($id);
             $rack->rack_name = $request->rack_name;
+            $rack->rack_location = $request->rack_location;
             $rack->save();
 
-            $this->logFileWrite("Sub Category Updated", $id);
+            $this->logFileWrite("Rack Updated", $id);
 
             $data['type'] = 'success';
             $data['message']= 'Successfully Updated';

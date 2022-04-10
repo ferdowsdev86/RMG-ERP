@@ -433,11 +433,13 @@ export default {
                 axios.patch('/store/setup/sub-category/'+this.fieldsEdit.id, this.fieldsEdit)
 
                 .then(response => {
+                    // console.log(response.data);
                         if(response.data.type === 'success'){
                             var k = this.fieldsEdit.index;
+                            // console.log(this.filteredData[k]);
                             this.filteredData[k].name = response.data.value.name;
                             this.filteredData[k].category.category_name = response.data.value.category.category_name;
-                            this.filteredData[k].remarks = response.data.value.description;
+                            this.filteredData[k].description = response.data.value.description;
                             this.fieldsEdit={
                                 id: "",
                                 name:"",

@@ -48,6 +48,7 @@ class BonusRepository implements BonusInterface
         $result['subSection']  = subSection_by_id();
         $result['area']        = area_by_id();
         $result['bonusType']   = bonus_type_by_id();
+        $result['routing']     = bank_routing();
         return $result;
     }
 

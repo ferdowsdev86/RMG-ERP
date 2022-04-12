@@ -16,7 +16,7 @@
                 </ul><!-- /.breadcrumb -->
             </div>
             @include('inc/message')
-            <store-rack :rack="{{ json_encode($rack) }}" />
+            <store-rack :rack="{{ json_encode($rack) }}" :location="{{ json_encode($location) }}" />
 
         </div>
     </div>

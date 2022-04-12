@@ -86,9 +86,8 @@ class StyleController extends Controller
       $sizegroupList    = ProductSizeGroup::pluck('size_grp_name','id');
       $wash             = WashType::pluck('wash_name','id');
       $agents = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
-      // $operations   = collect(operation_by_id())->pluck('opr_name','opr_id');
-      // $operationWiseSmv   = collect(operation_by_id())->where('opr_type', 2)->pluck('opr_id');
-
+      $operations   = collect(operation_by_id())->pluck('opr_name','opr_id');
+      $operationTypeWiseSmv   = collect(operation_by_id())->where('opr_type', 2)->pluck('opr_id');
       $style = DB::table('mr_style AS s')
                 ->select("s.*","b.b_name","b.b_id","p.*")
                 ->leftJoin('mr_buyer AS b', 'b.b_id', '=', 's.mr_buyer_b_id')
@@ -125,6 +124,26 @@ class StyleController extends Controller
       $samples = DB::table("mr_stl_sample AS ss")
                         ->where("ss.stl_id", $id)
                         ->pluck('sample_id')->toArray();
+                        
+        //get selected operation smv
+        $smvWiseOperation = DB::table('mr_style_operation_smv AS a')
+        ->where('mr_style_stl_id', $id)
+        ->select([
+          'a.id',
+          'o.opr_id',
+          'o.opr_name',
+          'o.opr_type',
+          'a.operation_smv'
+        ])
+        ->leftJoin('mr_operation AS o', 'o.opr_id', 'a.mr_operation_opr_id')
+        ->get();
+        $sewingSmvCollection = collect($smvWiseOperation);
+        $sewingSmv = $sewingSmvCollection->where('opr_type',1);
+        $otherSmv = $sewingSmvCollection->where('opr_type',2);
+        $operationSmv = collect($otherSmv)->pluck('operation_smv', 'opr_id');
+
+        // dd($sewingSmv);
+        $selectedOpSmvData = view('merch.common.get_selected_operation_smv', compact('smvWiseOperation'))->render();
 
         // get selected operation 
         $operationList = Db::table('mr_style_operation_n_cost AS s')
@@ -139,7 +158,7 @@ class StyleController extends Controller
         ->leftJoin('mr_operation AS o', 'o.opr_id', 's.mr_operation_opr_id')
         ->get();
       $selectedOpData = view('merch.common.get_default_selected_operation', compact('operationList'))->render();
-
+      
       $selectedOp = collect($operationList)->pluck('opr_id')->toArray();
 
       //Operation List Show in Modal
@@ -370,7 +389,12 @@ class StyleController extends Controller
       'style_id',
       'pdSizeList',
       'samples',
-      'uploaded_techpack'
+      'uploaded_techpack',
+      'sewingSmv',
+      'selectedOpSmvData',
+      'operationTypeWiseSmv',
+      'operationSmv'
+
     ));
   }
 
@@ -1564,6 +1588,40 @@ class StyleController extends Controller
       }else{
         OperationCost::where('mr_style_stl_id', $request->style_id)->delete();
       }
+
+      // Update operation wise smv smv_opr_id
+      if (is_array($request->opr_id) && sizeof($request->opr_id) > 0) {
+        // delete previous operations then insert new
+        // dd($request->style_id);
+        DB::table('mr_style_operation_smv')->where('mr_style_stl_id', $request->style_id)->delete();
+        foreach($request->smv_opr_id as $k=>$oprSmv){
+        
+          if (!empty($oprSmv) && $request->operation_smv[$k] != null) {
+            DB::table('mr_style_operation_smv')->insert([
+              'mr_style_stl_id' => $request->style_id,
+              'mr_operation_opr_id' => $oprSmv,
+              'operation_smv' => $request->operation_smv[$k],
+          ]);
+          }
+        }
+      }else{
+        DB::table('mr_style_operation_smv')->where('mr_style_stl_id', $request->style_id)->delete();
+      }
+
+      // Update operation wise smv smv_opr_id
+        
+      // if (is_array($request->smv_opr_id) && sizeof($request->smv_opr_id) > 0)
+
+      // foreach($request->smv_opr_id as $k=>$oprSmv){
+        
+      //   if (!empty($oprSmv) && $request->operation_smv[$k] != null) {
+      //     DB::table('mr_style_operation_smv')->insert([
+      //       'mr_style_stl_id' => $stl_id,
+      //       'mr_operation_opr_id' => $oprSmv,
+      //       'operation_smv' => $request->operation_smv[$k],
+      //   ]);
+      //   }
+      // }
 
       // Update Style Special Machine
       if (is_array($request->machine_id) && sizeof($request->machine_id) > 0) {

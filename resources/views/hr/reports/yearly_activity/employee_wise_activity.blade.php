@@ -44,12 +44,19 @@
                                 </div>
                                 <div class="col-2">
                                     <div class="form-group has-float-label has-required select-search-group">
-                                        <input type="year" class="report_date form-control" id="year" name="year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" />
+                                        <input type="year" class="report_date form-control" id="from-year" name="from_year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" />
                                         
-                                        <label  for="year"> Year </label>
+                                        <label  for="from-year"> From Year </label>
                                     </div>
                                 </div>
-                                <div class="col-6">
+                                <div class="col-2">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <input type="year" class="report_date form-control" id="to-year" name="to_year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" />
+                                        
+                                        <label  for="to-year"> To Year </label>
+                                    </div>
+                                </div>
+                                <div class="col-2">
                                     <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-save"></i> Generate</button>
                                     <div id="print_pdf" class="custom-control-inline" style="display: none;">
                                         <button type="button" onclick="printDiv('result-data')" title="Print" class="btn btn-warning">
@@ -86,10 +93,11 @@
         $("#result-data").html(loader);
         e.preventDefault();
         var associate = $('select[name="associate"]').val();
-        var year = $('input[name="year"]').val();
+        var fromYear = $('input[name="from_year"]').val();
+        var toYear = $('input[name="to_year"]').val();
         var form = $("#activityReport");
         var flag = 0;
-        if(associate === '' || year === ''){
+        if(associate === '' || fromYear === '' || toYear === ''){
           flag = 1;
         }
         if(flag === 0){
@@ -101,7 +109,8 @@
                 type: "GET",
                 data: {
                     as_id: associate,
-                    year: year
+                    from_year: fromYear,
+                    to_year: toYear
                 },
                 success: function(response){
                     console.log(response);
@@ -116,7 +125,7 @@
                 }
             });
         }else{
-          console.log('required');
+          $.notify('Required field not null', 'error')
           $("#result-data").html('');
         }
     });

@@ -115,6 +115,17 @@ class HrMonthlySalary extends Model
             ->get();
     }
 
+    public static function getBetweenYearlyActivityMonthWise($asId, $fromYear, $toYear)
+    {
+        return DB::table('hr_monthly_salary')
+            ->select('late_count', 'present', 'holiday', 'absent', 'leave', 'year', 'month', 'ot_hour', \DB::raw("CONCAT_WS('-', year, month) as month_year"))
+            ->where('as_id', $asId)
+            ->whereBetween('year', [$fromYear, $toYear])
+            ->orderBy('month_year', 'asc')
+            ->get()
+            ->groupBy('year', true);
+    }
+
     public static function getYearlySalaryMonthWise($asId, $year)
     {
         return DB::table('hr_monthly_salary')->select('month','total_payable')

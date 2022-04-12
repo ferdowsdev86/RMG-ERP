@@ -909,7 +909,7 @@ class ParmissionSeeder extends Seeder
 // store permission
         $data = [
             [
-                'name' => 'Manage Dashboard',
+                'name' => 'Manage Store Dashboard',
                 'guard_name' => 'web',
                 'module' => 'Store',
                 'groups' => 'Store Dashboard',
@@ -917,7 +917,7 @@ class ParmissionSeeder extends Seeder
                 'updated_at' => now()->toDateTimeString(),
             ],
             [
-                'name' => 'View Dashboard',
+                'name' => 'View Store Dashboard',
                 'guard_name' => 'web',
                 'module' => 'Store',
                 'groups' => 'Store Dashboard',
@@ -1013,6 +1013,14 @@ class ParmissionSeeder extends Seeder
                 'updated_at' => now()->toDateTimeString(),
             ],
             [
+                'name' => 'Pending Issue',
+                'guard_name' => 'web',
+                'module' => 'Store',
+                'groups' => 'Issue',
+                'created_at' => now()->toDateTimeString(),
+                'updated_at' => now()->toDateTimeString(),
+            ],
+            [
                 'name' => 'Issue List',
                 'guard_name' => 'web',
                 'module' => 'Store',
@@ -1061,7 +1069,7 @@ class ParmissionSeeder extends Seeder
                 'updated_at' => now()->toDateTimeString(),
             ],
             [
-                'name' => 'Supplier Manage',
+                'name' => 'Store Supplier Manage',
                 'guard_name' => 'web',
                 'module' => 'Store',
                 'groups' => 'Setup',
@@ -1069,7 +1077,7 @@ class ParmissionSeeder extends Seeder
                 'updated_at' => now()->toDateTimeString(),
             ],            
             [
-                'name' => 'Supplier List',
+                'name' => 'Store Supplier List',
                 'guard_name' => 'web',
                 'module' => 'Store',
                 'groups' => 'Setup',
@@ -1077,7 +1085,7 @@ class ParmissionSeeder extends Seeder
                 'updated_at' => now()->toDateTimeString(),
             ],
             [
-                'name' => 'Category Manage',
+                'name' => 'Store Category Manage',
                 'guard_name' => 'web',
                 'module' => 'Store',
                 'groups' => 'Setup',
@@ -1085,7 +1093,7 @@ class ParmissionSeeder extends Seeder
                 'updated_at' => now()->toDateTimeString(),
             ],            
             [
-                'name' => 'Category List',
+                'name' => 'Store Category List',
                 'guard_name' => 'web',
                 'module' => 'Store',
                 'groups' => 'Setup',
@@ -1093,7 +1101,7 @@ class ParmissionSeeder extends Seeder
                 'updated_at' => now()->toDateTimeString(),
             ],
             [
-                'name' => 'Sub Category Manage',
+                'name' => 'Store Sub Category Manage',
                 'guard_name' => 'web',
                 'module' => 'Store',
                 'groups' => 'Setup',
@@ -1101,7 +1109,7 @@ class ParmissionSeeder extends Seeder
                 'updated_at' => now()->toDateTimeString(),
             ],            
             [
-                'name' => 'Sub Category List',
+                'name' => 'Store Sub Category List',
                 'guard_name' => 'web',
                 'module' => 'Store',
                 'groups' => 'Setup',
@@ -1109,7 +1117,7 @@ class ParmissionSeeder extends Seeder
                 'updated_at' => now()->toDateTimeString(),
             ],
             [
-                'name' => 'Item Manage',
+                'name' => 'Store Item Manage',
                 'guard_name' => 'web',
                 'module' => 'Store',
                 'groups' => 'Setup',
@@ -1117,7 +1125,7 @@ class ParmissionSeeder extends Seeder
                 'updated_at' => now()->toDateTimeString(),
             ],            
             [
-                'name' => 'Item List',
+                'name' => 'Store Item List',
                 'guard_name' => 'web',
                 'module' => 'Store',
                 'groups' => 'Setup',

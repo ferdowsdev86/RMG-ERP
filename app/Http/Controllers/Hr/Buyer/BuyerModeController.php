@@ -882,16 +882,14 @@ class BuyerModeController extends Controller
 
     protected function mapShiftData($designation, $shift, $date, $max, $outpunch)
     {
-        $shift_in_time  = $this->setShiftTime($shift->hr_shift_start_time);
-        $shift_out_time = $this->setShiftTime($shift->hr_shift_end_time);
+        $shift_in_time  = $this->setShiftTime($shift['hr_shift_start_time']);
+        $shift_out_time = $this->setShiftTime($shift['hr_shift_end_time']);
 
-    
         if($shift_out_time < $shift_in_time){
             $shift_out_time = $shift_out_time->copy()->addDays(1);
         }
 
-        $sf = (array) $shift;
-
+        $sf = $shift;
         $sf['in_limit']  = $this->setInlimit($shift_in_time);
         $sf['hr_shift_break_time'] = $this->setBreakTime($sf['in_limit'], $sf['hr_shift_break_time'], $outpunch, $designation, $shift_out_time);
 
@@ -1112,9 +1110,13 @@ class BuyerModeController extends Controller
             if(isset($attendance[$w])){
                 $att = $attendance[$w];
                 $emp = $emplist[$w];
+                if(isset($this->shift[$attendance[$w]->hr_shift_code])){
+                    $sftdata = (array) $this->shift[$attendance[$w]->hr_shift_code];
+                }else{
+                    $shiftByCode = $this->shiftRepository->getShiftPropertiesByTodaysSingleCode($attendance[$w]->hr_shift_code, $attendance[$w]->in_date);
+                    $sftdata = $shiftByCode->time;
+                }
                 
-                $sftdata =  $this->shift[$attendance[$w]->hr_shift_code];
-
                 $ins[$w]['att_status']      = 'p';
                 $ins[$w]['hr_shift_code']   =  $attendance[$w]->hr_shift_code; // att shift
                 $ins[$w]['late_status']     =  $attendance[$w]->late_status;

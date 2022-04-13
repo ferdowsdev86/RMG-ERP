@@ -11,7 +11,7 @@
    <title>@yield('title') - MBM ERP</title>
    <!-- Favicon -->
    <link rel="shortcut icon" href="{{ asset('images/mbm.ico')}} " />
-
+   {{-- <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" /> --}}
    <!-- Vuetify css -->
    <link href="{{ asset('css/vuetify.min.css') }}" rel="stylesheet">
    <!-- Styles -->

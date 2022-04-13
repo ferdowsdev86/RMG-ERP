@@ -1,15 +1,51 @@
 <?php
 
+use App\Models\Store\Setup\Rack;
+use App\Models\Store\Setup\Supplier;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-
-
 
 if(!function_exists('store_category_by_id')){
     function store_category_by_id()
     {
        return  Cache::remember('store_category_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mbm_store.setup_categories')->get()->keyBy('id')->toArray();
+        });      
+    }
+}
+
+if(!function_exists('store_sub_category_by_id')){
+    function store_sub_category_by_id()
+    {
+       return  Cache::remember('store_sub_category_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('mbm_store.setup_sub_categories')->get()->keyBy('id')->toArray();
+        });      
+    }
+}
+
+if(!function_exists('store_item_by_id')){
+    function store_item_by_id()
+    {
+       return  Cache::remember('store_item_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('mbm_store.setup_items')->get()->keyBy('id')->toArray();
+        });      
+    }
+}
+
+if(!function_exists('store_supplier_by_id')){
+    function store_supplier_by_id()
+    {
+       return  Cache::remember('store_supplier_by_id', Carbon::now()->addHour(12), function () {
+            return Supplier::get()->keyBy('id')->toArray();
+        });      
+    }
+}
+
+if(!function_exists('store_rack_by_id')){
+    function store_rack_by_id()
+    {
+       return  Cache::remember('store_rack_by_id', Carbon::now()->addHour(12), function () {
+            return Rack::get()->keyBy('id')->toArray();
         });      
     }
 }

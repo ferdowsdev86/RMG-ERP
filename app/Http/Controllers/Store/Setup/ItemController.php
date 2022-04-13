@@ -16,9 +16,10 @@ class ItemController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {   
-        $category = collect(store_category_by_id())->values();
-        return view('store.setup.item',compact('category'));
+    {
+        $subcategory = collect(store_sub_category_by_id())->values();
+        $item = Item::with('sub_category')->orderBy('id', 'desc')->get();
+        return view('store.setup.item',compact('subcategory','item'));
     }
 
     /**
@@ -44,7 +45,9 @@ class ItemController extends Controller
 
         $validator = Validator::make($request->all(),[
             'name' => 'required',
-            'category' => 'required'
+            'sub_category' => 'required',
+            'item_code' => "required|unique:mysql_store.mbm_store.setup_items"
+
         ]);
 
         if($validator->fails()){
@@ -64,15 +67,18 @@ class ItemController extends Controller
             }
 
             $item = new Item();
-            $item->category_id = $request->category;
+            $item->sub_category_id = $request->sub_category;
             $item->item_name = $request->name;
+            $item->description = $request->description;
+            $item->item_code = $request->item_code;
             $item->created_by = auth()->user()->id;
             $item->save();
             $last_id = $item->id;
             $this->logFileWrite("Item Saved", $last_id);
+            Cache::forget('store_item_by_id');
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
-            //$data['value'] = $supplier;
+            $data['value'] = Item::with('sub_category')->findOrFail($item->id);
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -109,9 +115,46 @@ class ItemController extends Controller
      * @param  \App\Models\Store\Setup\Item  $item
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Item $item)
+    public function update($id,Request $request)
     {
-        //
+        $data['type'] = 'error';
+
+        $validator = Validator::make($request->all(),[
+            'name' => 'required',
+            'sub_category' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach($validator->errors()->all() as $message){
+                $data['message'][] = $message;
+            }
+            return $data;
+        }else{
+            $check_item_code = Item::where('id', '!=' , $id)->where('item_code',$request->item_code)->first();
+            if($check_item_code){
+                $data['message'][] = 'Item Code Already exist!';
+                return $data;
+            }
+        }
+
+        try {
+            $item = Item::findOrFail($id);
+            $item->sub_category_id = $request->sub_category;
+            $item->item_name = $request->name;
+            $item->description = $request->description;
+            $item->item_code = $request->item_code;
+            $item->save();
+
+            $this->logFileWrite("Item Updated", $id);
+
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            $data['value'] = Item::with('sub_category')->findOrFail($item->id);
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 
     /**
@@ -120,8 +163,18 @@ class ItemController extends Controller
      * @param  \App\Models\Store\Setup\Item  $item
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Item $item)
+    public function destroy($id)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $item = Item::findOrFail($id);
+            $item->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

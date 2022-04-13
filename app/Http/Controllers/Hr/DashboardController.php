@@ -189,9 +189,9 @@ class DashboardController extends Controller
             $now = $now->subMonth();
         }
 
-        $salary_data['salary'] = array_reverse($salary_data['salary']);
-        $salary_data['ot'] = array_reverse($salary_data['ot']);
-        $salary_data['category'] = array_reverse($salary_data['category']);
+        $salary_data['salary'] = array_reverse($salary_data['salary']??[]);
+        $salary_data['ot'] = array_reverse($salary_data['ot']??[]);
+        $salary_data['category'] = array_reverse($salary_data['category']??[]);
 
         return $salary_data;
     }

@@ -1,0 +1,247 @@
+<?php
+
+namespace App\Http\Controllers\Store;
+
+use App\Http\Controllers\Controller;
+use App\Models\Store\IssueDetails;
+use App\Models\Store\Requisition;
+use App\Models\Store\Stocks;
+use App\Models\Store\StoreIssue;
+use App\Packages\QueryExtra\QueryExtra;
+use Illuminate\Http\Request;
+use Validator, DB;
+
+class IssuePendingController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        $getRequisition = Requisition::with(['unit', 'department', 'approve'])->where('status', 1)->where('delivery_status', '!=', 1)->orderBy('id', 'desc')->get();
+        return view('store.store_issue.pending-list',compact('getRequisition'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        $result['type'] = 'error';
+        $validator = Validator::make($request->all(), [
+            'requisition_id' => 'required',
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $result['message'][] = $message;
+            }
+            return $result;
+        }
+        $input = $request->all();
+        // check item
+        $totalItem = count($input['item_details']);
+        if($input['item_details'][0]['item_id'] == ''){
+            $result['message'][] = 'No Item Choose!';
+            return $result;
+        }
+
+        DB::beginTransaction();
+        try {
+            // get stock data
+            $getStock = Stocks::get()->keyBy('item_id');
+
+            // create issue master
+            $input['issue_no'] = $input['unit_id'].$input['department_id'].date('ymdhis');
+            $input['created_by'] = auth()->user()->id;
+            $issueId = StoreIssue::create($input)->id;
+
+            // process item
+            $issueItem = [];
+            $stockInsert = [];
+            $stockUpdate = [];
+            $flag = 1;
+            for ($i=0; $i < $totalItem; $i++) {
+                $singleItem = $input['item_details'][$i];
+                if($singleItem['item_id'] != ''){
+                    $itemId = $singleItem['item_id'];
+                    $itemData = [
+                        'item_id' => $singleItem['item_id'],
+                        'uom_id' => $singleItem['uom_id'],
+                        'rack_id' => $singleItem['rack_id'],
+                        'price' => $singleItem['price']
+                    ];
+
+                    // stock
+                    $stockData = $itemData;
+                    $stockData['total_qty'] = $singleItem['stock_qty'] - $singleItem['qty'];
+                    if(isset($getStock[$itemId])){
+                        $stockUpdate[] = [
+                            'data' => $stockData,
+                            'keyval' => $getStock[$itemId]->id
+                        ];
+                    }else{
+                        $stockInsert[] = $stockData;
+                    }
+
+                    if($singleItem['request_qty'] != $singleItem['qty']){
+                        $flag = 2;
+                    }
+
+                    // issue details
+                    $issueData = $itemData;
+                    $issueData['qty'] = $singleItem['qty'];
+                    $issueData['stock_qty'] = $singleItem['stock_qty'];
+                    $issueData['issue_id'] = $issueId;
+                    $issueItem[] = $issueData;
+                }
+                
+            }
+
+            if(isset($input['requisition_id'])){
+                Requisition::where('id', $input['requisition_id'])->update(['delivery_status' => $flag]);
+            }
+
+            // create issue item
+            if(count($issueItem) > 0){
+                $issueChunk = collect($issueItem)->chunk(10);
+                foreach ($issueChunk as $key => $n) {        
+                    IssueDetails::insertOrIgnore(collect($n)->toArray());
+                }
+            }
+
+            // create stock
+            if(count($stockInsert) > 0){
+                $stockInChunk = collect($stockInsert)->chunk(10);
+                foreach ($stockInChunk as $key => $n) {        
+                    Stocks::insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            // update stock
+            if(count($stockUpdate) > 0){
+                $this->stockItemUpdate($stockUpdate);
+            }
+
+            DB::commit();
+            $result['type'] = 'success';
+            $result['url'] = url("store/issue/$issueId");
+            $result['message'][] = 'Successfully Issue Create';
+            return $result;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $result['message'][] = $e->getMessage();
+            return $result;
+        }
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        try {
+            $data['idate'] = date("Y-m-d");
+            $data['selected_unit'] = auth()->user()->employee != ''?(int)auth()->user()->employee->as_unit_id:'';
+            $data['unit'] = collect(unit_authorization_by_id())->values();
+            $data['department'] = collect(department_by_id())->values();
+            $data['uom'] = collect(uom_by_id())->values();
+            $data['rack'] = collect(store_rack_by_id())->values();
+            $requisition = Requisition::with(['details'])->findOrFail($id);
+
+            $unit = unit_by_id();
+            $department = department_by_id();
+            $uom = uom_by_id();
+            $item = store_item_by_id();
+            $rack = store_rack_by_id();
+            $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_short_name']??'';
+
+            $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
+            $itemIds = array_column($requisition->details->toArray(), 'item_id');
+            $getStock = Stocks::getItemIdWiseStocksList($itemIds);
+            $details = collect($requisition->details)->map(function($q) use ($uom,$item,$rack, $getStock){
+
+                $rackId = isset($getStock[$q->item_id]['rack_id'])?(int)$getStock[$q->item_id]['rack_id']:'';
+                $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+                $q->item_name = $item[$q->item_id]->item_name??'';
+                $q->rack_id = $rackId;
+                $q->rack_name = $rack[$rackId]['rack_name']??'';
+                $q->stock_qty = $getStock[$q->item_id]['total_qty']??0;
+                $q->price = $getStock[$q->item_id]['price']??0;
+                $q->request_qty = $q->qty;
+                $q->value = $q->qty * $q->price;
+                // unset($q->qty);
+                return $q;
+            });
+            
+            $data['requisition'] = $requisition;
+            return view('store.store_issue.pending', compact('data'));
+        } catch (\Exception $e) {
+            return $e->getMessage();
+            toastr()->error($e->getMessage());
+            return back();
+        }
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+
+    public function stockItemUpdate($stockUpdate)
+    {
+        $chunkUpd = collect($stockUpdate)->chunk(10);
+        foreach ($chunkUpd as $key => $n) {      
+            (new QueryExtra)
+            ->table('mbm_store.stocks')
+            ->whereKey('id')
+            ->bulkup(collect($n)->toArray());
+        }
+    }
+}

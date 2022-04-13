@@ -69,7 +69,7 @@ class Employee extends Model
 
     public static function getEmployeeFilterWise($data)
     {
-        $query = Employee::select('as_id', 'associate_id', 'as_unit_id', 'as_location');
+        $query = Employee::select('as_id', 'associate_id', 'as_unit_id', 'as_location', 'as_doj', 'as_status', 'as_status_date');
         if($data['unit']){
             if($data['unit'] == 1){
                 $query->whereIn('as_unit_id', [1,4,5]);

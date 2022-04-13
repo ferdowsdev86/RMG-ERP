@@ -16,9 +16,11 @@ class CreateSetupCategoriesTable extends Migration
         Schema::connection('mysql_store')->create('setup_categories', function (Blueprint $table) {
             $table->id();
             $table->string('category_name');
+            $table->string('remarks');
             $table->integer('status')->default(1);
             $table->integer('created_by')->default(0);
             $table->integer('updated_by')->default(0);
+            $table->softDeletes();
             $table->timestamps();
         });
     }

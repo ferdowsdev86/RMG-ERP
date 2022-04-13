@@ -190,16 +190,19 @@ class DailyActivityReportController extends Controller
             if ($input['as_id'] == null) {
                 return 'error';
             }
-            if (isset($input['year']) && $input['year'] != null) {
-                $year = $input['year'];
+            if (isset($input['from_year']) && $input['from_year'] != null) {
+                $fromYear = $input['from_year'];
+                $toYear = $input['to_year'];
             } else {
-                $year = date('Y');
+                $fromYear = date('Y');
+                $toYear = date('Y');
             }
+
             $employee = Employee::getEmployeeAssociateIdWise($input['as_id']);
             // get yearly report
-            $getData = HrMonthlySalary::getYearlyActivityMonthWise($input['as_id'], $year);
+            $getData = HrMonthlySalary::getBetweenYearlyActivityMonthWise($input['as_id'], $fromYear, $toYear);
             
-            return view('hr.reports.yearly_activity.employee_activity_result', compact('getData', 'employee', 'year'));
+            return view('hr.reports.yearly_activity.employee_activity_result', compact('getData', 'employee','input'));
         } catch (\Exception $e) {
             return 'error';
         }

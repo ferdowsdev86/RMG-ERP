@@ -27,12 +27,12 @@ class ReportBuilderController extends Controller
     {
         $data['lastSegment'] = request()->segment(count(request()->segments()));
         $yearMonth = $request->year_month??date('Y-m');
-        if(date('d') < 10){
-            $yearMonth = date('Y-m', strtotime('-1 month'));
-        }
+        // if(date('d') < 10){
+        //     $yearMonth = date('Y-m', strtotime('-1 month'));
+        // }
+        $data['input'] = $request->all();
         $data['yearMonth'] = $yearMonth;
         $data['date'] = date('Y-m-d');
-        $data['months'] = monthly_navbar($data['yearMonth']);
         $data['salaryMin'] = 0;
         $data['salaryMax'] = Benefits::getSalaryRangeMax();
         $data['unitList']  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
@@ -163,8 +163,8 @@ class ReportBuilderController extends Controller
             ->pluck('education_degree_title', 'id');
             $educations = DB::table('hr_education AS e')
                 ->select(DB::raw('t.*'))
-                ->from(DB::raw('(SELECT * FROM hr_education ORDER BY id DESC) t'))
-                ->groupBy('t.education_as_id')
+                ->from(DB::raw('(SELECT * FROM hr_education ORDER BY education_passing_year DESC) t'))
+                // ->groupBy('t.education_as_id')
                 ->pluck('education_degree_id_1', 'education_as_id');
             // dis
             $getDist = DB::table('hr_dist')
@@ -185,7 +185,23 @@ class ReportBuilderController extends Controller
                     }else{
                         $gradeName = $getGrade[$designationGrade]->grade_name??'';
                     }
+
+                    $unitSequence = 1;
+                    if($q->as_unit_id == 1){
+                        $unitSequence = 7;
+                    }elseif($q->as_unit_id == 4){
+                        $unitSequence = 6;
+                    }elseif($q->as_unit_id == 5){
+                        $unitSequence = 5;
+                    }elseif($q->as_unit_id == 2){
+                        $unitSequence = 4;
+                    }elseif($q->as_unit_id == 3){
+                        $unitSequence = 3;
+                    }elseif($q->as_unit_id == 8){
+                        $unitSequence = 2;
+                    }
                     
+                    $q->unit_sequence = $unitSequence;
                     $q->ot_nonot = ($q->ot_status == 1?'OT':'Non-OT');
                     $q->doj = date('Y-m-d', strtotime($q->as_doj));
 
@@ -201,7 +217,8 @@ class ReportBuilderController extends Controller
                     
                     $q->serial = $q->as_oracle_sl.$q->temp_id;
                     $doj = date('Y-m-d', strtotime($q->as_doj));
-                    $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y');
+                    $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y years, %m months, %d days');
+                    $q->service_count = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y.%M%D');
                     $q->grade_sequence = $gradeSequence;
                     $q->grade_name = $gradeName;
                     
@@ -249,7 +266,7 @@ class ReportBuilderController extends Controller
                 return ($d->grade_sequence.$d->salary);
             })->values();
             $getData = $this->getEmployeeByFilterAll($input, $getData);
-            
+
             $urldata = http_build_query($input) . "\n";
             $input['columns'] = collect($input['columns'])->sortBy('sl');
             $result['data'] = $getData;
@@ -308,12 +325,6 @@ class ReportBuilderController extends Controller
             $params['start_date'] = $startDate;
             $params['end_date'] = $endDate;
             
-            $startDate = new \DateTime($startDate);
-            $endDate = new \DateTime($endDate);
-            $endDate->modify("+1 day");
-            $interval = DateInterval::createFromDateString('1 day');
-            $dates = new DatePeriod($startDate, $interval, $endDate);
-            
             // attendance
             $getAtt = $this->getAttendanceData($input['unit'], $startDate, $endDate);
             // leave
@@ -325,6 +336,13 @@ class ReportBuilderController extends Controller
             // holiday roster
             $rosterHoliday = $this->getRosterHolidayData($startDate, $endDate);
             $additionColumn = [];
+            $startDate = new \DateTime($startDate);
+            $endDate = new \DateTime($endDate);
+            $endDate->modify("+1 day");
+            $interval = DateInterval::createFromDateString('1 day');
+            $dates = new DatePeriod($startDate, $interval, $endDate);
+
+            
             // data
             $params['data'] = collect($params['data'])->map(function($q) use ($getAtt, $getLeave, $getHoliday, $rosterHoliday, $dates){
                 $asId = $q->as_id;

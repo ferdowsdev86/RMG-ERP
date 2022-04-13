@@ -8,6 +8,9 @@ import vSelect from 'vue-select'
 Vue.component('v-select', vSelect)
 import 'vue-select/dist/vue-select.css'; 
 
+import VueAutosuggest from "vue-autosuggest";
+Vue.use(VueAutosuggest);
+
 import helpers from './resources/helpers'
 
 const plugin = {
@@ -28,6 +31,10 @@ Vue.component('popper', Popper);
 import Vuetify from 'vuetify'
 // import 'vuetify/dist/vuetify.min.css'
 
+//import vue barcoade
+import VueBarcode from '@chenfengyuan/vue-barcode';
+Vue.component(VueBarcode.name, VueBarcode);
+
 Vue.use(Vuetify)
 // import mixin from './plugins/mixin' 
 //Vue.component('create-shift', require('./components/hr/shift/ShiftCreate.vue').default);
@@ -45,5 +52,6 @@ const app = new Vue({
         }
     },
     vuetify: new Vuetify(), 
+    
 });
 

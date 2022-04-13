@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Store\Setup;
 use App\Models\Store\Setup\Supplier;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Validator;
+use DB, Cache,Validator;
 
 class SupplierController extends Controller
 {
@@ -16,7 +16,8 @@ class SupplierController extends Controller
      */
     public function index()
     {
-        return view('store.setup.supplier');
+        $supplier = Supplier::orderBy('id', 'desc')->get();
+        return view('store.setup.supplier',compact('supplier'));
     }
 
     /**
@@ -44,7 +45,8 @@ class SupplierController extends Controller
         $validator = Validator::make($request->all(),[
             'name' => 'required',
             'address' => 'required',
-            'sup_type' => 'required'
+            'sup_type' => 'required',
+            'phone' => 'required'
         ]);
 
         if($validator->fails()){
@@ -66,14 +68,17 @@ class SupplierController extends Controller
             $supplier = new Supplier();
             $supplier->sup_name = $request->name;
             $supplier->sup_address = $request->address;
+            $supplier->phone = $request->phone;
+            $supplier->email = $request->email;
             $supplier->sup_type = $request->sup_type;
             $supplier->created_by = auth()->user()->id;
             $supplier->save();
             $last_id = $supplier->id;
             $this->logFileWrite("Supplier Saved", $last_id);
+            Cache::forget('store_supplier_by_id');
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
-            //$data['value'] = $supplier;
+            $data['value'] = $supplier;
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -81,7 +86,7 @@ class SupplierController extends Controller
         }
     }
 
-    
+
 
     /**
      * Display the specified resource.
@@ -112,9 +117,42 @@ class SupplierController extends Controller
      * @param  \App\Models\Store\Setup\Supplier  $supplier
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Supplier $supplier)
+    public function update($id, Request $request)
     {
-        //
+        $data['type'] = 'error';
+
+        $validator = Validator::make($request->all(),[
+            'name' => 'required',
+            'address' => 'required',
+            'sup_type' => 'required',
+            'phone' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach($validator->errors()->all() as $message){
+                $data['message'][] = $message;
+            }
+            return $data;
+        }
+        try {
+            $supplier = Supplier::findOrFail($id);
+            $supplier->sup_name = $request->name;
+            $supplier->sup_address = $request->address;
+            $supplier->sup_type = $request->sup_type;
+            $supplier->phone = $request->phone;
+            $supplier->email = $request->email;
+            $supplier->save();
+
+            $this->logFileWrite("Supplier Updated", $id);
+            Cache::forget('store_supplier_by_id');
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            $data['value'] = $supplier;
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 
     /**
@@ -123,8 +161,18 @@ class SupplierController extends Controller
      * @param  \App\Models\Store\Setup\Supplier  $supplier
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Supplier $supplier)
+    public function destroy($id)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $supplier = Supplier::findOrFail($id);
+            $supplier->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

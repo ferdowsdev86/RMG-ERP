@@ -3,6 +3,7 @@
 namespace App\Models\Store\Setup;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Store\Setup\SubCategory;
 use DB;
 class Item extends Model
 {
@@ -16,8 +17,12 @@ class Item extends Model
     public static function checkUniqueItem($value)
     {
     	return DB::table('mbm_store.setup_items')
-    	->where('category_id', $value['category'])
+    	->where('sub_category_id', $value['sub_category'])
     	->where('item_name', $value['name'])
     	->exists();
+    }
+    public function sub_category()
+    {
+        return $this->belongsTo(SubCategory::class, 'sub_category_id', 'id');
     }
 }

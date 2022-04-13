@@ -17,20 +17,6 @@ class OperationController extends Controller
     {
         $operationList  = Operation::get();
         $operationData = view('merch.common.get_operation', compact('operationList'))->render();
-        /*if($operationList) {
-            $operationData= '<div class="col-xs-12"><div class="checkbox">';
-            foreach ($operationList as $operation) {
-                $checked="";
-                if($operation->opr_type == 1){
-                    $checked.="checked readonly onclick='return false;'";
-                }
-                $operationData.= "<label style='padding:0px;'>
-                            <input name='operations[]' type='checkbox' data-content-type='".$operation->opr_type."' value='".$operation->opr_id."'".$checked.">
-                            <span class='lbl'>".$operation->opr_name."</span>
-                        </label>";
-            }
-            $operationData.="</div></div>";
-        }*/
         return json_encode($operationData);
     }
 

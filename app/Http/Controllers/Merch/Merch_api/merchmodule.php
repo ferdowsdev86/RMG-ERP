@@ -41,21 +41,41 @@ class merchmodule extends Controller
 
     public function styleInfo(){
 
-         $style=DB::table('mr_style as a')
-            ->select('a.stl_id','a.stl_no','stl_description','a.prd_type_id','a.mr_buyer_b_id' ,'a.stl_description' ,'a.stl_smv','a.gender' ,'a.mr_brand_br_id','d.se_name','b.b_shortname','a.created_at','a.updated_at')
+        $style=DB::table('mr_style as a')
+            ->select('a.stl_id','a.stl_no','stl_description','a.prd_type_id','a.mr_buyer_b_id' ,'a.stl_description' ,'a.stl_smv as total_smv','a.gender' ,'a.mr_brand_br_id','d.se_name','b.b_shortname','a.created_at','a.updated_at')
             ->join('mr_buyer as b','a.mr_buyer_b_id','=','b.b_id')
             // ->join('hr_unit as c','a.unit_id', '=','c.hr_unit_id')
             ->join('mr_season as d','a.mr_season_se_id','=','d.se_id')
             // ->join('mr_style_operation_n_cost as e','a.stl_id','=','e.mr_style_stl_id')
             ->get();
-            $style = collect($style)->map(function($q){
-                $q->prd_type_id = str_pad(($q->prd_type_id), 3, "80", STR_PAD_LEFT);
-                return $q;
-            });
-            return Response()->json([
-            	'success'=> true,
-            	'data'=>$style
-            ]);
+
+        
+        // dd($style);
+        $operations   = collect(operation_by_id())->pluck('opr_name','opr_id');
+        $operationSmv = DB::table('mr_style_operation_smv')
+                        ->select('mr_style_stl_id as style_id', 'mr_operation_opr_id as opr_id', 'operation_smv as opr_smv')
+                        ->get();
+        $operationSmv = collect($operationSmv)->groupBy('style_id', true)
+                        ->map(function($q){
+                            return collect($q)->pluck('opr_smv', 'opr_id');
+                        });
+
+        $style = collect($style)->map(function($q) use ($operations,$operationSmv){
+            $oprSmv = $operationSmv[$q->stl_id]??'';
+            if($oprSmv != ''){
+                foreach($oprSmv as $k => $value){
+                    $oprName = $operations[$k].'_smv'??'n/a';
+                    $q->$oprName = $value;  
+                }
+            }
+            
+            $q->prd_type_id = str_pad(($q->prd_type_id), 3, "80", STR_PAD_LEFT);
+            return $q;
+        });
+        return Response()->json([
+            'success'=> true,
+            'data'=>$style
+        ]);
     }
 
     public function order(){

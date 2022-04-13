@@ -16,7 +16,9 @@ class RackController extends Controller
      */
     public function index()
     {
-        return view('store.setup.rack');
+        $location = collect(location_by_id())->values();
+        $rack = Rack::orderBy('id', 'desc')->get();
+        return view('store.setup.rack',compact('rack','location'));
     }
 
     /**
@@ -41,7 +43,8 @@ class RackController extends Controller
         $data['type'] = 'error';
 
         $validator = Validator::make($request->all(),[
-            'rack_name' => "required|unique:mysql_store.mbm_store.setup_racks"
+            'rack_name' => "required",
+            'rack_location' => "required"
         ]);
 
         if($validator->fails()){
@@ -50,19 +53,24 @@ class RackController extends Controller
             }
             return $data;
         }
-
-        $data['type'] = 'error';
+        $check = Rack::checkUniqueRack($input);
+        if($check == true){
+            $data['message'] = "Rack Already Exists";
+            return $data;
+        }
         try {
             $rack = new Rack();
             $rack->rack_name = $request->rack_name;
+            $rack->rack_location = $request->rack_location;
             $rack->created_by = auth()->user()->id;
             $rack->save();
             $last_id = $rack->id;
             $this->logFileWrite("Category Saved", $last_id);
+            Cache::forget('store_rack_by_id');
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
-            //$data['value'] = $supplier;
-            
+            $data['value'] = $rack;
+
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -99,9 +107,44 @@ class RackController extends Controller
      * @param  \App\Models\Store\Setup\Rack  $rack
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Rack $rack)
+    public function update($id, Request $request)
     {
-        //
+        $input = $request->all();
+        $data['type'] = 'error';
+
+        $validator = Validator::make($request->all(),[
+            'rack_name' => "required",
+            'rack_location' => "required"
+        ]);
+
+        if($validator->fails()){
+            foreach($validator->errors()->all() as $message){
+                $data['message'][] = $message;
+            }
+            return $data;
+        }
+        $check = Rack::checkUniqueRack($input);
+        if($check == true){
+            $data['message'] = "Rack Already Exists";
+            return $data;
+        }
+
+        try {
+            $rack = Rack::findOrFail($id);
+            $rack->rack_name = $request->rack_name;
+            $rack->rack_location = $request->rack_location;
+            $rack->save();
+
+            $this->logFileWrite("Rack Updated", $id);
+
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Updated';
+            $data['value'] = $rack;
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 
     /**
@@ -110,8 +153,18 @@ class RackController extends Controller
      * @param  \App\Models\Store\Setup\Rack  $rack
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Rack $rack)
+    public function destroy($id)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            $rack = Rack::findOrFail($id);
+            $rack->delete();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

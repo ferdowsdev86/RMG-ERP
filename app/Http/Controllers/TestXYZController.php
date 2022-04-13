@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->lateCheck();
+        return $this->afterIncrementBeforeSalary();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -745,6 +745,75 @@ class TestXYZController extends Controller
             }
         }
         return 'success';
+    }
+    public function ifterBillProcess()
+    {
+        $aunit = 1;
+        $date = '2022-04-';
+        $start = '01';
+        $end = '07';
+
+        $startDate = $date.$start;
+        $endDate = $date.$end;
+        if($aunit == 1){
+            $uniti = [1,4,5];
+        }elseif($aunit == 2){
+            $uniti = [2];
+        }elseif($aunit == 3){
+            $uniti = [3];
+        }elseif($aunit == 8){
+            $uniti = [8];
+        }
+        
+        $tb = get_att_table($aunit);
+        $tbm =  $tb.' AS m';
+
+        $data = [];
+        $insert = [];
+        // dd($uniti, $startDate, $endDate);
+        $getBill = DB::table("hr_bill")
+            ->select('hr_bill.*')
+            ->where('bill_type', 4)
+            // ->leftJoin('hr_as_basic_info AS b', function($q){
+            //     $q->on('b.as_id', 't.as_id');
+            // })
+            // ->whereIn('b.as_unit_id', $uniti)
+            // ->whereBetween('t.bill_date', [$startDate, $endDate])
+            ->delete();
+        return $getBill;
+
+        for ($i=$start; $i <= $end; $i++) { 
+            $day = date('Y-m-d', strtotime($date.$i));
+            $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
+            $getatt = DB::table($tbm)
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id')
+            ->where('m.in_date', $day)
+            ->get()
+            ->keyBy('asdate')
+            ->toArray();
+            //return $getatt;
+
+            foreach ($getatt as $att) {
+                $data[] = $att;
+                $insert[] = [
+                    'as_id' => $att->as_id,
+                    'bill_date' => $att->in_date,
+                    'bill_type' => 4,
+                    'amount' => 30,
+                    'pay_status' => 0
+                ];
+            }
+        }
+        
+        return ($insert);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(200);
+            foreach ($chunk as $key => $n) {        
+                DB::table('hr_bill')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        return 'success';
+        
     }
     public function mbmBillProcess()
     {
@@ -4462,5 +4531,128 @@ class TestXYZController extends Controller
             ->whereBetween('h.date', ['2022-03-25', '2022-04-08'])
             ->get();
         return $d;
+    }
+
+    public function holidayRosterUpdate()
+    {
+        $data = array(
+            '13M000050A' => array('date' => '22-02-2022'),
+            '14A000047A' => array('date' => '23-02-2022'),
+            '14B000068A' => array('date' => '23-02-2022'),
+            '15K000062A' => array('date' => '27-02-2022'),
+            '17G000064A' => array('date' => '25-02-2022'),
+            '17G000056A' => array('date' => '24-02-2022'),
+            '13L000061A' => array('date' => '25-02-2022'),
+            '20M000495A' => array('date' => '25-02-2022'),
+            '17M000072A' => array('date' => '26-02-2022'),
+            '18D000067A' => array('date' => '24-02-2022'),
+            '21H000643A' => array('date' => '28-02-2022'),
+            '13L000135A' => array('date' => '26-02-2022'),
+            '21F000622A' => array('date' => '28-02-2022'),
+            '18K000146A' => array('date' => '28-02-2022'),
+            '18L000138A' => array('date' => '27-02-2022'),
+            '15C000073A' => array('date' => '27-02-2022'),
+            '13L000071A' => array('date' => '24-02-2022'),
+            '09M000048A' => array('date' => '23-02-2022'),
+            '18J000065A' => array('date' => '22-02-2022'),
+            '10C000063A' => array('date' => '22-02-2022'),
+        );
+
+        foreach ($data as $key => $value) {
+            DB::table('holiday_roaster')
+                ->where('as_id', $key)
+                ->where('date', date('Y-m-d', strtotime($value['date'])))
+                ->update(['reference_comment' => 'Alternative Leave for 21-Feb-22']);
+        }
+        return 'success';
+    }
+
+    public function afterIncrementBeforeSalary($value='')
+    {
+        $getEmployee = DB::table('hr_as_basic_info')
+            ->select('associate_id', 'as_oracle_code', 'as_name', 'as_department_id', 'as_designation_id', 'as_emp_type_id', 'as_unit_id', 'as_ot')
+            ->where('as_status', '!=', 0)
+            ->get()
+            ->keyBy('associate_id');
+
+        $designation = designation_by_id();
+        $department = department_by_id();
+        $unit = unit_by_id();
+
+        $getSalary = DB::table("hr_monthly_salary")
+            ->select('as_id', 'month', 'year', 'gross', 'emp_status', 'unit_id', DB::raw("CONCAT_WS('-', year, month) as month_year"))
+            //->where('as_id', '19K106084N')
+            // ->where('ot_status', 0)
+            //->whereIn('unit_id', [1,4,5])
+            ->whereBetween(DB::raw("CONCAT_WS('-', year, month)"), [date('Y-m', strtotime('2020-12-01')), date('Y-m', strtotime('2021-12-01'))])
+            ->get();
+
+        $getSalary = collect($getSalary)->groupBy('as_id', true)
+            ->map(function($q){
+                return collect($q)->groupBy('month_year', true)->map(function($p){
+                    return collect($p)->first();
+                })->sortBy('month_year');
+            });
+        $activeMonthYear = '2021-12';
+        
+        $data = [];
+        foreach ($getSalary as $asid => $salaryV) {
+            
+            $activeMonth = collect($salaryV)->where('month_year', $activeMonthYear);
+            if(count($activeMonth) > 0){
+                $activeStatus = collect($activeMonth)->where('emp_status', 1);
+                if(count($activeStatus) > 0){
+                    $s['as_id'] = $asid;
+                    $gross = array_values($salaryV->toArray())[0]->gross;
+                    $s['before_salary'] = (int)$gross;
+                    $inc = 0;
+                    foreach ($salaryV as $my => $value) {
+                        if($value->gross > $gross){
+                            $gross = $value->gross;
+                        }
+                    }
+                    
+                    $s['after_salary'] = (int)$gross;
+                    $s['increment'] = $s['after_salary'] - $s['before_salary'];
+                    if($s['increment'] < 0){
+                        $s['after_salary'] = $s['before_salary'];
+                        $s['before_salary'] = $s['after_salary'];
+                        $s['increment'] = abs($s['increment']);
+                    }
+                    
+                    $data[$asid][] = $s;
+                }
+                
+            } 
+        }
+        dd($data);
+        $d = [];
+        $inc = 0;
+        foreach ($data as $key => $value) {
+            $v = $value[0];
+            $emp = $getEmployee[$v['as_id']]??'';
+            if($emp != ''){
+                $d[] = array(
+                    'Unit' => $unit[$emp->as_unit_id]['hr_unit_short_name'],
+                    'Oracle Id' => $emp->as_oracle_code,
+                    'Associate Id' => $emp->associate_id,
+                    'Name' => $emp->as_name,
+                    'OT/Non-OT' => $emp->as_ot == 1?'OT':'Non-OT',
+                    'Designation' => $designation[$emp->as_designation_id]['hr_designation_name']??'',
+                    'Department' => $department[$emp->as_department_id]['hr_department_name']??'',
+                    'after salary' => $v['after_salary'],
+                    'before salary' => $v['before_salary'],
+                    'increment' => $v['increment']
+                );
+                // $inc += $v['increment'];
+            }
+            
+        }
+
+        // return $inc;
+
+        return (new FastExcel(collect($d)))->download('employees.xlsx');
+
+        // dd($data['21B501247O']);
     }
 } 

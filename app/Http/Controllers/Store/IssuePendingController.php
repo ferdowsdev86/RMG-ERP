@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
 use App\Models\Store\IssueDetails;
+use App\Models\Store\ReceiveDetails;
 use App\Models\Store\Requisition;
 use App\Models\Store\Stocks;
 use App\Models\Store\StoreIssue;
@@ -99,9 +100,9 @@ class IssuePendingController extends Controller
                         $stockInsert[] = $stockData;
                     }
 
-                    if($singleItem['request_qty'] != $singleItem['qty']){
-                        $flag = 2;
-                    }
+                    // if($singleItem['request_qty'] != $singleItem['qty']){
+                    //     $flag = 2;
+                    // }
 
                     // issue details
                     $issueData = $itemData;
@@ -175,9 +176,12 @@ class IssuePendingController extends Controller
 
             $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
             $itemIds = array_column($requisition->details->toArray(), 'item_id');
-            $getStock = Stocks::getItemIdWiseStocksList($itemIds);
-            $details = collect($requisition->details)->map(function($q) use ($uom,$item,$rack, $getStock){
-
+            // receive details
+            $itemQtyPrice = ReceiveDetails::getItemWiseQtyPrice($itemIds);
+            // get stock item wise
+            // $getStock = Stocks::getItemIdWiseStocksList($itemIds);
+            $details = collect($requisition->details)->map(function($q) use ($uom,$item,$rack, $getStock, $itemQtyPrice){
+                $qtyPrice = $itemQtyPrice[$q->item_id]??[];
                 $rackId = isset($getStock[$q->item_id]['rack_id'])?(int)$getStock[$q->item_id]['rack_id']:'';
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
                 $q->item_name = $item[$q->item_id]->item_name??'';
@@ -186,6 +190,15 @@ class IssuePendingController extends Controller
                 $q->stock_qty = $getStock[$q->item_id]['total_qty']??0;
                 $q->price = $getStock[$q->item_id]['price']??0;
                 $q->request_qty = $q->qty;
+                $qty = 0;
+                $price = 0;
+                foreach ($qtyPrice as $value) {
+                    if($value->remaining_qty >= $q->qty){
+                        $qty = $q->qty;
+                        $price = $q->qty * $q->price;
+                    }
+                    dd($value);
+                }
                 $q->value = $q->qty * $q->price;
                 // unset($q->qty);
                 return $q;

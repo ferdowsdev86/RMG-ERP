@@ -110,6 +110,7 @@ class StoreRecieveController extends Controller
                     // receive details
                     $receiveData = $itemData;
                     $receiveData['qty'] = $singleItem['qty'];
+                    $receiveData['remaining_qty'] = $singleItem['qty'];
                     $receiveData['stock_qty'] = $singleItem['stock_qty'];
                     $receiveData['invoice_id'] = $receiveId;
                     $receiveItem[] = $receiveData;

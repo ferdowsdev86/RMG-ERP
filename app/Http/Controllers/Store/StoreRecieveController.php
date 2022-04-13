@@ -158,8 +158,8 @@ class StoreRecieveController extends Controller
             $item = store_item_by_id();
             $rack = store_rack_by_id();
             $receive = StoreReceive::findOrFail($id);
-            $receive->unit_name = $unit[$receive->unit_id]['hr_unit_name']??'';
-            $receive->supplier_name = $supplier[$receive->supplier_id]['sup_name']??'';
+            $receive->unit_name = $unit[$receive->unit_id]['hr_unit_short_name']??'';
+            $receive->supplier = $supplier[$receive->supplier_id]??[];
             $details = collect($receive->details)->map(function($q) use ($uom,$item,$rack){
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
                 $q->item_name = $item[$q->item_id]->item_name??'';

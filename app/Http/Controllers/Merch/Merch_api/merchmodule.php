@@ -202,9 +202,8 @@ class merchmodule extends Controller
     public function styleOperationInfo(){
 
         $style=DB::table('mr_style as a')
-        ->select('a.stl_id','a.stl_no','stl_description','a.prd_type_id','a.stl_description' ,'a.stl_smv as total_smv','a.gender','d.se_name')
-        ->join('mr_season as d','a.mr_season_se_id','=','d.se_id')
-        ->get();
+            ->select('a.stl_id','a.stl_no')
+            ->get();
 
         
         // dd($style);
@@ -226,7 +225,6 @@ class merchmodule extends Controller
                     $q->$value = 1;
                 }  
             }
-            $q->prd_type_id = str_pad(($q->prd_type_id), 3, "80", STR_PAD_LEFT);
             return $q;
         });
         return Response()->json([

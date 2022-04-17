@@ -25,6 +25,7 @@ Route::get('/styleDataTransfer', 'Merch\Merch_api\merchmodule@styleInfo');
 Route::get('/orderDataTransfer', 'Merch\Merch_api\merchmodule@order');
 Route::get('/poDataTransfer', 'Merch\Merch_api\merchmodule@po');
 Route::get('/colorDataTransfer', 'Merch\Merch_api\merchmodule@color');
+Route::get('/styleOpDataTransfer', 'Merch\Merch_api\merchmodule@styleOperationInfo');
 
 
 

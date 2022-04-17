@@ -199,6 +199,41 @@ class merchmodule extends Controller
     }
 
     
+    public function styleOperationInfo(){
+
+        $style=DB::table('mr_style as a')
+            ->select('a.stl_id','a.stl_no')
+            ->get();
+
+        
+        // dd($style);
+        $operations   = collect(operation_by_id())->pluck('opr_name','opr_id');
+        
+        $operationStyleWise = DB::table('mr_style_operation_n_cost')
+                        ->select('mr_style_stl_id as style_id', 'mr_operation_opr_id as opr_id')
+                        ->get();
+        $operationStyleWise = collect($operationStyleWise)->groupBy('style_id', true)
+                        ->map(function($q){
+                            return collect($q)->pluck('opr_id','opr_id');
+                        });
+
+        $style = collect($style)->map(function($q) use ($operations,$operationStyleWise){
+            $oprationStatus = $operationStyleWise[$q->stl_id]??'';
+            foreach($operations as $n => $value){
+                $q->$value = 0;
+                if(in_array($n, $oprationStatus->toArray())){
+                    $q->$value = 1;
+                }  
+            }
+            return $q;
+        });
+        return Response()->json([
+            'success'=> true,
+            'data'=>$style
+        ]);
+    }
+
+    
 
   
 }

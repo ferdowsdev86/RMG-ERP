@@ -5,97 +5,49 @@
         <div class="panel-body">
           <!-- custom invoice -->
           <div id="printExcell" class="page-content container">
-            <div class="page-header text-blue-d2">
-              <h1 class="page-title text-secondary-d1">
-                Invoice
-                <small class="page-info">
-                  <i class="fa fa-angle-double-right text-80"></i>
-                  ID: {{ tableData.invoice_no }}
-                </small>
-              </h1>
-
-              <div class="page-tools">
-                <div class="action-buttons">
-                  <a
-                    onclick="printDiv('printExcell')"
-                    class="btn bg-white btn-light mx-1px text-95"
-                    data-title=""
-                    data-toggle="tooltip"
-                    data-placement="top"
-                    data-original-title="Print Invoice"
-                    style="font-size: 14px"
-                  >
-                    <i
-                      class="mr-1 fa fa-print text-primary-m1 text-120 w-2"
-                    ></i>
-                  </a>
-                  <a
-                    class="btn bg-white btn-light mx-1px text-95"
-                    onclick="printDiv('printBarcode')"
-                    data-title=""
-                    data-toggle="tooltip"
-                    data-placement="top"
-                    data-original-title="Print Barcode"
-                    style="font-size: 14px"
-                  >
-                    <i
-                      class="mr-1 fa fa fa-print text-success text-120 w-2"
-                    ></i>
-                  </a>
-                </div>
-              </div>
-            </div>
-
             <div class="container px-0">
               <div class="row">
                 <div class="col-12 col-lg-12">
                   <div class="row">
                     <div class="col-sm-6">
-                      <div>
-                        
-                        <span
-                          class="text-150 align-middle"
-                          >{{ tableData.supplier.sup_name }}</span
-                        >
+                      <div style="border-bottom: 2px solid #e2e2e2">
+                        <span class="text-150 align-middle">{{
+                          tableData.supplier.sup_name
+                        }}</span>
                       </div>
-                      
-                        <div class="my-1">
-                          <span class="text-600 text-110  align-middle"
-                            ><i class="fa fa-regular fa-address-card"></i></span
-                          >
-                          <span
-                            class=" align-middle"
-                            >{{ tableData.supplier.sup_address }}</span
-                          >
-                        </div>
-                        <div class="my-1">
-                          <span class="text-600 text-110  align-middle"
-                            ><i class="fa fa-light fa-globe"></i></span
-                          >
-                          <span
-                            class=" align-middle"
-                            >{{ tableData.supplier.sup_type }}</span
-                          >
-                        </div>
-                        <div class="my-1">
-                          <span class="text-600 text-110  align-middle"
-                            >Phone:</span
-                          >
-                          <span
-                            class=" align-middle"
-                            >{{ tableData.supplier.phone }}</span
-                          >
-                        </div>
-                        <div class="my-1">
-                          <span class="text-600 text-110  align-middle"
-                            >Email:</span
-                          >
-                          <span
-                            class=" align-middle"
-                            >{{ tableData.supplier.email }}</span
-                          >
-                        </div>
-                      
+
+                      <div class="my-1">
+                        <span class=" align-middle"
+                          ><i class="fa fa-map-marker" aria-hidden="true"></i
+                        > </span>
+                        <span class="align-middle">{{
+                          tableData.supplier.sup_address
+                        }}</span>
+                      </div>
+                      <div class="my-1">
+                        <span class=" align-middle"
+                          ><i class="fa fa-light fa-globe"></i
+                        ></span>
+                        <span class="align-middle">{{
+                          tableData.supplier.sup_type
+                        }}</span>
+                      </div>
+                      <div class="my-1">
+                        <span class=" align-middle"
+                          ><i class="fa fa-phone" aria-hidden="true"></i
+                        ></span>
+                        <span class="align-middle">{{
+                          tableData.supplier.phone
+                        }}</span>
+                      </div>
+                      <div class="my-1">
+                        <span class=" align-middle"
+                          ><i class="fa fa-envelope-o" aria-hidden="true"></i>
+                        </span>
+                        <span class="align-middle">{{
+                          tableData.supplier.email
+                        }}</span>
+                      </div>
                     </div>
                     <!-- /.col -->
 
@@ -104,27 +56,32 @@
                         col-sm-6
                         align-self-start
                         d-sm-flex
-                        justify-content-end
-                      "
+                        justify-content-end ml-n1
+                      " 
                     >
-                      <hr class="d-sm-none" />
-                      <div class="">
-                        <div class="my-2">
-                          <span class="text-150 text-600 ">Unit: {{ tableData.unit_name }}</span>
+                      <div class="" style="border-bottom: 2px solid #e2e2e2">
+                        <div class="my-1" >
+                          <span class="text-150 "
+                            >Unit: {{ tableData.unit_name }}</span
+                          >
                           <!-- <span class="text-150 "> {{ tableData.unit_name }}</span> -->
-                          
                         </div>
 
-                        <div class="my-2">
-                          <span class="text-600 ">Challan No: {{ tableData.challan_no }}</span>
-                          <!-- {{ tableData.challan_no }} -->
+                        <div class="my-1">
+                          Challan No: {{ tableData.challan_no }}
                         </div>
-                        <div class="my-2">
-                          <span class="text-600 ">GRN No:</span>
+                        <div class="my-1">
+                          <span >GRN No:</span>
                           {{ tableData.grn_no }}
                         </div>
-                        <div class="my-2">
-                          <span class="text-600 ">Invoice Date:</span>
+                        <div class="my-1">
+                          <span >Invoice NO:</span>
+                          
+                          {{ tableData.invoice_no }}
+                        </div>
+                        <div class="my-1">
+                          <span >Invoice Date:</span>
+                          
                           {{ tableData.invoice_date }}
                         </div>
                       </div>
@@ -134,7 +91,7 @@
 
                   <div class="mt-4">
                     <div class="table-responsive">
-                      <table class="table table-bordered brc-default-l1">
+                      <table class="table table-striped">
                         <thead class="bg-none table-dark">
                           <tr class="">
                             <th class="text-110">SL No</th>
@@ -148,7 +105,9 @@
                         </thead>
 
                         <tbody class="text-95 text-secondary-d3">
+                          <tr></tr>
                           <tr v-if="table_length < 1">
+                            
                             <td colspan="7">
                               <h4 class="text-center">No Data Found</h4>
                             </td>
@@ -176,12 +135,15 @@
                             <!-- <td class="text-95">$10</td>
                                             <td class="text-secondary-d2">$20</td> -->
                           </tr>
-                          <tr>
-                            <td colspan="5" class="border-none text-600 text-110">Extra note such as company or payment information...</td>
-                            <td class="text-150 text-600 ">TOTAL</td>
-                            <td class="text-150 text-600 ">{{
-                              this.fields.total
-                            }}</td>
+                          <tr class="">
+                            <td
+                              colspan="5"
+                              class="border-none text-600 text-110"
+                            ></td>
+                            <td class="text-150 text-600">TOTAL</td>
+                            <td class="text-150 text-600">
+                              {{ this.fields.total }}
+                            </td>
                           </tr>
                         </tbody>
                       </table>
@@ -219,8 +181,6 @@
                         </div>
                       </div>
                     </div> -->
-
-
                   </div>
                 </div>
               </div>
@@ -316,6 +276,10 @@ export default {
 </script>
 
 <style>
+
+.bg-white{
+  background-color:white !important;
+}
 .text-secondary-d1 {
   color: #728299 !important;
 }
@@ -343,7 +307,7 @@ export default {
 
 .ml-n1,
 .mx-n1 {
-  margin-left: -0.25rem !important;
+  margin-left: -0.75rem !important;
 }
 .mr-n1,
 .mx-n1 {
@@ -352,13 +316,6 @@ export default {
 .mb-4,
 .my-4 {
   margin-bottom: 1.5rem !important;
-}
-
-hr {
-  margin-top: 1rem;
-  margin-bottom: 1rem;
-  border: 0;
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .text-grey-m2 {
@@ -437,7 +394,7 @@ hr {
 .align-bottom {
   vertical-align: bottom !important;
 }
-.border-none{
+.border-none {
   border: none !important;
 }
 </style>

@@ -15,13 +15,29 @@ class ReceiveDetails extends Model
         'created_at', 'updated_at'
     ];
 
-    public static function getItemWiseQtyPrice($itemIds)
+    public static function getItemWiseQtyPrice($itemIds, $key=null)
     {
+        if($key == null){
+            $key = 'item_id';
+        }
         return ReceiveDetails::select('id', 'item_id', 'remaining_qty', 'price')
             ->whereIn('item_id', $itemIds)
             ->where('remaining_qty', '>', 0)
             ->orderBy('id', 'asc')
             ->get()
-            ->groupBy('item_id', true);
+            ->groupBy($key, true);
+    }
+
+    public static function getIdWiseRemainingQtyPrice($ids, $key=null)
+    {
+        if($key == null){
+            $key = 'item_id';
+        }
+        return ReceiveDetails::select('id', 'item_id', 'remaining_qty', 'price')
+            ->whereIn('id', $ids)
+            ->where('remaining_qty', '>', 0)
+            ->orderBy('id', 'asc')
+            ->get()
+            ->keyBy('id');
     }
 }

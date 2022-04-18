@@ -21,6 +21,7 @@ class CreateReceiveDetailsTable extends Migration
             $table->integer('invoice_id');
             $table->integer('qty');
             $table->float('stock_qty')->default(0);
+            $table->float('remaining_qty')->default(0);
             $table->string('description');
             $table->integer('price');
             $table->timestamps();

@@ -127,18 +127,12 @@
 
                                         </div>
 
-                                         {{-- <div class="form-group has-float-label select-search-group  ">
-                                             <input type="text" id="localAgent" name="localAgent" 
-                                             value="{{$style->local_agent}}" 
-                                             readonly="readonly" class="form-control">
-
-                                            <label for="mr_brand_br_id" >Local Agent </label>
-                                        </div> --}}
                                         <div class="form-group has-float-label select-search-group  ">
                                             {{ Form::select('agent_id', $agents,$style->local_agent, ['placeholder'=>'Select Agents', 'class'=> 'col-xs-12 form-control', 'id'=>"agent_id"]) }}
 
                                            <label for="agent_id" >Local Agent </label>
                                        </div>
+                                       
                                         <div class="form-group has-float-label select-search-group has-required">
 
                                             {{ Form::select('mr_brand_br_id', $brand, $style->mr_brand_br_id, ['id'=> 'mr_brand_br_id', 'placeholder' => 'Select Brand', 'required' => 'required']) }}
@@ -609,28 +603,34 @@ $(document).on('focus','.autocomplete_pla',function(){
 });
 
 /// buyer agent select
+$("#b_id").on("change",function(){
 
-         $("#b_id").on("change",function(){
-
-        var b_id = $(this).val();
-        if(b_id != ''){
-            $.ajax({
-                url : "{{ url('merch/style/get_buyerAgent') }}",
-                type: 'get',
-                data: {b_id: b_id},
-                success: function(data)
+    var b_id = $(this).val();
+    console.log(b_id)
+    if(b_id != ''){
+        // Action Element list
+        $.ajax({
+            url : "{{ url('merch/style/get_buyerAgent') }}",
+            type: 'get',
+            data: {b_id: b_id},
+            
+            success: function(data)
+            {
+                $("#agent_id").empty();
+                $("#agent_id").append('<option value="">Select Agents</option>');
+                $.each(JSON.parse(data),function(key, value)
                 {
+                    $("#agent_id").append($('<option></option>').attr("value", key).text(value));
+                });
+            },
+            error: function()
+            {
+            }
+        });
+    } else {
 
-                  $("#localAgent").val(data);
-                },
-                error: function()
-                {
-                }
-            });
-        } else {
-
-        }
-    });
+    }
+});
 
 
 // var selected_sizes = new Array();

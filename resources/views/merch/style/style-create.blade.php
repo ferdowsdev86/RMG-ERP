@@ -1528,7 +1528,7 @@ $(document).ready(function()
           $('#new_garments_type_btn_id').show();
           var p_id=$(this).val();
 
-        //   $("#new_garments_type_btn_id").attr('href', url+'merch/setup/garments_type?p_type='+p_id);
+          $("#new_garments_type_btn_id").attr('href', url+'/merch/setup/garments_type?p_type='+p_id);
       }
       else{
           $('#new_garments_type_btn_id').hide();

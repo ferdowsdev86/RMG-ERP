@@ -16,7 +16,7 @@ use App\Models\Merch\PoSizeQty;
 use App\Models\Merch\ProductSize;
 use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\StyleSizeGroup;
-use DB;
+use DB, Validator;
 use Illuminate\Http\Request;
 
 use Yajra\DataTables\DataTables;
@@ -97,7 +97,7 @@ class POController extends Controller
         })->orderBy('o.order_id', 'DESC')->orderBy('po.po_id', 'desc');
 
         $data = $queryData->get();
-// dd($data);
+        // dd($data);
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('b_name', function ($data) use ($getBuyer){
@@ -232,7 +232,7 @@ class POController extends Controller
         $input = $request->all();
         $data['type'] = 'error';
         $data['value'] = [];
-//         return $input;
+        // return $input;
         DB::beginTransaction();
         try {
             // PO create
@@ -463,93 +463,41 @@ class POController extends Controller
         }
     }
 
-    
-
     public function process(Request $request)
     {
-        $input = $request->all();
         $result['type'] = 'error';
+        $validator = Validator::make($request->all(), [
+            'file' => 'required|mimes:xlsx,pdf'
+        ]);
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $result['message'] = $message;
+            }
+            return $result;
+        }
+        $input = $request->all();
+        
         // return $input;
         try {
             if($request->file('file')){
                 $parser = new \Smalot\PdfParser\Parser();
-                $pdf    = $parser->parseFile($request->file('file'));
-
-                $data = [];
-                $pages  = $pdf->getPages();
-                $flag = 0;
-                foreach ($pages as $page) {
-                    if(strpos($page->getText(), 'Comp Sizes Comp Qty') !== false){
-                        $variable = $page->getText();
-                        $b = explode('size level', $variable);
-                        $d = $b[1];
-                        if(strpos($d, 'This Purchase Order') !== false){
-                            $l = substr($d, 0, strpos($d, "This Purchase Order"));
-                        }else{
-                            $l = $d;
-                        }
-                        if($l != ' '){
-                            $dataReplace = preg_replace('~-{2,}~', '--', $l);
-                            $dataExlode = explode('--', $dataReplace);
-                            $dataFilter = array_filter(array_map('trim', $dataExlode));
-                            if($flag == 0){
-                                $flag = 1;
-                                $firstIndex = explode(' ', $dataFilter[0]);
-                                $dataFilter[0] = end($firstIndex);
-                                if(count($dataFilter) > 4){
-                                    $newArray = [];
-                                    $firstReInd = $this->replaceVal(count($dataFilter), 5, 1);
-                                    $otherReInd = $firstReInd * 2;
-                                    for ($i=0; $i < count($dataFilter); $i++) {
-                                        if($i == $firstReInd){
-                                            $firstExlop = explode(' ', $dataFilter[$i]);
-                                            if(count($firstExlop) > 0){
-                                                $newArray[] =($firstExlop[0]);
-                                                array_shift($firstExlop);
-                                                $newArray[] = implode(' ',$firstExlop);
-                                            }else{
-                                                $newArray[] = $dataFilter[$i];
-                                            }
-                                        }elseif($i == $otherReInd){
-                                            $otherReInd = $otherReInd + $firstReInd;
-                                            $otherExlop = explode(' ', $dataFilter[$i]);
-                                            if(count($otherExlop) > 0){
-                                                $lastIn = end($otherExlop);
-                                                array_pop($otherExlop);
-                                                $newArray[] = implode(' ',$otherExlop);
-                                                $newArray[] = $lastIn;
-                                            }else{
-                                                $newArray[] = $dataFilter[$i];
-                                            }
-                                        }else{
-                                            $newArray[] = $dataFilter[$i];
-                                        }
-                                    }
-
-                                    $dataFilter = array_filter($newArray);
-                                }
-                                $fidata = $dataFilter;
-                            }else{
-                                $fidata = $dataFilter;
-                            }
-                            $datasi = preg_replace('/-+/', '', $fidata);
-                            $datarspace = array_map('rtrim', $datasi);
-                            $data[] = preg_replace('/\s\s+/', 'x', $datarspace);
-
-                        }
-                    }
+                $pdf = $parser->parseFile($request->file('file'));
+                
+                $pages = $pdf->getPages();
+                // dd($pdf->getText());
+                // $result = $this->hnmFormat($pages);
+                // dd($result);
+                if($input['b_id'] == 68){
+                    $result = $this->levisFormat($pages);
+                }else if($input['b_id'] == 47){
+                    $result = $this->hnmFormat($pages);
+                }else{
+                    $result = $this->hnmFormat($pages);
+                    dd($result);
                 }
-                $data = array_filter($data); // remove empty array
-                // return $data;
-                $result = [];
-                foreach ($data as $key => $value) {
-                    $arrayDivision = count($value)/4;
-                    $arraySeperate = array_chunk($value, $arrayDivision);
-                    $arrayCombine = array_combine($arraySeperate[1], $arraySeperate[2]);
-                    $result = array_replace_recursive($result, $arrayCombine);
-                }
+                // dd($result);
                 // return $result;
-                $result['value'] = $result;
+                // $result['value'] = $result;
 
             }else{
                 $data = $input['pdf_data'];
@@ -564,7 +512,7 @@ class POController extends Controller
                 $arrayCombine = array_combine($arraySeperate[0], $arraySeperate[1]);
                 $result['value'] = $arrayCombine;
             }
-
+            $result['message'] = "File process completed, please click preview button for ensure data";
             $result['type'] = 'success';
             return $result;
         } catch (\Exception $e) {
@@ -622,6 +570,163 @@ class POController extends Controller
             $data['message'] = $e->getMessage();
             return 'error';
         }
+    }
+
+    public function levisFormat($pages)
+    {
+        $flag = 0;
+        $data = [];
+        $getPoExplode = explode('PO NUMBER ', $pages[0]->getText());
+        $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "COMPANY CODE"));
+        foreach ($pages as $page) {
+            if(strpos($page->getText(), 'Comp Sizes Comp Qty') !== false){
+                $variable = $page->getText();
+                $b = explode('size level', $variable);
+                $d = $b[1];
+                if(strpos($d, 'This Purchase Order') !== false){
+                    $l = substr($d, 0, strpos($d, "This Purchase Order"));
+                }else{
+                    $l = $d;
+                }
+                if($l != ' '){
+                    $dataReplace = preg_replace('~-{2,}~', '--', $l);
+                    $dataExlode = explode('--', $dataReplace);
+                    $dataFilter = array_filter(array_map('trim', $dataExlode));
+                    if($flag == 0){
+                        $flag = 1;
+                        $firstIndex = explode(' ', $dataFilter[0]);
+                        $dataFilter[0] = end($firstIndex);
+                        if(count($dataFilter) > 4){
+                            $newArray = [];
+                            $firstReInd = $this->replaceVal(count($dataFilter), 5, 1);
+                            $otherReInd = $firstReInd * 2;
+                            for ($i=0; $i < count($dataFilter); $i++) { 
+                                if($i == $firstReInd){
+                                    $firstExlop = explode(' ', $dataFilter[$i]);
+                                    if(count($firstExlop) > 0){
+                                        $newArray[] =($firstExlop[0]);
+                                        array_shift($firstExlop);
+                                        $newArray[] = implode(' ',$firstExlop);
+                                    }else{
+                                        $newArray[] = $dataFilter[$i];
+                                    }
+                                }elseif($i == $otherReInd){
+                                    $otherReInd = $otherReInd + $firstReInd;
+                                    $otherExlop = explode(' ', $dataFilter[$i]);
+                                    if(count($otherExlop) > 0){
+                                        $lastIn = end($otherExlop);
+                                        array_pop($otherExlop);
+                                        $newArray[] = implode(' ',$otherExlop);
+                                        $newArray[] = $lastIn;
+                                    }else{
+                                        $newArray[] = $dataFilter[$i];
+                                    }
+                                }else{
+                                    $newArray[] = $dataFilter[$i];
+                                }
+                            }
+
+                            $dataFilter = array_filter($newArray);
+                        }
+                        $fidata = $dataFilter;
+                    }else{
+                        $fidata = $dataFilter;
+                    }
+                    $datasi = preg_replace('/-+/', '', $fidata);
+                    $datarspace = array_map('rtrim', $datasi);
+                    $data[] = preg_replace('/\s\s+/', 'x', $datarspace);
+                    
+                }
+            }
+        }
+        $data = array_filter($data); // remove empty array
+        // return $data;
+        $result = [];
+        foreach ($data as $key => $value) {
+            $arrayDivision = count($value)/4;
+            $arraySeperate = array_chunk($value, $arrayDivision);
+            $arrayCombine = array_combine($arraySeperate[1], $arraySeperate[2]);
+            $result = array_replace_recursive($result, $arrayCombine);
+        }
+        $data['value'] = $result;
+        $data['po'] = $poNo;
+        return $data;
+    }
+
+    public function hnmFormat($pages)
+    {
+        preg_match_all("/\d{4,}[-]\d+/i",$pages[0]->getText(),$arrayOrderNo);
+        $poNo = $arrayOrderNo[0][0];
+        
+        $flag = 0;
+        $data = [];
+        $da = [];
+        foreach ($pages as $page) {
+            // $da[] = $page->getText();
+            $variable = $page->getText();
+
+            $summery = [];
+            $sizeQtyG = [];
+            // get country, color, country code
+            $reBreak = explode(' Size / Colour breakdown', $variable);
+            $reTopBreak = preg_replace('/ Sizes in brackets indicate general European sizes/', '', $reBreak[0]);
+            $reCharecter = str_replace('*', '', $reTopBreak);
+            if(strpos($reCharecter, 'Article No:') !== false){
+                $summery['po-no'] = $poNo;
+                $nwExplode = array_diff(explode(PHP_EOL, $reCharecter), array(' '));
+                $reFirstS = array_filter(array_map('ltrim', $nwExplode)); // remove string first space;
+                // get last 5 index
+                $basicInfoA = array_splice($reFirstS, (count($reFirstS)-5), 5);
+                $countryName = $basicInfoA[0];
+                $summery['country-name'] = $countryName;
+                $countryCode = $basicInfoA[1].' '.$basicInfoA[2].$basicInfoA[3].$basicInfoA[4];
+                $cOcode = explode(' ', $countryCode);
+                $summery['country-code-digit'] = $cOcode[0];
+                $summery['country-code'] = $countryCode;
+                $summery['country-and-code'] = $countryName.' '.$countryCode;
+                // remove last 5 index
+                $basicTop = array_chunk($reFirstS, 2);
+                foreach ($basicTop as $key => $value) {
+                    $key = str_replace(':', '', $value[0]);
+                    $key = str_replace(' ', '-', strtolower($key));
+                    $summery[$key] = $value[1];
+                }
+            }
+
+            // dd($data);
+            if(strpos($page->getText(), '* Sizes in brackets indicate general European sizes') !== false){
+                
+                $b = explode('* Sizes in brackets indicate general European sizes', $variable);
+                $d = $b[1];
+                
+                if(strpos($d, 'Total') !== false){
+                    $l = substr($d, 0, strpos($d, "Total"));
+                    $separatorQ = explode('Quantity:', $l);
+                    $lastSizeGroup = end($separatorQ);
+                    $nwSizeGroup = array_diff(explode(PHP_EOL, $lastSizeGroup), array(' '));
+                    $sgFirstS = array_filter(array_map('ltrim', $nwSizeGroup)); // remove string first space;
+                    array_shift($sgFirstS);
+                    
+                    $totalQty = 0;
+                    $contentSizeGroup = array_chunk($sgFirstS, 2);
+                    foreach ($contentSizeGroup as $key => $value) {
+                        preg_match('#\((.*?)\)#', $value[0], $match);
+                        // $key = $value[0];
+                        $key = $match[1];
+                        $sizeQtyG[$key] = $value[1];
+                        $totalQty += $value[1];
+                    }
+                }
+            }
+
+            $data['value'][] = $sizeQtyG;
+            $data['summer'][] = $summery;
+        }
+        $data['value'] = array_filter($data['value']);
+        $data['summer'] = array_filter($data['summer']);
+        dd($data);
+        
+        return $data;
     }
 
 

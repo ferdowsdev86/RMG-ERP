@@ -2,325 +2,442 @@
 @section('title', 'New Style')
 @section('main-content')
 @push('css')
-  <style>
-  .ui-autocomplete {
-    position: absolute;
-    z-index: 2150000000 !important;
-    cursor: default;
-    border: 2px solid #ccc;
-    padding: 5px 0;
-    border-radius: 2px;
-   }
-   .close-button {
-    position: absolute;
-    z-index: 100;
-    right: -4px;
-    border: none;
-    background: transparent;
-    padding: 5px 10px;
-    color: #ff0000;
-    font-size: 16px;
-    top: -12px;
-  }
+<style>
+    .ui-autocomplete {
+        position: absolute;
+        z-index: 2150000000 !important;
+        cursor: default;
+        border: 2px solid #ccc;
+        padding: 5px 0;
+        border-radius: 2px;
+    }
+
+    .close-button {
+        position: absolute;
+        z-index: 100;
+        right: -4px;
+        border: none;
+        background: transparent;
+        padding: 5px 10px;
+        color: #ff0000;
+        font-size: 16px;
+        top: -12px;
+    }
 
 
-   @media only screen and (max-width: 767px) {
+    @media only screen and (max-width: 767px) {
 
-    .modal{margin-top: 45px;}
-    .checkbox label input[type=checkbox].ace+.lbl, .radio label input[type=radio].ace+.lbl{margin-left: 10px;}
-    input[type=checkbox].ace+.lbl, input[type=radio].ace+.lbl{ margin-left: 10px; }
+        .modal {
+            margin-top: 45px;
+        }
 
-   }
-   @media only screen and (max-width: 480px) {
+        .checkbox label input[type=checkbox].ace+.lbl,
+        .radio label input[type=radio].ace+.lbl {
+            margin-left: 10px;
+        }
 
-    .modal{margin-top: 85px;}
-    .checkbox label input[type=checkbox].ace+.lbl, .radio label input[type=radio].ace+.lbl{margin-left: 10px;}
-    input[type=checkbox].ace+.lbl, input[type=radio].ace+.lbl{margin-left: 10px;}
-    .modalDiv .col-xs-8 {width: 100% !important; padding-top: 10px;}
-    .modalDiv .col-xs-4 {padding-left: 0px;}
+        input[type=checkbox].ace+.lbl,
+        input[type=radio].ace+.lbl {
+            margin-left: 10px;
+        }
 
-   }
-   
-    .slide_upload{width: auto;height: 120px;position: relative;cursor: pointer;background: #eee;border: 1px dashed #999;}
-    .slide_upload img{width: 100%;height: 100%;border: 1px dashed #999;padding: 2px;}
-    .slide_upload::before{content: "+";position: absolute;top: 50%;color: #ccc;left: 50%;font-size: 52px;margin-left: -17px;margin-top: -37px;}
+    }
 
+    @media only screen and (max-width: 480px) {
+
+        .modal {
+            margin-top: 85px;
+        }
+
+        .checkbox label input[type=checkbox].ace+.lbl,
+        .radio label input[type=radio].ace+.lbl {
+            margin-left: 10px;
+        }
+
+        input[type=checkbox].ace+.lbl,
+        input[type=radio].ace+.lbl {
+            margin-left: 10px;
+        }
+
+        .modalDiv .col-xs-8 {
+            width: 100% !important;
+            padding-top: 10px;
+        }
+
+        .modalDiv .col-xs-4 {
+            padding-left: 0px;
+        }
+
+    }
+
+    .slide_upload {
+        width: auto;
+        height: 120px;
+        position: relative;
+        cursor: pointer;
+        background: #eee;
+        border: 1px dashed #999;
+    }
+
+    .slide_upload img {
+        width: 100%;
+        height: 100%;
+        border: 1px dashed #999;
+        padding: 2px;
+    }
+
+    .slide_upload::before {
+        content: "+";
+        position: absolute;
+        top: 50%;
+        color: #ccc;
+        left: 50%;
+        font-size: 52px;
+        margin-left: -17px;
+        margin-top: -37px;
+    }
 </style>
 @endpush
-  <div class="main-content">
-      <div class="main-content-inner">
-          <div class="col-sm-12">
-              <div class="breadcrumbs ace-save-state" id="breadcrumbs">
-                  <ul class="breadcrumb">
-                      <li>
-                          <i class="ace-icon fa fa-home home-icon"></i>
-                          <a href="#">Merchandising</a>
-                      </li>
-                      <li>
-                          <a href="#">Style</a>
-                      </li>
-                      <li class="active">Style New</li>
-                  </ul><!-- /.breadcrumb -->
-       
-              </div>
-              <div class="panel">
+<div class="main-content">
+    <div class="main-content-inner">
+        <div class="col-sm-12">
+            <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+                <ul class="breadcrumb">
+                    <li>
+                        <i class="ace-icon fa fa-home home-icon"></i>
+                        <a href="#">Merchandising</a>
+                    </li>
+                    <li>
+                        <a href="#">Style</a>
+                    </li>
+                    <li class="active">Style New</li>
+                </ul><!-- /.breadcrumb -->
+
+            </div>
+            <div class="panel">
                 <div class="panel-heading">
-                      <h6>New Style
-                          <div class="pull-right">
-                            
-                            <a class="btn btn-sm btn-primary" href="{{ url('merch/style/style_list') }}"><i class="las la-list"></i> Style List</a>
-                            
+                    <h6>New Style
+                        <div class="pull-right">
+
+                            <a class="btn btn-sm btn-primary" href="{{ url('merch/style/style_list') }}"><i
+                                    class="las la-list"></i> Style List</a>
+
                         </div>
-                      </h6>
+                    </h6>
                 </div>
                 <div class="panel-body">
-                  @include('inc/message')
-                  <b style="color: green">* Production Type (Development)</b>
-                  <div class="style_section">
+                    @include('inc/message')
+                    <b style="color: green">* Production Type (Development)</b>
+                    <div class="style_section">
 
-                      {{-- form start here --}}
-                      {{ Form::open(["url" => "merch/style/style_store", "class"=>"form-horizontal", "files"=>true]) }}
-                          <!-- Top -->
-                         {{-- hidden field --}}
-                         <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development" data-validation="required" readonly>
-                          <div class="row" style="padding-top: 20px;">
-                              <div class="col-sm-12">
-                                  <div  class=" form-group row">
-                                      <label class="col-sm-2 control-label no-padding-right" for="image" > Image  </label>
-                                      <div class="col-sm-10">
+                        {{-- form start here --}}
+                        {{ Form::open(["url" => "merch/style/style_store", "class"=>"form-horizontal", "files"=>true])
+                        }}
+                        <!-- Top -->
+                        {{-- hidden field --}}
+                        <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development"
+                            data-validation="required" readonly>
+                        <div class="row" style="padding-top: 20px;">
+                            <div class="col-sm-12">
+                                <div class=" form-group row">
+                                    <label class="col-sm-2 control-label no-padding-right" for="image"> Image </label>
+                                    <div class="col-sm-10">
                                         <div class="row" id="multi-image-div" style="padding:0;">
-                                          <div class="col-sm-2 multi-image">
+                                            <div class="col-sm-2 multi-image">
 
-                                            <label class="slide_upload" for="file_image_0">
-                                              <!--  -->
-                                              <img id="imagepreview_0" src='{{asset('assets/files/style/placeholder.png')}}'>
-                                            </label>
+                                                <label class="slide_upload" for="file_image_0">
+                                                    <!--  -->
+                                                    <img id="imagepreview_0" src='{{asset('
+                                                        assets/files/style/placeholder.png')}}'>
+                                                </label>
 
-                                            <input type="file" class="multi-image-input" id="file_image_0" name="style_img_n" onchange="readURL(this,this.id)" style="display:none">
+                                                <input type="file" class="multi-image-input" id="file_image_0"
+                                                    name="style_img_n" onchange="readURL(this,this.id)"
+                                                    style="display:none">
 
-                                           <input type="hidden" class="setfile" name="style_img" value="/assets/files/style/placeholder.png">
-                                          </div>
+                                                <input type="hidden" class="setfile" name="style_img"
+                                                    value="/assets/files/style/placeholder.png">
+                                            </div>
                                         </div>
 
-                                      </div>
+                                    </div>
 
 
-                                  </div>
-                              </div>
-                          </div>
+                                </div>
+                            </div>
+                        </div>
 
-                          <div class="row">
-                              <!-- 1st Row -->
-                              <div class="col-sm-6" id="buyerSection">
+                        <div class="row">
+                            <!-- 1st Row -->
+                            <div class="col-sm-6" id="buyerSection">
 
-                                  <div class="form-group row">
-                                      <label class="col-sm-4 control-label no-padding-right" for="b_id" >Buyer <span style="color: red; vertical-align: top;">&#42;</span> </label>
-                                      <div class="col-sm-7 col-xs-11">
-                                          <?php
+                                <div class="form-group row">
+                                    <label class="col-sm-4 control-label no-padding-right" for="b_id">Buyer <span
+                                            style="color: red; vertical-align: top;">&#42;</span> </label>
+                                    <div class="col-sm-7 col-xs-11">
+                                        <?php
                                               // selected new add buyer if id exist
                                               if (Request::input('bNewId')) {
                                                  $bNewId = Request::input('bNewId');
                                               }
                                           ?>
-                                          {{ Form::select('b_id', $buyerList, isset($bNewId)?$bNewId:null, ['placeholder'=>'Select Buyer', 'class'=> 'col-xs-12 form-control', 'id'=>"b_id", 'data-validation' => 'required']) }}
-                                      </div>
+                                        {{ Form::select('b_id', $buyerList, isset($bNewId)?$bNewId:null,
+                                        ['placeholder'=>'Select Buyer', 'class'=> 'col-xs-12 form-control',
+                                        'id'=>"b_id", 'data-validation' => 'required']) }}
+                                    </div>
 
-                                      @hasanyrole("Super Admin|merchandiser")
-                                          <div class="col-sm-1 col-xs-1" style="padding-left: 0px;">
+                                    @hasanyrole("Super Admin|Merch Admin")
+                                    <div class="col-sm-1 col-xs-1" style="padding-left: 0px;">
 
-                                            <a href="{{ url('merch/setup/buyer_info?pre=').url()->current() }}" class="addart btn btn-sm btn-info" style=" padding-bottom: 5px; padding-right: 0px; padding-left: 1px;" ><i class="fa fa-plus"></i></a>
-                                          </div>
-                                      @endhasanyrole
-                                  </div>
-                                  <div class="form-group row">
-                                      <label class="col-sm-4 control-label no-padding-right" for="mr_brand_br_id" >Brand<span style="color: red">&#42;</span></label>
-                                      <div class="col-sm-7 col-xs-11">
-                                          {{ Form::select('mr_brand_br_id', $brand, null, ['id'=> 'mr_brand_br_id', 'placeholder' => 'Select Brand', 'style'=> 'width: 100%', 'data-validation' => 'required']) }}
-                                      </div>
-                                  </div>
+                                        <a href="{{ url('merch/setup/buyer_info?pre=').url()->current() }}"
+                                            class="addart btn btn-sm btn-info"
+                                            style=" padding-bottom: 5px; padding-right: 0px; padding-left: 1px;"><i
+                                                class="fa fa-plus"></i></a>
+                                    </div>
+                                    @endhasanyrole
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 control-label no-padding-right"
+                                        for="mr_brand_br_id">Brand<span style="color: red">&#42;</span></label>
+                                    <div class="col-sm-7 col-xs-11">
+                                        {{ Form::select('mr_brand_br_id', $brand, null, ['id'=> 'mr_brand_br_id',
+                                        'placeholder' => 'Select Brand', 'style'=> 'width: 100%', 'data-validation' =>
+                                        'required']) }}
+                                    </div>
+                                </div>
 
-                                  <div class="form-group row">
-                                      <label class="col-sm-4 control-label no-padding-right" for="prd_type_id" > Product Type <span style="color: red; vertical-align: top;">&#42;</span> </label>
-                                      <div class="col-sm-7 col-xs-11">
-                                          {{ Form::select('prd_type_id', $productTypeList, null, ['placeholder'=>'Select Product Type', 'class'=> 'col-xs-12  form-control', 'id'=>'prd_type_id', 'data-validation' => 'required']) }}
-                                      </div>
-                                      
-                                  </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 control-label no-padding-right" for="prd_type_id"> Product
+                                        Type <span style="color: red; vertical-align: top;">&#42;</span> </label>
+                                    <div class="col-sm-7 col-xs-11">
+                                        {{ Form::select('prd_type_id', $productTypeList, null, ['placeholder'=>'Select
+                                        Product Type', 'class'=> 'col-xs-12 form-control', 'id'=>'prd_type_id',
+                                        'data-validation' => 'required']) }}
+                                    </div>
 
-                                  <div class="form-group row">
-                                      <label class="col-sm-4 control-label no-padding-right" for="gmt_id" > Garments Type <span style="color: red; vertical-align: top;">&#42;</span> </label>
-                                      <div class="col-sm-7 col-xs-11">
-                                          
-                                          {{ Form::select('gmt_id', $garmentsTypeList, null, ['placeholder'=>'Please Select Garments Type', 'id'=>'gmt_id', 'class'=> 'form-control col-xs-12 ', 'data-validation' => 'required']) }}
-                                      </div>
-                                      @hasanyrole("Super Admin|merchandiser")
-                                          <div class="col-sm-1 col-xs-1" style="padding-left: 0px;">
-                                              <button class="addart btn btn-sm btn-info" style=" padding-bottom: 5px; padding-right: 0px; padding-left: 1px; display: none;" data-toggle="modal" data-target="#new_garments_type" id="new_garments_type_btn_id" type="button"><i class="fa fa-plus"></i></button>
-                                          </div>
-                                      @endhasanyrole
-                                  </div>
+                                </div>
 
-                                  <div class="form-group row">
-                                      <label class="col-sm-4 control-label no-padding-right" for="se_id"> Season <span style="color: red; vertical-align: top;">&#42;</span> </label>
-                                      <div class="col-sm-7 col-xs-11">
+                                <div class="form-group row">
+                                    <label class="col-sm-4 control-label no-padding-right" for="gmt_id"> Garments Type
+                                        <span style="color: red; vertical-align: top;">&#42;</span> </label>
+                                    <div class="col-sm-7 col-xs-11">
+
+                                        {{ Form::select('gmt_id', $garmentsTypeList, null, ['placeholder'=>'Please
+                                        Select Garments Type', 'id'=>'gmt_id', 'class'=> 'form-control col-xs-12 ',
+                                        'data-validation' => 'required']) }}
+                                    </div>
+                                    @hasanyrole("Super Admin|Merch Admin")
+                                    <div class="col-sm-1 col-xs-1" style="padding-left: 0px;">
+                                        <button class="addart btn btn-sm btn-info"
+                                            style=" padding-bottom: 5px; padding-right: 0px; padding-left: 1px; display: none;"
+                                            data-toggle="modal" data-target="#new_garments_type"
+                                            id="new_garments_type_btn_id" type="button"><i
+                                                class="fa fa-plus"></i></button>
+                                    </div>
+                                    @endhasanyrole
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-4 control-label no-padding-right" for="se_id"> Season <span
+                                            style="color: red; vertical-align: top;">&#42;</span> </label>
+                                    <div class="col-sm-7 col-xs-11">
                                         <div class="row">
-                                          <div class="col-sm-9">
-                                            {{ Form::select('se_id', [], null, ['placeholder'=>'Please Select season', 'id'=>'se_id', 'class'=> 'form-control col-xs-12 ', 'data-validation' => 'required']) }}
-                                          </div>
-                                        
-                                          <div class="col-sm-3 pl-0">
-                                            <input type="year" class=" form-control" id="year" name="stl_year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" onClick="this.select()">
-                                          </div>
-                                        </div> 
-                                      </div>
-                                      
-                                  </div>
+                                            <div class="col-sm-9">
+                                                {{ Form::select('se_id', [], null, ['placeholder'=>'Please Select
+                                                season', 'id'=>'se_id', 'class'=> 'form-control col-xs-12 ',
+                                                'data-validation' => 'required']) }}
+                                            </div>
 
-                                  <div class="form-group row">
-                                      <label class="col-sm-4 control-label no-padding-right" for="gender"> Gender <span style="color: red; vertical-align: top;">&#42;</span> </label>
-                                      <div class="col-sm-7 col-xs-11">
+                                            <div class="col-sm-3 pl-0">
+                                                <input type="year" class=" form-control" id="year" name="stl_year"
+                                                    placeholder="Y" required="required" value="{{ date('Y') }}"
+                                                    autocomplete="off" onClick="this.select()">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-4 control-label no-padding-right" for="gender"> Gender <span
+                                            style="color: red; vertical-align: top;">&#42;</span> </label>
+                                    <div class="col-sm-7 col-xs-11">
                                         <?php $gender = ['Male'=>'Male','Female'=>'Female']; ?>
-                                          {{ Form::select('gender', $gender, null, ['placeholder'=>'Please Select Gender', 'id'=>'gender', 'class'=> 'form-control col-xs-12 ', 'data-validation' => 'required']) }}
-                                      </div>
-                                  </div>
+                                        {{ Form::select('gender', $gender, null, ['placeholder'=>'Please Select Gender',
+                                        'id'=>'gender', 'class'=> 'form-control col-xs-12 ', 'data-validation' =>
+                                        'required']) }}
+                                    </div>
+                                </div>
 
-                              </div>
+                            </div>
 
-                              <!-- 2nd Row -->
-                              <div class="col-sm-6">
+                            <!-- 2nd Row -->
+                            <div class="col-sm-6">
 
                                 <div class="form-group row" id="style-form">
-                                    <label class="col-sm-4 control-label no-padding-right" for="stl_no" > Style Reference 1 <span style="color: red; vertical-align: top;">&#42;</span></label>
+                                    <label class="col-sm-4 control-label no-padding-right" for="stl_no"> Style Reference
+                                        1 <span style="color: red; vertical-align: top;">&#42;</span></label>
                                     <div class="col-sm-8 col-xs-11">
-                                        <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No" class="col-xs-12 form-control" autocomplete="off" />
+                                        <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No"
+                                            class="col-xs-12 form-control" autocomplete="off" />
                                         <span id="error_stl_no"></span>
                                     </div>
                                 </div>
 
                                 <div class="form-group row">
-                                    <label class="col-sm-4 control-label no-padding-right" for="stl_product_name" > Style Reference 2</label>
+                                    <label class="col-sm-4 control-label no-padding-right" for="stl_product_name"> Style
+                                        Reference 2</label>
                                     <div class="col-sm-8 col-xs-11">
-                                        <input type="text" id="stl_product_name" name="stl_product_name" placeholder="Enter Text" autocomplete="off" class="col-xs-12 form-control"  />
+                                        <input type="text" id="stl_product_name" name="stl_product_name"
+                                            placeholder="Enter Text" autocomplete="off"
+                                            class="col-xs-12 form-control" />
                                     </div>
                                 </div>
 
                                 <div class="form-group row">
-                                    <label class="col-sm-4 control-label no-padding-right" for="stl_smv" > Sewing SMV <span style="color: red; vertical-align: top;">&#42;</span></label>
+                                    <label class="col-sm-4 control-label no-padding-right" for="stl_smv"> Sewing SMV
+                                        <span style="color: red; vertical-align: top;">&#42;</span></label>
                                     <div class="col-sm-8 col-xs-11">
-                                      <input type="text" id="stl_smv" name="stl_smv" placeholder="Enter Value" class="col-xs-12 form-control" autocomplete="off" data-validation="number" data-validation-allowing="float"/>
+                                        <input type="text" id="stl_smv" name="stl_smv" placeholder="Enter Value"
+                                            class="col-xs-12 form-control" autocomplete="off" data-validation="number"
+                                            data-validation-allowing="float" />
                                     </div>
                                 </div>
 
 
                                 <div class="form-group row">
-                                    <label class="col-sm-4 control-label no-padding-right" for="stl_description" > Remarks</label>
+                                    <label class="col-sm-4 control-label no-padding-right" for="stl_description">
+                                        Remarks</label>
                                     <div class="col-sm-8 col-xs-11">
-                                        <textarea name="stl_description" id="stl_description" placeholder="Enter Remarks"  class="form-control" {{-- data-validation="required length custom" data-validation-length="1-128" data-validation-regexp="^([.,-;:'&a-z A-Z]+)$" --}}></textarea>
+                                        <textarea name="stl_description" id="stl_description"
+                                            placeholder="Enter Remarks" class="form-control" {{--
+                                            data-validation="required length custom" data-validation-length="1-128"
+                                            data-validation-regexp="^([.,-;:'&a-z A-Z]+)$" --}}></textarea>
                                     </div>
                                 </div>
 
-                                  <div class="form-group row">
-                                      <label class="col-sm-4 control-label no-padding-right" for="mr_sample_style" > Sample Type </label>
-                                      <div class="col-sm-8 col-xs-11" style='padding-left:20px;'>
-                                          <div class="control-group" >
-                                              <div class="checkbox" id="sample-checkbox">
-                                              </div>
-                                          </div>
-                                      </div>
-                                  </div>
-                              </div>
+                                <div class="form-group row">
+                                    <label class="col-sm-4 control-label no-padding-right" for="mr_sample_style"> Sample
+                                        Type </label>
+                                    <div class="col-sm-8 col-xs-11" style='padding-left:20px;'>
+                                        <div class="control-group">
+                                            <div class="checkbox" id="sample-checkbox">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
 
-                              <!-- 3rd Row -->
-                              <div class="col-sm-12 col-xs-12 modalDiv" style="padding-top: 16px; border: 1px solid lightgray; overflow-x: auto;">
+                            <!-- 3rd Row -->
+                            <div class="col-sm-12 col-xs-12 modalDiv"
+                                style="padding-top: 16px; border: 1px solid lightgray; overflow-x: auto;">
 
-                                  <!-- Operation -->
+                                <!-- Operation -->
 
-                                      <div class="col-md-12 col-xs-12">
-
-
-                                          <div class="form-group row" style="padding-left: 0px;">
-
-                                              <div class="col-sm-3 col-xs-4">
-                                                  <button type="button" class="btn btn-primary btn-sm" id="operationModalId" data-toggle="modal" data-target="#operationModal" style="width:145px;border-radius: 5px;">Select Operation</button>
-                                              </div>
-                                              <div class="col-sm-6 col-xs-8" id="show_selected_operations" style="margin: 0px; padding-left: 0px; padding-right: 0px;">
-
-                                              </div>
-                                          </div>
-
-                                          <div class="form-group row wash" style="padding-left: 0px;display:none;">
-
-                                              <div class="col-sm-3 col-xs-4">
-                                                  <div class="col-xs-12" style="margin-left:0px; padding-left: 0px;">
-                                                      <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" id="washTypeModalId" data-target="#washTypeSelectModal" style="border-radius: 5px;">Select Wash Type</button>
-                                                      @hasanyrole("Super Admin|merchandiser")
-                                                         <a href="{{ url('merch/setup/wash_type') }}" class="btn btn-sm btn-info" target="_blank"><i class="fa fa-plus"></i></a>
-                                                      @endhasanyrole
-                                                  </div>
-                                              </div>
-                                              <div class="col-sm-6 col-xs-8" id="show_selected_wash_type" style="margin: 0px; padding-left: 0px; padding-right: 0px;"></div>
-                                          </div>
-
-                                          <div class="form-group row" style="padding-left: 0px;">
-
-                                              <div class="col-sm-3 col-xs-4">
-                                                  <button type="button" class="btn btn-primary btn-sm" id="specialMachineModalId" data-toggle="modal" data-target="#specialMachineModal" style="width:145px;border-radius: 5px;">Special Machine</button>
-                                              </div>
-                                              <div class="col-sm-6 col-xs-8" id="show_selected_machines" style="margin: 0px; padding-left: 0px; padding-right: 0px;"></div>
-                                          </div>
-
-                                          <div class="form-group row" style="padding-left: 0px;">
-
-                                              <div class="col-sm-3 col-xs-4">
-                                                  <div class="col-xs-12" style="margin-left: 0px; padding-left: 0px; padding-right: 0px;">
-                                                      <button type="button" class="btn btn-primary btn-sm"  data-toggle="modal" id="sizeGroupModalId" data-target="#sizeGroupModal" style="border-radius: 5px;">Select Size Group</button>
-                                                      @hasanyrole("Super Admin|merchandiser")
-                                                      <a id="size-group-buyer" href="{{ url('/merch/setup/productsize?buyer=&&p_type=')}}" target="_blank" class="addart btn btn-sm btn-info" ><i class="fa fa-plus"></i></a>
-                                                     @endhasanyrole
-                                                  </div>
-                                              </div>
-                                              <div class="col-sm-6 col-xs-8" id="show_selected_size_group" style="margin: 0px; padding-left: 0px; padding-right: 0px;"></div>
-                                          </div>
-                                      </div>
-
-                              </div>
+                                <div class="col-md-12 col-xs-12">
 
 
-                          </div>
-                              <!-- Submit Button -->
-                          <div class="col-sm-6 offset-sm-3">
-                              <br>
+                                    <div class="form-group row" style="padding-left: 0px;">
+
+                                        <div class="col-sm-3 col-xs-4">
+                                            <button type="button" class="btn btn-primary btn-sm" id="operationModalId"
+                                                data-toggle="modal" data-target="#operationModal"
+                                                style="width:145px;border-radius: 5px;">Select Operation</button>
+                                        </div>
+                                        <div class="col-sm-6 col-xs-8" id="show_selected_operations"
+                                            style="margin: 0px; padding-left: 0px; padding-right: 0px;">
+
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row wash" style="padding-left: 0px;display:none;">
+
+                                        <div class="col-sm-3 col-xs-4">
+                                            <div class="col-xs-12" style="margin-left:0px; padding-left: 0px;">
+                                                <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
+                                                    id="washTypeModalId" data-target="#washTypeSelectModal"
+                                                    style="border-radius: 5px;">Select Wash Type</button>
+                                                @hasanyrole("Super Admin|Merch Admin")
+                                                <a href="{{ url('merch/setup/wash_type') }}" class="btn btn-sm btn-info"
+                                                    target="_blank"><i class="fa fa-plus"></i></a>
+                                                @endhasanyrole
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-xs-8" id="show_selected_wash_type"
+                                            style="margin: 0px; padding-left: 0px; padding-right: 0px;"></div>
+                                    </div>
+
+                                    <div class="form-group row" style="padding-left: 0px;">
+
+                                        <div class="col-sm-3 col-xs-4">
+                                            <button type="button" class="btn btn-primary btn-sm"
+                                                id="specialMachineModalId" data-toggle="modal"
+                                                data-target="#specialMachineModal"
+                                                style="width:145px;border-radius: 5px;">Special Machine</button>
+                                        </div>
+                                        <div class="col-sm-6 col-xs-8" id="show_selected_machines"
+                                            style="margin: 0px; padding-left: 0px; padding-right: 0px;"></div>
+                                    </div>
+
+                                    <div class="form-group row" style="padding-left: 0px;">
+
+                                        <div class="col-sm-3 col-xs-4">
+                                            <div class="col-xs-12"
+                                                style="margin-left: 0px; padding-left: 0px; padding-right: 0px;">
+                                                <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
+                                                    id="sizeGroupModalId" data-target="#sizeGroupModal"
+                                                    style="border-radius: 5px;">Select Size Group</button>
+                                                @hasanyrole("Super Admin|Merch Admin")
+                                                <a id="size-group-buyer"
+                                                    href="{{ url('/merch/setup/productsize?buyer=&&p_type=')}}"
+                                                    target="_blank" class="addart btn btn-sm btn-info"><i
+                                                        class="fa fa-plus"></i></a>
+                                                @endhasanyrole
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-xs-8" id="show_selected_size_group"
+                                            style="margin: 0px; padding-left: 0px; padding-right: 0px;"></div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+                        </div>
+                        <!-- Submit Button -->
+                        <div class="col-sm-6 offset-sm-3">
+                            <br>
                             @include('merch.common.save-btn-section')
-                          </div>
-                      {{ Form::close() }}
-                  </div>
-                 </div>
-              </div>
-          </div>
-      </div>
-  </div>
-  
-      
+                        </div>
+                        {{ Form::close() }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 
 
 <!-- Select Size Group  -->
 <div class="modal fade" id="sizeGroupModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
-  <div class="modal-dialog modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title">Size Group</h4>
-      </div>
-      <div class="modal-body" style="padding:0 15px" id="sizeGroupModalBody">
-        <div class="row" style="padding: 20px;" id="addListToModal">
-            <span>No Size group, Please Select Buyer</span>
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Size Group</h4>
+            </div>
+            <div class="modal-body" style="padding:0 15px" id="sizeGroupModalBody">
+                <div class="row" style="padding: 20px;" id="addListToModal">
+                    <span>No Size group, Please Select Buyer</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
+                <button type="button" id="sizeGroupModalDone" class="btn btn-primary btn-sm">Done</button>
+            </div>
         </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-        <button type="button" id="sizeGroupModalDone" class="btn btn-primary btn-sm">Done</button>
-      </div>
     </div>
-  </div>
 </div>
 
 <!--Buyer Modal -->
@@ -332,65 +449,79 @@
                 <h2 class="modal-title text-center" id="myModalLabel">Add New Buyer</h2>
             </div>
 
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="form-group col-sm-9">
-                                <label class="col-sm-4 control-label no-padding-right" for="march_buyer_name" > Buyer Name<span style="color: red">&#42;</span> </label>
-                                <div class="col-sm-8">
-                                    <input type="text" id="march_buyer_name" name="march_buyer_name" placeholder="Buyer name" class="col-xs-12 march_buyer_name" data-validation="required length custom" data-validation-length="1-50" />
-                                </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="form-group col-sm-9">
+                            <label class="col-sm-4 control-label no-padding-right" for="march_buyer_name"> Buyer
+                                Name<span style="color: red">&#42;</span> </label>
+                            <div class="col-sm-8">
+                                <input type="text" id="march_buyer_name" name="march_buyer_name"
+                                    placeholder="Buyer name" class="col-xs-12 march_buyer_name"
+                                    data-validation="required length custom" data-validation-length="1-50" />
                             </div>
-                            <div class="form-group col-sm-9">
-                                <label class="col-sm-4 control-label no-padding-right" for="march_buyer_short_name" > Buyer Short Name<span style="color: red">&#42;</span> </label>
-                                <div class="col-sm-8">
-                                    <input type="text" id="march_buyer_short_name" name="march_buyer_short_name" placeholder="Buyer short name" class="col-xs-12 march_buyer_short_name" data-validation="required length custom" data-validation-length="1-50"/>
-                                </div>
+                        </div>
+                        <div class="form-group col-sm-9">
+                            <label class="col-sm-4 control-label no-padding-right" for="march_buyer_short_name"> Buyer
+                                Short Name<span style="color: red">&#42;</span> </label>
+                            <div class="col-sm-8">
+                                <input type="text" id="march_buyer_short_name" name="march_buyer_short_name"
+                                    placeholder="Buyer short name" class="col-xs-12 march_buyer_short_name"
+                                    data-validation="required length custom" data-validation-length="1-50" />
                             </div>
-                            <div class="form-group col-sm-9">
-                              <label class="col-sm-4 control-label no-padding-right" for="action_type" > Country<span style="color: red">&#42;</span> </label>
-                                <div class="col-sm-8">
-                                  {{ Form::select('country', $country, null, ['placeholder'=>'Select Country','id'=>'country','class'=> 'col-xs-10 country', 'style'=>'width:100%', 'data-validation' => 'required']) }}
-                                </div>
-                            </div>
-
-                            <div class="form-group col-sm-9">
-                                <label class="col-sm-4 control-label no-padding-right" for="march_buyer_address" >  Address <span style="color: red">&#42;</span></label>
-                                <div class="col-sm-8">
-
-                                  <textarea name="march_buyer_address" class="col-xs-12 march_buyer_address" id="march_buyer_address"  data-validation="required length" data-validation-length="0-128"></textarea>
-                                </div>
+                        </div>
+                        <div class="form-group col-sm-9">
+                            <label class="col-sm-4 control-label no-padding-right" for="action_type"> Country<span
+                                    style="color: red">&#42;</span> </label>
+                            <div class="col-sm-8">
+                                {{ Form::select('country', $country, null, ['placeholder'=>'Select
+                                Country','id'=>'country','class'=> 'col-xs-10 country', 'style'=>'width:100%',
+                                'data-validation' => 'required']) }}
                             </div>
                         </div>
 
-                        <div id="contactPersonData" class="col-sm-12">
-                            <div class="form-group">
-                                <label class="col-sm-3 control-label no-padding-right" for="march_buyer_contact" > Contact Person <span style="color: red">&#42;</span></label>
-                                <div class="col-sm-8">
-                                    <textarea name="march_buyer_contact[]" class="col-sm-8 march_buyer_contact"  data-validation="required length" data-validation-length="0-128" cl></textarea>
-                                    <!--  <a href=""><h5>+ Add More</h5></a>-->
-                                    <div class="form-group col-xs-3 col-sm-3">
-                                        <button type="button" class="btn btn-sm btn-success AddBtn_bu">+</button>
-                                        <button type="button" class="btn btn-sm btn-danger RemoveBtn_bu">-</button>
-                                    </div>
-                                </div>
+                        <div class="form-group col-sm-9">
+                            <label class="col-sm-4 control-label no-padding-right" for="march_buyer_address"> Address
+                                <span style="color: red">&#42;</span></label>
+                            <div class="col-sm-8">
+
+                                <textarea name="march_buyer_address" class="col-xs-12 march_buyer_address"
+                                    id="march_buyer_address" data-validation="required length"
+                                    data-validation-length="0-128"></textarea>
                             </div>
                         </div>
                     </div>
 
+                    <div id="contactPersonData" class="col-sm-12">
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label no-padding-right" for="march_buyer_contact"> Contact
+                                Person <span style="color: red">&#42;</span></label>
+                            <div class="col-sm-8">
+                                <textarea name="march_buyer_contact[]" class="col-sm-8 march_buyer_contact"
+                                    data-validation="required length" data-validation-length="0-128" cl></textarea>
+                                <!--  <a href=""><h5>+ Add More</h5></a>-->
+                                <div class="form-group col-xs-3 col-sm-3">
+                                    <button type="button" class="btn btn-sm btn-success AddBtn_bu">+</button>
+                                    <button type="button" class="btn btn-sm btn-danger RemoveBtn_bu">-</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="modal-footer clearfix">
-                    <div class="col-md-8">
-                        <button type="button btn-sm" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-                        <button class="btn btn-info btn-sm size-add-modal" type="submit" id="buyer-add-modal" >
-                         DONE
-                       </button>
-                     </div>
+            </div>
 
+            <div class="modal-footer clearfix">
+                <div class="col-md-8">
+                    <button type="button btn-sm" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
+                    <button class="btn btn-info btn-sm size-add-modal" type="submit" id="buyer-add-modal">
+                        DONE
+                    </button>
                 </div>
 
-                {{ Form::close() }}
+            </div>
+
+            {{ Form::close() }}
         </div>
     </div>
 </div>
@@ -400,28 +531,31 @@
         <div class="modal-content">
 
             {{ Form::open(["url"=>"", "class"=>"form-horizontal", 'id'=>'newProdTypeFrm']) }}
-                <div class="modal-header bg-primary">
-                    <h2 class="modal-title text-center" id="myModalLabel">Add New Product</h2>
-                </div>
+            <div class="modal-header bg-primary">
+                <h2 class="modal-title text-center" id="myModalLabel">Add New Product</h2>
+            </div>
 
-                <div class="modal-body">
-                    <div class="message"></div>
-                    <div class="row">
-                        <div class="form-group col-sm-9">
-                            <label class="col-sm-4 control-label no-padding-right" for="prd_type_name" > Product Type<span style="color: red">&#42;</span> </label>
-                            <div class="col-sm-8">
-                                <input type="text" name="prd_type_name" id="prd_type_name" placeholder="Product Type" class="form-control col-xs-12" data-validation="required length custom" data-validation-length="1-50"/>
-                            </div>
+            <div class="modal-body">
+                <div class="message"></div>
+                <div class="row">
+                    <div class="form-group col-sm-9">
+                        <label class="col-sm-4 control-label no-padding-right" for="prd_type_name"> Product Type<span
+                                style="color: red">&#42;</span> </label>
+                        <div class="col-sm-8">
+                            <input type="text" name="prd_type_name" id="prd_type_name" placeholder="Product Type"
+                                class="form-control col-xs-12" data-validation="required length custom"
+                                data-validation-length="1-50" />
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <div class="modal-footer clearfix " >
-                    <div class="col-md-8">
-                        <button type="button btn-sm" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-                        <button class="btn btn-info btn-sm product_add" type="submit" id="product_add" >DONE</button>
-                    </div>
+            <div class="modal-footer clearfix ">
+                <div class="col-md-8">
+                    <button type="button btn-sm" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
+                    <button class="btn btn-info btn-sm product_add" type="submit" id="product_add">DONE</button>
                 </div>
+            </div>
 
             {{Form::close()}}
 
@@ -435,40 +569,47 @@
         <div class="modal-content">
 
             {{ Form::open(["url"=>"", "class"=>"form-horizontal", 'id'=>'newGmTypeFrm']) }}
-                <div class="modal-header bg-primary">
-                    <h2 class="modal-title text-center" id="myModalLabel">Add New Garment</h2>
-                </div>
+            <div class="modal-header bg-primary">
+                <h2 class="modal-title text-center" id="myModalLabel">Add New Garment</h2>
+            </div>
 
-                <div class="modal-body">
-                    <div class="message"></div>
-                    <div class="form-group">
-                        <label class="col-sm-3 control-label no-padding-right" for="prd_type_id"> Product Type<span style="color: red">&#42;</span>  </label>
-                        <div class="col-sm-7">
-                            {{ Form::select('modal_prd_type_id', $productTypeList, null, ['placeholder'=>'Select Product Type', 'id'=>'modal_prd_type_id', 'class'=> 'col-xs-12', 'data-validation'=>'required', 'data-validation-error-msg' => 'The Product Type field is required','disabled']) }}
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="col-sm-3 control-label no-padding-right" for="gmt_name" > Garment Type<span style="color: red">&#42;</span> </label>
-                        <div class="col-sm-7">
-                            <input type="text" name="gmt_name" id="gmt_name" placeholder="Garment Type" class="col-xs-12" data-validation="required length custom" data-validation-length="1-50"/>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="col-sm-3 control-label no-padding-right" for="gmt_remarks"> Remarks</label>
-                        <div class="col-sm-7">
-                            <textarea multiple="multiple" name="gmt_remarks" id="gmt_remarks" class="form-control" placeholder="Remarks"  data-validation="length custom" data-validation-length="1-128" data-validation-optional="true"></textarea>
-                        </div>
+            <div class="modal-body">
+                <div class="message"></div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label no-padding-right" for="prd_type_id"> Product Type<span
+                            style="color: red">&#42;</span> </label>
+                    <div class="col-sm-7">
+                        {{ Form::select('modal_prd_type_id', $productTypeList, null, ['placeholder'=>'Select Product
+                        Type', 'id'=>'modal_prd_type_id', 'class'=> 'col-xs-12', 'data-validation'=>'required',
+                        'data-validation-error-msg' => 'The Product Type field is required','disabled']) }}
                     </div>
                 </div>
 
-                <div class="modal-footer clearfix " >
-                    <div class="col-md-8">
-                        <button type="button btn-sm" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-                        <button class="btn btn-info btn-sm garments_add" type="submit" id="garments_add" >DONE</button>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label no-padding-right" for="gmt_name"> Garment Type<span
+                            style="color: red">&#42;</span> </label>
+                    <div class="col-sm-7">
+                        <input type="text" name="gmt_name" id="gmt_name" placeholder="Garment Type" class="col-xs-12"
+                            data-validation="required length custom" data-validation-length="1-50" />
                     </div>
                 </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label no-padding-right" for="gmt_remarks"> Remarks</label>
+                    <div class="col-sm-7">
+                        <textarea multiple="multiple" name="gmt_remarks" id="gmt_remarks" class="form-control"
+                            placeholder="Remarks" data-validation="length custom" data-validation-length="1-128"
+                            data-validation-optional="true"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer clearfix ">
+                <div class="col-md-8">
+                    <button type="button btn-sm" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
+                    <button class="btn btn-info btn-sm garments_add" type="submit" id="garments_add">DONE</button>
+                </div>
+            </div>
 
             {{Form::close()}}
 
@@ -485,49 +626,57 @@
                 </h2>
             </div>
 
-                <div class="modal-body">
-                     <div class="message"></div>
-                 {{ Form::open(["url"=>"", "class"=>"form-horizontal", 'id'=>'newSeasonFrm']) }}
-                    <div class="form-horizontal">
+            <div class="modal-body">
+                <div class="message"></div>
+                {{ Form::open(["url"=>"", "class"=>"form-horizontal", 'id'=>'newSeasonFrm']) }}
+                <div class="form-horizontal">
 
-                        <div class="form-group">
-                            <label class="col-sm-3 control-label no-padding-right" for="se_name" > Season Name<span style="color: red">&#42;</span> </label>
-                            <div class="col-sm-9">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right" for="se_name"> Season Name<span
+                                style="color: red">&#42;</span> </label>
+                        <div class="col-sm-9">
 
-                                <input type="text" name="se_name" id="se_name" placeholder="Season Name"  class="col-xs-8 autocomplete_pla" data-type ="season" data-validation="required length custom" data-validation-length="1-128" autocomplete="off"/>
-                                <div id="suggesstion-box"></div>
-                            </div>
+                            <input type="text" name="se_name" id="se_name" placeholder="Season Name"
+                                class="col-xs-8 autocomplete_pla" data-type="season"
+                                data-validation="required length custom" data-validation-length="1-128"
+                                autocomplete="off" />
+                            <div id="suggesstion-box"></div>
                         </div>
-
-                        <div class="form-group">
-                            <label class="col-sm-3 control-label no-padding-right" for="se_mm_start" > Start Month-Year<span style="color: red">&#42;</span> </label>
-                            <div class="col-sm-4">
-
-                                <input type="text" name="se_mm_start" id="se_mm_start" placeholder="Month-y" class="form-control monthYearpicker" data-validation="required"/>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="col-sm-3 control-label no-padding-right" for="se_mm_end" > End Month-Year<span style="color: red">&#42;</span> </label>
-                            <div class="col-sm-4">
-                              <input type="text" name="se_mm_end" id="se_mm_end" placeholder="Month-y" class="form-control monthYearpicker" data-validation="required"/>
-                            </div>
-
-                        </div>
-
-                        <!-- /.row -->
                     </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right" for="se_mm_start"> Start Month-Year<span
+                                style="color: red">&#42;</span> </label>
+                        <div class="col-sm-4">
+
+                            <input type="text" name="se_mm_start" id="se_mm_start" placeholder="Month-y"
+                                class="form-control monthYearpicker" data-validation="required" />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right" for="se_mm_end"> End Month-Year<span
+                                style="color: red">&#42;</span> </label>
+                        <div class="col-sm-4">
+                            <input type="text" name="se_mm_end" id="se_mm_end" placeholder="Month-y"
+                                class="form-control monthYearpicker" data-validation="required" />
+                        </div>
+
+                    </div>
+
+                    <!-- /.row -->
+                </div>
                 <div class="modal-footer" style="margin-top: 20px;">
                     <div class="col-md-8">
 
                         <button type="button btn-sm" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-                        <button class="btn btn-info btn-sm season-add" type="submit" id="season-add" >
-                         DONE
-                       </button>
+                        <button class="btn btn-info btn-sm season-add" type="submit" id="season-add">
+                            DONE
+                        </button>
                     </div>
-                  {{Form::close()}}
-                  </div>
+                    {{Form::close()}}
                 </div>
+            </div>
         </div>
     </div>
 </div>
@@ -543,17 +692,23 @@
             <div class="modal-body">
                 <div class="message"></div>
                 <div class="form-group row">
-                    <label class="col-sm-3 control-label no-padding-right" for="wash_name" >Wash Name<span style="color: red">&#42;</span> </label>
+                    <label class="col-sm-3 control-label no-padding-right" for="wash_name">Wash Name<span
+                            style="color: red">&#42;</span> </label>
 
                     <div class="col-sm-9">
-                        <input type="text" name="wash_name" id="wash_name" placeholder="Wash Name"  class="col-xs-12" value="{{ old('wash_name') }}" data-validation="required length custom" data-validation-length="1-45"/>
+                        <input type="text" name="wash_name" id="wash_name" placeholder="Wash Name" class="col-xs-12"
+                            value="{{ old('wash_name') }}" data-validation="required length custom"
+                            data-validation-length="1-45" />
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label class="col-sm-3 control-label no-padding-right" for="wash_rate" >Rate<span style="color: red">&#42;</span> </label>
+                    <label class="col-sm-3 control-label no-padding-right" for="wash_rate">Rate<span
+                            style="color: red">&#42;</span> </label>
                     <div class="col-sm-9">
-                        <input type="text" name="wash_rate" id="wash_rate" placeholder="Wash Rate"  class="col-xs-12" value="{{ old('wash_rate') }}" data-validation="required length custom" data-validation-length="1-45"/>
+                        <input type="text" name="wash_rate" id="wash_rate" placeholder="Wash Rate" class="col-xs-12"
+                            value="{{ old('wash_rate') }}" data-validation="required length custom"
+                            data-validation-length="1-45" />
                     </div>
                 </div>
 
@@ -561,15 +716,15 @@
             </div>
             <div class="modal-footer" style="margin-top: 20px;">
                 <div class="col-md-8">
-                   <!--<button class="btn btn-info btn-sm" type="submit">
+                    <!--<button class="btn btn-info btn-sm" type="submit">
                         <i class="ace-icon fa fa-check bigger-110"></i> ADD
                     </button>
                     <button class="btn btn-sm" type="reset">
                         <i class="ace-icon fa fa-undo bigger-110"></i> Reset
                     </button> -->
                     <button type="button btn-sm" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-                    <button class="btn btn-info btn-sm wash-add-modal" type="submit" id="wash-add-modal" >
-                      DONE
+                    <button class="btn btn-info btn-sm wash-add-modal" type="submit" id="wash-add-modal">
+                        DONE
                     </button>
                 </div>
             </div>
@@ -580,57 +735,57 @@
 
 <!-- Select Operation  -->
 <div class="modal fade" id="operationModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
-  <div class="modal-dialog modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title">Operations</h4>
-      </div>
-      <div class="modal-body" style="padding:0 15px">
-        <div class="row" style="padding: 20px;" id="operationModalBody"></div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-        <button type="button" id="operationModalDone" class="btn btn-primary btn-sm">Done</button>
-      </div>
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Operations</h4>
+            </div>
+            <div class="modal-body" style="padding:0 15px">
+                <div class="row" style="padding: 20px;" id="operationModalBody"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
+                <button type="button" id="operationModalDone" class="btn btn-primary btn-sm">Done</button>
+            </div>
+        </div>
     </div>
-  </div>
 </div>
 
 <!-- Select Operation  -->
 <div class="modal fade" id="specialMachineModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
-  <div class="modal-dialog modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title">Special Machine</h4>
-      </div>
-      <div class="modal-body" style="padding:0 15px">
-        <div class="row" style="padding: 20px;" id="specialMachineModalBody">
-      </div>
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Special Machine</h4>
+            </div>
+            <div class="modal-body" style="padding:0 15px">
+                <div class="row" style="padding: 20px;" id="specialMachineModalBody">
+                </div>
 
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-        <button type="button" id="specialMachineModalDone" class="btn btn-primary btn-sm">Done</button>
-      </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
+                <button type="button" id="specialMachineModalDone" class="btn btn-primary btn-sm">Done</button>
+            </div>
+        </div>
     </div>
-  </div>
 </div>
 <!-- Select Wash Data  -->
 <div class="modal fade" id="washTypeSelectModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel">
-  <div class="modal-dialog modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title">Wash Type</h4>
-      </div>
-      <div class="modal-body" style="padding:0 15px">
-        <div class="row" id="washTypeModalBody" style="padding: 20px;"></div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-        <button type="button" id="washTypeSelectModalDone" class="btn btn-primary btn-sm">Done</button>
-      </div>
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Wash Type</h4>
+            </div>
+            <div class="modal-body" style="padding:0 15px">
+                <div class="row" id="washTypeModalBody" style="padding: 20px;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
+                <button type="button" id="washTypeSelectModalDone" class="btn btn-primary btn-sm">Done</button>
+            </div>
+        </div>
     </div>
-  </div>
 </div>
 
 <!--New Size Group Modal-->
@@ -643,85 +798,95 @@
             </div>
             <div class="modal-body">
                 {{ Form::open(["url"=>"", "class"=>"form-horizontal", 'id'=>'newSizeFrm']) }}
-                    {{ csrf_field() }}
+                {{ csrf_field() }}
 
-                        <div class="form-group">
-                          <label class="col-sm-3 control-label no-padding-right" for="product_size_group" >Brand<span style="color: red">&#42;</span> </label>
-                          <div class="col-sm-9">
-                              <div class="form-group col-xs-12 col-sm-10" >
-                                 {{ Form::select('brand', $brand, null, ['placeholder'=>'Select Brand', 'id'=> 'brand','class'=> 'col-xs-12','data-validation' => 'required']) }}
-                               </div>
-                          </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label no-padding-right" for="product_size_group">Brand<span
+                            style="color: red">&#42;</span> </label>
+                    <div class="col-sm-9">
+                        <div class="form-group col-xs-12 col-sm-10">
+                            {{ Form::select('brand', $brand, null, ['placeholder'=>'Select Brand', 'id'=>
+                            'brand','class'=> 'col-xs-12','data-validation' => 'required']) }}
                         </div>
-                        {{-- <div class="form-group">
-                          <label class="col-sm-3 control-label no-padding-right" for="product_type" >Product Type <span style="color: red">&#42;</span> </label>
-                          <div class="col-sm-7">
-                            <select name="product_type" id="product_type" class="col-xs-12" data-validation = "required">
-                                <option>Select</option>
-                                 <option value="Bottom">Bottom</option>
-                                 <option value="Top">Top</option>
-                                 <option value="Top/Bottom">Top/Bottom</option>
-                                 <option value="Tesco">Tesco</option>
-                              </select>
-                          </div>
-                        </div> --}}
-                        <div class="form-group">
-                          <label class="col-sm-3 control-label no-padding-right" for="genre" >Genre <span style="color: red">&#42;</span> </label>
-                          <div class="col-sm-7">
-                            <select name="gender" id="genre" class="col-xs-12" data-validation = "required">
-                              <option>Select Genre</option>
-                               <option value="Mens">Men's</option>
-                               <option value="Ladies">Ladies</option>
-                               <option value="Boys/Girls">Boys/Girls</option>
-                               <option value="Girls">Girls</option>
-                               <option value="Womens">Women's</option>
-                               <option value="Mens & Ladies">Men's & Ladies</option>
-                               <option value="Baby Boys/Girls">Baby Boys/Girls</option>
-                              </select>
-                          </div>
-                        </div>
-                        <div class="form-group">
-                          <label class="col-sm-3 control-label no-padding-right" for="sg_name" >Size Group Name <span style="color: red">&#42;</span> </label>
-                          <div class="col-sm-7">
-                              <input type="text" id="sg_name" name="sg_name" placeholder="Enter Size Group Name" class="col-xs-12" data-validation="required length custom" data-validation-length="1-45"/>
-                          </div>
-                        </div>
-                        <div class="addRemove">
-                            <div class="form-group">
-                                <label class="col-sm-3 control-label no-padding-right" for="psize" >Size <span style="color: red">&#42;</span></label>
-                                <div class="col-sm-9">
-                                    <input type="text" id="psize" name="psize[]" placeholder="Size" class="col-xs-9 psize" data-validation="required length custom" data-validation-length="1-11"/>
-                                <!--  <a href=""><h5>+ Add More</h5></a>-->
-                                    <div class="form-group col-xs-3 col-sm-3">
-                                         <button type="button" class="btn btn-sm btn-success AddBtn_size">+</button>
-                                         <button type="button" class="btn btn-sm btn-danger RemoveBtn_size">-</button>
-                                    </div>
-                                 </div>
-                            </div>
-                            <div class="form-group">
-                                <label class="col-sm-3 control-label no-padding-right" for="sino" >SI No <span style="color: red">&#42;</span></label>
-                                <div class="col-sm-9">
-                                    <input type="text" id="sino" name="sino[]" placeholder="Size No" class="col-xs-9 sino" data-validation="required length custom" data-validation-length="1-45"/>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- /.row -->
                     </div>
-                <div class="modal-footer" style="margin-top: 20px;">
-                    <div class="col-md-8">
-                        <button type="button btn-sm" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
-                        <button class="btn btn-info btn-sm size-add-modal" type="submit" id="size-add-modal" >
-                         DONE
-                       </button>
-                    </div>
-                   {{ Form::close() }}
                 </div>
+                {{-- <div class="form-group">
+                    <label class="col-sm-3 control-label no-padding-right" for="product_type">Product Type <span
+                            style="color: red">&#42;</span> </label>
+                    <div class="col-sm-7">
+                        <select name="product_type" id="product_type" class="col-xs-12" data-validation="required">
+                            <option>Select</option>
+                            <option value="Bottom">Bottom</option>
+                            <option value="Top">Top</option>
+                            <option value="Top/Bottom">Top/Bottom</option>
+                            <option value="Tesco">Tesco</option>
+                        </select>
+                    </div>
+                </div> --}}
+                <div class="form-group">
+                    <label class="col-sm-3 control-label no-padding-right" for="genre">Genre <span
+                            style="color: red">&#42;</span> </label>
+                    <div class="col-sm-7">
+                        <select name="gender" id="genre" class="col-xs-12" data-validation="required">
+                            <option>Select Genre</option>
+                            <option value="Mens">Men's</option>
+                            <option value="Ladies">Ladies</option>
+                            <option value="Boys/Girls">Boys/Girls</option>
+                            <option value="Girls">Girls</option>
+                            <option value="Womens">Women's</option>
+                            <option value="Mens & Ladies">Men's & Ladies</option>
+                            <option value="Baby Boys/Girls">Baby Boys/Girls</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label no-padding-right" for="sg_name">Size Group Name <span
+                            style="color: red">&#42;</span> </label>
+                    <div class="col-sm-7">
+                        <input type="text" id="sg_name" name="sg_name" placeholder="Enter Size Group Name"
+                            class="col-xs-12" data-validation="required length custom" data-validation-length="1-45" />
+                    </div>
+                </div>
+                <div class="addRemove">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right" for="psize">Size <span
+                                style="color: red">&#42;</span></label>
+                        <div class="col-sm-9">
+                            <input type="text" id="psize" name="psize[]" placeholder="Size" class="col-xs-9 psize"
+                                data-validation="required length custom" data-validation-length="1-11" />
+                            <!--  <a href=""><h5>+ Add More</h5></a>-->
+                            <div class="form-group col-xs-3 col-sm-3">
+                                <button type="button" class="btn btn-sm btn-success AddBtn_size">+</button>
+                                <button type="button" class="btn btn-sm btn-danger RemoveBtn_size">-</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right" for="sino">SI No <span
+                                style="color: red">&#42;</span></label>
+                        <div class="col-sm-9">
+                            <input type="text" id="sino" name="sino[]" placeholder="Size No" class="col-xs-9 sino"
+                                data-validation="required length custom" data-validation-length="1-45" />
+                        </div>
+                    </div>
+                </div>
+                <!-- /.row -->
+            </div>
+            <div class="modal-footer" style="margin-top: 20px;">
+                <div class="col-md-8">
+                    <button type="button btn-sm" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
+                    <button class="btn btn-info btn-sm size-add-modal" type="submit" id="size-add-modal">
+                        DONE
+                    </button>
+                </div>
+                {{ Form::close() }}
+            </div>
         </div>
     </div>
 </div>
 @push('js')
 <script type="text/javascript">
-var url = "{{ url('/') }}";
+    var url = "{{ url('/') }}";
 //autocomplete placement script
 
 $(document).on('focus','.autocomplete_pla',function(){

@@ -124,7 +124,8 @@
                 </li>
                 <li class="active">Style Create</li>
                 <li class="top-nav-btn">
-                    <a class="btn btn-sm btn-primary" href="{{ url('merch/style/style_list') }}"><i
+                    <a class="btn btn-sm btn-primary" data-toggle="tooltip" data-placement="top" title=""
+                        data-original-title="Style List" href="{{ url('merch/style/style_list') }}"><i
                             class="las la-list"></i></a>
                 </li>
             </ul><!-- /.breadcrumb -->
@@ -188,7 +189,7 @@
                                         Garments Type', 'id'=>'gmt_id', 'class'=> 'form-control', 'required' =>
                                         'required']) }}
                                         <label for="gmt_id"> Garments Type </label>
-                                        @hasanyrole("Super Admin|merchandiser")
+                                        @hasanyrole("Super Admin|Merch Admin")
                                         <div class="col-sm-1 col-xs-1"
                                             style="padding-left: 0px;position: absolute;z-index: 10;top: 3px;right: -10px;">
                                             <button class="addart btn btn-sm btn-primary"
@@ -266,9 +267,10 @@
                                         <div class="row">
                                             <div class="col-sm-6">
                                                 <div class="form-group has-float-label">
-                                                    <input type="text" id="sewing_smv" name="operation_smv[]" placeholder="Enter Value"
-                                                        class=" form-control smv-calculate" autocomplete="off"
-                                                        required="number" required-allowing="float" />
+                                                    <input type="text" id="sewing_smv" name="operation_smv[]"
+                                                        placeholder="Enter Value" class=" form-control smv-calculate"
+                                                        autocomplete="off" required="number"
+                                                        required-allowing="float" />
                                                     <label for="sewing_smv">Sewing SMV </label>
                                                     <input type="hidden" name="smv_opr_id[]" value="2">
                                                 </div>
@@ -327,7 +329,8 @@
                                 <div class="row" id="multi-image-div" style="padding:0;">
                                     <div class="col-sm-3 multi-image">
                                         <label class="slide_upload" for="file_image_0">
-                                            <img id="imagepreview_0" src='{{asset('/assets/files/style/placeholder.png')}}'>
+                                            <img id="imagepreview_0" src='{{asset('
+                                                /assets/files/style/placeholder.png')}}'>
                                         </label>
                                         <input type="file" class="multi-image-input" id="file_image_0"
                                             name="style_img_n" onchange="readURL(this,this.id)" style="display:none">
@@ -348,9 +351,10 @@
                                     <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
                                         id="washTypeModalId" data-target="#washTypeSelectModal"
                                         style="border-radius: 5px;">Select Wash Type</button>
-                                    @hasanyrole("Super Admin|merchandiser")
+                                    @hasanyrole("Super Admin|Merch Admin")
                                     <a href="{{ url('merch/setup/wash_type') }}" class="btn btn-sm btn-info"
-                                        target="_blank"><i class="fa fa-plus"></i></a>
+                                        target="_blank" data-toggle="tooltip" data-placement="top" title=""
+                                        data-original-title="Add Wash"><i class="fa fa-plus"></i></a>
                                     @endhasanyrole
                                 </div>
                                 <div id="show_selected_wash_type" class="mb-3"></div>
@@ -365,9 +369,10 @@
                                     <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
                                         id="sizeGroupModalId" data-target="#sizeGroupModal"
                                         style="border-radius: 5px;">Select Size Group</button>
-                                    @hasanyrole("Super Admin|merchandiser")
+                                    @hasanyrole("Super Admin|Merch Admin")
                                     <a id="size-group-buyer" href="{{ url('/merch/setup/productsize?buyer=&&p_type=')}}"
-                                        target="_blank" class="addart btn btn-sm btn-info"><i
+                                        target="_blank" class="addart btn btn-sm btn-info" data-toggle="tooltip"
+                                        data-placement="top" title="" data-original-title="Add Size Group"><i
                                             class="fa fa-plus"></i></a>
                                     @endhasanyrole
                                 </div>

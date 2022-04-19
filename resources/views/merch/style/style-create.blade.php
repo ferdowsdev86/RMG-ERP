@@ -329,8 +329,7 @@
                                 <div class="row" id="multi-image-div" style="padding:0;">
                                     <div class="col-sm-3 multi-image">
                                         <label class="slide_upload" for="file_image_0">
-                                            <img id="imagepreview_0" src='{{asset('
-                                                /assets/files/style/placeholder.png')}}'>
+                                            <img id="imagepreview_0" src='{{asset('/assets/files/style/placeholder.png')}}'>
                                         </label>
                                         <input type="file" class="multi-image-input" id="file_image_0"
                                             name="style_img_n" onchange="readURL(this,this.id)" style="display:none">

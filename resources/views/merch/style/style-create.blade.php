@@ -192,13 +192,25 @@
                                         @hasanyrole("Super Admin|Merch Admin")
                                         <div class="col-sm-1 col-xs-1"
                                             style="padding-left: 0px;position: absolute;z-index: 10;top: 3px;right: -10px;">
-                                            <button class="addart btn btn-sm btn-primary"
+                                            <a href="{{ url('merch/setup/garments_type?p_type=') }}"
+                                                class="addart btn btn-sm btn-primary"
                                                 style=" padding-bottom: 2px; padding-right: 0px; padding-left: 1px; display: none;"
-                                                data-toggle="modal" data-target="#new_garments_type"
-                                                id="new_garments_type_btn_id" type="button"><i
-                                                    class="fa fa-plus"></i></button>
+                                                target="_blank" id="new_garments_type_btn_id"
+                                                data-toggle="tooltip" data-placement="top" title=""
+                                                data-original-title="Add Germent Type" type="button"><i
+                                                    class="fa fa-plus"></i></a>
                                         </div>
                                         @endhasanyrole
+                                        {{-- @hasanyrole("Super Admin|Merch Admin")
+                                        <div class="col-sm-1 col-xs-1"
+                                            style="padding-left: 0px;position: absolute;z-index: 10;top: 3px;right: -10px;">
+                                            <a href="{{ url('merch/setup/garments_type') }}"
+                                                class="btn btn-sm btn-primary"
+                                                style=" padding-bottom: 2px; padding-right: 0px; padding-left: 1px; display: none;"
+                                                target="_blank" data-toggle="tooltip" data-placement="top" title=""
+                                                data-original-title="Add Germent Type"><i class="fa fa-plus"></i></a>
+                                        </div>
+                                        @endhasanyrole --}}
                                     </div>
 
                                     <div class="form-group has-float-label">
@@ -329,7 +341,8 @@
                                 <div class="row" id="multi-image-div" style="padding:0;">
                                     <div class="col-sm-3 multi-image">
                                         <label class="slide_upload" for="file_image_0">
-                                            <img id="imagepreview_0" src='{{asset('/assets/files/style/placeholder.png')}}'>
+                                            <img id="imagepreview_0" src='{{asset('
+                                                /assets/files/style/placeholder.png')}}'>
                                         </label>
                                         <input type="file" class="multi-image-input" id="file_image_0"
                                             name="style_img_n" onchange="readURL(this,this.id)" style="display:none">
@@ -931,7 +944,7 @@ $(document).ready(function()
          $("#b_id").on("change",function(){
 
         var b_id = $(this).val();
-        console.log(b_id)
+        // console.log(b_id)
         if(b_id != ''){
             // Action Element list
             $.ajax({
@@ -1513,6 +1526,9 @@ $(document).ready(function()
         if($('#prd_type_id').val()!='')
         {
           $('#new_garments_type_btn_id').show();
+          var p_id=$(this).val();
+
+        //   $("#new_garments_type_btn_id").attr('href', url+'merch/setup/garments_type?p_type='+p_id);
       }
       else{
           $('#new_garments_type_btn_id').hide();

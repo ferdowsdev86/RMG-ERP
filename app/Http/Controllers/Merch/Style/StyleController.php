@@ -56,20 +56,10 @@ class StyleController extends Controller
       return view('merch.style.style-create', $data);
     }
 
-   public function buyerAgent(Request $request){
-    // dd($request->all());
-
-    $buyerAgent=DB::table('mr_buyer')->where('b_id',$request->b_id)->first()->local_agent;
-    // dd($buyerAgent);
-    return $buyerAgent;
-
-// public function getBrandsData(Request $request){
-// $brandList= Brand::where('b_id', $request->b_id)->pluck('br_name','br_id');
-
-// return json_encode($brandList);
-// }
-
-   }
+    public function buyerAgent(Request $request){
+      $buyerAgent= DB::table('mr_agents')->where('buyer_id', $request->b_id)->pluck('agent_name','id');
+      return json_encode($buyerAgent);
+    }
 
     public function editForm($id)
     {
@@ -925,7 +915,6 @@ class StyleController extends Controller
     ->whereIn('b.b_id', $b_permissions)
     ->pluck('b.b_name', 'b.b_id')
     ->toArray();
-    //$buyerList  = Buyer::pluck('b_name', 'b_id');
     $seasonList = Season::pluck('se_name','se_id');
     return view("merch/style/style_list", compact(
       "buyerList",
@@ -935,7 +924,8 @@ class StyleController extends Controller
 
   # get data
   public function getData()
-  {
+  { 
+    
     $getBuyer = buyer_by_id();
     $getSeason = season_by_id();
     $getBrand = brand_by_id();
@@ -959,10 +949,6 @@ class StyleController extends Controller
           return '<img src="'.asset($imageUrl).'" width="30" height="40">';
         })
 
-        // // ->editColumn('stl_type', function ($data) {
-        // //   $clas = ($data->stl_type == 'Bulk')?'text-primary':'text-warning';
-        // //   return '<span class="'.$clas.'">'.$data->stl_type.'</span>';
-        // // })
         ->editColumn('b_name', function ($data) use ($getBuyer) {
             return $getBuyer[$data->mr_buyer_b_id]->b_name??'';
         })
@@ -990,10 +976,16 @@ class StyleController extends Controller
           </a>";
           $return .= "<div class=\"dropdown-menu\">";
           if(isset($styleOrder[$data->stl_id])){
+            if(auth()->user()->hasRole('Super Admin')){
+              $return .= "<a href=".url('merch/style/edit/'.$data->stl_id)." class=\"dropdown-item btn btn-sm btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\">
+                  <i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i>
+            </a>";
+            }
             $return .= "<a class=\"dropdown-item btn btn-sm  text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'>
                   <i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i>
             </a>";
             //View
+            
             
           }else{
             $return .= "<a href=".url('merch/style/edit/'.$data->stl_id)." class=\"dropdown-item btn btn-sm btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\">

@@ -935,22 +935,22 @@ $(document).ready(function()
          $("#b_id").on("change",function(){
 
         var b_id = $(this).val();
+        console.log(b_id)
         if(b_id != ''){
             // Action Element list
             $.ajax({
                 url : "{{ url('merch/style/get_buyerAgent') }}",
                 type: 'get',
                 data: {b_id: b_id},
+                
                 success: function(data)
                 {
-
-                  $("#localAgent").val(data);
-                    // $("#mr_brand_br_id").empty();
-                    // $("#mr_brand_br_id").append('<option value="">Select Brand</option>');
-                    // $.each(JSON.parse(data),function(key, value)
-                    // {
-                    //     $("#mr_brand_br_id").append($('<option></option>').attr("value", key).text(value));
-                    // });
+                    $("#agent_id").empty();
+                    $("#agent_id").append('<option value="">Select Agents</option>');
+                    $.each(JSON.parse(data),function(key, value)
+                    {
+                        $("#agent_id").append($('<option></option>').attr("value", key).text(value));
+                    });
                 },
                 error: function()
                 {

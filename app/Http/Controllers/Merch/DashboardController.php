@@ -136,7 +136,7 @@ class DashboardController extends Controller
       ->groupBy('unit', true)
       ->map(function($q) use ($capicity, $res){
         return collect($q)->map(function($p) use ($capicity, $res){
-          if($capicity[$p->unit]){
+          if(isset($capicity[$p->unit])){
             $p->capicity = $capicity[$p->unit];
           }
           $resQty = 0;

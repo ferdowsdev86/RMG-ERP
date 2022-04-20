@@ -168,6 +168,7 @@
                 </div>
                 
         		<table class="table table-bordered" border="1">
+                    @if(isset($buyers) && count($buyers) > 0)
                     <tr style="border: 1px solid white !important;">
                         <td colspan="{{ (count($buyers) + 3) }}" style="border: 0 !important;"></td>
                         <td style="border: 0 !important;background:#e3342f !important;">
@@ -177,6 +178,7 @@
                     <tr style="border: 1px solid white !important;">
                         <td colspan="{{ (count($buyers) + 5) }}" style="border: 0 !important;"></td>
                     </tr>
+                    @endif
         			<tr>
         					<th width="40" style="font-weight: bold;background: #c7eed8">Month-Year</th>
         					<th width="30" style="background: #c7eed8">Reserv-Planed</th>

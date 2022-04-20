@@ -111,22 +111,27 @@ class LoadVsCapacity extends Controller
 				});			
 
 
-					$capacity2= DB::table('factory_caticity as a')
-				           ->select('c.hr_unit_short_name',DB::raw('concat(a.year,a.month) as month_yr'),//'month','year',
-                            DB::raw('(((a.working_hour*a.working_day*a.manpower*60)*a.effecienty)/100)/a.avg_smv as capacity1'))
-				            ->leftJoin('hr_unit as c','a.hr_unit_id','=','c.hr_unit_id')
-				           ->where('c.hr_unit_short_name','=',$request->unit)
-                           ->get();
+				// 	$capacity2= DB::table('factory_caticity as a')
+				//            ->select('c.hr_unit_short_name',DB::raw('concat(a.year,a.month) as month_yr'),//'month','year',
+                //             DB::raw('(((a.working_hour*a.working_day*a.manpower*60)*a.effecienty)/100)/a.avg_smv as capacity1'))
+				//             ->leftJoin('hr_unit as c','a.hr_unit_id','=','c.hr_unit_id')
+				//            ->where('c.hr_unit_short_name','=',$request->unit)
+                //            ->get();
 
-                $capacity=collect($capacity2)->groupBy('month_yr', true)
-                          ->map(function($q){
-                          	// echo  $q[0]->capacity;
+                // $capacity=collect($capacity2)->groupBy('month_yr', true)
+                //           ->map(function($q){
+                //           	// echo  $q[0]->capacity;
 
-                          	return (object)[
-						'total_capacity' =>collect($q)->sum('capacity1')
-					             ];
-                          });
-
+                //           	return (object)[
+				// 		'total_capacity' =>collect($q)->sum('capacity1')
+				// 	             ];
+                //           });
+                $total_capacity = DB::table('fac_caticity as a')
+         ->select ('b.hr_unit_short_name','a.quantity')
+         ->leftJoin('hr_unit as b','a.hr_unit_id','b.hr_unit_id')
+         ->where('b.hr_unit_short_name','=',$request->unit)
+         ->first();
+                // dd($total_capacity);
 
 				  // dd($request->all());
 			// dd($totalOrder);
@@ -138,7 +143,7 @@ class LoadVsCapacity extends Controller
            
 
 
-    return view('merch.report.loadvscapacity',compact('buyers','data','order','totalRes','totalOrder','unit','capacity'));
+    return view('merch.report.loadvscapacity',compact('buyers','data','order','totalRes','totalOrder','unit','total_capacity'));
 
 	}
 

@@ -23,6 +23,7 @@ class LoadVsCapacity extends Controller
                    // ->where('a.res_month','08')
                    ->where('a.res_year','=',$request->year)
                    ->where('c.hr_unit_short_name','=',$request->unit)
+                   ->orderBy('a.res_month','asc')
 				   ->get(); 
 
 	 	$unit=DB::table('hr_unit')->where('hr_unit_short_name','=',$request->unit)->first();	   
@@ -45,6 +46,7 @@ class LoadVsCapacity extends Controller
                    // ->where('a.res_month','08')
                    ->where('a.order_year','=',$request->year)
                    ->where('c.hr_unit_short_name','=',$request->unit)
+                   ->orderBy('a.order_month','asc')
 				   ->get(); 
 
 

@@ -154,8 +154,8 @@ class OrderController extends Controller
             $ordYearMonth = explode('-', $input['order_year_month']);
             $input['order_month'] = $ordYearMonth[1];
             $input['order_year'] = $ordYearMonth[0];
-            $input['bom_status'] = 1;
-            $input['costing_status'] = 1;
+            $input['bom_status'] = 0;
+            $input['costing_status'] = 0;
             // order entry
             $input['order_code'] = make_order_number($input, $input['order_year']);
 
@@ -382,21 +382,23 @@ class OrderController extends Controller
 
                     $bomStatus = ($data->bom_status == 1)?'Edit Order BOM':'Create Order BOM';
                     $bomClass = ($data->bom_status == 1)?'btn-primary':'btn-warning';
+                    $bomStyle = ($data->bom_status == 1) ? 'color: #0ed3fe;' : 'color: #fda363;';
                     $return.="<a href='".url("merch/order/bom/$data->order_id")."' 
                                class=\"dropdown-item btn btn-xs btn-secondary '.$bomClass.'\" 
                                data-toggle=\"tooltip\" 
                                title=\"$bomStatus\">
                               <center>
-                              <i class=\"las la-clipboard-list icon-color-bom\"></i>
+                              <i style=\"$bomStyle\" class=\"las la-clipboard-list icon-color-bom\"></i>
                               </center>
                               </a>";
 
-                    $costingStatus = ($data->bom_status == 1)?'Edit Order Costing':'Create Order Costing';
+                    $costingStatus = ($data->costing_status == 1) ? 'Edit Order Costing' : 'Create Order Costing';
+                    $costingStyle = ($data->costing_status == 1) ? 'color: #0ed3fe;' : 'color: #fda363;';
                     // $costingClass = ($data->costing_status == 1)?'btn-primary':'btn-warning';
                     $return .='<a href="'.url('merch/order/costing/'.$data->order_id).'" 
                                 class="dropdown-item btn  " data-toggle="tooltip" 
                                 title="'.$costingStatus.'">
-                                <i class="las la-file-invoice-dollar icon-color-costing "></i>
+                                <i style="' . $costingStyle . '"  class="las la-file-invoice-dollar icon-color-costing "></i>
                                 
                                 </a>';
 

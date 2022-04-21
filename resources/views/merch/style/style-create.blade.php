@@ -124,7 +124,8 @@
                 </li>
                 <li class="active">Style Create</li>
                 <li class="top-nav-btn">
-                    <a class="btn btn-sm btn-primary" href="{{ url('merch/style/style_list') }}"><i
+                    <a class="btn btn-sm btn-primary" data-toggle="tooltip" data-placement="top" title=""
+                        data-original-title="Style List" href="{{ url('merch/style/style_list') }}"><i
                             class="las la-list"></i></a>
                 </li>
             </ul><!-- /.breadcrumb -->
@@ -159,13 +160,6 @@
 
                                     </div>
 
-                                    {{-- <div class="form-group has-float-label select-search-group  ">
-                                        <input type="text" id="localAgent" name="localAgent" value=""
-                                            readonly="readonly" class="form-control">
-
-                                        <label for="mr_brand_br_id">Local Agent </label>
-                                    </div> --}}
-
                                     <div class="form-group has-float-label select-search-group  ">
                                         {{ Form::select('agent_id', $agents,null, ['placeholder'=>'Select Agents',
                                         'class'=> 'col-xs-12 form-control', 'id'=>"agent_id"]) }}
@@ -195,16 +189,28 @@
                                         Garments Type', 'id'=>'gmt_id', 'class'=> 'form-control', 'required' =>
                                         'required']) }}
                                         <label for="gmt_id"> Garments Type </label>
-                                        @hasanyrole("Super Admin|merchandiser")
+                                        @hasanyrole("Super Admin|Merch Admin")
                                         <div class="col-sm-1 col-xs-1"
                                             style="padding-left: 0px;position: absolute;z-index: 10;top: 3px;right: -10px;">
-                                            <button class="addart btn btn-sm btn-primary"
+                                            <a href="{{ url('merch/setup/garments_type?p_type=') }}"
+                                                class="addart btn btn-sm btn-primary"
                                                 style=" padding-bottom: 2px; padding-right: 0px; padding-left: 1px; display: none;"
-                                                data-toggle="modal" data-target="#new_garments_type"
-                                                id="new_garments_type_btn_id" type="button"><i
-                                                    class="fa fa-plus"></i></button>
+                                                target="_blank" id="new_garments_type_btn_id"
+                                                data-toggle="tooltip" data-placement="top" title=""
+                                                data-original-title="Add Germent Type" type="button"><i
+                                                    class="fa fa-plus"></i></a>
                                         </div>
                                         @endhasanyrole
+                                        {{-- @hasanyrole("Super Admin|Merch Admin")
+                                        <div class="col-sm-1 col-xs-1"
+                                            style="padding-left: 0px;position: absolute;z-index: 10;top: 3px;right: -10px;">
+                                            <a href="{{ url('merch/setup/garments_type') }}"
+                                                class="btn btn-sm btn-primary"
+                                                style=" padding-bottom: 2px; padding-right: 0px; padding-left: 1px; display: none;"
+                                                target="_blank" data-toggle="tooltip" data-placement="top" title=""
+                                                data-original-title="Add Germent Type"><i class="fa fa-plus"></i></a>
+                                        </div>
+                                        @endhasanyrole --}}
                                     </div>
 
                                     <div class="form-group has-float-label">
@@ -273,9 +279,10 @@
                                         <div class="row">
                                             <div class="col-sm-6">
                                                 <div class="form-group has-float-label">
-                                                    <input type="text" id="sewing_smv" name="operation_smv[]" placeholder="Enter Value"
-                                                        class=" form-control smv-calculate" autocomplete="off"
-                                                        required="number" required-allowing="float" />
+                                                    <input type="text" id="sewing_smv" name="operation_smv[]"
+                                                        placeholder="Enter Value" class=" form-control smv-calculate"
+                                                        autocomplete="off" required="number"
+                                                        required-allowing="float" />
                                                     <label for="sewing_smv">Sewing SMV </label>
                                                     <input type="hidden" name="smv_opr_id[]" value="2">
                                                 </div>
@@ -356,9 +363,10 @@
                                     <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
                                         id="washTypeModalId" data-target="#washTypeSelectModal"
                                         style="border-radius: 5px;">Select Wash Type</button>
-                                    @hasanyrole("Super Admin|merchandiser")
+                                    @hasanyrole("Super Admin|Merch Admin")
                                     <a href="{{ url('merch/setup/wash_type') }}" class="btn btn-sm btn-info"
-                                        target="_blank"><i class="fa fa-plus"></i></a>
+                                        target="_blank" data-toggle="tooltip" data-placement="top" title=""
+                                        data-original-title="Add Wash"><i class="fa fa-plus"></i></a>
                                     @endhasanyrole
                                 </div>
                                 <div id="show_selected_wash_type" class="mb-3"></div>
@@ -373,9 +381,10 @@
                                     <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
                                         id="sizeGroupModalId" data-target="#sizeGroupModal"
                                         style="border-radius: 5px;">Select Size Group</button>
-                                    @hasanyrole("Super Admin|merchandiser")
+                                    @hasanyrole("Super Admin|Merch Admin")
                                     <a id="size-group-buyer" href="{{ url('/merch/setup/productsize?buyer=&&p_type=')}}"
-                                        target="_blank" class="addart btn btn-sm btn-info"><i
+                                        target="_blank" class="addart btn btn-sm btn-info" data-toggle="tooltip"
+                                        data-placement="top" title="" data-original-title="Add Size Group"><i
                                             class="fa fa-plus"></i></a>
                                     @endhasanyrole
                                 </div>
@@ -935,22 +944,22 @@ $(document).ready(function()
          $("#b_id").on("change",function(){
 
         var b_id = $(this).val();
+        // console.log(b_id)
         if(b_id != ''){
             // Action Element list
             $.ajax({
                 url : "{{ url('merch/style/get_buyerAgent') }}",
                 type: 'get',
                 data: {b_id: b_id},
+                
                 success: function(data)
                 {
-
-                  $("#localAgent").val(data);
-                    // $("#mr_brand_br_id").empty();
-                    // $("#mr_brand_br_id").append('<option value="">Select Brand</option>');
-                    // $.each(JSON.parse(data),function(key, value)
-                    // {
-                    //     $("#mr_brand_br_id").append($('<option></option>').attr("value", key).text(value));
-                    // });
+                    $("#agent_id").empty();
+                    $("#agent_id").append('<option value="">Select Agents</option>');
+                    $.each(JSON.parse(data),function(key, value)
+                    {
+                        $("#agent_id").append($('<option></option>').attr("value", key).text(value));
+                    });
                 },
                 error: function()
                 {
@@ -1517,6 +1526,9 @@ $(document).ready(function()
         if($('#prd_type_id').val()!='')
         {
           $('#new_garments_type_btn_id').show();
+          var p_id=$(this).val();
+
+          $("#new_garments_type_btn_id").attr('href', url+'/merch/setup/garments_type?p_type='+p_id);
       }
       else{
           $('#new_garments_type_btn_id').hide();

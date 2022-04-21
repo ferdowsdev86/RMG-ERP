@@ -116,7 +116,7 @@
                                     <th width="10%">Buyer</th>
                                     <th width="10%">Brand</th>
                                     <th width="10%">Style Reference 2</th>
-                                    <th width="2%">Sewing</th>
+                                    <th width="2%">SMV</th>
                                     <th width="10%">FOB</th>
                                     <th width="10%">Local Agent</th>
                                     <th width="2%">Action</th>

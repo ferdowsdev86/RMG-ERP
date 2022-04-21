@@ -191,7 +191,7 @@
 
                                             {{ Form::select('prd_type_id', $productType, null, [
                                                 'placeholder' => 'Select
-                                                                                                                                                                                                                        Product Type',
+                                                                                                                                                                                                                                                                    Product Type',
                                                 'class' => 'col-xs-12 form-control',
                                                 'id' => 'prd_type_id',
                                                 'required' => 'required',
@@ -204,7 +204,7 @@
                                         <div class="form-group has-float-label select-search-group">
                                             {{ Form::select('gmt_id', $garmentsType, null, [
                                                 'placeholder' => 'Please Select
-                                                                                                                                                                                                                        Garments Type',
+                                                                                                                                                                                                                                                                    Garments Type',
                                                 'id' => 'gmt_id',
                                                 'class' => 'form-control',
                                                 'required' => 'required',
@@ -240,7 +240,7 @@
                                                 <div class="col-sm-9">
                                                     {{ Form::select('se_id', [], null, [
                                                         'placeholder' => 'Please Select
-                                                                                                                                                                                                                                                                season',
+                                                                                                                                                                                                                                                                                                                    season',
                                                         'id' => 'se_id',
                                                         'class' => 'form-control col-xs-12 ',
                                                         'required' => 'required',
@@ -485,7 +485,7 @@
                                 <div class="col-sm-8">
                                     {{ Form::select('country', $country, null, [
                                         'placeholder' => 'Select
-                                                                                                                                                                                Country',
+                                                                                                                                                                                                                    Country',
                                         'id' => 'country',
                                         'class' => 'col-xs-10 country',
                                         'style' => 'width:100%',
@@ -1661,12 +1661,12 @@
             function appendImageInput(image_load_id) {
                 var appendNum = $("#multi-image-div > .multi-image").length;
                 var appednDiv = '<div class="col-sm-3 multi-image">\
-                                      <button title="Remove this image!" type="button" class="fa fa-close close-button" onclick="$(this).parent().remove();"></button>\
-                                      <label class="slide_upload" for="file_image_' + appendNum + '">\
-                                      <img id="imagepreview_' + appendNum + '" src="{{ asset('assets/files/style/placeholder.png') }}">\
-                                      </label>\
-                                      <input type="file" class="multi-image-input" id="file_image_' + appendNum + '" name="style_img_multi[]" onchange="readURL(this,this.id)" style="display:none">\
-                                      </div>';
+                                              <button title="Remove this image!" type="button" class="fa fa-close close-button" onclick="$(this).parent().remove();"></button>\
+                                              <label class="slide_upload" for="file_image_' + appendNum + '">\
+                                              <img id="imagepreview_' + appendNum + '" src="{{ asset('assets/files/style/placeholder.png') }}">\
+                                              </label>\
+                                              <input type="file" class="multi-image-input" id="file_image_' + appendNum + '" name="style_img_multi[]" onchange="readURL(this,this.id)" style="display:none">\
+                                              </div>';
                 var nextDiv = $('#' + image_load_id).parent().next().attr('class');
                 //console.log(nextDiv);
                 if (typeof nextDiv === 'undefined') {

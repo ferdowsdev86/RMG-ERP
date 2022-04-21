@@ -308,21 +308,33 @@
                                         <td class="text-left">TOTAL CAPACITY</td>
                                         <td class="empty-cell"></td>
                                           @php
-                                          $totalCapacity +=($capacityReserv1[$u]->capacityQty)+
-                                          ($capacityReserv1[$u]->capacityQty1)+($capacityReserv1[$u]->capacityQty2)+($capacityReserv1[$u]->capacityQty3);
+                                          if(isset($capacityReserv1[$u]))
+                                          {
+                                            $capacityQty = $capacityReserv1[$u]->capacityQty;
+                                            $capacityQty1 = $capacityReserv1[$u]->capacityQty1;
+                                            $capacityQty2 = $capacityReserv1[$u]->capacityQty2;
+                                            $capacityQty3 = $capacityReserv1[$u]->capacityQty3;
+                                            
+                                          }else{
+                                            $capacityQty  = 0;
+                                            $capacityQty1 = 0;
+                                            $capacityQty2 = 0;
+                                            $capacityQty3 = 0;
+                                          }
+                                          $totalCapacity += $capacityQty+$capacityQty1+$capacityQty2+$capacityQty3;
                                           @endphp
 
-                                        <td>{{$capacityReserv1[$u]->capacityQty}}</td>
-                                        <td>{{$capacityReserv1[$u]->capacityQty1}}</td>
-                                        <td>{{$capacityReserv1[$u]->capacityQty2}}</td>
-                                        <td>{{$capacityReserv1[$u]->capacityQty3}}</td>
+                                        <td>{{$capacityQty}}</td>
+                                        <td>{{$capacityQty1}}</td>
+                                        <td>{{$capacityQty2}}</td>
+                                        <td>{{$capacityQty3}}</td>
                                         <td class="empty-cell"></td>
                                         <td>{{ $totalCapacity }}</td>
                                     </tr>   
                                     <tr class="text-center table-yellow">
                                         <td class="text-left">CAPACITY UTILISED</td>
                                         <td class="empty-cell"></td>
-                                       @foreach($months as $m)
+                                        @foreach($months as $m)
                                         <td>
                                         {{ $capUtilize[$u][$m]['capUtz'].'%'}}
                                         </td>
@@ -330,7 +342,7 @@
                                         <td class="empty-cell"></td>
                                         <td>
                                             @php
-               $utlpercentage=round(($combainTotal/$totalCapacity)*100, 2);
+                                            $utlpercentage=$totalCapacity > 0 ? round(($combainTotal/$totalCapacity)*100, 2) : 0;
                                             @endphp
                                             {{$utlpercentage.'%'}}
                                         </td>

@@ -228,7 +228,6 @@ class StyleController extends Controller
           <span class='lbl'>" . $sgl->size_grp_name . "</span>
           </label>";
             }
-
         }
         $sizegroupListModal .= "</div></div>";
 
@@ -442,7 +441,6 @@ class StyleController extends Controller
                 return collect($q)
                     ->pluck('mr_product_pallete_name')
                     ->toArray();
-
             });
 
         $data = view('merch.common.get_size_by_product', compact('sizegroupList', 'sizeList'))->render();
@@ -592,7 +590,6 @@ class StyleController extends Controller
         }
         //dd($sizelist);exit;
         return $sizelist;
-
     }
 
     # Buyer List
@@ -642,8 +639,10 @@ class StyleController extends Controller
 
             //return $list;
             /* Json multiple variable return*/
-            return response()->json(['samplelist' => $list, 'selist' => $seasonlist,
-                'sizelist' => $sizelist]);
+            return response()->json([
+                'samplelist' => $list, 'selist' => $seasonlist,
+                'sizelist' => $sizelist
+            ]);
         }
     }
 
@@ -674,9 +673,7 @@ class StyleController extends Controller
                     toastr()->error($message);
                 }
                 return redirect()->back()->withErrors($validator)->withInput();
-
             }
-
         }
         $input = $request->all();
 
@@ -707,7 +704,7 @@ class StyleController extends Controller
 
             $stl_type = $request->stl_order_type;
 
-/* if ($request->stl_order_type == true){
+            /* if ($request->stl_order_type == true){
 $stl_type = 'D';
 } else{
 $stl_type = 'B';
@@ -715,7 +712,7 @@ $stl_type = 'B';
 
             //$stl_type = 'Development';
 
-//Techpack upload
+            //Techpack upload
 
             $techpackimage = null;
             $techpackName = null;
@@ -737,7 +734,6 @@ $stl_type = 'B';
                 $dir = '/assets/files/techpack/';
                 $file->move(public_path($dir), $fileFullName);
                 $techpackimage = $dir . $fileFullName;
-
             }
 
             $data->stl_type = $stl_type;
@@ -816,7 +812,6 @@ $stl_type = 'B';
                                 "image" => $stlImgLink,
                             ]);
                         }
-
                     }
                 }
 
@@ -829,7 +824,6 @@ $stl_type = 'B';
                                 "spmachine_id" => $machine,
                             ]);
                         }
-
                     }
                 }
 
@@ -842,7 +836,6 @@ $stl_type = 'B';
                                 "sample_id" => $sample,
                             ]);
                         }
-
                     }
                 }
 
@@ -887,7 +880,6 @@ $stl_type = 'B';
             toastr()->error($bug);
             return back()->withInput();
         }
-
     }
 
     # show list
@@ -1014,8 +1006,8 @@ $stl_type = 'B';
             })
 
             ->rawColumns(['stl_img_link', 'se_name', 'b_name', 'stl_no', 'action'])
-        // ->rawColumns(['stl_img_link','b_name','stl_no','action'])
-        // ->rawColumns(['action'])
+            // ->rawColumns(['stl_img_link','b_name','stl_no','action'])
+            // ->rawColumns(['action'])
             ->make(true);
     }
 
@@ -1225,7 +1217,6 @@ $stl_type = 'B';
           <span class='lbl'>" . $sgl->size_grp_name . "</span>
           </label>";
             }
-
         }
         $sizegroupListModal .= "</div></div>";
 
@@ -1410,17 +1401,15 @@ $stl_type = 'B';
 
             if (isset($failedRules['stl_no']['CompositeUnique'])) {
                 return back()
-                //->withErrors($validator)
-                ->withInput();
+                    //->withErrors($validator)
+                    ->withInput();
                 toastr()->error("This value Buyer,Style Reference,Style Type, Product Type,Season already exists!");
             } else {
                 foreach ($validator->errors()->all() as $message) {
                     toastr()->error($message);
                 }
                 return redirect()->back()->withErrors($validator)->withInput();
-
             }
-
         }
         $input = $request->all();
         // return $input;
@@ -1515,7 +1504,6 @@ $stl_type = 'B';
                             "image" => $stlImgLink,
                         ]);
                     }
-
                 }
             }
 
@@ -1538,7 +1526,6 @@ $stl_type = 'B';
                         $styleImage->image = $stlImgLink;
                         $styleImage->save();
                     }
-
                 }
             }
 
@@ -1554,7 +1541,6 @@ $stl_type = 'B';
                             "opr_type" => $request->opr_type[$k],
                         ]);
                     }
-
                 }
             } else {
                 OperationCost::where('mr_style_stl_id', $request->style_id)->delete();
@@ -1606,7 +1592,6 @@ $stl_type = 'B';
                             "spmachine_id" => $machine,
                         ]);
                     }
-
                 }
             } else {
                 StyleSpecialMachine::where('stl_id', $request->style_id)->delete();
@@ -1622,11 +1607,9 @@ $stl_type = 'B';
                             "sample_id" => $sample,
                         ]);
                     }
-
                 }
             } else {
                 SampleStyle::where('stl_id', $request->style_id)->delete();
-
             }
 
             // Update Style Size Group
@@ -1644,7 +1627,6 @@ $stl_type = 'B';
                 }
             } else {
                 StyleSizeGroup::where('mr_style_stl_id', $request->style_id)->delete();
-
             }
 
             // Update Wash
@@ -2262,7 +2244,6 @@ $stl_type = 'B';
             ->first();
 
         return view("merch/style/style_steps", compact('data', 'id'))->render();
-
     }
 
     public function getStyleProfile($styleId = null)
@@ -2422,7 +2403,6 @@ $stl_type = 'B';
             'style_steps',
             'uploaded_techpack'
         ));
-
     }
 
     # Write Every Events in Log File
@@ -2661,7 +2641,6 @@ $stl_type = 'B';
           <span class='lbl'>" . $sgl->size_grp_name . "</span>
           </label>";
                 }
-
             }
             $sizegroupListModal .= "</div></div>";
 
@@ -2809,7 +2788,6 @@ $stl_type = 'B';
     # store New copy data
     public function storeNewCopy(Request $request)
     {
-        // dd($request->all());exit;
         $request->merge([
             'mr_buyer_b_id' => $request->b_id,
             'mr_season_se_id' => $request->se_id,
@@ -2824,8 +2802,8 @@ $stl_type = 'B';
 
             if (isset($failedRules['stl_no']['CompositeUnique'])) {
                 return back()
-                //->withErrors($validator)
-                ->withInput()
+                    //->withErrors($validator)
+                    ->withInput()
                     ->with('error', "This value Buyer,Style Referance,Style Type, Product Type,Season already exists!");
             } else {
                 return back()
@@ -2833,7 +2811,6 @@ $stl_type = 'B';
                     ->withInput()
                     ->with('error', "Incorrect Input!!");
             }
-
         }
         DB::beginTransaction();
         try {
@@ -2877,7 +2854,6 @@ $stl_type = 'B';
                 $dir = '/assets/files/techpack/';
                 $file->move(public_path($dir), $fileFullName);
                 $techpackimage = $dir . $fileFullName;
-
             }
 
             $data = new Style;
@@ -2929,7 +2905,21 @@ $stl_type = 'B';
                                 "image" => $stlImgLink,
                             ]);
                         }
+                    }
+                }
 
+                // Store operation wise smv smv_opr_id
+
+                if (is_array($request->smv_opr_id) && sizeof($request->smv_opr_id) > 0) {
+                    foreach ($request->smv_opr_id as $k => $oprSmv) {
+
+                        if (!empty($oprSmv) && $request->operation_smv[$k] != null) {
+                            DB::table('mr_style_operation_smv')->insert([
+                                'mr_style_stl_id' => $stl_id,
+                                'mr_operation_opr_id' => $oprSmv,
+                                'operation_smv' => $request->operation_smv[$k],
+                            ]);
+                        }
                     }
                 }
 
@@ -2952,7 +2942,6 @@ $stl_type = 'B';
                             $styleImage->image = $stlImgLink;
                             $styleImage->save();
                         }
-
                     }
                 }
 
@@ -2965,7 +2954,6 @@ $stl_type = 'B';
                                 "spmachine_id" => $machine,
                             ]);
                         }
-
                     }
                 }
 
@@ -2978,7 +2966,6 @@ $stl_type = 'B';
                                 "sample_id" => $sample,
                             ]);
                         }
-
                     }
                 }
 
@@ -3071,7 +3058,6 @@ $stl_type = 'B';
                                 "unit_price" => $opcost->unit_price,
 
                             ]);
-
                         }
                     }
                 }
@@ -3333,7 +3319,6 @@ $stl_type = 'B';
           <span class='lbl'>" . $sgl->size_grp_name . "</span>
           </label>";
                 }
-
             }
             $sizegroupListModal .= "</div></div>";
 
@@ -3444,7 +3429,35 @@ $stl_type = 'B';
             $stlImageGallery = StyleImage::where('mr_stl_id', $id)->get();
 
             $style_id = $id;
+            $operationTypeWiseSmv = collect(operation_by_id())->where('opr_type', 2)->pluck('opr_id');
+            //get selected operation smv
+            $smvWiseOperation = DB::table('mr_style_operation_smv AS a')
+            ->where('mr_style_stl_id', $id)
+            ->select([
+                'a.id',
+                'o.opr_id',
+                'o.opr_name',
+                'o.opr_type',
+                'a.operation_smv',
+            ])
+            ->leftJoin('mr_operation AS o', 'o.opr_id', 'a.mr_operation_opr_id')
+            ->get();
+            $sewingSmvCollection = collect($smvWiseOperation);
+            $sewingSmv = $sewingSmvCollection->where('opr_type', 1);
+            $otherSmv = $sewingSmvCollection->where('opr_type', 2);
+            $operationSmv = collect($otherSmv)->pluck('operation_smv', 'opr_id');
+
+            $selectedOpSmvData = view('merch.common.get_selected_operation_smv', compact('smvWiseOperation'))->render();
+
+
+
+
+
             return view('merch/style/style_new_copy_form', compact(
+                'sewingSmv',
+                'operationSmv',
+                'operationTypeWiseSmv',
+                'selectedOpSmvData',
                 'stylelist',
                 'agents',
                 'buyerList',

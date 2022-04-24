@@ -69,7 +69,7 @@ class ProductsizeController extends Controller
 
         $sizeModalData[] = view('merch.setup.psize', compact('dataGroup'))->render();
 
-        return view('merch/setup/product_size', compact('sizegroup', 'buyer', 'Prodsizegroup', 'sizeModalData', 'productType', 'getProductSize'));
+        return view('merch.setup.product_size', compact('sizegroup', 'buyer', 'Prodsizegroup', 'sizeModalData', 'productType', 'getProductSize'));
 
     }
 

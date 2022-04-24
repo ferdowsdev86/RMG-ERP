@@ -78,7 +78,7 @@
 		          </div>
 		      	</div>
            {{-- {!! $$reservation->id !!} --}}
-           
+
 
 		      	@if(isset($style) && $style != null)
 
@@ -353,10 +353,10 @@
 	$(document).on('change', '#unit', function(){
 		checkResearvation();
 	});
-	
-	
+
+
 	function checkResearvation(){
-		
+
 		var mnthyr = $("#xxx").val();
 		var stl_id = $("#xxx").data('style-id');
 		var unit = $("#unit").val();
@@ -415,8 +415,8 @@
 
 
 
-	
-	
+
+
 </script>
 @endpush
 @endsection

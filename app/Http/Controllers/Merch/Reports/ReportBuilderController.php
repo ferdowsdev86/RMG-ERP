@@ -26,12 +26,15 @@ class ReportBuilderController extends Controller
     {
         $data['lastSegment'] = request()->segment(count(request()->segments()));
         $year = $request->year ?? date('Y');
-        $data['months'] = [];
-        for ($m=1; $m <= 12 ; $m++) { 
-            $data['months'][] = ['value'=> $m,'name'=>date('M', mktime(0,0,0,$m))];
-        }
+        $yearMonth = $request->year_month??date('Y-m');
+        // $data['months'] = [];
+        // for ($m=1; $m <= 12 ; $m++) { 
+        //     $data['months'][] = ['value'=> $m,'name'=>date('M', mktime(0,0,0,$m))];
+        // }
         $data['input'] = $request->all();
         $data['year'] = $year;
+        $data['yearMonth'] = $yearMonth;
+        $data['date'] = date('Y-m-d');
         $data['unitList']  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
         $data['buyers']= DB::table('mr_buyer')->select('b_name')->get();
         $data['styles']= DB::table('mr_style')->select('stl_no')->get();

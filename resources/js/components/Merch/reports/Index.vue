@@ -46,28 +46,6 @@
                             </div>
                         </div>
                         <!-- End :: Buyer Select Box -->
-
-                        <!-- Start :: Year Input Box -->
-                        <div class="row pt-4">
-                            <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('year', 'click')" @mouseover="openNav('year', 'mouseover')" @mouseleave="openNav('year', 'mouseleave')">Year</button> 
-                            </div>
-                            <div class="col-sm-9">
-                                <div class="row w-100">
-                                    <div class="col-sm-12">
-                                        <div id="departShow" class="sidepanel z-index-3 w-100" v-if="showAttributes.year.show">
-                                            <div class="form-group has-float-label select-search-group">
-                                                <input type="text" id="year" v-model="fields.year" autocomplete="off" class="form-control">
-                                                <label for="year"> Year </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- End :: Year Input Box -->
-
-
                     </div>
 
                     <!-- Left Side End:: Search Input Fileds -->
@@ -99,12 +77,27 @@
                             </div>
                             <!-- End :: Brand Select Box -->
 
-                            <!-- Start :: Month Select Box -->
+                            <!-- Start :: Month Input Box -->
                             <div class="form-group has-float-label select-search-group" v-if="monthSection">
-                                <v-select v-model="fields.month" :options="attributes.months" label="name" :reduce="month=>month.value" placeholder="Choose Month..." ></v-select>
+                                <input type="month" id="month" v-model="fields.year_month" 
+                                    :max="attributes.yearMonth" required="required" autocomplete="off" class="report_date month form-control">
                                 <label for="month">Month</label>
                             </div>
-                            <!-- End :: Month Select Box -->
+                            <!-- End :: Month Input Box -->
+                            
+                            <!-- Start :: Year Input Box -->
+                            <div class="form-group has-float-label select-search-group" v-if="yearSection">
+                                <input type="year" id="year" v-model="fields.year" placeholder="Enter year" required="required" autocomplete="off" class="report_date year form-control">
+                                <label for="year">Year</label>
+                            </div>
+                            <!-- End :: Year Input Box -->
+
+                            <!-- Start :: Ex Factory Date Input Box -->
+                            <div class="form-group has-float-label select-search-group" v-if="exFactoryDateSection">
+                                <input type="date" v-model="fields.ex_factory_date" class="report_date datepicker form-control" id="to_date" placeholder="Y-m-d" autocomplete="off" />
+                                <label for="ex_factory_date">Ex Factory Date</label>
+                            </div>
+                            <!-- End :: Ex Factory Date Input Box -->
 
                             <div class="column_section" v-if="columnSection">
                                 <div class="form-group mb-2">
@@ -146,7 +139,7 @@ const router = new VueRouter({
     mode: 'history',
     routes: [
         {
-            path: '/merch/reports/builder?:report_type',
+            path: '?:report_type',
             name: 'filterReport', 
             component: Report,
             props: true
@@ -166,22 +159,20 @@ export default {
             errors:[],
             reportShow:false,
             monthSection:false,
+            yearSection:true,
             styleSection:false,
             brandSection:false,
+            exFactoryDateSection:false,
             columnSection:true,
             showAttributes:{
                 unit:{'show':false},
-                year:{'show':false},
                 buyer:{'show':false},
-                style:{'show':false},
-                month:{'show':false},
-                brand:{'show':false},
-                ex_factory_date:{'show':false},
             },
             fields: {
                 report_type:'load_vs_capacity',
                 unit: [],
                 year: '',
+                year_month:'',
                 buyer: [],
                 style: '',
                 month: '',
@@ -299,9 +290,12 @@ export default {
         reportChange(){
             let type = this.fields.report_type;
             this.monthSection = false;
+            this.yearSection  = false;
             this.styleSection = false;
             this.brandSection = false;
+            this.exFactoryDateSection = false;
             if(type === 'load_vs_capacity'){
+                this.yearSection = true;
                 this.fields.columns =[
                     {'sl':1,'name':'month_year'},
                     {'sl':2,'name':'reserve_planed'},
@@ -327,6 +321,7 @@ export default {
             }else if(type === 'production_status'){
                 this.monthSection = true;
                 this.styleSection = true;
+                this.exFactoryDateSection = true;
                 this.fields.columns =[
                     {'sl':7,'name':'order_no'},
                     {'sl':9,'name':'buyer'},
@@ -347,6 +342,7 @@ export default {
                 this.monthSection = true;
                 this.styleSection = true;
                 this.brandSection = true;
+                this.exFactoryDateSection = true;
                 this.fields.columns =[
                     {'sl':7,'name':'order_no'},
                     {'sl':8,'name':'file_no'},
@@ -369,6 +365,7 @@ export default {
                 this.monthSection = true;
                 this.styleSection = true;
                 this.brandSection = true;
+                this.exFactoryDateSection = true;
                 this.fields.columns =[
                     {'sl':7,'name':'order_no'},
                     {'sl':8,'name':'file_no'},
@@ -397,6 +394,8 @@ export default {
     },
     mounted(){
         this.fields.year = this.attributes.year;
+        this.fields.year_month = this.attributes.yearMonth;
+        this.fields.ex_factory_date = this.attributes.date;
         if(this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== ''){
             this.fields.report_type = this.attributes.input.report_type;
             this.reportChange();
@@ -404,6 +403,7 @@ export default {
             console.log(this.fields);
 
         }
+
     }
 }
 </script>

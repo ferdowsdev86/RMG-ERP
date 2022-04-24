@@ -42,7 +42,7 @@
 	                        <tr class="text-center active">
 	                            <th width="5%" ></th>
 	                            <th width="22%" >Label Name</th>
-	                            <th width="15%" >Min Designation</th>
+								<th width="15%" >Min Designation</th>
 	                            <th width="15%" >Max Designation</th>
 	                            <th width="15%" >Status</th>
 	                            <th width="15%" >Access Employee Type</th>

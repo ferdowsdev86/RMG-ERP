@@ -70,6 +70,7 @@ class ApprovalProcessController extends Controller
      */
     public function store(Request $request)
     {
+        dd($request->all());
         $data['type'] = 'error';
         $validator= Validator::make($request->all(), [
             'module' => 'required',

@@ -16424,41 +16424,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -16486,6 +16451,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       base_url: window.location.origin,
       errors: [],
       reportShow: false,
+      monthSection: false,
+      styleSection: false,
+      brandSection: false,
       columnSection: true,
       showAttributes: {
         unit: {
@@ -16512,12 +16480,12 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       },
       fields: {
         report_type: 'load_vs_capacity',
-        unit: '',
+        unit: [],
         year: '',
-        buyer: '',
+        buyer: [],
         style: '',
         month: '',
-        brand: '',
+        brand: [],
         ex_factory_date: '',
         columns: [{
           'sl': 1,
@@ -16734,6 +16702,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     //On Change Report Type Show Available Columns Checked According to Report Types
     reportChange: function reportChange() {
       var type = this.fields.report_type;
+      this.monthSection = false;
+      this.styleSection = false;
+      this.brandSection = false;
 
       if (type === 'load_vs_capacity') {
         this.fields.columns = [{
@@ -16787,6 +16758,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           'name': 'gender'
         }];
       } else if (type === 'production_status') {
+        this.monthSection = true;
+        this.styleSection = true;
         this.fields.columns = [{
           'sl': 7,
           'name': 'order_no'
@@ -16831,6 +16804,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           'name': 'total_ship'
         }];
       } else if (type === 'order_details') {
+        this.monthSection = true;
+        this.styleSection = true;
+        this.brandSection = true;
         this.fields.columns = [{
           'sl': 7,
           'name': 'order_no'
@@ -16881,6 +16857,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           'name': 'sah'
         }];
       } else if (type === 'order_po_details') {
+        this.monthSection = true;
+        this.styleSection = true;
+        this.brandSection = true;
         this.fields.columns = [{
           'sl': 7,
           'name': 'order_no'
@@ -118721,6 +118700,10 @@ var render = function () {
                   "button",
                   {
                     staticClass: "btn btn-sm w-100p btn-outline-primary",
+                    class:
+                      _vm.fields.unit.length > 0
+                        ? "btn-outline-success"
+                        : "btn-outline-primary",
                     on: {
                       click: function ($event) {
                         return _vm.openNav("unit", "click")
@@ -118737,53 +118720,98 @@ var render = function () {
                 ),
               ]),
               _vm._v(" "),
-              _c("div", { staticClass: "col-sm-9" }, [
-                _c("div", { staticClass: "row w-100" }, [
-                  _c("div", { staticClass: "col-sm-12" }, [
+              _c("div", { staticClass: "col-sm-9 input-col" }, [
+                _c(
+                  "div",
+                  { staticClass: "sidepanel", attrs: { id: "unitShow" } },
+                  [
                     _vm.showAttributes.unit.show
                       ? _c(
                           "div",
-                          {
-                            staticClass: "sidepanel z-index-3 w-100",
-                            attrs: { id: "departShow" },
-                          },
-                          [
-                            _c(
+                          { staticClass: "row" },
+                          _vm._l(_vm.attributes.unitList, function (unit, key) {
+                            return _c(
                               "div",
-                              {
-                                staticClass:
-                                  "form-group has-float-label select-search-group",
-                              },
+                              { key: key, staticClass: "col p-0 pr-1" },
                               [
-                                _c("v-select", {
-                                  attrs: {
-                                    options: _vm.attributes.unitList,
-                                    label: "hr_unit_short_name",
-                                    reduce: function (hr_unit) {
-                                      return hr_unit.hr_unit_short_name
-                                    },
-                                    placeholder: "Choose Unit...",
+                                _c(
+                                  "div",
+                                  {
+                                    staticClass:
+                                      "custom-control custom-checkbox custom-checkbox-color-check text-left",
                                   },
-                                  model: {
-                                    value: _vm.fields.unit,
-                                    callback: function ($$v) {
-                                      _vm.$set(_vm.fields, "unit", $$v)
-                                    },
-                                    expression: "fields.unit",
-                                  },
-                                }),
-                                _vm._v(" "),
-                                _c("label", { attrs: { for: "unit" } }, [
-                                  _vm._v(" Unit "),
-                                ]),
-                              ],
-                              1
-                            ),
-                          ]
+                                  [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.fields.unit,
+                                          expression: "fields.unit",
+                                        },
+                                      ],
+                                      staticClass:
+                                        "custom-control-input bg-primary unit",
+                                      attrs: {
+                                        type: "checkbox",
+                                        id: "unit-" + key,
+                                      },
+                                      domProps: {
+                                        value: unit,
+                                        checked: Array.isArray(_vm.fields.unit)
+                                          ? _vm._i(_vm.fields.unit, unit) > -1
+                                          : _vm.fields.unit,
+                                      },
+                                      on: {
+                                        change: function ($event) {
+                                          var $$a = _vm.fields.unit,
+                                            $$el = $event.target,
+                                            $$c = $$el.checked ? true : false
+                                          if (Array.isArray($$a)) {
+                                            var $$v = unit,
+                                              $$i = _vm._i($$a, $$v)
+                                            if ($$el.checked) {
+                                              $$i < 0 &&
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "unit",
+                                                  $$a.concat([$$v])
+                                                )
+                                            } else {
+                                              $$i > -1 &&
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "unit",
+                                                  $$a
+                                                    .slice(0, $$i)
+                                                    .concat($$a.slice($$i + 1))
+                                                )
+                                            }
+                                          } else {
+                                            _vm.$set(_vm.fields, "unit", $$c)
+                                          }
+                                        },
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c(
+                                      "label",
+                                      {
+                                        staticClass: "custom-control-label",
+                                        attrs: { for: "unit-" + key },
+                                      },
+                                      [_c("p", [_vm._v(_vm._s(unit))])]
+                                    ),
+                                  ]
+                                ),
+                              ]
+                            )
+                          }),
+                          0
                         )
                       : _vm._e(),
-                  ]),
-                ]),
+                  ]
+                ),
               ]),
             ]),
             _vm._v(" "),
@@ -118847,150 +118875,6 @@ var render = function () {
                                 _vm._v(" "),
                                 _c("label", { attrs: { for: "buyer" } }, [
                                   _vm._v("Buyer"),
-                                ]),
-                              ],
-                              1
-                            ),
-                          ]
-                        )
-                      : _vm._e(),
-                  ]),
-                ]),
-              ]),
-            ]),
-            _vm._v(" "),
-            _c("div", { staticClass: "row pt-4" }, [
-              _c("div", { staticClass: "col-sm-3" }, [
-                _c(
-                  "button",
-                  {
-                    staticClass: "btn btn-sm w-100p btn-outline-primary",
-                    on: {
-                      click: function ($event) {
-                        return _vm.openNav("style", "click")
-                      },
-                      mouseover: function ($event) {
-                        return _vm.openNav("style", "mouseover")
-                      },
-                      mouseleave: function ($event) {
-                        return _vm.openNav("style", "mouseleave")
-                      },
-                    },
-                  },
-                  [_vm._v("Style")]
-                ),
-              ]),
-              _vm._v(" "),
-              _c("div", { staticClass: "col-sm-9" }, [
-                _c("div", { staticClass: "row w-100" }, [
-                  _c("div", { staticClass: "col-sm-12" }, [
-                    _vm.showAttributes.style.show
-                      ? _c(
-                          "div",
-                          {
-                            staticClass: "sidepanel z-index-3 w-100",
-                            attrs: { id: "departShow" },
-                          },
-                          [
-                            _c(
-                              "div",
-                              {
-                                staticClass:
-                                  "form-group has-float-label select-search-group",
-                              },
-                              [
-                                _c("v-select", {
-                                  attrs: {
-                                    options: _vm.attributes.styles,
-                                    label: "stl_no",
-                                    reduce: function (style) {
-                                      return style.stl_no
-                                    },
-                                    placeholder: "Choose Style...",
-                                  },
-                                  model: {
-                                    value: _vm.fields.style,
-                                    callback: function ($$v) {
-                                      _vm.$set(_vm.fields, "style", $$v)
-                                    },
-                                    expression: "fields.style",
-                                  },
-                                }),
-                                _vm._v(" "),
-                                _c("label", { attrs: { for: "style" } }, [
-                                  _vm._v("Style"),
-                                ]),
-                              ],
-                              1
-                            ),
-                          ]
-                        )
-                      : _vm._e(),
-                  ]),
-                ]),
-              ]),
-            ]),
-            _vm._v(" "),
-            _c("div", { staticClass: "row pt-4" }, [
-              _c("div", { staticClass: "col-sm-3" }, [
-                _c(
-                  "button",
-                  {
-                    staticClass: "btn btn-sm w-100p btn-outline-primary",
-                    on: {
-                      click: function ($event) {
-                        return _vm.openNav("brand", "click")
-                      },
-                      mouseover: function ($event) {
-                        return _vm.openNav("brand", "mouseover")
-                      },
-                      mouseleave: function ($event) {
-                        return _vm.openNav("brand", "mouseleave")
-                      },
-                    },
-                  },
-                  [_vm._v("Brand")]
-                ),
-              ]),
-              _vm._v(" "),
-              _c("div", { staticClass: "col-sm-9" }, [
-                _c("div", { staticClass: "row w-100" }, [
-                  _c("div", { staticClass: "col-sm-12" }, [
-                    _vm.showAttributes.brand.show
-                      ? _c(
-                          "div",
-                          {
-                            staticClass: "sidepanel z-index-3 w-100",
-                            attrs: { id: "departShow" },
-                          },
-                          [
-                            _c(
-                              "div",
-                              {
-                                staticClass:
-                                  "form-group has-float-label select-search-group",
-                              },
-                              [
-                                _c("v-select", {
-                                  attrs: {
-                                    options: _vm.attributes.brands,
-                                    label: "br_name",
-                                    reduce: function (brand) {
-                                      return brand.br_name
-                                    },
-                                    placeholder: "Choose Brand...",
-                                  },
-                                  model: {
-                                    value: _vm.fields.brand,
-                                    callback: function ($$v) {
-                                      _vm.$set(_vm.fields, "brand", $$v)
-                                    },
-                                    expression: "fields.brand",
-                                  },
-                                }),
-                                _vm._v(" "),
-                                _c("label", { attrs: { for: "brand" } }, [
-                                  _vm._v("Brand"),
                                 ]),
                               ],
                               1
@@ -119085,78 +118969,6 @@ var render = function () {
                 ]),
               ]),
             ]),
-            _vm._v(" "),
-            _c("div", { staticClass: "row pt-4" }, [
-              _c("div", { staticClass: "col-sm-3" }, [
-                _c(
-                  "button",
-                  {
-                    staticClass: "btn btn-sm w-100p btn-outline-primary",
-                    on: {
-                      click: function ($event) {
-                        return _vm.openNav("month", "click")
-                      },
-                      mouseover: function ($event) {
-                        return _vm.openNav("month", "mouseover")
-                      },
-                      mouseleave: function ($event) {
-                        return _vm.openNav("month", "mouseleave")
-                      },
-                    },
-                  },
-                  [_vm._v("Month")]
-                ),
-              ]),
-              _vm._v(" "),
-              _c("div", { staticClass: "col-sm-9" }, [
-                _c("div", { staticClass: "row w-100" }, [
-                  _c("div", { staticClass: "col-sm-12" }, [
-                    _vm.showAttributes.month.show
-                      ? _c(
-                          "div",
-                          {
-                            staticClass: "sidepanel z-index-3 w-100",
-                            attrs: { id: "departShow" },
-                          },
-                          [
-                            _c(
-                              "div",
-                              {
-                                staticClass:
-                                  "form-group has-float-label select-search-group",
-                              },
-                              [
-                                _c("v-select", {
-                                  attrs: {
-                                    options: _vm.attributes.months,
-                                    label: "name",
-                                    reduce: function (month) {
-                                      return month.value
-                                    },
-                                    placeholder: "Choose Month...",
-                                  },
-                                  model: {
-                                    value: _vm.fields.month,
-                                    callback: function ($$v) {
-                                      _vm.$set(_vm.fields, "month", $$v)
-                                    },
-                                    expression: "fields.month",
-                                  },
-                                }),
-                                _vm._v(" "),
-                                _c("label", { attrs: { for: "month" } }, [
-                                  _vm._v("Month"),
-                                ]),
-                              ],
-                              1
-                            ),
-                          ]
-                        )
-                      : _vm._e(),
-                  ]),
-                ]),
-              ]),
-            ]),
           ]),
           _vm._v(" "),
           _c("div", { staticClass: "col-sm-3" }, [
@@ -119197,6 +119009,108 @@ var render = function () {
             _vm._v(" "),
             _c("div", { staticClass: "report_format_section" }, [
               _c("hr"),
+              _vm._v(" "),
+              _vm.styleSection
+                ? _c(
+                    "div",
+                    {
+                      staticClass:
+                        "form-group has-float-label select-search-group",
+                    },
+                    [
+                      _c("v-select", {
+                        attrs: {
+                          options: _vm.attributes.styles,
+                          label: "stl_no",
+                          reduce: function (style) {
+                            return style.stl_no
+                          },
+                          placeholder: "Choose Style...",
+                        },
+                        model: {
+                          value: _vm.fields.style,
+                          callback: function ($$v) {
+                            _vm.$set(_vm.fields, "style", $$v)
+                          },
+                          expression: "fields.style",
+                        },
+                      }),
+                      _vm._v(" "),
+                      _c("label", { attrs: { for: "style" } }, [
+                        _vm._v("Style"),
+                      ]),
+                    ],
+                    1
+                  )
+                : _vm._e(),
+              _vm._v(" "),
+              _vm.brandSection
+                ? _c(
+                    "div",
+                    {
+                      staticClass:
+                        "form-group has-float-label select-search-group",
+                    },
+                    [
+                      _c("v-select", {
+                        attrs: {
+                          options: _vm.attributes.brands,
+                          label: "br_name",
+                          reduce: function (brand) {
+                            return brand.br_name
+                          },
+                          placeholder: "Choose Brand...",
+                        },
+                        model: {
+                          value: _vm.fields.brand,
+                          callback: function ($$v) {
+                            _vm.$set(_vm.fields, "brand", $$v)
+                          },
+                          expression: "fields.brand",
+                        },
+                      }),
+                      _vm._v(" "),
+                      _c("label", { attrs: { for: "brand" } }, [
+                        _vm._v("Brand"),
+                      ]),
+                    ],
+                    1
+                  )
+                : _vm._e(),
+              _vm._v(" "),
+              _vm.monthSection
+                ? _c(
+                    "div",
+                    {
+                      staticClass:
+                        "form-group has-float-label select-search-group",
+                    },
+                    [
+                      _c("v-select", {
+                        attrs: {
+                          options: _vm.attributes.months,
+                          label: "name",
+                          reduce: function (month) {
+                            return month.value
+                          },
+                          placeholder: "Choose Month...",
+                        },
+                        model: {
+                          value: _vm.fields.month,
+                          callback: function ($$v) {
+                            _vm.$set(_vm.fields, "month", $$v)
+                          },
+                          expression: "fields.month",
+                        },
+                      }),
+                      _vm._v(" "),
+                      _c("label", { attrs: { for: "month" } }, [
+                        _vm._v("Month"),
+                      ]),
+                    ],
+                    1
+                  )
+                : _vm._e(),
               _vm._v(" "),
               _vm.columnSection
                 ? _c("div", { staticClass: "column_section" }, [

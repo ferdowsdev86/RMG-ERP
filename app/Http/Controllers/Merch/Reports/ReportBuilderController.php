@@ -32,7 +32,7 @@ class ReportBuilderController extends Controller
         }
         $data['input'] = $request->all();
         $data['year'] = $year;
-        $data['unitList']  = DB::table('hr_unit')->select('hr_unit_short_name', 'hr_unit_id')->get();
+        $data['unitList']  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
         $data['buyers']= DB::table('mr_buyer')->select('b_name')->get();
         $data['styles']= DB::table('mr_style')->select('stl_no')->get();
         $data['brands']= DB::table('mr_brand')->select('br_name')->get();

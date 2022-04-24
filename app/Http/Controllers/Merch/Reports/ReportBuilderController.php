@@ -36,7 +36,7 @@ class ReportBuilderController extends Controller
         $data['buyers']= DB::table('mr_buyer')->select('b_name')->get();
         $data['styles']= DB::table('mr_style')->select('stl_no')->get();
         $data['brands']= DB::table('mr_brand')->select('br_name')->get();
-        dd($data);
+        // dd($data);
         return view('merch.reports.index', compact('data'));
     }
 

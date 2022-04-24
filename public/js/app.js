@@ -16520,142 +16520,142 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         brand: '',
         ex_factory_date: '',
         columns: [{
-          'sl': 33,
+          'sl': 1,
           'name': 'month_year'
         }, {
-          'sl': 34,
+          'sl': 2,
           'name': 'reserve_planed'
         }, {
-          'sl': 35,
+          'sl': 3,
           'name': 'grand_total_qty'
         }, {
-          'sl': 36,
+          'sl': 4,
           'name': 'total_capacity'
         }, {
-          'sl': 37,
+          'sl': 5,
           'name': 'total_utilised'
         }, {
-          'sl': 38,
+          'sl': 6,
           'name': 'total_sah'
         }]
       },
       availableColumn: [{
         'sl': 1,
-        'name': 'order_no'
-      }, {
-        'sl': 2,
-        'name': 'file_no'
-      }, {
-        'sl': 3,
-        'name': 'buyer'
-      }, {
-        'sl': 4,
-        'name': 'style'
-      }, {
-        'sl': 5,
-        'name': 'brand'
-      }, {
-        'sl': 6,
-        'name': 'month'
-      }, {
-        'sl': 7,
-        'name': 'year'
-      }, {
-        'sl': 8,
-        'name': 'season'
-      }, {
-        'sl': 9,
-        'name': 'order_quantity'
-      }, {
-        'sl': 10,
-        'name': 'pcd_date'
-      }, {
-        'sl': 11,
-        'name': 'ex_factory_date'
-      }, {
-        'sl': 12,
-        'name': 'smv'
-      }, {
-        'sl': 13,
-        'name': 'sah'
-      }, {
-        'sl': 14,
-        'name': 'cm'
-      }, {
-        'sl': 15,
-        'name': 'wash_cm'
-      }, {
-        'sl': 16,
-        'name': 'total_fob'
-      }, {
-        'sl': 17,
-        'name': 'po_no'
-      }, {
-        'sl': 18,
-        'name': 'po_quantity'
-      }, {
-        'sl': 19,
-        'name': 'po_color'
-      }, {
-        'sl': 20,
-        'name': 'po_ex_factory_date'
-      }, {
-        'sl': 21,
-        'name': 'total_po'
-      }, {
-        'sl': 22,
-        'name': 'product_type'
-      }, {
-        'sl': 23,
-        'name': 'garment_type'
-      }, {
-        'sl': 24,
-        'name': 'gender'
-      }, {
-        'sl': 25,
-        'name': 'style_description'
-      }, {
-        'sl': 26,
-        'name': 'total_cutting'
-      }, {
-        'sl': 27,
-        'name': 'total_sewing'
-      }, {
-        'sl': 28,
-        'name': 'total_wash_send'
-      }, {
-        'sl': 29,
-        'name': 'total_wash_receive'
-      }, {
-        'sl': 30,
-        'name': 'total_finishing'
-      }, {
-        'sl': 31,
-        'name': 'total_packing'
-      }, {
-        'sl': 32,
-        'name': 'total_ship'
-      }, {
-        'sl': 33,
         'name': 'month_year'
       }, {
-        'sl': 34,
+        'sl': 2,
         'name': 'reserve_planed'
       }, {
-        'sl': 35,
+        'sl': 3,
         'name': 'grand_total_qty'
       }, {
-        'sl': 36,
+        'sl': 4,
         'name': 'total_capacity'
       }, {
-        'sl': 37,
+        'sl': 5,
         'name': 'total_utilised'
       }, {
-        'sl': 38,
+        'sl': 6,
         'name': 'total_sah'
       }, {
-        'sl': 39,
+        'sl': 7,
+        'name': 'order_no'
+      }, {
+        'sl': 8,
+        'name': 'file_no'
+      }, {
+        'sl': 9,
+        'name': 'buyer'
+      }, {
+        'sl': 10,
+        'name': 'style'
+      }, {
+        'sl': 11,
         'name': 'style_ref_2'
+      }, {
+        'sl': 12,
+        'name': 'brand'
+      }, {
+        'sl': 13,
+        'name': 'month'
+      }, {
+        'sl': 14,
+        'name': 'year'
+      }, {
+        'sl': 15,
+        'name': 'season'
+      }, {
+        'sl': 16,
+        'name': 'order_quantity'
+      }, {
+        'sl': 17,
+        'name': 'pcd_date'
+      }, {
+        'sl': 18,
+        'name': 'ex_factory_date'
+      }, {
+        'sl': 19,
+        'name': 'smv'
+      }, {
+        'sl': 20,
+        'name': 'sah'
+      }, {
+        'sl': 21,
+        'name': 'cm'
+      }, {
+        'sl': 22,
+        'name': 'wash_cm'
+      }, {
+        'sl': 23,
+        'name': 'total_fob'
+      }, {
+        'sl': 24,
+        'name': 'po_no'
+      }, {
+        'sl': 25,
+        'name': 'po_quantity'
+      }, {
+        'sl': 26,
+        'name': 'po_color'
+      }, {
+        'sl': 27,
+        'name': 'po_ex_factory_date'
+      }, {
+        'sl': 28,
+        'name': 'total_po'
+      }, {
+        'sl': 29,
+        'name': 'product_type'
+      }, {
+        'sl': 30,
+        'name': 'garment_type'
+      }, {
+        'sl': 31,
+        'name': 'gender'
+      }, {
+        'sl': 32,
+        'name': 'style_description'
+      }, {
+        'sl': 33,
+        'name': 'total_cutting'
+      }, {
+        'sl': 34,
+        'name': 'total_sewing'
+      }, {
+        'sl': 35,
+        'name': 'total_wash_send'
+      }, {
+        'sl': 36,
+        'name': 'total_wash_receive'
+      }, {
+        'sl': 37,
+        'name': 'total_finishing'
+      }, {
+        'sl': 38,
+        'name': 'total_packing'
+      }, {
+        'sl': 39,
+        'name': 'total_ship'
       }],
       getType: [{
         'key': 'Load VS Capacity',
@@ -16737,209 +16737,209 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 
       if (type === 'load_vs_capacity') {
         this.fields.columns = [{
-          'sl': 33,
+          'sl': 1,
           'name': 'month_year'
         }, {
-          'sl': 34,
+          'sl': 2,
           'name': 'reserve_planed'
         }, {
-          'sl': 35,
+          'sl': 3,
           'name': 'grand_total_qty'
         }, {
-          'sl': 36,
+          'sl': 4,
           'name': 'total_capacity'
         }, {
-          'sl': 37,
+          'sl': 5,
           'name': 'total_utilised'
         }, {
-          'sl': 38,
+          'sl': 6,
           'name': 'total_sah'
         }];
       } else if (type === 'capacity_utilization') {
         this.fields.columns = [];
       } else if (type === 'style_details') {
         this.fields.columns = [{
-          'sl': 3,
+          'sl': 9,
           'name': 'buyer'
         }, {
-          'sl': 4,
+          'sl': 10,
           'name': 'style'
         }, {
-          'sl': 5,
+          'sl': 12,
           'name': 'brand'
         }, {
-          'sl': 22,
+          'sl': 29,
           'name': 'product_type'
         }, {
-          'sl': 23,
+          'sl': 30,
           'name': 'garment_type'
         }, {
-          'sl': 8,
+          'sl': 15,
           'name': 'season'
         }, {
-          'sl': 12,
+          'sl': 19,
           'name': 'smv'
         }, {
-          'sl': 7,
+          'sl': 14,
           'name': 'year'
         }, {
-          'sl': 24,
+          'sl': 31,
           'name': 'gender'
         }];
       } else if (type === 'production_status') {
         this.fields.columns = [{
-          'sl': 1,
+          'sl': 7,
           'name': 'order_no'
         }, {
-          'sl': 3,
+          'sl': 9,
           'name': 'buyer'
         }, {
-          'sl': 4,
+          'sl': 10,
           'name': 'style'
         }, {
-          'sl': 25,
+          'sl': 32,
           'name': 'style_description'
         }, {
-          'sl': 17,
+          'sl': 24,
           'name': 'po_no'
         }, {
-          'sl': 11,
+          'sl': 18,
           'name': 'ex_factory_date'
         }, {
-          'sl': 18,
+          'sl': 25,
           'name': 'po_quantity'
         }, {
-          'sl': 26,
+          'sl': 33,
           'name': 'total_cutting'
         }, {
-          'sl': 27,
+          'sl': 34,
           'name': 'total_sewing'
         }, {
-          'sl': 28,
+          'sl': 35,
           'name': 'total_wash_send'
         }, {
-          'sl': 29,
+          'sl': 36,
           'name': 'total_wash_receive'
         }, {
-          'sl': 30,
+          'sl': 37,
           'name': 'total_finishing'
         }, {
-          'sl': 31,
+          'sl': 38,
           'name': 'total_packing'
         }, {
-          'sl': 32,
+          'sl': 39,
           'name': 'total_ship'
         }];
       } else if (type === 'order_details') {
         this.fields.columns = [{
-          'sl': 1,
+          'sl': 7,
           'name': 'order_no'
         }, {
-          'sl': 2,
+          'sl': 8,
           'name': 'file_no'
         }, {
-          'sl': 6,
+          'sl': 13,
           'name': 'month'
         }, {
-          'sl': 7,
+          'sl': 14,
           'name': 'year'
         }, {
-          'sl': 3,
+          'sl': 9,
           'name': 'buyer'
         }, {
-          'sl': 5,
+          'sl': 12,
           'name': 'brand'
         }, {
-          'sl': 4,
+          'sl': 10,
           'name': 'style'
         }, {
-          'sl': 8,
+          'sl': 15,
           'name': 'season'
         }, {
-          'sl': 9,
+          'sl': 16,
           'name': 'order_quantity'
         }, {
-          'sl': 10,
+          'sl': 17,
           'name': 'pcd_date'
         }, {
-          'sl': 11,
+          'sl': 18,
           'name': 'ex_factory_date'
         }, {
-          'sl': 12,
+          'sl': 19,
           'name': 'smv'
         }, {
-          'sl': 14,
+          'sl': 21,
           'name': 'cm'
         }, {
-          'sl': 15,
+          'sl': 22,
           'name': 'wash_cm'
         }, {
-          'sl': 16,
+          'sl': 23,
           'name': 'total_fob'
         }, {
-          'sl': 13,
+          'sl': 20,
           'name': 'sah'
         }];
       } else if (type === 'order_po_details') {
         this.fields.columns = [{
-          'sl': 1,
+          'sl': 7,
           'name': 'order_no'
         }, {
-          'sl': 2,
+          'sl': 8,
           'name': 'file_no'
         }, {
-          'sl': 6,
+          'sl': 13,
           'name': 'month'
         }, {
-          'sl': 7,
+          'sl': 14,
           'name': 'year'
         }, {
-          'sl': 3,
+          'sl': 9,
           'name': 'buyer'
         }, {
-          'sl': 5,
+          'sl': 12,
           'name': 'brand'
         }, {
-          'sl': 4,
+          'sl': 10,
           'name': 'style'
         }, {
-          'sl': 39,
+          'sl': 11,
           'name': 'style_ref_2'
         }, {
-          'sl': 8,
+          'sl': 15,
           'name': 'season'
         }, {
-          'sl': 9,
+          'sl': 16,
           'name': 'order_quantity'
         }, {
-          'sl': 11,
+          'sl': 18,
           'name': 'ex_factory_date'
         }, {
-          'sl': 10,
+          'sl': 17,
           'name': 'pcd_date'
         }, {
-          'sl': 14,
+          'sl': 21,
           'name': 'cm'
         }, {
-          'sl': 15,
+          'sl': 22,
           'name': 'wash_cm'
         }, {
-          'sl': 16,
+          'sl': 23,
           'name': 'total_fob'
         }, {
-          'sl': 17,
+          'sl': 24,
           'name': 'po_no'
         }, {
-          'sl': 19,
+          'sl': 26,
           'name': 'po_color'
         }, {
-          'sl': 20,
+          'sl': 27,
           'name': 'po_ex_factory_date'
         }, {
-          'sl': 18,
+          'sl': 25,
           'name': 'po_quantity'
         }, {
-          'sl': 21,
+          'sl': 28,
           'name': 'total_po'
         }];
       }

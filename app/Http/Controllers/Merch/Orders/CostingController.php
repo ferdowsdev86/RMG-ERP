@@ -322,7 +322,9 @@ class CostingController extends Controller
 				"buyer_comission_percent" => $request->buyer_comission_percent,
 				"agent_comission_percent" => $request->agent_comission_percent
 			]);
-
+			$order = OrderEntry::findOrFail($input['order_id']);
+            $order->costing_status = 1;
+            $order->save();
             //log_file_write("Costing Successfully Save", $input['stl_id']);
             DB::commit();
 	        $data['type'] = 'success';

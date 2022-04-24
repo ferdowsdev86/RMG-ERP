@@ -91,6 +91,8 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
 	Route::post('/orders-list-data','OrderController@list');
 
+    Route::get('order_copy_search', 'OrderController@orderNewCopySearchForm');
+	Route::post('order_copy_store', 'OrderController@orderNewCopy');
 	// Route::post('/order-create-n-reservation', 'OrderController@dirOrder');
 });
 // Route::get('merch/orders/mnthResCheck','Merch\OrderController@mnthResData');
@@ -98,7 +100,6 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 // Route::get('orders/mnthResCheck/{id}', 'OrderController@mnthResCheck');
 
     Route::group(['prefix' => 'merch/order','namespace' => 'Merch\Orders'], function(){
-
 	Route::get("/delete/{id}", "OrderController@orderDelete");
 
 	// BOM
@@ -236,7 +237,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('ajax_save_agent', 'AgentController@ajaxSaveAgent');
 	Route::get('agent_edit/{id}', 'AgentController@edit');
 	Route::post('agent_update', 'AgentController@update');
-	
+
 
 	//product Type
 	Route::get("product_type", "ProductTypeController@showForm");

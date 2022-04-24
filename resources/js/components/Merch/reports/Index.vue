@@ -37,7 +37,7 @@
                                     <div class="col-sm-12">
                                         <div id="departShow" class="sidepanel z-index-3 w-100" v-if="showAttributes.buyer.show">
                                             <div class="form-group has-float-label select-search-group">
-                                                <v-select v-model="fields.buyer" :options="attributes.buyers" label="b_name" :reduce="buyer=>buyer.b_name" placeholder="Choose Buyer..." ></v-select>
+                                                <v-select v-model="fields.buyer" multiple :options="attributes.buyers" label="b_name" :reduce="buyer=>buyer.b_name" placeholder="Choose Buyer..." ></v-select>
                                                 <label for="buyer">Buyer</label>
                                             </div>
                                         </div>
@@ -94,9 +94,7 @@
                             
                             <!-- Start :: Brand Select Box -->
                             <div class="form-group has-float-label select-search-group" v-if="brandSection">
-                                <v-select v-model="fields.brand" :options="attributes.brands" label="br_name" :reduce="brand=>brand.br_name" placeholder="Choose Brand..." >
-                                                    
-                                </v-select>
+                                <v-select v-model="fields.brand" multiple :options="attributes.brands" label="br_name" :reduce="brand=>brand.br_name" placeholder="Choose Brand..." ></v-select>
                                 <label for="brand">Brand</label>
                             </div>
                             <!-- End :: Brand Select Box -->
@@ -107,8 +105,6 @@
                                 <label for="month">Month</label>
                             </div>
                             <!-- End :: Month Select Box -->
-
-                            
 
                             <div class="column_section" v-if="columnSection">
                                 <div class="form-group mb-2">

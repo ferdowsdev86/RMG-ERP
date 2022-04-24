@@ -16420,10 +16420,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -118857,6 +118853,7 @@ var render = function () {
                               [
                                 _c("v-select", {
                                   attrs: {
+                                    multiple: "",
                                     options: _vm.attributes.buyers,
                                     label: "b_name",
                                     reduce: function (buyer) {
@@ -119054,6 +119051,7 @@ var render = function () {
                     [
                       _c("v-select", {
                         attrs: {
+                          multiple: "",
                           options: _vm.attributes.brands,
                           label: "br_name",
                           reduce: function (brand) {

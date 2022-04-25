@@ -109,6 +109,7 @@ class merchmodule extends Controller
         //     ->where('a.order_qty', '>', 0)
         //     ->get();
 
+        
 
         return Response()->json([
             'success' => true,

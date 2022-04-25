@@ -91,8 +91,8 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
 	Route::post('/orders-list-data','OrderController@list');
 
-    Route::get('order_copy_search', 'OrderController@orderNewCopySearchForm');
-	Route::post('order_copy_store', 'OrderController@orderNewCopy');
+    Route::get('order_copy_search', 'OrderController@orderCopySearchForm');
+	Route::post('order_copy_store', 'OrderController@orderCopy');
 	// Route::post('/order-create-n-reservation', 'OrderController@dirOrder');
 });
 // Route::get('merch/orders/mnthResCheck','Merch\OrderController@mnthResData');

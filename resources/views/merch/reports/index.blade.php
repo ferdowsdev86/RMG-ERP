@@ -1,5 +1,5 @@
 @extends('merch.layout')
-@section('title', 'Load VS Capacity')
+@section('title', 'Reports')
 
 @section('main-content')
 @push('css')
@@ -9,7 +9,7 @@
     }
     .view:hover, .view:hover{
       color: #ccc !important;
-      
+
     }
     .view i{
       font-size: 25px;
@@ -89,7 +89,7 @@
             </ul>
         </div>
 
-        <div class="page-content" id="app"> 
+        <div class="page-content" id="app">
             <div class="row">
                 <div class="col-12">
                     <merch-report :attributes="{{ json_encode($data) }}"></merch-report>

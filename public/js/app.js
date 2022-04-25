@@ -16709,6 +16709,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       } else if (type === 'capacity_utilization') {
         this.fields.columns = [];
       } else if (type === 'style_details') {
+        this.styleSection = true;
+        this.brandSection = true;
         this.fields.columns = [{
           'sl': 9,
           'name': 'buyer'
@@ -16993,13 +16995,57 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   props: ['attributes', 'fields', 'availcolumn'],
-  computed: {},
+  computed: {
+    columnSequence: function columnSequence() {
+      $('.app-loader').hide();
+      return _.orderBy(this.fields.columns, 'sl', 'asc');
+    }
+  },
   methods: {
+    reportPreview: function reportPreview() {
+      $('html, body').animate({
+        scrollTop: $("#report-section-container").offset().top
+      }, 2000);
+      var self = this;
+      self.fields["export"] = '';
+      self.reportShow = true;
+      self.loader = true;
+      axios.get('/merch/reports/builder/data', {
+        params: self.fields
+      }).then(function (response) {
+        self.resultData = []; // $('.app-loader').hide();
+        // console.log(response.data)
+
+        if (response.data.type === 'success') {
+          setTimeout(function () {
+            self.getData = response.data; // self.resultData = response.data.data.slice(0, self.dataLimit);
+
+            self.resultData = response.data.data;
+            self.loader = false;
+            self.dataCount = self.dataLimit;
+            self.availableColumnChagne();
+          }, 1000);
+        } else {
+          $.notify(response.data.message, response.data.type);
+        }
+      })["catch"](function (error) {
+        console.log(error);
+      });
+    },
+    availableColumnChagne: function availableColumnChagne() {
+      $('.app-loader').show();
+      var self = this;
+      var query = $.param(self.fields);
+      self.urldata = '/merch/reports/builder/data?' + query + '&export=excel';
+    },
     columnName: function columnName(text) {
       return text.name.replace(/(?:_)/g, ' ');
     }
   },
-  mounted: function mounted() {}
+  mounted: function mounted() {
+    this.loader = true;
+    this.reportPreview();
+  }
 });
 
 /***/ }),
@@ -118742,9 +118788,9 @@ var render = function () {
                                         id: "unit-" + key,
                                       },
                                       domProps: {
-                                        value: unit,
+                                        value: key,
                                         checked: Array.isArray(_vm.fields.unit)
-                                          ? _vm._i(_vm.fields.unit, unit) > -1
+                                          ? _vm._i(_vm.fields.unit, key) > -1
                                           : _vm.fields.unit,
                                       },
                                       on: {
@@ -118753,7 +118799,7 @@ var render = function () {
                                             $$el = $event.target,
                                             $$c = $$el.checked ? true : false
                                           if (Array.isArray($$a)) {
-                                            var $$v = unit,
+                                            var $$v = key,
                                               $$i = _vm._i($$a, $$v)
                                             if ($$el.checked) {
                                               $$i < 0 &&
@@ -118846,7 +118892,7 @@ var render = function () {
                                     options: _vm.attributes.buyers,
                                     label: "b_name",
                                     reduce: function (buyer) {
-                                      return buyer.b_name
+                                      return buyer.b_id
                                     },
                                     placeholder: "Choose Buyer...",
                                   },
@@ -118926,7 +118972,7 @@ var render = function () {
                           options: _vm.attributes.styles,
                           label: "stl_no",
                           reduce: function (style) {
-                            return style.stl_no
+                            return style.stl_id
                           },
                           placeholder: "Choose Style...",
                         },
@@ -118961,7 +119007,7 @@ var render = function () {
                           options: _vm.attributes.brands,
                           label: "br_name",
                           reduce: function (brand) {
-                            return brand.br_name
+                            return brand.br_id
                           },
                           placeholder: "Choose Brand...",
                         },

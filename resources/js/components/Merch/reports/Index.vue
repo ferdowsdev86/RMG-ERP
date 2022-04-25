@@ -8,19 +8,19 @@
                         <!-- Start :: Unit Select Box -->
                         <div class="row">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p btn-outline-primary" :class="fields.unit.length > 0?'btn-outline-success':'btn-outline-primary'"  @click="openNav('unit', 'click')" @mouseover="openNav('unit', 'mouseover')" @mouseleave="openNav('unit', 'mouseleave')">Unit</button> 
+                                <button class="btn btn-sm w-100p btn-outline-primary" :class="fields.unit.length > 0?'btn-outline-success':'btn-outline-primary'"  @click="openNav('unit', 'click')" @mouseover="openNav('unit', 'mouseover')" @mouseleave="openNav('unit', 'mouseleave')">Unit</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="unitShow" class="sidepanel">
-                                  
+
                                     <div class="row" v-if="showAttributes.unit.show">
                                         <div class="col p-0 pr-1" v-for="(unit, key) in attributes.unitList" :key="key">
                                           <div class="custom-control custom-checkbox custom-checkbox-color-check text-left">
-                                            <input type="checkbox" class="custom-control-input bg-primary unit" :id="'unit-'+key" v-model="fields.unit" :value="unit">
+                                            <input type="checkbox" class="custom-control-input bg-primary unit" :id="'unit-'+key" v-model="fields.unit" :value="key">
                                             <label class="custom-control-label" :for="'unit-'+key"> <p>{{ unit }}</p></label>
                                           </div>
                                         </div>
-                                        
+
                                     </div>
                                 </div>
                             </div>
@@ -30,14 +30,14 @@
                         <!-- Start :: Buyer Select Box -->
                         <div class="row pt-4">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('buyer', 'click')" @mouseover="openNav('buyer', 'mouseover')" @mouseleave="openNav('buyer', 'mouseleave')">Buyer</button> 
+                                <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('buyer', 'click')" @mouseover="openNav('buyer', 'mouseover')" @mouseleave="openNav('buyer', 'mouseleave')">Buyer</button>
                             </div>
                             <div class="col-sm-9">
                                 <div class="row w-100">
                                     <div class="col-sm-12">
                                         <div id="departShow" class="sidepanel z-index-3 w-100" v-if="showAttributes.buyer.show">
                                             <div class="form-group has-float-label select-search-group">
-                                                <v-select v-model="fields.buyer" multiple :options="attributes.buyers" label="b_name" :reduce="buyer=>buyer.b_name" placeholder="Choose Buyer..." ></v-select>
+                                                <v-select v-model="fields.buyer" multiple :options="attributes.buyers" label="b_name" :reduce="buyer=>buyer.b_id" placeholder="Choose Buyer..." ></v-select>
                                                 <label for="buyer">Buyer</label>
                                             </div>
                                         </div>
@@ -65,26 +65,26 @@
                             <hr>
                             <!-- Start :: Style Select Box -->
                             <div class="form-group has-float-label select-search-group" v-if="styleSection">
-                                <v-select v-model="fields.style" :options="attributes.styles" label="stl_no" :reduce="style=>style.stl_no" placeholder="Choose Style..." ></v-select>
+                                <v-select v-model="fields.style" :options="attributes.styles" label="stl_no" :reduce="style=>style.stl_id" placeholder="Choose Style..." ></v-select>
                                 <label for="style">Style</label>
                             </div>
                             <!-- End :: Style Select Box -->
-                            
+
                             <!-- Start :: Brand Select Box -->
                             <div class="form-group has-float-label select-search-group" v-if="brandSection">
-                                <v-select v-model="fields.brand" multiple :options="attributes.brands" label="br_name" :reduce="brand=>brand.br_name" placeholder="Choose Brand..." ></v-select>
+                                <v-select v-model="fields.brand" multiple :options="attributes.brands" label="br_name" :reduce="brand=>brand.br_id" placeholder="Choose Brand..." ></v-select>
                                 <label for="brand">Brand</label>
                             </div>
                             <!-- End :: Brand Select Box -->
 
                             <!-- Start :: Month Input Box -->
                             <div class="form-group has-float-label select-search-group" v-if="monthSection">
-                                <input type="month" id="month" v-model="fields.year_month" 
+                                <input type="month" id="month" v-model="fields.year_month"
                                     :max="attributes.yearMonth" required="required" autocomplete="off" class="report_date month form-control">
                                 <label for="month">Month</label>
                             </div>
                             <!-- End :: Month Input Box -->
-                            
+
                             <!-- Start :: Year Input Box -->
                             <div class="form-group has-float-label select-search-group" v-if="yearSection">
                                 <input type="year" id="year" v-model="fields.year" placeholder="Enter year" required="required" autocomplete="off" class="report_date year form-control">
@@ -101,11 +101,11 @@
 
                             <div class="column_section" v-if="columnSection">
                                 <div class="form-group mb-2">
-                                    <label for="" class="m-0 fwb"><h5>Available Column </h5></label> 
-                                    <hr class="mt-2"> 
+                                    <label for="" class="m-0 fwb"><h5>Available Column </h5></label>
+                                    <hr class="mt-2">
                                     <div :class="fields.report_type === 'attendance'?'scolumn_section_content':'column_section_content'" id="column-section">
                                         <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column in availableColumn" :key="column.sl">
-                                            <input type="checkbox" v-model="fields.columns" :value="column" :id="'top-'+column.sl" checked="checked" class="custom-control-input bg-primary sta"> 
+                                            <input type="checkbox" v-model="fields.columns" :value="column" :id="'top-'+column.sl" checked="checked" class="custom-control-input bg-primary sta">
                                             <label :for="'top-'+column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
                                         </div>
                                     </div>
@@ -116,7 +116,7 @@
                     </div>
                     <!-- Right Side Start:: Report Type & Table Column Selection -->
                 </div>
-                
+
                 <div class="row ">
                     <div class="col">
                         <div class="form-group text-center pull-right">
@@ -124,7 +124,7 @@
                         </div>
                     </div>
                 </div>
-                
+
             </div>
         </div>
         <div class="report-section" id="report-section-container">
@@ -140,7 +140,7 @@ const router = new VueRouter({
     routes: [
         {
             path: '?:report_type',
-            name: 'filterReport', 
+            name: 'filterReport',
             component: Report,
             props: true
         }
@@ -307,6 +307,8 @@ export default {
             }else if(type === 'capacity_utilization'){
                 this.fields.columns =[];
             }else if(type === 'style_details'){
+                this.styleSection = true;
+                this.brandSection = true;
                 this.fields.columns =[
                     {'sl':9,'name':'buyer'},
                     {'sl':10,'name':'style'},
@@ -389,7 +391,7 @@ export default {
                     {'sl':28,'name':'total_po'}
                 ];
             }
-            
+
         },
     },
     mounted(){

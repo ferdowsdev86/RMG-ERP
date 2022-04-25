@@ -56,23 +56,66 @@ export default {
             dataLimit:100,
             clientHeight:0,
             urldata:''
-            
         }
     },
     props:['attributes', 'fields', 'availcolumn'],
     
     computed: {
-
+        columnSequence(){
+            $('.app-loader').hide();
+            return _.orderBy(this.fields.columns, 'sl', 'asc');
+        },
     },
     
     methods:{
+        reportPreview(){
+            $('html, body').animate({
+                scrollTop: $("#report-section-container").offset().top
+            }, 2000);
+
+            let self = this;
+            self.fields.export = '';
+            self.reportShow = true;
+            self.loader = true;
+
+            axios.get('/merch/reports/builder/data', {
+                params: self.fields
+            })
+            .then(response => {
+                self.resultData = [];
+                // $('.app-loader').hide();
+                // console.log(response.data)
+                if(response.data.type === 'success'){
+                    setTimeout(function(){
+                        self.getData = response.data;
+                        // self.resultData = response.data.data.slice(0, self.dataLimit);
+                        self.resultData = response.data.data;
+                        self.loader = false;
+                        self.dataCount = self.dataLimit;
+                        self.availableColumnChagne();
+                    }, 1000); 
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .catch(error => {
+                console.log(error)
+            })
+        },
+        availableColumnChagne(){
+            $('.app-loader').show();
+            let self = this;
+            var query = $.param(self.fields);
+            self.urldata = '/merch/reports/builder/data?'+query+'&export=excel';
+        },
         columnName(text){
             return text.name.replace(/(?:_)/g, ' ');
         },
-            
+        
     },
     mounted(){
-
+        this.loader = true;
+        this.reportPreview();
     }
 }
 </script>

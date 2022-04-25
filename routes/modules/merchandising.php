@@ -619,6 +619,7 @@ Route::get('merch/report/buyerwisereservation', "Merch\Report\ReservationSummary
 
 //Reports
 Route::get('merch/reports/builder', 'Merch\Reports\ReportBuilderController@index');
+Route::get('merch/reports/builder/data', 'Merch\Reports\ReportBuilderController@report_data');
 //Query
 Route::group(['prefix' => 'merch/query/','namespace' => 'Merch\Query'], function(){
 

@@ -189,47 +189,47 @@ export default {
                 ],
             },
             availableColumn:[
-                {'sl':1,'name':'month_year'},
-                {'sl':2,'name':'reserve_planed'},
-                {'sl':3,'name':'grand_total_qty'},
-                {'sl':4,'name':'total_capacity'},
-                {'sl':5,'name':'total_utilised'},
-                {'sl':6,'name':'total_sah'},
-                {'sl':7,'name':'order_no'},
-                {'sl':8,'name':'file_no'},
-                {'sl':9,'name':'buyer'},
-                {'sl':10,'name':'style'},
-                {'sl':11,'name':'style_ref_2'},
-                {'sl':12,'name':'brand'},
-                {'sl':13,'name':'month'},
-                {'sl':14,'name':'year'},
-                {'sl':15,'name':'season'},
-                {'sl':16,'name':'order_quantity'},
-                {'sl':17,'name':'pcd_date'},
-                {'sl':18,'name':'ex_factory_date'},
-                {'sl':19,'name':'smv'},
-                {'sl':20,'name':'sah'},
-                {'sl':21,'name':'cm'},
-                {'sl':22,'name':'wash_cm'},
-                {'sl':23,'name':'total_fob'},
-                {'sl':24,'name':'po_no'},
-                {'sl':25,'name':'po_quantity'},
-                {'sl':26,'name':'po_color'},
-                {'sl':27,'name':'po_ex_factory_date'},
-                {'sl':28,'name':'total_po'},
-                {'sl':29,'name':'product_type'},
-                {'sl':30,'name':'garment_type'},
-                {'sl':31,'name':'gender'},
-                {'sl':32,'name':'style_description'},
-                {'sl':33,'name':'total_cutting'},
-                {'sl':34,'name':'total_sewing'},
-                {'sl':35,'name':'total_wash_send'},
-                {'sl':36,'name':'total_wash_receive'},
-                {'sl':37,'name':'total_finishing'},
-                {'sl':38,'name':'total_packing'},
-                {'sl':39,'name':'total_ship'}
+                // {'sl':1,'name':'month_year'},
+                // {'sl':2,'name':'reserve_planed'},
+                // {'sl':3,'name':'grand_total_qty'},
+                // {'sl':4,'name':'total_capacity'},
+                // {'sl':5,'name':'total_utilised'},
+                // {'sl':6,'name':'total_sah'},
+                // {'sl':7,'name':'order_no'},
+                // {'sl':8,'name':'file_no'},
+                // {'sl':9,'name':'buyer'},
+                // {'sl':10,'name':'style'},
+                // {'sl':11,'name':'style_ref_2'},
+                // {'sl':12,'name':'brand'},
+                // {'sl':13,'name':'month'},
+                // {'sl':14,'name':'year'},
+                // {'sl':15,'name':'season'},
+                // {'sl':16,'name':'order_quantity'},
+                // {'sl':17,'name':'pcd_date'},
+                // {'sl':18,'name':'ex_factory_date'},
+                // {'sl':19,'name':'smv'},
+                // {'sl':20,'name':'sah'},
+                // {'sl':21,'name':'cm'},
+                // {'sl':22,'name':'wash_cm'},
+                // {'sl':23,'name':'total_fob'},
+                // {'sl':24,'name':'po_no'},
+                // {'sl':25,'name':'po_quantity'},
+                // {'sl':26,'name':'po_color'},
+                // {'sl':27,'name':'po_ex_factory_date'},
+                // {'sl':28,'name':'total_po'},
+                // {'sl':29,'name':'product_type'},
+                // {'sl':30,'name':'garment_type'},
+                // {'sl':31,'name':'gender'},
+                // {'sl':32,'name':'style_description'},
+                // {'sl':33,'name':'total_cutting'},
+                // {'sl':34,'name':'total_sewing'},
+                // {'sl':35,'name':'total_wash_send'},
+                // {'sl':36,'name':'total_wash_receive'},
+                // {'sl':37,'name':'total_finishing'},
+                // {'sl':38,'name':'total_packing'},
+                // {'sl':39,'name':'total_ship'}
             ],
-
+            reportWiseColumn:[],
             getType:[
                 {'key':'Load VS Capacity','value':'load_vs_capacity'},
                 {'key':'Capacity Utilization','value':'capacity_utilization'},
@@ -283,7 +283,6 @@ export default {
 
         filter(){
             let data = $.param(this.fields);
-            console.log(data);
             this.$router.push({ name: 'filterReport', params: { report_type: data } });
         },
         //On Change Report Type Show Available Columns Checked According to Report Types
@@ -304,6 +303,7 @@ export default {
                     {'sl':5,'name':'total_utilised'},
                     {'sl':6,'name':'total_sah'}
                 ];
+
             }else if(type === 'capacity_utilization'){
                 this.fields.columns =[];
             }else if(type === 'style_details'){
@@ -391,6 +391,7 @@ export default {
                     {'sl':28,'name':'total_po'}
                 ];
             }
+            this.availableColumn = this.fields.columns;
 
         },
     },
@@ -402,7 +403,7 @@ export default {
             this.fields.report_type = this.attributes.input.report_type;
             this.reportChange();
             // this.filter();
-            console.log(this.fields);
+            // console.log(this.fields);
 
         }
 

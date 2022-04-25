@@ -16,10 +16,10 @@
                 <div class="panel" style="height:98%">
                     <div class="panel-body">
                         <div class="form-group mb-2 report-section-fixed">
-                            <label for="" class="m-0 fwb"><h5>Available Column </h5></label> 
-                            <hr class="mt-2"> 
+                            <label for="" class="m-0 fwb"><h5>Available Column </h5></label>
+                            <hr class="mt-2">
                             <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column in availcolumn" :key="column.sl">
-                                <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta" @change="availableColumnChagne"> 
+                                <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta" @change="availableColumnChagne">
                                 <label :for="column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
                             </div>
                         </div>
@@ -29,7 +29,47 @@
             <div class="col-sm-10">
                 <div class="panel">
                     <div class="panel-body" id="report-section">
+                        <div class="headline">
+                            <div class="row">
+                                <div class="col-sm-3" style="width: 25%; float:left">
+                                    <button type="button" class="btn btn-sm btn-primary hidden-print"
+                                    onclick="printDiv('report-section')" data-toggle="tooltip"
+                                    data-placement="top" title=""
+                                    data-original-title="Print Report" style="font-size: 14px;"><i
+                                    class="las la-print"></i></button>
 
+                                    <a :href="urldata" target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download"><i class="fa fa-file-excel-o"></i></a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-section-fixed" v-on:scroll="onScroll">
+                            <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
+                                <thead>
+                                    <tr>
+                                        <th v-for="(col,key) in columnSequence" :key="key" class="capitalize cursor-pointer text-center" @click="sortBy(col.name)">
+                                            <span v-html="columnName(col)"></span>
+                                            <span class="dataTables_filter">
+                                                <i :class="sort.field === col.name && sort.desc?'las la-sort-amount-down':'las la-sort-amount-up'"></i>
+                                            </span>
+
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(d,key) in sortedData" :key="key">
+                                        <td v-for="(col,key2) in columnSequence" :key="key2">
+                                            <p>
+                                                {{ d[col.name] }}
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="resultData.length === 0">
+                                        <td :colspan="fields.columns.length"> <p class="text-center">No Data Found!</p> </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -50,7 +90,7 @@ export default {
             sort: {
                 field: '',
                 format: 'text',
-                desc: false       
+                desc: false
             },
             dataCount:0,
             dataLimit:100,
@@ -59,14 +99,52 @@ export default {
         }
     },
     props:['attributes', 'fields', 'availcolumn'],
-    
+
     computed: {
         columnSequence(){
             $('.app-loader').hide();
             return _.orderBy(this.fields.columns, 'sl', 'asc');
         },
+        sortedData:function() {
+            let self = this;
+            let field = self.sort.field;
+            if(field === 'designation'){
+                field = 'grade_sequence';
+            }else if(field === 'unit'){
+                field = 'unit_sequence';
+            }else if(field === 'service_length'){
+                field = 'service_count';
+            }
+            $('.app-loader').hide();
+            this.$nextTick(() => {
+                $('[data-toggle="tooltip"]').tooltip()
+            });
+            try {
+                let resultArray = $.map(self.resultData, function(value, index) { return [value]; });
+                $('.app-loader').hide();
+                return resultArray.sort((a,b) => {
+                    let modifier = 1;
+                    if(self.sort.desc) modifier = -1;
+                    if(self.sort.format === 'digit'){
+                        if(self.sort.desc){
+                            return a[field] - b[field];
+                        }else{
+                            return b[field] - a[field];
+                        }
+
+                    }else{
+                        if(a[field] < b[field]) return -1 * modifier;
+                        if(a[field] > b[field]) return 1 * modifier;
+                        return 0;
+                    }
+                });
+
+            } catch (error) {
+                console.log(error)
+            }
+        }
     },
-    
+
     methods:{
         reportPreview(){
             $('html, body').animate({
@@ -93,7 +171,7 @@ export default {
                         self.loader = false;
                         self.dataCount = self.dataLimit;
                         self.availableColumnChagne();
-                    }, 1000); 
+                    }, 1000);
                 }else{
                     $.notify(response.data.message, response.data.type);
                 }
@@ -111,7 +189,49 @@ export default {
         columnName(text){
             return text.name.replace(/(?:_)/g, ' ');
         },
-        
+        sortBy: function (field){
+            if(this.fields.report_type === 'style_details'){
+                $('.app-loader').show();
+                if(['year', 'smv'].includes(field)){
+                    this.sort.format = 'digit';
+                }else{
+                    this.sort.format = 'text';
+                }
+
+                if(field == this.sort.field){
+                    this.sort.desc = !this.sort.desc
+                }else{
+                    this.sort.field = field;
+                    this.sort.desc = true;
+                }
+            }
+        },
+        onScroll: function (event){
+            // let content = event.target;
+            // let st = content.scrollTop;
+            // let sh = content.scrollHeight;
+            // let ch = content.clientHeight;
+            // let scrollHeight = Math.ceil(st + ch);
+            // if(scrollHeight >= sh && scrollHeight > this.clientHeight){
+            //     this.clientHeight = scrollHeight;
+            //     this.infinityScroll();
+            // }
+        },
+
+        // infinityScroll(){
+        //     let self = this;
+        //     if(self.getData.data.length > self.dataCount){
+        //         setTimeout(function(){
+        //             let start = self.dataCount;
+        //             let end = start + self.dataLimit;
+        //             let data = self.getData.data.slice(start, end);
+        //             self.resultData = self.resultData.concat(data);
+        //             self.dataCount = self.resultData.length;
+        //         }, 400);
+        //     }else{
+        //         console.log('No data found!')
+        //     }
+        // },
     },
     mounted(){
         this.loader = true;
@@ -123,7 +243,7 @@ export default {
     .custom-control-label{
         min-width: 45px;
     }
-    
+
     .report-section-fixed{
         height: calc(100vh - 185px);
         padding-bottom: 10px;
@@ -139,7 +259,7 @@ export default {
     .custom-control {
         padding-top: 4px;
     }
-    
+
     .table-warning {
         background-color: #fff271;
     }

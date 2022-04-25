@@ -16484,124 +16484,47 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           'name': 'total_sah'
         }]
       },
-      availableColumn: [{
-        'sl': 1,
-        'name': 'month_year'
-      }, {
-        'sl': 2,
-        'name': 'reserve_planed'
-      }, {
-        'sl': 3,
-        'name': 'grand_total_qty'
-      }, {
-        'sl': 4,
-        'name': 'total_capacity'
-      }, {
-        'sl': 5,
-        'name': 'total_utilised'
-      }, {
-        'sl': 6,
-        'name': 'total_sah'
-      }, {
-        'sl': 7,
-        'name': 'order_no'
-      }, {
-        'sl': 8,
-        'name': 'file_no'
-      }, {
-        'sl': 9,
-        'name': 'buyer'
-      }, {
-        'sl': 10,
-        'name': 'style'
-      }, {
-        'sl': 11,
-        'name': 'style_ref_2'
-      }, {
-        'sl': 12,
-        'name': 'brand'
-      }, {
-        'sl': 13,
-        'name': 'month'
-      }, {
-        'sl': 14,
-        'name': 'year'
-      }, {
-        'sl': 15,
-        'name': 'season'
-      }, {
-        'sl': 16,
-        'name': 'order_quantity'
-      }, {
-        'sl': 17,
-        'name': 'pcd_date'
-      }, {
-        'sl': 18,
-        'name': 'ex_factory_date'
-      }, {
-        'sl': 19,
-        'name': 'smv'
-      }, {
-        'sl': 20,
-        'name': 'sah'
-      }, {
-        'sl': 21,
-        'name': 'cm'
-      }, {
-        'sl': 22,
-        'name': 'wash_cm'
-      }, {
-        'sl': 23,
-        'name': 'total_fob'
-      }, {
-        'sl': 24,
-        'name': 'po_no'
-      }, {
-        'sl': 25,
-        'name': 'po_quantity'
-      }, {
-        'sl': 26,
-        'name': 'po_color'
-      }, {
-        'sl': 27,
-        'name': 'po_ex_factory_date'
-      }, {
-        'sl': 28,
-        'name': 'total_po'
-      }, {
-        'sl': 29,
-        'name': 'product_type'
-      }, {
-        'sl': 30,
-        'name': 'garment_type'
-      }, {
-        'sl': 31,
-        'name': 'gender'
-      }, {
-        'sl': 32,
-        'name': 'style_description'
-      }, {
-        'sl': 33,
-        'name': 'total_cutting'
-      }, {
-        'sl': 34,
-        'name': 'total_sewing'
-      }, {
-        'sl': 35,
-        'name': 'total_wash_send'
-      }, {
-        'sl': 36,
-        'name': 'total_wash_receive'
-      }, {
-        'sl': 37,
-        'name': 'total_finishing'
-      }, {
-        'sl': 38,
-        'name': 'total_packing'
-      }, {
-        'sl': 39,
-        'name': 'total_ship'
-      }],
+      availableColumn: [// {'sl':1,'name':'month_year'},
+        // {'sl':2,'name':'reserve_planed'},
+        // {'sl':3,'name':'grand_total_qty'},
+        // {'sl':4,'name':'total_capacity'},
+        // {'sl':5,'name':'total_utilised'},
+        // {'sl':6,'name':'total_sah'},
+        // {'sl':7,'name':'order_no'},
+        // {'sl':8,'name':'file_no'},
+        // {'sl':9,'name':'buyer'},
+        // {'sl':10,'name':'style'},
+        // {'sl':11,'name':'style_ref_2'},
+        // {'sl':12,'name':'brand'},
+        // {'sl':13,'name':'month'},
+        // {'sl':14,'name':'year'},
+        // {'sl':15,'name':'season'},
+        // {'sl':16,'name':'order_quantity'},
+        // {'sl':17,'name':'pcd_date'},
+        // {'sl':18,'name':'ex_factory_date'},
+        // {'sl':19,'name':'smv'},
+        // {'sl':20,'name':'sah'},
+        // {'sl':21,'name':'cm'},
+        // {'sl':22,'name':'wash_cm'},
+        // {'sl':23,'name':'total_fob'},
+        // {'sl':24,'name':'po_no'},
+        // {'sl':25,'name':'po_quantity'},
+        // {'sl':26,'name':'po_color'},
+        // {'sl':27,'name':'po_ex_factory_date'},
+        // {'sl':28,'name':'total_po'},
+        // {'sl':29,'name':'product_type'},
+        // {'sl':30,'name':'garment_type'},
+        // {'sl':31,'name':'gender'},
+        // {'sl':32,'name':'style_description'},
+        // {'sl':33,'name':'total_cutting'},
+        // {'sl':34,'name':'total_sewing'},
+        // {'sl':35,'name':'total_wash_send'},
+        // {'sl':36,'name':'total_wash_receive'},
+        // {'sl':37,'name':'total_finishing'},
+        // {'sl':38,'name':'total_packing'},
+        // {'sl':39,'name':'total_ship'}
+      ],
+      reportWiseColumn: [],
       getType: [{
         'key': 'Load VS Capacity',
         'value': 'load_vs_capacity'
@@ -16668,7 +16591,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     },
     filter: function filter() {
       var data = $.param(this.fields);
-      console.log(data);
       this.$router.push({
         name: 'filterReport',
         params: {
@@ -16907,6 +16829,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           'name': 'total_po'
         }];
       }
+
+      this.availableColumn = this.fields.columns;
     }
   },
   mounted: function mounted() {
@@ -16917,8 +16841,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== '') {
       this.fields.report_type = this.attributes.input.report_type;
       this.reportChange(); // this.filter();
-
-      console.log(this.fields);
+      // console.log(this.fields);
     }
   }
 });
@@ -16936,6 +16859,46 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -16999,6 +16962,48 @@ __webpack_require__.r(__webpack_exports__);
     columnSequence: function columnSequence() {
       $('.app-loader').hide();
       return _.orderBy(this.fields.columns, 'sl', 'asc');
+    },
+    sortedData: function sortedData() {
+      var self = this;
+      var field = self.sort.field;
+
+      if (field === 'designation') {
+        field = 'grade_sequence';
+      } else if (field === 'unit') {
+        field = 'unit_sequence';
+      } else if (field === 'service_length') {
+        field = 'service_count';
+      }
+
+      $('.app-loader').hide();
+      this.$nextTick(function () {
+        $('[data-toggle="tooltip"]').tooltip();
+      });
+
+      try {
+        var resultArray = $.map(self.resultData, function (value, index) {
+          return [value];
+        });
+        $('.app-loader').hide();
+        return resultArray.sort(function (a, b) {
+          var modifier = 1;
+          if (self.sort.desc) modifier = -1;
+
+          if (self.sort.format === 'digit') {
+            if (self.sort.desc) {
+              return a[field] - b[field];
+            } else {
+              return b[field] - a[field];
+            }
+          } else {
+            if (a[field] < b[field]) return -1 * modifier;
+            if (a[field] > b[field]) return 1 * modifier;
+            return 0;
+          }
+        });
+      } catch (error) {
+        console.log(error);
+      }
     }
   },
   methods: {
@@ -17040,7 +17045,49 @@ __webpack_require__.r(__webpack_exports__);
     },
     columnName: function columnName(text) {
       return text.name.replace(/(?:_)/g, ' ');
-    }
+    },
+    sortBy: function sortBy(field) {
+      if (this.fields.report_type === 'style_details') {
+        $('.app-loader').show();
+
+        if (['year', 'smv'].includes(field)) {
+          this.sort.format = 'digit';
+        } else {
+          this.sort.format = 'text';
+        }
+
+        if (field == this.sort.field) {
+          this.sort.desc = !this.sort.desc;
+        } else {
+          this.sort.field = field;
+          this.sort.desc = true;
+        }
+      }
+    },
+    onScroll: function onScroll(event) {// let content = event.target;
+      // let st = content.scrollTop;
+      // let sh = content.scrollHeight;
+      // let ch = content.clientHeight;
+      // let scrollHeight = Math.ceil(st + ch);
+      // if(scrollHeight >= sh && scrollHeight > this.clientHeight){
+      //     this.clientHeight = scrollHeight;
+      //     this.infinityScroll();
+      // }
+    } // infinityScroll(){
+    //     let self = this;
+    //     if(self.getData.data.length > self.dataCount){
+    //         setTimeout(function(){
+    //             let start = self.dataCount;
+    //             let end = start + self.dataLimit;
+    //             let data = self.getData.data.slice(start, end);
+    //             self.resultData = self.resultData.concat(data);
+    //             self.dataCount = self.resultData.length;
+    //         }, 400);
+    //     }else{
+    //         console.log('No data found!')
+    //     }
+    // },
+
   },
   mounted: function mounted() {
     this.loader = true;
@@ -119435,7 +119482,164 @@ var render = function () {
             ),
           ]),
           _vm._v(" "),
-          _vm._m(2),
+          _c("div", { staticClass: "col-sm-10" }, [
+            _c("div", { staticClass: "panel" }, [
+              _c(
+                "div",
+                { staticClass: "panel-body", attrs: { id: "report-section" } },
+                [
+                  _c("div", { staticClass: "headline" }, [
+                    _c("div", { staticClass: "row" }, [
+                      _c(
+                        "div",
+                        {
+                          staticClass: "col-sm-3",
+                          staticStyle: { width: "25%", float: "left" },
+                        },
+                        [
+                          _vm._m(2),
+                          _vm._v(" "),
+                          _c(
+                            "a",
+                            {
+                              staticClass: "btn btn-sm btn-info hidden-print",
+                              attrs: {
+                                href: _vm.urldata,
+                                target: "_blank",
+                                id: "excel",
+                                "data-toggle": "tooltip",
+                                "data-placement": "top",
+                                title: "",
+                                "data-original-title": "Excel Download",
+                              },
+                            },
+                            [_c("i", { staticClass: "fa fa-file-excel-o" })]
+                          ),
+                        ]
+                      ),
+                    ]),
+                  ]),
+                  _vm._v(" "),
+                  _c(
+                    "div",
+                    {
+                      staticClass: "report-section-fixed",
+                      on: { scroll: _vm.onScroll },
+                    },
+                    [
+                      _c(
+                        "table",
+                        {
+                          staticClass:
+                            "table table-bordered table-hover table-head",
+                          staticStyle: {
+                            width: "100%",
+                            border: "0 !important",
+                            "margin-bottom": "0",
+                            "font-size": "14px",
+                            "text-align": "left",
+                          },
+                          attrs: { border: "1", cellpadding: "5" },
+                        },
+                        [
+                          _c("thead", [
+                            _c(
+                              "tr",
+                              _vm._l(_vm.columnSequence, function (col, key) {
+                                return _c(
+                                  "th",
+                                  {
+                                    key: key,
+                                    staticClass:
+                                      "capitalize cursor-pointer text-center",
+                                    on: {
+                                      click: function ($event) {
+                                        return _vm.sortBy(col.name)
+                                      },
+                                    },
+                                  },
+                                  [
+                                    _c("span", {
+                                      domProps: {
+                                        innerHTML: _vm._s(_vm.columnName(col)),
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c(
+                                      "span",
+                                      { staticClass: "dataTables_filter" },
+                                      [
+                                        _c("i", {
+                                          class:
+                                            _vm.sort.field === col.name &&
+                                            _vm.sort.desc
+                                              ? "las la-sort-amount-down"
+                                              : "las la-sort-amount-up",
+                                        }),
+                                      ]
+                                    ),
+                                  ]
+                                )
+                              }),
+                              0
+                            ),
+                          ]),
+                          _vm._v(" "),
+                          _c(
+                            "tbody",
+                            [
+                              _vm._l(_vm.sortedData, function (d, key) {
+                                return _c(
+                                  "tr",
+                                  { key: key },
+                                  _vm._l(
+                                    _vm.columnSequence,
+                                    function (col, key2) {
+                                      return _c("td", { key: key2 }, [
+                                        _c("p", [
+                                          _vm._v(
+                                            "\n                                            " +
+                                              _vm._s(d[col.name]) +
+                                              "\n                                        "
+                                          ),
+                                        ]),
+                                      ])
+                                    }
+                                  ),
+                                  0
+                                )
+                              }),
+                              _vm._v(" "),
+                              _vm.resultData.length === 0
+                                ? _c("tr", [
+                                    _c(
+                                      "td",
+                                      {
+                                        attrs: {
+                                          colspan: _vm.fields.columns.length,
+                                        },
+                                      },
+                                      [
+                                        _c(
+                                          "p",
+                                          { staticClass: "text-center" },
+                                          [_vm._v("No Data Found!")]
+                                        ),
+                                      ]
+                                    ),
+                                  ])
+                                : _vm._e(),
+                            ],
+                            2
+                          ),
+                        ]
+                      ),
+                    ]
+                  ),
+                ]
+              ),
+            ]),
+          ]),
         ]),
   ])
 }
@@ -119475,14 +119679,22 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "col-sm-10" }, [
-      _c("div", { staticClass: "panel" }, [
-        _c("div", {
-          staticClass: "panel-body",
-          attrs: { id: "report-section" },
-        }),
-      ]),
-    ])
+    return _c(
+      "button",
+      {
+        staticClass: "btn btn-sm btn-primary hidden-print",
+        staticStyle: { "font-size": "14px" },
+        attrs: {
+          type: "button",
+          onclick: "printDiv('report-section')",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "",
+          "data-original-title": "Print Report",
+        },
+      },
+      [_c("i", { staticClass: "las la-print" })]
+    )
   },
 ]
 render._withStripped = true
@@ -202497,13 +202709,8 @@ Vue.component('store-barcode', __webpack_require__(/*! ./../components/Store/Bar
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-<<<<<<< HEAD
 __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
 module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
-=======
-__webpack_require__(/*! C:\xampp\htdocs\Fuad\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\Fuad\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
->>>>>>> 9510d43de5a5fddff5158b37ac136d38080253fb
 
 
 /***/ })

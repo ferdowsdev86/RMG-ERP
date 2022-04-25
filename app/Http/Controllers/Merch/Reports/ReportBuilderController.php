@@ -63,6 +63,7 @@ class ReportBuilderController extends Controller
                 $getData = $this->getFilterAll($input, $styles);
 
             }
+            $urldata = http_build_query($input) . "\n";
             $input['columns'] = collect($input['columns'])->sortBy('sl');
             $result['data'] = $getData;
             $result['input'] = $input;
@@ -71,7 +72,6 @@ class ReportBuilderController extends Controller
                 //
             }
         }catch (\Exception $e) {
-            dd($e->getMessage());
             $result['type'] = 'error';
             $result['message'] = $e->getMessage();
         }
@@ -108,5 +108,10 @@ class ReportBuilderController extends Controller
         ->join('mr_garment_type as h','a.gmt_id','=','h.gmt_id')
         ->where('stl_status','=',0)
         ->get();
+    }
+
+    protected function productionStatusReportData()
+    {
+        
     }
 }

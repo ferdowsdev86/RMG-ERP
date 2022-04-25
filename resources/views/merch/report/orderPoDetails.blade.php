@@ -148,20 +148,20 @@
                                             <div
                                                 class="w-100 form-group has-float-label select-search-group has-required ferdows-merch">
 
-                                                {{ Form::select('style_id', $style, $input['style_id'] ?? null, ['id' => 'style','placeholder' => 'Select Style','class' => 'form-control']) }}
+                                                {{ Form::select('style_id', $style, $input['style_id'] ?? Request::get('style_id'), ['id' => 'style','placeholder' => 'Select Style','class' => 'form-control']) }}
                                                 <label for="style"> Style </label>
                                             </div>
                                         </div>
                                         <div class="col-3">
                                             <div
                                                 class="w-100 form-group has-float-label select-search-group has-required ferdows-merch">
-                                                {{ Form::select('buyer_id', $buyer, $input['buyer_id'] ?? null, ['id' => 'buyer','placeholder' => 'Select Buyer','class' => 'form-control','selected']) }}
+                                                {{ Form::select('buyer_id', $buyer, $input['buyer_id'] ?? Request::get('buyer_id'), ['id' => 'buyer','placeholder' => 'Select Buyer','class' => 'form-control','selected']) }}
                                                 <label for="buyer"> Buyer </label>
                                             </div>
                                             <div
                                                 class="w-100 form-group has-float-label select-search-group has-required ferdows-merch">
 
-                                                {{ Form::select('br_id', $brand, $input['br_id'] ?? null, ['id' => 'brand','placeholder' => 'Select Brand','class' => 'form-control','selected']) }}
+                                                {{ Form::select('br_id', $brand, $input['br_id'] ?? Request::get('br_id'), ['id' => 'brand','placeholder' => 'Select Brand','class' => 'form-control','selected']) }}
                                                 <label for="brand"> Brand </label>
                                             </div>
 
@@ -252,17 +252,23 @@
                                                     target="_blank" class="inline btn btn-danger btn-sm" title="PDF">
                                                     <i class="fa fa-file-pdf-o"></i>
                                                 </button> --}}
-                                                <button type="button" id="excel"
-                                                    class="showprint inline btn btn-success btn-sm" title="Excel"><i
-                                                        class="fa fa-file-excel-o" style="font-size:14px"></i>
-                                                </button>
-                                                {{-- laravel excel export --}}
-                                                {{-- <a class="btn btn-sm btn-info hidden-print"
-                                                            href="{{ request()->fullUrl() }}&export=excel" data-toggle="tooltip"
-                                                            data-placement="top" title="" data-original-title="Excel Download">
-                                                            <i class="fa fa-file-excel-o"></i>
-                                                        </a> --}}
-                                                {{-- end laravel excel export --}}
+                                                @if ($monthlyOrder->count() > 400)
+                                                    {{-- laravel excel export --}}
+                                                    <a class="btn btn-sm btn-info hidden-print"
+                                                        href="{{ request()->fullUrl() }}&export=excel"
+                                                        data-toggle="tooltip" data-placement="top" title=""
+                                                        data-original-title="Excel Download">
+                                                        <i class="fa fa-file-excel-o"></i>
+                                                    </a>
+                                                    {{-- end laravel excel export --}}
+                                                @else
+                                                    <button type="button" id="excel"
+                                                        class="showprint inline btn btn-info btn-sm" title="Excel"><i
+                                                            class="fa fa-file-excel-o" style="font-size:14px"></i>
+                                                    </button>
+                                                @endif
+
+
 
 
                                             </div>

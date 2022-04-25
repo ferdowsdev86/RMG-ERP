@@ -201,11 +201,10 @@ class ReservationSummaryController extends Controller
                           	];
 
                           });
-                          // dd($capacityReserv1,$byrmnthtot);
+
         $mb = [];
         $capUtilize=collect($byrmnthtot)
                     ->map(function ($p, $b) use ($capacityReserv1){
-                    	// dd($p,$b);
                     	$x = 0;
                     	return collect($p)->map(function($value, $key) use ($capacityReserv1, $x, $b){
                     		if($x > 0){
@@ -213,15 +212,18 @@ class ReservationSummaryController extends Controller
                     		}else{
                     			$capacityColumn = 'capacityQty';
                     		}
-
-                    		$capacityResValue = $capacityReserv1[$b]??'';
+                    		$capacityResValue = $capacityReserv1[$b] ?? '';
                     		if($capacityResValue != ''){
                     			$capacityQ = $capacityResValue->{$capacityColumn};
                     			$mb=[
 	                    				'capUtz' => round(($value->o_qty/$capacityQ)*100, 2)
 	                    			];
-                    		}
-
+                    		}else{
+								$mb=[
+									'capUtz' => 0
+								];
+							}
+							
                     		$x = $x+1;
                     		return $mb;
                     	});
@@ -245,9 +247,8 @@ class ReservationSummaryController extends Controller
                     	
                     	
                     });    
-                         
 
-       // dd( $byrmnthtot,$capacityReserv1,$capUtilize);
+    //    dd( $byrmnthtot,$capacityReserv1,$capUtilize);
 
 				   return view('merch.report.buyerwisereservation',compact('mornthbyr', 'months','byrTotal','byrmnthtot','capacityReserv1','capUtilize'));
     }

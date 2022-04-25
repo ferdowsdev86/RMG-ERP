@@ -618,7 +618,9 @@ Route::get('merch/report/production_status', "Merch\Report\productionUpdateContr
 Route::get('merch/report/order_po_details', "Merch\Report\LoadVsCapacity@orderPoDetailsReport")->middleware(['permission:Manage Report|order_po_details']);
 Route::get('merch/report/buyerwisereservation', "Merch\Report\ReservationSummaryController@buyerReservation")->middleware(['permission:Manage Report|Capacity Utilization']);
 
-
+//Reports
+Route::get('merch/reports/builder', 'Merch\Reports\ReportBuilderController@index');
+Route::get('merch/reports/builder/data', 'Merch\Reports\ReportBuilderController@report_data');
 //Query
 Route::group(['prefix' => 'merch/query/','namespace' => 'Merch\Query'], function(){
 

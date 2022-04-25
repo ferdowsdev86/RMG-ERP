@@ -379,11 +379,11 @@ class OrderController extends Controller
                             <i class=\"las ace-icon fa fa-pencil icon-color-edit \"></i>
                             </center>
                             </a>";
-                // $return .= "<a class=\"dropdown-item btn btn-sm  text-white\" data-toggle=\"tooltip\" title=\"Order Copy\" href='order_copy_search?order_no=$data->order_id'>
-                //     <center>
-                //     <i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i>
-                //     </center>
-                //       </a>";
+                $return .= "<a class=\"dropdown-item btn btn-sm  text-white\" data-toggle=\"tooltip\" title=\"Order Copy\" href='order_copy_search?order_no=$data->order_id'>
+                    <center>
+                    <i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i>
+                    </center>
+                      </a>";
 
                 $bomStatus = ($data->bom_status == 1) ? 'Edit Order BOM' : 'Create Order BOM';
                 $bomClass = ($data->bom_status == 1) ? 'btn-primary' : 'btn-warning';
@@ -455,7 +455,7 @@ class OrderController extends Controller
     }
 
     # Order New Copy form
-    public function orderNewCopySearchForm(Request $request)
+    public function orderCopySearchForm(Request $request)
     {
 
         if (!empty($request->order_no)) {
@@ -470,13 +470,13 @@ class OrderController extends Controller
             $unitId = $list[$order->unit_id]['hr_unit_id'] ?? '';
             $unitList = collect($list)->pluck('hr_unit_name', 'hr_unit_id')->toArray();
             $buyerList = buyer_by_id();
-            return view("merch/order/order_new_copy_form", compact('style', 'season', 'productType', 'brand', 'unitList', 'buyerList', 'reservation', 'unitId', 'order'));
+            return view("merch/order/order_copy_form", compact('style', 'season', 'productType', 'brand', 'unitList', 'buyerList', 'reservation', 'unitId', 'order'));
         } else {
             return view('merch.order.create');
         }
     }
     # Order New copy data
-    public function orderNewCopy(Request $request)
+    public function orderCopy(Request $request)
     {
         $input = $request->all();
         $data['type'] = 'error';
@@ -499,27 +499,16 @@ class OrderController extends Controller
             $order = OrderEntry::getResIdWiseOrder($input['res_id']);
             $orderQty = $order->sum ?? 0;
             $input['res_quantity'] = $input['res_quantity'] + $orderQty;
-            // dd($input['res_quantity']);
             // check reservation exists
             $getRes = Reservation::checkReservationExists($input);
             if ($getRes == true) {
                 $up = Reservation::findOrFail($input['res_id']);
                 $up->update($input);
-                // return 'hi';
-                // $data['message'] = "Reservation already exists.";
-                // return response()->json($data);
             } else {
                 // create reservation
-
                 $input['res_id'] = Reservation::create($input)->id;
             }
-            // $up = Reservation::findOrFail($id);
-            // $up->update($input);
 
-            // update or create
-
-
-            // }
             // check & create order base on mr_style_stl_id
             if ($input['mr_style_stl_id'] == null && $input['mr_style_stl_id'] == '') {
                 DB::rollback();
@@ -558,28 +547,30 @@ class OrderController extends Controller
                 $bomNCosting = collect($q)->toArray();
                 $bomNCosting['order_id'] = $orderId;
                 $bomNCosting['created_by'] = auth()->user()->id;
+                unset($bomNCosting['id']);
                 return $bomNCosting;
             });
 
             //order Bom store
             OrderBOM::insert($orderBOMCosting->toArray());
-            $orderOperationNCost = OrderOperationNCost::getOrderIdWiseOperationNCost($request->order_no);
-            dd($orderOperationNCost);
-            // style Special operation
-            $getStlSP = OperationCost::getStyleIdWiseSpOperationInfo($input['mr_style_stl_id'], 2)->toArray();
+
+            // data copy from order operation and cost
+            $orderOperationNCost = OrderOperationNCost::getOrderIdWiseOperationNCost($request->order_no)->toArray();
 
             // order Special operation create
-            $orderSP = collect($getStlSP)->map(function ($q) use ($input, $orderId) {
+            $orderSP = collect($orderOperationNCost)->map(function ($q) use ($input, $orderId) {
                 $sp = collect($q)->toArray();
                 $sp['mr_order_entry_order_id'] = $orderId;
-                unset($sp['style_op_id']);
+                unset($sp['order_op_id']);
                 return $sp;
             });
             OrderOperationNCost::insert($orderSP->toArray());
-            // style other costing
-            $styleOtherCosting = BomOtherCosting::getStyleIdWiseStyleOtherCosting($input['mr_style_stl_id']);
+
+            // data copy from order bom and other costing
+            $orderBomOtherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($request->order_no);
+
             // order other costing create
-            $ordOtherCosting = collect($styleOtherCosting)->toArray();
+            $ordOtherCosting = collect($orderBomOtherCosting)->toArray();
             $ordOtherCosting['mr_order_entry_order_id'] = $orderId;
             unset($ordOtherCosting['id']);
 
@@ -589,7 +580,6 @@ class OrderController extends Controller
                 // 'stl_type' => 'B',
                 'stl_type' => 'Bulk',
             ]);
-
 
             $data['message'] = "Order Entry Successfully.";
             $data['type'] = 'success';

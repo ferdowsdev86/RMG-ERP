@@ -64,9 +64,9 @@
 
 
                                                         @if (isset($order) && $order != null)
-                                                            {{ Form::select('order_no', [$order->order_id => $order->order_code], $order->order_id, ['placeholder' => 'Select Style No','id' => 'order_id','class' => 'mbm-order-no no-select ','style','required' => 'required']) }}
+                                                            {{ Form::select('order_no', [$order->order_id => $order->order_code], $order->order_id, ['placeholder' => 'Select Order No','id' => 'order_id','class' => 'mbm-order-no no-select ','style','required' => 'required']) }}
                                                         @else
-                                                            {{ Form::select('order_no', [Request::get('order_no') => Request::get('order_no')], Request::get('order_no'), ['placeholder' => 'Select Style No','id' => 'order_id','class' => 'mbm-order-no no-select ','style','required' => 'required']) }}
+                                                            {{ Form::select('order_no', [Request::get('order_no') => Request::get('order_no')], Request::get('order_no'), ['placeholder' => 'Select Order No','id' => 'order_id','class' => 'mbm-order-no no-select ','style','required' => 'required']) }}
                                                         @endif
                                                         <label for="order_id"> Order No </label>
                                                     </div>
@@ -138,13 +138,14 @@
                                             </div>
                                             <div class="col-sm-4">
                                                 <div class="form-group has-required has-float-label select-search-group">
-                                                    <input type="text" class="form-control" id="product-type"
-                                                        placeholder="Product Type Name" value="{!! $productType[$style->prd_type_id]->prd_type_name ?? '' !!}"
+                                                    <input type="text" class="form-control" id="stl_id"
+                                                        placeholder="Select Style No" value="{!! $style->stl_no ?? '' !!}"
                                                         readonly autocomplete="off" />
-                                                    <label for="product-type"> Product Type Name </label>
 
+                                                    <label for="stl_id"> Style No </label>
                                                 </div>
                                             </div>
+
                                         </div>
                                         <div class="row">
                                             <div class="col-sm-4">
@@ -165,24 +166,17 @@
                                                 </div>
                                             </div>
                                             <div class="col-sm-4">
-                                                <div class="form-group  has-float-label select-search-group">
-                                                    <input type="text" class="form-control" id="style-reference-2"
-                                                        placeholder="Style Reference 2" value="{!! $style->stl_product_name ?? '' !!}"
+                                                <div class="form-group has-required has-float-label select-search-group">
+                                                    <input type="text" class="form-control" id="product-type"
+                                                        placeholder="Product Type Name" value="{!! $productType[$style->prd_type_id]->prd_type_name ?? '' !!}"
                                                         readonly autocomplete="off" />
-                                                    <label for="style-reference-2"> Style Reference 2 </label>
+                                                    <label for="product-type"> Product Type Name </label>
+
                                                 </div>
                                             </div>
+
                                         </div>
                                         <div class="row">
-                                            <div class="col-sm-4">
-                                                <div class="form-group has-required has-float-label select-search-group">
-                                                    <input type="text" class="form-control" id="stl_id"
-                                                        placeholder="Select Style No" value="{!! $style->stl_no ?? '' !!}"
-                                                        readonly autocomplete="off" />
-
-                                                    <label for="stl_id"> Style No </label>
-                                                </div>
-                                            </div>
                                             <div class="col-sm-4">
                                                 <div class="form-group has-required has-float-label">
 
@@ -194,6 +188,53 @@
                                                     <label for="res-year-month"> Reservation Year-Month </label>
                                                 </div>
                                             </div>
+                                            <div class="col-sm-4">
+                                                <div class="form-group has-required has-float-label">
+                                                    {{-- <input type="number" id="res-quantity" name="res_quantity" placeholder="Enter Quantity" class="form-control sah_cal" autocomplete="off" value="{{ $reservation->resbalance??0 }}" onClick="this.select()" required min="0"  /> --}}
+                                                    <input type="number" id="res-quantity" name="res_quantity"
+                                                        placeholder="Enter Quantity" class="form-control sah_cal"
+                                                        autocomplete="off" value="0" onClick="this.select()" required
+                                                        min="0" />
+                                                    {{-- {{ $attr }} --}}
+                                                    <label for="res-quantity"> Reservation Quantity </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form-group  has-float-label select-search-group">
+                                                    <input type="text" class="form-control" id="style-reference-2"
+                                                        placeholder="Style Reference 2" value="{!! $style->stl_product_name ?? '' !!}"
+                                                        readonly autocomplete="off" />
+                                                    <label for="style-reference-2"> Style Reference 2 </label>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-sm-4">
+                                                <div class="form-group has-required has-float-label">
+                                                    <input type="number" id="order-qty" name="order_qty"
+                                                        placeholder="Enter Order Quantity" class="form-control"
+                                                        value="{{ $order->order_qty }}" autocomplete="off"
+                                                        onClick="this.select()" required min="0" />
+                                                    <label for="order-qty"> Order Quantity </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form-group  has-float-label select-search-group">
+                                                    <input type="text" name="order_ref_no" class="form-control"
+                                                        id="reference-no" placeholder="Order Reference No"
+                                                        value="{{ $order->order_ref_no }}" required autocomplete="off" />
+                                                    <label for="reference-no"> Order Reference No </label>
+                                                </div>
+                                            </div>
+
+                                            {{-- <div class="col-sm-4">
+						    		<div class="form-group has-required has-float-label">
+								        <input type="month" class="form-control" id="month" name="order_year_month" placeholder=" Month-Year"required="required" value="{{ $yearMonth }}"autocomplete="off" @if ($reservation != null) min="{{ $resYearMonth }}" @endif />
+								        <label for="month" >Order Year-Month </label>
+								    </div>
+						    	</div> --}}
                                             <div class="col-sm-4">
                                                 <div class="row">
                                                     <div class="col">
@@ -219,36 +260,28 @@
                                                     </div>
                                                 </div>
                                             </div>
-
                                         </div>
-
                                         <div class="row">
+
                                             <div class="col-sm-4">
                                                 <div class="form-group has-required has-float-label">
-                                                    {{-- <input type="number" id="res-quantity" name="res_quantity" placeholder="Enter Quantity" class="form-control sah_cal" autocomplete="off" value="{{ $reservation->resbalance??0 }}" onClick="this.select()" required min="0"  /> --}}
-                                                    <input type="number" id="res-quantity" name="res_quantity"
-                                                        placeholder="Enter Quantity" class="form-control sah_cal"
-                                                        autocomplete="off" value="{{ $reservation->res_quantity }}"
-                                                        onClick="this.select()" required min="0" />
-                                                    {{-- {{ $attr }} --}}
-                                                    <label for="res-quantity"> Reservation Quantity </label>
+                                                    <input type="date" class="form-control" id="pcd-date" name="pcd"
+                                                        placeholder="Enter Planned Cut Date" required="required"
+                                                        value="{{ date('Y-m-d', strtotime($order->pcd)) }}"
+                                                        autocomplete="off" />
+                                                    <label for="pcd-date"> PCD </label>
                                                 </div>
                                             </div>
                                             <div class="col-sm-4">
-                                                <div class="form-group  has-float-label select-search-group">
-                                                    <input type="text" name="order_ref_no" class="form-control"
-                                                        id="reference-no" placeholder="Order Reference No"
-                                                        value="{{ $order->order_ref_no }}" required autocomplete="off" />
-                                                    <label for="reference-no"> Order Reference No </label>
+                                                <div class="form-group has-required has-float-label">
+                                                    <input type="date" class="form-control" id="delivery-date"
+                                                        name="order_delivery_date" placeholder="Enter Delivery Date"
+                                                        required="required"
+                                                        value="{{ date('Y-m-d', strtotime($order->order_delivery_date)) }}"
+                                                        autocomplete="off" />
+                                                    <label for="delivery-date"> Delivery Date </label>
                                                 </div>
                                             </div>
-
-                                            {{-- <div class="col-sm-4">
-						    		<div class="form-group has-required has-float-label">
-								        <input type="month" class="form-control" id="month" name="order_year_month" placeholder=" Month-Year"required="required" value="{{ $yearMonth }}"autocomplete="off" @if ($reservation != null) min="{{ $resYearMonth }}" @endif />
-								        <label for="month" >Order Year-Month </label>
-								    </div>
-						    	</div> --}}
                                             <div class="col-sm-4">
                                                 <div class="row">
                                                     <div class="col">
@@ -272,38 +305,6 @@
                                                     </div>
                                                 </div>
                                             </div>
-
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-sm-4">
-                                                <div class="form-group has-required has-float-label">
-                                                    <input type="number" id="order-qty" name="order_qty"
-                                                        placeholder="Enter Order Quantity" class="form-control"
-                                                        value="{{ $order->order_qty }}" autocomplete="off"
-                                                        onClick="this.select()" required min="0" />
-                                                    <label for="order-qty"> Order Quantity </label>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-4">
-                                                <div class="form-group has-required has-float-label">
-                                                    <input type="date" class="form-control" id="pcd-date" name="pcd"
-                                                        placeholder="Enter Planned Cut Date" required="required"
-                                                        value="{{ date('Y-m-d', strtotime($order->pcd)) }}"
-                                                        autocomplete="off" />
-                                                    <label for="pcd-date"> PCD </label>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-4">
-                                                <div class="form-group has-required has-float-label">
-                                                    <input type="date" class="form-control" id="delivery-date"
-                                                        name="order_delivery_date" placeholder="Enter Delivery Date"
-                                                        required="required"
-                                                        value="{{ date('Y-m-d', strtotime($order->order_delivery_date)) }}"
-                                                        autocomplete="off" />
-                                                    <label for="delivery-date"> Delivery Date </label>
-                                                </div>
-                                            </div>
-
                                         </div>
                                         <div class="row">
                                             <div class="col-sm-12">
@@ -329,6 +330,61 @@
     </div>
     @push('js')
         <script type="text/javascript">
+            $(document).ready(function() {
+                var mnthyr = $("#xxx").val();
+                var stl_id = $("#xxx").data('style-id');
+                var unit = $("#unit").val();
+                console.log(unit);
+                $.ajax({
+                        url: '{{ url('merch/monthReservatiionCheck') }}',
+                        type: 'GET',
+                        data: {
+                            mnthyr,
+                            stl_id,
+                            unit
+                        },
+                        dataType: 'json',
+                    })
+
+                    //  $(document).on('change', '#unit', function(){
+                    // 	var mnthyr = $(this).val();
+                    // 	var stl_id = $("#xxx").data('style-id');
+                    // 	var unit = $("#unit").val();
+                    // 	console.log(unit);
+                    // 	$.ajax({
+                    //  	url:'{{ url('merch/monthReservatiionCheck') }}',
+                    //  	type: 'GET',
+                    //  	data:{
+                    //  		  mnthyr,
+                    //  		 stl_id,
+                    // 		  unit
+                    //  	},
+                    //  	dataType:'json',
+                    //  })
+
+                    .done(function(response) {
+                        // dd(response);
+                        // console.log(response);
+                        if (response.resbalance == 0 || response.resbalance > 0) {
+                            $("#res-quantity").val(response.resbalance).attr('readonly', false);
+                            $("#res-smv").val(response.res_sewing_smv).attr('readonly', true);
+                            $("#sah").val(response.res_sah).attr('readonly', true);
+                            $("#res_id").val(response.id);
+                        } else if (response.resbalance == null) {
+                            $("#res-quantity").val(0).attr('readonly', false);
+                            $("#res-smv").val(0).attr('readonly', false);
+                            $("#sah").val(0).attr('readonly', false);
+                        } else {
+                            $("#res-quantity").val(response.resbalance).attr('readonly', true);
+                            $("#res-smv").val(response.res_sewing_smv).attr('readonly', true);
+                            $("#sah").val(response.res_sah).attr('readonly', true);
+                        }
+                    })
+
+                    .fail(function(response) {
+                        console.log(response);
+                    });
+            });
             $(document).on('click', '#saveBtn', function(event) {
 
                 var curStep = jQuery(this).closest("#orderForm"),

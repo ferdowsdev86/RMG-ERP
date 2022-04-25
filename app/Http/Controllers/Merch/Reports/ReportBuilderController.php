@@ -65,6 +65,8 @@ class ReportBuilderController extends Controller
                     $input['buyer'] = collect(DB::table('mr_buyer')->whereIn('b_id',$input['buyer'])->get('b_name'))->pluck('b_name')->all();
                 }
                 $data = $this->productionStatusReportData();
+            }elseif ($input['report_type'] == 'order_details') {
+                # code...
             }
 
             $getData = $this->getFilterAll($input, $data);
@@ -126,7 +128,7 @@ class ReportBuilderController extends Controller
             $to_date   = date('Y-m-t');
             if($input['date_type'] == 'month')
             {
-                $year_month = $input['month'] ?? date('Y-m');
+                $year_month = $input['year_month'] ?? date('Y-m');
                 $from_date = date('Y-m-01',strtotime($year_month));
                 $to_date   = date('Y-m-t',strtotime($year_month));
             }elseif ($input['date_type'] == 'year') {

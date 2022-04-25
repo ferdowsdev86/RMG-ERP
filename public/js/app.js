@@ -16493,7 +16493,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         year_month: '',
         buyer: [],
         style: '',
-        month: '',
         brand: [],
         ex_factory_date: '',
         from_date: '',

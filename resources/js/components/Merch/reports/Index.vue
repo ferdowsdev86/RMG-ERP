@@ -207,7 +207,6 @@ export default {
                 year_month:'',
                 buyer: [],
                 style: '',
-                month: '',
                 brand: [],
                 ex_factory_date: '',
                 from_date: '',
@@ -224,11 +223,11 @@ export default {
             },
             availableColumn:[
                  {'sl':1,'name':'month_year'},
-                    {'sl':2,'name':'reserve_planed'},
-                    {'sl':3,'name':'grand_total_qty'},
-                    {'sl':4,'name':'total_capacity'},
-                    {'sl':5,'name':'total_utilised'},
-                    {'sl':6,'name':'total_sah'}
+                {'sl':2,'name':'reserve_planed'},
+                {'sl':3,'name':'grand_total_qty'},
+                {'sl':4,'name':'total_capacity'},
+                {'sl':5,'name':'total_utilised'},
+                {'sl':6,'name':'total_sah'}
                 // {'sl':1,'name':'month_year'},
                 // {'sl':2,'name':'reserve_planed'},
                 // {'sl':3,'name':'grand_total_qty'},

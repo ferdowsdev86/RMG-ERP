@@ -252,7 +252,7 @@
                                                     target="_blank" class="inline btn btn-danger btn-sm" title="PDF">
                                                     <i class="fa fa-file-pdf-o"></i>
                                                 </button> --}}
-                                                @if ($monthlyOrder->count() > 300)
+                                                @if ($monthlyOrder->count() > 400)
                                                     {{-- laravel excel export --}}
                                                     <a class="btn btn-sm btn-info hidden-print"
                                                         href="{{ request()->fullUrl() }}&export=excel"

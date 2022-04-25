@@ -236,7 +236,8 @@
                                                 <button class="addart btn btn-sm btn-primary"
                                                     style=" padding-bottom: 2px; padding-right: 0px; padding-left: 1px; display: none;"
                                                     data-toggle="modal" data-target="#new_garments_type"
-                                                    id="new_garments_type_btn_id" type="button"><i
+                                                    id="new_garments_type_btn_id" type="button"><i data-toggle="tooltip"
+                                                    data-placement="top" title="" data-original-title="Add Germent Type"
                                                         class="fa fa-plus"></i></button>
                                             </div>
                                             @endhasanyrole
@@ -313,13 +314,32 @@
                                             <label for="stl_product_name"> Style Reference 2</label>
                                         </div>
 
-                                        <div class="form-group has-float-label">
-                                            <input type="text" id="stl_smv" name="stl_smv" placeholder="Enter Value"
-                                                class=" form-control" autocomplete="off" required="number"
-                                                required-allowing="float" value="{{ $style->stl_smv }}" />
-                                            <label for="stl_smv"> Sewing SMV </label>
+                                        <div>
+                                            <div class="row">
+                                                <div class="col-sm-6">
+                                                    <div class="form-group has-float-label">
+                                                        <input type="text" id="sewing_smv" name="operation_smv[]"
+                                                            placeholder="Enter Value" class=" form-control smv-calculate"
+                                                            autocomplete="off" required="number" required-allowing="float"
+                                                            value="{{ $sewingSmv[0]->operation_smv ?? '' }}" />
+                                                        <label for="sewing_smv">Sewing SMV </label>
+                                                        <input type="hidden" name="smv_opr_id[]" value="2">
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <div class="form-group has-float-label">
+                                                        <input type="number" id="total_smv" name="stl_smv"
+                                                            value="{{ $style->stl_smv }}" placeholder="Enter Value"
+                                                            class=" form-control" autocomplete="off" required="number"
+                                                            required-allowing="float" readonly />
+                                                        <label for="total_smv">Total SMV </label>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
-
+                                        <div id="operationWiseSmvField" class="mb-3">
+                                            {!! $selectedOpSmvData !!}
+                                        </div>
 
                                         <div class="form-group has-float-label ">
                                             <textarea name="stl_description" id="stl_description"
@@ -459,7 +479,8 @@
                                             style="border-radius: 5px;">Select Wash Type</button>
                                         @hasanyrole("Super Admin|Merch Admin")
                                         <a href="{{ url('merch/setup/wash_type') }}" class="btn btn-sm btn-info"
-                                            target="_blank"><i class="fa fa-plus"></i></a>
+                                            target="_blank" data-toggle="tooltip" data-placement="top" title=""
+                                            data-original-title="Add Wash"><i class="fa fa-plus"></i></a>
                                         @endhasanyrole
                                     </div>
                                     <div id="show_selected_wash_type">
@@ -496,7 +517,8 @@
                                         @hasanyrole("Super Admin|Merch Admin")
                                         <a id="size-group-buyer"
                                             href="{{ url('/merch/setup/productsize?buyer=&&p_type=')}}" target="_blank"
-                                            class="addart btn btn-sm btn-info"><i class="fa fa-plus"></i></a>
+                                            class="addart btn btn-sm btn-info" data-toggle="tooltip" data-placement="top"
+                                            title="" data-original-title="Add Size Group"><i class="fa fa-plus"></i></a>
                                         @endhasanyrole
                                     </div>
                                     <div id="show_selected_size_group">
@@ -717,6 +739,8 @@
 <script type="text/javascript">
     var url = "{{ url('/') }}";
 //autocomplete placement script
+var smvOperation = @json($operationTypeWiseSmv);
+var smv = @json($operationSmv);
 
 $(document).on('focus','.autocomplete_pla',function(){
     var type = $(this).data('type');
@@ -1129,7 +1153,36 @@ $(document).ready(function()
         data += '</div>';
         modal.modal('hide');
         $("#show_selected_operations").html(data);
+        smvwisefield();
     });
+
+    // show smv field selected operation wise
+    function smvwisefield()
+    {
+        var checkboxLength = $('.modal-body input:checkbox:checked').length;
+        // console.log(smv);
+        var data = "";
+        data += '<div class="row " style="padding-left: 15px;" >';
+        modal.find('.modal-body input:checkbox:checked').each(function(i, v) {
+            var name = $(this).data('name');
+            var id = $(this).val();
+
+            if ($(this).prop("checked") == true && smvOperation.includes(id)) {
+                var smvValue = smv[id] ?? 0;
+                data +=
+                    '<div class="col text-center pr-2 pl-0"><div class="form-group has-float-label"><input type="text" id="opsmv_' +
+                    $(this).val() + '" value="' + smvValue +
+                    '" name="operation_smv[]" placeholder="SMV" class=" form-control smv-calculate" autocomplete="off"/>';
+                data += '<label for="opsmv_' + $(this).val() + '"> ' + $(this).data(
+                    'name') + ' </label>';
+                data += '<input type="hidden" name="smv_opr_id[]" value="' + $(this).val() +
+                    '">';
+                data += '</div></div>';
+            }
+        });
+        data += '</div>';
+        $("#operationWiseSmvField").html(data);
+    }
 
     //Show Selected Machine from Modal
     var smodal = $("#specialMachineModal");
@@ -1591,7 +1644,7 @@ $(document).ready(function(){
         var Max_Length = 30;
         var length = $("#stl_no").val().length;
         if(length != '' && length != null){
-        
+
             if (length > Max_Length) {
                 $('#error_stl_max_character').html('<label style="color:red;" class="control-label status-label" for="inputError">The max length of <b>'+Max_Length + '</b> characters is reached</label>');
                 $('#style-form').removeClass('has-success');
@@ -1645,14 +1698,14 @@ function readURL(input,image_load_id) {
     }
 
     $('#form-action').on('submit', function(e){
-   
+
         var sizeGroup = $('input[name="prdsz_id[]"]').val();
         if(sizeGroup === undefined){
             $.notify('Please Select Size Group', 'error');
             return false;
         }
         return true;
-    });    
+    });
 </script>
 
 @endpush

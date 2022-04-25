@@ -52,7 +52,68 @@ $(document).on('click', '.remove-arrows', function () {
         // saveBOM('remove');
     }
     // $(this).parent().parent().parent().parent().parent().remove();
-})
+});
+
+$(document).on('change', '#module', function () {
+  var module = $('#module').val();
+
+ 
+    html = '<thead><tr class="text-center active">';
+    html += '<th width="5%" ></th>';
+    html += '<th width="22%" >Label Name</th>';
+    if(module == 'HR'){
+      html += '<th width="15%" >Min Designation</th>';
+      html += '<th width="15%" >Max Designation</th>';  
+    }                            
+    html += '<th width="15%" >Status</th>';
+    if(module == 'HR'){
+      html += '<th width="15%" >Access Employee Type</th>';
+    }    
+    html += '<th width="20%" >Final Stage <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Type approval final step marking" class="btn btn-sm pl-0 pr-0" >';
+    html += '<i class="fa fa-info-circle" style="font-size: 22px;"></i></a></th>';
+    html += '</tr></thead>';
+    html += '<tbody class="xyz-body">';
+    html += '</tbody>';
+    html += '<tr id="itemRow_0">';
+        html += '<td class="right-btn"><a class="btn btn-sm btn-outline-primary arrows-alt" data-toggle="tooltip" data-placement="top" title="" data-original-title="Right Click Action"><i class="las la-arrows-alt"></i></a><div class="context-menu" id="context-menu-file-" style="display:none;position:absolute;z-index:1;"><ul><li><a class="textblack arrows-context add-arrows" ><i class="las la-cart-plus"></i> Add Row</a></li><li><a class="textblack arrows-context remove-arrows"><i class="las la-trash"></i> Remove Row</a></li></ul></div></td>';
+        
+        html += '<td><input type="text" name="label_name[]" id="labelname_0" class="form-control labelname" placeholder="Enter label name" value="" autocomplete="off"></td>';
+if(module == 'HR'){
+  html += '<td><select name="min_designation[]" id="mindesignation_0" class="form-control filter1"><option value=""> - Choose Min Designation - </option>';
+        $.each( designation, function( index, value ){
+            html +='<option value="'+index+'">'+value+'</option>';
+        });  
+        html += '</select></td>';
+        
+        html += '<td><select name="max_designation[]" id="maxdesignation_0" class="form-control filter1"><option value=""> - Choose Max Designation - </option>';
+        $.each( designation, function( index, value ){
+            html +='<option value="'+index+'">'+value+'</option>';
+        });  
+        html += '</select></td>';
+}
+        
+        html += '<td><div class="iq-card-body"><div class="custom-control custom-radio custom-radio-color-checked inline"><input type="radio" id="active_0" name="status0" class="custom-control-input bg-success" checked value="1"><label class="custom-control-label" for="active_0"> Active </label></div>&nbsp;<div class="custom-control custom-radio custom-radio-color-checked inline"><input type="radio" id="inactive_0" name="status0" class="custom-control-input bg-danger" value="0"><label class="custom-control-label" for="inactive_0"> Inactive </label></div></div></td>';
+        
+        if(module == 'HR'){
+          html += '<td><div class="access_label">';
+          $.each( emp_type, function( index, value ){
+              html +='<div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline"><input type="checkbox" name="access_emp_type0[]" class="custom-control-input bg-primary" value="'+index+'" id="accesslabel0-'+index+'" checked><label class="custom-control-label" for="accesslabel0-'+index+'"> '+value+' </label></div>';
+          });                          
+          html += '</div></td>';
+        }
+        html += '<td><div class="final_label">';
+        $.each( emp_type, function( index, value ){
+            html +='<div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline"><input type="checkbox" name="approval_emp_type0[]" class="custom-control-input bg-primary" value="'+index+'" id="label0-'+index+'"><label class="custom-control-label" for="label0-'+index+'"> '+value+' </label></div>';
+        });                          
+        html += '</div></td>';
+        html += '</tr>';
+    $('#itemList').html(html);
+     
+  
+});
+  
+  
+
 $(document).on("contextmenu", ".right-btn", function (e) {
     // Show context menu
     $(".context-menu").hide();

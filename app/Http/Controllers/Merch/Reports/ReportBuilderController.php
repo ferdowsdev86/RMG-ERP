@@ -59,23 +59,14 @@ class ReportBuilderController extends Controller
 
             if($input['report_type'] == 'style_details')
             {
-                $styles = collect(DB::table('mr_style as a')
-                            ->select('a.stl_no as style','a.stl_year as year','b.se_name as season','d.b_name as buyer','a.gender',
-                            'f.prd_type_name as product_type','g.br_name as brand','h.gmt_name as garment_type','a.stl_smv as smv','a.mr_buyer_b_id','a.stl_id','g.br_id')
-                            ->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
-                            ->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
-                            ->join('mr_product_type as f','a.prd_type_id','=','f.prd_type_id')
-                            ->join('mr_brand as g','a.mr_buyer_b_id','=','g.br_id')
-                            ->join('mr_garment_type as h','a.gmt_id','=','h.gmt_id')
-                            ->where('stl_status','=',0)
-                            ->get())->all();
+                $styles = collect($this->styleDetailsReportData())->all();
                 $getData = $this->getFilterAll($input, $styles);
 
             }
             $input['columns'] = collect($input['columns'])->sortBy('sl');
             $result['data'] = $getData;
             $result['input'] = $input;
-            $result['url_data'] = url("/hr/reports/employees-report?$urldata&export=excel");
+            $result['url_data'] = url("/merch/reports/builder?$urldata&export=excel");
             if(isset($input['export']) && $input['export'] == 'excel'){
                 //
             }
@@ -105,5 +96,17 @@ class ReportBuilderController extends Controller
         return $collection;
     }
 
-    protected function st
+    protected function styleDetailsReportData()
+    {
+        return DB::table('mr_style as a')
+        ->select('a.stl_no as style','a.stl_year as year','b.se_name as season','d.b_name as buyer','a.gender',
+        'f.prd_type_name as product_type','g.br_name as brand','h.gmt_name as garment_type','a.stl_smv as smv','a.mr_buyer_b_id','a.stl_id','g.br_id')
+        ->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
+        ->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
+        ->join('mr_product_type as f','a.prd_type_id','=','f.prd_type_id')
+        ->join('mr_brand as g','a.mr_buyer_b_id','=','g.br_id')
+        ->join('mr_garment_type as h','a.gmt_id','=','h.gmt_id')
+        ->where('stl_status','=',0)
+        ->get();
+    }
 }

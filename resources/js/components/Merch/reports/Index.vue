@@ -16,7 +16,7 @@
                                     <div class="row" v-if="showAttributes.unit.show">
                                         <div class="col p-0 pr-1" v-for="(unit, key) in attributes.unitList" :key="key">
                                           <div class="custom-control custom-checkbox custom-checkbox-color-check text-left">
-                                            <input type="checkbox" class="custom-control-input bg-primary unit" :id="'unit-'+key" v-model="fields.unit" :value="key">
+                                            <input type="checkbox" class="custom-control-input bg-primary unit" :id="'unit-'+key" v-model="fields.unit" :value="(fields.report_type == 'load_vs_capacity' || fields.report_type == 'production_status') ? unit : key">
                                             <label class="custom-control-label" :for="'unit-'+key"> <p>{{ unit }}</p></label>
                                           </div>
                                         </div>
@@ -37,7 +37,7 @@
                                     <div class="col-sm-12">
                                         <div id="departShow" class="sidepanel z-index-3 w-100" v-if="showAttributes.buyer.show">
                                             <div class="form-group has-float-label select-search-group">
-                                                <v-select v-model="fields.buyer" multiple :options="attributes.buyers" label="b_name" :reduce="buyer=>buyer.b_id" placeholder="Choose Buyer..." ></v-select>
+                                                <v-select v-model="fields.buyer" multiple :options="attributes.buyers" label="b_name" :reduce="buyer  => buyer.b_id" placeholder="Choose Buyer..." ></v-select>
                                                 <label for="buyer">Buyer</label>
                                             </div>
                                         </div>
@@ -77,13 +77,45 @@
                             </div>
                             <!-- End :: Brand Select Box -->
 
-                            <!-- Start :: Month Input Box -->
-                            <div class="form-group has-float-label select-search-group" v-if="monthSection">
-                                <input type="month" id="month" v-model="fields.year_month"
+                            <div class="month_section" v-if="monthSection">
+                                <div class="form-inline mb-3 mt-10">
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                       <input type="radio" id="form-month" class="date_type custom-control-input" v-model="fields.date_type" value="month" checked>
+                                       <label class="custom-control-label cursor-pointer" for="form-month"> Month </label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                       <input type="radio" id="form-year" class="date_type custom-control-input" v-model="fields.date_type" value="year">
+                                       <label class="custom-control-label cursor-pointer" for="form-year"> Year </label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                       <input type="radio" id="form-range" class="date_type custom-control-input" v-model="fields.date_type" value="range">
+                                       <label class="custom-control-label cursor-pointer" for="form-range"> Range </label>
+                                    </div>
+                                </div>
+                                <div class="form-group has-float-label" v-if="fields.date_type === 'month'">
+                                    <input type="month" id="month" v-model="fields.year_month"
                                     :max="attributes.yearMonth" required="required" autocomplete="off" class="report_date month form-control">
-                                <label for="month">Month</label>
+                                    <label for="month">Month</label>
+                                </div>
+                                <div class="form-group has-float-label select-search-group" v-else-if="fields.date_type === 'year'">
+                                    <input type="year" id="year" v-model="fields.year" placeholder="Enter year" required="required" autocomplete="off" class="report_date year form-control">
+                                    <label for="year">Year</label>
+                                </div>
+                                <div class="row" id="range-form" v-else>
+                                    <div class="col">
+                                        <div class="form-group has-float-label has-required">
+                                            <input type="date" v-model="fields.from_date" class="report_date datepicker form-control" id="from_date" placeholder="Y-m-d" autocomplete="off" />
+                                            <label for="from_date">From Date</label>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-group has-float-label has-required">
+                                            <input type="date" v-model="fields.to_date" class="report_date datepicker form-control" id="to_date" placeholder="Y-m-d" autocomplete="off" />
+                                            <label for="to_date">To Date</label>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <!-- End :: Month Input Box -->
 
                             <!-- Start :: Year Input Box -->
                             <div class="form-group has-float-label select-search-group" v-if="yearSection">
@@ -178,7 +210,9 @@ export default {
                 month: '',
                 brand: [],
                 ex_factory_date: '',
-
+                from_date: '',
+                to_date: '',
+                date_type: 'month',
                 columns:[
                     {'sl':1,'name':'month_year'},
                     {'sl':2,'name':'reserve_planed'},
@@ -189,6 +223,12 @@ export default {
                 ],
             },
             availableColumn:[
+                 {'sl':1,'name':'month_year'},
+                    {'sl':2,'name':'reserve_planed'},
+                    {'sl':3,'name':'grand_total_qty'},
+                    {'sl':4,'name':'total_capacity'},
+                    {'sl':5,'name':'total_utilised'},
+                    {'sl':6,'name':'total_sah'}
                 // {'sl':1,'name':'month_year'},
                 // {'sl':2,'name':'reserve_planed'},
                 // {'sl':3,'name':'grand_total_qty'},
@@ -293,6 +333,9 @@ export default {
             this.styleSection = false;
             this.brandSection = false;
             this.exFactoryDateSection = false;
+            this.fields.unit =  [];
+            this.fields.buyer = [];
+            this.fields.brand = [];
             if(type === 'load_vs_capacity'){
                 this.yearSection = true;
                 this.fields.columns =[
@@ -310,35 +353,37 @@ export default {
                 this.styleSection = true;
                 this.brandSection = true;
                 this.fields.columns =[
-                    {'sl':9,'name':'buyer'},
-                    {'sl':10,'name':'style'},
-                    {'sl':12,'name':'brand'},
-                    {'sl':29,'name':'product_type'},
-                    {'sl':30,'name':'garment_type'},
-                    {'sl':15,'name':'season'},
-                    {'sl':19,'name':'smv'},
-                    {'sl':14,'name':'year'},
-                    {'sl':31,'name':'gender'}
+                    {'sl':1,'name':'buyer'},
+                    {'sl':2,'name':'style'},
+                    {'sl':3,'name':'brand'},
+                    {'sl':4,'name':'product_type'},
+                    {'sl':5,'name':'garment_type'},
+                    {'sl':6,'name':'season'},
+                    {'sl':7,'name':'smv'},
+                    {'sl':8,'name':'year'},
+                    {'sl':9,'name':'gender'}
                 ];
             }else if(type === 'production_status'){
                 this.monthSection = true;
                 this.styleSection = true;
-                this.exFactoryDateSection = true;
                 this.fields.columns =[
-                    {'sl':7,'name':'order_no'},
-                    {'sl':9,'name':'buyer'},
-                    {'sl':10,'name':'style'},
-                    {'sl':32,'name':'style_description'},
-                    {'sl':24,'name':'po_no'},
-                    {'sl':18,'name':'ex_factory_date'},
-                    {'sl':25,'name':'po_quantity'},
-                    {'sl':33,'name':'total_cutting'},
-                    {'sl':34,'name':'total_sewing'},
-                    {'sl':35,'name':'total_wash_send'},
-                    {'sl':36,'name':'total_wash_receive'},
-                    {'sl':37,'name':'total_finishing'},
-                    {'sl':38,'name':'total_packing'},
-                    {'sl':39,'name':'total_ship'}
+                    {'sl':1,'name':'unit'},
+                    {'sl':2,'name':'month'},
+                    {'sl':3,'name':'year'},
+                    {'sl':4,'name':'order_no'},
+                    {'sl':5,'name':'buyer'},
+                    {'sl':6,'name':'style'},
+                    {'sl':7,'name':'style_description'},
+                    {'sl':8,'name':'po_no'},
+                    {'sl':9,'name':'ex_factory_date'},
+                    {'sl':10,'name':'po_quantity'},
+                    {'sl':11,'name':'total_cutting'},
+                    {'sl':12,'name':'total_sewing'},
+                    {'sl':13,'name':'total_wash_send'},
+                    {'sl':14,'name':'total_wash_receive'},
+                    {'sl':15,'name':'total_finishing'},
+                    {'sl':16,'name':'total_packing'},
+                    {'sl':17,'name':'total_ship'}
                 ];
             }else if(type === 'order_details'){
                 this.monthSection = true;
@@ -346,22 +391,23 @@ export default {
                 this.brandSection = true;
                 this.exFactoryDateSection = true;
                 this.fields.columns =[
-                    {'sl':7,'name':'order_no'},
-                    {'sl':8,'name':'file_no'},
-                    {'sl':13,'name':'month'},
-                    {'sl':14,'name':'year'},
-                    {'sl':9,'name':'buyer'},
-                    {'sl':12,'name':'brand'},
-                    {'sl':10,'name':'style'},
-                    {'sl':15,'name':'season'},
-                    {'sl':16,'name':'order_quantity'},
-                    {'sl':17,'name':'pcd_date'},
-                    {'sl':18,'name':'ex_factory_date'},
-                    {'sl':19,'name':'smv'},
-                    {'sl':21,'name':'cm'},
-                    {'sl':22,'name':'wash_cm'},
-                    {'sl':23,'name':'total_fob'},
-                    {'sl':20,'name':'sah'}
+                    {'sl':1,'name':'unit'},
+                    {'sl':2,'name':'order_no'},
+                    {'sl':3,'name':'file_no'},
+                    {'sl':4,'name':'month'},
+                    {'sl':5,'name':'year'},
+                    {'sl':6,'name':'buyer'},
+                    {'sl':7,'name':'brand'},
+                    {'sl':8,'name':'style'},
+                    {'sl':9,'name':'season'},
+                    {'sl':10,'name':'order_quantity'},
+                    {'sl':11,'name':'pcd_date'},
+                    {'sl':12,'name':'ex_factory_date'},
+                    {'sl':13,'name':'smv'},
+                    {'sl':14,'name':'cm'},
+                    {'sl':15,'name':'wash_cm'},
+                    {'sl':16,'name':'total_fob'},
+                    {'sl':17,'name':'sah'}
                 ];
             }else if(type === 'order_po_details'){
                 this.monthSection = true;
@@ -369,26 +415,27 @@ export default {
                 this.brandSection = true;
                 this.exFactoryDateSection = true;
                 this.fields.columns =[
-                    {'sl':7,'name':'order_no'},
-                    {'sl':8,'name':'file_no'},
-                    {'sl':13,'name':'month'},
-                    {'sl':14,'name':'year'},
-                    {'sl':9,'name':'buyer'},
-                    {'sl':12,'name':'brand'},
-                    {'sl':10,'name':'style'},
-                    {'sl':11,'name':'style_ref_2'},
-                    {'sl':15,'name':'season'},
-                    {'sl':16,'name':'order_quantity'},
-                    {'sl':18,'name':'ex_factory_date'},
-                    {'sl':17,'name':'pcd_date'},
-                    {'sl':21,'name':'cm'},
-                    {'sl':22,'name':'wash_cm'},
-                    {'sl':23,'name':'total_fob'},
-                    {'sl':24,'name':'po_no'},
-                    {'sl':26,'name':'po_color'},
-                    {'sl':27,'name':'po_ex_factory_date'},
-                    {'sl':25,'name':'po_quantity'},
-                    {'sl':28,'name':'total_po'}
+                    {'sl':1,'name':'unit'},
+                    {'sl':2,'name':'order_no'},
+                    {'sl':3,'name':'file_no'},
+                    {'sl':4,'name':'month'},
+                    {'sl':5,'name':'year'},
+                    {'sl':6,'name':'buyer'},
+                    {'sl':7,'name':'brand'},
+                    {'sl':8,'name':'style'},
+                    {'sl':9,'name':'style_ref_2'},
+                    {'sl':10,'name':'season'},
+                    {'sl':11,'name':'order_quantity'},
+                    {'sl':12,'name':'ex_factory_date'},
+                    {'sl':13,'name':'pcd_date'},
+                    {'sl':14,'name':'cm'},
+                    {'sl':15,'name':'wash_cm'},
+                    {'sl':16,'name':'total_fob'},
+                    {'sl':17,'name':'po_no'},
+                    {'sl':18,'name':'po_color'},
+                    {'sl':19,'name':'po_ex_factory_date'},
+                    {'sl':20,'name':'po_quantity'},
+                    {'sl':21,'name':'total_po'}
                 ];
             }
             this.availableColumn = this.fields.columns;

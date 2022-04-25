@@ -70,7 +70,7 @@ class ApprovalProcessController extends Controller
      */
     public function store(Request $request)
     {
-        dd($request->all());
+        // dd($request->all());
         $data['type'] = 'error';
         $validator= Validator::make($request->all(), [
             'module' => 'required',
@@ -129,12 +129,13 @@ class ApprovalProcessController extends Controller
                         'approval_id' => $process->id,
                         'label_name'  => $input['label_name'][$i],
                         'serial' => $serial,
-                        'access_emp_type' => isset($input['access_emp_type'.$i])?implode(",", $input['access_emp_type'.$i]):'',
-                        'approval_emp_type' => isset($input['approval_emp_type'.$i])?implode(",", $input['approval_emp_type'.$i]):'',
-                        'min_designation' => $input['min_designation'][$i],
-                        'max_designation' => $input['max_designation'][$i],
+                        'access_emp_type' => isset($input['access_emp_type'.$i])?implode(",", $input['access_emp_type'.$i]):null,
+                        'approval_emp_type' => isset($input['approval_emp_type'.$i])?implode(",", $input['approval_emp_type'.$i]):null,
+                        'min_designation' => isset($input['min_designation'][$i])?$input['min_designation'][$i]:null,
+                        'max_designation' => isset($input['max_designation'][$i])?$input['max_designation'][$i]:null,
                         'status' => $input['status'.$i],
                         'permission' => $permissionName,
+                        'stage' => isset($input['stage'.$i])?$input['stage'.$i]:0,
                         'created_by' => auth()->user()->id
                     ]);
 

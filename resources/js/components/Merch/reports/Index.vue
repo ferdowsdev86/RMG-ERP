@@ -16,7 +16,7 @@
                                     <div class="row" v-if="showAttributes.unit.show">
                                         <div class="col p-0 pr-1" v-for="(unit, key) in attributes.unitList" :key="key">
                                           <div class="custom-control custom-checkbox custom-checkbox-color-check text-left">
-                                            <input type="checkbox" class="custom-control-input bg-primary unit" :id="'unit-'+key" v-model="fields.unit" :value="(fields.report_type == 'load_vs_capacity' || fields.report_type == 'production_status') ? unit : key">
+                                            <input type="checkbox" class="custom-control-input bg-primary unit" :id="'unit-'+key" v-model="fields.unit" :value="(fields.report_type == 'load_vs_capacity' || fields.report_type == 'production_status' || fields.report_type == 'order_details') ? unit : key">
                                             <label class="custom-control-label" :for="'unit-'+key"> <p>{{ unit }}</p></label>
                                           </div>
                                         </div>
@@ -80,26 +80,26 @@
                             <div class="month_section" v-if="monthSection">
                                 <div class="form-inline mb-3 mt-10">
                                     <div class="custom-control custom-radio custom-control-inline">
-                                       <input type="radio" id="form-month" class="date_type custom-control-input" v-model="fields.date_type" value="month" checked>
-                                       <label class="custom-control-label cursor-pointer" for="form-month"> Month </label>
-                                    </div>
-                                    <div class="custom-control custom-radio custom-control-inline">
                                        <input type="radio" id="form-year" class="date_type custom-control-input" v-model="fields.date_type" value="year">
                                        <label class="custom-control-label cursor-pointer" for="form-year"> Year </label>
                                     </div>
                                     <div class="custom-control custom-radio custom-control-inline">
+                                       <input type="radio" id="form-month" class="date_type custom-control-input" v-model="fields.date_type" value="month" checked>
+                                       <label class="custom-control-label cursor-pointer" for="form-month"> Month </label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-control-inline" v-if="fields.report_type != 'order_details'">
                                        <input type="radio" id="form-range" class="date_type custom-control-input" v-model="fields.date_type" value="range">
                                        <label class="custom-control-label cursor-pointer" for="form-range"> Range </label>
                                     </div>
                                 </div>
-                                <div class="form-group has-float-label" v-if="fields.date_type === 'month'">
+                                <div class="form-group has-float-label select-search-group" v-if="fields.date_type === 'year'">
+                                    <input type="year" id="year" v-model="fields.year" placeholder="Enter year" required="required" autocomplete="off" class="report_date year form-control">
+                                    <label for="year">Year</label>
+                                </div>
+                                <div class="form-group has-float-label" v-else-if="fields.date_type === 'month'">
                                     <input type="month" id="month" v-model="fields.year_month"
                                     :max="attributes.yearMonth" required="required" autocomplete="off" class="report_date month form-control">
                                     <label for="month">Month</label>
-                                </div>
-                                <div class="form-group has-float-label select-search-group" v-else-if="fields.date_type === 'year'">
-                                    <input type="year" id="year" v-model="fields.year" placeholder="Enter year" required="required" autocomplete="off" class="report_date year form-control">
-                                    <label for="year">Year</label>
                                 </div>
                                 <div class="row" id="range-form" v-else>
                                     <div class="col">
@@ -211,7 +211,7 @@ export default {
                 ex_factory_date: '',
                 from_date: '',
                 to_date: '',
-                date_type: 'month',
+                date_type: 'year',
                 columns:[
                     {'sl':1,'name':'month_year'},
                     {'sl':2,'name':'reserve_planed'},
@@ -399,7 +399,7 @@ export default {
                     {'sl':7,'name':'brand'},
                     {'sl':8,'name':'style'},
                     {'sl':9,'name':'season'},
-                    {'sl':10,'name':'order_quantity'},
+                    {'sl':10,'name':'order_qty'},
                     {'sl':11,'name':'pcd_date'},
                     {'sl':12,'name':'ex_factory_date'},
                     {'sl':13,'name':'smv'},
@@ -424,7 +424,7 @@ export default {
                     {'sl':8,'name':'style'},
                     {'sl':9,'name':'style_ref_2'},
                     {'sl':10,'name':'season'},
-                    {'sl':11,'name':'order_quantity'},
+                    {'sl':11,'name':'order_qty'},
                     {'sl':12,'name':'ex_factory_date'},
                     {'sl':13,'name':'pcd_date'},
                     {'sl':14,'name':'cm'},
@@ -444,7 +444,7 @@ export default {
     mounted(){
         this.fields.year = this.attributes.year;
         this.fields.year_month = this.attributes.yearMonth;
-        this.fields.ex_factory_date = this.attributes.date;
+        // this.fields.ex_factory_date = this.attributes.date;
         if(this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== ''){
             this.fields.report_type = this.attributes.input.report_type;
             this.reportChange();

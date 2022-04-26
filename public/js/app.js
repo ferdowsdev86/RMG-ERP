@@ -16497,7 +16497,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         ex_factory_date: '',
         from_date: '',
         to_date: '',
-        date_type: 'month',
+        date_type: 'year',
         columns: [{
           'sl': 1,
           'name': 'month_year'
@@ -16805,7 +16805,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           'name': 'season'
         }, {
           'sl': 10,
-          'name': 'order_quantity'
+          'name': 'order_qty'
         }, {
           'sl': 11,
           'name': 'pcd_date'
@@ -16865,7 +16865,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           'name': 'season'
         }, {
           'sl': 11,
-          'name': 'order_quantity'
+          'name': 'order_qty'
         }, {
           'sl': 12,
           'name': 'ex_factory_date'
@@ -16904,8 +16904,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
   },
   mounted: function mounted() {
     this.fields.year = this.attributes.year;
-    this.fields.year_month = this.attributes.yearMonth;
-    this.fields.ex_factory_date = this.attributes.date;
+    this.fields.year_month = this.attributes.yearMonth; // this.fields.ex_factory_date = this.attributes.date;
 
     if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== '') {
       this.fields.report_type = this.attributes.input.report_type;
@@ -16928,6 +16927,11 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+//
+//
+//
+//
+//
 //
 //
 //
@@ -17073,6 +17077,9 @@ __webpack_require__.r(__webpack_exports__);
       } catch (error) {
         console.log(error);
       }
+    },
+    reportName: function reportName() {
+      return this.fields.report_type.replace(/(?:_)/g, ' ');
     }
   },
   methods: {
@@ -17116,21 +17123,21 @@ __webpack_require__.r(__webpack_exports__);
       return text.name.replace(/(?:_)/g, ' ');
     },
     sortBy: function sortBy(field) {
-      if (this.fields.report_type === 'style_details') {
-        $('.app-loader').show();
+      $('.app-loader').show();
 
+      if (this.fields.report_type === 'style_details') {
         if (['year', 'smv'].includes(field)) {
           this.sort.format = 'digit';
         } else {
           this.sort.format = 'text';
         }
+      }
 
-        if (field == this.sort.field) {
-          this.sort.desc = !this.sort.desc;
-        } else {
-          this.sort.field = field;
-          this.sort.desc = true;
-        }
+      if (field == this.sort.field) {
+        this.sort.desc = !this.sort.desc;
+      } else {
+        this.sort.field = field;
+        this.sort.desc = true;
       }
     },
     onScroll: function onScroll(event) {// let content = event.target;
@@ -118908,7 +118915,9 @@ var render = function () {
                                           _vm.fields.report_type ==
                                             "load_vs_capacity" ||
                                           _vm.fields.report_type ==
-                                            "production_status"
+                                            "production_status" ||
+                                          _vm.fields.report_type ==
+                                            "order_details"
                                             ? unit
                                             : key,
                                         checked: Array.isArray(_vm.fields.unit)
@@ -118917,7 +118926,9 @@ var render = function () {
                                               _vm.fields.report_type ==
                                                 "load_vs_capacity" ||
                                                 _vm.fields.report_type ==
-                                                  "production_status"
+                                                  "production_status" ||
+                                                _vm.fields.report_type ==
+                                                  "order_details"
                                                 ? unit
                                                 : key
                                             ) > -1
@@ -118933,7 +118944,9 @@ var render = function () {
                                                 _vm.fields.report_type ==
                                                   "load_vs_capacity" ||
                                                 _vm.fields.report_type ==
-                                                  "production_status"
+                                                  "production_status" ||
+                                                _vm.fields.report_type ==
+                                                  "order_details"
                                                   ? unit
                                                   : key,
                                               $$i = _vm._i($$a, $$v)
@@ -119186,55 +119199,6 @@ var render = function () {
                             staticClass: "date_type custom-control-input",
                             attrs: {
                               type: "radio",
-                              id: "form-month",
-                              value: "month",
-                              checked: "",
-                            },
-                            domProps: {
-                              checked: _vm._q(_vm.fields.date_type, "month"),
-                            },
-                            on: {
-                              change: function ($event) {
-                                return _vm.$set(
-                                  _vm.fields,
-                                  "date_type",
-                                  "month"
-                                )
-                              },
-                            },
-                          }),
-                          _vm._v(" "),
-                          _c(
-                            "label",
-                            {
-                              staticClass:
-                                "custom-control-label cursor-pointer",
-                              attrs: { for: "form-month" },
-                            },
-                            [_vm._v(" Month ")]
-                          ),
-                        ]
-                      ),
-                      _vm._v(" "),
-                      _c(
-                        "div",
-                        {
-                          staticClass:
-                            "custom-control custom-radio custom-control-inline",
-                        },
-                        [
-                          _c("input", {
-                            directives: [
-                              {
-                                name: "model",
-                                rawName: "v-model",
-                                value: _vm.fields.date_type,
-                                expression: "fields.date_type",
-                              },
-                            ],
-                            staticClass: "date_type custom-control-input",
-                            attrs: {
-                              type: "radio",
                               id: "form-year",
                               value: "year",
                             },
@@ -119279,18 +119243,19 @@ var render = function () {
                             staticClass: "date_type custom-control-input",
                             attrs: {
                               type: "radio",
-                              id: "form-range",
-                              value: "range",
+                              id: "form-month",
+                              value: "month",
+                              checked: "",
                             },
                             domProps: {
-                              checked: _vm._q(_vm.fields.date_type, "range"),
+                              checked: _vm._q(_vm.fields.date_type, "month"),
                             },
                             on: {
                               change: function ($event) {
                                 return _vm.$set(
                                   _vm.fields,
                                   "date_type",
-                                  "range"
+                                  "month"
                                 )
                               },
                             },
@@ -119301,57 +119266,68 @@ var render = function () {
                             {
                               staticClass:
                                 "custom-control-label cursor-pointer",
-                              attrs: { for: "form-range" },
+                              attrs: { for: "form-month" },
                             },
-                            [_vm._v(" Range ")]
+                            [_vm._v(" Month ")]
                           ),
                         ]
                       ),
+                      _vm._v(" "),
+                      _vm.fields.report_type != "order_details"
+                        ? _c(
+                            "div",
+                            {
+                              staticClass:
+                                "custom-control custom-radio custom-control-inline",
+                            },
+                            [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
+                                    value: _vm.fields.date_type,
+                                    expression: "fields.date_type",
+                                  },
+                                ],
+                                staticClass: "date_type custom-control-input",
+                                attrs: {
+                                  type: "radio",
+                                  id: "form-range",
+                                  value: "range",
+                                },
+                                domProps: {
+                                  checked: _vm._q(
+                                    _vm.fields.date_type,
+                                    "range"
+                                  ),
+                                },
+                                on: {
+                                  change: function ($event) {
+                                    return _vm.$set(
+                                      _vm.fields,
+                                      "date_type",
+                                      "range"
+                                    )
+                                  },
+                                },
+                              }),
+                              _vm._v(" "),
+                              _c(
+                                "label",
+                                {
+                                  staticClass:
+                                    "custom-control-label cursor-pointer",
+                                  attrs: { for: "form-range" },
+                                },
+                                [_vm._v(" Range ")]
+                              ),
+                            ]
+                          )
+                        : _vm._e(),
                     ]),
                     _vm._v(" "),
-                    _vm.fields.date_type === "month"
-                      ? _c(
-                          "div",
-                          { staticClass: "form-group has-float-label" },
-                          [
-                            _c("input", {
-                              directives: [
-                                {
-                                  name: "model",
-                                  rawName: "v-model",
-                                  value: _vm.fields.year_month,
-                                  expression: "fields.year_month",
-                                },
-                              ],
-                              staticClass: "report_date month form-control",
-                              attrs: {
-                                type: "month",
-                                id: "month",
-                                max: _vm.attributes.yearMonth,
-                                required: "required",
-                                autocomplete: "off",
-                              },
-                              domProps: { value: _vm.fields.year_month },
-                              on: {
-                                input: function ($event) {
-                                  if ($event.target.composing) {
-                                    return
-                                  }
-                                  _vm.$set(
-                                    _vm.fields,
-                                    "year_month",
-                                    $event.target.value
-                                  )
-                                },
-                              },
-                            }),
-                            _vm._v(" "),
-                            _c("label", { attrs: { for: "month" } }, [
-                              _vm._v("Month"),
-                            ]),
-                          ]
-                        )
-                      : _vm.fields.date_type === "year"
+                    _vm.fields.date_type === "year"
                       ? _c(
                           "div",
                           {
@@ -119393,6 +119369,48 @@ var render = function () {
                             _vm._v(" "),
                             _c("label", { attrs: { for: "year" } }, [
                               _vm._v("Year"),
+                            ]),
+                          ]
+                        )
+                      : _vm.fields.date_type === "month"
+                      ? _c(
+                          "div",
+                          { staticClass: "form-group has-float-label" },
+                          [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.fields.year_month,
+                                  expression: "fields.year_month",
+                                },
+                              ],
+                              staticClass: "report_date month form-control",
+                              attrs: {
+                                type: "month",
+                                id: "month",
+                                max: _vm.attributes.yearMonth,
+                                required: "required",
+                                autocomplete: "off",
+                              },
+                              domProps: { value: _vm.fields.year_month },
+                              on: {
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(
+                                    _vm.fields,
+                                    "year_month",
+                                    $event.target.value
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c("label", { attrs: { for: "month" } }, [
+                              _vm._v("Month"),
                             ]),
                           ]
                         )
@@ -119893,6 +119911,48 @@ var render = function () {
                           ),
                         ]
                       ),
+                      _vm._v(" "),
+                      _c(
+                        "div",
+                        {
+                          staticClass: "col-sm-6",
+                          staticStyle: { width: "50%", float: "left" },
+                        },
+                        [
+                          _c(
+                            "h4",
+                            {
+                              staticStyle: {
+                                margin: "4px 10px",
+                                "font-weight": "bold",
+                                "text-align": "center",
+                                "text-transform": "capitalize",
+                              },
+                            },
+                            [_vm._v(_vm._s(_vm.reportName) + " Report ")]
+                          ),
+                          _vm._v(" "),
+                          _vm.fields.report_type === "order_details"
+                            ? _c(
+                                "h5",
+                                { staticStyle: { "text-align": "center" } },
+                                [
+                                  _vm._v("Total Order "),
+                                  _c("b", [
+                                    _vm._v(
+                                      ": " + _vm._s(_vm.getData.total_order)
+                                    ),
+                                  ]),
+                                ]
+                              )
+                            : _vm._e(),
+                        ]
+                      ),
+                      _vm._v(" "),
+                      _c("div", {
+                        staticClass: "col-sm-3",
+                        staticStyle: { width: "25%", float: "left" },
+                      }),
                     ]),
                   ]),
                   _vm._v(" "),

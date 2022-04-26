@@ -80,11 +80,11 @@
                             <div class="month_section" v-if="monthSection">
                                 <div class="form-inline mb-3 mt-10">
                                     <div class="custom-control custom-radio custom-control-inline">
-                                       <input type="radio" id="form-year" class="date_type custom-control-input" v-model="fields.date_type" value="year">
+                                       <input type="radio" id="form-year" class="date_type custom-control-input" v-model="fields.date_type" value="year" checked>
                                        <label class="custom-control-label cursor-pointer" for="form-year"> Year </label>
                                     </div>
                                     <div class="custom-control custom-radio custom-control-inline">
-                                       <input type="radio" id="form-month" class="date_type custom-control-input" v-model="fields.date_type" value="month" checked>
+                                       <input type="radio" id="form-month" class="date_type custom-control-input" v-model="fields.date_type" value="month" >
                                        <label class="custom-control-label cursor-pointer" for="form-month"> Month </label>
                                     </div>
                                     <div class="custom-control custom-radio custom-control-inline" v-if="fields.report_type != 'order_details'">

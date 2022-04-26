@@ -119201,6 +119201,7 @@ var render = function () {
                               type: "radio",
                               id: "form-year",
                               value: "year",
+                              checked: "",
                             },
                             domProps: {
                               checked: _vm._q(_vm.fields.date_type, "year"),
@@ -119245,7 +119246,6 @@ var render = function () {
                               type: "radio",
                               id: "form-month",
                               value: "month",
-                              checked: "",
                             },
                             domProps: {
                               checked: _vm._q(_vm.fields.date_type, "month"),
@@ -119932,7 +119932,8 @@ var render = function () {
                             [_vm._v(_vm._s(_vm.reportName) + " Report ")]
                           ),
                           _vm._v(" "),
-                          _vm.fields.report_type === "order_details"
+                          _vm.fields.report_type === "order_details" ||
+                          _vm.fields.report_type === "order_po_details"
                             ? _c(
                                 "h5",
                                 { staticStyle: { "text-align": "center" } },

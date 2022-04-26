@@ -269,7 +269,7 @@ class ReportBuilderController extends Controller
          ->select('a.company','a.mbm_order as order_code','a.qty as order_qty','a.gdd as order_delivery_date','a.ssn as se_name','a.br1 as stl_no','a.smv as stl_smv','a.pcd','a.yr as order_year','a.mon as order_mon','a.byr as b_name','a.cm as styleCM','a.fno as file_no',
          DB::raw('null as order_id'),DB::raw('null as br_name'),DB::raw('null as stl_id'),
          DB::raw('round((a.qty*a.smv)/60) as sah'))
-         ->join('mr_buyer as b','a.mbm_byrID','=','b.b_id')
+        //  ->join('mr_buyer as b','a.mbm_byrID','=','b.b_id')
         //  ->when(!empty($request->month) && substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3) != null, function($q) use($request){
         //         $q->where('a.mon',substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3));
         //     })

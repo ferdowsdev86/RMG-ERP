@@ -49,6 +49,11 @@ class PoBOM extends Model
 	    return $this->belongsTo('App\Models\Merch\Construction', 'mr_construction_id', 'id');
 	}
 
+    public function materialColor()
+    {
+        return $this->belongsTo('App\Models\Merch\MaterialColor', 'clr_id', 'clr_id');
+    }
+
 	  // public function order_bom_placement()
 	  // {
 	  // 	return $this->hasMany('App\Models\Merch\OrdBomPlacement', ['order_id', 'mr_cat_item_id'], ['order_id', 'item_id']);
@@ -76,5 +81,4 @@ class PoBOM extends Model
         }
         return $query->get();
     }
-
 }

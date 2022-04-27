@@ -16,16 +16,20 @@ use App\Models\Merch\PoSizeQty;
 use App\Models\Merch\ProductSize;
 use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\StyleSizeGroup;
-use DB;
+use App\Repository\Merch\PoRepository;
+use DB, Validator;
 use Illuminate\Http\Request;
 
 use Yajra\DataTables\DataTables;
 
 class POController extends Controller
 {
-    public function __construct()
+    protected $po;
+
+    public function __construct(PoRepository $po)
     {
         ini_set('zlib.output_compression', 1);
+        $this->po = $po;
     }
     /**
      * Display a listing of the resource.
@@ -455,14 +459,25 @@ class POController extends Controller
      */
     public function destroy($id)
     {
+        DB::beginTransaction();
         try {
             $purchaseOrder = PurchaseOrder::findOrFail($id);
+            // delete mr_po_size_qty in po_id
+            PoSizeQty::deletePoSizeQtyByPoId($purchaseOrder->po_id);
+            // delete mr_po_bom_costing_booking in po_id
+            PoBOM::deletePoBomCostingBookingByPoId($purchaseOrder->po_id);
+            // delete mr_po_operation_n_cost in po_id
+            MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
+            // delete mr_po_bom_other_costing in po_id
+            MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
+            // delete po
             $purchaseOrder->delete();
-            //return redirect()->back()->with('message', 'PO Deleted');
-            $this->logFileWrite("Purchase Order Deleted", $id);
+            DB::commit();
+            $this->logFileWrite("Purchase Order Deleted - ".auth()->user()->id, $id);
             toastr()->success("Purchase Order  Deleted Successfully!!");
             return back();
         } catch (\Exception $e) {
+            DB::rollback();
             $bug = $e->getMessage();
             toastr()->error($bug);
             return back();
@@ -473,6 +488,38 @@ class POController extends Controller
 
     public function process(Request $request)
     {
+        $result['type'] = 'error';
+        if(isset($request->multi_file)){
+            $validator = Validator::make($request->all(), [
+                'size_color_file' => 'required|mimes:xlsx,pdf',
+                'purchase_order_file' => 'required|mimes:xlsx,pdf',
+            ]);
+        }else{
+            $validator = Validator::make($request->all(), [
+                'size_color_file' => 'required|mimes:xlsx,pdf'
+            ]);
+        }
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $result['message'] = $message;
+            }
+            return $result;
+        }
+
+        try {
+            return $this->po->pdfProcess($request);
+        } catch (\Exception $e) {
+            $result['message'] = $e->getMessage();
+            return $result;
+        }
+
+
+
+
+
+
+
         $input = $request->all();
         $result['type'] = 'error';
         // return $input;

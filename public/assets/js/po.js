@@ -1,12 +1,20 @@
 var url = window.location.origin;
-$('#fileProcess').click(function(e) {
+
+$(document).on('keypress', function (e) {
+    var that = document.activeElement;
+    if (e.which == 13) {
+        if ($(document.activeElement).attr('type') == 'submit') {
+            return true;
+        } else {
+            e.preventDefault();
+        }
+    }
+});
+
+$('#pdfProcess').submit(function(e) {
     e.preventDefault();
-    // let formData = new FormData(this);
-    let formData = new FormData();
-    var file = $('#file')[0].files[0];
-    formData.append('file', file);
-    formData.append('b_id', $("#b_id").val());
-    $(".size-qty").val('').parent().removeClass('highlight');
+    $("#alert-section").hide();
+    let formData = new FormData(this);
     $(".app-loader").show();
     $.ajax({
         type:'POST',
@@ -17,33 +25,20 @@ $('#fileProcess').click(function(e) {
         success: (response) => {
             console.log(response)
             $(".app-loader").hide();
-            $.notify(response.message, response.type);
-            if(response.type !== 'error'){
-                var totalQty = 0;
-                $.each(response.value, function( index, value ) {
-                    value = parseInt(value.replace(/\,/g, ''), 10);
-                    $("#size-"+index).val(value);
-                    $("#size-"+index).parent().addClass('highlight');
-                    if($("#size-"+index).val()){
-                        sizeQty[index] = value;
-                    }
-                });
-                $(".size-qty").each(function(i, v) {
-                    if($(this).val() != '' )totalQty += parseFloat( $(this).val() );
-                });
-                $("#process-text").val('').focus();
-                $("#file").val('');
-                $("#totalQty").val(totalQty);
-                $("#quantity").val(totalQty);
-                $("#po_no").val(response.po);
-                // previewPOTable1();
+            if(response.type === 'success'){
+                $.notify('Successfully PO Upload', response.type);
+                location.reload();
+            }else{
+                $("#alert-message").html(response.message);
+                $("#alert-section").show();
             }
-        },
-        error: function(response){
-            console.log(response);
-
-        }
-    });
+            
+       },
+       error: function(response){
+          console.log(response);
+          
+       }
+   });
 });
 
 $(document).on('click', '.add-new', function() {
@@ -181,3 +176,20 @@ $("body").on("keyup blur", ".size-qty", function(){
     }
 
 });
+
+// 
+$(document).on('click', '.next-process, .prev-process', function(event) {
+    event.preventDefault();
+    var type = $(this).data('type');
+    var next = 'block', prev = 'block';
+    if(type === 'next'){
+        next = 'none';
+    }else{
+        prev = 'none';
+    }
+    $("#first-section").css('display', next);
+    $("#sec-section").css('display', prev);
+});
+
+
+

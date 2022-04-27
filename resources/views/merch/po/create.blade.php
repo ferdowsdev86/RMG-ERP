@@ -3,9 +3,6 @@
 @section('main-content')
 @push('css')
     <style>
-        .panel-heading {
-            border-top: 1px solid rgb(195 225 228);
-        }
         .select2 {
             width: 100% !important;
         }
@@ -32,33 +29,18 @@
         .dropdown-menu.show {
             margin-left: -25px;
         }
-
-        .fa-pencil {
-            color: #089bab;
-        }
-        .la-clipboard-list {
-            color: #fda363;
-        }
-        .la-file-invoice-dollar {
-            color: #0ed3fe;
-        }
-
-        .la-cog{
-            font-weight:900 ;
-            font-size: 20px !important;
-        }
-
-        .la-trash{
-            color: red !important;
-            font-size: 18px !important;
-        }
         .file-zone {
             padding: 6px 10px;
         }
-        .or-symbol{
-            float: right;
-            margin: 10px;
+        .order-info{
+            position: absolute; top: 10px;
         }
+        /*.upload-sec-section{
+            position: absolute;
+            top: 10px;
+            width: 100%;
+        }*/
+        
     </style>
 @endpush
 <div class="main-content">
@@ -83,7 +65,7 @@
 
         <div class="page-content">
             <div class="panel panel-success">
-                <div class="panel-body pb-2">
+                <div class="panel-body pb-2 rule-section">
                     <div class="row">
                         <div class="offset-sm-2 col-sm-8">
                             <form role="form" method="get" action="{{ url('merch/po-order')}}" class="attendanceReport" id="attendanceReportEmp">
@@ -113,216 +95,255 @@
                         </div>
                     </div>
                     @if(isset($order) && $order != null)
-                        @php
-                            $getColor = material_color_by_id();
-                            $getColor = collect($getColor)->pluck('clr_name', 'clr_id');
-                            $getCountry = country_by_id();
-                            $getCountry = collect($getCountry)->pluck('cnt_name', 'cnt_id');
-                            $getBuyer = buyer_by_id();
-                        @endphp
                         @include('merch.common.order_info')
                     @endif
                 </div>
             </div>
+            
             @if(isset($order) && $order != null)
-                <div class="">
-                    <div class="panel panel-success">
-                        <form class="form-horizontal" role="form" id="poForm">
-                            <div class="panel-heading active" role="tab" id="headingOne">
-                                <div class="row">
-                                    <div class="col pr-0">
-                                        <h5 class="panel-title"> Create PO </h5>
+                <div class="iq-accordion career-style mat-style  ">
+                    @if(in_array($order->mr_buyer_b_id, [68, 47]))
+                    <div class="iq-card iq-accordion-block accordion-active">
+                       <div class="active-mat clearfix">
+                          <div class="container-fluid">
+                             <div class="row">
+                                <div class="col-sm-12"><a class="accordion-title"><span class="header-title"> PO File Upload </span> </a></div>
+                             </div>
+                          </div>
+                       </div>
+                       <div class="accordion-details">
+                            <hr>
+                            <div class="row">
+                                <div class="offset-sm-3 col-sm-6">
+                                    
+                                    <form class="" id="pdfProcess" method="post" enctype="multipart/form-data"> 
+                                    {{ csrf_field() }} 
+                                    <input type="hidden" name="order_id" id="order_id" value="{{ $order->order_id }}">
+                                    <input type="hidden" name="b_id" id="b_id" value="{{ $order->mr_buyer_b_id }}">
+                                    <div class="process w-100 mt-3" id="process-file">
+                                        <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button> <p id="alert-message"></p></div>
+                                        @if(in_array($order->mr_buyer_b_id, [47]))
+                                        <div class="multi-process-section inline-block">
+                                            <div class="upload-first-section " id="first-section">
+                                                <div class="form-group has-required file-zone">
+                                                    <label for="file"> PO Size Color Breakdown File Upload </label> 
+                                                    <input type="file" name="size_color_file" id="file" class="">
+                                                </div>
+                                                <button type="button" class=" btn btn-outline-success btn-sm next-process" data-type="next"> &nbsp; Next <i class="las la-angle-double-right"></i> </button>
+                                            </div>
+                                            <div class="upload-sec-section " style="display: none;" id="sec-section">
+                                                <div class="form-group has-required file-zone">
+                                                    <label for="file"> Purchase Order File Upload </label> 
+                                                    <input type="file" name="purchase_order_file" id="country_file" class="">
+                                                    <input type="hidden" name="multi_file" value="1">
+                                                </div>
+                                                <button type="button" class=" btn btn-outline-success btn-sm prev-process" data-type="prev"><i class="las la-angle-double-left"></i> Previous &nbsp; </button>
+                                                &nbsp;
+                                                <button type="submit" class=" btn btn-outline-primary btn-sm "><i class="las la-recycle"></i> Process </button>
+                                            </div>
+                                        </div>    
+                                        @else
+                                        <div class="row">
+                                            <div class="col">
+                                                <div class="form-group has-required file-zone">
+                                                    <label for="file"> PO Size Color Breakdown File Upload </label> 
+                                                    <input type="file" name="size_color_file" id="file" class="">
+                                                </div>
+                                                <button type="submit" class=" btn btn-outline-primary btn-sm "><i class="las la-recycle"></i> Process </button>
+                                            </div>
+                                        </div>
+                                        @endif
                                     </div>
-                                    <div class="col pl-0">
-                                        <table class="table m-0">
-                                            <tbody>
-                                            <tr>
-                                                <th align="right" class="no-padding" style="border: 0;">
-                                                    Order Qty:
-                                                    <span style="color: maroon;" id="odr_qty_view">{{ $order->order_qty }}</span>
-                                                </th>
-                                                <th align="center" class="no-padding" style="border: 0;">
-                                                    Total PO Qty:
-                                                    <span style="color: maroon;" id="po_qty_total">{{ $totalPoQty }}</span>
-                                                </th>
-
-                                            </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <div class="col">
-                                        <a class="btn btn-xs btn-success add-new text-white pull-right" data-type="size breakdown"><i class="las la-list"></i> Size Color Breakdown</a>
-                                    </div>
-
+                                </form>
                                 </div>
                             </div>
-                            <input type="hidden" name="order_id" value="{{ $order->order_id }}">
-                            <input type="hidden" id="total-po-order" value="{{ $totalPoQty }}">
-                            <input type="hidden" id="total-order-qty" value="{{ $order->order_qty }}">
-                            {{ csrf_field() }}
-                            <div class="panel-body">
-                                <div class="row mb-3">
-                                    <div class="col pr-0">
-                                        <div class="form-group has-float-label has-required mb-0">
-                                            <input type="text" name="po_no" id="po_no" class="form-control " autocomplete="off" onClick="this.select()" value="" placeholder="Enter PO Number" autofocus required>
-                                            <label  for="po_no"> PO Number </label>
-                                        </div>
-                                    </div>
-                                    <div class="col pr-0">
-                                        <div class="form-group has-float-label has-required select-search-group">
-                                            <select name="clr_id" id="color" class="form-control" required>
-                                                <option value=""> - Select - </option>
-                                                @foreach($getColor as $k => $color)
-                                                    <option value="{{ $k }}">{{ $color }}</option>
-                                                @endforeach
-                                            </select>
-                                            <label  for="color"> Color </label>
-                                        </div>
-                                    </div>
-                                    <div class="col pr-0">
-                                        <div class="form-group has-float-label has-required select-search-group">
-                                            <select name="po_delivery_country" id="country" class="form-control" required>
-                                                <option value=""> - Select - </option>
-                                                @foreach($getCountry as $k => $country)
-                                                    <option value="{{ $k }}">{{ $country }}</option>
-                                                @endforeach
-                                            </select>
-                                            <label  for="country"> Country </label>
-                                        </div>
-                                    </div>
-                                    <div class="col pr-0">
-                                        <div class="form-group has-float-label select-search-group">
-                                            <select name="port_id" id="port" class="form-control" disabled>
-                                                <option value=""> - Select - </option>
-                                            </select>
-                                            <label  for="port"> Port </label>
-                                        </div>
-                                    </div>
-                                    <div class="col pr-0">
-                                        <div class="form-group has-float-label mb-0">
-                                            <input type="text" data-type="remarks" name="remarks" id="remarks" class="form-control" autocomplete="off" value="" placeholder="Enter remarks">
-                                            <label  for="remarks"> Remarks </label>
-                                        </div>
-                                    </div>
-
-                                    {{-- <div class="col pr-0">
-                                        <div class="form-group has-float-label has-required mb-0">
-                                            <input type="text" name="fob" id="fob" class="form-control " autocomplete="off" onClick="this.select()" value="0" placeholder="Enter FOB" required >
-                                            <label  for="fob"> FOB </label>
-                                        </div>
-                                    </div> --}}
-                                    <div class="col pr-0">
-                                        <div class="form-group has-float-label has-required mb-0">
-                                            <input type="date" name="po_ex_fty" id="exfty" class="form-control action-input" value="{{ $order->order_delivery_date??date('Y-m-d')}}" required>
-                                            <label  for="exfty"> Ex-fty </label>
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="form-group has-float-label has-required mb-0">
-                                            <input type="text" step="any" min="0" name="po_qty" id="quantity" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0" required>
-                                            <label  for="quantity">Po Quantity </label>
-                                        </div>
-                                    </div>
-                                </div>
-
-<!-- Modal -->
-<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel"> Size</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class='row'>
-                    <div class='col-sm-12 table-wrapper-scroll-y table-custom-scrollbar' id="po-list-section">
-                        <table class="table table-bordered table-hover table-fixed table-responsive" id="itemList">
-                            {{--                                                    <thead>--}}
-                            {{--                                                    @foreach($getSizeGroup as $size)--}}
-                            {{--                                                        <th width="10" style="padding: 10px 20px;">{{ $size->mr_product_pallete_name }}</th>--}}
-                            {{--                                                    @endforeach--}}
-                            {{--                                                    </thead>--}}
-                            <tbody>
-                            @foreach($getSizeGroup as $size)
-                                <tr>
-                                    <th width="10" style="padding: 10px 20px;">{{ $size->mr_product_pallete_name }}</th>
-                                    <td style="padding: 3px;">
-                                        <input type="text" step="any" min="0" name="size_group[{{ $size->id }}]" id="size-{{ $size->mr_product_pallete_name }}" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0">
-                                    </td>
-                                </tr>
-
-                            @endforeach
-                            </tbody>
-                        </table>
-                        <div class="form-group has-float-label mb-0">
-                            <input type="text" step="any" min="0" name="totalqty" id="totalQty" class="form-control action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0" readonly>
-                            <label  for="totalQty"> Total Quantity </label>
-                        </div>
+                       </div>
                     </div>
-
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" data-dismiss="modal" class="btn btn-primary">Save changes</button>
-            </div>
-        </div>
-    </div>
-</div>
-
+                    @endif
+                    <div class="iq-card iq-accordion-block @if(!in_array($order->mr_buyer_b_id, [68, 47])) accordion-active @endif">
+                       <div class="active-mat clearfix">
+                            <div class="container-fluid">
+                             
                                 <div class="row">
-                                    <div class="col size-qty-table">
-                                        <table class="table table-bordered table-hover table-head" id="size-qty-section"> 
-                                            
-                                        </table>
+                                    <div class="col pr-0">
+                                        <a class=""><span class="header-title text-black"> PO Manual Entry </span> </a>
                                     </div>
                                 </div>
+                            </div>
+                       </div>
+                       <div class="accordion-details">
+                            <hr>
+                            <form class="form-horizontal" role="form" id="poForm">
+                                
+                                <input type="hidden" name="order_id" value="{{ $order->order_id }}">
+                                <input type="hidden" id="total-po-order" value="{{ $totalPoQty }}">
+                                <input type="hidden" id="total-order-qty" value="{{ $order->order_qty }}">
+                                {{ csrf_field() }}
+                                <div class="panel-body">
+                                    <div class="row mb-3">
+                                        <div class="col pr-0">
+                                            <div class="form-group has-float-label has-required mb-0">
+                                                <input type="text" name="po_no" id="po_no" class="form-control " autocomplete="off" onClick="this.select()" value="" placeholder="Enter PO Number" autofocus required>
+                                                <label  for="po_no"> PO Number </label>
+                                            </div>
+                                        </div>
+                                        <div class="col pr-0">
+                                            <div class="form-group has-float-label has-required select-search-group">
+                                                <select name="clr_id" id="color" class="form-control" required>
+                                                    <option value=""> - Select - </option>
+                                                    @foreach($getColor as $k => $color)
+                                                        <option value="{{ $k }}">{{ $color }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <label  for="color"> Color </label>
+                                            </div>
+                                        </div>
+                                        <div class="col pr-0">
+                                            <div class="form-group has-float-label has-required select-search-group">
+                                                <select name="po_delivery_country" id="country" class="form-control" required>
+                                                    <option value=""> - Select - </option>
+                                                    @foreach($getCountry as $k => $country)
+                                                        <option value="{{ $k }}">{{ $country }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <label  for="country"> Country </label>
+                                            </div>
+                                        </div>
+                                        <div class="col pr-0">
+                                            <div class="form-group has-float-label select-search-group">
+                                                <select name="port_id" id="port" class="form-control" disabled>
+                                                    <option value=""> - Select - </option>
+                                                </select>
+                                                <label  for="port"> Port </label>
+                                            </div>
+                                        </div>
+                                        <div class="col pr-0">
+                                            <div class="form-group has-float-label mb-0">
+                                                <input type="text" data-type="remarks" name="remarks" id="remarks" class="form-control" autocomplete="off" value="" placeholder="Enter remarks">
+                                                <label  for="remarks"> Remarks </label>
+                                            </div>
+                                        </div>
 
-                                <div class="row">
-                                    <div class="col-sm-3">
-                                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal" data-toggle="tooltip" data-placement="top" title="Click To Show Respective Size" data-original-title="Click To Show Respective Size" >
-                                           <i class="fa fa-edit"></i> Manual Entry
-                                        </button>
-                                        <span class="or-symbol">/</span>
+                                        {{-- <div class="col pr-0">
+                                            <div class="form-group has-float-label has-required mb-0">
+                                                <input type="text" name="fob" id="fob" class="form-control " autocomplete="off" onClick="this.select()" value="0" placeholder="Enter FOB" required >
+                                                <label  for="fob"> FOB </label>
+                                            </div>
+                                        </div> --}}
+                                        <div class="col pr-0">
+                                            <div class="form-group has-float-label has-required mb-0">
+                                                <input type="date" name="po_ex_fty" id="exfty" class="form-control action-input" value="{{ $order->order_delivery_date??date('Y-m-d')}}" required>
+                                                <label  for="exfty"> Ex-fty </label>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="form-group has-float-label has-required mb-0">
+                                                <input type="text" step="any" min="0" name="po_qty" id="quantity" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0" required>
+                                                <label  for="quantity">Po Quantity </label>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="col-sm-5">
-                                        {{-- @if($order->mr_buyer_b_id == 68) --}}
-                                        <div class="process w-100" id="process-file">
-                                            <div class="row">
-                                                <div class="col-sm-6">
-                                                    
-                                                    <div class="form-group has-required file-zone">
-                                                        <label for="file"> File Upload </label> 
-                                                        <input type="file" name="file" id="file" class="">
-                                                        <input type="hidden" name="b_id" id="b_id" value="{{ $order->mr_buyer_b_id }}">
+
+                                    <!-- Modal -->
+                                    <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                        <div class="modal-dialog" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="exampleModalLabel"> Size</h5>
+                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                        <span aria-hidden="true">&times;</span>
+                                                    </button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <div class='row'>
+                                                        <div class='col-sm-12 table-wrapper-scroll-y table-custom-scrollbar' id="po-list-section">
+                                                            <table class="table table-bordered table-hover table-fixed table-responsive" id="itemList">
+                                                                
+                                                                <tbody>
+                                                                @foreach($getSizeGroup as $size)
+                                                                    <tr>
+                                                                        <th width="10" style="padding: 10px 20px;">{{ $size->mr_product_pallete_name }}</th>
+                                                                        <td style="padding: 3px;">
+                                                                            <input type="text" step="any" min="0" name="size_group[{{ $size->id }}]" id="size-{{ $size->mr_product_pallete_name }}" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0">
+                                                                        </td>
+                                                                    </tr>
+
+                                                                @endforeach
+                                                                </tbody>
+                                                            </table>
+                                                            <div class="form-group has-float-label mb-0">
+                                                                <input type="text" step="any" min="0" name="totalqty" id="totalQty" class="form-control action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="0" readonly>
+                                                                <label  for="totalQty"> Total Quantity </label>
+                                                            </div>
+                                                        </div>
+
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-6">
-                                                    <button type="button" class=" btn btn-primary btn-sm " id="fileProcess"><i class="las la-recycle"></i> Process</button>
-                                                    
+                                                <div class="modal-footer">
+                                                    <button type="button" data-dismiss="modal" class="btn btn-primary">Save changes</button>
                                                 </div>
                                             </div>
                                         </div>
-                                        {{-- @endif --}}
                                     </div>
-                                    <div class="col-sm-4">
 
-                                        <button type="button" class="btn btn-outline-success btn-lg text-center pull-right poBtn" onClick="savePO('manual')"><i class="fa fa-save"></i> Save</button>
-                                        &nbsp;
-                                        <button type="button" class="btn btn-outline-primary btn-lg text-center pull-right poBtn mr-3" onClick="previewPO()"><i class="fa fa-eye"></i> Preview</button>
+                                    <div class="row">
+                                        <div class="col-sm-3">
+                                            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal" data-toggle="tooltip" data-placement="top" title="Click To Show Respective Size" data-original-title="Click To Show Respective Size" >
+                                               <i class="fa fa-edit"></i> Click To Show Respective Size
+                                            </button>
+                                        </div>
+                                        <div class="col-sm-5">
+                                            <div class="form-group file-zone">
+                                                <label for="attached-file">Po Attached File </label> 
+                                                <input type="file" name="attached_file[]" id="attached-file" class="" multiple>
+                                                
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4">
+
+                                            <button type="button" class="btn btn-outline-success btn-lg text-center pull-right poBtn" onClick="savePO('manual')"><i class="fa fa-save"></i> Save</button>
+                                            &nbsp;
+                                            <button type="button" class="btn btn-outline-primary btn-lg text-center pull-right poBtn mr-3" onClick="previewPO()"><i class="fa fa-eye"></i> Preview</button>
+                                        </div>
                                     </div>
+
                                 </div>
-
-                            </div>
-                        </form>
-
+                            </form>
+                       </div>
                     </div>
-
                     
+                </div>
+                <div class="iq-card">
+                    <div class="iq-card-header mb-0">
+                        <div class="row">
+                            <div class="col">
+                                <h4 class="iq-header-title">List of PO </h4>
+                            </div>
+                            <div class="col pl-0">
+                                <table class="table m-0">
+                                    <tbody>
+                                    <tr>
+                                        <th align="right" class="no-padding" style="border: 0;">
+                                            Order Qty:
+                                            <span style="color: maroon;" id="odr_qty_view">{{ $order->order_qty }}</span>
+                                        </th>
+                                        <th align="center" class="no-padding" style="border: 0;">
+                                            Total PO Qty:
+                                            <span style="color: maroon;" id="po_qty_total">{{ $totalPoQty }}</span>
+                                        </th>
 
-                    @include('merch.common.order_po_list')
-
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="col">
+                                <a class="btn btn-sm btn-success add-new text-white pull-right" data-type="size breakdown"><i class="las la-list"></i> Size Color Breakdown</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="iq-card-body p-0">
+                        @include('merch.common.order_po_list')
+                    </div>
                 </div>
                 @include('merch.common.right-modal')
             @endif
@@ -340,8 +361,6 @@
         @if(isset($order) && $order != null)
             var sizeQty = @json($sizeValue);
         @endif
-        
-
         function savePO(savetype) {
             if(savetype =='manual' ) $(".app-loader").show();
             var curStep = $("#poForm"),
@@ -399,7 +418,7 @@
                         console.log(response);
                         if(response.type === 'success'){
                             // if(savetype =='manual' ){
-                            //  	$.notify(response.message, response.type);
+                            //      $.notify(response.message, response.type);
                             // }
                             //console.log(sizeQty)
                             // $.each(sizeQty, function(i, v) {
@@ -439,7 +458,6 @@
                 $.notify("Some field are required", 'error');
             }
         };
-        
         @if(isset($order) && $order != null)
         $.ajaxSetup({
             headers: {

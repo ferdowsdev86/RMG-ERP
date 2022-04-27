@@ -16459,6 +16459,14 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -119226,6 +119234,47 @@ var render = function () {
                   )
                 : _vm._e(),
               _vm._v(" "),
+              _vm.poSection
+                ? _c(
+                    "div",
+                    {
+                      staticClass:
+                        "form-group has-float-label select-search-group",
+                    },
+                    [
+                      _c("input", {
+                        directives: [
+                          {
+                            name: "model",
+                            rawName: "v-model",
+                            value: _vm.fields.year,
+                            expression: "fields.year",
+                          },
+                        ],
+                        staticClass: "report_date year form-control",
+                        attrs: {
+                          type: "year",
+                          id: "year",
+                          placeholder: "Enter year",
+                          required: "required",
+                          autocomplete: "off",
+                        },
+                        domProps: { value: _vm.fields.year },
+                        on: {
+                          input: function ($event) {
+                            if ($event.target.composing) {
+                              return
+                            }
+                            _vm.$set(_vm.fields, "year", $event.target.value)
+                          },
+                        },
+                      }),
+                      _vm._v(" "),
+                      _c("label", { attrs: { for: "year" } }, [_vm._v("Year")]),
+                    ]
+                  )
+                : _vm._e(),
+              _vm._v(" "),
               _vm.monthSection
                 ? _c("div", { staticClass: "month_section" }, [
                     _c("div", { staticClass: "form-inline mb-3 mt-10" }, [
@@ -119657,6 +119706,8 @@ var render = function () {
                     "div",
                     { staticClass: "column_section" },
                     [
+                      _c("hr", { staticClass: "mt-2" }),
+                      _vm._v(" "),
                       _c(
                         "v-expansion-panels",
                         [

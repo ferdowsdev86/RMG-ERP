@@ -77,6 +77,13 @@
                             </div>
                             <!-- End :: Brand Select Box -->
 
+                            <!-- Start :: PO Number Input Box -->
+                            <div class="form-group has-float-label select-search-group" v-if="poSection">
+                                <input type="year" id="year" v-model="fields.year" placeholder="Enter year" required="required" autocomplete="off" class="report_date year form-control">
+                                <label for="year">Year</label>
+                            </div>
+                            <!-- End :: PO Number Input Box -->
+
                             <div class="month_section" v-if="monthSection">
                                 <div class="form-inline mb-3 mt-10">
                                     <div class="custom-control custom-radio custom-control-inline">
@@ -132,6 +139,7 @@
                             <!-- End :: Ex Factory Date Input Box -->
 
                             <div class="column_section" v-if="columnSection">
+                                <hr class="mt-2"> 
                                 <v-expansion-panels>
                                 <v-expansion-panel>
                                     <v-expansion-panel-header>Available Column</v-expansion-panel-header>

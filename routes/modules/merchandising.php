@@ -147,6 +147,9 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('po-process-text', 'POController@process');
 	Route::get('po-size-breakdown', 'POController@sizeBreakdown');
 
+    //PO Profile
+	Route::get('po-profile/{id}', 'POController@getPoProfile');
+
 	// BOM
 	Route::get('po-bom/{id}', 'PO\BOMController@show');
 	Route::post('po-bom-ajax-store', 'PO\BOMController@ajaxStore');

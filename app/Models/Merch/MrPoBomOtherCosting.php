@@ -30,7 +30,7 @@ class MrPoBomOtherCosting extends Model
             		$row->mr_order_entry_order_id = $data->mr_order_entry_order_id;
             		$row->po_id 			= $poId;
                   $row->clr_id         = $clrId;
-         		   $row->save();              
+         		   $row->save();
             // }
       }
 

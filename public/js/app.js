@@ -16487,7 +16487,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }
       },
       fields: {
-        report_type: 'load_vs_capacity',
+        report_type: 'style_details',
         unit: [],
         year: '',
         year_month: '',
@@ -16500,42 +16500,60 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         date_type: 'year',
         columns: [{
           'sl': 1,
-          'name': 'month_year'
+          'name': 'buyer'
         }, {
           'sl': 2,
-          'name': 'reserve_planed'
+          'name': 'style'
         }, {
           'sl': 3,
-          'name': 'grand_total_qty'
+          'name': 'brand'
         }, {
           'sl': 4,
-          'name': 'total_capacity'
+          'name': 'product_type'
         }, {
           'sl': 5,
-          'name': 'total_utilised'
+          'name': 'garment_type'
         }, {
           'sl': 6,
-          'name': 'total_sah'
+          'name': 'season'
+        }, {
+          'sl': 7,
+          'name': 'smv'
+        }, {
+          'sl': 8,
+          'name': 'year'
+        }, {
+          'sl': 9,
+          'name': 'gender'
         }]
       },
       availableColumn: [{
         'sl': 1,
-        'name': 'month_year'
+        'name': 'buyer'
       }, {
         'sl': 2,
-        'name': 'reserve_planed'
+        'name': 'style'
       }, {
         'sl': 3,
-        'name': 'grand_total_qty'
+        'name': 'brand'
       }, {
         'sl': 4,
-        'name': 'total_capacity'
+        'name': 'product_type'
       }, {
         'sl': 5,
-        'name': 'total_utilised'
+        'name': 'garment_type'
       }, {
         'sl': 6,
-        'name': 'total_sah'
+        'name': 'season'
+      }, {
+        'sl': 7,
+        'name': 'smv'
+      }, {
+        'sl': 8,
+        'name': 'year'
+      }, {
+        'sl': 9,
+        'name': 'gender'
       } // {'sl':1,'name':'month_year'},
       // {'sl':2,'name':'reserve_planed'},
       // {'sl':3,'name':'grand_total_qty'},
@@ -16577,13 +16595,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       // {'sl':39,'name':'total_ship'}
       ],
       reportWiseColumn: [],
-      getType: [{
-        'key': 'Load VS Capacity',
-        'value': 'load_vs_capacity'
-      }, {
-        'key': 'Capacity Utilization',
-        'value': 'capacity_utilization'
-      }, {
+      getType: [// {'key':'Load VS Capacity','value':'load_vs_capacity'},
+      // {'key':'Capacity Utilization','value':'capacity_utilization'},
+      {
         'key': 'Style Details',
         'value': 'style_details'
       }, {

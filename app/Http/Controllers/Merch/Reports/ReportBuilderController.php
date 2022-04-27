@@ -65,6 +65,10 @@ class ReportBuilderController extends Controller
 
             }elseif ($input['report_type'] == 'order_po_details') { //Order PO Details Report
                 $data = $this->orderPODetailsReportData($request);
+            }elseif ($input['report_type'] == 'load_vs_capacity') {
+                $data = collect([]);
+            }elseif ($input['report_type'] == 'capacity_utilization') {
+                $data = collect([]);
             }
 
             if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') {

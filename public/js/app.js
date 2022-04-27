@@ -16457,6 +16457,28 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -16926,7 +16948,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     }
   },
   mounted: function mounted() {
-    this.fields.year = this.attributes.year;
+    // this.fields.year = this.attributes.year;
     this.fields.year_month = this.attributes.yearMonth; // this.fields.ex_factory_date = this.attributes.date;
 
     if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== '') {
@@ -44740,7 +44762,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-98911212]{\n    min-width: 45px;\n}\n.sidepanel[data-v-98911212]  {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-98911212] {\n    height: 28px;\n}\n.custom-control[data-v-98911212] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-98911212]{\n    border-right:1px solid #ccc;\n}\n.input-col[data-v-98911212] {\n    z-index:0;\n}\n.z-index-1[data-v-98911212]{\n    z-index:1\n}\n.z-index-2[data-v-98911212]{\n    z-index:2\n}\n.z-index-3[data-v-98911212]{\n    z-index:3\n}\n.column_section_content[data-v-98911212]{\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-98911212]{\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-98911212]{\n        min-width: 45px;\n}\n.sidepanel[data-v-98911212]  {\n        width: auto;\n        position: absolute;\n        z-index: 1;\n        height: auto;\n        top: 0;\n        left: 0;\n        display: inline-block;\n}\n.form-control[data-v-98911212] {\n        height: 28px;\n}\n.custom-control[data-v-98911212] {\n        padding-top: 4px;\n}\n.report-top-section[data-v-98911212]{\n        border-right:1px solid #ccc;\n}\n.input-col[data-v-98911212] {\n        z-index:0;\n}\n.z-index-1[data-v-98911212]{\n        z-index:1\n}\n.z-index-2[data-v-98911212]{\n        z-index:2\n}\n.z-index-3[data-v-98911212]{\n        z-index:3\n}\n.column_section_content[data-v-98911212]{\n        height: 355px;\n        overflow: auto;\n        width: auto;\n}\n.scolumn_section_content[data-v-98911212]{\n        height: 278px;\n        overflow: auto;\n        width: auto;\n}\n.v-expansion-panel-header[data-v-98911212]{\n        background: white;\nborder: 1px solid #ccc;\nwidth: 100%;\ndisplay: flex;\njustify-content: space-between;\npadding: 10px;\nmargin-bottom: 20px;\n}\n", ""]);
 
 // exports
 
@@ -119275,6 +119297,47 @@ var render = function () {
                   )
                 : _vm._e(),
               _vm._v(" "),
+              _vm.poSection
+                ? _c(
+                    "div",
+                    {
+                      staticClass:
+                        "form-group has-float-label select-search-group",
+                    },
+                    [
+                      _c("input", {
+                        directives: [
+                          {
+                            name: "model",
+                            rawName: "v-model",
+                            value: _vm.fields.year,
+                            expression: "fields.year",
+                          },
+                        ],
+                        staticClass: "report_date year form-control",
+                        attrs: {
+                          type: "year",
+                          id: "year",
+                          placeholder: "Enter year",
+                          required: "required",
+                          autocomplete: "off",
+                        },
+                        domProps: { value: _vm.fields.year },
+                        on: {
+                          input: function ($event) {
+                            if ($event.target.composing) {
+                              return
+                            }
+                            _vm.$set(_vm.fields, "year", $event.target.value)
+                          },
+                        },
+                      }),
+                      _vm._v(" "),
+                      _c("label", { attrs: { for: "year" } }, [_vm._v("Year")]),
+                    ]
+                  )
+                : _vm._e(),
+              _vm._v(" "),
               _vm.monthSection
                 ? _c("div", { staticClass: "month_section" }, [
                     _c("div", { staticClass: "form-inline mb-3 mt-10" }, [
@@ -119702,98 +119765,122 @@ var render = function () {
                 : _vm._e(),
               _vm._v(" "),
               _vm.columnSection
-                ? _c("div", { staticClass: "column_section" }, [
-                    _c("div", { staticClass: "form-group mb-2" }, [
-                      _vm._m(0),
-                      _vm._v(" "),
+                ? _c(
+                    "div",
+                    { staticClass: "column_section" },
+                    [
                       _c("hr", { staticClass: "mt-2" }),
                       _vm._v(" "),
                       _c(
-                        "div",
-                        {
-                          class:
-                            _vm.fields.report_type === "attendance"
-                              ? "scolumn_section_content"
-                              : "column_section_content",
-                          attrs: { id: "column-section" },
-                        },
-                        _vm._l(_vm.availableColumn, function (column) {
-                          return _c(
-                            "div",
-                            {
-                              key: column.sl,
-                              staticClass:
-                                "custom-control custom-checkbox custom-checkbox-color-check ",
-                            },
+                        "v-expansion-panels",
+                        [
+                          _c(
+                            "v-expansion-panel",
                             [
-                              _c("input", {
-                                directives: [
-                                  {
-                                    name: "model",
-                                    rawName: "v-model",
-                                    value: _vm.fields.columns,
-                                    expression: "fields.columns",
-                                  },
-                                ],
-                                staticClass:
-                                  "custom-control-input bg-primary sta",
-                                attrs: {
-                                  type: "checkbox",
-                                  id: "top-" + column.sl,
-                                  checked: "checked",
-                                },
-                                domProps: {
-                                  value: column,
-                                  checked: Array.isArray(_vm.fields.columns)
-                                    ? _vm._i(_vm.fields.columns, column) > -1
-                                    : _vm.fields.columns,
-                                },
-                                on: {
-                                  change: function ($event) {
-                                    var $$a = _vm.fields.columns,
-                                      $$el = $event.target,
-                                      $$c = $$el.checked ? true : false
-                                    if (Array.isArray($$a)) {
-                                      var $$v = column,
-                                        $$i = _vm._i($$a, $$v)
-                                      if ($$el.checked) {
-                                        $$i < 0 &&
-                                          _vm.$set(
-                                            _vm.fields,
-                                            "columns",
-                                            $$a.concat([$$v])
-                                          )
-                                      } else {
-                                        $$i > -1 &&
-                                          _vm.$set(
-                                            _vm.fields,
-                                            "columns",
-                                            $$a
-                                              .slice(0, $$i)
-                                              .concat($$a.slice($$i + 1))
-                                          )
-                                      }
-                                    } else {
-                                      _vm.$set(_vm.fields, "columns", $$c)
-                                    }
-                                  },
-                                },
-                              }),
+                              _c("v-expansion-panel-header", [
+                                _vm._v("Available Column"),
+                              ]),
                               _vm._v(" "),
-                              _c("label", {
-                                staticClass: "custom-control-label capitalize",
-                                attrs: { for: "top-" + column.sl },
-                                domProps: {
-                                  innerHTML: _vm._s(_vm.columnName(column)),
-                                },
-                              }),
-                            ]
-                          )
-                        }),
-                        0
+                              _c(
+                                "v-expansion-panel-content",
+                                _vm._l(_vm.availableColumn, function (column) {
+                                  return _c(
+                                    "div",
+                                    {
+                                      key: column.sl,
+                                      staticClass:
+                                        "custom-control custom-checkbox custom-checkbox-color-check pl-5",
+                                    },
+                                    [
+                                      _c("input", {
+                                        directives: [
+                                          {
+                                            name: "model",
+                                            rawName: "v-model",
+                                            value: _vm.fields.columns,
+                                            expression: "fields.columns",
+                                          },
+                                        ],
+                                        staticClass:
+                                          "custom-control-input bg-primary sta",
+                                        attrs: {
+                                          type: "checkbox",
+                                          id: "top-" + column.sl,
+                                          checked: "checked",
+                                        },
+                                        domProps: {
+                                          value: column,
+                                          checked: Array.isArray(
+                                            _vm.fields.columns
+                                          )
+                                            ? _vm._i(
+                                                _vm.fields.columns,
+                                                column
+                                              ) > -1
+                                            : _vm.fields.columns,
+                                        },
+                                        on: {
+                                          change: function ($event) {
+                                            var $$a = _vm.fields.columns,
+                                              $$el = $event.target,
+                                              $$c = $$el.checked ? true : false
+                                            if (Array.isArray($$a)) {
+                                              var $$v = column,
+                                                $$i = _vm._i($$a, $$v)
+                                              if ($$el.checked) {
+                                                $$i < 0 &&
+                                                  _vm.$set(
+                                                    _vm.fields,
+                                                    "columns",
+                                                    $$a.concat([$$v])
+                                                  )
+                                              } else {
+                                                $$i > -1 &&
+                                                  _vm.$set(
+                                                    _vm.fields,
+                                                    "columns",
+                                                    $$a
+                                                      .slice(0, $$i)
+                                                      .concat(
+                                                        $$a.slice($$i + 1)
+                                                      )
+                                                  )
+                                              }
+                                            } else {
+                                              _vm.$set(
+                                                _vm.fields,
+                                                "columns",
+                                                $$c
+                                              )
+                                            }
+                                          },
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _c("label", {
+                                        staticClass:
+                                          "custom-control-label capitalize",
+                                        attrs: { for: "top-" + column.sl },
+                                        domProps: {
+                                          innerHTML: _vm._s(
+                                            _vm.columnName(column)
+                                          ),
+                                        },
+                                      }),
+                                    ]
+                                  )
+                                }),
+                                0
+                              ),
+                            ],
+                            1
+                          ),
+                        ],
+                        1
                       ),
-                    ]),
-                  ])
+                    ],
+                    1
+                  )
                 : _vm._e(),
             ]),
           ]),
@@ -119841,16 +119928,7 @@ var render = function () {
     ),
   ])
 }
-var staticRenderFns = [
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("label", { staticClass: "m-0 fwb", attrs: { for: "" } }, [
-      _c("h5", [_vm._v("Available Column ")]),
-    ])
-  },
-]
+var staticRenderFns = []
 render._withStripped = true
 
 

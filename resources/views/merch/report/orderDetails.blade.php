@@ -197,9 +197,9 @@
                                                 <i class="fa fa-print"></i> 
                                             </button> 
                                             
-                                            <button type="button" onclick="window.location.href='{{request()->fullUrl()}}&pdf=true'" target="_blank" class="inline btn btn-danger btn-sm" title="PDF">
+                                            {{-- <button type="button" onclick="window.location.href='{{request()->fullUrl()}}&pdf=true'" target="_blank" class="inline btn btn-danger btn-sm" title="PDF">
                                               <i class="fa fa-file-pdf-o"></i> 
-                                          </button>
+                                          </button> --}}
                                             <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
                                            </button>
                                            

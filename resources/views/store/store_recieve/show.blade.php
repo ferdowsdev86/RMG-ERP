@@ -13,6 +13,9 @@
                     <a href="#"> Receive </a>
                 </li> 
                 <li class="active"> Invoice </li>
+                <li class="top-nav-btn">
+                    <button type="button" onclick="printDiv('printExcell')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Invoice" class="btn btn-xs btn-primary hidden-print" style="font-size: 14px;"><i class="las la-print"></i></button> <button type="button" onclick="printDiv('printBarcode')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Barcode" class="btn btn-xs btn-success hidden-print" style="font-size: 14px;"><i class="las la-print"></i></button>
+                </li>
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')

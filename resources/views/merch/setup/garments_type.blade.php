@@ -2,6 +2,13 @@
 @section('title', 'Garments Type')
 @section('main-content')
 <div class="main-content">
+    @php
+    if(Request()->p_type == ''){
+      $ptype = '';
+    }else{
+      $ptype = Request()->p_type;
+    }
+  @endphp
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
             <ul class="breadcrumb">
@@ -28,7 +35,7 @@
                             {{ csrf_field() }}
                             <div class="form-group has-required has-float-label select-search-group">
 
-                                {{ Form::select('prd_id', $productList, null, ['placeholder'=>'Select Product Type','id'=>'prd_type_id','class'=> 'form-control', 'required']) }}
+                                {{ Form::select('prd_id', $productList, $ptype, ['placeholder'=>'Select Product Type','id'=>'prd_type_id','class'=> 'form-control', 'required']) }}
                                 <label for="prd_type_id"> Product Type  </label>
                             </div>
                             <div class="form-group has-required has-float-label">

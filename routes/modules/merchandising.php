@@ -91,6 +91,8 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
 	Route::post('/orders-list-data','OrderController@list');
 
+    Route::get('order_copy_search', 'OrderController@orderCopySearchForm');
+	Route::post('order_copy_store', 'OrderController@orderCopy');
 	// Route::post('/order-create-n-reservation', 'OrderController@dirOrder');
 });
 // Route::get('merch/orders/mnthResCheck','Merch\OrderController@mnthResData');
@@ -98,7 +100,6 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 // Route::get('orders/mnthResCheck/{id}', 'OrderController@mnthResCheck');
 
     Route::group(['prefix' => 'merch/order','namespace' => 'Merch\Orders'], function(){
-
 	Route::get("/delete/{id}", "OrderController@orderDelete");
 
 	// BOM
@@ -236,7 +237,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('ajax_save_agent', 'AgentController@ajaxSaveAgent');
 	Route::get('agent_edit/{id}', 'AgentController@edit');
 	Route::post('agent_update', 'AgentController@update');
-	
+
 
 	//product Type
 	Route::get("product_type", "ProductTypeController@showForm");
@@ -617,7 +618,9 @@ Route::get('merch/report/production_status', "Merch\Report\productionUpdateContr
 Route::get('merch/report/order_po_details', "Merch\Report\LoadVsCapacity@orderPoDetailsReport")->middleware(['permission:Manage Report|order_po_details']);
 Route::get('merch/report/buyerwisereservation', "Merch\Report\ReservationSummaryController@buyerReservation")->middleware(['permission:Manage Report|Capacity Utilization']);
 
-
+//Reports
+Route::get('merch/reports/builder', 'Merch\Reports\ReportBuilderController@index');
+Route::get('merch/reports/builder/data', 'Merch\Reports\ReportBuilderController@report_data');
 //Query
 Route::group(['prefix' => 'merch/query/','namespace' => 'Merch\Query'], function(){
 

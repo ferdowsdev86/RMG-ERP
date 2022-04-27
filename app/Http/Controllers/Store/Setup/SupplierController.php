@@ -144,7 +144,7 @@ class SupplierController extends Controller
             $supplier->save();
 
             $this->logFileWrite("Supplier Updated", $id);
-
+            Cache::forget('store_supplier_by_id');
             $data['type'] = 'success';
             $data['message']= 'Successfully Updated';
             $data['value'] = $supplier;

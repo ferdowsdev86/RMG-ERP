@@ -322,7 +322,9 @@ class BOMController extends Controller
 			    ->whereKey('id')
 			    ->bulkup($updateBOM);
             }
-
+			$order = OrderEntry::findOrFail($input['order_id']);
+            $order->bom_status = 1;
+            $order->save();
             //log_file_write("BOM Successfully Save", $input['stl_id']);
             DB::commit();
 	        $data['type'] = 'success';

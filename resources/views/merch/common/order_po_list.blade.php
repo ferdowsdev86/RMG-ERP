@@ -1,61 +1,61 @@
 <div class="panel">
     <div class="panel-body">
-        <table class="table table-striped">
+        <table class="table table-striped table-bordered table-head">
             <thead>
             <tr>
+                <th>SL</th>
                 <th>PO</th>
                 <th>Color</th>
                 <th>Country</th>
                 <th>Port</th>
+                <th>Country Address</th>
                 <th>Quantity</th>
-                <th>Exfactory Date</th>
+                <th>Ex-factory Date</th>
                 <th>Action</th>
             </tr>
             </thead>
 
             <tbody>
-            @foreach($polist as $po)
+                @php $i = 0; @endphp
+                @if(count($polist) > 0)
+                @foreach($polist as $po)
+                    <tr>
+                        <td>{{ ++$i }}</td>
+                        <td>{{ $po->po_no }}</td>
+                        <td>
+                            {{ $getColor[$po->clr_id]??'' }}
+                        </td>
+                        <td>
+                            {{ $getCountry[$po->country_id]??'' }}
+                        </td>
+                        <td>
+                            {{ $getPort[$po->port_id]->port_name??'' }}
+                        </td>
+                        <td>{{ $po->country_address }}</td>
+                        <td>{{ $po->po_qty }}</td>
+                        <td>{{ $po->po_ex_fty }}</td>
+                        <td>
+                            <a href="{{url('merch/po/').'/'.$po->id.'/edit'}}" class="btn btn-sm btn-success text-white"  style=""  data-toggle="tooltip" data-placement="top" title="Edit PO"><i class="fa fa-pencil"></i></a>
+                            @if(auth()->user()->hasRole('Super Admin'))
+                            <a class="btn btn-sm btn-danger" data-toggle="tooltip" data-placement="top" title="Delete PO"onclick="event.preventDefault();
+                               if(confirm('Are you really want to delete?')){
+                               document.getElementById('form-delete-{{$po->id}}')
+                               .submit()
+                               }"><i class="fa fa-trash" ></i></a>
+                            <form style="display:none" id="{{'form-delete-'.$po->id}}" method="post" action="{{route('po.destroy',$po->id)}}">
+                                @csrf
+                                @method('delete')
+                            </form>
+                            @endif
+                            
+                        </td>
+                    </tr>
+                @endforeach
+                @else
                 <tr>
-                    <td>{{$po->PO}}</td>
-                    <td>{{$po->Color}}</td>
-                    <td>{{$po->Country}}</td>
-                    <td>{{$po->Port}}</td>
-                    <td>{{$po->Quantity}}</td>
-                    <td>{{$po->Exfactory_Date}}</td>
-                    <td>
-                        <center>
-                            <div class="btn-group">
-                                <a type="button" class="dropdown-toggle" data-toggle="dropdown"
-                                   aria-haspopup="true" aria-expanded="false" title="Action">
-                                    <i class="las la-cog"></i>
-                                </a>
-                                <div class="dropdown-menu">
-                                    <a href="{{url('merch/po/').'/'.$po->id.'/edit'}}"
-                                       class=" dropdown-item btn btn-xs btn-secondary" data-toggle="tooltip"
-                                       title="PO Edit">
-                                        <center>
-                                            <i class=" ace-icon fa fa-pencil bigger-120"></i>
-                                        </center>
-                                    </a>
-                                    {{-- <center>
-                                                   <span class="las la-trash" onclick="event.preventDefault();
-                                                       if(confirm('Are you really want to delete?')){
-                                                       document.getElementById('form-delete-{{$po->id}}')
-                                                       .submit()
-                                                       }"></span>
-                                    </center>
-
-                                    <form style="display:none" id="{{'form-delete-'.$po->id}}" method="post"
-                                          action="{{route('po.destroy',$po->id)}}">
-                                        @csrf
-                                        @method('delete')
-                                    </form> --}}
-                                </div>
-                            </div>
-                        </center>
-                    </td>
+                    <td colspan="8" class="text-center">No Data Found!</td>
                 </tr>
-            @endforeach
+                @endif
             </tbody>
         </table>
 

@@ -34,10 +34,6 @@
        margin-left: -25px;
    }
 
-
-   .fa-pencil {
-       color: #089bab;
-   }
    .la-clipboard-list {
        color: #fda363;
    }
@@ -114,6 +110,7 @@
 			    	$getCountry = country_by_id();
 			    	$getCountry = collect($getCountry)->pluck('cnt_name', 'cnt_id');
 			    	$getBuyer = buyer_by_id();
+			    	$getPort = port_by_id();
 			    @endphp
                 @include('merch.common.order_info')
                 @endif
@@ -192,7 +189,7 @@
                                 	{{-- <select name="port_id" id="port" class="form-control" required>
                                         <option value=""> - Select - </option>
                                     </select> --}}
-                                    {{ Form::select('port_id', $getPort, $po->port_id, ['placeholder'=>'Select Port', 'id'=>'port', 'class'=> 'form-control']) }}
+                                    {{ Form::select('port_id', $getPorts, $po->port_id, ['placeholder'=>'Select Port', 'id'=>'port', 'class'=> 'form-control']) }}
                                     <label  for="port"> Port </label>
                                 </div>
 		                	</div>

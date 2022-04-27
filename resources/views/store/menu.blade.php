@@ -61,10 +61,10 @@ $segment4 = request()->segment(4);
                 @if($user->can('Manage Issue'))
                 <li class="@if($segment2 == 'issue-pending') active @endif"><a href="{{ url('store/issue-pending') }}"><i class="las la-folder-plus"></i>Pending</a></li>
                 @endif
-                @if($user->can('Create Issue'))
+                {{-- @if($user->can('Create Issue'))
                 <li class="@if($segment2 == 'issue' && $segment3 == 'create') active @endif"><a href="{{ url('store/issue/create') }}"><i
                             class="las la-folder-plus"></i>Create</a></li>
-                @endif
+                @endif --}}
                 @if($user->can('Issue List'))
                 <li class="@if($segment2 == 'issue' && $segment3 == '') active @endif"><a
                         href="{{ url('store/issue') }}"><i class="las la-folder-plus"></i> List</a></li>

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class MaterialColor extends Model
 {
     protected $table= 'mr_material_color';
+    protected $primaryKey = 'clr_id';
     public $timestamps= false;
 
     public function attached_files()

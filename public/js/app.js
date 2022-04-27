@@ -17133,6 +17133,30 @@ __webpack_require__.r(__webpack_exports__);
         }
       }
 
+      if (this.fields.report_type === 'production_status') {
+        if (['year', 'po_no', 'ex_factory_date', 'po_quantity', 'total_cutting', 'total_sewing', 'total_wash_send', 'total_wash_receive', 'total_finishing', 'total_packing', 'total_ship'].includes(field)) {
+          this.sort.format = 'digit';
+        } else {
+          this.sort.format = 'text';
+        }
+      }
+
+      if (this.fields.report_type === 'order_details') {
+        if (['year', 'order_qty', 'pcd_date', 'ex_factory_date', 'smv', 'cm', 'wash_cm', 'total_fob', 'sah'].includes(field)) {
+          this.sort.format = 'digit';
+        } else {
+          this.sort.format = 'text';
+        }
+      }
+
+      if (this.fields.report_type === 'order_po_details') {
+        if (['year', 'order_qty', 'pcd_date', 'ex_factory_date', 'cm', 'wash_cm', 'total_fob', 'total_po'].includes(field)) {
+          this.sort.format = 'digit';
+        } else {
+          this.sort.format = 'text';
+        }
+      }
+
       if (field == this.sort.field) {
         this.sort.desc = !this.sort.desc;
       } else {

@@ -77,6 +77,13 @@
                             </div>
                             <!-- End :: Brand Select Box -->
 
+                            <!-- Start :: PO Number Input Box -->
+                            <div class="form-group has-float-label select-search-group" v-if="poSection">
+                                <input type="year" id="year" v-model="fields.year" placeholder="Enter year" required="required" autocomplete="off" class="report_date year form-control">
+                                <label for="year">Year</label>
+                            </div>
+                            <!-- End :: PO Number Input Box -->
+
                             <div class="month_section" v-if="monthSection">
                                 <div class="form-inline mb-3 mt-10">
                                     <div class="custom-control custom-radio custom-control-inline">
@@ -132,6 +139,21 @@
                             <!-- End :: Ex Factory Date Input Box -->
 
                             <div class="column_section" v-if="columnSection">
+                                <hr class="mt-2"> 
+                                <v-expansion-panels>
+                                <v-expansion-panel>
+                                    <v-expansion-panel-header>Available Column</v-expansion-panel-header>
+                                    <v-expansion-panel-content>
+                                    <div class="custom-control custom-checkbox custom-checkbox-color-check pl-5" v-for="column in availableColumn" :key="column.sl">
+                                            <input type="checkbox" v-model="fields.columns" :value="column" :id="'top-'+column.sl" checked="checked" class="custom-control-input bg-primary sta">
+                                            <label :for="'top-'+column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
+                                        </div>
+                                    </v-expansion-panel-content>
+                                </v-expansion-panel>
+                                </v-expansion-panels>
+
+                            </div>
+                            <!-- <div class="column_section" v-if="columnSection">
                                 <div class="form-group mb-2">
                                     <label for="" class="m-0 fwb"><h5>Available Column </h5></label>
                                     <hr class="mt-2">
@@ -142,7 +164,7 @@
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </div> -->
                         </div>
                          <!-- End :: Available Columns Checkbox -->
                     </div>
@@ -445,7 +467,7 @@ export default {
         },
     },
     mounted(){
-        this.fields.year = this.attributes.year;
+        // this.fields.year = this.attributes.year;
         this.fields.year_month = this.attributes.yearMonth;
         // this.fields.ex_factory_date = this.attributes.date;
         if(this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== ''){
@@ -502,5 +524,14 @@ export default {
         height: 278px;
         overflow: auto;
         width: auto;
+    }
+    .v-expansion-panel-header{
+        background: white;
+border: 1px solid #ccc;
+width: 100%;
+display: flex;
+justify-content: space-between;
+padding: 10px;
+margin-bottom: 20px;
     }
 </style>

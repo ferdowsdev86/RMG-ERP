@@ -117,6 +117,8 @@ class ReportBuilderController extends Controller
                 $unit = $input['unit'];
                 if(in_array('CEIL',$input['unit'])){
                     array_push($unit,'CEG');
+                    // $unit = [];
+                    // $unit[] = 'CEIL';
                 }
                 // dd($input['unit']);
                 $collection = collect($collection)->whereIn('unit', $unit);
@@ -153,29 +155,33 @@ class ReportBuilderController extends Controller
         //Month/Year/Date Range Search
         if(isset($input['date_type'])){
 
-            $from_date = date('Y-m-01');
-            $to_date   = date('Y-m-t');
+            $from_date = '';
+            $to_date   = '';
 
             if($input['date_type'] == 'month'){
-                $year_month = $input['year_month'] ? $input['year_month'] : date('Y-m');
-                $from_date = date('Y-m-01',strtotime($year_month));
-                $to_date   = date('Y-m-t',strtotime($year_month));
+                if($input['year_month'] != ''){
+                    $year_month = $input['year_month'];
+                    $from_date = date('Y-m-01',strtotime($year_month));
+                    $to_date   = date('Y-m-t',strtotime($year_month));
 
 
-                if(($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') && isset($input['year_month'])){
-                    $year = substr(date('Y',strtotime($year_month)),2,2);
-                    $month = date("M", strtotime($year_month));
-                    $collection = collect($collection)->where('year', $year)->where('month',$month);
+                    if(($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') && isset($input['year_month'])){
+                        $year = substr(date('Y',strtotime($year_month)),2,2);
+                        $month = date("M", strtotime($year_month));
+                        $collection = collect($collection)->where('year', $year)->where('month',$month);
+                    }
                 }
+
             }elseif ($input['date_type'] == 'year') {
+                if($input['year'] != ''){
+                    $year = $input['year'];
+                    $from_date = date('Y-01-01',strtotime($year));
+                    $to_date   = date('Y-12-31',strtotime($year));
 
-                $year = $input['year'] ? $input['year'] : date('Y');
-                $from_date = date('Y-01-01',strtotime($year));
-                $to_date   = date('Y-12-31',strtotime($year));
-
-                if(($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') && isset($input['year'])){
-                    $year = substr($year,2,2);
-                    $collection = collect($collection)->where('year', $year);
+                    if(($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') && isset($input['year'])){
+                        $year = substr($year,2,2);
+                        $collection = collect($collection)->where('year', $year);
+                    }
                 }
             }else{
                 if($input['from_date'] != '' && $input['to_date'] != ''){
@@ -184,7 +190,9 @@ class ReportBuilderController extends Controller
                 }
             }
             if($input['report_type'] == 'production_status'){
-                $collection = collect($collection)->whereBetween('del_date', [$from_date,$to_date]);
+                if($from_date != '' && $to_date != ''){
+                    $collection = collect($collection)->whereBetween('del_date', [$from_date,$to_date]);
+                }
             }
         }
 
@@ -210,6 +218,7 @@ class ReportBuilderController extends Controller
         ->join('mr_brand as g','a.mr_buyer_b_id','=','g.br_id')
         ->join('mr_garment_type as h','a.gmt_id','=','h.gmt_id')
         ->where('stl_status','=',0)
+        ->orderby('a.stl_year','desc')
         ->get();
     }
 
@@ -225,6 +234,7 @@ class ReportBuilderController extends Controller
             DB::raw('SUM(a.pack_qty) as pack_qty'),
             DB::raw('SUM(a.ship_qty) as ship_qty'))
         ->groupBy(['a.mbm_order','a.unit','a.buyer', 'a.style','a.item','a.po','a.del_date' ,'a.po_qty'])
+        ->orderBy('a.del_date','desc')
         ->get())->map(function($q){
             $q->order_no           = $q->mbm_order;
             $q->month              = date('M',strtotime($q->del_date));
@@ -344,6 +354,7 @@ class ReportBuilderController extends Controller
 		->get()->keyBy('mr_style_stl_id');
 
 		$monthlyOrder = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob,$washCost){
+            $q->unit = $q->unit == 'CEG' ? 'CEIL' : $q->unit;
 			$q->cm =  $q->cm != null? $q->cm : ($styleFob[$q->stl_id]->styleCM ?? 0);
 			$q->total_fob = $styleFob[$q->stl_id]->styleFob??0;
 			$q->orderCM = $orderFob[$q->stl_id]->orderCM??0;

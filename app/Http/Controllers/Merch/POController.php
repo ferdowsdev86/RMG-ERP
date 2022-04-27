@@ -16,20 +16,16 @@ use App\Models\Merch\PoSizeQty;
 use App\Models\Merch\ProductSize;
 use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\StyleSizeGroup;
-use App\Repository\Merch\PoRepository;
-use DB, Validator;
+use DB;
 use Illuminate\Http\Request;
 
 use Yajra\DataTables\DataTables;
 
 class POController extends Controller
 {
-    protected $po;
-
-    public function __construct(PoRepository $po)
+    public function __construct()
     {
         ini_set('zlib.output_compression', 1);
-        $this->po = $po;
     }
     /**
      * Display a listing of the resource.
@@ -459,25 +455,14 @@ class POController extends Controller
      */
     public function destroy($id)
     {
-        DB::beginTransaction();
         try {
             $purchaseOrder = PurchaseOrder::findOrFail($id);
-            // delete mr_po_size_qty in po_id
-            PoSizeQty::deletePoSizeQtyByPoId($purchaseOrder->po_id);
-            // delete mr_po_bom_costing_booking in po_id
-            PoBOM::deletePoBomCostingBookingByPoId($purchaseOrder->po_id);
-            // delete mr_po_operation_n_cost in po_id
-            MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
-            // delete mr_po_bom_other_costing in po_id
-            MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
-            // delete po
             $purchaseOrder->delete();
-            DB::commit();
-            $this->logFileWrite("Purchase Order Deleted - ".auth()->user()->id, $id);
+            //return redirect()->back()->with('message', 'PO Deleted');
+            $this->logFileWrite("Purchase Order Deleted", $id);
             toastr()->success("Purchase Order  Deleted Successfully!!");
             return back();
         } catch (\Exception $e) {
-            DB::rollback();
             $bug = $e->getMessage();
             toastr()->error($bug);
             return back();
@@ -488,27 +473,104 @@ class POController extends Controller
 
     public function process(Request $request)
     {
+        $input = $request->all();
         $result['type'] = 'error';
-        if(isset($request->multi_file)){
-            $validator = Validator::make($request->all(), [
-                'size_color_file' => 'required|mimes:xlsx,pdf',
-                'purchase_order_file' => 'required|mimes:xlsx,pdf',
-            ]);
-        }else{
-            $validator = Validator::make($request->all(), [
-                'size_color_file' => 'required|mimes:xlsx,pdf'
-            ]);
-        }
-
-        if($validator->fails()){
-            foreach ($validator->errors()->all() as $message){
-                $result['message'] = $message;
-            }
-            return $result;
-        }
-
+        // return $input;
         try {
-            return $this->po->pdfProcess($request);
+            if ($request->file('file')) {
+                $parser = new \Smalot\PdfParser\Parser();
+                $pdf    = $parser->parseFile($request->file('file'));
+
+                $data = [];
+                $pages  = $pdf->getPages();
+                $flag = 0;
+                foreach ($pages as $page) {
+                    if (strpos($page->getText(), 'Comp Sizes Comp Qty') !== false) {
+                        $variable = $page->getText();
+                        $b = explode('size level', $variable);
+                        $d = $b[1];
+                        if (strpos($d, 'This Purchase Order') !== false) {
+                            $l = substr($d, 0, strpos($d, "This Purchase Order"));
+                        } else {
+                            $l = $d;
+                        }
+                        if ($l != ' ') {
+                            $dataReplace = preg_replace('~-{2,}~', '--', $l);
+                            $dataExlode = explode('--', $dataReplace);
+                            $dataFilter = array_filter(array_map('trim', $dataExlode));
+                            if ($flag == 0) {
+                                $flag = 1;
+                                $firstIndex = explode(' ', $dataFilter[0]);
+                                $dataFilter[0] = end($firstIndex);
+                                if (count($dataFilter) > 4) {
+                                    $newArray = [];
+                                    $firstReInd = $this->replaceVal(count($dataFilter), 5, 1);
+                                    $otherReInd = $firstReInd * 2;
+                                    for ($i = 0; $i < count($dataFilter); $i++) {
+                                        if ($i == $firstReInd) {
+                                            $firstExlop = explode(' ', $dataFilter[$i]);
+                                            if (count($firstExlop) > 0) {
+                                                $newArray[] = ($firstExlop[0]);
+                                                array_shift($firstExlop);
+                                                $newArray[] = implode(' ', $firstExlop);
+                                            } else {
+                                                $newArray[] = $dataFilter[$i];
+                                            }
+                                        } elseif ($i == $otherReInd) {
+                                            $otherReInd = $otherReInd + $firstReInd;
+                                            $otherExlop = explode(' ', $dataFilter[$i]);
+                                            if (count($otherExlop) > 0) {
+                                                $lastIn = end($otherExlop);
+                                                array_pop($otherExlop);
+                                                $newArray[] = implode(' ', $otherExlop);
+                                                $newArray[] = $lastIn;
+                                            } else {
+                                                $newArray[] = $dataFilter[$i];
+                                            }
+                                        } else {
+                                            $newArray[] = $dataFilter[$i];
+                                        }
+                                    }
+
+                                    $dataFilter = array_filter($newArray);
+                                }
+                                $fidata = $dataFilter;
+                            } else {
+                                $fidata = $dataFilter;
+                            }
+                            $datasi = preg_replace('/-+/', '', $fidata);
+                            $datarspace = array_map('rtrim', $datasi);
+                            $data[] = preg_replace('/\s\s+/', 'x', $datarspace);
+                        }
+                    }
+                }
+                $data = array_filter($data); // remove empty array
+                // return $data;
+                $result = [];
+                foreach ($data as $key => $value) {
+                    $arrayDivision = count($value) / 4;
+                    $arraySeperate = array_chunk($value, $arrayDivision);
+                    $arrayCombine = array_combine($arraySeperate[1], $arraySeperate[2]);
+                    $result = array_replace_recursive($result, $arrayCombine);
+                }
+                // return $result;
+                $result['value'] = $result;
+            } else {
+                $data = $input['pdf_data'];
+                $checkSpace = str_replace(' ', 'x', $data);
+                $checkNewLine = trim(preg_replace('/\s\s+/', '-', $checkSpace));
+                $checkCharacterRemove = preg_replace('~-{2,}~', '-', $checkNewLine);
+                $checkCharacterRemove = str_replace(array("\n", "\r"), '-', $checkCharacterRemove);
+
+                $textExplode = array_filter(explode('-', $checkCharacterRemove));
+                $arrayDivision = count($textExplode) / 2;
+                $arraySeperate = array_chunk($textExplode, $arrayDivision);
+                $arrayCombine = array_combine($arraySeperate[0], $arraySeperate[1]);
+                $result['value'] = $arrayCombine;
+            }
+
+            $result['type'] = 'success';
+            return $result;
         } catch (\Exception $e) {
             $result['message'] = $e->getMessage();
             return $result;

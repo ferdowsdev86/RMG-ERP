@@ -55,6 +55,11 @@ class PoRepository implements PoInterface
         $summery = [];
         $summery['order_id'] = $input['order_id'];
         $dataFormat['type'] = 'error';
+        if(strpos($pages[0]->getText(), 'Purchase Order #') !== false){
+            $reError['type'] = 'error';
+            $reError['message'] = 'This layout is under construction, please PO Save Manual!';
+            return $reError;
+        }
         // basic info
         $getPoExplode = explode('PO NUMBER ', $pages[0]->getText());
         $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "COMPANY CODE"));

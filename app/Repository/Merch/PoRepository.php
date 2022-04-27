@@ -73,7 +73,7 @@ class PoRepository implements PoInterface
         $getStyleColor = explode('-', $styleColor[0][0]);
         $summery['style_no'] = $getStyleColor[0];
         $summery['color_code'] = $getStyleColor[1];
-        
+
         $colorId = $getColor[$getStyleColor[1]]??'';
         if($colorId == ''){
             $colorId = $this->insertColor($getStyleColor[1]);
@@ -508,9 +508,10 @@ class PoRepository implements PoInterface
         return $country->cnt_id;
     }
 
-    public function insertColor($name, $code)
+    public function insertColor($name)
     {
-        $id = MaterialColor::create(['clr_name', $name])->clr_id;
+
+        $id = MaterialColor::create(['clr_name'=>$name])->clr_id;
         if (Cache::has('material_color_by_id')){
             Cache::forget('material_color_by_id');
         }

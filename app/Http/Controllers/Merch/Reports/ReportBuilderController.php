@@ -89,6 +89,8 @@ class ReportBuilderController extends Controller
                 $result['total_order'] = collect($getData)->sum('order_qty');
             }
 
+            // dd(count($result['total_order']));
+
             $urldata = http_build_query($input) . "\n";
             $input ['columns']  = collect($input['columns'])->sortBy('sl');
             $result['data']     = $getData;
@@ -112,7 +114,12 @@ class ReportBuilderController extends Controller
         //Unit Search
         if(isset($input['unit']) && count($input['unit']) > 0){
             if($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details'){
-                $collection = collect($collection)->whereIn('unit', $input['unit']);
+                $unit = $input['unit'];
+                if(in_array('CEIL',$input['unit'])){
+                    array_push($unit,'CEG');
+                }
+                // dd($input['unit']);
+                $collection = collect($collection)->whereIn('unit', $unit);
             }
         }
         //Buyer Search
@@ -291,9 +298,9 @@ class ReportBuilderController extends Controller
 
 
 
-		$MonthlyOracleOrders=DB::table('mbm_orders as a')
+		$MonthlyOracleOrders=DB::table('mbm_order_fileupload as a')
          ->select('a.company as unit','a.mbm_order as order_no','a.qty as order_qty','a.gdd as ex_factory_date',
-         'a.ssn as season','a.br1 as style','a.smv as smv','a.pcd as pcd_date','a.yr as year','a.mon as month',
+         DB::raw('null as season'),'a.br1 as style','a.smv',DB::raw('null as pcd_date'),'a.yr as year','a.mon as month',
          'a.byr as buyer','a.cm as cm','a.fno as file_no',
          DB::raw('null as order_id'),DB::raw('null as brand'),DB::raw('null as stl_id'),
          DB::raw('round((a.qty*a.smv)/60) as sah'))
@@ -399,17 +406,17 @@ class ReportBuilderController extends Controller
         $MonthlyOracleOrders = collect([]);
 
         if(!isset($request->brand)){
-            $MonthlyOracleOrders = DB::table('mbm_orders as a')
+            $MonthlyOracleOrders = DB::table('mbm_order_fileupload as a')
                 ->select(
                     'a.company as unit',
                     'a.mbm_order as order_no',
                     'a.qty as order_qty',
                     'a.gdd as ex_factory_date',
-                    'a.ssn as season',
+                    DB::raw('null as season'),
                     'a.br1 as style',
                     'a.br2 as style_ref_2',
-                    'a.smv as smv',
-                    'a.pcd as pcd_date',
+                    'a.smv',
+                    DB::raw('null as pcd_date'),
                     'a.yr as year',
                     'a.mon as month',
                     'a.byr as buyer',

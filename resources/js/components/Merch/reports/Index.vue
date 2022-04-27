@@ -338,9 +338,6 @@ export default {
             this.styleSection = false;
             this.brandSection = false;
             this.exFactoryDateSection = false;
-            this.fields.unit =  [];
-            this.fields.buyer = [];
-            this.fields.brand = [];
             if(type === 'load_vs_capacity'){
                 this.yearSection = true;
                 this.fields.columns =[

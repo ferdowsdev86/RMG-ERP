@@ -40,6 +40,8 @@
 			                <th>Bank Amount</th>
 			                <th>Net Payable</th>
 			                <th style=" font-weight: bold; font-size:13px;">Account No.</th>
+			                <th style="">Routing Number</th>
+			                <th style="">Pay type</th>
                             <th>Last Bonus</th>
                             <th>Last Bonus Effect</th>
 		                </tr>
@@ -105,6 +107,8 @@
 			                <th>Bank Amount</th>
 			                <th>Net Payable</th>
 			                <th style=" font-weight: bold; font-size:13px;">Account No.</th>
+			                <th style="">Routing Number</th>
+			                <th style="">Pay type</th>
                             <th>Last Bonus</th>
                             <th>Last Bonus Effect</th>
 		                </tr>
@@ -144,6 +148,17 @@
                                     @if($employee->bank_payable > 0)
                                     {{ $employee->bank_no }}
                                     @endif
+                                </td>
+                                <td>
+                                    @if($employee->bank_payable > 0)
+	                                    @php
+	                                    	$branchCode = substr($employee->bank_no,0,3);
+	                                    @endphp
+	                                    {{ $routing[$branchCode]->routing_no??'' }}
+                                    @endif
+                                </td>
+                                <td>
+                                	{{ ($employee->bank_name == '' && $employee->bank_payable == 0)?'cash':$employee->bank_name }}
                                 </td>
                                 <td> @if($employee->override== 1) {{$employee->net_payable }} 
                                 @endif</td>

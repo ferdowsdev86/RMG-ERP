@@ -70,7 +70,7 @@ class PoBOM extends Model
 			->get();
     }
 
-    
+
 
     public static function getPoWiseItem($poId, $selectedField)
     {
@@ -81,4 +81,12 @@ class PoBOM extends Model
         }
         return $query->get();
     }
+
+    public static function deletePoBomCostingBookingByPoId($poId)
+    {
+    	return DB::table('mr_po_bom_costing_booking')
+        ->where('po_id', $poId)
+        ->delete();
+    }
+
 }

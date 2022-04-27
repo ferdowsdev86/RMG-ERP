@@ -1,15 +1,16 @@
 <?php
 namespace App\Http\Controllers\Merch\Reports;
 
-use App\Exports\Hr\SalarySheetExport;
-use App\Http\Controllers\Controller;
-use App\Models\Hr\Benefits;
-use App\Repository\Hr\EmployeeRepository;
-use App\Repository\Hr\SalaryRepository;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
-use DB, Excel, DateInterval, DatePeriod;
+use App\Models\Hr\Benefits;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Exports\Hr\SalarySheetExport;
+use App\Repository\Hr\SalaryRepository;
+use DB, Excel, DateInterval, DatePeriod;
+use App\Repository\Hr\EmployeeRepository;
+use App\Exports\Merch\ReportBuilderExport;
 
 class ReportBuilderController extends Controller
 {
@@ -90,7 +91,9 @@ class ReportBuilderController extends Controller
             $result['input']    = $input;
             $result['url_data'] = url("/merch/reports/builder?$urldata&export=excel");
             if(isset($input['export']) && $input['export'] == 'excel'){
-                //
+                $filename = str_replace(' ','-',ucwords(str_replace('_',' ',$input['report_type'])).' Report');
+                $filename .= '.xlsx';
+                return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
             }
         }catch (\Exception $e) {
             $result['type'] = 'error';

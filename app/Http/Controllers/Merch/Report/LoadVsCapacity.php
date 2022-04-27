@@ -227,7 +227,7 @@ class LoadVsCapacity extends Controller
             })
 		->where('a.yr','=',substr($request->year,2,2))
 		->where('a.company','=',$request->unit)
-		->where('a.mbm_order', 'Y0269C')
+		// ->where('a.mbm_order', 'Y0269C')
 		->get();
 
 		$mbmPoList= DB::table('order_po_infos')

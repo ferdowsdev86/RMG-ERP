@@ -40,6 +40,11 @@
 
                                     <a :href="urldata" target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download"><i class="fa fa-file-excel-o"></i></a>
                                 </div>
+                                <div class="col-sm-6" style="width: 50%; float:left">
+                                    <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize">{{ reportName }} Report </h4>
+                                    <h5 v-if="fields.report_type === 'order_details' || fields.report_type === 'order_po_details'" style="text-align: center;">Total Order <b>: {{ getData.total_order }}</b></h5>
+                                </div>
+                                <div class="col-sm-3" style="width: 25%; float:left"></div>
                             </div>
                         </div>
 
@@ -142,6 +147,10 @@ export default {
             } catch (error) {
                 console.log(error)
             }
+        },
+        reportName()
+        {
+            return this.fields.report_type.replace(/(?:_)/g, ' ');
         }
     },
 
@@ -190,21 +199,43 @@ export default {
             return text.name.replace(/(?:_)/g, ' ');
         },
         sortBy: function (field){
-            if(this.fields.report_type === 'style_details'){
-                $('.app-loader').show();
-                if(['year', 'smv'].includes(field)){
-                    this.sort.format = 'digit';
-                }else{
-                    this.sort.format = 'text';
-                }
 
+                $('.app-loader').show();
+                if(this.fields.report_type === 'style_details'){
+                    if(['year', 'smv'].includes(field)){
+                        this.sort.format = 'digit';
+                    }else{
+                        this.sort.format = 'text';
+                    }
+                }
+                if(this.fields.report_type === 'production_status'){
+                    if(['year', 'po_no','ex_factory_date','po_quantity','total_cutting','total_sewing','total_wash_send','total_wash_receive','total_finishing','total_packing','total_ship'].includes(field)){
+                        this.sort.format = 'digit';
+                    }else{
+                        this.sort.format = 'text';
+                    }
+                }
+                if(this.fields.report_type === 'order_details'){
+                    if(['year', 'order_qty','pcd_date','ex_factory_date','smv','cm','wash_cm','total_fob','sah'].includes(field)){
+                        this.sort.format = 'digit';
+                    }else{
+                        this.sort.format = 'text';
+                    }
+                }
+                if(this.fields.report_type === 'order_po_details'){
+                    if(['year', 'order_qty','pcd_date','ex_factory_date','cm','wash_cm','total_fob','total_po'].includes(field)){
+                        this.sort.format = 'digit';
+                    }else{
+                        this.sort.format = 'text';
+                    }
+                }
                 if(field == this.sort.field){
                     this.sort.desc = !this.sort.desc
                 }else{
                     this.sort.field = field;
                     this.sort.desc = true;
                 }
-            }
+
         },
         onScroll: function (event){
             // let content = event.target;

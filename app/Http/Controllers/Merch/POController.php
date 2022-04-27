@@ -159,13 +159,15 @@ class POController extends Controller
                 <center>
                 <i class=\"las la-file-invoice-dollar\"></i>
                 </center>
-                </a>
-                <a href='" . url("merch/po-profile/$data->po_id") . "' class=\"dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"View PO\">
-                <center>
-                <i class=\"las la-eye icon-action\"></i>
-                </center>
-                </a>
-                </div>
+                </a>";
+                if(auth()->user()->hasRole('Super Admin')){
+                    $action_buttons .= "<a href='" . url("merch/po-profile/$data->po_id") . "' class=\"dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"View PO\">
+                    <center>
+                    <i class=\"las la-eye icon-action\"></i>
+                    </center>
+                    </a>";
+                }
+                $action_buttons .= "</div>
                 </div>
                 </center>";
 
@@ -201,10 +203,10 @@ class POController extends Controller
                 $getSizeGroup= ProductSize::getProductSizeGroupIdWiseInfo($sizeGroup);
             }
             $sizeValue = collect($getSizeGroup)->pluck('value','mr_product_pallete_name');
-            
+
             $polist = PurchaseOrder::getPOListOrderIdWise($input['order_id'], ['po_id as id', 'po_no', 'po_qty', 'po_ex_fty', 'clr_id', 'po_delivery_country as country_id', 'port_id', 'mr_order_entry_order_id as order_id', 'country_address'], 'desc');
             $totalPoQty = collect($polist)->sum('po_qty')??0;
-            
+
             $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
             $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
             $getBuyer = buyer_by_id();
@@ -224,7 +226,7 @@ class POController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
-    { 
+    {
         // dd($request->all());
         $input = $request->all();
         $data['type'] = 'error';
@@ -442,7 +444,7 @@ class POController extends Controller
         DB::beginTransaction();
         try {
             $purchaseOrder = PurchaseOrder::findOrFail($id);
-            // delete mr_po_size_qty in po_id 
+            // delete mr_po_size_qty in po_id
             PoSizeQty::deletePoSizeQtyByPoId($purchaseOrder->po_id);
             // delete mr_po_bom_costing_booking in po_id
             PoBOM::deletePoBomCostingBookingByPoId($purchaseOrder->po_id);
@@ -477,14 +479,14 @@ class POController extends Controller
                 'size_color_file' => 'required|mimes:xlsx,pdf'
             ]);
         }
-        
+
         if($validator->fails()){
             foreach ($validator->errors()->all() as $message){
                 $result['message'] = $message;
             }
             return $result;
         }
-        
+
         try {
             return $this->po->pdfProcess($request);
         } catch (\Exception $e) {
@@ -657,5 +659,5 @@ class POController extends Controller
             return 'error';
         }
     }
-}    
+}
 

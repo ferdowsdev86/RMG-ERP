@@ -17760,6 +17760,12 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StoreIssueCreate",
   data: function data() {
@@ -17771,37 +17777,29 @@ __webpack_require__.r(__webpack_exports__);
         sub_total: 0
       },
       items: [],
-      // items: [{
-      //     item_name: '',
-      //     item_id: '',
-      //     description: '',
-      //     rack_id: "",
-      //     uom_id: "",
-      //     stock_qty:"",
-      //     qty:"0",
-      //     price:"0",
-      //     value:"0"
-      // }],
       getItems: [],
       selectedKey: ''
     };
   },
   props: ['attributes'],
-  computed: {
-    filteredOptions: function filteredOptions() {
-      return [{
-        data: this.getSupplier.filter(function (option) {
-          return option.sup_name.toLowerCase();
-        })
-      }];
-    },
-    filteredOptionsItem: function filteredOptionsItem() {
-      return [{
-        data: this.getItems.filter(function (option) {
-          return option.item_name.toLowerCase();
-        })
-      }];
-    }
+  computed: {// filteredOptions() {
+    //   return [
+    //     { 
+    //       data: this.getSupplier.filter(option => {
+    //         return option.sup_name.toLowerCase();
+    //       })
+    //     }
+    //   ];
+    // },
+    // filteredOptionsItem() {
+    //   return [
+    //     { 
+    //       data: this.getItems.filter(option => {
+    //         return option.item_name.toLowerCase();
+    //       })
+    //     }
+    //   ];
+    // }
   },
   methods: {
     onInputChange: function onInputChange(text) {
@@ -17870,7 +17868,40 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       var price = items[k].price;
-      items[k].value = price * qty;
+      var qtyPrice = items[k].qty_price;
+      var value = 0,
+          reqQty = qty;
+      var qty_seg = [];
+      $.each(qtyPrice, function (index, val) {
+        if (reqQty > 0) {
+          var qtyData = [];
+          price = val.price;
+
+          if (val.remaining_qty >= reqQty) {
+            qtyData = {
+              'id': val.id,
+              'qty': reqQty,
+              'price': val.price
+            };
+            value += val.price * reqQty;
+            reqQty = 0;
+          } else if (val.remaining_qty > 0) {
+            value += val.price * val.remaining_qty;
+            reqQty -= val.remaining_qty;
+            qtyData = {
+              'id': val.id,
+              'qty': val.remaining_qty,
+              'price': val.price
+            };
+          }
+
+          qty_seg.push(qtyData);
+        }
+      });
+      items[k].qty_seg = qty_seg;
+      items[k].price = price; // items[k].value = price * qty;
+
+      items[k].value = value;
       this.calculateTotal();
     },
     calculateTotal: function calculateTotal() {
@@ -20227,6 +20258,7 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+!(function webpackMissingModule() { var e = new Error("Cannot find module '@johmun/vue-tags-input'"); e.code = 'MODULE_NOT_FOUND'; throw e; }());
 //
 //
 //
@@ -20568,6 +20600,17 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Item",
   data: function data() {
@@ -20578,6 +20621,7 @@ __webpack_require__.r(__webpack_exports__);
       filterDescriptionInput: '',
       dialogDelete: false,
       dialog: false,
+      tags: [],
       fields: {
         name: "",
         sub_category: "",
@@ -20640,6 +20684,9 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   props: ['sub_category', 'item'],
+  components: {
+    VueTagsInput: !(function webpackMissingModule() { var e = new Error("Cannot find module '@johmun/vue-tags-input'"); e.code = 'MODULE_NOT_FOUND'; throw e; }())
+  },
   mounted: function mounted() {// console.log(this.bank);
     // this.$refs.searchbar.$v-text-field.focus();
   },
@@ -20775,6 +20822,9 @@ __webpack_require__.r(__webpack_exports__);
       } catch (e) {
         console.log(e);
       }
+    },
+    updateOnSpace: function updateOnSpace(tags) {
+      this.$refs[tags].onEnterDown();
     }
   }
 });
@@ -121390,34 +121440,24 @@ var render = function () {
                         }),
                       ]),
                       _vm._v(" "),
-                      _c("td", [
-                        _c("input", {
-                          directives: [
-                            {
-                              name: "model",
-                              rawName: "v-model",
-                              value: item.price,
-                              expression: "item.price",
-                            },
-                          ],
-                          staticClass: "form-control",
-                          attrs: { type: "number" },
-                          domProps: { value: item.price },
-                          on: {
-                            input: [
-                              function ($event) {
-                                if ($event.target.composing) {
-                                  return
-                                }
-                                _vm.$set(item, "price", $event.target.value)
-                              },
-                              function ($event) {
-                                return _vm.calculateValue(k)
-                              },
-                            ],
-                          },
+                      _c(
+                        "td",
+                        _vm._l(item.qty_seg, function (seq, k) {
+                          return _c("span", [
+                            _vm._v(
+                              "\n                                    " +
+                                _vm._s(seq.price) +
+                                " * " +
+                                _vm._s(seq.qty) +
+                                " "
+                            ),
+                            item.qty_seg.length - 1 !== k
+                              ? _c("span", [_c("br")])
+                              : _vm._e(),
+                          ])
                         }),
-                      ]),
+                        0
+                      ),
                       _vm._v(" "),
                       _c("td", [
                         _c("input", {
@@ -121595,7 +121635,7 @@ var staticRenderFns = [
         ]),
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align", attrs: { width: "80" } }, [
-          _vm._v("Price"),
+          _vm._v("Price*Qty"),
         ]),
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align", attrs: { width: "80" } }, [
@@ -126032,40 +126072,32 @@ var render = function () {
                 _vm._v(" "),
                 _c(
                   "div",
-                  { staticClass: "form-group has-required has-float-label" },
+                  { staticClass: "form-group has-float-label" },
                   [
-                    _c("input", {
-                      directives: [
-                        {
-                          name: "model",
-                          rawName: "v-model",
-                          value: _vm.fields.item_code,
-                          expression: "fields.item_code",
-                        },
-                      ],
-                      staticClass: "form-control",
+                    _c("vue-tags-input", {
                       attrs: {
-                        type: "text",
-                        id: "item_code",
-                        placeholder: "Enter Item Code",
-                        autocomplete: "off",
-                        required: "",
+                        tags: _vm.tags,
+                        placeholder: "Add Alternative Name",
                       },
-                      domProps: { value: _vm.fields.item_code },
                       on: {
-                        input: function ($event) {
-                          if ($event.target.composing) {
-                            return
-                          }
-                          _vm.$set(_vm.fields, "item_code", $event.target.value)
+                        "tags-changed": function (newTags) {
+                          return (_vm.tags = newTags)
                         },
+                      },
+                      model: {
+                        value: _vm.fields.alternative_name,
+                        callback: function ($$v) {
+                          _vm.$set(_vm.fields, "alternative_name", $$v)
+                        },
+                        expression: "fields.alternative_name",
                       },
                     }),
                     _vm._v(" "),
-                    _c("label", { attrs: { for: "item_code" } }, [
-                      _vm._v(" Item Code "),
+                    _c("label", { attrs: { for: "alternative-name" } }, [
+                      _vm._v("Alternative Name (Multiple) "),
                     ]),
-                  ]
+                  ],
+                  1
                 ),
                 _vm._v(" "),
                 _c("div", { staticClass: "form-group has-float-label" }, [
@@ -126100,21 +126132,21 @@ var render = function () {
                     _vm._v(" Description "),
                   ]),
                 ]),
+                _vm._v(" "),
+                _c("div", { staticClass: "form-group" }, [
+                  _c(
+                    "button",
+                    {
+                      staticClass: "btn btn-outline-success pull-right",
+                      on: { click: _vm.save },
+                    },
+                    [
+                      _c("i", { staticClass: "fa fa-save" }),
+                      _vm._v(" Save\n                            "),
+                    ]
+                  ),
+                ]),
               ]),
-            ]),
-            _vm._v(" "),
-            _c("div", { staticClass: "form-group" }, [
-              _c(
-                "button",
-                {
-                  staticClass: "btn btn-outline-success",
-                  on: { click: _vm.save },
-                },
-                [
-                  _c("i", { staticClass: "fa fa-save" }),
-                  _vm._v(" Save\n                        "),
-                ]
-              ),
             ]),
           ]),
         ]),
@@ -203259,8 +203291,8 @@ Vue.component('store-barcode', __webpack_require__(/*! ./../components/Store/Bar
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\xampp\htdocs\Fuad\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\Fuad\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

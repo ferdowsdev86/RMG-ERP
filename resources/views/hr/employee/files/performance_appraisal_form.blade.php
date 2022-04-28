@@ -243,6 +243,10 @@
             if(isset($department[$emp->as_department_id])){
             $dept = $department[$emp->as_department_id]['hr_department_name'];
             }
+            $sec = '';
+            if(isset($section[$emp->as_section_id])){
+            $sec = $section[$emp->as_section_id]['hr_section_name'];
+            }
             if(isset($emp_type[$emp->as_emp_type_id])){
             $employee_type = $emp_type[$emp->as_emp_type_id]['hr_emp_type_name'];
             }
@@ -322,7 +326,7 @@
                         </tr>
                         <tr>
                             <td class="text-left">
-                                <p style="width: 45%; float:left">Designition</p>
+                                <p style="width: 45%; float:left">Designation</p>
                                 <span class="fbb-500">
                                     : {{$des['en']}}
                                 </span>
@@ -337,6 +341,21 @@
                         </tr>
                         <tr>
                             <td class="text-left">
+                                <p style="width: 45%; float:left">Department</p>
+                                <span class="fbb-500">
+                                    : {{$dept}}
+                                </span>
+                            </td>
+                            <td class="text-left">
+                                <p style="width: 45%; float:left">Employee Name</p>
+                                <span class="fbb-500">
+                                    : {{$emp->as_name}}
+                                </span>
+                            </td>
+
+                        </tr>
+                        <tr>
+                            <td class="text-left">
                                 <p style="width: 45%; float:left">Last
                                     Organization</p>
                                 <span class="fbb-500">
@@ -344,9 +363,9 @@
                                 </span>
                             </td>
                             <td class="text-left">
-                                <p style="width: 45%; float:left">Employee Name</p>
+                                <p style="width: 45%; float:left">Section</p>
                                 <span class="fbb-500">
-                                    : {{$emp->as_name}}
+                                    : {{$sec}}
                                 </span>
                             </td>
 
@@ -384,11 +403,11 @@
                             <td class="text-left">
                                 <p style="width: 45%; float:left">Academic Qualification</p>
                                 <span class="fbb-500">
-                                    : {{$des['en']}}
+                                    : 
                                 </span>
                             </td>
                             <td class="text-left">
-                                <p style="width: 45%; float:left">Last Increament Details </p>
+                                <p style="width: 45%; float:left">Last Increment Details </p>
                                 <span class="fbb-500">
                                     @if (isset($increment_details))
                                     : {{$increment_details->increment_amount}} (effective from {{date('d-m-Y',
@@ -416,7 +435,7 @@
                             <td class="text-left">
                                 <p style="width: 45%; float:left">Confirmation/Appraisal Date </p>
                                 <span class="fbb-500">
-                                    : {{date('m-d-Y')}}
+                                    : 
                                 </span>
                             </td>
 
@@ -575,7 +594,7 @@
                         </tr>
                         <tr>
                             <td class="b-1p-b text-center text-center-print">6</td>
-                            <td class="b-1p-b">Proactiveness</td>
+                            <td class="b-1p-b">Pro-activeness</td>
                             <td class="b-1p-b"></td>
                             <td class="b-1p-b"></td>
                             <td class="b-1p-b"></td>
@@ -655,7 +674,7 @@
                         </tr>
                         <tr>
                             <td class="b-1p-b text-center text-center-print">10</td>
-                            <td class="b-1p-b">Attendance & descipline</td>
+                            <td class="b-1p-b">Attendance & discipline</td>
                             <td class="b-1p-b"></td>
                             <td class="b-1p-b"></td>
                             <td class="b-1p-b"></td>
@@ -697,7 +716,7 @@
                                 <input class="mt-2" type="checkbox" id="t2" name="t2">
                             </td>
                             <td>
-                                <label class="fbb-600" for="t2">&nbsp;&nbsp;Increament</label>&nbsp;&nbsp;
+                                <label class="fbb-600" for="t2">&nbsp;&nbsp;Increment</label>&nbsp;&nbsp;
                                 <input class="mt-2" type="checkbox" id="t2" name="t2">
                             </td>
                             <td>
@@ -760,7 +779,7 @@
 
                     <table style="width:100%;">
                         <tr>
-                            <h3 class="fnt-size-pr print-padding">Recommended Increament Amount & Position (If Any):
+                            <h3 class="fnt-size-pr print-padding">Recommended Increment Amount & Position (If Any):
                             </h3>
 
                         </tr>
@@ -773,7 +792,7 @@
 
                     <table style="width:100%;">
                         <tr>
-                            <h3 class="fnt-size-pr print-padding">Approved Increament Amount & Position (If Any):</h3>
+                            <h3 class="fnt-size-pr print-padding">Approved Increment Amount & Position (If Any):</h3>
 
                         </tr>
                     </table>

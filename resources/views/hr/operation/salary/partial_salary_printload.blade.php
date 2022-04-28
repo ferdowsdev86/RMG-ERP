@@ -80,9 +80,22 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
                     @endif
                 </h3>
                 <h5 style="margin:4px 10px;text-align:center;font-weight:600;font-size:11px;">
-                    {{-- বেতন/মজুরী এবং অতিরিক্ত সময়ের মজুরী --}}
-                     {{-- অগ্রীম  --}}
-                     বেতন/মজুরী (১৫ দিন)
+                    @php
+                        $numberDays = '';
+                        if(count($partialInfo) > 0){
+                            $startTimeStamp = strtotime($partialInfo[0]->salary_from_date);
+                            $endTimeStamp = strtotime($partialInfo[0]->salary_to_date);
+
+                            $timeDiff = abs($endTimeStamp - $startTimeStamp);
+
+                            $numberDays = ($timeDiff/86400) + 1;  // 86400 seconds in one day
+
+                            // and you might want to convert to integer
+                            $numberDays =  '( '.eng_to_bn(intval($numberDays)).' দিন )';
+                        }
+                        
+                    @endphp
+                    অগ্রিম বেতন/মজুরী {{ $numberDays != ''?$numberDays:'' }}
                     <br/>
                     মাসঃ {{$month_year}}
                     @if ($input['paymentType']=='cash')

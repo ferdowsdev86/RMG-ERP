@@ -139,13 +139,16 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 * PO (Purchase Order)
 *--------------------------------------------------------------
 */
-    Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('po', 'POController');
 	Route::get('po-list', 'POController@list');
 	// Route::get('po-export/{id}', 'POController@bomSingleView');
 	Route::get('po-order', 'POController@orderWise');
 	Route::post('po-process-text', 'POController@process');
 	Route::get('po-size-breakdown', 'POController@sizeBreakdown');
+
+    //PO Profile
+	Route::get('po-profile/{id}', 'POController@getPoProfile');
 
 	// BOM
 	Route::get('po-bom/{id}', 'PO\BOMController@show');

@@ -41,7 +41,7 @@
                                 <th width="80" class="vertical-align">Stock Qty</th>
                                 <th width="80" class="vertical-align">Request Qty</th>
                                 <th width="80" class="vertical-align">Delivery Qty</th>
-                                <th width="80" class="vertical-align">Price</th>
+                                <th width="80" class="vertical-align">Price*Qty</th>
                                 <th width="80" class="vertical-align">value</th>
                             </tr>
                             
@@ -65,7 +65,13 @@
                                 <td><input type="number" class="form-control" v-model="item.stock_qty" readonly></td>
                                 <td><input type="number" class="form-control" v-model="item.request_qty" readonly></td>
                                 <td><input type="number" class="form-control" v-model="item.qty" :ref="'qty-'+k" @input="calculateValue(k)" min="0" :max="item.request_qty"></td>
-                                <td><input type="number" class="form-control" v-model="item.price" @input="calculateValue(k)"></td>
+                                <td>
+                                    <!-- <input type="number" class="form-control" v-model="item.price" @input="calculateValue(k)"> -->
+                                    <span v-for="seq, k in item.qty_seg">
+                                        {{ seq.price }} * {{ seq.qty }} <span v-if="item.qty_seg.length-1 !== k"><br></span>
+                                    </span>
+                                    <!-- <input type="hidden" class="form-control" v-model="item.qty_seg"> -->
+                                </td>
                                 <td><input type="number" class="form-control" v-model="item.value" readonly disabled></td>
                             </tr>
                         </tbody>
@@ -116,41 +122,30 @@ export default {
                 sub_total: 0,
             },
             items:[],
-            // items: [{
-            //     item_name: '',
-            //     item_id: '',
-            //     description: '',
-            //     rack_id: "",
-            //     uom_id: "",
-            //     stock_qty:"",
-            //     qty:"0",
-            //     price:"0",
-            //     value:"0"
-            // }],
             getItems: [],
             selectedKey: ''
         };
     },
     props: ['attributes'],
     computed: {
-        filteredOptions() {
-          return [
-            { 
-              data: this.getSupplier.filter(option => {
-                return option.sup_name.toLowerCase();
-              })
-            }
-          ];
-        },
-        filteredOptionsItem() {
-          return [
-            { 
-              data: this.getItems.filter(option => {
-                return option.item_name.toLowerCase();
-              })
-            }
-          ];
-        }
+        // filteredOptions() {
+        //   return [
+        //     { 
+        //       data: this.getSupplier.filter(option => {
+        //         return option.sup_name.toLowerCase();
+        //       })
+        //     }
+        //   ];
+        // },
+        // filteredOptionsItem() {
+        //   return [
+        //     { 
+        //       data: this.getItems.filter(option => {
+        //         return option.item_name.toLowerCase();
+        //       })
+        //     }
+        //   ];
+        // }
     },
     
     methods: {
@@ -217,7 +212,38 @@ export default {
                 qty = items[k].qty;
             }
             let price = items[k].price;
-            items[k].value = price * qty;
+            let qtyPrice = items[k].qty_price;
+            let value = 0, reqQty = qty;
+            let qty_seg = [];
+            $.each(qtyPrice, function(index, val) {
+                if(reqQty > 0){
+                    let qtyData = [];
+                    price = val.price;
+                    if(val.remaining_qty >= reqQty){
+                        qtyData = {
+                            'id' : val.id,
+                            'qty' : reqQty,
+                            'price' : val.price,
+                        };
+                        value += (val.price * reqQty);
+                        reqQty = 0;
+                    }else if(val.remaining_qty > 0){
+                        value += (val.price * val.remaining_qty);
+                        reqQty -= val.remaining_qty;
+                        qtyData = {
+                            'id' : val.id,
+                            'qty' : val.remaining_qty,
+                            'price' : val.price,
+                        };
+                    }
+                    qty_seg.push(qtyData);
+                }
+                
+            });
+            items[k].qty_seg = qty_seg;
+            items[k].price = price;
+            // items[k].value = price * qty;
+            items[k].value = value;
             this.calculateTotal();
         },
         calculateTotal(){

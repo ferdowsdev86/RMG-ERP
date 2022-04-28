@@ -912,8 +912,8 @@ public function print(Request $request)
 public function printload(Request $request)
 {
     try
-    {
-        // dd($request->all());
+        {
+            // dd($request->all());
             $input=$request->all();
             $unit=$request->unit;
             $location=$request->location;
@@ -931,7 +931,7 @@ public function printload(Request $request)
             $month=date('m', strtotime($request->month));
             $year=date('Y', strtotime($request->month));
             $estatus=$request->estatus;
-// dd($input);
+            // dd($input);
             if($unit ==145 or $unit ==14 or $unit ==15){
             $unit =implode(',',str_split($unit));
             } 
@@ -1001,17 +1001,21 @@ public function printload(Request $request)
             )
             ');
         // dd
-   // dd($printload_date);
+        // dd($printload_date);
         $chank_size=$perpage;
         $printload_date=collect($printload_date)->chunk($chank_size)->toArray();
 
-        
+        $partialInfo = DB::table('hr_partial_salary_master')
+            ->select('salary_from_date', 'salary_to_date')
+            ->whereIn('unit_id', [$unit])
+            ->where('salary_from_date', 'like', $request->month.'%')
+            ->get();
 
         if ($request->sheettype=='S') {
    
-        return view('hr.operation.salary.partial_salary_printload',compact('printload_date','unit_name','month_year','input','location_name','department_by_id','area_by_id','section_by_id','subsection_by_id','input'))->render();
+        return view('hr.operation.salary.partial_salary_printload',compact('printload_date','unit_name','month_year','input','location_name','department_by_id','area_by_id','section_by_id','subsection_by_id','input', 'partialInfo'))->render();
         }else{
-        return view('hr.operation.salary.partial_salary_payslipprintload',compact('printload_date','unit_name','month_year','input','location_name','department_by_id','area_by_id','section_by_id','subsection_by_id','input'))->render();
+        return view('hr.operation.salary.partial_salary_payslipprintload',compact('printload_date','unit_name','month_year','input','location_name','department_by_id','area_by_id','section_by_id','subsection_by_id','input', 'partialInfo'))->render();
 
         }
 
@@ -1028,30 +1032,30 @@ public function partsalaryexcel(Request $request)
     try
     {
         // dd($request->all());
-            $unit=$request->unit;
-            $location=$request->location;
-            $area=$request->area;
-            $department=$request->department;
-            $section=$request->section;
-            $subSection=$request->subSection;
-            $floor=$request->floor;
-            $line=$request->line;
-            $otnonot=$request->otnonot;
-            $min_sal=$request->min_sal;
-            $max_sal=$request->max_sal;
-            $perpage=$request->perpage;
-            $paymentType=$request->paymentType;
-            $month=date('m', strtotime($request->month));
-            $year=date('Y', strtotime($request->month));
-            $estatus=$request->estatus;
+        $unit=$request->unit;
+        $location=$request->location;
+        $area=$request->area;
+        $department=$request->department;
+        $section=$request->section;
+        $subSection=$request->subSection;
+        $floor=$request->floor;
+        $line=$request->line;
+        $otnonot=$request->otnonot;
+        $min_sal=$request->min_sal;
+        $max_sal=$request->max_sal;
+        $perpage=$request->perpage;
+        $paymentType=$request->paymentType;
+        $month=date('m', strtotime($request->month));
+        $year=date('Y', strtotime($request->month));
+        $estatus=$request->estatus;
 
-            if($unit ==145 or $unit ==14 or $unit ==15){
-            $unit =implode(',',str_split($unit));
-            } 
+        if($unit ==145 or $unit ==14 or $unit ==15){
+        $unit =implode(',',str_split($unit));
+        } 
 
-            $location = $location??auth()->user()->location_permission;
+        $location = $location??auth()->user()->location_permission;
 
-            $input=$request->all();
+        $input=$request->all();
       
 
         $printload_date =  DB::select('call hr_partial_salary_print_prc
@@ -1072,19 +1076,21 @@ public function partsalaryexcel(Request $request)
             ,"'.$line.'"
             )
             ');
+        $routing = bank_routing();
+        $printload_date = collect($printload_date)->map(function($q)use($routing){
+            $q->routing_no = '';
+            if($q->pay_type == 'dbbl'){
+                $branchCode = substr($q->bank_no,0,3);
+                $q->routing_no = $routing[$branchCode]->routing_no??'';
+            }
+            return $q;
+        });
 
 
-        // $printload_date=$printload_date
-        //                 ->select('associate_id')
-        //                 ->get()
-        //                 ->toArray();
-        // dd($printload_date);
-
-
+        return (new FastExcel($printload_date))->download('Part Salary.xlsx');
     } catch(\Exception $e) {
         return $e->getMessage();
     }
-return (new FastExcel($printload_date))->download('Part Salary.csv');
 
 }
 

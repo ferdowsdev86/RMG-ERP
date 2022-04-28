@@ -9,7 +9,7 @@ class PurchaseOrder extends Model
 {
     protected $table= 'mr_purchase_order';
     protected $primaryKey = 'po_id';
-    protected $fillable = ['mr_order_entry_order_id', 'po_no', 'po_qty', 'po_ex_fty', 'po_delivery_country', 'country_fob', 'remarks', 'port_id', 'clr_id'];
+    protected $fillable = ['mr_order_entry_order_id', 'po_no', 'po_qty', 'po_ex_fty', 'po_delivery_country', 'country_fob', 'remarks', 'port_id', 'clr_id', 'status', 'country_address', 'others'];
     public $timestamps= false;
 
     public static function getPOCheckUniqueWiseExists($value)
@@ -41,10 +41,14 @@ class PurchaseOrder extends Model
         ->first();
     }
 
-    public static function getPOListOrderIdWise($orderId)
+    public static function getPOListOrderIdWise($orderId, $selectedField=null, $orderBy=null)
     {
-        return DB::table('mr_purchase_order')
-        ->where('mr_order_entry_order_id', $orderId)
-        ->get();
+        $orderBy = $orderBy != null?$orderBy:'asc';
+        $query = DB::table('mr_purchase_order')
+            ->where('mr_order_entry_order_id', $orderId);
+            if($selectedField != null){
+                $query->select($selectedField);
+            }
+        return $query->orderBy('po_id', $orderBy)->get();
     }
 }

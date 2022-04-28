@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
 use App\Models\Store\IssueDetails;
+use App\Models\Store\ReceiveDetails;
 use App\Models\Store\Requisition;
 use App\Models\Store\Stocks;
 use App\Models\Store\StoreIssue;
@@ -60,7 +61,6 @@ class IssuePendingController extends Controller
             $result['message'][] = 'No Item Choose!';
             return $result;
         }
-
         DB::beginTransaction();
         try {
             // get stock data
@@ -70,11 +70,13 @@ class IssuePendingController extends Controller
             $input['issue_no'] = $input['unit_id'].$input['department_id'].date('ymdhis');
             $input['created_by'] = auth()->user()->id;
             $issueId = StoreIssue::create($input)->id;
+            // receive details
 
             // process item
             $issueItem = [];
             $stockInsert = [];
             $stockUpdate = [];
+            $qtyIds = [];
             $flag = 1;
             for ($i=0; $i < $totalItem; $i++) {
                 $singleItem = $input['item_details'][$i];
@@ -99,20 +101,29 @@ class IssuePendingController extends Controller
                         $stockInsert[] = $stockData;
                     }
 
-                    if($singleItem['request_qty'] != $singleItem['qty']){
-                        $flag = 2;
-                    }
+                    // if($singleItem['request_qty'] != $singleItem['qty']){
+                    //     $flag = 2;
+                    // }
 
                     // issue details
                     $issueData = $itemData;
                     $issueData['qty'] = $singleItem['qty'];
+                    $issueData['request_qty'] = $singleItem['request_qty'];
                     $issueData['stock_qty'] = $singleItem['stock_qty'];
                     $issueData['issue_id'] = $issueId;
+                    $issueData['qty_seg'] = json_encode($singleItem['qty_seg']);
+                    $issueData['total_price'] = $singleItem['value'];
                     $issueItem[] = $issueData;
+                    // receive details 
+                    if(count($qtyIds) > 0){
+                        array_merge($qtyIds, $singleItem['qty_seg']);
+                    }else{
+                        $qtyIds = $singleItem['qty_seg'];
+                    }
                 }
-                
             }
-
+            
+            // requisition update
             if(isset($input['requisition_id'])){
                 Requisition::where('id', $input['requisition_id'])->update(['delivery_status' => $flag]);
             }
@@ -137,6 +148,9 @@ class IssuePendingController extends Controller
                 $this->stockItemUpdate($stockUpdate);
             }
 
+            // receive qty update
+            $this->receiveItemQtyUpdate($qtyIds);
+
             DB::commit();
             $result['type'] = 'success';
             $result['url'] = url("store/issue/$issueId");
@@ -160,36 +174,7 @@ class IssuePendingController extends Controller
         try {
             $data['idate'] = date("Y-m-d");
             $data['selected_unit'] = auth()->user()->employee != ''?(int)auth()->user()->employee->as_unit_id:'';
-            $data['unit'] = collect(unit_authorization_by_id())->values();
-            $data['department'] = collect(department_by_id())->values();
-            $data['uom'] = collect(uom_by_id())->values();
-            $data['rack'] = collect(store_rack_by_id())->values();
-            $requisition = Requisition::with(['details'])->findOrFail($id);
-
-            $unit = unit_by_id();
-            $department = department_by_id();
-            $uom = uom_by_id();
-            $item = store_item_by_id();
-            $rack = store_rack_by_id();
-            $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_short_name']??'';
-
-            $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
-            $itemIds = array_column($requisition->details->toArray(), 'item_id');
-            $getStock = Stocks::getItemIdWiseStocksList($itemIds);
-            $details = collect($requisition->details)->map(function($q) use ($uom,$item,$rack, $getStock){
-
-                $rackId = isset($getStock[$q->item_id]['rack_id'])?(int)$getStock[$q->item_id]['rack_id']:'';
-                $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
-                $q->item_name = $item[$q->item_id]->item_name??'';
-                $q->rack_id = $rackId;
-                $q->rack_name = $rack[$rackId]['rack_name']??'';
-                $q->stock_qty = $getStock[$q->item_id]['total_qty']??0;
-                $q->price = $getStock[$q->item_id]['price']??0;
-                $q->request_qty = $q->qty;
-                $q->value = $q->qty * $q->price;
-                // unset($q->qty);
-                return $q;
-            });
+            $requisition = $this->getRequisitionInfo($id);
             
             $data['requisition'] = $requisition;
             return view('store.store_issue.pending', compact('data'));
@@ -243,5 +228,76 @@ class IssuePendingController extends Controller
             ->whereKey('id')
             ->bulkup(collect($n)->toArray());
         }
+    }
+
+    public function getRequisitionInfo($id)
+    {
+        $unit = unit_by_id();
+        $department = department_by_id();
+        $uom = uom_by_id();
+        $item = store_item_by_id();
+        $rack = store_rack_by_id();
+        $requisition = Requisition::with(['details'])->findOrFail($id);
+            
+        $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_short_name']??'';
+        $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
+        $itemIds = array_column($requisition->details->toArray(), 'item_id');
+        // receive details
+        $itemQtyPrice = ReceiveDetails::getItemWiseQtyPrice($itemIds);
+
+        // get stock item wise
+        $getStock = Stocks::getItemIdWiseStocksList($itemIds);
+        $details = collect($requisition->details)->map(function($q) use ($uom,$item,$rack, $getStock, $itemQtyPrice){
+            $qtyPrice = $itemQtyPrice[$q->item_id]??[];
+            $rackId = isset($getStock[$q->item_id]['rack_id'])?(int)$getStock[$q->item_id]['rack_id']:'';
+
+            $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+            $q->item_name = $item[$q->item_id]->item_name??'';
+            $q->rack_id = $rackId;
+            $q->rack_name = $rack[$rackId]['rack_name']??'';
+            $q->stock_qty = $getStock[$q->item_id]['total_qty']??0;
+            $q->price = $getStock[$q->item_id]['price']??0;
+            $q->request_qty = $q->qty;
+            $qty = $q->qty;
+            $price = 0;
+            $qty_seg = [];
+            foreach ($qtyPrice as $value) {
+                if($qty > 0){
+                    $qtyData = [];
+                    $q->price = $value->price;
+                    if($value->remaining_qty >= $qty){
+                        $qtyData['qty'] = $qty;
+                        $price += ($qty * $value->price);
+                        $qty = 0;
+                    }else if($value->remaining_qty > 0){
+                        $qty -= $value->remaining_qty;
+                        $price += ($value->remaining_qty * $value->price);
+                        $qtyData['qty'] = $value->remaining_qty;
+                    }
+                    $qtyData['id'] = $value->id;
+                    $qtyData['price'] = $value->price;
+                    $qty_seg[] = $qtyData;
+                } 
+            }
+            $q->qty_price = $qtyPrice;
+            $q->qty_seg = $qty_seg;
+            $q->value = $price;
+            return $q;
+        });
+
+        return $requisition;
+    }
+
+    public function receiveItemQtyUpdate($qtySeg)
+    {
+        $ids = array_column($qtySeg, 'id');
+        $receiveItem = ReceiveDetails::getIdWiseRemainingQtyPrice($ids, 'id');
+
+        foreach ($qtySeg as $key => $item) {
+            $receive = $receiveItem[$item['id']]??'';
+            $remainingQty = floatval($receive->remaining_qty) - floatval($item['qty']); 
+            ReceiveDetails::where('id', $item['id'])->update(['remaining_qty'=> $remainingQty]);
+        }
+        
     }
 }

@@ -28,8 +28,6 @@ class LoadVsCapacity extends Controller
 
 	 	$unit=DB::table('hr_unit')->where('hr_unit_short_name','=',$request->unit)->first();
 
-
-
     	$buyers = collect($getResvation)->pluck('b_name')->unique();
      // dd($buyers);
 
@@ -50,7 +48,7 @@ class LoadVsCapacity extends Controller
 				   ->get();
 
 
-        // dd($getOrder) ;
+
 
 		$order = collect($getOrder)->groupBy('month_yr', true)
 	         ->map(function($q){
@@ -82,20 +80,20 @@ class LoadVsCapacity extends Controller
 						});
 				});
 	// dd($data);
-	$totalRes = collect($getResvation)->groupBy('month_yr', true)
+	$totalRes = collect($getResvation)->groupBy('month_yr')
 				->map(function($q){
 					return (object)[
 						// 'month' => $q->month_yr,
 						// 'totalQty' => round(collect($q)->sum('res_quantity')/1000,2),
-						'totalQty' => round(collect($q)->sum('res_quantity')),
+						'totalQty' => collect($q)->sum('res_quantity'),
 						// 'totalsah' => round(collect($q)->sum('res_sah')/1000,2)
-						'totalsah' => round(collect($q)->sum('res_sah'))
+						'totalsah' => collect($q)->sum('res_sah')
 					];
 				});
 
 				// dd($getResvation,$totalRes);
 
-	$totalOrder = collect($getOrder)->groupBy('month_yr', true)
+	$totalOrder = collect($getOrder)->groupBy('month_yr')
 				->map(function($q){
 					$totalOrderSah = $q->sum(function ($s) {
                         return (($s->order_qty * $s->stl_smv)/60);
@@ -110,7 +108,7 @@ class LoadVsCapacity extends Controller
 					];
 				});
 
-
+                // dd($totalOrder['20221']) ;
 				// 	$capacity2= DB::table('factory_caticity as a')
 				//            ->select('c.hr_unit_short_name',DB::raw('concat(a.year,a.month) as month_yr'),//'month','year',
                 //             DB::raw('(((a.working_hour*a.working_day*a.manpower*60)*a.effecienty)/100)/a.avg_smv as capacity1'))

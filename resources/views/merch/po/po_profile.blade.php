@@ -1529,12 +1529,10 @@
                     <!--/* page-content */ -->
                 </div> <!-- /* main-content-inner */  -->
             </div> <!-- /* main-content */ -->
-            @push('js')
-                <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
-                <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
-
-                <script type="text/javascript">
-
-                </script>
-            @endpush
-        @endsection
+        </div>
+    </div>
+    @push('js')
+        <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+        <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
+    @endpush
+@endsection

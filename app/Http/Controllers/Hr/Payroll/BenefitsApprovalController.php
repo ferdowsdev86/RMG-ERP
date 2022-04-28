@@ -28,7 +28,7 @@ class BenefitsApprovalController extends Controller
         $input = $request->all();
 
         $getProcess = HrAllGivenBenefits::getProcess();
-        // dd($input);
+        dd($getProcess);
         $data['layer'] = $getProcess->active_process??[];
         // employee
         $employeeData = DB::table('hr_as_basic_info');
@@ -152,6 +152,7 @@ class BenefitsApprovalController extends Controller
         $data['section'] = section_by_id();
         $data['empType'] = emp_type_by_id();
         $data['input'] = $request->all();
+        dd($data);
         return view('hr.payroll.end-of-job.process', $data);
     }
 

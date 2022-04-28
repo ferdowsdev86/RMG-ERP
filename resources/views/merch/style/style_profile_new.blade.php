@@ -1067,7 +1067,7 @@
                                                     </div>
                                                 </div>
                                                 <!-- Order Informantion  -->
-                                                 <!-- end order information --.
+                                                 <!-- end order information -->
                                             </div>
                             </div> <!-- END col md 12 -->
                             

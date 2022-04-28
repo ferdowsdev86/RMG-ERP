@@ -545,7 +545,7 @@ class POController extends Controller
             $port = DB::table('mr_port')->where('id', $po->port_id)->first();
 
             $buyer = collect(buyer_by_id())->pluck('b_name', 'b_id');
-            $unit = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $unit = collect(unit_by_id())->pluck('hr_unit_name','hr_unit_id');
             $orderData = DB::table('mr_order_entry')
                 ->join('mr_style', 'mr_order_entry.mr_style_stl_id', '=', 'mr_style.stl_id')
                 ->where('mr_order_entry.order_id', $po->mr_order_entry_order_id)

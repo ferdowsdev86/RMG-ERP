@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use stdClass;
 use Carbon\Carbon;
 use App\Mail\TestMail;
 use App\Models\Hr\Unit;
@@ -18,6 +19,7 @@ use App\Models\Hr\MedicalInfo;
 use App\Helpers\EmployeeHelper;
 use App\Jobs\ProcessBuyerSalary;
 use App\Models\Hr\YearlyHolyDay;
+use App\Jobs\SendApprovalMailJob;
 use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\AttendaceManual;
 use App\Models\Hr\HrMonthlySalary;
@@ -1275,9 +1277,10 @@ class TestController extends Controller
 
     public function testMail()
     {
-        $data = [];
-
-        Mail::to("mohammadarman.iiuc.cse@gmail.com")->send(new ApprovalMail($data));
+        $data = new stdClass();
+        $data->email = "mohammadarman.iiuc.cse@gmail.com";
+        SendApprovalMailJob::dispatch($data)->delay(now()->addSeconds(10));
+        // Mail::to("mohammadarman.iiuc.cse@gmail.com")->send(new ApprovalMail($data));
         // Mail::to('rakib@mbmdhaka.com')->send(new TestMail($data));
     }
 

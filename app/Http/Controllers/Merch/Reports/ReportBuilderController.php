@@ -630,7 +630,7 @@ class ReportBuilderController extends Controller
                 DB::raw('DATE_ADD(a.gdd, INTERVAL 1 DAY) as tod'),
                 'po.po_gdd as po_ex_fty',
                 'a.cm',
-                'po.po_fob',
+                'po.po_fob as fob',
                 'a.smv',
                 DB::raw('null as wsh'),
                 'a.yr as year','a.mon as month'

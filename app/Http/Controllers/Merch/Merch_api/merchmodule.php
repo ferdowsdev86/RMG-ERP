@@ -87,14 +87,13 @@ class merchmodule extends Controller
           $order=DB::table('mr_style as a')
             ->select('a.stl_id','a.stl_no','a.stl_product_name','a.mr_buyer_b_id' ,'a.stl_description' ,'a.stl_smv','a.gender' ,'e.br_name','d.se_name','c.hr_unit_short_name','f.order_code','f.order_qty',
                 'f.order_month','f.order_year','f.order_delivery_date','f.order_id','f.pcd','f.created_at','f.updated_at','f.res_id')
-            ->leftjoin('mr_buyer as b','a.mr_buyer_b_id','=','b.b_id')
+            ->join('mr_buyer as b','a.mr_buyer_b_id','=','b.b_id')
             ->leftjoin('mr_season as d','a.mr_season_se_id','=','d.se_id')
             ->leftjoin('mr_brand as e','a.mr_brand_br_id','=','e.br_id')
             ->leftjoin('mr_order_entry as f','a.stl_id','=','f.mr_style_stl_id')
             ->leftjoin('hr_unit as c','f.unit_id', '=','c.hr_unit_id')
             ->where('f.order_qty', '>', 0)
             ->get();
-        // dd($order);
 
         
         // $order1 = DB::table('mr_order_entry as a')
@@ -109,7 +108,7 @@ class merchmodule extends Controller
         //     ->where('a.order_qty', '>', 0)
         //     ->get();
 
-        
+
 
         return Response()->json([
             'success' => true,

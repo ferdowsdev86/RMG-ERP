@@ -93,7 +93,7 @@ class BenefitsCalculationController extends Controller
     }
 
     public function storeEOJBenefits(Request $request)
-    {
+    { 
         $input = $request->all();
         return $this->finalSettlement->processStoreBenefits($input);
     }

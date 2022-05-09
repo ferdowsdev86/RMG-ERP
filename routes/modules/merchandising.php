@@ -79,6 +79,10 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	Route::get("/costing-list-data", "CostingController@getListData");
 	Route::get('costing/{id}', 'CostingController@show')->middleware(['permission:Manage Style|Create Style Costing']);
 	Route::post('costing-ajax-store', 'CostingController@ajaxStore');
+
+	//approval
+	Route::get('/style-approval-list', 'StyleApprovalController@list');
+	Route::post('/style-bulk-process-approval', 'StyleApprovalController@processBulkApproval');
 });
 
 /*

@@ -16,7 +16,7 @@
                                     <div class="row" v-if="showAttributes.unit.show">
                                         <div class="col p-0 pr-1" v-for="(unit, key) in attributes.unitList" :key="key">
                                           <div class="custom-control custom-checkbox custom-checkbox-color-check text-left">
-                                            <input type="checkbox" class="custom-control-input bg-primary unit" :id="'unit-'+key" v-model="fields.unit" :value="(fields.report_type == 'load_vs_capacity' || fields.report_type == 'production_status' || fields.report_type == 'order_details') ? unit : key">
+                                            <input type="checkbox" class="custom-control-input bg-primary unit" :id="'unit-'+key" v-model="fields.unit" :value="(fields.report_type == 'load_vs_capacity' || fields.report_type == 'production_status' || fields.report_type == 'order_details' || fields.report_type == 'order_po_details' || fields.report_type == 'shipment_schedule') ? unit : key">
                                             <label class="custom-control-label" :for="'unit-'+key"> <p>{{ unit }}</p></label>
                                           </div>
                                         </div>
@@ -79,14 +79,14 @@
 
                             <!-- Start :: PO Number Input Box -->
                             <div class="form-group has-float-label select-search-group" v-if="poSection">
-                                <input type="year" id="year" v-model="fields.year" placeholder="Enter year" required="required" autocomplete="off" class="report_date year form-control">
-                                <label for="year">Year</label>
+                                <input type="po_no" id="po_no" v-model="fields.po_no" placeholder="Enter po_no" required="required" autocomplete="off" class=" po_no form-control">
+                                <label for="po_no">PO No.</label>
                             </div>
                             <!-- End :: PO Number Input Box -->
 
                             <div class="month_section" v-if="monthSection">
                                 <div class="form-inline mb-3 mt-10">
-                                    <div class="custom-control custom-radio custom-control-inline">
+                                    <div class="custom-control custom-radio custom-control-inline" v-if="fields.report_type != 'shipment_schedule'">
                                        <input type="radio" id="form-year" class="date_type custom-control-input" v-model="fields.date_type" value="year" checked>
                                        <label class="custom-control-label cursor-pointer" for="form-year"> Year </label>
                                     </div>
@@ -99,11 +99,11 @@
                                        <label class="custom-control-label cursor-pointer" for="form-range"> Range </label>
                                     </div>
                                 </div>
-                                <div class="form-group has-float-label select-search-group" v-if="fields.date_type === 'year'">
+                                <div class="form-group has-float-label select-search-group" v-if="fields.date_type === 'year' && fields.report_type != 'shipment_schedule'" >
                                     <input type="year" id="year" v-model="fields.year" placeholder="Enter year" required="required" autocomplete="off" class="report_date year form-control">
                                     <label for="year">Year</label>
                                 </div>
-                                <div class="form-group has-float-label" v-else-if="fields.date_type === 'month'">
+                                <div class="form-group has-float-label" v-else-if="fields.date_type === 'month'" >
                                     <input type="month" id="month" v-model="fields.year_month"
                                     :max="attributes.yearMonth" required="required" autocomplete="off" class="report_date month form-control">
                                     <label for="month">Month</label>
@@ -139,7 +139,7 @@
                             <!-- End :: Ex Factory Date Input Box -->
 
                             <div class="column_section" v-if="columnSection">
-                                <hr class="mt-2"> 
+                                <hr class="mt-2">
                                 <v-expansion-panels>
                                 <v-expansion-panel>
                                     <v-expansion-panel-header>Available Column</v-expansion-panel-header>
@@ -218,6 +218,7 @@ export default {
             brandSection:false,
             exFactoryDateSection:false,
             columnSection:true,
+            poSection:false,
             showAttributes:{
                 unit:{'show':false},
                 buyer:{'show':false},
@@ -233,6 +234,7 @@ export default {
                 ex_factory_date: '',
                 from_date: '',
                 to_date: '',
+                po_no: '',
                 date_type: 'year',
                 columns:[
                     {'sl':1,'name':'buyer'},
@@ -303,7 +305,8 @@ export default {
                 {'key':'Style Details','value':'style_details'},
                 {'key':'Production Status','value':'production_status'},
                 {'key':'Order Details','value':'order_details'},
-                {'key':'Order PO Details','value':'order_po_details'}
+                {'key':'Order PO Details','value':'order_po_details'},
+                {'key':'Shipment Schedule','value':'shipment_schedule'},
             ],
         }
     },
@@ -461,8 +464,49 @@ export default {
                     {'sl':20,'name':'po_quantity'},
                     {'sl':21,'name':'total_po'}
                 ];
+            }else if(type === 'shipment_schedule'){
+                this.monthSection = true;
+                this.fields.date_type = 'month';
+                this.fields.columns =[
+                    // {'sl':1,'name':'unit'},
+                    {'sl':2,'name':'order_no'},
+                    {'sl':3,'name':'buyer'},
+                    {'sl':4,'name':'buyer_style'},
+                    {'sl':5,'name':'po_no'},
+                    {'sl':6,'name':'country'},
+                    {'sl':7,'name':'po_qty'},
+                    {'sl':8,'name':'color_name'},
+                    {'sl':9,'name':'color_qty'},
+                    {'sl':10,'name':'final_inspection_date'},
+                    {'sl':11,'name':'tod'},
+                    {'sl':12,'name':'cm'},
+                    {'sl':13,'name':'wsh'},
+                    {'sl':14,'name':'fob'},
+                    {'sl':15,'name':'smv'},
+
+                ];
+                this.availableColumn = [
+                    {'sl':1,'name':'unit'},
+                    {'sl':2,'name':'order_no'},
+                    {'sl':3,'name':'buyer'},
+                    {'sl':4,'name':'buyer_style'},
+                    {'sl':5,'name':'po_no'},
+                    {'sl':6,'name':'country'},
+                    {'sl':7,'name':'po_qty'},
+                    {'sl':8,'name':'color_name'},
+                    {'sl':9,'name':'color_qty'},
+                    {'sl':10,'name':'final_inspection_date'},
+                    {'sl':11,'name':'tod'},
+                    {'sl':12,'name':'cm'},
+                    {'sl':13,'name':'wsh'},
+                    {'sl':14,'name':'fob'},
+                    {'sl':15,'name':'smv'},
+                    ];
             }
-            this.availableColumn = this.fields.columns;
+            if(type !== 'shipment_schedule'){
+                this.availableColumn = this.fields.columns;
+            }
+
 
         },
     },

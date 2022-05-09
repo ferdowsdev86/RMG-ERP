@@ -8,7 +8,7 @@
     }
     .view:hover, .view:hover{
       color: #ccc !important;
-      
+
     }
     .grid_view{
 
@@ -88,20 +88,20 @@
                 </li>
                 <li class="active"> Load Vs Capacity </li>
             </ul><!-- /.breadcrumb -->
- 
+
         </div>
-        
-        <div class="page-content"> 
+
+        <div class="page-content">
             <div class="row">
                 <div class="col-12">
                     <form role="form" method="get" action="{{ url('merch/report/loadvscapacity') }}" id="searchform" >
                     <div class="panel">
-                        
+
                         <div class="panel-body">
                             <div class="row">
                                 <div class="col-4">
                                     <div class="form-group has-float-label select-search-group has-required">
-                                    <select  name="unit" id="product_category" class="form-control"  >  
+                                    <select  name="unit" id="product_category" class="form-control"  >
                                     <option  disabled="" selected=""  value=""> Select Unit </option>
                                     <option value="MBM" @if(Request::get('unit') == 'MBM')selected @endif>MBM</option>
                                     <option value="CEIL" @if(Request::get('unit') == 'CEIL')selected @endif>CEIL</option>
@@ -113,24 +113,24 @@
                                 <div class="col-2">
                                     <div class="form-group has-float-label has-required select-search-group">
                                         <input type="year" class="report_date form-control" id="year" name="year" placeholder="Y" required="required" value="{{ date('Y') }}" autocomplete="off" />
-                                        
+
                                         <label  for="year"> Reservation Year </label>
                                     </div>
                                 </div>
                                 <div class="col-6 text-right">
                                     <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-save"></i> Generate</button>
                                     <div id="print_pdf" class="custom-control-inline">
-                                         
+
                                         <button type="button" onClick="printDiv('PrintArea')" class="inline btn btn-warning btn-sm" title="Print">
-                                            <i class="fa fa-print"></i> 
-                                        </button> 
-                                        
+                                            <i class="fa fa-print"></i>
+                                        </button>
+
                                         <button type="button" onclick="window.location.href='{{request()->fullUrl()}}&pdf=true'" target="_blank" class="inline btn btn-danger btn-sm" title="PDF">
-                                          <i class="fa fa-file-pdf-o"></i> 
+                                          <i class="fa fa-file-pdf-o"></i>
                                       </button>
                                         <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
                                        </button>
-                                       
+
                                     </div>
                                 </div>
                             </div>
@@ -138,8 +138,8 @@
                     </div>
                 </form>
                 </div>
-            </div>  
-        </div> 
+            </div>
+        </div>
 
 
 
@@ -163,10 +163,10 @@
                  <div class="col-sm-12 text-center page-header" style="margin-bottom: 0 !important;">
                                         <h3 style="margin:4px 10px;text-align:center;font-weight:600">{{ $unit->hr_unit_name??'' }}</h3>
                                         <h5 style="margin:4px 10px;text-align:center;font-weight:600"> Reservation Vs Placement </h5>
- 
+
                                         <!-- <h5 style="margin:4px 10px;text-align:center;font-weight:600">For The Year : {{ request()->year }}</h5> -->
                 </div>
-                
+
         		<table class="table table-bordered" border="1">
                     @if(isset($buyers) && count($buyers) > 0)
                     <tr style="border: 1px solid white !important;">
@@ -195,7 +195,7 @@
         				<!-- <th  style="background: #c4c7c6; width: 75px;">SAH</th> -->
         			</tr>
 
-                           
+
 	                <!-- now show monthly amount  -->
 
     				@foreach($data as $yearmonth => $reservation)
@@ -209,6 +209,7 @@
                             $yermon          = $yearSp.$monthSingle;
                             $total_buy_order = 0;
                             $x               = 0;
+
                         @endphp
 
     					<tr>
@@ -221,8 +222,8 @@
         							@endif
         						</td>
         					@endforeach
-                            
-    						<td style="font-weight: bold;color: red; text-align:center;"> 
+
+    						<td style="font-weight: bold;color: red; text-align:center;">
                             @if(isset($totalRes[$yearmonth]))
                             {{$totalRes[$yearmonth]->totalQty??0}}
                             @endif
@@ -232,7 +233,7 @@
                             {{-- @if(isset($capacity[$yearmonth]))
                             {{$capacity[$yearmonth]->total_capacity??0}}
                             @endif --}}
-                            {{-- @php 
+                            {{-- @php
                             dd($capacity[$yearmonth]) ;
                             @endphp --}}
                            </td>
@@ -241,23 +242,23 @@
                                 $total_buy_order_placed = 0;
                             @endphp
                             @foreach($buyers as $byr => $buyer)
-                            
-                                        @if(isset($order[$yermon])) 
+
+                                        @if(isset($order[$yermon]))
                                             @php
                                             // print_r ($order[$yermon][$buyer]??'');
                                             $buy_order=$order[$yermon][$buyer]->order_qty??0;
                                             $total_buy_order_placed += $buy_order;
                                             @endphp
                                         @endif
-                            
+
                             @endforeach
                             {{round(($total_buy_order_placed/$total_capacity->quantity ?? 0) * 100,2)}}%
                             </td>
 
-                            <td style="font-weight: bold;color: red; text-align:center;"> 
+                            <td style="font-weight: bold;color: red; text-align:center;">
                             @if(isset($totalRes[$yearmonth]))
                             {{ $totalRes[$yearmonth]->totalsah??0 }}
-                            
+
                             @endif
                             </td>
                             {{-- <td style="font-weight: bold;color: red; text-align:center;">
@@ -265,7 +266,7 @@
                             {{$totalRes[$yearmonth]->totalQty??0}}
                             @endif
                             </td> --}}
-                         {{--    <td style="font-weight: bold;color: red; text-align:center;"> 
+                         {{--    <td style="font-weight: bold;color: red; text-align:center;">
                                @if(isset($reservation[$buyer]))
                                         {{$totalRes[$yearmonth]->res_sah}}
                                 @endif
@@ -273,7 +274,7 @@
                                 echo $totalRes;
                                 @endphp
                             </td> --}}
-    						
+
     					</tr>
     					<tr>
 
@@ -281,7 +282,7 @@
                             <td style="font-weight: bold;"> Placed :</td>
                             @foreach($buyers as $byr => $buyer)
                             <td style="text-align:center;" >
-                                        @if(isset($order[$yermon])) 
+                                        @if(isset($order[$yermon]))
                                             @php
                                             // print_r ($order[$yermon][$buyer]??'');
                                             $buy_order=$order[$yermon][$buyer]->order_qty??0;
@@ -289,10 +290,10 @@
                                             @endphp
                                             {{$buy_order}}
                                         @endif
-                            </td> 
+                            </td>
                             @endforeach
-                            
-                            <td style="font-weight: bold;color: red; text-align:center;"> 
+
+                            <td style="font-weight: bold;color: red; text-align:center;">
                                     @if(isset($totalRes[$yearmonth]))
                                     {{-- {{$totalRes[$yearmonth]->totalQty??0}} --}}
                                     {{$total_buy_order}}
@@ -304,7 +305,7 @@
                             @endif
                             </td> --}}
                              {{-- <td > </td> --}}
-                            <td style="font-weight: bold;color: red; text-align:center;"> 
+                            <td style="font-weight: bold;color: red; text-align:center;">
 
                                @if(isset($totalOrder[$yermon]))
                                         {{$totalOrder[$yermon]->totalOrderSah??''}}
@@ -316,12 +317,12 @@
                                 @endif
 
                               {{--  @foreach($reservation as $byrkey => $byrvalue)
-                                    @if(isset($order[$yermon][$byrkey])) 
+                                    @if(isset($order[$yermon][$byrkey]))
                                         @php
                                             $topQty = $order[$yermon][$byrkey]->order_qty??0;
                                             $totalTop += $topQty;
                                         @endphp
-                                        {{ $topQty }} 
+                                        {{ $topQty }}
 
                                     @endif
                                 @endforeach  --}}
@@ -334,42 +335,42 @@
                             @foreach($buyers as $k => $buyerTop)
 	        					<td style="text-align:center;">
         						@foreach($reservation as $byrkey => $byrvalue)
-	        						@if(isset($order[$yermon][$byrkey]['Top']) && $buyerTop == $byrkey) 
+	        						@if(isset($order[$yermon][$byrkey]['Top']) && $buyerTop == $byrkey)
                                         @php
                                             $topQty = $order[$yermon][$byrkey]['Top']->order_qty??0;
                                             $totalTop += $topQty;
                                         @endphp
-                                        {{ $topQty }} 
+                                        {{ $topQty }}
 
                                     @endif
 	        					@endforeach
 	        					</td>
                             @endforeach
     						<td style="font-weight: bold;color: blue; text-align:center;"> {{ $totalTop }} </td>
-                            <td rowspan="2" style="font-weight: bold;color: #002bff;text-align:center;" > 
+                            <td rowspan="2" style="font-weight: bold;color: #002bff;text-align:center;" >
                             @if(isset($totalOrder[$yermon]))
                             {{$totalOrder[$yermon]->totalOrderQty??0}}
                             @endif
                             </td>
-                           <td rowspan="2" style="font-weight: bold;color: #002bff;text-align:center;" > 
+                           <td rowspan="2" style="font-weight: bold;color: #002bff;text-align:center;" >
                             @if(isset($totalOrder[$yermon]))
                             {{$totalOrder[$yermon]->totalOrderSah??0}}
                             @endif
                             </td> --}}
     					</tr>
 
-    					<tr style="background-color: #dedede; "> 
+    					<tr style="background-color: #dedede; ">
 
                             @php
 
                             $x= $totalRes[$yearmonth]->totalQty??0-$total_buy_order??0;
-                             
+
                             @endphp
 
                             {{-- <td rowspan="3" style="font-weight: bold; ">{{$yearmonth}}</td> --}}
                             <td style="font-weight: bold;color: black; border: 1px solid #ccc;"> Balance :</td>
                             @foreach($buyers as $byr => $buyer)
-                                
+
                                     @if(isset($reservation[$buyer]))
                                         {{-- {{$reservation[$buyer]->total_res_qty}} --}}
                                         @php
@@ -382,26 +383,26 @@
                                     @else
                                     <td style="text-align:center;color: black;font-weight: bold;" ></td>
                                     @endif
-                                
+
                             @endforeach
-                            
-                            
+
+
                             @if(isset($totalRes[$yearmonth]))
                             {{-- $totalRes[$yearmonth]->totalQty??0-$total_buy_order --}}
                             @php
                             $x=($totalRes[$yearmonth]->totalQty??0)-($total_buy_order);
                             @endphp
-                            <td style="font-weight: bold;text-align:center; {{$x >= 0 ? 'color: black; ' : 'background: #e3342f;color: white; '}}"> 
+                            <td style="font-weight: bold;text-align:center; {{$x >= 0 ? 'color: black; ' : 'background: #e3342f;color: white; '}}">
                             {{str_replace('-','',$x)}}
                             </td>
-                            @else 
+                            @else
                             <td style="font-weight: bold;color: black; text-align:center; "> </td>
                             @endif
-                            
+
 
                             {{--  <td > </td> --}}
 
-                            
+
                             @if(isset($totalRes[$yearmonth]))
                             {{-- {{$totalRes[$yearmonth]->totalQty??0}} --}}
                             @php
@@ -410,13 +411,13 @@
                             <td style="font-weight: bold;text-align:center;{{$y >= 0 ? 'color: black; ' : 'background: #e3342f;color: white; '}}">
                             {{str_replace('-','',$y)}}
                             </td>
-                            @else 
+                            @else
                             <td style="font-weight: bold;color: black; text-align:center;"></td>
                             @endif
-                            
 
 
-                            {{-- <td style="font-weight: bold;color: red; text-align:center;"> 
+
+                            {{-- <td style="font-weight: bold;color: red; text-align:center;">
                                @if(isset($reservation[$buyer]))
                                         {{$reservation[$buyer]->res_sah}}
                                 @endif
@@ -427,7 +428,7 @@
                             @endphp
                             @foreach($buyers as $k => $buyerBottom)
         						<td style="text-align:center;">
-                                
+
     						    @foreach($reservation as $byrkeya => $byrvalue)
         							@if(isset($order[$yermon][$byrkeya]['Bottom']) && $buyerBottom == $byrkeya)
                                         @php
@@ -441,23 +442,23 @@
         						</td>
                             @endforeach
     						<td style="font-weight: bold;color: blue;text-align:center;"> {{ $totalBottom }} </td> --}}
-                            
-                            
+
+
     					</tr>
-                        
+
     				@endforeach
-        			
+
         		</table>
             </div>
         </div>
-        		
+
         	</div>
         </div>
 
-                      	
 
-    </div> 
-</div>       
+
+    </div>
+</div>
 
 @push('js')
     <script>
@@ -465,7 +466,7 @@
           var url='data:application/vnd.ms-excel,' + encodeURIComponent($('#PrintArea').html())
           location.href=url;
           return false;
- 
+
         });
     </script>
 @endpush

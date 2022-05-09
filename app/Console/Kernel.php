@@ -42,7 +42,7 @@ class Kernel extends ConsoleKernel
 
         // // dispatch daily activity job
         // $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('19:13');
-        
+
         $schedule->command('samplerequestion:check')
                  ->everyMinute();
 
@@ -58,8 +58,8 @@ class Kernel extends ConsoleKernel
 
         $schedule->command('production:import')
                   ->everyMinute();
-                 // ->twiceDaily(10, 15);                       
-
+                 // ->twiceDaily(10, 15);
+        $schedule->command('queue:work')->everyMinute();
     }
 
     /**
@@ -68,7 +68,7 @@ class Kernel extends ConsoleKernel
      * @return void
      */
     protected function commands()
-    { 
+    {
         $this->load(__DIR__.'/Commands');
 
         require base_path('routes/console.php');

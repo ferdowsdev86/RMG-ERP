@@ -1279,7 +1279,7 @@ class TestController extends Controller
     {
         $data = new stdClass();
         $data->email = "mohammadarman.iiuc.cse@gmail.com";
-        SendApprovalMailJob::dispatch($data)->delay(now()->addSeconds(10));
+        SendApprovalMailJob::dispatch($data)->delay(now()->addSeconds(2));
         // Mail::to("mohammadarman.iiuc.cse@gmail.com")->send(new ApprovalMail($data));
         // Mail::to('rakib@mbmdhaka.com')->send(new TestMail($data));
     }

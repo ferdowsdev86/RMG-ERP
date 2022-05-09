@@ -20618,11 +20618,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Item",
@@ -20740,16 +20735,24 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     filterSubCategory: function filterSubCategory(item) {
-      return item.sub_category.name.toLowerCase().includes(this.filterSubCategoryInput.toLowerCase());
+      var _item$sub_category$na;
+
+      return (_item$sub_category$na = item.sub_category.name) === null || _item$sub_category$na === void 0 ? void 0 : _item$sub_category$na.toLowerCase().includes(this.filterSubCategoryInput.toLowerCase());
     },
     filterItemName: function filterItemName(item) {
-      return item.item_name.toLowerCase().includes(this.filterItemNameInput.toLowerCase());
+      var _item$item_name;
+
+      return (_item$item_name = item.item_name) === null || _item$item_name === void 0 ? void 0 : _item$item_name.toLowerCase().includes(this.filterItemNameInput.toLowerCase());
     },
     filterItemCode: function filterItemCode(item) {
-      return item.item_code.toLowerCase().includes(this.filterItemCodeInput.toLowerCase());
+      var _item$item_code;
+
+      return (_item$item_code = item.item_code) === null || _item$item_code === void 0 ? void 0 : _item$item_code.toLowerCase().includes(this.filterItemCodeInput.toLowerCase());
     },
     filterDescription: function filterDescription(item) {
-      return item.description.toLowerCase().includes(this.filterDescriptionInput.toLowerCase());
+      var _item$description;
+
+      return (_item$description = item.description) === null || _item$description === void 0 ? void 0 : _item$description.toLowerCase().includes(this.filterDescriptionInput.toLowerCase());
     },
     save: function save() {
       var _this = this;
@@ -21203,10 +21206,14 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     filterName: function filterName(item) {
-      return item.rack_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
+      var _item$rack_name;
+
+      return (_item$rack_name = item.rack_name) === null || _item$rack_name === void 0 ? void 0 : _item$rack_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
     },
     filterLocation: function filterLocation(item) {
-      return item.rack_location.toLowerCase().includes(this.filterLocationInput.toLowerCase());
+      var _item$rack_location;
+
+      return (_item$rack_location = item.rack_location) === null || _item$rack_location === void 0 ? void 0 : _item$rack_location.toLowerCase().includes(this.filterLocationInput.toLowerCase());
     },
     save: function save() {
       var _this = this;
@@ -21705,13 +21712,19 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     filterName: function filterName(item) {
-      return item.name.toLowerCase().includes(this.filterNameInput.toLowerCase());
+      var _item$name;
+
+      return (_item$name = item.name) === null || _item$name === void 0 ? void 0 : _item$name.toLowerCase().includes(this.filterNameInput.toLowerCase());
     },
     filterCategory: function filterCategory(item) {
-      return item.category.category_name.toLowerCase().includes(this.filterCategoryInput.toLowerCase());
+      var _item$category$catego;
+
+      return (_item$category$catego = item.category.category_name) === null || _item$category$catego === void 0 ? void 0 : _item$category$catego.toLowerCase().includes(this.filterCategoryInput.toLowerCase());
     },
     filterRemarks: function filterRemarks(item) {
-      return item.description.toLowerCase().includes(this.filterRemarksInput.toLowerCase());
+      var _item$description;
+
+      return (_item$description = item.description) === null || _item$description === void 0 ? void 0 : _item$description.toLowerCase().includes(this.filterRemarksInput.toLowerCase());
     },
     save: function save() {
       var _this = this;
@@ -22250,13 +22263,19 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     filterName: function filterName(item) {
-      return item.sup_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
+      var _item$sup_name;
+
+      return (_item$sup_name = item.sup_name) === null || _item$sup_name === void 0 ? void 0 : _item$sup_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
     },
     filterPhone: function filterPhone(item) {
-      return item.phone.toLowerCase().includes(this.filterPhoneInput.toLowerCase());
+      var _item$phone;
+
+      return (_item$phone = item.phone) === null || _item$phone === void 0 ? void 0 : _item$phone.toLowerCase().includes(this.filterPhoneInput.toLowerCase());
     },
     filterType: function filterType(item) {
-      return item.sup_type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
+      var _item$sup_type;
+
+      return (_item$sup_type = item.sup_type) === null || _item$sup_type === void 0 ? void 0 : _item$sup_type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
     },
     save: function save() {
       var _this = this;
@@ -203304,8 +203323,8 @@ Vue.component('store-barcode', __webpack_require__(/*! ./../components/Store/Bar
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! C:\xampp\htdocs\Fuad\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\Fuad\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\xampp\htdocs\Fuad\erpdev 5-09-2022\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\Fuad\erpdev 5-09-2022\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

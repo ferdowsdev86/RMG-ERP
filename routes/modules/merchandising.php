@@ -143,13 +143,16 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 * PO (Purchase Order)
 *--------------------------------------------------------------
 */
-    Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('po', 'POController');
 	Route::get('po-list', 'POController@list');
 	// Route::get('po-export/{id}', 'POController@bomSingleView');
 	Route::get('po-order', 'POController@orderWise');
 	Route::post('po-process-text', 'POController@process');
 	Route::get('po-size-breakdown', 'POController@sizeBreakdown');
+
+    //PO Profile
+	Route::get('po-profile/{id}', 'POController@getPoProfile');
 
 	// BOM
 	Route::get('po-bom/{id}', 'PO\BOMController@show');
@@ -622,7 +625,9 @@ Route::get('merch/report/production_status', "Merch\Report\productionUpdateContr
 Route::get('merch/report/order_po_details', "Merch\Report\LoadVsCapacity@orderPoDetailsReport")->middleware(['permission:Manage Report|order_po_details']);
 Route::get('merch/report/buyerwisereservation', "Merch\Report\ReservationSummaryController@buyerReservation")->middleware(['permission:Manage Report|Capacity Utilization']);
 
-
+//Reports
+Route::get('merch/reports/builder', 'Merch\Reports\ReportBuilderController@index');
+Route::get('merch/reports/builder/data', 'Merch\Reports\ReportBuilderController@report_data');
 //Query
 Route::group(['prefix' => 'merch/query/','namespace' => 'Merch\Query'], function(){
 

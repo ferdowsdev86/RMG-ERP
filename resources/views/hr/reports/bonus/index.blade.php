@@ -203,6 +203,43 @@
     </div>
 @endsection
 @section('right-nav')
+    @php
+        $filter_status= '';
+    @endphp
+    <hr class="mt-2">
+  
+    <div class="form-group mb-2">
+        <label for="" class="m-0 fwb"><h5>Employee Status </h5></label>
+        <hr class="mt-2">
+        <div class="row">
+          <div class="col pr-0">
+            <div class="custom-control custom-checkbox custom-checkbox-color-check ">
+              <input type="checkbox" name="emp_status[]" class="custom-control-input bg-primary sta" value="1" id="sta-1" checked >
+              <label class="custom-control-label" for="sta-1">Active</label>
+            </div>
+            
+            <div class="custom-control custom-checkbox custom-checkbox-color-check ">
+              <input type="checkbox" name="emp_status[]" class="custom-control-input bg-primary sta" value="6" id="sta-6" checked>
+              <label class="custom-control-label" for="sta-6">Maternity</label>
+            </div>
+          </div>
+          <div class="col pr-0">
+            <div class="custom-control custom-checkbox custom-checkbox-color-check ">
+              <input type="checkbox" name="emp_status[]" class="custom-control-input bg-primary sta" value="5" id="sta-5" >
+              <label class="custom-control-label" for="sta-5">Left</label>
+            </div>
+            <div class="custom-control custom-checkbox custom-checkbox-color-check ">
+              <input type="checkbox" name="emp_status[]" class="custom-control-input bg-primary sta" value="2" id="sta-2" >
+              <label class="custom-control-label" for="sta-2">Resign</label>
+            </div>
+            <div class="custom-control custom-checkbox custom-checkbox-color-check ">
+              <input type="checkbox" name="emp_status[]" class="custom-control-input bg-primary sta" value="3" id="sta-3" >
+              <label class="custom-control-label" for="sta-3">Terminate</label>
+            </div>
+          </div>
+          
+        </div>
+    </div>
     <hr class="mt-2">
     <div class="form-group mb-2">
         <div class="row">

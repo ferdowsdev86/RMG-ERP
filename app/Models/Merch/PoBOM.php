@@ -49,6 +49,11 @@ class PoBOM extends Model
 	    return $this->belongsTo('App\Models\Merch\Construction', 'mr_construction_id', 'id');
 	}
 
+    public function materialColor()
+    {
+        return $this->belongsTo('App\Models\Merch\MaterialColor', 'clr_id', 'clr_id');
+    }
+
 	  // public function order_bom_placement()
 	  // {
 	  // 	return $this->hasMany('App\Models\Merch\OrdBomPlacement', ['order_id', 'mr_cat_item_id'], ['order_id', 'item_id']);
@@ -65,7 +70,7 @@ class PoBOM extends Model
 			->get();
     }
 
-    
+
 
     public static function getPoWiseItem($poId, $selectedField)
     {
@@ -75,6 +80,13 @@ class PoBOM extends Model
             $query->select($selectedField);
         }
         return $query->get();
+    }
+
+    public static function deletePoBomCostingBookingByPoId($poId)
+    {
+    	return DB::table('mr_po_bom_costing_booking')
+        ->where('po_id', $poId)
+        ->delete();
     }
 
 }

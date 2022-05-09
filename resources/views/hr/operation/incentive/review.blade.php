@@ -105,13 +105,13 @@
                                     <th style="color:lightseagreen" width="10">ক্রমিক নং</th>
                                     <th width="100" style="width: 205px;">নাম ও 
                                         <br/> যোগদানের তারিখ</th>
-                                    <th width="240">পদবি  ও গ্রেড</th>
+                                    <th width="200">পদবি  ও গ্রেড</th>
                                     <th width="100">ইআরপি ও ওরাকল</th>
                                     <th>তারিখ</th>
                                     <th>একাউন্ট নম্বর</th>
                                     <th width="70">দিন</th>
                                     <th width="120">মোট টাকার পরিমান</th>
-                                    <th class="" width="120" >দস্তখত</th>
+                                    <th class="" width="180" >দস্তখত</th>
                                     
                                 </tr>
                             </thead>

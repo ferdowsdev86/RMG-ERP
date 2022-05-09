@@ -800,7 +800,7 @@ class BuyerModeController extends Controller
     protected function roaster($emp, $date)
     {
         return DB::table('holiday_roaster as l')
-            ->select('l.remarks', 'b.as_id', 'b.shift_roaster_status', DB::raw("CONCAT_WS(' ',comment, reference_comment, reference_date) as comments"))
+            ->select('l.remarks', 'b.as_id', 'b.shift_roaster_status', 'l.type', DB::raw("CONCAT_WS(' ',comment, reference_comment, reference_date) as comments"))
             ->leftJoin('hr_as_basic_info as b', 'b.associate_id','l.as_id')
             ->where('l.date', $this->date)
             ->whereIn('b.as_id', $emp)
@@ -810,7 +810,7 @@ class BuyerModeController extends Controller
     protected function holidayPlannerData($unit, $date)
     {
         return DB::table('hr_yearly_holiday_planner')
-            ->select('hr_yhp_open_status')
+            ->select('hr_yhp_open_status', 'holiday_type')
             ->where('hr_yhp_dates_of_holidays', $this->date)
             ->where('hr_yhp_unit', $unit)
             ->whereIn('hr_yhp_open_status', [0,2])
@@ -923,9 +923,12 @@ class BuyerModeController extends Controller
 
         // roaster data
         $roaster = $this->roaster($toDayAs, $date);
+        $rosterAsids = collect($roaster)->pluck('as_id')->toarray();
+        $rosterFestival = collect($roaster)->where('type', 2)->pluck('as_id')->toarray();
 
         // roaster data
         $holidayPlanner = $this->holidayPlannerData($buyer->hr_unit_id, $date);
+        $plannerFestival = $holidayPlanner->holiday_type??1;
 
         $r_general = collect($roaster)->where('remarks', 'General')
                         ->pluck('as_id')->toarray();
@@ -1188,7 +1191,9 @@ class BuyerModeController extends Controller
                 // extra payment 
                 if($ins[$w]['in_time'] != null && $emplist[$w]->as_ot == 1){
                     if($festivalFlag == 1){
-                        $ins[$w]['additional_flag'] = 2;
+                        if(in_array($w, $rosterFestival) || (!in_array($w, $rosterAsids) && $emplist[$w]->shift_roaster_status == 0 && $plannerFestival == 2)){
+                            $ins[$w]['additional_flag'] = 2;
+                        }
                     }else if($ins[$w]['remarks'] == 'OT'){
                         $ins[$w]['additional_flag'] = 1;
                     }

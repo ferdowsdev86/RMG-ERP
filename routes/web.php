@@ -72,7 +72,7 @@ Route::group(['middleware' => 'auth'], function(){
 
 Route::get('test-check', 'TestXYZController@rfidUpdate');
 
-Route::get('test-mail', 'TestController@textMail');
+Route::get('test-mail', 'TestController@testMail');
 
 
 

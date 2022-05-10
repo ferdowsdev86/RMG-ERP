@@ -261,7 +261,7 @@
                     </div>
 
                     <div class="form-group has-float-label select-search-group has-required">
-                      {{ Form::select('artical_id',$supplier, null, ['placeholder'=>'Please Select artical',
+                      {{ Form::select('artical_id',$artical, null, ['placeholder'=>'Please Select artical',
                       'id'=>'artical_id', 'required' => 'required']) }}
                       <label for="artical_id"> Artical </label>
                     </div>
@@ -430,13 +430,13 @@
     // Consumption
 
 $(document).ready(function()
-{  
-   
+{
+
     $('#dataTables').DataTable({
             pagingType: "full_numbers" ,
     });
 
-    //Composition search 
+    //Composition search
     $("body").on('change', ".styles", function(){
         // console.log($(this).val())
         $.ajax({
@@ -464,7 +464,7 @@ $(document).ready(function()
               $("#show_selected_size").html(data.viewRendersize);
 
 
-              
+
               // $("#show_selected_wash_type thead").hide();
               // if(data.wash_id && Object.keys(data.wash_id).length > 0){
               //   $("#show_selected_wash_type thead").show();
@@ -473,15 +473,15 @@ $(document).ready(function()
               //   var tr = '<tr><td>'+value+'<input type="hidden" name="wash[]" class="washType" value="'+k+'"></td></tr>'
               //   $("#show_selected_wash_type tbody").append(tr);
               // });
-              
+
               // $("input[name=color]").val(data.color);
               // $("input[name=color]").val(data.color);
               // $("input[name=color]").val(data.color);
             },
-            // { 
+            // {
             //     $('#ASS').text(data.designation);
             //     if (data.status)
-            //     { 
+            //     {
             //         $('#avatar').attr('src',data.as_pic);
             //         $('#user-name').text(data.as_name);
             //         $('#designation').text(data.previous_designation);
@@ -489,7 +489,7 @@ $(document).ready(function()
             //         $('.promotion-history').html(data.history);
 
             //         $("select[name=current_designation_id").html("").append(data.designation);
-            //         $('select[name=current_designation_id').trigger('change'); 
+            //         $('select[name=current_designation_id').trigger('change');
 
             //         $("input[name=eligible_date]").val(data.eligible_date);
             //         $("input[name=previous_designation]").val(data.previous_designation);
@@ -499,22 +499,22 @@ $(document).ready(function()
             //     }
             //     else
             //     {
-            //         $("input[name=eligible_date]").val(""); 
+            //         $("input[name=eligible_date]").val("");
             //         $("input[name=previous_designation]").val("");
             //         $("input[name=previous_designation_id]").val("");
             //         $(".output").removeClass("hide").addClass("alert-danger").html(data.error);
             //         $('.app-loader').hide();
-            //     }         
+            //     }
             // },
             error: function(xhr)
             {
                 // $('.app-loader').hide();
                 console.log(xhr);
             }
-        });        
+        });
     });
 
-    // Supplier wise artical select 
+    // Supplier wise artical select
 
      $("#Supplier_id").on("change",function(){
 
@@ -543,7 +543,7 @@ $(document).ready(function()
     });
 
 });
-    
+
 
 </script>
 @endsection

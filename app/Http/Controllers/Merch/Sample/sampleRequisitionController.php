@@ -62,23 +62,24 @@ class sampleRequisitionController extends Controller
         return view('merch/sample/sample_requisition',$data);
 
     }
- 
+
    // Sample Requisition save
 
     public function savetData(Request $request){
-         
-           // dd($request->all());
+
         try {
             $sampleStyle = '';
             $splWash = '';
             if(isset($request->mr_sample_style)){
                 $splType = implode(',', $request->mr_sample_style);
             }
-
+// dd($request->artical_id);
             if(isset($request->wash)){
                 $splWash = implode(',',$request->wash);
             }
             // $insert = DB::table('mr_sample_requisition')->insertGetId([
+            $req_id= DB::table('mr_sample_requisition')->max('req_id')+1;
+
             $insert = DB::table('mr_sample_requisition')->insert([
             'buyer'=>$request->buyer,
             'style'=>$request->mr_style,
@@ -100,10 +101,14 @@ class sampleRequisitionController extends Controller
             'sample_man_name'=>$request->sample_man,
             'stl_smv'=>$request->smv,
             'hr_unit_id'=>$request->unit,
-            'entry_user'=>auth()->user()->associate_id
+            'entry_user'=>auth()->user()->associate_id,
+            'req_id'=>$req_id
              ]);
+            //  dd($request->all(),$splType,$splWash,$insert);
 
-            $lastid = DB::getPdo()->lastInsertId();
+            // $lastid = DB::getPdo()->lastInsertId();
+            $lastid = $req_id;
+
 
             // dd($lastid);
 
@@ -121,11 +126,11 @@ class sampleRequisitionController extends Controller
 
             toastr()->success('Successfully Saved');
             // return back()->with('success', 'Successfully added');
-            // return back(); 
+            // return back();
            return redirect('merch/sample/sample_requisition_list');
         } catch (\Exception $e) {
             toastr()->error($e->getMessage());
-            return back();   
+            return back();
         }
 
     }
@@ -169,7 +174,7 @@ class sampleRequisitionController extends Controller
         }
         return json_encode($data);
     }
-    
+
     // sample requisition list
 
     public function list(){
@@ -195,48 +200,49 @@ class sampleRequisitionController extends Controller
                 return DataTables::of($data)
                 ->addIndexColumn()
                 ->editColumn('style',function($data){
-                    return '<button type="button"  class="splTrack btn btn-link btn-primary" 
+                    return '<a   class="splTrack   "
                     data-spltrackingid="'.$data->req_id.'"
+                    data-splrequisitiondate="'.$data->requisition_date.'"
                     data-spltestsenddt="'.$data->test_send_date.'"
-                    data-splteststatus="'.$data->test_status.'">'.$data->style.'</button>';
+                    data-splteststatus="'.$data->test_status.'">'.$data->style.'</a>';
                 })
                 ->addColumn('action', function ($data){
                $return=" <center><div class=\"btn-group \">
-               
+
                                 <a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
-                                <i class=\"las la-cog icon-action action-icon-group\"></i>  
+                                <i class=\"las la-cog icon-action action-icon-group\"></i>
                                 </a>
 
-                               
+
                             <div class=\"dropdown-menu \">
-                            
-                                  
+
+
                                 <a href=".url('merch/sample/sample_requisition_edit/'.$data->req_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
                                 <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
-                                  
+
                                 </a>
-                            
+
                                 <a href=".url('merch/sample/sample_requisition_view/'.$data->req_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
                                 <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
-                                  
+
                                 </a>
 
                                 <a href=".url('merch/sample/sample_requisition_delete/'.$data->req_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
                                 <center><i class=\"ace-icon fa fa-trash icon-color-costing\"></i></center>
-                                  
+
                                 </a>
 
                             </div>
-                           
+
                         </div></center>";
              return $return;
 
 
             })
                 ->rawcolumns(['action','style'])
-                ->make(true);  
-             }   
-        } 
+                ->make(true);
+             }
+        }
 
         // Sample Requisition edit
 
@@ -302,7 +308,7 @@ class sampleRequisitionController extends Controller
             }
             $data['selectedWahsData'] .= '</tbody>';
             $data['selectedWahsData'] .= '</table>';
-            
+
             // dd($request->id);
            // select Sizegroup
             // $sz =DB::table('sample_req_size as a')
@@ -334,14 +340,14 @@ class sampleRequisitionController extends Controller
               // dd($allsz,$sz);
             $data['sizeGroupDatatoShow'] = view('merch/sample/sample_requisition_size_edit',compact('sz','allsz'))->render();
 
-            // $data['sizeGroupDatatoShow']= 
+            // $data['sizeGroupDatatoShow']=
 
 
              // dd($data);
             return view('merch/sample/sample_requisition_edit',$data);
 
-        }    
-        
+        }
+
   // Sample requisition update
            public function splupdate(Request $request,$id){
             // dd(auth()->user()->associate_id);
@@ -359,9 +365,9 @@ class sampleRequisitionController extends Controller
             $getSampleSize = DB::table('sample_req_size')
                     ->where('sql_req_id',$id)->pluck('sql_req_id', 'size_id')->toArray();
 
-            
 
-            // delete 
+
+            // delete
             $deleteSize = array_diff_key($getSampleSize, $currentValue);
             foreach($deleteSize as $key => $d){
                 DB::table('sample_req_size')
@@ -370,7 +376,7 @@ class sampleRequisitionController extends Controller
                 ->delete();
             }
 
-            // create 
+            // create
             $insertSize = array_diff_key($currentValue, $getSampleSize);
             foreach($insertSize as $key => $i){
                 DB::table('sample_req_size')
@@ -419,7 +425,7 @@ class sampleRequisitionController extends Controller
                     'stl_smv'=>$request->smv,
                     'hr_unit_id'=>$request->unit,
                     'entry_user'=>auth()->user()->associate_id
-                     ]);  
+                     ]);
 
 
                    // $lastid = DB::getPdo()->lastInsertId();
@@ -452,13 +458,13 @@ class sampleRequisitionController extends Controller
                 toastr()->success('Successfully Saved');
                 // return back()->with('success', 'Successfully added');
                 return redirect('merch/sample/sample_requisition_list');
-                // return back(); 
+                // return back();
                } catch (\Exception $e) {
                 DB::rollback();
                 toastr()->error($e->getMessage());
-                return back();   
+                return back();
                }
-            } 
+            }
         public function splreqdelete(Request $request,$id){
 
                try{
@@ -468,13 +474,13 @@ class sampleRequisitionController extends Controller
                //  ->where('id',$id)
                //  ->delete();
 
-                DB::table('mr_sample_requisition')->where('req_id', $request->id)->delete(); 
+                DB::table('mr_sample_requisition')->where('req_id', $request->id)->delete();
                 toastr()->success('Successfully Saved');
-                return back(); 
+                return back();
 
             }catch(\Exception $e){
                 toastr()->error($e->getMessage());
-                return back(); 
+                return back();
             }
         }
 
@@ -504,7 +510,7 @@ class sampleRequisitionController extends Controller
         $data['stl']=DB::table('mr_style as style')->select('stl_img_link','stl_id')->where('stl_no',$data['splview']->style)->first();
 
          $data['styleImages'] = DB::table('mr_style_image')->where('mr_stl_id',$id)->get();
-        
+
         /// BOM single view add /////////////
             $stylebom_id=$data['stl']->stl_id;
 
@@ -541,7 +547,7 @@ class sampleRequisitionController extends Controller
 
                     $data['styleImages'] = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
 
-                    
+
                     $data['samples'] = DB::table("mr_stl_sample AS ss")
                             ->select(DB::raw("GROUP_CONCAT(st.sample_name SEPARATOR ', ') AS name"))
                             ->leftJoin("mr_sample_type AS st", "st.sample_id", "ss.sample_id")
@@ -549,7 +555,7 @@ class sampleRequisitionController extends Controller
                             ->first();
 
             //operations
-            
+
             $data['operations'] = DB::table("mr_style_operation_n_cost AS oc")
                             ->select("o.opr_name")
                             ->select(DB::raw("GROUP_CONCAT(o.opr_name SEPARATOR ', ') AS name"))
@@ -558,7 +564,7 @@ class sampleRequisitionController extends Controller
                             ->first();
 
             //machines
-            
+
             $data['machines'] = DB::table("mr_style_sp_machine AS sm")
                             ->select(DB::raw("GROUP_CONCAT(m.spmachine_name SEPARATOR ', ') AS name"))
                             ->leftJoin("mr_special_machine AS m", "m.spmachine_id", "sm.spmachine_id")
@@ -567,7 +573,7 @@ class sampleRequisitionController extends Controller
 
 
             //style bom information
-            
+
             $data['styleCatMcats'] = DB::table("mr_stl_bom_n_costing")
                                 ->leftJoin('mr_material_category','mr_stl_bom_n_costing.mr_material_category_mcat_id','=','mr_material_category.mcat_id')
                                 ->leftJoin('mr_cat_item','mr_stl_bom_n_costing.mr_cat_item_id','=','mr_cat_item.id')
@@ -580,16 +586,16 @@ class sampleRequisitionController extends Controller
                                 ->get()
                                 ->groupBy('mcat_name');
 
-                                
-            
 
-            
 
-            
+
+
+
+
             //dd($styleCatMcats);exit;
-            
-            
-            
+
+
+
             // $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
 
                         $styleImages =[];
@@ -604,10 +610,10 @@ class sampleRequisitionController extends Controller
             // $data['BomRender']= view('merch/sample/splreq_style_bom_single_view', $data)->render();
             $data['BomRender']= view('merch/sample/sampal_bom_add', $data)->render();
             //dd($data['BomRender']);
-            /// END BOM single view ////////////  
+            /// END BOM single view ////////////
 
-       
-          
+
+
          if(isset($request->export)){
                             $filename = 'Sample-Requisition';
                             $filename .= '.xlsx';
@@ -637,7 +643,7 @@ class sampleRequisitionController extends Controller
                 $data->product_size =DB::table('mr_stl_size_group as a')
                      ->leftJoin('mr_product_size as b','a.mr_product_size_group_id','b.mr_product_size_group_id')
                      ->where('a.mr_style_stl_id',$request->mr_style)
-                     ->pluck('mr_product_pallete_name','b.id');      
+                     ->pluck('mr_product_pallete_name','b.id');
                 }
 
 
@@ -647,33 +653,44 @@ class sampleRequisitionController extends Controller
 
         }
 
-        public function stltrack(Request $request){
-            // dd($request->all());
-            DB::beginTransaction();
-                try {
-
-           $print=DB::table('mr_sample_requisition')->where('req_id',$request->splid)
-             ->update([
-            'test_send_date'=>$request->testsend,
-            'test_status'=>$request->sqlstatus
-             ]);
-              DB::commit();
-              // toastr()->success('Sample  Updated Successfully!!');
-              // return back();
-             // DB::commit();
-
-           // dd($print);
-
-                return 'success';
-                    
-                } catch (Exception $e) {
-                    // return($e);
-                    toastr()->error($e->getMessage());
-                return back();
-                    
+    public function stltrack(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            $print = DB::table('mr_sample_requisition')->where('req_id', $request->splid)
+                ->update([
+                    'test_send_date' => $request->testsend,
+                    'requisition_date' => $request->reqdate,
+                    'test_status' => $request->sqlstatus
+                ]);
+            if (isset($request->sqlstatus) && $request->sqlstatus != 'false') {
+                DB::table('mr_sample_requisition_history')->insert(['req_id' => $request->splid, 'test_status' => $request->sqlstatus]);
+            }
+            $sample_req = DB::table('mr_sample_requisition')->where('req_id', $request->splid)->first();
+            $sample_ids = explode(',', $sample_req->sample_type);
+            foreach ($sample_ids as $sample_id) {
+                $status = $request->check['status'][$sample_id] ?? null;
+                if (!is_null($status)) {
+                    $comment = null;
+                    if ($status == 0) {
+                        $comment = $request->comment[$sample_id] ?? null;
+                    }
+                    DB::table('mr_sample_type_tracking')
+                    ->updateOrInsert(
+                        ['req_id' => $request->splid, 'sample_id' => $sample_id],
+                        ['status' => $status, 'comment' => $comment]
+                    );
                 }
+            }
+            DB::commit();
 
+            return 'success';
+        } catch (Exception $e) {
+            // return($e);
+            toastr()->error($e->getMessage());
+            return back();
         }
+    }
 
         public function getArtical(Request $request){
             $artical=collect(DB::Select('call mrf_artical("'.$request->sup_id.'")'))->pluck('art_name','id')->toArray();
@@ -681,5 +698,35 @@ class sampleRequisitionController extends Controller
             return json_encode($artical);
         }
 
+    public function getSampleTypes(Request $request)
+    {
+        $data = DB::table('mr_sample_requisition')->where('req_id', $request->splid)->first();
+        $html = '';
+
+        if (isset($data->sample_type)) {
+            $sample_ids = explode(',', $data->sample_type);
+            $sample_types = DB::table('mr_sample_type')->whereIn('sample_id', $sample_ids)->get()->toArray();
+            if ($sample_types) {
+                $html .= '<label for="sampleTypes">Sample Types:</label>';
+                foreach ($sample_types as $sample_type) {
+                    $html .= '<div class="mb-2 type">';
+                    $html .= '<div class="row">';
+                    $html .= '<label class="col-sm-4 col-form-label">' . $sample_type->sample_name . '</label>';
+                    $html .= '<div class="form-check pr-5">';
+                    $html .= '<input class="form-check-input" type="radio" name="check[status][' . $sample_type->sample_id . ']" id="statusYes' . $sample_type->sample_id . '" onclick="commentRender(this.id,' . $sample_type->sample_id . ')" value="1">';
+                    $html .= '<label class="form-check-label" for="statusyes' . $sample_type->sample_id . '">Yes</label>';
+                    $html .= '</div>';
+                    $html .= '<div class="form-check">';
+                    $html .= '<input class="form-check-input" type="radio" name="check[status][' . $sample_type->sample_id . ']" id="statusNo' . $sample_type->sample_id . '" onclick="commentRender(this.id,' . $sample_type->sample_id . ')" value="0">';
+                    $html .= '<label class="form-check-label" for="statusyes' . $sample_type->sample_id . '">No</label>';
+                    $html .= '</div>';
+                    $html .= '</div>';
+                    $html .= '<div class="comment"></div>';
+                    $html .= '</div>';
+                }
+            }
+        }
+        return  $html;
+    }
 }
 

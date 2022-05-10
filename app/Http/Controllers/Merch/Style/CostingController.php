@@ -2,19 +2,24 @@
 
 namespace App\Http\Controllers\Merch\Style;
 
-use App\Http\Controllers\Controller;
-use App\Models\Merch\BomCosting;
-use App\Models\Merch\BomOtherCosting;
-use App\Models\Merch\Buyer;
-use App\Models\Merch\OperationCost;
-use App\Models\Merch\SampleStyle;
-use App\Models\Merch\Season;
-use App\Models\Merch\Style;
-use App\Models\Merch\StyleSpecialMachine;
-use App\Packages\QueryExtra\QueryExtra;
 use DB;
+use App\User;
+use App\Models\Merch\Buyer;
+use App\Models\Merch\Style;
+use App\Models\Merch\Season;
 use Illuminate\Http\Request;
+use App\Models\Merch\BomCosting;
 use Yajra\DataTables\DataTables;
+use App\Jobs\SendApprovalMailJob;
+use App\Models\Merch\SampleStyle;
+use App\Models\Hr\EmployeeApproval;
+use App\Models\Merch\OperationCost;
+use App\Http\Controllers\Controller;
+use App\Models\Merch\BomOtherCosting;
+use App\Models\Merch\MrCommonApproval;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Models\Merch\StyleSpecialMachine;
+use App\Notifications\Merch\StyleCostingApprovalNotification;
 
 class CostingController extends Controller
 {
@@ -255,10 +260,42 @@ class CostingController extends Controller
 			);
 
             // style update
-            $getStyle = Style::getStyleIdWiseStyleInfo($input['stl_id'], 'costing_status');
-
+            $getStyle = Style::where('stl_id',$input['stl_id'])->first();
+            // dd($getStyle);
             if($input['costing_status'] == 1 && $getStyle->costing_status == 0 ){
                 Style::where('stl_id', $input['stl_id'])->update(['costing_status' => 1]);
+                $getProcess = Style::getProcess();
+                if($getProcess != null && count($getProcess->active_process) > 0){
+                    $firstStage = $getProcess->active_process[0];
+
+
+                    $approval = [
+                        'as_id' => null,
+                        'process_id' => $firstStage->id,
+                        'approval_name' => 'style_costing',
+                        'description' => 'Style Costing Approval',
+                        'subject_type' => 'App\Models\Merch\Style',
+                        'subject_id' => $getStyle->stl_id,
+                        'causer_type' => 'App\User',
+                        'causer_id' => auth()->user()->id,
+                        'position' => 1,
+                        'stage_status' => $firstStage->serial,
+                        'permission' => $firstStage->permission,
+                    ];
+
+                    MrCommonApproval::insertOrIgnore($approval);
+                    $approval['notifiable_type'] = 'style_costing';
+
+                    $users = User::permission($firstStage->permission)->get();
+                    if(!$users->isEmpty())
+                    {
+                        foreach ($users as $user) {
+                            $approval['btn_link'] = url('verify-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
+                            $user->notify(new StyleCostingApprovalNotification($approval));
+                            // SendApprovalMailJob::dispatch($user)->delay(now()->addSeconds(2));
+                        }
+                    }
+                }
             }
 
             //log_file_write("Costing Successfully Save", $input['stl_id']);

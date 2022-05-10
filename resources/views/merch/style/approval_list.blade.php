@@ -81,40 +81,42 @@
                             <div id="incr-print" style="height: calc(60vh - 30px); overflow-y: auto;">
                                 <div class="row w-100" style="">
                                     <!-- ### -->
+                                    <div class="col-md-12 text-center mb-5">
+                                        <h3 style="font-weight: bold;">MBM Group</h3>
+                                    </div>
                                 </div>
                                 <table id="increment-table" class="table table-head table-hover" style="width:100%;border:1px solid #ccc;font-size:9px;position: relative;" cellpadding="2" cellspacing="0" border="1" align="center">
                                     <thead>
                                         <tr>
-                                            <th>SL</th>
+                                            <th class="text-center">SL</th>
                                             <th>Product Type</th>
-                                            <th>Style Reference 1</th>
+                                            <th class="text-center">Style Reference 1</th>
                                             <th>Season</th>
                                             <th>Buyer</th>
                                             <th>Brand</th>
                                             <th>Style Reference 2</th>
-                                            <th>SMV</th>
-                                            <th>FOB</th>
+                                            <th class="text-center">SMV</th>
+                                            <th class="text-center">FOB</th>
                                             <th>Local Agent</th>
                                             <th>&nbsp;</th>
-                                            <th><input type="checkbox" class="checkBoxGroup" onclick="checkAllGroupRecurit(this)" id="check-all" />
-                                            </th>
+                                            <th class="text-center"><input type="checkbox" class="checkBoxGroup" onclick="checkAllGroupRecurit(this)" id="check-all" /></th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @php $i = 0; $checkerConut = 0; @endphp
                                         @foreach($styles as $style)
                                         <tr id="row-{{ $style->stl_id }}">
-                                            <td>{{ ++$i }}</td>
+                                            <td class="text-center">{{ ++$i }}</td>
                                             <td>{{ $style->prd_type_name }}</td>
-                                            <td>{{ $style->stl_no }}</td>
+                                            <td class="text-center">{{ $style->stl_no }}</td>
                                             <td>{{ $style->se_name }}</td>
                                             <td>{{ $style->b_name }}</td>
                                             <td>{{ $style->br_name }}</td>
                                             <td>{{ $style->stl_product_name }}</td>
-                                            <td>{{ $style->stl_smv }}</td>
-                                            <td>{{ $style->agent_fob }}</td>
+                                            <td class="text-center">{{ $style->stl_smv }}</td>
+                                            <td class="text-center">{{ $style->agent_fob }}</td>
                                             <td>{{ $style->agent_name }}</td>
-                                            <td>
+                                            <td class="text-center">
                                                 <div class="action-section" style="position: relative">
                                                     <button type="button" class="btn btn-primary btn-sm audit-pass" onClick="changeApproveStatus(1,'{{$style->mca_id}}')" data-status="1"  data-type="approval" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-check"></i></button>
                                                     <button type="button" class="btn btn-danger btn-sm audit-fail-btn" onClick="changeApproveStatus(2,'{{$style->mca_id}}')" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-times"></i></button>
@@ -131,7 +133,7 @@
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td>
+                                            <td class="text-center">
                                                 <input type='checkbox' class="checkbox-inc style_chk" style="margin: 0 auto;" onclick="getSum()" value="{{ $style->mca_id }}" id="check_{{$style->mca_id}}" />
                                             </td>
                                         </tr>
@@ -221,7 +223,8 @@ function changeApproveStatus(status,mca_id)
             }
         });
     }else{
-        $(".cancleAuditPopover").show();
+        $(".cancleAuditPopover").hide();
+        $("#popover-"+mca_id).show();
     }
 }
 function rejectStyleApprove(mca_id)

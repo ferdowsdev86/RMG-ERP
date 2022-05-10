@@ -17,7 +17,7 @@
     }
     #example th:nth-child(4) input{
       width: 140px !important;
-    } 
+    }
     #example th:nth-child(6) select{
       width: 80px !important;
     }
@@ -38,7 +38,7 @@
       width: 70px !important;
     } */
 
-    
+
     #example th:nth-child(3) input{
       width: 90% !important;
     }
@@ -47,7 +47,7 @@
     }
     #example th:nth-child(4) input{
       width: 90% !important;
-    } 
+    }
     #example th:nth-child(6) select{
       width: 90% !important;
     }
@@ -60,8 +60,8 @@
     #example th:nth-child(9) input{
       width: 80% !important;
     }
-    
-    
+
+
     .text-warning {
         color: #c49090!important;
     }
@@ -95,9 +95,9 @@
                         <a class="btn btn-sm btn-primary" href="{{ url('merch/style/create') }}"><i class="las la-plus"></i> New Style</a>
                         </li>
                   </ul><!-- /.breadcrumb -->
-       
+
               </div>
-              
+
               <div class="panel">
 
                 <div class="panel-body">
@@ -120,7 +120,7 @@
                                     <th width="10%">FOB</th>
                                     <th width="10%">Local Agent</th>
                                     <th width="2%">Action</th>
-                                  </tr>  
+                                  </tr>
 
                         </table>
                     </div><!-- /.col -->
@@ -135,7 +135,7 @@
 @push('js')
 <script type="text/javascript">
 
-$(document).ready(function(){ 
+$(document).ready(function(){
     var searchable = [2,3,4,5,6,7,8];
     // var selectable = [5];
     var exportColName = ['Sl','Image','Product Type','Style Reference 1', 'Season', 'Buyer','Brand','Style Reference 2','Sewing SMV','FOB','Local Agent'];
@@ -154,18 +154,18 @@ $(document).ready(function(){
           },
           responsive: true,
           serverSide: true,
-          pagingType: "full_numbers", 
+          pagingType: "full_numbers",
           ajax: {
                url: '{!! url("merch/style/style_list_data") !!}',
                type: "POST",
                headers: {
                      'X-CSRF-TOKEN': '{{ csrf_token() }}'
-               } 
-          }, 
+               }
+          },
           dom: "lBftrip",
-          buttons: [   
+          buttons: [
               {
-                  extend: 'csv', 
+                  extend: 'csv',
                   className: 'btn btn-sm btn-success',
                   title: 'Style list',
                   header: true,
@@ -180,9 +180,9 @@ $(document).ready(function(){
                   },
                   "action": allExport,
                   messageTop: ''
-              }, 
+              },
               {
-                  extend: 'excel', 
+                  extend: 'excel',
                   className: 'btn btn-sm btn-warning',
                   title: 'Style list',
                   header: true,
@@ -197,10 +197,10 @@ $(document).ready(function(){
                   },
                   "action": allExport,
                   messageTop: ''
-              }, 
+              },
               {
-                  extend: 'pdf', 
-                  className: 'btn btn-sm btn-primary', 
+                  extend: 'pdf',
+                  className: 'btn btn-sm btn-primary',
                   title: 'Style list',
                   header: true,
                   footer: false,
@@ -214,9 +214,9 @@ $(document).ready(function(){
                   },
                   "action": allExport,
                   messageTop: ''
-              }, 
+              },
               {
-                  extend: 'print', 
+                  extend: 'print',
                   className: 'btn btn-sm btn-default',
                   title: '',
                   header: true,
@@ -231,9 +231,9 @@ $(document).ready(function(){
                   },
                   "action": allExport,
                   messageTop: customReportHeader('Style list', { })
-              } 
+              }
           ],
-          columns: [  
+          columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex' },
                 {data: 'stl_img_link', name: 'stl_img_link'},
                 // {data: 'stl_type',  name: 'stl_type'},se_name
@@ -249,13 +249,13 @@ $(document).ready(function(){
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
 
-          initComplete: function () {   
+          initComplete: function () {
                 var api =  this.api();
 
-                // Apply the search 
+                // Apply the search
                 api.columns(searchable).every(function () {
-                    var column = this; 
-                    var input = document.createElement("input"); 
+                    var column = this;
+                    var input = document.createElement("input");
                     input.setAttribute('placeholder', $(column.header()).text());
                     input.setAttribute('style', 'width: 120px; height:25px; border:1px solid whitesmoke;');
 
@@ -277,7 +277,7 @@ $(document).ready(function(){
                 //             var val = $.fn.dataTable.util.escapeRegex(
                 //                 $(this).val()
                 //             );
-                            
+
                 //             //column.search(val ? '^'+val+'$' : '', true, true ).draw();
                 //             column.search(val ? ('^'+val.replace("'S","").replace( /&/g, '&amp;' )+'$'): '', true, true ).draw();
 
@@ -290,9 +290,9 @@ $(document).ready(function(){
                 // // }, 1000);
                 // });
              }
-       }); 
+       });
 
-}); 
+});
 
 </script>
 @endpush

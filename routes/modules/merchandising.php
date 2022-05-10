@@ -734,6 +734,7 @@ Route::get('/sample_requisition_view/{id}','sampleRequisitionController@splreqvi
 Route::get('/sample_requisition_consumption', 'sampleRequisitionController@consumption');
 Route::post('/spltrackinsert', 'sampleRequisitionController@stltrack');
 Route::get('/getArtical', 'sampleRequisitionController@getArtical');
+Route::get('/getSampleTypes', 'sampleRequisitionController@getSampleTypes');
 
 
 

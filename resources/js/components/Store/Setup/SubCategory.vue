@@ -390,13 +390,13 @@ export default {
 
     methods: {
         filterName(item) {
-            return item.name.toLowerCase().includes(this.filterNameInput.toLowerCase());
+            return item.name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
         },
         filterCategory(item) {
-            return item.category.category_name.toLowerCase().includes(this.filterCategoryInput.toLowerCase());
+            return item.category.category_name?.toLowerCase().includes(this.filterCategoryInput.toLowerCase());
         },
         filterRemarks(item) {
-            return item.description.toLowerCase().includes(this.filterRemarksInput.toLowerCase());
+            return item.description?.toLowerCase().includes(this.filterRemarksInput.toLowerCase());
         },
         save(){
             console.log(this.fields);

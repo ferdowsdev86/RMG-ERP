@@ -330,7 +330,7 @@
                                                         <input type="text" id="sewing_smv" name="operation_smv[]"
                                                             placeholder="Enter Value" class=" form-control smv-calculate"
                                                             autocomplete="off" required="number" required-allowing="float"
-                                                            value="{{ $sewingSmv[0]->operation_smv ?? '' }}" />
+                                                            value="{{ number_format($sewingSmv[0]->operation_smv,2)?? '' }}" />
                                                         <label for="sewing_smv">Sewing SMV </label>
                                                         <input type="hidden" name="smv_opr_id[]" value="2">
                                                     </div>
@@ -338,7 +338,7 @@
                                                 <div class="col-sm-6">
                                                     <div class="form-group has-float-label">
                                                         <input type="number" id="total_smv" name="stl_smv"
-                                                            value="{{ $style->stl_smv }}" placeholder="Enter Value"
+                                                            value="{{ number_format($style->stl_smv,2) }}" placeholder="Enter Value"
                                                             class=" form-control" autocomplete="off" required="number"
                                                             required-allowing="float" readonly />
                                                         <label for="total_smv">Total SMV </label>
@@ -1240,7 +1240,7 @@
                     $(".smv-calculate").each(function() {
                         sum += +$(this).val();
                     });
-                    $("#total_smv").val(sum);
+                    $("#total_smv").val(parseFloat(sum).toFixed(2));
                     // console.log(sum);
                 });
 

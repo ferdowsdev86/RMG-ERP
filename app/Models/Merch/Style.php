@@ -78,4 +78,9 @@ class Style extends Model
         return ApprovalProcess::getApprovalProcessByNameModule($module);
 
     }
+
+    public function subjects()
+    {
+        return $this->morphToMany(ApprovalProcess::class, 'subject','hr_employee_approval','subject_id','process_id');
+    }
 }

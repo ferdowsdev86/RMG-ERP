@@ -43,8 +43,16 @@
                                 <div class="col-sm-6" style="width: 50%; float:left">
                                     <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize">{{ reportName }} Report </h4>
                                     <h5 v-if="fields.report_type === 'order_details' || fields.report_type === 'order_po_details'" style="text-align: center;">Total Order <b>: {{ getData.total_order }}</b></h5>
+
                                 </div>
                                 <div class="col-sm-3" style="width: 25%; float:left"></div>
+                                <div class="col-md-12" v-if="fields.report_type === 'shipment_schedule'">
+                                    <div class="row">
+                                        <div class="col-md-4 text-left"><b>Unit: </b>{{ getData.unit }}</div>
+                                    <div class="col-md-4 text-center"><b>Month: </b>{{ getData.month }}</div>
+                                    <div class="col-md-4 text-right"><b>Year: </b>{{ getData.year }}</div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 

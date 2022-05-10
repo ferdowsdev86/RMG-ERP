@@ -16512,6 +16512,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       brandSection: false,
       exFactoryDateSection: false,
       columnSection: true,
+      poSection: false,
       showAttributes: {
         unit: {
           'show': false
@@ -16531,6 +16532,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         ex_factory_date: '',
         from_date: '',
         to_date: '',
+        po_no: '',
         date_type: 'year',
         columns: [{
           'sl': 1,
@@ -16643,6 +16645,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         'key': 'Order PO Details',
         'value': 'order_po_details'
+      }, {
+        'key': 'Shipment Schedule',
+        'value': 'shipment_schedule'
       }]
     };
   },
@@ -16942,9 +16947,104 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           'sl': 21,
           'name': 'total_po'
         }];
+      } else if (type === 'shipment_schedule') {
+        this.monthSection = true;
+        this.fields.date_type = 'month';
+        this.fields.columns = [// {'sl':1,'name':'unit'},
+        {
+          'sl': 2,
+          'name': 'order_no'
+        }, {
+          'sl': 3,
+          'name': 'buyer'
+        }, {
+          'sl': 4,
+          'name': 'buyer_style'
+        }, {
+          'sl': 5,
+          'name': 'po_no'
+        }, {
+          'sl': 6,
+          'name': 'country'
+        }, {
+          'sl': 7,
+          'name': 'po_qty'
+        }, {
+          'sl': 8,
+          'name': 'color_name'
+        }, {
+          'sl': 9,
+          'name': 'color_qty'
+        }, {
+          'sl': 10,
+          'name': 'final_inspection_date'
+        }, {
+          'sl': 11,
+          'name': 'tod'
+        }, {
+          'sl': 12,
+          'name': 'cm'
+        }, {
+          'sl': 13,
+          'name': 'wsh'
+        }, {
+          'sl': 14,
+          'name': 'fob'
+        }, {
+          'sl': 15,
+          'name': 'smv'
+        }];
+        this.availableColumn = [{
+          'sl': 1,
+          'name': 'unit'
+        }, {
+          'sl': 2,
+          'name': 'order_no'
+        }, {
+          'sl': 3,
+          'name': 'buyer'
+        }, {
+          'sl': 4,
+          'name': 'buyer_style'
+        }, {
+          'sl': 5,
+          'name': 'po_no'
+        }, {
+          'sl': 6,
+          'name': 'country'
+        }, {
+          'sl': 7,
+          'name': 'po_qty'
+        }, {
+          'sl': 8,
+          'name': 'color_name'
+        }, {
+          'sl': 9,
+          'name': 'color_qty'
+        }, {
+          'sl': 10,
+          'name': 'final_inspection_date'
+        }, {
+          'sl': 11,
+          'name': 'tod'
+        }, {
+          'sl': 12,
+          'name': 'cm'
+        }, {
+          'sl': 13,
+          'name': 'wsh'
+        }, {
+          'sl': 14,
+          'name': 'fob'
+        }, {
+          'sl': 15,
+          'name': 'smv'
+        }];
       }
 
-      this.availableColumn = this.fields.columns;
+      if (type !== 'shipment_schedule') {
+        this.availableColumn = this.fields.columns;
+      }
     }
   },
   mounted: function mounted() {
@@ -16972,6 +17072,14 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -119056,7 +119164,11 @@ var render = function () {
                                           _vm.fields.report_type ==
                                             "production_status" ||
                                           _vm.fields.report_type ==
-                                            "order_details"
+                                            "order_details" ||
+                                          _vm.fields.report_type ==
+                                            "order_po_details" ||
+                                          _vm.fields.report_type ==
+                                            "shipment_schedule"
                                             ? unit
                                             : key,
                                         checked: Array.isArray(_vm.fields.unit)
@@ -119067,7 +119179,11 @@ var render = function () {
                                                 _vm.fields.report_type ==
                                                   "production_status" ||
                                                 _vm.fields.report_type ==
-                                                  "order_details"
+                                                  "order_details" ||
+                                                _vm.fields.report_type ==
+                                                  "order_po_details" ||
+                                                _vm.fields.report_type ==
+                                                  "shipment_schedule"
                                                 ? unit
                                                 : key
                                             ) > -1
@@ -119085,7 +119201,11 @@ var render = function () {
                                                 _vm.fields.report_type ==
                                                   "production_status" ||
                                                 _vm.fields.report_type ==
-                                                  "order_details"
+                                                  "order_details" ||
+                                                _vm.fields.report_type ==
+                                                  "order_po_details" ||
+                                                _vm.fields.report_type ==
+                                                  "shipment_schedule"
                                                   ? unit
                                                   : key,
                                               $$i = _vm._i($$a, $$v)
@@ -119329,30 +119449,32 @@ var render = function () {
                           {
                             name: "model",
                             rawName: "v-model",
-                            value: _vm.fields.year,
-                            expression: "fields.year",
+                            value: _vm.fields.po_no,
+                            expression: "fields.po_no",
                           },
                         ],
-                        staticClass: "report_date year form-control",
+                        staticClass: " po_no form-control",
                         attrs: {
-                          type: "year",
-                          id: "year",
-                          placeholder: "Enter year",
+                          type: "po_no",
+                          id: "po_no",
+                          placeholder: "Enter po_no",
                           required: "required",
                           autocomplete: "off",
                         },
-                        domProps: { value: _vm.fields.year },
+                        domProps: { value: _vm.fields.po_no },
                         on: {
                           input: function ($event) {
                             if ($event.target.composing) {
                               return
                             }
-                            _vm.$set(_vm.fields, "year", $event.target.value)
+                            _vm.$set(_vm.fields, "po_no", $event.target.value)
                           },
                         },
                       }),
                       _vm._v(" "),
-                      _c("label", { attrs: { for: "year" } }, [_vm._v("Year")]),
+                      _c("label", { attrs: { for: "po_no" } }, [
+                        _vm._v("PO No."),
+                      ]),
                     ]
                   )
                 : _vm._e(),
@@ -119360,50 +119482,56 @@ var render = function () {
               _vm.monthSection
                 ? _c("div", { staticClass: "month_section" }, [
                     _c("div", { staticClass: "form-inline mb-3 mt-10" }, [
-                      _c(
-                        "div",
-                        {
-                          staticClass:
-                            "custom-control custom-radio custom-control-inline",
-                        },
-                        [
-                          _c("input", {
-                            directives: [
-                              {
-                                name: "model",
-                                rawName: "v-model",
-                                value: _vm.fields.date_type,
-                                expression: "fields.date_type",
-                              },
-                            ],
-                            staticClass: "date_type custom-control-input",
-                            attrs: {
-                              type: "radio",
-                              id: "form-year",
-                              value: "year",
-                              checked: "",
-                            },
-                            domProps: {
-                              checked: _vm._q(_vm.fields.date_type, "year"),
-                            },
-                            on: {
-                              change: function ($event) {
-                                return _vm.$set(_vm.fields, "date_type", "year")
-                              },
-                            },
-                          }),
-                          _vm._v(" "),
-                          _c(
-                            "label",
+                      _vm.fields.report_type != "shipment_schedule"
+                        ? _c(
+                            "div",
                             {
                               staticClass:
-                                "custom-control-label cursor-pointer",
-                              attrs: { for: "form-year" },
+                                "custom-control custom-radio custom-control-inline",
                             },
-                            [_vm._v(" Year ")]
-                          ),
-                        ]
-                      ),
+                            [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
+                                    value: _vm.fields.date_type,
+                                    expression: "fields.date_type",
+                                  },
+                                ],
+                                staticClass: "date_type custom-control-input",
+                                attrs: {
+                                  type: "radio",
+                                  id: "form-year",
+                                  value: "year",
+                                  checked: "",
+                                },
+                                domProps: {
+                                  checked: _vm._q(_vm.fields.date_type, "year"),
+                                },
+                                on: {
+                                  change: function ($event) {
+                                    return _vm.$set(
+                                      _vm.fields,
+                                      "date_type",
+                                      "year"
+                                    )
+                                  },
+                                },
+                              }),
+                              _vm._v(" "),
+                              _c(
+                                "label",
+                                {
+                                  staticClass:
+                                    "custom-control-label cursor-pointer",
+                                  attrs: { for: "form-year" },
+                                },
+                                [_vm._v(" Year ")]
+                              ),
+                            ]
+                          )
+                        : _vm._e(),
                       _vm._v(" "),
                       _c(
                         "div",
@@ -119507,7 +119635,8 @@ var render = function () {
                         : _vm._e(),
                     ]),
                     _vm._v(" "),
-                    _vm.fields.date_type === "year"
+                    _vm.fields.date_type === "year" &&
+                    _vm.fields.report_type != "shipment_schedule"
                       ? _c(
                           "div",
                           {
@@ -120149,6 +120278,35 @@ var render = function () {
                         staticClass: "col-sm-3",
                         staticStyle: { width: "25%", float: "left" },
                       }),
+                      _vm._v(" "),
+                      _vm.fields.report_type === "shipment_schedule"
+                        ? _c("div", { staticClass: "col-md-12" }, [
+                            _c("div", { staticClass: "row" }, [
+                              _c("div", { staticClass: "col-md-4 text-left" }, [
+                                _c("b", [_vm._v("Unit: ")]),
+                                _vm._v(_vm._s(_vm.getData.unit)),
+                              ]),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                { staticClass: "col-md-4 text-center" },
+                                [
+                                  _c("b", [_vm._v("Month: ")]),
+                                  _vm._v(_vm._s(_vm.getData.month)),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                { staticClass: "col-md-4 text-right" },
+                                [
+                                  _c("b", [_vm._v("Year: ")]),
+                                  _vm._v(_vm._s(_vm.getData.year)),
+                                ]
+                              ),
+                            ]),
+                          ])
+                        : _vm._e(),
                     ]),
                   ]),
                   _vm._v(" "),

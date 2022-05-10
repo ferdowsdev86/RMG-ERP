@@ -182,6 +182,8 @@ class FinalSettlementRepository extends BaseRepository
 
     public function processStoreBenefits($request)
     {
+
+        
         $request = $request['response'];
         $employee = (object)$request['employee'];
         
@@ -215,6 +217,7 @@ class FinalSettlementRepository extends BaseRepository
                 $response->message = 'Something went wrong! Please try Again!';
                 return $response;
             }
+            
             $benefits = $getBenefit['value'];
             $jobDuration = (object)$jobDuration;
             // $response->benefit = view('hr.common.end_of_job_preview', compact('employee','benefits','jobDuration'))->render();

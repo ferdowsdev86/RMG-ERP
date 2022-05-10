@@ -10,7 +10,7 @@ Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 	// Route::get('/', 'DashboardController@barChart');
 });
 
-
+Route::get('verify-approval-url','Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 /*
 *--------------------------------------------------------------
 * Style
@@ -82,6 +82,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 
 	//approval
 	Route::get('/style-approval-list', 'StyleApprovalController@list');
+	Route::post('/change-style-approve-status', 'StyleApprovalController@changeStyleApproveStatus');
 	Route::post('/style-bulk-process-approval', 'StyleApprovalController@processBulkApproval');
 });
 

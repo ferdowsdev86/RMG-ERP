@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Merch\Style;
 
+use App\User;
 use Carbon\Carbon;
 use App\Models\Merch\Style;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Hr\EmployeeApproval;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Merch\MrCommonApproval;
 
 class StyleApprovalController extends Controller
@@ -97,7 +99,17 @@ class StyleApprovalController extends Controller
                 return redirect('merchandising');
             }
         }else{
-            
+            $user = User::where('email',$request->email)->first();
+            if($user)
+            {
+                if (Auth::loginUsingId($user->id)) {
+                    return redirect('merch/style/style-approval-list');
+                }else{
+                    return redirect('merchandising');
+                }
+            }else{
+                return redirect('merchandising');
+            }
         }
     }
 }

@@ -10,7 +10,7 @@ Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 	// Route::get('/', 'DashboardController@barChart');
 });
 
-Route::get('verify-approval-url','Merch\Style\StyleApprovalController@verify_approval_url');
+Route::get('verify-approval-url','Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 /*
 *--------------------------------------------------------------
 * Style

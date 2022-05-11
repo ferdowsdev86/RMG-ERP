@@ -396,7 +396,7 @@
                                             <label> Techpack Upload </label>
                                             <div class="row">
                                                 <div class="col-6">
-                                                    <tdwidth="50%"><a href="{{ asset($style->techpack) }}" target="blank"
+                                                    <td width="50%"><a href="{{ asset($style->techpack) }}" target="blank"
                                                             class="btn btn-lg btn-primary"><i
                                                                 class="las la-eye"></i></a>
                                                         </td>

@@ -745,7 +745,7 @@ $stl_type = 'B';
             $data->stl_smv = $this->quoteReplaceHtmlEntry($request->stl_smv);
             $data->stl_no = $this->quoteReplaceHtmlEntry($request->stl_no);
             $data->gmt_id = $request->gmt_id;
-            $data->stl_description = $this->quoteReplaceHtmlEntry($request->stl_description);
+            $data->stl_description = $this->quoteReplaceHtmlEntry(preg_replace( "/\r|\n/", " ", $request->stl_description));
             $data->mr_season_se_id = $request->se_id;
             $data->stl_year = $request->stl_year;
             $data->stl_img_link = $stlimg; //Image url
@@ -951,7 +951,7 @@ $stl_type = 'B';
           </a>";
                 $return .= "<div class=\"dropdown-menu\">";
                 if (isset($styleOrder[$data->stl_id])) {
-                    if (auth()->user()->hasRole('Super Admin')) {
+                    if (auth()->user()->hasRole('Super Admin') || auth()->user()->id == 119 ) {
                         $return .= "<a href=" . url('merch/style/edit/' . $data->stl_id) . " class=\"dropdown-item btn btn-sm btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\">
                   <i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i>
             </a>";
@@ -966,7 +966,7 @@ $stl_type = 'B';
                   <i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i>
             </a>";
                 }
-                if (!isset($styleOrder[$data->stl_id])) {
+                if (!isset($styleOrder[$data->stl_id]) || auth()->user()->id == 119) {
                     // BOM
                     $bomStatus = ($data->bom_status == 1) ? 'Edit Style BOM' : 'Create Style BOM';
                     $bomClass = ($data->bom_status == 1) ? 'icon-color-edit' : 'icon-color-bom';
@@ -1475,7 +1475,7 @@ $stl_type = 'B';
                 'stl_smv' => $this->quoteReplaceHtmlEntry($request->stl_smv),
                 'stl_no' => $this->quoteReplaceHtmlEntry($request->stl_no),
                 'gmt_id' => $request->gmt_id,
-                'stl_description' => $this->quoteReplaceHtmlEntry($request->stl_description),
+                'stl_description' => $this->quoteReplaceHtmlEntry(preg_replace( "/\r|\n/", " ", $request->stl_description)),
                 'gender' => $request->gender,
                 'mr_season_se_id' => $request->se_id,
                 'stl_img_link' => $stlimg, //Image url
@@ -2867,7 +2867,7 @@ $stl_type = 'B';
             $data->stl_smv = $this->quoteReplaceHtmlEntry($request->stl_smv);
             $data->stl_no = $this->quoteReplaceHtmlEntry($request->stl_no);
             $data->gmt_id = $request->gmt_id;
-            $data->stl_description = $this->quoteReplaceHtmlEntry($request->stl_description);
+            $data->stl_description = $this->quoteReplaceHtmlEntry(preg_replace( "/\r|\n/", " ", $request->stl_description));
             $data->mr_brand_br_id = $request->mr_brand_br_id;
             $data->mr_season_se_id = $request->se_id;
             $data->stl_img_link = $stlimg; //Image url

@@ -1161,7 +1161,7 @@
                     $(".smv-calculate").each(function() {
                         sum += +$(this).val();
                     });
-                    $("#total_smv").val(parseFloat(sum).toFixed(2));
+                    $("#total_smv").val(sum);
                     // console.log(sum);
                 });
 

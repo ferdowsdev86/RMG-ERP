@@ -63,7 +63,7 @@
                         <i class="las la-redo-alt" style="color: #f64b4b; border-color:#be7979"></i>
                     </a>
 
-                    <a class="btn view no-padding filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Advanced Filter">
+                    <a class="btn view no-padding filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Advanced Filter" onclick="$('#right_modal_navbar').modal('show')">
                         <i class="fa fa-filter"></i>
                     </a>
                 </li>
@@ -80,7 +80,54 @@
         </div>
     </div>
 </div>
+<div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
+    <div class="modal-dialog modal-lg navbar-modal" role="document" >
+        <div class="modal-content">
+            <div class="modal-header fixed-head">
+                <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                    <i class="las la-chevron-left"></i>
+                </a>
+                <h5 class="modal-title right-modal-title text-center" id="navbar-title-right"> &nbsp; </h5>
+            </div>
+            <form id="filterForm">
+                <div class="modal-body" style="margin-top: 45px;">
+                    @csrf
+                    <div class="form-group has-float-label select-search-group" data-select2-id="53">
+                        <select name="buyer" id="buyer" class="form-control capitalize select-search select2-hidden-accessible"
+                        data-select2-id="buyer" tabindex="-1" aria-hidden="true">
+                        <option value="">Select Please </option>
+                        @if (!empty($buyer))
+                            @foreach ($buyer as $b_id => $b_name)
+                            <option value="{{$b_id}}">{{$b_name}}</option>
+                            @endforeach
+                        @endif
+                        </select>
+                        <label for="buyer">Buyer</label>
+                    </div>
+                    <div class="form-group has-float-label select-search-group" data-select2-id="53">
+                        <select name="product_type" id="product_type" class="form-control capitalize select-search select2-hidden-accessible"
+                        data-select2-id="product_type" tabindex="-1" aria-hidden="true">
+                        <option value="">Select Please </option>
+                        @if (!empty($productType))
+                            @foreach ($productType as $prd_type_id => $prd_type_name)
+                            <option value="{{$prd_type_id}}">{{$prd_type_name}}</option>
+                            @endforeach
+                        @endif
+                        </select>
+                        <label for="product_type">Product Type</label>
+                    </div>
+                </div>
 
+                <div class="modal-footer">
+                    <div class="form-group">
+
+                      <button class="btn btn-primary nextBtn btn-lg pull-right filterBtnSubmit" onClick="advFilter()" type="button" ><i class="fa fa-filter"></i> Filter</button>
+                    </div>
+                  </div>
+            </form>
+        </div>
+    </div>
+</div>
 @include('merch.common.right-modal')
 @push('js')
 <script src="{{ asset('assets/js/moment.min.js')}}"></script>
@@ -88,11 +135,14 @@
 advFilter();
 function advFilter()
 {
+    var data = $("#filterForm").serialize() + '&' + $("#formReport").serialize();
     $.ajax({
         url: "{{ url('merch/style/style-approval-process-data') }}",
-        type: "GET",
+        type: "POST",
+        data: data,
         success: function(response){
             $("#result-data").empty().html(response);
+            $('#right_modal_navbar').modal('hide');
         }
     });
 }

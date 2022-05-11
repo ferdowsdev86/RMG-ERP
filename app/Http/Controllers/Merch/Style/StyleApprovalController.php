@@ -22,13 +22,14 @@ class StyleApprovalController extends Controller
 
     public function list(Request $request)
     {
-        return view('merch.style.approval_list');
+        $data['buyer'] = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
+        $data['productType'] = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+        return view('merch.style.approval_list',$data);
     }
 
     public function process_data(Request $request)
     {
-        $input = $request->all();
-
+        // dd($request->all());
         $getBuyer = buyer_by_id();
         $getSeason = season_by_id();
         $getBrand = brand_by_id();
@@ -37,8 +38,16 @@ class StyleApprovalController extends Controller
 
         $styles = DB::table('mr_common_approval as mca')
         ->leftJoin('mr_style as ms','mca.subject_id','=','ms.stl_id')
+        ->leftJoin("mr_buyer AS b", "b.b_id", "=", "ms.mr_buyer_b_id")
+        ->leftJoin("mr_product_type AS t", "t.prd_type_id", "=", "ms.prd_type_id")
         ->select('mca.id as mca_id','ms.*')
         ->where('mca.status',0)
+        ->when($request->buyer != '',function($q) use($request){
+            $q->where("ms.mr_buyer_b_id",$request->buyer);
+        })
+        ->when($request->product_type != '',function($q) use($request){
+            $q->where("ms.prd_type_id",$request->product_type);
+        })
         ->get();
         $stlIds = collect($styles)->pluck('stl_id');
         $styleFOB = DB::table('mr_stl_bom_other_costing')

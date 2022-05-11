@@ -82,7 +82,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 
 	//approval
 	Route::get('/style-approval-list', 'StyleApprovalController@list');
-	Route::get('/style-approval-process-data', 'StyleApprovalController@process_data');
+	Route::post('/style-approval-process-data', 'StyleApprovalController@process_data');
 	Route::post('/change-style-approve-status', 'StyleApprovalController@changeStyleApproveStatus');
 	Route::post('/style-bulk-process-approval', 'StyleApprovalController@processBulkApproval');
     Route::get('/style-costing-details/{mca_id}', 'StyleApprovalController@style_costing_details');

@@ -107,7 +107,18 @@
                                         @foreach($styles as $style)
                                         <tr id="row-{{ $style->stl_id }}">
                                             <td class="text-center">{{ ++$i }}</td>
-                                            <td>{{ $style->prd_type_name }}</td>
+                                            <td class="associate-right">
+
+                                                <a class="" data-toggle="tooltip" data-placement="top" title="" data-original-title='Right Click Action'>{{ $style->prd_type_name }}</a>
+
+                                                <div class="context-menu" id="context-menu-file-{{$style->mca_id}}" style="display:none;position:absolute;z-index:5;">
+                                                    <ul>
+                                                        <li>
+                                                            <a class="textblack costing_card" data-type="costingcard" data-id="{{ $style->mca_id }}"><i class="lar la-id-card"></i> Details</a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </td>
                                             <td class="text-center">{{ $style->stl_no }}</td>
                                             <td>{{ $style->se_name }}</td>
                                             <td>{{ $style->b_name }}</td>
@@ -171,7 +182,7 @@
     </div>
 </div>
 
-
+@include('merch.common.right-modal')
 @push('js')
 <script src="{{ asset('assets/js/moment.min.js')}}"></script>
 <script type="text/javascript">
@@ -273,6 +284,56 @@ function bulkStatusChange(status)
         });
     }
 }
+
+$(document).on("click", ".costing_card", function(e) {
+    var id = $(this).data('id');
+    $("#right-modal-title").html('Style Costing Details');
+    $('#right_modal_item').modal('show');
+    $("#content-result").html(loaderContent);
+    $.ajax({
+        url: "{{ url('merch/style/style-costing-details') }}/"+id,
+        type: "GET",
+        success: function(response){
+            $("#content-result").empty().html(response);
+        }
+    });
+});
+
+$(document).on("click", ".associate-right", function(e) {
+    $(".auditpopover").hide();
+    $(this).parent().find('.auditpopover').toggle(100);
+});
+
+$(document).on("contextmenu", ".associate-right", function(e) {
+    // Show contextmenu
+    $(".context-menu").hide();
+    $(this).parent().find('.context-menu').toggle(100).css({
+        display:"block",
+        left: "70px"
+    });
+
+    // disable default context menu
+    return false;
+});
+
+// Hide context menu
+$(document).bind('contextmenu click',function(){
+    $(".context-menu").hide();
+});
+
+$(document).mouseup(function(e)
+{
+    var auditpopover = $(".auditpopover");
+    var cancleAuditPopover = $(".cancleAuditPopover");
+    if (!auditpopover.is(e.target) && auditpopover.has(e.target).length === 0)
+    {
+        auditpopover.hide();
+    }
+    if (!cancleAuditPopover.is(e.target) && cancleAuditPopover.has(e.target).length === 0)
+    {
+        cancleAuditPopover.hide();
+    }
+});
 </script>
 @endpush
 

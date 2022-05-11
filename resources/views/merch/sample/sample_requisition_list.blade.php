@@ -138,19 +138,19 @@
                                         <input class="form-control" type="date" name="testsend" id="sqltestsend">
                                     </div>
                                 </div>
-                                <div class="row">
+                                {{-- <div class="row">
                                     <label class="col-sm-4 col-form-label" for="sqlreqdate">Requisition Date:</label>
                                     <div class="form-group col-sm-4 select-search-group has-required">
                                         <input class="form-control" type="date" name="reqdate" id="sqlreqdate">
                                     </div>
-                                </div>
+                                </div> --}}
                                 <div class="row">
                                     <label class="col-sm-4 col-form-label" for="sqlstatus">Test Status:</label>
                                     <div class="form-group col-sm-4 select-search-group has-required">
                                         <select class="form-control form-select"  name="sqlstatus" id="sqlstatus" >
-                                            <option value="false" selected>Select Test Status</option>
-                                            <option value="pass">Pass</option>
-                                            <option value="fail">Fail</option>
+                                            <option value='0' selected>Select Test Status</option>
+                                            <option value="Pass">Pass</option>
+                                            <option value="Fail">Fail</option>
                                         </select>
                                     </div>
                                 </div>
@@ -182,13 +182,11 @@
     // console.log($(this).data('spltrackingid'))
     var splid=$(this).data('spltrackingid');
     var test_send_data = $(this).data('spltestsenddt');
-    var test_requisition_data = $(this).data('splrequisitiondate');
     var test_status = $(this).data('splteststatus');
     if(test_status){
         $("#sqlstatus").val(test_status).change();
     }
     $("#sqltestsend").val(test_send_data);
-    $("#sqlreqdate").val(test_requisition_data);
     $("#splid").val(splid);
     $.ajax({
         url : "{{ url('merch/sample/getSampleTypes') }}",
@@ -226,8 +224,12 @@ $(document).on('click','#splTrackDone',function(){
             $('#splTrack-modal').modal('hide');
             // toastr()->success('Sample  Updated Successfully!!');
             // return back();
-
             location.reload();
+            }else if(data=='failed_test_send_date'){
+                $.notify('Provide updated Test Send Date!', 'error');
+            }
+            else{
+                $.notify('Provide Test Send Date and Test Status!', 'error');
             }
 
              // $('#washTypeModalBody').html(data);

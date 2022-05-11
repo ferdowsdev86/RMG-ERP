@@ -15,7 +15,7 @@ class CreateMrSampleTypeTrackingsTable extends Migration
     {
         Schema::create('mr_sample_type_trackings', function (Blueprint $table) {
             $table->id();
-            $table->integer('req_id');
+            $table->integer('req_his_id');
             $table->integer('sample_id');
             $table->integer('status')->nullable();
             $table->text('comment')->nullable();

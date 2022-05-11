@@ -21,9 +21,45 @@
                 width:
             }
 
+
+            .steps-div{
+                padding-bottom: 0px;
+                padding-top: 15px;
+                border-left: 0px solid #fff;
+            }
+            .steps>li.active .step, .steps>li.active:before, .steps>li.complete .step, .steps>li.complete:before{
+                /* border-color: #039e08; */
+                border-color: #089bab;
+
+            }
+            .steps>li:last-child:before {
+            max-width: 50%;
+            width: 50%;
+        }
+            /* .step{
+                transform: rotate(-48deg);
+            } */
+            li.a{
+                text-decoration: none;
+            }
+            .title:hover{
+                cursor: pointer;
+                text-decoration: none;
+            }
+
+            @media print{
+                li{
+                    display: none;
+                }
+
+            }
+
+
+
+
+
             .steps-div {
                 padding-bottom: 20px;
-                border-left: 2px solid #d1d1d1;
             }
 
             .steps {

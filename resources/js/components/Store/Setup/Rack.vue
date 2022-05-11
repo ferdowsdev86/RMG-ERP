@@ -344,10 +344,10 @@ export default {
 
     methods: {
         filterName(item) {
-            return item.rack_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
+            return item.rack_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
         },
         filterLocation(item) {
-            return item.rack_location.toLowerCase().includes(this.filterLocationInput.toLowerCase());
+            return item.rack_location?.toLowerCase().includes(this.filterLocationInput.toLowerCase());
         },
         save(){
 

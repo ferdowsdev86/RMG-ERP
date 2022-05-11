@@ -50,7 +50,7 @@
         @include('inc/message')
     <div class="page-content">
       {{-- <div class="panel ">
-                
+
                 <div class="panel-body pb-0">
        <!-- Display Erro/Success Message -->
           <form class="row" role="form" id="empFilter" method="get" action="#">
@@ -88,12 +88,12 @@
                 </form>
             </div>
         </div> --}}
-        
 
-      <div class="panel ">  
-        <div class="panel-heading"><h6>Sample Requisition List</h6></div>   
-        
-        
+
+      <div class="panel ">
+        <div class="panel-heading"><h6>Sample Requisition List</h6></div>
+
+
         <div class="col-12 worker-list pb-3 pt-3">
           <table id="dataTables" class="table table-striped table-bordered" style="overflow-x: auto;width: 100%;" border="1">
             <thead>
@@ -115,7 +115,7 @@
                 @endcan
               </tr>
             </thead>
-    
+
           </table>
         </div>
       </div>
@@ -129,10 +129,36 @@
                 </div>
                 <form id="sampleModal">
                     <div class="modal-body" style="padding:0 15px">
-                        <div class="row " id="splTrackModalBody" style="padding: 20px;">
-                            <input class="form-control" type="date" name="testsend" id="sqltestsend">
-                            <input class="form-control" type="text" name="sqlstatus" id="sqlstatus">
+                        <div  id="splTrackModalBody" style="padding: 20px;">
                             <input type="hidden" name="splid" id="splid">
+                            <div class="mb-2">
+                                <div class="row">
+                                    <label class="col-sm-4 col-form-label" for="sqltestsend">Test Send Date:</label>
+                                    <div class="form-group col-sm-4 select-search-group has-required">
+                                        <input class="form-control" type="date" name="testsend" id="sqltestsend">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <label class="col-sm-4 col-form-label" for="sqlreqdate">Requisition Date:</label>
+                                    <div class="form-group col-sm-4 select-search-group has-required">
+                                        <input class="form-control" type="date" name="reqdate" id="sqlreqdate">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <label class="col-sm-4 col-form-label" for="sqlstatus">Test Status:</label>
+                                    <div class="form-group col-sm-4 select-search-group has-required">
+                                        <select class="form-control form-select"  name="sqlstatus" id="sqlstatus" >
+                                            <option value="false" selected>Select Test Status</option>
+                                            <option value="pass">Pass</option>
+                                            <option value="fail">Fail</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <hr>
+                            <div id="sampleTypes"></div>
+
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -156,16 +182,36 @@
     // console.log($(this).data('spltrackingid'))
     var splid=$(this).data('spltrackingid');
     var test_send_data = $(this).data('spltestsenddt');
+    var test_requisition_data = $(this).data('splrequisitiondate');
     var test_status = $(this).data('splteststatus');
+    if(test_status){
+        $("#sqlstatus").val(test_status).change();
+    }
     $("#sqltestsend").val(test_send_data);
-    $("#sqlstatus").val(test_status);
+    $("#sqlreqdate").val(test_requisition_data);
     $("#splid").val(splid);
+    $.ajax({
+        url : "{{ url('merch/sample/getSampleTypes') }}",
+        type: 'get',
+        data: {'splid':splid},
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
+        success: function(data)
+        {
+            $('#sampleTypes').html(data);
+        },
+        error: function(error)
+        {
+            console.log(error)
+        }
+    });
 
  })
 
 $(document).on('click','#splTrackDone',function(){
     var form = $("#sampleModal");
-    
+
     $.ajax({
         url : "{{ url('merch/sample/spltrackinsert') }}",
         type: 'post',
@@ -177,13 +223,13 @@ $(document).on('click','#splTrackDone',function(){
         success: function(data)
         {
             if(data=='success'){
-            $('#splTrack-modal').modal('hide'); 
+            $('#splTrack-modal').modal('hide');
             // toastr()->success('Sample  Updated Successfully!!');
             // return back();
 
             location.reload();
             }
-            
+
              // $('#washTypeModalBody').html(data);
         },
         error: function(error)
@@ -192,7 +238,7 @@ $(document).on('click','#splTrackDone',function(){
             console.log(error)
         }
     });
-    
+
 });
 
 
@@ -219,9 +265,9 @@ $(document).ready(function()
       url: "{{url('merch/sample/sample_requisition_listcollect')}}",
     },
     dom:'lBfrtip',
-        buttons: [   
+        buttons: [
             {
-                extend: 'csv', 
+                extend: 'csv',
                 className: 'btn-sm btn-success',
                 title: 'Manpower Bullantin',
                 "action": allExport,
@@ -229,9 +275,9 @@ $(document).ready(function()
                     // columns: ':visible'
                     columns: [0,2,3,4,5]
                 }
-            }, 
+            },
             {
-                extend: 'excel', 
+                extend: 'excel',
                 className: 'btn-sm btn-warning',
                 title: 'Manpower Bullantin ',
                 "action": allExport,
@@ -239,27 +285,27 @@ $(document).ready(function()
                     // columns: ':visible'
                     columns: [0,2,3,4,5]
                 }
-            }, 
+            },
             {
-                extend: 'pdf', 
-                className: 'btn-sm btn-primary', 
+                extend: 'pdf',
+                className: 'btn-sm btn-primary',
                 title: 'Manpower Bullantin',
                 "action": allExport,
                 exportOptions: {
                     // columns: ':visible'
                     columns: [0,2,3,4,5]
                 }
-            }, 
+            },
             {
-                extend: 'print', 
+                extend: 'print',
                 className: 'btn-sm btn-default',
                 title: 'Manpower Bullantin',
                 "action": allExport,
                 exportOptions: {
                     columns: [0,2,3,4,5]
-                } 
-            } 
-        ], 
+                }
+            }
+        ],
     columns: [
     {data: 'DT_RowIndex', name: 'DT_RowIndex'},
     {data: 'buyer', name:  'buyer'},
@@ -274,11 +320,23 @@ $(document).ready(function()
     {data: 'test_send_date',name:'test_send_date'},
     {data: 'test_status',name:'test_status'},
     {data: 'action', name: 'action', orderable: false, searchable: false}
-    
+
     ]
 });
- 
+
 });
+function commentRender(id,sample_id){
+    var html='';
+    if($('#'+id).val()==0){
+        html+='<div class="row">';
+        html+='<div class="has-float-label w-100">';
+        html+='<textarea class="form-control" id="comment" name="comment['+sample_id+']" rows="2"></textarea>';
+        html+='<label for="comment">Comment</label>';
+        html+='</div>';
+        html+='</div>';
+    }
+    $($('#'+id).closest('.type').children('.comment')).html(html);
+}
 </script>
 @endpush
 @endsection

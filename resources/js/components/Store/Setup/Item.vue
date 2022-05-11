@@ -27,7 +27,6 @@
                                   <input type="text" id="item_code" placeholder="Enter Item Code" class="form-control" v-model="fields.item_code" autocomplete="off" required/>
                                   <label for="item_code" > Item Code </label>
                                 </div> -->
-                                
                                 <div class="form-group has-float-label">
                                     <vue-tags-input
                                       v-model="fields.alternative_name"
@@ -47,11 +46,7 @@
                                     </button>
                                 </div>
                             </div>
-                              
                         </div>
-
-                        
-
                     </div>
                 </div>
             </div>
@@ -447,16 +442,16 @@ export default {
     methods: {
         filterSubCategory(item) {
 
-            return item.sub_category.name.toLowerCase().includes(this.filterSubCategoryInput.toLowerCase());
+            return item.sub_category.name?.toLowerCase().includes(this.filterSubCategoryInput.toLowerCase());
         },
         filterItemName(item) {
-            return item.item_name.toLowerCase().includes(this.filterItemNameInput.toLowerCase());
+            return item.item_name?.toLowerCase().includes(this.filterItemNameInput.toLowerCase());
         },
         filterItemCode(item) {
-            return item.item_code.toLowerCase().includes(this.filterItemCodeInput.toLowerCase());
+            return item.item_code?.toLowerCase().includes(this.filterItemCodeInput.toLowerCase());
         },
         filterDescription(item) {
-            return item.description.toLowerCase().includes(this.filterDescriptionInput.toLowerCase());
+            return item.description?.toLowerCase().includes(this.filterDescriptionInput.toLowerCase());
         },
         save(){
 

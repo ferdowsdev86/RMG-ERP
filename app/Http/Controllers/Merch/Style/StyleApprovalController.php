@@ -22,6 +22,11 @@ class StyleApprovalController extends Controller
 
     public function list(Request $request)
     {
+        return view('merch.style.approval_list');
+    }
+
+    public function process_data(Request $request)
+    {
         $input = $request->all();
 
         $getBuyer = buyer_by_id();
@@ -54,8 +59,7 @@ class StyleApprovalController extends Controller
         })->all();
         $data['styles'] = $styles;
         $data['input'] = $request->all();
-        // dd($data);
-        return view('merch.style.approval_list', $data);
+        return view('merch.style.costing-process', $data)->render();
     }
 
     public function changeStyleApproveStatus(Request $request)

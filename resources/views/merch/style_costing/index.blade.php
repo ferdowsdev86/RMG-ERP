@@ -238,7 +238,7 @@
                                                 <td>Piece</td>
                                                 <td colspan="4"></td>
                                                 <td>
-                                                  <input type="text" step="any" min="0" name="cm" id="cmunitprice" class="form-control sp_price cmunitprice action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $otherCosting->cm??'0' }}">
+                                                  <input type="text" step="any" min="0" name="cm" id="cmunitprice" class="form-control sp_price cmunitprice action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $otherCosting->cm??'0' }}" required>
                                                 </td>
                                                 <td>
                                                   <p id="cm-cost" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($otherCosting->cm??'0'), 6,'.','') }}</p>
@@ -311,6 +311,7 @@
 
                                     </div>
                                 </div>
+                                @if($style->costing_status == 0 || $style->costing_status == 3)
                                 <div class="row">
                                     <div class="col-sm-12">
                                         <div class="submit-invoice invoice-save-btn pull-right" style="margin-left: 5px !important;">
@@ -321,6 +322,7 @@
                                         </div> 
                                     </div>
                                 </div>
+                                @endif
                             </div>
                         </form>
                     </div>

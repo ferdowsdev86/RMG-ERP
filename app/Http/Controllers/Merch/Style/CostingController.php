@@ -171,7 +171,7 @@ class CostingController extends Controller
     {
     	$input = $request->all();
     	$data['type'] = 'error';
-    	// return $input;
+    	//  dd($input); 
     	DB::beginTransaction();
     	try {
     		// BOM costing update
@@ -261,7 +261,7 @@ class CostingController extends Controller
 
             // style update
             $getStyle = Style::where('stl_id',$input['stl_id'])->first();
-            // dd($getStyle);
+            // dd($getStyle);			
             if($input['costing_status'] == 1 && $getStyle->costing_status == 0 ){
                 Style::where('stl_id', $input['stl_id'])->update(['costing_status' => 1]);
                 $getProcess = Style::getProcess();

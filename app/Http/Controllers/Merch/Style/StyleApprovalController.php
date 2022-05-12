@@ -150,6 +150,8 @@ class StyleApprovalController extends Controller
                     }else{
                         Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 2]);
                     }
+                }else{
+                    Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 3]);
                 }
                 if($result)
                 {
@@ -172,7 +174,7 @@ class StyleApprovalController extends Controller
     {
         if($request->ajax())
         {
-            // dd($request->data[0]['id']);
+            // dd($request->all());
             $approvalProcess = collect($request->approval_process)->keyBy('permission');
             $approvalProcessKeys = array_keys($approvalProcess->toArray());
             $inserted = 0;
@@ -219,6 +221,8 @@ class StyleApprovalController extends Controller
                         }else{
                             Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 2]);
                         }
+                    }else{
+                        Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 3]);
                     }
                     $result ? $inserted++ : '';
 

@@ -235,7 +235,7 @@ function bulkStatusChange(status)
     $('.style_chk').each(function() {
         if($(this).is(':checked')){
             let mca_id = $(this).val();
-            data = [{'id':mca_id, 'process_name':  $(`#process_name_${mca_id}`).val()}];
+            data.push({'id':mca_id, 'process_name':  $(`#process_name_${mca_id}`).val()});
         }
     });
 

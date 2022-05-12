@@ -2242,10 +2242,11 @@ $stl_type = 'B';
             ->where('mr_style_stl_id', $id)
             ->first();
 
-        $data['approval'] = DB::table('mr_stl_costing_approval')
-            ->leftJoin('users', 'mr_stl_costing_approval.submit_to', 'users.associate_id')
-            ->where('mr_style_stl_id', $id)
-            ->first();
+        // $data['approval'] = DB::table('mr_stl_costing_approval')
+        //     ->leftJoin('users', 'mr_stl_costing_approval.submit_to', 'users.associate_id')
+        //     ->where('mr_style_stl_id', $id)
+        //     ->first();
+        $data['approval'] = DB::table('mr_style')->where('stl_id',$id)->value('costing_status');
 
         return view("merch/style/style_steps", compact('data', 'id'))->render();
     }
@@ -2271,7 +2272,7 @@ $stl_type = 'B';
                 "s.updated_by",
                 "s.updated_at",
                 "s.stl_status",
-                "s.techpack"
+                "s.techpack","s.costing_status"
             )
             ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
             ->whereIn('b.b_id', auth()->user()->buyer_permissions())
@@ -2390,6 +2391,13 @@ $stl_type = 'B';
 
         $styleImages = [];
 
+        $costing_history = DB::table('mr_common_approval as mca')
+        ->leftJoin('users as u','mca.causer_id','=','u.id')
+        ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
+        ->select('mca.*','apd.label_name','apd.serial','apd.status as process_status','apd.stage','u.name as user_name')
+        ->where('mca.subject_id',$styleId)
+        ->orderBy('mca.id','asc')
+        ->get();
         return view('merch/style/style_profile_new', compact(
             "style",
             "samples",
@@ -2405,7 +2413,8 @@ $stl_type = 'B';
             "special_operations",
             "orders",
             'style_steps',
-            'uploaded_techpack'
+            'uploaded_techpack',
+            'costing_history'
         ));
     }
 

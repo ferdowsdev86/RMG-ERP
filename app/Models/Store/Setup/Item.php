@@ -4,9 +4,11 @@ namespace App\Models\Store\Setup;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Store\Setup\SubCategory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use DB;
 class Item extends Model
 {
+    use SoftDeletes;
 	protected $table = 'mbm_store.setup_items';
 	protected $primaryKey = 'id';
     protected $fillable = ['category_id','item_name','status'];

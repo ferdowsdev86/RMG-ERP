@@ -115,6 +115,8 @@ class StyleApprovalController extends Controller
                 $pendingProcess = $approvalProcess[$request->process_name];
                 $getProcess->comment = $request->comment ?? '';
                 $getProcess->status = $request->status;
+                $getProcess->causer_id =  auth()->user()->id;
+                $getProcess->created_by = auth()->user()->id;
                 $result = $getProcess->update();
                 if($getProcess->status == 1){
                     if($getProcess->process_details->stage == 0)
@@ -134,7 +136,9 @@ class StyleApprovalController extends Controller
                                 'status' => 0,
                                 'position' => $nextPermission,
                                 'stage_status' => $nextProcess['serial'],
-                                'permission' => $nextProcess['permission']
+                                'permission' => $nextProcess['permission'],
+                                'created_by' => auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
                             );
                             MrCommonApproval::insertOrIgnore($approval);
                             $approval['notifiable_type'] = $getProcess->approval_name;
@@ -150,6 +154,8 @@ class StyleApprovalController extends Controller
                     }else{
                         Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 2]);
                     }
+                }else{
+                    Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 3]);
                 }
                 if($result)
                 {
@@ -172,7 +178,7 @@ class StyleApprovalController extends Controller
     {
         if($request->ajax())
         {
-            // dd($request->data[0]['id']);
+            // dd($request->all());
             $approvalProcess = collect($request->approval_process)->keyBy('permission');
             $approvalProcessKeys = array_keys($approvalProcess->toArray());
             $inserted = 0;
@@ -184,6 +190,8 @@ class StyleApprovalController extends Controller
                     $pendingProcess = $approvalProcess[$data['process_name']];
                     $getProcess->comment = $request->comment ?? '';
                     $getProcess->status = $request->status;
+                    $getProcess->causer_id =  auth()->user()->id;
+                    $getProcess->created_by = auth()->user()->id;
                     $result = $getProcess->update();
                     if($getProcess->status == 1){
                         if($getProcess->process_details->stage == 0)
@@ -203,7 +211,9 @@ class StyleApprovalController extends Controller
                                     'status' => 0,
                                     'position' => $nextPermission,
                                     'stage_status' => $nextProcess['serial'],
-                                    'permission' => $nextProcess['permission']
+                                    'permission' => $nextProcess['permission'],
+                                    'created_by' => auth()->user()->id,
+                                    'created_at' => date('Y-m-d H:i:s')
                                 );
                                 MrCommonApproval::insertOrIgnore($approval);
                                 $approval['notifiable_type'] = $getProcess->approval_name;
@@ -219,6 +229,8 @@ class StyleApprovalController extends Controller
                         }else{
                             Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 2]);
                         }
+                    }else{
+                        Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 3]);
                     }
                     $result ? $inserted++ : '';
 

@@ -133,7 +133,21 @@
       </div>
   </div>
 
-{{-- @include('merch.common.list-page-freeze') --}}
+<div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
+    <div class="modal-dialog modal-lg navbar-modal" role="document" >
+        <div class="modal-content">
+            <div class="modal-header fixed-head">
+                <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                    <i class="las la-chevron-left"></i>
+                </a>
+                <h5 class="modal-title right-modal-title text-center" id="navbar-title-right"> &nbsp; </h5>
+            </div>
+            <div class="modal-body">
+                <div class="modal-content-result row px-2" id="content-result"></div>
+            </div>
+        </div>
+    </div>
+</div>
 @push('js')
 <script type="text/javascript">
 
@@ -296,7 +310,19 @@ $(document).ready(function(){
        });
 
 });
-
+function showCostingApprovalHistory(stl_id) //
+{
+    $("#right-modal-title").html('Style Costing Approval History');
+    $('#right_modal_navbar').modal('show');
+    $("#content-result").html(loaderContent);
+    $.ajax({
+        url: "{{ url('merch/style/style-costing-history') }}/"+stl_id,
+        type: "GET",
+        success: function(response){
+            $("#content-result").empty().html(response);
+        }
+    });
+}
 </script>
 @endpush
 @endsection

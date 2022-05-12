@@ -155,9 +155,9 @@ function getSum()
             total++;
         }
     });
-
     $('#total_style').text(total);
     if(total > 0){
+
         $(".reject-btn-process").attr('disabled', false);
         $(".approve-btn-process").attr('disabled', false);
     }else{
@@ -183,8 +183,6 @@ function changeApproveStatus(status,mca_id,type)
             url: "{{url('merch/style/change-style-approve-status')}}",
             type: "POST",
             data:{status:status,mca_id:mca_id,approval_process: @json($layer),
-                assess_process_id:$(`#assess_process_id_${mca_id}`).val(),
-                approval_id_:$(`#approval_id_${mca_id}`).val(),
                 process_name:$(`#process_name_${mca_id}`).val(),
                 _token:"{{ csrf_token() }}"},
             dataType:"JSON",
@@ -213,7 +211,7 @@ function rejectStyleApprove(type,mca_id)
     $.ajax({
         url: "{{url('merch/style/change-style-approve-status')}}",
         type: "POST",
-        data:{status:2,mca_id:mca_id,approval_process: @json($layer),comment:comment,_token:"{{ csrf_token() }}"},
+        data:{status:2,mca_id:mca_id,approval_process: @json($layer),process_name:$(`#process_name_${mca_id}`).val(),comment:comment,_token:"{{ csrf_token() }}"},
         dataType:"JSON",
         success: function(response){
             if(response.status == 'success'){
@@ -222,9 +220,7 @@ function rejectStyleApprove(type,mca_id)
                 if(type == 2)
                 {
                     $('#right_modal_item').modal('hide');
-
                 }
-
             }else{
                 console.log(response);
             }
@@ -235,18 +231,22 @@ function rejectStyleApprove(type,mca_id)
 
 function bulkStatusChange(status)
 {
-    let ids = [];
+    let data = [];
     $('.style_chk').each(function() {
         if($(this).is(':checked')){
-            ids.push($(this).val());
+            let mca_id = $(this).val();
+            data = [{'id':mca_id, 'process_name':  $(`#process_name_${mca_id}`).val()}];
         }
     });
-    if(ids.length > 0){
+
+    if(data.length > 0){
         let comment = $('#comment').val();
         $.ajax({
             url: "{{url('merch/style/style-bulk-process-approval')}}",
             type: "POST",
-            data:{status:status,mca_ids:ids,comment:comment,approval_process: @json($layer),_token:"{{ csrf_token() }}"},
+            data:{status:status,data:data,
+                approval_process: @json($layer),
+                comment:comment,_token:"{{ csrf_token() }}"},
             dataType:"JSON",
             success: function(response){
                 if(response.status == 'success'){

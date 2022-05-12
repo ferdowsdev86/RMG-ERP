@@ -19,7 +19,8 @@ class CreateMrSampleTypeTrackingsTable extends Migration
             $table->integer('sample_id');
             $table->integer('status')->nullable();
             $table->text('comment')->nullable();
-            $table->timestamps();
+            $table->timestamp('created_at')->default(DB::raw('CURRENT_TIMESTAMP'));
+            $table->timestamp('updated_at')->default(DB::raw('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'));
         });
     }
 

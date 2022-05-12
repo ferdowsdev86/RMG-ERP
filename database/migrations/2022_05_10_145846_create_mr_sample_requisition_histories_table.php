@@ -17,6 +17,7 @@ class CreateMrSampleRequisitionHistoriesTable extends Migration
             $table->id();
             $table->integer('req_id');
             $table->string('test_status');
+            $table->date('test_send_date');
             $table->timestamps();
         });
     }

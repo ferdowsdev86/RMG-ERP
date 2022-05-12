@@ -416,7 +416,7 @@
     });
     });
 
-    // Supplier wise artical select 
+    // Supplier wise artical select
 
      $("#Supplier_id").on("change",function(){
 
@@ -443,7 +443,7 @@
 
         }
     });
-    
+
 
 </script>
 @endsection

@@ -169,6 +169,7 @@
         $('.app-loader').show();
         var url = $("#process-action").attr("action");
         var data = $(dataId).getForm2obj();
+        console.log(dataId,data);
         const chunksize = 300;
 
         const processdata = Object.keys(data.benefit).reduce((c, k, i) => {

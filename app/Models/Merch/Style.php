@@ -17,7 +17,7 @@ class Style extends Model
     //         "stl_no" => "required|max:30|unique:mr_style,mr_buyer_b_id,prd_type_id,mr_season_se_id",
     //      ];
 
-    protected static $process = ['module'=>'Merchandising', 'name'=>'Style Costing Approval'];
+    protected static $process = ['module'=>'Merchandising', 'name'=>'Costing Approval'];
 
     public static function checkStyleNoTextWise($stl_no)
     {

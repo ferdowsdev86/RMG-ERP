@@ -313,9 +313,13 @@
                                 </div>
                                 <div class="row">
                                     <div class="col-sm-12">
-                                        <div class="submit-invoice invoice-save-btn pull-right">
-                                            <button type="button" class="btn btn-outline-success btn-md text-center saveBom" onclick="saveCosting('manual')"><i class="fa fa-save"></i> Save</button>
+                                        <div class="submit-invoice invoice-save-btn pull-right" style="margin-left: 5px !important;">
+                                          <button type="button" class="btn btn-outline-primary btn-md text-center saveBom" data-toggle="tooltip" data-placement="top" title="" data-original-title="Save and" onclick="saveCosting('approval')"><i class="fa fa-save"></i> Send for Approval</button>
                                         </div>
+                                        <div class="submit-invoice invoice-save-btn pull-right">
+                                            <button type="button" class="btn btn-outline-success btn-md text-center saveBom" data-toggle="tooltip" data-placement="top" title="" data-original-title="Save and Send for Approval" onclick="saveCosting('manual')"><i class="fa fa-save"></i> Save</button>
+                                        </div>
+                                        
                                     </div>
                                 </div>
                             </div>
@@ -331,6 +335,7 @@
 {{--</div>--}}
 @push('js')
 <script src="{{ asset('assets/js/jquery-ui.js')}}"></script>
+
 
 <script src="{{ asset('assets/js/costing.js')}}"></script>
 <script>
@@ -350,6 +355,12 @@
             console.log('sorry');
         }
     });*/
+    $(document).ready(function(){
+    $(function () {
+      $('[data-toggle="tooltip"]').tooltip()
+    })
+  });
+
 
     function saveCosting(savetype) {
       if(savetype =='manual' ) $(".app-loader").show();

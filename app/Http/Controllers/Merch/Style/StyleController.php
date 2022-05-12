@@ -915,6 +915,7 @@ $stl_type = 'B';
         $styleOrder = DB::table('mr_order_entry')
             ->whereIn('mr_style_stl_id', $stlIds)
             ->pluck('order_id', 'mr_style_stl_id');
+        $styleStatus = 'pending';
 
         // dd($getSeason);
         return DataTables::of($data)
@@ -942,6 +943,9 @@ $stl_type = 'B';
             })
             ->editColumn('agent_name', function ($data) use ($getAgents) {
                 return $getAgents[$data->local_agent]->agent_name ?? '';
+            })
+            ->editColumn('status', function ($data) use ($styleStatus) {
+                return $styleStatus ?? '';
             })
 
             ->editColumn('action', function ($data) use ($styleOrder) {

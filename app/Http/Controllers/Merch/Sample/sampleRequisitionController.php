@@ -197,7 +197,7 @@ class sampleRequisitionController extends Controller
     {
 
         if ($request->ajax()) {
-            $data = DB::select('select buyer,style ,prd_type_name product,gmt_name garment_description ,color,sample_name,quantity,requisition_date,send_date sample_delevary_date,req_id,test_send_date,test_status from v_style_requisition');
+            $data = DB::select('select buyer,style ,prd_type_name product,gmt_name garment_description ,color,sample_name,quantity,requisition_date,send_date sample_delevary_date,req_id,test_send_date,test_status from v_style_requisition where deleted_at is null');
             // dd($data);
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -474,9 +474,8 @@ class sampleRequisitionController extends Controller
             //  // ->where('id', $request->id)
             //  ->where('id',$id)
             //  ->delete();
-
-            DB::table('mr_sample_requisition')->where('req_id', $request->id)->delete();
-            toastr()->success('Successfully Saved');
+            $delete=SampleRequisition::where('req_id', $request->id)->delete();
+            toastr()->success('Successfully dalete');
             return back();
         } catch (\Exception $e) {
             toastr()->error($e->getMessage());

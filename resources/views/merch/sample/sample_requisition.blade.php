@@ -360,7 +360,7 @@
                                                 <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
                                                     id="washTypeModalId" data-target="#washTypeSelectModal"
                                                     style="border-radius: 5px;    padding-left: 31px;
-                                                                                                                                                                                                                                                                                  padding-right: 31px;">Wash
+                                                                                                                                                                                                                                                                                              padding-right: 31px;">Wash
                                                     Type</button>
                                                 @hasanyrole('Super Admin|Merch Admin')
                                                     <a href="{{ url('merch/setup/wash_type') }}" class="btn btn-sm btn-info"
@@ -370,10 +370,11 @@
                                             <div class="mb-3" id="show_selected_wash_type"></div>
                                             <div class="form-group has-float-label  wash">
                                                 {{-- style="display:none;" --}}
-
-                                                <button type="button" class="btn btn-primary btn-sm"
+                                                <h4>Size Group :</h4>
+                                                {{-- <button type="button" class="btn btn-primary btn-sm"
                                                     style="border-radius: 5px;    padding-left: 31px; padding-right: 31px;">Size
-                                                    Group</button>
+                                                    Group</button> --}}
+
 
                                                 @hasanyrole('Super Admin|Merch Admin')
                                                     <a href="{{ url('merch/setup/productsize') }}"

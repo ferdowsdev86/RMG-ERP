@@ -359,8 +359,7 @@
                                                 {{-- style="display:none;" --}}
                                                 <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
                                                     id="washTypeModalId" data-target="#washTypeSelectModal"
-                                                    style="border-radius: 5px;    padding-left: 31px;
-                                                                                                                                                                                                                                                                                              padding-right: 31px;">Wash
+                                                    style="border-radius: 5px;    padding-left: 31px;padding-right: 31px;">Wash
                                                     Type</button>
                                                 @hasanyrole('Super Admin|Merch Admin')
                                                     <a href="{{ url('merch/setup/wash_type') }}" class="btn btn-sm btn-info"

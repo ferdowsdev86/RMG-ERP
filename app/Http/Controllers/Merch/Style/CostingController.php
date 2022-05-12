@@ -171,7 +171,7 @@ class CostingController extends Controller
     {
     	$input = $request->all();
     	$data['type'] = 'error';
-    	//  dd($input); 
+    	//  dd($input);
     	DB::beginTransaction();
     	try {
     		// BOM costing update
@@ -261,7 +261,7 @@ class CostingController extends Controller
 
             // style update
             $getStyle = Style::where('stl_id',$input['stl_id'])->first();
-            // dd($getStyle);			
+            // dd($getStyle);
             if($input['costing_status'] == 1 && $getStyle->costing_status == 0 ){
                 Style::where('stl_id', $input['stl_id'])->update(['costing_status' => 1]);
                 $getProcess = Style::getProcess();
@@ -280,6 +280,8 @@ class CostingController extends Controller
                         'position' => 1,
                         'stage_status' => $firstStage->serial,
                         'permission' => $firstStage->permission,
+                        'created_by' => auth()->user()->id,
+                        'created_at' => date('Y-m-d H:i:s')
                     ];
 
                     MrCommonApproval::insertOrIgnore($approval);
@@ -293,13 +295,17 @@ class CostingController extends Controller
                             $user->notify((new StyleCostingApprovalNotification($approval))->delay(now()->addSeconds(2)));
                         }
                     }
+					$data['type'] = 'success';
+					$data['message'] = "Costing Send for Approval.";
                 }
-            }
+            }else{
+				$data['type'] = 'success';
+				$data['message'] = "Partial Saved Costing Successfully.";
+			}
 
             //log_file_write("Costing Successfully Save", $input['stl_id']);
             DB::commit();
-	        $data['type'] = 'success';
-	        $data['message'] = "Costing Successfully Save.";
+	        
             $data['url'] = url()->previous();
 	        return response()->json($data);
     	} catch (\Exception $e) {

@@ -1257,8 +1257,72 @@
                                     </div>
                                     <!-- Order Informantion  -->
                                     <!-- end order information -->
-                                                            </div>
-                                            </div> <!-- END col md 12 -->
+
+                                    <!-- Start:: Style Costing Approval History -->
+                                    @if($style->costing_status != 0)
+                                    <div class="panel panel-default printArea costClass pnintNone">
+                                        <div class="panel-heading pagebreak">
+                                            <h4 class="panel-title">
+                                                <a class="accordion-toggle collapsed" data-toggle="collapse"
+                                                    data-parent="#accordion" href="#approvalHistory">
+                                                    <i class="bigger-110 las la-plus-circle"
+                                                        data-icon-hide="las la-minus-circle"
+                                                        data-icon-show="las la-plus-circle"></i>
+                                                    Costing Approval History
+                                                </a>
+                                            </h4>
+                                        </div>
+                                        <div class="panel-collapse collapse multi-collapse" id="approvalHistory">
+                                            <div id="costing" class="panel-body table-responsive">
+                                                <div class="">
+                                                    <div class="widget-body" id="" width="100%" style="border: 0px !important;">
+                                                        <ul class="speciality-list m-0 p-0">
+                                                        @if(!$costing_history->isEmpty())
+                                                            @foreach($costing_history as $history)
+                                                                @php
+                                                                if($history->status == 1){
+                                                                    $color = 'iq-bg-success';
+                                                                    $icon = 'la-check-circle';
+                                                                }elseif($history->status == 2){
+                                                                    $color = 'iq-bg-danger';
+                                                                    $icon = 'la-times-circle';
+                                                                }else{
+                                                                    $color = 'iq-bg-warning';
+                                                                    $icon = 'la-clock';
+                                                                }
+                                                                @endphp
+                                                                <li class="d-flex mb-4 align-items-center">
+                                                                <div class="user-img img-fluid">
+                                                                    <a href="#" class="{{ $color }}">
+                                                                        <i class="las f-18 {{$icon}}"></i>
+                                                                    </a>
+                                                                </div>
+                                                                <div class="media-support-info ml-3">
+
+                                                                    <h6>
+                                                                    {{$history->label_name}}
+                                                                    <small class="float-right mt-1">{{ $history->created_at }}</small>
+                                                                    </h6>
+                                                                    <h6 class="capitalize">- {{ $history->user_name }}</h6>
+                                                                    @if($history->comment != null)
+                                                                    <span class="mb-0">
+                                                                    <blockquote style="padding: 0 5px;">{{ $history->comment }}</blockquote>
+                                                                    </span>
+                                                                    @endif
+                                                                </div>
+                                                                </li>
+                                                            @endforeach
+                                                        @endif
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endif
+                                    <!-- End:: Style Costing Approval History -->
+                                </div>
+                            </div> <!-- END col md 12 -->
 
 
                                 </div><!-- end row -->

@@ -82,20 +82,12 @@
             </a>
         </li>
 
-    @if(isset($data['approval']))
+    @if($data['approval'] == 2)
         @php
         $active = 'class=active';
         $url = url('merch/style_costing').'/'.$id.'/edit';
-            if($data['approval']->level == 1){
-                $color = '#039e08 #039e08 #CED1D6 #CED1D6';
-            }else if($data['approval']->level == 2){
-                $color = '#039e08 #039e08 #039e08 #CED1D6';
-            }else if($data['approval']->level == 3){
-                $color = '#039e08';
-            }else{
-                $color = '#039e08 #CED1D6 #CED1D6 #CED1D6';
-            }
-        $tooltip = 'In Level-'.$data['approval']->level.' To '.$data['approval']->name;
+        $color = '#5293c4';
+        $tooltip = '';
         @endphp
     @else
         @php

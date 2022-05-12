@@ -316,12 +316,9 @@
                                         <div class="submit-invoice invoice-save-btn pull-right" style="margin-left: 5px !important;">
                                           <button type="button" class="btn btn-outline-primary btn-md text-center saveBom" data-toggle="tooltip" data-placement="auto" data-original-title="Save and Send for Approval" onclick="saveCosting('approval')"><i class="fa fa-save"></i> Send for Approval</button>
                                         </div>
-                                        
                                         <div class="submit-invoice invoice-save-btn pull-right">
                                             <button type="button" class="btn btn-outline-success btn-md text-center saveBom" data-toggle="tooltip" data-placement="top" title="" data-original-title="Save" onclick="saveCosting('manual')"><i class="fa fa-save"></i> Save</button>
-                                        </div>
-                                        
-                                        
+                                        </div> 
                                     </div>
                                 </div>
                             </div>
@@ -390,7 +387,7 @@
               {
                 // console.log(response);
                 if(response.type === 'success'){
-                  if(savetype =='manual' ){
+                  if(savetype =='manual' || savetype =='approval'){
                     $.notify(response.message, response.type);
                     setTimeout(function(){
                       window.location.href=response.url;

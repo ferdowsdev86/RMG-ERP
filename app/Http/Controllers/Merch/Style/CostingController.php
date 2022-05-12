@@ -295,13 +295,17 @@ class CostingController extends Controller
                             $user->notify((new StyleCostingApprovalNotification($approval))->delay(now()->addSeconds(2)));
                         }
                     }
+					$data['type'] = 'success';
+					$data['message'] = "Costing Send for Approval.";
                 }
-            }
+            }else{
+				$data['type'] = 'success';
+				$data['message'] = "Partial Saved Costing Successfully.";
+			}
 
             //log_file_write("Costing Successfully Save", $input['stl_id']);
             DB::commit();
-	        $data['type'] = 'success';
-	        $data['message'] = "Costing Successfully Save.";
+	        
             $data['url'] = url()->previous();
 	        return response()->json($data);
     	} catch (\Exception $e) {

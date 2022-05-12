@@ -119,6 +119,7 @@
                                     <th width="2%">SMV</th>
                                     <th width="10%">FOB</th>
                                     <th width="10%">Local Agent</th>
+                                    <th width="10%">Style Status</th>
                                     <th width="2%">Action</th>
                                   </tr>
 
@@ -246,6 +247,7 @@ $(document).ready(function(){
                 {data: 'stl_smv', name: 'stl_smv'},
                 {data: 'agent_fob', name: 'agent_fob'},
                 {data: 'agent_name', name: 'agent_name'},
+                {data: 'status', name: 'status'},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
 

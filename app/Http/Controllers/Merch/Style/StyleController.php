@@ -944,8 +944,8 @@ $stl_type = 'B';
             ->editColumn('agent_name', function ($data) use ($getAgents) {
                 return $getAgents[$data->local_agent]->agent_name ?? '';
             })
-            ->editColumn('status', function ($data) use ($styleStatus) {
-                return $styleStatus ?? '';
+            ->editColumn('status', function ($data) {
+                return '<a href="javascript::void(0);" onClick="showCostingApprovalHistory('.$data->stl_id.')">History</a>';
             })
 
             ->editColumn('action', function ($data) use ($styleOrder) {
@@ -1009,10 +1009,23 @@ $stl_type = 'B';
                 return $return;
             })
 
-            ->rawColumns(['stl_img_link', 'se_name', 'b_name', 'stl_no', 'action'])
+            ->rawColumns(['stl_img_link', 'se_name', 'b_name', 'stl_no','status', 'action'])
             // ->rawColumns(['stl_img_link','b_name','stl_no','action'])
             // ->rawColumns(['action'])
             ->make(true);
+    }
+
+    #costing History
+    public function costingHistory(int $stl_id)
+    {
+        $data['costing_history'] = DB::table('mr_common_approval as mca')
+        ->leftJoin('users as u','mca.causer_id','=','u.id')
+        ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
+        ->select('mca.*','apd.label_name','apd.serial','apd.status as process_status','apd.stage','u.name as user_name')
+        ->where('mca.subject_id',$stl_id)
+        ->orderBy('mca.id','asc')
+        ->get();
+        return view('merch/style/style_costing_approval_history',$data)->render();
     }
 
     # Delete Style

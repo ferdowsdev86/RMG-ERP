@@ -115,6 +115,8 @@ class StyleApprovalController extends Controller
                 $pendingProcess = $approvalProcess[$request->process_name];
                 $getProcess->comment = $request->comment ?? '';
                 $getProcess->status = $request->status;
+                $getProcess->causer_id =  auth()->user()->id;
+                $getProcess->created_by = auth()->user()->id;
                 $result = $getProcess->update();
                 if($getProcess->status == 1){
                     if($getProcess->process_details->stage == 0)
@@ -134,7 +136,9 @@ class StyleApprovalController extends Controller
                                 'status' => 0,
                                 'position' => $nextPermission,
                                 'stage_status' => $nextProcess['serial'],
-                                'permission' => $nextProcess['permission']
+                                'permission' => $nextProcess['permission'],
+                                'created_by' => auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
                             );
                             MrCommonApproval::insertOrIgnore($approval);
                             $approval['notifiable_type'] = $getProcess->approval_name;
@@ -186,6 +190,8 @@ class StyleApprovalController extends Controller
                     $pendingProcess = $approvalProcess[$data['process_name']];
                     $getProcess->comment = $request->comment ?? '';
                     $getProcess->status = $request->status;
+                    $getProcess->causer_id =  auth()->user()->id;
+                    $getProcess->created_by = auth()->user()->id;
                     $result = $getProcess->update();
                     if($getProcess->status == 1){
                         if($getProcess->process_details->stage == 0)
@@ -205,7 +211,9 @@ class StyleApprovalController extends Controller
                                     'status' => 0,
                                     'position' => $nextPermission,
                                     'stage_status' => $nextProcess['serial'],
-                                    'permission' => $nextProcess['permission']
+                                    'permission' => $nextProcess['permission'],
+                                    'created_by' => auth()->user()->id,
+                                    'created_at' => date('Y-m-d H:i:s')
                                 );
                                 MrCommonApproval::insertOrIgnore($approval);
                                 $approval['notifiable_type'] = $getProcess->approval_name;

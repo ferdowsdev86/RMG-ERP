@@ -34,7 +34,7 @@
                             <td class="text-center">{{ ++$i }}</td>
                             <td class="associate-right">
 
-                                <a class="costing_card" data-id="{{ $style->mca_id }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Right Click Action'>{{ $style->prd_type_name }}</a>
+                                <a class="costing_card" data-id="{{ $style->mca_id }}" data-toggle="tooltip" data-placement="top" title="" >{{ $style->prd_type_name }}</a>
 
                                 <div class="context-menu" id="context-menu-file-{{$style->mca_id}}" style="display:none;position:absolute;z-index:5;">
                                     <ul>

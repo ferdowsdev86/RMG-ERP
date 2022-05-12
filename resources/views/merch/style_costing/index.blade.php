@@ -314,11 +314,13 @@
                                 <div class="row">
                                     <div class="col-sm-12">
                                         <div class="submit-invoice invoice-save-btn pull-right" style="margin-left: 5px !important;">
-                                          <button type="button" class="btn btn-outline-primary btn-md text-center saveBom" data-toggle="tooltip" data-placement="top" title="" data-original-title="Save and" onclick="saveCosting('approval')"><i class="fa fa-save"></i> Send for Approval</button>
+                                          <button type="button" class="btn btn-outline-primary btn-md text-center saveBom" data-toggle="tooltip" data-placement="auto" data-original-title="Save and Send for Approval" onclick="saveCosting('approval')"><i class="fa fa-save"></i> Send for Approval</button>
                                         </div>
+                                        
                                         <div class="submit-invoice invoice-save-btn pull-right">
-                                            <button type="button" class="btn btn-outline-success btn-md text-center saveBom" data-toggle="tooltip" data-placement="top" title="" data-original-title="Save and Send for Approval" onclick="saveCosting('manual')"><i class="fa fa-save"></i> Save</button>
+                                            <button type="button" class="btn btn-outline-success btn-md text-center saveBom" data-toggle="tooltip" data-placement="top" title="" data-original-title="Save" onclick="saveCosting('manual')"><i class="fa fa-save"></i> Save</button>
                                         </div>
+                                        
                                         
                                     </div>
                                 </div>
@@ -355,16 +357,13 @@
             console.log('sorry');
         }
     });*/
-    $(document).ready(function(){
-    $(function () {
-      $('[data-toggle="tooltip"]').tooltip()
-    })
-  });
+    
 
 
     function saveCosting(savetype) {
-      if(savetype =='manual' ) $(".app-loader").show();
-      if(savetype =='manual' ) $('#costing_status').val(1);
+      if(savetype =='manual' || savetype =='approval') $(".app-loader").show();
+      if(savetype =='manual' ) $('#costing_status').val(0);
+      if(savetype =='approval' ) $('#costing_status').val(1);
       var curStep = $(this).closest("#costingForm"),
         curInputs = curStep.find("input[type='text'],input[type='hidden'],input[type='number'],input[type='date'],input[type='checkbox'],input[type='radio'],textarea,select"),
         isValid = true;

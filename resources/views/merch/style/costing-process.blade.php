@@ -34,7 +34,7 @@
                             <td class="text-center">{{ ++$i }}</td>
                             <td class="associate-right">
 
-                                <a class="" data-toggle="tooltip" data-placement="top" title="" data-original-title='Right Click Action'>{{ $style->prd_type_name }}</a>
+                                <a class="costing_card" data-id="{{ $style->mca_id }}" data-toggle="tooltip" data-placement="top" title="" data-original-title='Right Click Action'>{{ $style->prd_type_name }}</a>
 
                                 <div class="context-menu" id="context-menu-file-{{$style->mca_id}}" style="display:none;position:absolute;z-index:5;">
                                     <ul>
@@ -94,8 +94,8 @@
                         </td>
                         <td colspan="4" class="text-right" style="">
                             @if($i > 0)
-                                <button type="button" class="btn btn-sm btn-danger reject-btn-process process-submit mr-3" data-type="reject" onclick="bulkStatusChange(2)"><i class="fa fa-save"></i> Reject</button>
-                                <button type="button" class="btn btn-sm btn-success approve-btn-process process-submit" onclick="bulkStatusChange(1)" data-type="approval"><i class="fa fa-save"></i> Approve</button>
+                                <button type="button" class="btn btn-sm btn-danger reject-btn-process process-submit mr-3" disabled data-type="reject" onclick="bulkStatusChange(2)"><i class="fa fa-save"></i> Reject</button>
+                                <button type="button" class="btn btn-sm btn-success approve-btn-process process-submit" disabled onclick="bulkStatusChange(1)" data-type="approval"><i class="fa fa-save"></i> Approve</button>
                             @endif
                         </td>
                     </tr>

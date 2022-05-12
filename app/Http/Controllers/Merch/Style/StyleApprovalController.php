@@ -111,17 +111,11 @@ class StyleApprovalController extends Controller
 
                 $approvalProcess = collect($request->approval_process)->keyBy('permission');
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
-                // dd($approvalProcess);
-
                 $getProcess = MrCommonApproval::with('process_details')->findOrFail($request->mca_id);
-
                 $pendingProcess = $approvalProcess[$request->process_name];
                 $getProcess->comment = $request->comment ?? '';
                 $getProcess->status = $request->status;
                 $result = $getProcess->update();
-                // dd($getProcess);
-                $appEmpType = explode(',', $pendingProcess['approval_emp_type']);
-                // dd($appEmpType);
                 if($getProcess->status == 1){
                     if($getProcess->process_details->stage == 0)
                     {
@@ -178,8 +172,60 @@ class StyleApprovalController extends Controller
     {
         if($request->ajax())
         {
-            $result = MrCommonApproval::whereIn('id',$request->mca_ids)->update(['status'=>$request->status,'comment'=>$request->comment]);
-            if($result)
+            // dd($request->data[0]['id']);
+            $approvalProcess = collect($request->approval_process)->keyBy('permission');
+            $approvalProcessKeys = array_keys($approvalProcess->toArray());
+            $inserted = 0;
+            if(!empty($request->data) && count($request->data) > 0)
+            {
+                foreach ($request->data as $data)
+                {
+                    $getProcess = MrCommonApproval::with('process_details')->findOrFail($data['id']);
+                    $pendingProcess = $approvalProcess[$data['process_name']];
+                    $getProcess->comment = $request->comment ?? '';
+                    $getProcess->status = $request->status;
+                    $result = $getProcess->update();
+                    if($getProcess->status == 1){
+                        if($getProcess->process_details->stage == 0)
+                        {
+                            $nextPermission = $approvalProcessKeys[array_search($data['process_name'],$approvalProcessKeys)+1];
+
+                            $nextProcess = $approvalProcess[$nextPermission];
+                            if($nextProcess != null){
+                                $approval = array(
+                                    'process_id' => $nextProcess['id'],
+                                    'approval_name' => $getProcess->approval_name,
+                                    'description' => $getProcess->description,
+                                    'subject_type' => $getProcess->subject_type,
+                                    'subject_id' => $getProcess->subject_id,
+                                    'causer_type' => 'App\User',
+                                    'causer_id' => auth()->user()->id,
+                                    'status' => 0,
+                                    'position' => $nextPermission,
+                                    'stage_status' => $nextProcess['serial'],
+                                    'permission' => $nextProcess['permission']
+                                );
+                                MrCommonApproval::insertOrIgnore($approval);
+                                $approval['notifiable_type'] = $getProcess->approval_name;
+                                $users = User::permission($nextProcess['permission'])->get();
+                                if(!$users->isEmpty())
+                                {
+                                    foreach ($users as $user) {
+                                        $approval['btn_link'] = url('verify-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
+                                        $user->notify((new StyleCostingApprovalNotification($approval))->delay(now()->addSeconds(2)));
+                                    }
+                                }
+                            }
+                        }else{
+                            Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 2]);
+                        }
+                    }
+                    $result ? $inserted++ : '';
+
+                }
+            }
+
+            if($inserted > 0)
             {
                 $output = ['status'=>'success','msg'=> 'All Status changed Successfully'];
             }else{

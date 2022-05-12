@@ -265,10 +265,9 @@ class CostingController extends Controller
             if($input['costing_status'] == 1 && $getStyle->costing_status == 0 ){
                 Style::where('stl_id', $input['stl_id'])->update(['costing_status' => 1]);
                 $getProcess = Style::getProcess();
+
                 if($getProcess != null && count($getProcess->active_process) > 0){
                     $firstStage = $getProcess->active_process[0];
-
-
                     $approval = [
                         'as_id' => null,
                         'process_id' => $firstStage->id,
@@ -291,8 +290,7 @@ class CostingController extends Controller
                     {
                         foreach ($users as $user) {
                             $approval['btn_link'] = url('verify-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
-                            $user->notify(new StyleCostingApprovalNotification($approval));
-                            // SendApprovalMailJob::dispatch($user)->delay(now()->addSeconds(2));
+                            $user->notify((new StyleCostingApprovalNotification($approval))->delay(now()->addSeconds(2)));
                         }
                     }
                 }

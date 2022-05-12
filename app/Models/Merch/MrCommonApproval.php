@@ -2,6 +2,7 @@
 
 namespace App\Models\Merch;
 
+use App\Models\ApprovalProcessDetails;
 use Illuminate\Database\Eloquent\Model;
 
 class MrCommonApproval extends Model
@@ -14,5 +15,8 @@ class MrCommonApproval extends Model
         'created_at', 'updated_at'
     ];
 
-
+    public function process_details()
+    {
+        return $this->belongsTo(ApprovalProcessDetails::class,'process_id','id');
+    }
 }

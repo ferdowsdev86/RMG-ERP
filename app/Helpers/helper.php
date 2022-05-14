@@ -1554,13 +1554,13 @@ if(!function_exists('style_costing_approval_count')){
                         $q->sender = $process_details ? $process_details->creator : null;
                         $q->approver = $process_details ? $process_details->approver : null;
                         $q->modifier = $process_details ? $process_details->modifier : null;
+                        $q->notification_date = $pp->created_at;
                         return json_decode(json_encode((object) $q), FALSE);
                     }
                 }
             }
             return null;
-        });
-        $styleData = array_filter($styleData->toArray());
+        })->sortByDesc('notification_date')->all();
         // dd($styleData);
         return $styleData;
 

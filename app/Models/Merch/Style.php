@@ -2,11 +2,12 @@
 
 namespace App\Models\Merch;
 
-use App\Models\Merch\Style;
-use App\Models\Merch\StyleImage;
-use App\Models\ApprovalProcess;
-use Illuminate\Database\Eloquent\Model;
 use DB;
+use App\Models\Merch\Style;
+use App\Models\ApprovalProcess;
+use App\Models\Merch\StyleImage;
+use App\Models\Merch\MrCommonApproval;
+use Illuminate\Database\Eloquent\Model;
 
 class Style extends Model
 {
@@ -79,8 +80,8 @@ class Style extends Model
 
     }
 
-    public function subjects()
+    public function process()
     {
-        return $this->morphToMany(ApprovalProcess::class, 'subject','hr_employee_approval','subject_id','process_id');
+        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'stl_id');
     }
 }

@@ -307,6 +307,7 @@ class CostingController extends Controller
                     }
 					$data['type'] = 'success';
 					$data['message'] = "Costing Send for Approval.";
+                    Cache::forget('typewise_approval_count');
                 }
             }else{
 				$data['type'] = 'success';

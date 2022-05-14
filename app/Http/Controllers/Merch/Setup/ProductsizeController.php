@@ -213,7 +213,7 @@ class ProductsizeController extends Controller
             ->whereIn('b_id', $b_permissions)
             ->pluck('b_name', 'b_id')
             ->toArray();
-        
+
         //$brand=Brand::pluck('br_name','br_id');
         $Prodsizegroup = ProductSizeGroup::get(); //for list
         //existing

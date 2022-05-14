@@ -10,6 +10,7 @@ use App\Models\Merch\OrderBOM;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\OrderOperationNCost;
+use App\Models\Merch\StyleSizeGroup;
 use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\Reservation;
 use App\Models\Merch\Style;
@@ -95,6 +96,7 @@ class OrderController extends Controller
         $input = $request->all();
         //    dd($input);
         $data['type'] = 'error';
+        $data['stl_size_group'] = '';
 
         $input['created_by'] = auth()->user()->id;
         if (!isset($input['hr_unit_id'])) {
@@ -144,6 +146,14 @@ class OrderController extends Controller
                 DB::rollback();
                 $data['message'] = "Style Not Found!";
                 return response()->json($data);
+            } else {
+                $styleSizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise($input['mr_style_stl_id']);
+                if ($styleSizeGroup->isEmpty()) {
+                    DB::rollback();
+                    $data['stl_size_group'] = 'not found';
+                    $data['message'] = "Size Group Not Found!";
+                    return response()->json($data);
+                }
             }
             // check order qty > reservation qty
             if ($input['order_qty'] > $input['res_quantity']) {
@@ -216,6 +226,7 @@ class OrderController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             $bug = $e->getMessage();
+            $data['type'] = 'error';
             $data['message'] = $bug;
             return response()->json($data);
         }
@@ -603,6 +614,13 @@ class OrderController extends Controller
                 DB::rollback();
                 $data['message'] = "Style Not Found!";
                 return response()->json($data);
+            } else {
+                $styleSizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise($input['mr_style_stl_id']);
+                if ($styleSizeGroup->isEmpty()) {
+                    DB::rollback();
+                    $data['message'] = "Size Group Not Found!";
+                    return response()->json($data);
+                }
             }
             // check order qty > reservation qty
             if ($input['order_qty'] > $input['res_quantity']) {
@@ -682,4 +700,23 @@ class OrderController extends Controller
             return response()->json($data);
         }
     }
+
+    public function sizeGroupAdd(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            DB::table('mr_stl_size_group')->insert(['mr_product_size_group_id' => $request->mr_product_size_group_id, 'mr_style_stl_id' => $request->mr_style_stl_id]);
+
+            $data['message'] = "Size Group add Successfully.";
+            $data['type'] = 'success';
+            DB::commit();
+            return response()->json($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $bug = $e->getMessage();
+            $data['message'] = $bug;
+            return response()->json($data);
+        }
+    }
+
 }

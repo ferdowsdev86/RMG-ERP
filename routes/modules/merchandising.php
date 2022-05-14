@@ -96,6 +96,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 */
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('orders', 'OrderController');
+	Route::post('orders/sizeGroupAdd', 'OrderController@sizeGroupAdd');
 	Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
 	Route::post('/orders-list-data','OrderController@list');
 

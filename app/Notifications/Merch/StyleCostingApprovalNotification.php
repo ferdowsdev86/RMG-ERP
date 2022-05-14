@@ -29,7 +29,7 @@ class StyleCostingApprovalNotification extends Notification implements ShouldQue
      */
     public function via($notifiable)
     {
-        return ['mail','database'];
+        return ['mail'];
     }
 
     /**

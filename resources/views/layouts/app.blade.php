@@ -10,7 +10,7 @@
     <title>@yield('title') - MBM ERP</title>
     <!-- Favicon -->
     <link rel="shortcut icon" href="{{ asset('images/mbm.ico')}} " />
-    
+
 
     <!-- Styles -->
     <link href="{{ asset('css/app.css') }}" rel="stylesheet">
@@ -24,13 +24,13 @@
     <script src="{{ asset('js/app.js') }}"></script>
     <script>
         var count = 0;
-        var refreshIntervalId =setInterval(function(){ 
+        var refreshIntervalId =setInterval(function(){
             count++;
             jQuery(document).ready(function() {
                 clearInterval(refreshIntervalId);
                 jQuery("#load").fadeOut();
                 jQuery("#loading").fadeOut("");
-                
+
             });
             if( count == 5){
                 clearInterval(refreshIntervalId);
@@ -155,7 +155,7 @@
                                            </div>
                                         </a>
                                         <div class="d-inline-block w-100 text-center p-3">
-                                           
+
                                            <a class="bg-primary iq-sign-btn" role="button" href="{{ route('logout') }}"
                                               onclick="event.preventDefault();
                                               document.getElementById('logout-form').submit();">
@@ -199,7 +199,7 @@
             <div class="app-loader">
                 <i class="fa fa-spinner fa-spin"></i>
             </div>
-            
+
 
         </div>
     </div>
@@ -218,6 +218,6 @@
     </script>
     <script src="{{ asset('assets/js/custom.js') }}"></script>
     <script src="{{ asset('js/custom.js') }}"></script>
-    
+
 </body>
 </html>

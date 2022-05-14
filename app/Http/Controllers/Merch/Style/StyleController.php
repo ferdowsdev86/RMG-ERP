@@ -915,7 +915,6 @@ $stl_type = 'B';
         $styleOrder = DB::table('mr_order_entry')
             ->whereIn('mr_style_stl_id', $stlIds)
             ->pluck('order_id', 'mr_style_stl_id');
-        $styleStatus = 'pending';
 
         // dd($getSeason);
         return DataTables::of($data)
@@ -944,8 +943,25 @@ $stl_type = 'B';
             ->editColumn('agent_name', function ($data) use ($getAgents) {
                 return $getAgents[$data->local_agent]->agent_name ?? '';
             })
-            ->editColumn('status', function ($data) use ($styleStatus){
-                return '<a href="javascript::void(0);" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
+            ->editColumn('status', function ($data){
+                $styleStatus= 'pending';
+                $comment = 'comment';
+                if($data->bom_status == 0 && $data->costing_status ==0){
+                    $styleStatus = 'Bom Pending';
+                    $statusColor = 'Red';
+                }else if($data->bom_status == 1 && $data->costing_status ==0){
+                    $styleStatus = 'Bom Done';
+                    $statusColor = 'Red';
+                }else if($data->bom_status == 1 && $data->costing_status ==1){
+                    $costingStatus = DB::table('mr_common_approval as mca')
+                        ->leftJoin('users as u','mca.causer_id','=','u.id')
+                        ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
+                        ->select('mca.*','apd.label_name','apd.serial','apd.status as process_status','apd.stage','u.name as user_name')
+                        ->where('mca.subject_id',$stl_id)
+                        ->orderBy('mca.id','asc')
+                        ->get();
+                }
+                return '<a href="javascript::void(0);" data-toggle="tooltip" data-placement="top" title="" data-original-title="'.$comment.'" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
             })
 
             ->editColumn('action', function ($data) use ($styleOrder) {
@@ -1025,6 +1041,7 @@ $stl_type = 'B';
         ->where('mca.subject_id',$stl_id)
         ->orderBy('mca.id','asc')
         ->get();
+        // dd($data['costing_history']);
         return view('merch/style/style_costing_approval_history',$data)->render();
     }
 

@@ -2,7 +2,7 @@
 {{-- Header --}}
 @slot('header')
 @component('mail::header', ['url' => config('app.url')])
-{{ config('app.name') }}
+<img src="http://172.16.101.56/images/login/logo.png" class="logo" alt="MBM ERP" style="width:100px;height:auto;">
 @endcomponent
 @endslot
 

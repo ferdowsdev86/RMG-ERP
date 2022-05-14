@@ -154,16 +154,16 @@
                                                 {{substr($status, 0, 1)}}
                                             </div>
                                             <div class="media-body ml-3">
-                                                <h6 class="">Style Costing @if ($item->buyer)
-                                                    <b>{{' '.$item->buyer.' '}}</b>
-                                                @endif Approval <b>#{{$item->stl_no}} </b></h6>
+                                                <h6 class="">@if ($item->buyer)
+                                                    <b>{{$item->buyer.' '}}</b>
+                                                @endif Style Costing <b>(#{{$item->stl_no}})</b> Approval</h6>
                                                 <div><b>{{$stage}}</b></div>
                                                 <div>
-                                                    <span class="float-left">{{$user}}</span>
+                                                    <small class="float-left">{{$user}}</small>
                                                     @if(date('Y-m-d') == date('Y-m-d',strtotime($item->has_process->created_at)))
-                                                    <span class="float-right">{{ date('h:i A',strtotime($item->has_process->created_at)) }}</span>
+                                                    <small class="float-right">{{ date('h:i A',strtotime($item->has_process->created_at)) }}</small>
                                                     @else
-                                                    <span class="float-right">{{ date('d-m-Y',strtotime($item->has_process->created_at)) }}</span>
+                                                    <small class="float-right">{{ date('d-m-Y',strtotime($item->has_process->created_at)) }}</small>
                                                     @endif
                                                 </div>
 

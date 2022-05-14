@@ -286,7 +286,7 @@ class CostingController extends Controller
                         'subject_type' => 'App\Models\Merch\Style',
                         'subject_id' => $getStyle->stl_id,
                         'causer_type' => 'App\User',
-                        'causer_id' => auth()->user()->id,
+                        // 'causer_id' => auth()->user()->id,
                         'position' => 1,
                         'stage_status' => $firstStage->serial,
                         'permission' => $firstStage->permission,
@@ -296,7 +296,7 @@ class CostingController extends Controller
 
                     MrCommonApproval::insertOrIgnore($approval);
                     $approval['notifiable_type'] = 'style_costing';
-
+                    $approval['style_no'] = $getStyle->stl_no;
                     $users = User::permission($firstStage->permission)->get();
                     if(!$users->isEmpty())
                     {
@@ -315,7 +315,7 @@ class CostingController extends Controller
 
             //log_file_write("Costing Successfully Save", $input['stl_id']);
             DB::commit();
-	        
+
             $data['url'] = url()->previous();
 	        return response()->json($data);
     	} catch (\Exception $e) {

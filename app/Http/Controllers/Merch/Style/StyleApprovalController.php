@@ -116,7 +116,7 @@ class StyleApprovalController extends Controller
                 $getProcess->comment = $request->comment ?? '';
                 $getProcess->status = $request->status;
                 $getProcess->causer_id =  auth()->user()->id;
-                $getProcess->created_by = auth()->user()->id;
+                $getProcess->updated_by = auth()->user()->id;
                 $result = $getProcess->update();
                 if($getProcess->status == 1){
                     if($getProcess->process_details->stage == 0)
@@ -132,7 +132,7 @@ class StyleApprovalController extends Controller
                                 'subject_type' => $getProcess->subject_type,
                                 'subject_id' => $getProcess->subject_id,
                                 'causer_type' => 'App\User',
-                                'causer_id' => auth()->user()->id,
+                                // 'causer_id' => auth()->user()->id,
                                 'status' => 0,
                                 'position' => $nextPermission,
                                 'stage_status' => $nextProcess['serial'],
@@ -142,6 +142,8 @@ class StyleApprovalController extends Controller
                             );
                             MrCommonApproval::insertOrIgnore($approval);
                             $approval['notifiable_type'] = $getProcess->approval_name;
+                            $getStyle = Style::where('stl_id',$getProcess->subject_id)->first();
+                            $approval['style_no'] = $getStyle->stl_no;
                             $users = User::permission($nextProcess['permission'])->get();
                             if(!$users->isEmpty())
                             {
@@ -191,7 +193,7 @@ class StyleApprovalController extends Controller
                     $getProcess->comment = $request->comment ?? '';
                     $getProcess->status = $request->status;
                     $getProcess->causer_id =  auth()->user()->id;
-                    $getProcess->created_by = auth()->user()->id;
+                    $getProcess->updated_by = auth()->user()->id;
                     $result = $getProcess->update();
                     if($getProcess->status == 1){
                         if($getProcess->process_details->stage == 0)
@@ -207,7 +209,7 @@ class StyleApprovalController extends Controller
                                     'subject_type' => $getProcess->subject_type,
                                     'subject_id' => $getProcess->subject_id,
                                     'causer_type' => 'App\User',
-                                    'causer_id' => auth()->user()->id,
+                                    // 'causer_id' => auth()->user()->id,
                                     'status' => 0,
                                     'position' => $nextPermission,
                                     'stage_status' => $nextProcess['serial'],
@@ -217,6 +219,8 @@ class StyleApprovalController extends Controller
                                 );
                                 MrCommonApproval::insertOrIgnore($approval);
                                 $approval['notifiable_type'] = $getProcess->approval_name;
+                                $getStyle = Style::where('stl_id',$getProcess->subject_id)->first();
+                                $approval['style_no'] = $getStyle->stl_no;
                                 $users = User::permission($nextProcess['permission'])->get();
                                 if(!$users->isEmpty())
                                 {

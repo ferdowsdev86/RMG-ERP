@@ -92,7 +92,8 @@
                       </li>
                       <li class="active">Style List</li>
                       <li class="top-nav-btn">
-                        <a class="btn btn-sm btn-primary" href="{{ url('merch/style/create') }}"><i class="las la-plus"></i> New Style</a>
+                        <a class="btn btn-sm btn-primary" href="{{ url('merch/style/create') }}" data-toggle="tooltip" data-placement="top" title=""
+                        data-original-title="New Style"><i class="las la-plus"></i></a>
                         </li>
                   </ul><!-- /.breadcrumb -->
 

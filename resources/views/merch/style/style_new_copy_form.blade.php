@@ -1697,15 +1697,15 @@ function readURL(input,image_load_id) {
 
     }
 
-    $('#form-action').on('submit', function(e){
+    // $('#form-action').on('submit', function(e){
 
-        var sizeGroup = $('input[name="prdsz_id[]"]').val();
-        if(sizeGroup === undefined){
-            $.notify('Please Select Size Group', 'error');
-            return false;
-        }
-        return true;
-    });
+    //     var sizeGroup = $('input[name="prdsz_id[]"]').val();
+    //     if(sizeGroup === undefined){
+    //         $.notify('Please Select Size Group', 'error');
+    //         return false;
+    //     }
+    //     return true;
+    // });
 </script>
 
 @endpush

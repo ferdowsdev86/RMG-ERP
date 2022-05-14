@@ -109,17 +109,16 @@
                                 <tr>
                                     <th width="2%">SL</th>
                                     <th width="5%">Image</th>
-                                    {{-- <th>Style Type</th> --}}
-                                    <th width="10%">Product Type</th>
+                                    <th width="8%">Product Type</th>
                                     <th width="13%">Style Reference 1</th>
                                     <th width="10%">Season</th>
                                     <th width="10%">Buyer</th>
                                     <th width="8%">Brand</th>
                                     <th width="8%">Style Reference 2</th>
                                     <th width="2%">SMV</th>
-                                    <th width="10%">FOB</th>
+                                    <th width="5%">FOB</th>
                                     <th width="8%">Local Agent</th>
-                                    <th width="15%">Style Status</th>
+                                    <th width="17%">Style Status</th>
                                     <th width="2%">Action</th>
                                   </tr>
 
@@ -262,9 +261,14 @@ $(document).ready(function(){
                 {data: 'agent_fob', name: 'agent_fob'},
                 {data: 'agent_name', name: 'agent_name'},
                 {data: 'status', name: 'status'},
+                // {data: 'status_with_color', name: 'status_with_color'},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
 
+            createdRow: (row, data, dataIndex, cells) => {
+                $(cells[11]).addClass(data.status_color);
+                $(cells[11]).addClass('text-center');
+            },
           initComplete: function () {
                 var api =  this.api();
 

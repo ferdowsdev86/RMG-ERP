@@ -944,8 +944,8 @@ $stl_type = 'B';
             ->editColumn('agent_name', function ($data) use ($getAgents) {
                 return $getAgents[$data->local_agent]->agent_name ?? '';
             })
-            ->editColumn('status', function ($data) {
-                return '<a href="javascript::void(0);" onClick="showCostingApprovalHistory('.$data->stl_id.')">History</a>';
+            ->editColumn('status', function ($data) use ($styleStatus){
+                return '<a href="javascript::void(0);" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
             })
 
             ->editColumn('action', function ($data) use ($styleOrder) {

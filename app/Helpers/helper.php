@@ -1560,7 +1560,7 @@ if(!function_exists('style_costing_approval_count')){
                 }
             }
             return null;
-        })->sortByDesc('notification_date')->all();
+        })->sortByDesc('notification_date')->filter()->all();
         // dd($styleData);
         return $styleData;
 

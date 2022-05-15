@@ -102,6 +102,15 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 
     Route::get('order_copy_search', 'OrderController@orderCopySearchForm');
 	Route::post('order_copy_store', 'OrderController@orderCopy');
+
+	Route::group(['prefix' => 'order','namespace' => 'Merch\Orders'], function(){
+		//approval
+		Route::get('/order-unit-approval-list', 'OrderUnitApprovalController@index');
+		Route::post('/order-unit-approval-process-data', 'OrderUnitApprovalController@process_data');
+		Route::post('/change-order-unit-approve-status', 'OrderUnitApprovalController@changeOrderUnitApproveStatus');
+		Route::post('/order-unit-bulk-process-approval', 'OrderUnitApprovalController@processBulkApproval');
+		Route::get('/order-details/{mca_id}', 'OrderUnitApprovalController@order_details');
+	});
 	// Route::post('/order-create-n-reservation', 'OrderController@dirOrder');
 });
 // Route::get('merch/orders/mnthResCheck','Merch\OrderController@mnthResData');

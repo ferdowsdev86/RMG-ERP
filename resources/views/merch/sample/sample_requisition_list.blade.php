@@ -222,36 +222,51 @@
             })
 
             $(document).on('click', '#splTrackDone', function() {
-                var form = $("#sampleModal");
+                var sqltestsend = $("#sqltestsend").val() ?? false;
+                var sqlstatus = $("#sqlstatus").val() ?? false;
 
-                $.ajax({
-                    url: "{{ url('merch/sample/spltrackinsert') }}",
-                    type: 'post',
-                    data: form.serialize(),
-                    headers: {
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                    },
-                    // dataType: 'json',
-                    success: function(data) {
-                        if (data == 'success') {
-                            $('#splTrack-modal').modal('hide');
-                            // toastr()->success('Sample  Updated Successfully!!');
-                            // return back();
-                            location.reload();
-                        } else if (data == 'failed_test_send_date') {
-                            $.notify('Provide updated Test Send Date!', 'error');
-                        } else {
-                            $.notify('Provide Test Send Date and Test Status!', 'error');
+                // if (!sqltestsend || sqlstatus == 0) {
+                //     if (!sqltestsend) {
+                //         $.notify('Provide Test Send Date!', 'error');
+                //     } else {
+                //         $.notify('Provide Test Status!', 'error');
+                //     }
+                // }
+
+                if (!sqltestsend) {
+                    $.notify('Provide Test Send Date!', 'error');
+                } else {
+                    var form = $("#sampleModal");
+
+                    $.ajax({
+                        url: "{{ url('merch/sample/spltrackinsert') }}",
+                        type: 'post',
+                        data: form.serialize(),
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        // dataType: 'json',
+                        success: function(data) {
+                            if (data.status == 'success') {
+                                $.notify(data.message, data.status);
+
+                                $('#splTrack-modal').modal('hide');
+                                // toastr()->success('Sample  Updated Successfully!!');
+                                // return back();
+                                location.reload();
+                            } else {
+                                $.notify(data.message, data.status);
+                            }
+
+                            // $('#washTypeModalBody').html(data);
+                        },
+                        error: function(error) {
+                            // alert('failed...');
+                            console.log(error)
                         }
+                    });
 
-                        // $('#washTypeModalBody').html(data);
-                    },
-                    error: function(error) {
-                        // alert('failed...');
-                        console.log(error)
-                    }
-                });
-
+                }
             });
 
 
@@ -386,13 +401,14 @@
                 if ($('#' + id).val() == 0) {
                     html += '<div class="row">';
                     html += '<div class="has-float-label w-100">';
-                    html += '<textarea class="form-control" id="comment" name="comment[' + sample_id +
+                    html += '<textarea class="form-control" id="comment-' + sample_id + '" name="comment[' + sample_id +
                         ']" rows="2"></textarea>';
                     html += '<label for="comment">Comment</label>';
                     html += '</div>';
                     html += '</div>';
                 }
                 $($('#' + id).closest('.type').children('.comment')).html(html);
+                $('#comment-' + sample_id).focus();
             }
         </script>
     @endpush

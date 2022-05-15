@@ -15,7 +15,7 @@ use App\Models\Merch\Reservation;
 use App\Models\Merch\PoInseamSize;
 use App\Models\Merch\PoSubStyle;
 use App\Models\Merch\Country;
-use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderOperationNCost;
 use App\Http\Controllers\Merch\ShortCodeLib as ShortCodeLib;

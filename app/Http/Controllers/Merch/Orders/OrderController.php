@@ -16,7 +16,6 @@ use App\Models\Merch\PoInseamSize;
 use App\Models\Merch\ProductType;
 use App\Models\Merch\PoSubStyle;
 use App\Models\Merch\Country;
-use App\Models\Merch\OrderBOM;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderOperationNCost;
@@ -354,7 +353,7 @@ class OrderController extends Controller
 			  	"order_qty" => "required|max:11",
 			  	"order_delivery_date" => "required"
     	]);
-    	
+
     	if($validator->fails()){
     		return back()
     			->withInput()
@@ -591,7 +590,7 @@ class OrderController extends Controller
         $countryList= Country::pluck('cnt_name', 'cnt_id');
 
         //check whether BOM is created or not of this Order Id
-        $isBom= OrderBOM::where('order_id', $id)->exists();
+        $isBom= OrderBomCostingBooking::where('order_id', $id)->exists();
 
         //Material Color List
         $colorList= DB::table('mr_material_color')
@@ -1133,10 +1132,10 @@ class OrderController extends Controller
                 $old_order= $request->order_id;
 
                 //Existing BOM checking
-                $bomExists= OrderBOM::where('order_id', $old_order);
+                $bomExists= OrderBomCostingBooking::where('order_id', $old_order);
 
                 //Existing Costing Checking
-                $check_costing= OrderBOM::where('order_id', $old_order)
+                $check_costing= OrderBomCostingBooking::where('order_id', $old_order)
                                         ->where('bom_term', '!=', null)
                                         ->exists();
 
@@ -1290,7 +1289,7 @@ class OrderController extends Controller
 						->get();
         $total_po = $this->get_total_po($order_id);
         // Check whether BOM created or not
-         $isBom= OrderBOM::where('order_id', $order_id)->exists();
+         $isBom= OrderBomCostingBooking::where('order_id', $order_id)->exists();
 
 		return view('merch/orders/purchase_order',compact('data', 'countryList', 'colorList', 'poList', 'total_po', 'isBom', 'colorGroupSizeList','colorGroupSizeList_n'));
     }

@@ -7,7 +7,7 @@ use App\Exports\Merch\StyleBomExport;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\MrPoBomOtherCosting;
 use App\Models\Merch\MrPoOperationNCost;
-use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\OrderOperationNCost;

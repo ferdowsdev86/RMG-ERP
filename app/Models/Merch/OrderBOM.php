@@ -2,7 +2,7 @@
 
 namespace App\Models\Merch;
 
-use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use Illuminate\Database\Eloquent\Model;
 use DB;
 

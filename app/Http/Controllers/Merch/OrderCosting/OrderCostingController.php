@@ -10,7 +10,7 @@ use App\Models\Merch\Brand;
 use App\Models\Merch\Style;
 use App\Models\Merch\Season;
 use App\Models\Merch\OrderEntry;
-use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\BomCosting;
 use App\Models\Merch\OrderBomOtherCosting;
@@ -84,7 +84,7 @@ class OrderCostingController extends Controller
 				$query->whereIn('OE.created_by', $team);
 			}
 		$data = $query->get();
-		
+
 
 
 		return DataTables::of($data)->addIndexColumn()
@@ -337,12 +337,12 @@ class OrderCostingController extends Controller
 						<td class='no-border-right'></td>
 						<td class='no-border-right'></td>
 						<td></td>
-						<td style=\"padding: 8px 4px 8px 0px;\"> 
+						<td style=\"padding: 8px 4px 8px 0px;\">
 							<input type=\"text\" name=\"total_sewing_n_finishing_price\" id=\"total_sewing_n_finishing_price\" class=\"form-control input-sm\" readonly=\"readonly\" style='background: #feff00 !important; color: black;'>
 						</td>
 						</tr>";
 				}
-				
+
 				$previousCategory = $bom->mr_material_category_mcat_id;
 				$previousCategoryName = $bom->mcat_name;
 				$sub_stl_cost=0;
@@ -442,7 +442,7 @@ class OrderCostingController extends Controller
 						<td class='no-border-right'></td>
 						<td class='no-border-right'></td>
 						<td></td>
-						<td style=\"padding: 8px 4px 8px 0px;\"> 
+						<td style=\"padding: 8px 4px 8px 0px;\">
 							<input type=\"text\" name=\"total_sewing_n_finishing_price\" id=\"total_sewing_n_finishing_price\" class=\"form-control input-sm\" readonly=\"readonly\" style='background: #feff00 !important; color: black;'>
 						</td>
 						</tr>";
@@ -813,7 +813,7 @@ class OrderCostingController extends Controller
 						"precost_req_qty"     => $request->precost_req_qty[$i],
 						"precost_value"       => $request->precost_value[$i],
 					);
-					OrderBOM::where("id", $request->id[$i])->update($update);
+					OrderBomCostingBooking::where("id", $request->id[$i])->update($update);
 
 			    	//------------store log history--------------
 					$this->logFileWrite("Order BOM and Costing created", $request->id[$i]);
@@ -1467,8 +1467,8 @@ class OrderCostingController extends Controller
 		* LOAD STYLE OPERATION & COST
 		*---------------------------------------------
 		*/
-		
-		$check_booking= OrderBOM::where('order_id', $order_id)
+
+		$check_booking= OrderBomCostingBooking::where('order_id', $order_id)
 															->where('booking_qty', '!=', null)
 															->exists();
 			return view("merch.order_costing.order_costing_print", compact(
@@ -1666,7 +1666,7 @@ class OrderCostingController extends Controller
 						<td class='no-border-right'></td>
 						<td class='no-border-right'></td>
 						<td></td>
-						<td style=\"padding: 8px 4px 8px 0px;\"> 
+						<td style=\"padding: 8px 4px 8px 0px;\">
 							<input type=\"text\" name=\"total_sewing_n_finishing_price\" id=\"total_sewing_n_finishing_price\" class=\"form-control input-sm\" readonly=\"readonly\" style='background: #feff00 !important; color: black;'>
 						</td>
 						</tr>";
@@ -1775,7 +1775,7 @@ class OrderCostingController extends Controller
 						<td class='no-border-right'></td>
 						<td class='no-border-right'></td>
 						<td></td>
-						<td style=\"padding: 8px 4px 8px 0px;\"> 
+						<td style=\"padding: 8px 4px 8px 0px;\">
 							<input type=\"text\" name=\"total_sewing_n_finishing_price\" id=\"total_sewing_n_finishing_price\" class=\"form-control input-sm\" readonly=\"readonly\" style='background: #feff00 !important; color: black; '>
 						</td>
 						</tr>";
@@ -2088,7 +2088,7 @@ class OrderCostingController extends Controller
 		*---------------------------------------------
 		*/
 
-		$check_booking = OrderBOM::where('order_id', $order_id)
+		$check_booking = OrderBomCostingBooking::where('order_id', $order_id)
 							->where('booking_qty', '!=', null)
 							->exists();
 		return view("merch.order_costing.order_costing_print", compact(
@@ -2284,7 +2284,7 @@ class OrderCostingController extends Controller
 						<td class='no-border-right'></td>
 						<td class='no-border-right'></td>
 						<td></td>
-						<td style=\"padding: 8px 4px 8px 0px;\"> 
+						<td style=\"padding: 8px 4px 8px 0px;\">
 							<input type=\"text\" name=\"total_sewing_n_finishing_price\" id=\"total_sewing_n_finishing_price\" class=\"form-control input-sm\" readonly=\"readonly\" style='background: #feff00 !important; color: black;'>
 						</td>
 						</tr>";
@@ -2389,7 +2389,7 @@ class OrderCostingController extends Controller
 						<td class='no-border-right'></td>
 						<td class='no-border-right'></td>
 						<td></td>
-						<td style=\"padding: 8px 4px 8px 0px;\"> 
+						<td style=\"padding: 8px 4px 8px 0px;\">
 							<input type=\"text\" name=\"total_sewing_n_finishing_price\" id=\"total_sewing_n_finishing_price\" class=\"form-control input-sm\" readonly=\"readonly\" style='background: #feff00 !important; color: black; '>
 						</td>
 						</tr>";
@@ -2714,8 +2714,8 @@ class OrderCostingController extends Controller
 		* LOAD STYLE OPERATION & COST
 		*---------------------------------------------
 		*/
-		
-		$check_booking= OrderBOM::where('order_id', $order_id)
+
+		$check_booking= OrderBomCostingBooking::where('order_id', $order_id)
 															->where('booking_qty', '!=', null)
 															->exists();
 			// return view("merch.order_costing.order_costing_print", compact(
@@ -2796,7 +2796,7 @@ class OrderCostingController extends Controller
 					"precost_req_qty"     => $request->precost_req_qty[$i],
 					"precost_value"       => $request->precost_value[$i],
 					);
-					OrderBOM::where("id", $request->id[$i])->update($update);
+					OrderBomCostingBooking::where("id", $request->id[$i])->update($update);
 
 			    	//------------store log history--------------
 					$this->logFileWrite("Order BOM and Costing updated", $request->id[$i]);

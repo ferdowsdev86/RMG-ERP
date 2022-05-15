@@ -11,7 +11,9 @@ class OrderEntry extends Model
 {
     protected $table= 'mr_order_entry';
     protected $primaryKey = 'order_id';
-    protected $fillable = ['order_code', 'res_id', 'unit_id', 'mr_buyer_b_id', 'mr_brand_br_id', 'order_month', 'order_year', 'mr_season_se_id', 'mr_style_stl_id', 'order_ref_no', 'order_qty', 'order_delivery_date', 'order_status', 'order_entry_source', 'pcd', 'bom_status', 'costing_status', 'created_by', 'updated_by','unit_change_status'];
+    protected $fillable = ['order_code', 'res_id', 'unit_id', 'mr_buyer_b_id', 'mr_brand_br_id', 'order_month', 'order_year', 
+    'mr_season_se_id', 'mr_style_stl_id', 'order_ref_no', 'order_qty', 'order_delivery_date', 'order_status', 
+    'order_entry_source', 'pcd', 'bom_status', 'costing_status', 'created_by', 'updated_by','unit_change_status','changed_unit_id'];
     public $timestamps= false;
     protected static $process = ['module'=>'Merchandising', 'name'=>'Order Unit Change Approval'];
 
@@ -38,6 +40,10 @@ class OrderEntry extends Model
     public  function unit()
     {
         return $this->belongsTo('App\Models\Hr\Unit', 'unit_id', 'hr_unit_id');
+    }
+    public  function changed_unit()
+    {
+        return $this->belongsTo('App\Models\Hr\Unit', 'changed_unit_id', 'hr_unit_id');
     }
 
     public  function buyer()

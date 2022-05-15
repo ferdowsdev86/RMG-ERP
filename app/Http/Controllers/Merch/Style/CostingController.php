@@ -303,7 +303,7 @@ class CostingController extends Controller
                     if(!$users->isEmpty())
                     {
                         foreach ($users as $user) {
-                            $approval['btn_link'] = url('verify-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
+                            $approval['btn_link'] = url('verify-style-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
                             $user->notify((new StyleCostingApprovalNotification($approval))->delay(now()->addSeconds(2)));
                         }
                     }

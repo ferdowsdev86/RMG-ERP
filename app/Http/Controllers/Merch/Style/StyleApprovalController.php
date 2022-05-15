@@ -47,7 +47,7 @@ class StyleApprovalController extends Controller
         ->leftJoin("mr_buyer AS b", "b.b_id", "=", "ms.mr_buyer_b_id")
         ->leftJoin("mr_product_type AS t", "t.prd_type_id", "=", "ms.prd_type_id")
         ->select('mca.id as mca_id','ms.*')
-        ->where('mca.status',0)
+        ->where([['mca.status',0],['mca.approval_name','style_costing']])
         ->when($request->buyer != '',function($q) use($request){
             $q->where("ms.mr_buyer_b_id",$request->buyer);
         })
@@ -149,7 +149,7 @@ class StyleApprovalController extends Controller
                             if(!$users->isEmpty())
                             {
                                 foreach ($users as $user) {
-                                    $approval['btn_link'] = url('verify-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
+                                    $approval['btn_link'] = url('verify-style-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
                                     $user->notify((new StyleCostingApprovalNotification($approval))->delay(now()->addSeconds(2)));
                                 }
                             }
@@ -230,7 +230,7 @@ class StyleApprovalController extends Controller
                                     if(!$users->isEmpty())
                                     {
                                         foreach ($users as $user) {
-                                            $approval['btn_link'] = url('verify-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
+                                            $approval['btn_link'] = url('verify-style-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
                                             $user->notify((new StyleCostingApprovalNotification($approval))->delay(now()->addSeconds(2)));
                                         }
                                     }

@@ -10,7 +10,8 @@ Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 	// Route::get('/', 'DashboardController@barChart');
 });
 
-Route::get('verify-approval-url','Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
+Route::get('verify-style-costing-approval-url','Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
+Route::get('verify-order-unit-change-approval-url','Merch\Orders\OrderUnitApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 /*
 *--------------------------------------------------------------
 * Style
@@ -103,7 +104,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
     Route::get('order_copy_search', 'OrderController@orderCopySearchForm');
 	Route::post('order_copy_store', 'OrderController@orderCopy');
 
-	Route::group(['prefix' => 'order','namespace' => 'Merch\Orders'], function(){
+	Route::group(['prefix' => 'order','namespace' => 'Orders'], function(){
 		//approval
 		Route::get('/order-unit-approval-list', 'OrderUnitApprovalController@index');
 		Route::post('/order-unit-approval-process-data', 'OrderUnitApprovalController@process_data');

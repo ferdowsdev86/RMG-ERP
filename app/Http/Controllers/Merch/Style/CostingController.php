@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Merch\Style;
 
-use DB;
+use DB, Validator;
 use App\User;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\Style;
@@ -171,7 +171,17 @@ class CostingController extends Controller
     public function ajaxStore(Request $request)
     {
     	$input = $request->all();
-    	$data['type'] = 'error';
+		$data['type'] = 'error';
+        $validator= Validator::make($request->all(), [
+            'cm' => 'required|not_in:0'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['message'][] = $message;
+            }
+            return $data;
+        }
     	//  dd($input);
     	DB::beginTransaction();
     	try {

@@ -915,11 +915,11 @@ $stl_type = 'B';
         $styleOrder = DB::table('mr_order_entry')
             ->whereIn('mr_style_stl_id', $stlIds)
             ->pluck('order_id', 'mr_style_stl_id');
-        $styleStatus = 'pending';
 
         // dd($getSeason);
         return DataTables::of($data)
             ->addIndexColumn()
+            ->addColumn('status_color', ' ')
             ->editColumn('stl_img_link', function ($data) {
                 $imageUrl = style_picture($data);
                 return '<img src="' . asset($imageUrl) . '" width="30" height="40">';
@@ -944,9 +944,63 @@ $stl_type = 'B';
             ->editColumn('agent_name', function ($data) use ($getAgents) {
                 return $getAgents[$data->local_agent]->agent_name ?? '';
             })
-            ->editColumn('status', function ($data) {
-                return '<a href="javascript::void(0);" onClick="showCostingApprovalHistory('.$data->stl_id.')">History</a>';
+            ->editColumn('status_color', function ($data){
+                $backgroundColor='';
+                if($data->bom_status == 1 && $data->costing_status ==1){
+                    $backgroundColor = 'bg-warning';
+                }else if($data->bom_status == 1 && $data->costing_status ==2){
+                    $backgroundColor = 'bg-success';
+                }else if($data->bom_status == 1 && $data->costing_status ==3){
+                     $backgroundColor = 'bg-danger';
+                }else{
+                     $backgroundColor = 'bg-primary';
+                }
+                return $backgroundColor;
             })
+            
+            ->editColumn('status', function ($data){
+                $styleStatus= 'pending';
+                $backgroundColor='';
+                if($data->bom_status == 1 && $data->costing_status ==1){
+                    $styleStatus = 'Approval Process';
+                    $backgroundColor = 'bg-warning';
+                }else if($data->bom_status == 1 && $data->costing_status ==2){
+                    $styleStatus = 'Costing Approved';
+                    $backgroundColor = 'bg-success';
+                }else if($data->bom_status == 1 && $data->costing_status ==3){
+                    $styleStatus = 'Costing Rejected';
+                     $backgroundColor = 'bg-danger';
+                }else{
+                    $styleStatus = 'Incomplete';
+                     $backgroundColor = 'bg-primary';
+                }
+                return $html = '<a href="javascript::void(0);" style="color:white !important" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
+                
+            })
+
+            // ->editColumn('status_with_color', function ($data){
+            //     $styleStatus= 'pending';
+            //     $backgroundColor='';
+            //     if($data->bom_status == 1 && $data->costing_status ==1){
+            //         $styleStatus = 'Approval Process';
+            //         $backgroundColor = '#fc9e5b';
+            //     }else if($data->bom_status == 1 && $data->costing_status ==2){
+            //         $styleStatus = 'Costing Approved';
+            //         $backgroundColor = '#31c02c';
+            //     }else if($data->bom_status == 1 && $data->costing_status ==3){
+            //         $styleStatus = 'Costing Rejected';
+            //          $backgroundColor = '#d84a45';
+            //     }else{
+            //         $styleStatus = 'Incomplete';
+            //          $backgroundColor = '#089bab';
+            //     }
+            //     return $html = '<a href="javascript::void(0);" style="color:'.$backgroundColor.' !important" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
+                
+            // })
+            
+            
+            
+            
 
             ->editColumn('action', function ($data) use ($styleOrder) {
                 $return = "<center><div class=\"btn-group \">
@@ -1010,14 +1064,13 @@ $stl_type = 'B';
             })
 
             ->rawColumns(['stl_img_link', 'se_name', 'b_name', 'stl_no','status', 'action'])
-            // ->rawColumns(['stl_img_link','b_name','stl_no','action'])
-            // ->rawColumns(['action'])
             ->make(true);
     }
 
     #costing History
     public function costingHistory(int $stl_id)
     {
+        
         $data['costing_history'] = DB::table('mr_common_approval as mca')
         ->leftJoin('users as u','mca.causer_id','=','u.id')
         ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
@@ -1025,7 +1078,10 @@ $stl_type = 'B';
         ->where([['mca.subject_id',$stl_id],['mca.status','!=',0]])
         ->orderBy('mca.id','asc')
         ->get();
+        
         return view('merch/style/style_costing_approval_history',$data)->render();
+        
+        
     }
 
     # Delete Style

@@ -108,7 +108,7 @@ class StyleApprovalController extends Controller
             // dd($request->all());
             DB::beginTransaction();
             try {
-
+                $getBuyer = buyer_by_id();
                 $approvalProcess = collect($request->approval_process)->keyBy('permission');
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
                 $getProcess = MrCommonApproval::with('process_details')->findOrFail($request->mca_id);
@@ -144,6 +144,7 @@ class StyleApprovalController extends Controller
                             $approval['notifiable_type'] = $getProcess->approval_name;
                             $getStyle = Style::where('stl_id',$getProcess->subject_id)->first();
                             $approval['style_no'] = $getStyle->stl_no;
+                            $approval['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
                             $users = User::permission($nextProcess['permission'])->get();
                             if(!$users->isEmpty())
                             {
@@ -181,71 +182,81 @@ class StyleApprovalController extends Controller
         if($request->ajax())
         {
             // dd($request->all());
-            $approvalProcess = collect($request->approval_process)->keyBy('permission');
-            $approvalProcessKeys = array_keys($approvalProcess->toArray());
-            $inserted = 0;
-            if(!empty($request->data) && count($request->data) > 0)
-            {
-                foreach ($request->data as $data)
+            DB::beginTransaction();
+            try {
+                $getBuyer = buyer_by_id();
+                $approvalProcess = collect($request->approval_process)->keyBy('permission');
+                $approvalProcessKeys = array_keys($approvalProcess->toArray());
+                $inserted = 0;
+                if(!empty($request->data) && count($request->data) > 0)
                 {
-                    $getProcess = MrCommonApproval::with('process_details')->findOrFail($data['id']);
-                    $pendingProcess = $approvalProcess[$data['process_name']];
-                    $getProcess->comment = $request->comment ?? '';
-                    $getProcess->status = $request->status;
-                    $getProcess->causer_id =  auth()->user()->id;
-                    $getProcess->updated_by = auth()->user()->id;
-                    $result = $getProcess->update();
-                    if($getProcess->status == 1){
-                        if($getProcess->process_details->stage == 0)
-                        {
-                            $nextPermission = $approvalProcessKeys[array_search($data['process_name'],$approvalProcessKeys)+1];
+                    foreach ($request->data as $data)
+                    {
+                        $getProcess = MrCommonApproval::with('process_details')->findOrFail($data['id']);
+                        $pendingProcess = $approvalProcess[$data['process_name']];
+                        $getProcess->comment = $request->comment ?? '';
+                        $getProcess->status = $request->status;
+                        $getProcess->causer_id =  auth()->user()->id;
+                        $getProcess->updated_by = auth()->user()->id;
+                        $result = $getProcess->update();
+                        if($getProcess->status == 1){
+                            if($getProcess->process_details->stage == 0)
+                            {
+                                $nextPermission = $approvalProcessKeys[array_search($data['process_name'],$approvalProcessKeys)+1];
 
-                            $nextProcess = $approvalProcess[$nextPermission];
-                            if($nextProcess != null){
-                                $approval = array(
-                                    'process_id' => $nextProcess['id'],
-                                    'approval_name' => $getProcess->approval_name,
-                                    'description' => $getProcess->description,
-                                    'subject_type' => $getProcess->subject_type,
-                                    'subject_id' => $getProcess->subject_id,
-                                    'causer_type' => 'App\User',
-                                    // 'causer_id' => auth()->user()->id,
-                                    'status' => 0,
-                                    'position' => $nextPermission,
-                                    'stage_status' => $nextProcess['serial'],
-                                    'permission' => $nextProcess['permission'],
-                                    'created_by' => auth()->user()->id,
-                                    'created_at' => date('Y-m-d H:i:s')
-                                );
-                                MrCommonApproval::insertOrIgnore($approval);
-                                $approval['notifiable_type'] = $getProcess->approval_name;
-                                $getStyle = Style::where('stl_id',$getProcess->subject_id)->first();
-                                $approval['style_no'] = $getStyle->stl_no;
-                                $users = User::permission($nextProcess['permission'])->get();
-                                if(!$users->isEmpty())
-                                {
-                                    foreach ($users as $user) {
-                                        $approval['btn_link'] = url('verify-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
-                                        $user->notify((new StyleCostingApprovalNotification($approval))->delay(now()->addSeconds(2)));
+                                $nextProcess = $approvalProcess[$nextPermission];
+                                if($nextProcess != null){
+                                    $approval = array(
+                                        'process_id' => $nextProcess['id'],
+                                        'approval_name' => $getProcess->approval_name,
+                                        'description' => $getProcess->description,
+                                        'subject_type' => $getProcess->subject_type,
+                                        'subject_id' => $getProcess->subject_id,
+                                        'causer_type' => 'App\User',
+                                        // 'causer_id' => auth()->user()->id,
+                                        'status' => 0,
+                                        'position' => $nextPermission,
+                                        'stage_status' => $nextProcess['serial'],
+                                        'permission' => $nextProcess['permission'],
+                                        'created_by' => auth()->user()->id,
+                                        'created_at' => date('Y-m-d H:i:s')
+                                    );
+                                    MrCommonApproval::insertOrIgnore($approval);
+                                    $approval['notifiable_type'] = $getProcess->approval_name;
+                                    $getStyle = Style::where('stl_id',$getProcess->subject_id)->first();
+                                    $approval['style_no'] = $getStyle->stl_no;
+                                    $approval['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
+                                    $users = User::permission($nextProcess['permission'])->get();
+                                    if(!$users->isEmpty())
+                                    {
+                                        foreach ($users as $user) {
+                                            $approval['btn_link'] = url('verify-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
+                                            $user->notify((new StyleCostingApprovalNotification($approval))->delay(now()->addSeconds(2)));
+                                        }
                                     }
                                 }
+                            }else{
+                                Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 2]);
                             }
                         }else{
-                            Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 2]);
+                            Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 3]);
                         }
-                    }else{
-                        Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 3]);
+                        $result ? $inserted++ : '';
+
                     }
-                    $result ? $inserted++ : '';
-
                 }
-            }
 
-            if($inserted > 0)
-            {
-                $output = ['status'=>'success','msg'=> 'All Status changed Successfully'];
-            }else{
-                $output = ['status'=>'error','msg'=>'Failed to change all status!'];
+                if($inserted > 0)
+                {
+                    $output = ['status'=>'success','msg'=> 'All Status changed Successfully'];
+                }else{
+                    $output = ['status'=>'error','msg'=>'Failed to change all status!'];
+                }
+                Cache::forget('typewise_approval_count');
+                DB::commit();
+            } catch (\Throwable $th) {
+                DB::rollBack();
+                $output = ['status'=>'error','msg'=> $th->getMessage()];
             }
             return response()->json($output);
         }

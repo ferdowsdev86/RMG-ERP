@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Merch\Style;
 
-use DB;
+use DB, Validator;
 use App\User;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\Style;
@@ -16,6 +16,7 @@ use App\Models\Hr\EmployeeApproval;
 use App\Models\Merch\OperationCost;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\BomOtherCosting;
+use Illuminate\Support\Facades\Cache;
 use App\Models\Merch\MrCommonApproval;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Models\Merch\StyleSpecialMachine;
@@ -170,7 +171,17 @@ class CostingController extends Controller
     public function ajaxStore(Request $request)
     {
     	$input = $request->all();
-    	$data['type'] = 'error';
+		$data['type'] = 'error';
+        $validator= Validator::make($request->all(), [
+            'cm' => 'required|not_in:0'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['message'][] = $message;
+            }
+            return $data;
+        }
     	//  dd($input);
     	DB::beginTransaction();
     	try {
@@ -265,7 +276,7 @@ class CostingController extends Controller
             if($input['costing_status'] == 1 && $getStyle->costing_status == 0 ){
                 Style::where('stl_id', $input['stl_id'])->update(['costing_status' => 1]);
                 $getProcess = Style::getProcess();
-
+                $getBuyer = buyer_by_id();
                 if($getProcess != null && count($getProcess->active_process) > 0){
                     $firstStage = $getProcess->active_process[0];
                     $approval = [
@@ -287,6 +298,7 @@ class CostingController extends Controller
                     MrCommonApproval::insertOrIgnore($approval);
                     $approval['notifiable_type'] = 'style_costing';
                     $approval['style_no'] = $getStyle->stl_no;
+                    $approval['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
                     $users = User::permission($firstStage->permission)->get();
                     if(!$users->isEmpty())
                     {
@@ -297,6 +309,7 @@ class CostingController extends Controller
                     }
 					$data['type'] = 'success';
 					$data['message'] = "Costing Send for Approval.";
+                    Cache::forget('typewise_approval_count');
                 }
             }else{
 				$data['type'] = 'success';

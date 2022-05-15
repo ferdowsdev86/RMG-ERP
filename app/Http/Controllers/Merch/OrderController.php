@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Merch\BomCosting;
 use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\OperationCost;
-use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\OrderOperationNCost;
@@ -191,7 +191,7 @@ class OrderController extends Controller
                 unset($bomNCosting['id']);
                 return $bomNCosting;
             });
-            OrderBOM::insert($orderBOMCosting->toArray());
+            OrderBomCostingBooking::insert($orderBOMCosting->toArray());
             // style Special operation
             $getStlSP = OperationCost::getStyleIdWiseSpOperationInfo($input['mr_style_stl_id'], 2)->toArray();
 
@@ -647,7 +647,7 @@ class OrderController extends Controller
             $orderId = OrderEntry::create($input)->order_id;
 
             // Data copy from Order Bom
-            $orderBom = OrderBOM::getOrderBomOrderIdWiseSelectItemIdName($request->order_no);
+            $orderBom = OrderBomCostingBooking::getOrderBomOrderIdWiseSelectItemIdName($request->order_no);
 
             // Order BOM create
             $orderBOMCosting = collect($orderBom)->map(function ($q) use ($orderId) {
@@ -659,7 +659,7 @@ class OrderController extends Controller
             });
 
             //order Bom store
-            OrderBOM::insert($orderBOMCosting->toArray());
+            OrderBomCostingBooking::insert($orderBOMCosting->toArray());
 
             // data copy from order operation and cost
             $orderOperationNCost = OrderOperationNCost::getOrderIdWiseOperationNCost($request->order_no)->toArray();

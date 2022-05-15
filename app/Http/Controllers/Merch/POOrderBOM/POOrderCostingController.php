@@ -12,7 +12,7 @@ use App\Models\Merch\CatItemUom;
 use App\Models\Merch\OrdBomGmtColor;
 use App\Models\Merch\OrdBomItemColorMeasurement;
 use App\Models\Merch\OrdBomPlacement;
-use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderDetailsBooking;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\Season;
@@ -367,7 +367,7 @@ class POOrderCostingController extends Controller
 						<td class='no-border-right'></td>
 						<td class='no-border-right'></td>
 						<td></td>
-						<td style=\"padding: 8px 4px 8px 0px;\"> 
+						<td style=\"padding: 8px 4px 8px 0px;\">
 							<input type=\"text\" name=\"total_sewing_n_finishing_price\" id=\"total_sewing_n_finishing_price\" class=\"form-control input-sm\" readonly=\"readonly\" style='background: #feff00 !important; color: black;'>
 						</td>
 						</tr>";
@@ -473,7 +473,7 @@ class POOrderCostingController extends Controller
 						<td class='no-border-right'></td>
 						<td class='no-border-right'></td>
 						<td></td>
-						<td style=\"padding: 8px 4px 8px 0px;\"> 
+						<td style=\"padding: 8px 4px 8px 0px;\">
 							<input type=\"text\" name=\"total_sewing_n_finishing_price\" id=\"total_sewing_n_finishing_price\" class=\"form-control input-sm\" readonly=\"readonly\" style='background: #feff00 !important; color: black;'>
 						</td>
 						</tr>";
@@ -846,7 +846,7 @@ class POOrderCostingController extends Controller
 						"precost_req_qty"     => $request->precost_req_qty[$i],
 						"precost_value"       => $request->precost_value[$i],
 					);
-					OrderBOM::where("id", $request->id[$i])->update($update);
+					OrderBomCostingBooking::where("id", $request->id[$i])->update($update);
 
 			    	//------------store log history--------------
 					$this->logFileWrite("Order BOM and Costing created", $request->id[$i]);
@@ -1126,7 +1126,7 @@ class POOrderCostingController extends Controller
 						<td class='no-border-right'></td>
 						<td class='no-border-right'></td>
 						<td></td>
-						<td style=\"padding: 8px 4px 8px 0px;\"> 
+						<td style=\"padding: 8px 4px 8px 0px;\">
 							<input type=\"text\" name=\"total_sewing_n_finishing_price\" id=\"total_sewing_n_finishing_price\" class=\"form-control input-sm\" readonly=\"readonly\" style='background: #feff00 !important; color: black;'>
 						</td>
 						</tr>";
@@ -1232,7 +1232,7 @@ class POOrderCostingController extends Controller
 						<td class='no-border-right'></td>
 						<td class='no-border-right'></td>
 						<td></td>
-						<td style=\"padding: 8px 4px 8px 0px;\"> 
+						<td style=\"padding: 8px 4px 8px 0px;\">
 							<input type=\"text\" name=\"total_sewing_n_finishing_price\" id=\"total_sewing_n_finishing_price\" class=\"form-control input-sm\" readonly=\"readonly\" style='background: #feff00 !important; color: black;'>
 						</td>
 						</tr>";
@@ -1311,7 +1311,7 @@ class POOrderCostingController extends Controller
 		* LOAD OTHER COST
 		*---------------------------------------------
 		*/
-		$other_cost = MrPoBomOtherCosting::where(['po_id' => $po_id, 'clr_id' => $clr_id])->first(); 
+		$other_cost = MrPoBomOtherCosting::where(['po_id' => $po_id, 'clr_id' => $clr_id])->first();
 		// dd($other_cost);
 		if($other_cost!=null){
 
@@ -1628,7 +1628,7 @@ class POOrderCostingController extends Controller
 			// Store Style Bom and Costing
 			if (is_array($request->id) && sizeof($request->id) > 0)
 			{
-   	    		// mr_stl_bom_n_costing - update				
+   	    		// mr_stl_bom_n_costing - update
    	    		for ($i=0; $i<sizeof($request->id); $i++)
 				{
 					$update = array(
@@ -1646,7 +1646,7 @@ class POOrderCostingController extends Controller
 					$this->logFileWrite("Order BOM and Costing updated", $request->id[$i]);
 			    	//---------------------------------------
 				}
-			
+
 
 	   	    	// mr_style_operation_n_cost - update
 				if (is_array($request->style_op_id) && sizeof($request->style_op_id) > 0)
@@ -1944,5 +1944,5 @@ class POOrderCostingController extends Controller
 		fwrite($log_file, $log_message);
 		fclose($log_file);
 	}
-    
+
 }

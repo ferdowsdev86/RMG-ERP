@@ -29,7 +29,7 @@ class StyleCostingApprovalNotification extends Notification implements ShouldQue
      */
     public function via($notifiable)
     {
-        return ['mail','database'];
+        return ['mail'];
     }
 
     /**
@@ -41,9 +41,9 @@ class StyleCostingApprovalNotification extends Notification implements ShouldQue
     public function toMail($notifiable)
     {
         return (new MailMessage)
-                    ->subject('Style Costing Approval Notification - '.$this->details['style_no'])
+                    ->subject($this->details['buyer'].' Style Costing Approval Notification - '.$this->details['style_no'])
                     ->greeting('Dear Sir')
-                    ->line('This is to inform you that a new style costing <b>"'.$this->details['style_no'].'"</b> is pending for approval process. Please kindly click the below button to complete the approval process.')
+                    ->line('This is to inform you that <b>'.$this->details['buyer'].'</b> new style costing <b>"'.$this->details['style_no'].'"</b> is pending for approval process. Please kindly click the below button to complete the approval process.')
                     ->action('Click Here', $this->details['btn_link'])
                     ->line('NB: This is an automated email from MBM erp.');
     }

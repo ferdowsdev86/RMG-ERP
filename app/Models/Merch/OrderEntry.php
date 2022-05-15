@@ -1,14 +1,19 @@
 <?php
 
 namespace App\Models\Merch;
-use Illuminate\Database\Eloquent\Model;
 use DB;
+use App\Models\ApprovalProcess;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\MrCommonApproval;
+use Illuminate\Database\Eloquent\Model;
+
 class OrderEntry extends Model
 {
     protected $table= 'mr_order_entry';
     protected $primaryKey = 'order_id';
     protected $fillable = ['order_code', 'res_id', 'unit_id', 'mr_buyer_b_id', 'mr_brand_br_id', 'order_month', 'order_year', 'mr_season_se_id', 'mr_style_stl_id', 'order_ref_no', 'order_qty', 'order_delivery_date', 'order_status', 'order_entry_source', 'pcd', 'bom_status', 'costing_status', 'created_by', 'updated_by'];
     public $timestamps= false;
+    protected static $process = ['module'=>'Merchandising', 'name'=>'Order Unit Change Approval'];
 
     public static function getResIdWiseOrder($rId)
     {
@@ -110,5 +115,17 @@ class OrderEntry extends Model
             ->groupBy('res_id')
             ->get()
             ->keyBy('res_id', true);
+    }
+
+    public static function getProcess()
+    {
+        $module = OrderEntry::$process;
+        return ApprovalProcess::getApprovalProcessByNameModule($module);
+
+    }
+
+    public function process()
+    {
+        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'stl_id');
     }
 }

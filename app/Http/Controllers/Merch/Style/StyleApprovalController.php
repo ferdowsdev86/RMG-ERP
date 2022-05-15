@@ -108,7 +108,7 @@ class StyleApprovalController extends Controller
             // dd($request->all());
             DB::beginTransaction();
             try {
-
+                $getBuyer = buyer_by_id();
                 $approvalProcess = collect($request->approval_process)->keyBy('permission');
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
                 $getProcess = MrCommonApproval::with('process_details')->findOrFail($request->mca_id);
@@ -144,6 +144,7 @@ class StyleApprovalController extends Controller
                             $approval['notifiable_type'] = $getProcess->approval_name;
                             $getStyle = Style::where('stl_id',$getProcess->subject_id)->first();
                             $approval['style_no'] = $getStyle->stl_no;
+                            $approval['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
                             $users = User::permission($nextProcess['permission'])->get();
                             if(!$users->isEmpty())
                             {
@@ -183,6 +184,7 @@ class StyleApprovalController extends Controller
             // dd($request->all());
             DB::beginTransaction();
             try {
+                $getBuyer = buyer_by_id();
                 $approvalProcess = collect($request->approval_process)->keyBy('permission');
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
                 $inserted = 0;
@@ -223,6 +225,7 @@ class StyleApprovalController extends Controller
                                     $approval['notifiable_type'] = $getProcess->approval_name;
                                     $getStyle = Style::where('stl_id',$getProcess->subject_id)->first();
                                     $approval['style_no'] = $getStyle->stl_no;
+                                    $approval['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
                                     $users = User::permission($nextProcess['permission'])->get();
                                     if(!$users->isEmpty())
                                     {

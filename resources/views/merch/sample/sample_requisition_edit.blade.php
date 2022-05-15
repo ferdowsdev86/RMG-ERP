@@ -214,7 +214,7 @@
                     </div>
 
                     <div class="form-group">
-                      <button style="width: 100px;" class="btn btn-success" type="submit">
+                      <button style="width: 100px;" class="btn btn-success" type="submit" onclick="checkQty()">
                         Update &nbsp;
                       </button>
                     </div>
@@ -351,6 +351,22 @@
 </div>
 
 <script type="text/javascript">
+    function checkQty() {
+        var quantity = $("#qty_id").val();
+        if (quantity) {
+            var sizeQty = 0;
+            $('.size').each(function() {
+                if (!isNaN(parseInt($(this).val()))) {
+                    sizeQty += parseInt($(this).val());
+                }
+            });
+
+            if (quantity < sizeQty) {
+                $.notify('Total size must be equal or less than quantity!', 'error');
+                event.preventDefault();
+            }
+        }
+    }
   //Show Selected Wash Type from Modal
 
     var wmodal = $("#washTypeSelectModal");

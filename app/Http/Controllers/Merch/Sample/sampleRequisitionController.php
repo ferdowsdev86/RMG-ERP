@@ -690,13 +690,13 @@ class sampleRequisitionController extends Controller
             if (isset($last_smp_req_his->test_status) && $last_smp_req_his->test_status == "Pass") {
                 return ['status' => 'error', 'message' => 'Sample already Pass!'];
             }
-            if (isset($last_smp_req_his->test_status) && $last_smp_req_his->test_status == "Fail") {
-                if (isset($last_smp_req_his->test_send_date)) {
-                    if (strtotime($request->testsend) <= strtotime($last_smp_req_his->test_send_date)) {
-                        return ['status' => 'error', 'message' => 'Provide updated Test Send Date!'];
-                    }
+
+            if (isset($last_smp_req_his->test_send_date)) {
+                if (strtotime($request->testsend) <= strtotime($last_smp_req_his->test_send_date)) {
+                    return ['status' => 'error', 'message' => 'Provide updated Test Send Date!'];
                 }
             }
+
 
 
             $print = DB::table('mr_sample_requisition')->where('req_id', $request->splid)
@@ -772,12 +772,9 @@ class sampleRequisitionController extends Controller
     {
         $last_smp_req_his = DB::table('mr_sample_requisition_history')->where('req_id', $request->smpId)->orderByDesc('id')
             ->first();
-        // dd($last_smp_req_his);
-        if (isset($last_smp_req_his->test_status)) {
-            if (isset($last_smp_req_his->test_send_date)) {
-                if (strtotime($request->smpTestSendDate) <= strtotime($last_smp_req_his->test_send_date)) {
-                    return ['status' => 'error', 'message' => 'Provide updated Test Send Date!'];
-                }
+        if (isset($last_smp_req_his->test_send_date)) {
+            if (strtotime($request->smpTestSendDate) <= strtotime($last_smp_req_his->test_send_date)) {
+                return ['status' => 'error', 'message' => 'Provide updated Test Send Date!'];
             }
         }
     }

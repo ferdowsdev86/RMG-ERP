@@ -210,7 +210,9 @@
                             'X-CSRF-TOKEN': '{{ csrf_token() }}'
                         },
                         success: function(data) {
-                            $.notify(data.message, data.status);
+                            if (data.status == 'error') {
+                                $.notify(data.message, data.status);
+                            }
                         },
                         error: function(error) {
                             console.log(error)

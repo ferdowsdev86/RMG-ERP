@@ -7,7 +7,7 @@ use App\Models\Merch\Country;
 use App\Models\Merch\MaterialColor;
 use App\Models\Merch\MrPoBomOtherCosting;
 use App\Models\Merch\MrPoOperationNCost;
-use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\PoBOM;
@@ -35,7 +35,7 @@ class PoRepository implements PoInterface
             $pdf = $parser->parseFile($request->file('size_color_file'));
             $pages = $pdf->getPages();
 
-            
+
             if($input['b_id'] == 68){
                 return $this->levisSizeBreakDownFormat($pages, $input);
             }else if($input['b_id'] == 47){
@@ -68,7 +68,7 @@ class PoRepository implements PoInterface
         $getRegularEx = explode('Line Qty U/M PO Unit Price Line Value', $pages[0]->getText());
         $getRegularInfo = $getRegularEx[1];
         $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot"));
-        
+
         preg_match_all("/\d{4,}[-]\d+/i",$getRegularInfo,$styleColor);
         $summery['remarks'] = $styleColor[0][0]??'';
         if($summery['remarks'] == ''){
@@ -85,10 +85,10 @@ class PoRepository implements PoInterface
             $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
         }
         $summery['clr_id'] = $colorId;
-        //  
+        //
         $regEx = '/(\d{2}[.])(\d{2}[.])(\d{4})/';
         preg_match_all($regEx, $getRegularInfo, $plannedDates);
-        
+
         if(count($plannedDates[0]) > 2){
             $exFactoryDate = $plannedDates[0][1]??'';
         }else{
@@ -135,7 +135,7 @@ class PoRepository implements PoInterface
                             $newArray = [];
                             $firstReInd = $this->replaceVal(count($dataFilter), 5, 1);
                             $otherReInd = $firstReInd * 2;
-                            for ($i=0; $i < count($dataFilter); $i++) { 
+                            for ($i=0; $i < count($dataFilter); $i++) {
                                 if($i == $firstReInd){
                                     $firstExlop = explode(' ', $dataFilter[$i]);
                                     if(count($firstExlop) > 0){
@@ -170,12 +170,12 @@ class PoRepository implements PoInterface
                     $datasi = preg_replace('/-+/', '', $fidata);
                     $datarspace = array_map('rtrim', $datasi);
                     $data[] = preg_replace('/\s\s+/', 'x', $datarspace);
-                    
+
                 }
             }
         }
         $data = array_filter($data); // remove empty array
-        
+
         $result = [];
 
         foreach ($data as $key => $value) {
@@ -204,7 +204,7 @@ class PoRepository implements PoInterface
         $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
         preg_match_all("/\d{4,}[-]\d+/i",$pages[0]->getText(),$arrayOrderNo);
         $poNo = $arrayOrderNo[0][0];
-        
+
         $flag = 0;
         $data = [];
         $errorMessage = '';
@@ -263,10 +263,10 @@ class PoRepository implements PoInterface
 
             // dd($data);
             if(strpos($page->getText(), '* Sizes in brackets indicate general European sizes') !== false){
-                
+
                 $b = explode('* Sizes in brackets indicate general European sizes', $variable);
                 $d = $b[1];
-                
+
                 if(strpos($d, 'Total') !== false){
                     $l = substr($d, 0, strpos($d, "Total"));
                     $separatorQ = explode('Quantity:', $l);
@@ -274,7 +274,7 @@ class PoRepository implements PoInterface
                     $nwSizeGroup = array_diff(explode(PHP_EOL, $lastSizeGroup), array(' '));
                     $sgFirstS = array_filter(array_map('ltrim', $nwSizeGroup)); // remove string first space;
                     array_shift($sgFirstS);
-                    
+
                     $totalQty = 0;
                     $contentSizeGroup = array_chunk($sgFirstS, 2);
                     foreach ($contentSizeGroup as $key => $value) {
@@ -290,7 +290,7 @@ class PoRepository implements PoInterface
             $data['value'][] = $sizeQtyG;
             $data['summery'][] = $summery;
         }
-        
+
         $totalValue = array_filter($data['value']);
         $totalSummer = array_filter($data['summery']);
         if(count($totalValue) == 0){
@@ -303,11 +303,11 @@ class PoRepository implements PoInterface
         $otherInfo = $this->getOrderWiseBomNConstingInfo($request->order_id);
         $resultData['type'] = 'success';
 
-        for ($i=0; $i < count($totalSummer); $i++) { 
+        for ($i=0; $i < count($totalSummer); $i++) {
             $dataFormat['summery'] = $totalSummer[$i];
             $dataFormat['value'] = $totalValue[$i];
             $result = $this->poAutoInsert($dataFormat, $otherInfo);
-            
+
             if($result['type'] == 'error'){
                 $resultData['type'] = 'error';
                 $resultData['message'][] = $result['message'];
@@ -329,14 +329,14 @@ class PoRepository implements PoInterface
                     $deliveryExport = explode('% Total Qty', $v);
 
                     $timeDelivery = substr($deliveryExport[1], 0, strpos($deliveryExport[1], "Total:"));
-                    
+
                     preg_match_all("/\d+(.*),[ ]\d{4}/",$timeDelivery,$plannedDates);
                     $exFactDates = $plannedDates[0];
                     $totalExFact = count($exFactDates);
                     // country code
-                    
+
                     for ($i=0; $i < $totalExFact; $i++) {
-                        $value = $exFactDates[$i]; 
+                        $value = $exFactDates[$i];
                         $exDate = date('Y-m-d', strtotime($value));
                         $dateExport = explode($value, $timeDelivery);
                         $length = $i+1;
@@ -348,9 +348,9 @@ class PoRepository implements PoInterface
                         $countryCode = substr($dateExport[1], 0, $endPosition);
                         $countryCodeEx = explode(',', $countryCode);
                         $nwExplode = preg_replace('/([\t\n\r\0\x0B\xc2\xa0])/', '', $countryCodeEx);
-                        
+
                         $nwExplode = preg_replace('/\s+/', '', $nwExplode);
-                        
+
                         $dateWiseCode = [];
                         foreach ($nwExplode as $value) {
                             $value = explode('(', $value);
@@ -366,10 +366,10 @@ class PoRepository implements PoInterface
                         }
                     }
                 }
-            } 
+            }
         }
-        return collect($data)->pluck('ex-factory', 'code'); 
-        
+        return collect($data)->pluck('ex-factory', 'code');
+
     }
 
     public function replaceVal($countValue, $inc, $num)
@@ -385,7 +385,7 @@ class PoRepository implements PoInterface
 
     public function poAutoInsert($params, $otherInfo)
     {
-        
+
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -400,21 +400,21 @@ class PoRepository implements PoInterface
             // Order BOM other costing
             // $orderOtherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($orderId);
             $orderOtherCosting = $otherInfo['orderOtherCosting'];
-            
+
             // PO create
             $params['summery']['mr_order_entry_order_id'] = $orderId;
             $params['summery']['country_fob'] = $orderOtherCosting->agent_fob;
             $params['summery']['po_qty'] = 0;
             $poId = PurchaseOrder::create($params['summery'])->po_id;
-            
+
             // mr_po_size_qty create & check
             $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
-            
+
             $sizeData = [];
             $totalPoQty = 0;
             $sizeIssue = [];
             foreach ($params['value'] as $key => $value) {
-                
+
                 $sizeId = $getSize[$key]??'';
                 $value = (float) str_replace(',', '', $value);
                 if($sizeId != '' && $value > 0){
@@ -423,16 +423,16 @@ class PoRepository implements PoInterface
                         'mr_product_size_id' => $sizeId,
                         'qty' => $value
                     ];
-                    
+
                     $totalPoQty += $value;
                 }else{
                     $sizeIssue[] = $key.'-'.$value.' Not Store, because this '.$key.' not found in ERP library!';
                 }
             }
-            
+
             if(count($sizeData) > 0){
                 $chunk = collect($sizeData)->chunk(15);
-                foreach ($chunk as $key => $n) {        
+                foreach ($chunk as $key => $n) {
                     DB::table('mr_po_size_qty')->insertOrIgnore(collect($n)->toArray());
                 }
             }
@@ -441,7 +441,7 @@ class PoRepository implements PoInterface
             PurchaseOrder::where('po_id', $poId)->update(['po_qty'=>$totalPoQty]);
 
             // Order BOM & Costing info
-            // $getOrderBOMCosting = OrderBOM::getOrderWiseItem($orderId, 'all')->toArray();
+            // $getOrderBOMCosting = OrderBomCostingBooking::getOrderWiseItem($orderId, 'all')->toArray();
             $getOrderBOMCosting = $otherInfo['getOrderBOMCosting'];
 
             // PO BOM create
@@ -499,7 +499,7 @@ class PoRepository implements PoInterface
     {
         $data = [];
         $data['orderOtherCosting'] = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($orderId);
-        $data['getOrderBOMCosting'] = OrderBOM::getOrderWiseItem($orderId, 'all')->toArray();
+        $data['getOrderBOMCosting'] = OrderBomCostingBooking::getOrderWiseItem($orderId, 'all')->toArray();
         $data['getOrderSP'] = OrderOperationNCost::getOrderIdWiseOperation($orderId, 2)->toArray();
         return $data;
     }

@@ -9,7 +9,7 @@ use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\OperationCost;
-use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\OrderOperationNCost;
@@ -172,7 +172,7 @@ class CostingController extends Controller
 				return back();
 			}
 
-			$getBom = OrderBOM::getOrderIdWiseOrderBOM($id);
+			$getBom = OrderBomCostingBooking::getOrderIdWiseOrderBOM($id);
 			$getBOMCollect = collect($getBom->toArray())->pluck('bom_term')->toArray();
 			$bomCosting = 1;
 			// get style info
@@ -251,7 +251,7 @@ class CostingController extends Controller
                         'data' => $bom,
                         'keyval' => $input['bomitemid'][$i]
                     ];
-            		// OrderBOM::where('id', $input['bomitemid'][$i])->update($bom);
+            		// OrderBomCostingBooking::where('id', $input['bomitemid'][$i])->update($bom);
             	}
             }
 
@@ -479,7 +479,7 @@ class CostingController extends Controller
 
 				// $data['costexcelview']=DB::table(mr_order_bom_costing_booking)
 				// dd($data['excelView']);
-               
+
                // dd($request->export);
                /// For Order download
                 if($request->export=='excel'){
@@ -488,12 +488,12 @@ class CostingController extends Controller
 							return Excel::download(new OrderCostingExport($data), $filename);
 						}
 
- 
+
 				// if($request->export=='excel'){
 				// 			$filename = 'Order-Costing';
 				// 			$filename .= '.xlsx';
 				// 			return Excel::download(new OrderCostingExport($data), $filename);
-				// 		}	
+				// 		}
 
 			    //dd($getColor);
 			    return view('merch.order_bom.orderSingleView', $data);

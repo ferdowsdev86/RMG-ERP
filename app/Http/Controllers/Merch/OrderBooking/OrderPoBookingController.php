@@ -10,7 +10,6 @@ use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\MrOrderBooking;
 use App\Models\Merch\MrPoBomCostingBooking;
-use App\Models\Merch\OrderBOM;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderOperationNCost;
@@ -142,10 +141,10 @@ from mr_order_entry a,
 mr_order_bom_costing_booking b,
 mr_supplier c,
 mr_cat_item d
-where a.order_id =b.order_id  
-and b.mr_supplier_sup_id =c.sup_id 
+where a.order_id =b.order_id
+and b.mr_supplier_sup_id =c.sup_id
 and b.mr_cat_item_id=d.id
-order by  a.order_code*/ 
+order by  a.order_code*/
 
 // dd($unitId,$buyerId,$supId) ;
     // return $buyerId;
@@ -199,7 +198,7 @@ $bookrequired = DB::table('mr_order_entry as a')
     foreach ($bookrequired as $key => $b) {
      	foreach ($booked as $key1 => $bs) {
      		 // dd($b,$bs);
-     		if($b->mr_supplier_sup_id == $bs->mr_supplier_sup_id 
+     		if($b->mr_supplier_sup_id == $bs->mr_supplier_sup_id
      			&& $b->mr_cat_item_id == $bs->mr_cat_item_id
      			&& $b->unit_id == $bs->unit_id
      			&& $b->mr_buyer_b_id == $bs->mr_buyer_b_id
@@ -216,15 +215,15 @@ $bookrequired = DB::table('mr_order_entry as a')
      			$b->percentage = 0;
      		}
      	}
-     }         
+     }
 
 
-   
+
        // dd($bookrequired);
 
 
 
-		
+
 
 		$orderListData = DB::table('mr_order_entry')->select([
 			'order_id',
@@ -350,7 +349,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 
     return view('merch.order_booking.order_po_booking.booking_details',
 			compact('bookingdetais','orderId'))->render();
-	
+
 	}
 
 	public function showForm()
@@ -375,7 +374,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 
 				// dd($buyerOrderList);
 
-			
+
 
 			$orderBomCostingBookingList = OrderBomCostingBooking::
 			with('supplier')
@@ -395,14 +394,14 @@ $bookrequired = DB::table('mr_order_entry as a')
 					$supplierList[$single->mr_supplier_sup_id] = $single->supplier->sup_name;
 				}
 			}
-        
+
            // dd($supplierList);
 
 			$orderList = DB::table('mr_order_entry as a')
 				->whereNotIn('a.order_status',['Completed','Inactive'])
 				->pluck('order_code','order_id')->toArray();
 
-			
+
 
 			$poBookingList = PoBooking::pluck('booking_ref_no','id')->toArray();
 
@@ -457,7 +456,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 		return implode('', $ans);
 	}
 
- // Booking store 
+ // Booking store
 
 	public function store(Request $request)
 	{
@@ -495,7 +494,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 				'created_by'=>auth()->user()->id,
 
 				]);
-				
+
  			}
 
 
@@ -1126,7 +1125,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 		}
 	}
 
-	
+
 
 	public function confirm(Request $request)
 	{
@@ -1526,31 +1525,31 @@ $bookrequired = DB::table('mr_order_entry as a')
         ->addIndexColumn()
 		->addColumn('action', function($data){
 			$action_buttons=" <center><div class=\"btn-group \">
-               
+
                                 <a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
-                                <i class=\"las la-cog icon-action action-icon-group\"></i>  
+                                <i class=\"las la-cog icon-action action-icon-group\"></i>
                                 </a>
 
-                               
+
                             <div class=\"dropdown-menu \">
-                            
-								
+
+
                                 <a href=".url('merch/order_po_booking/booking_report/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
                                 <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
-                                  
+
                                 </a>
 								<a href=".url('merch/order_po_booking/edit/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
 								<center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
-								
+
 								</a>
 
                             </div>
-                           
+
                         </div></center>";
 
                         // <a href=".url('merch/sample/sample_requisition_edit/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
                                 // <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
-                                  
+
                                 // </a>
 			return $action_buttons;
 		})
@@ -1937,7 +1936,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 		->leftJoin('hr_unit as k', 'b.unit_id','k.hr_unit_id')
 
 		->where('a.mr_booking_id',$booking_id)
-	
+
 		->get();
 		$styleId = $bookingDetails[0]->stl_id;
 
@@ -1965,25 +1964,25 @@ $bookrequired = DB::table('mr_order_entry as a')
 			'a.name'
 		])
 		->where('a.id',$bookingDetails[0]->created_by)
-	
+
 		->get();
 		$userName = $findUser[0]->name;
 
 
-		
-		
+
+
 		$totalBooking =0;
 		$totalPrice =0;
-        
-		
+
+
 		foreach($bookingDetails as $booking){
-			
+
 			$totalBooking +=$booking->booking_qty;
 			$totalPrice +=$booking->booking_value;
 		}
-		
+
 		$currency = $bookingDetails[0]->currency;
-		
+
 		switch ($currency) {
 			case "USD":
 			$currency_1 = ' dollar';
@@ -2012,8 +2011,8 @@ $bookrequired = DB::table('mr_order_entry as a')
 		}
 
 		$amountInWords = ucfirst($amountInWords);
-        $uniqueBooking = array_unique(collect($bookingDetails)->sortBy('order_code')->pluck('order_code')->toArray());                        
-		
+        $uniqueBooking = array_unique(collect($bookingDetails)->sortBy('order_code')->pluck('order_code')->toArray());
+
 
 		//    dd($bookingDetails);
 
@@ -2021,7 +2020,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 	}
 
 	public function poBookingEdit($booking_id)
-	{ 
+	{
 		// dd($booking_id);
 		try {
 
@@ -2080,7 +2079,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 			// ->where('a.mr_booking_id',$booking_id)
 			//->groupBy(['a.order_id', 'a.mr_supplier_sup_id'])
 			->get();
-			
+
 			$bookingIdWise = collect($bookingDetails)->where('mr_booking_id', $booking_id)->toArray();
 
 			$bookingQtySupOrderwise = collect($bookingDetails)->groupBy(function($item){
@@ -2091,10 +2090,10 @@ $bookrequired = DB::table('mr_order_entry as a')
 			});
 			//   dd(reset($bookingIdWise)->b_name);
 			//   dd(reset($bookingIdWise)->b_name);
-			
+
 
 			$unitList = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id');
-			
+
 			//    dd($orderSupWiseBooking);
 
 			$buyer_permissions = auth()->user()->buyer_permissions;
@@ -2111,7 +2110,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 
 				//  dd($buyerOrderList);
 
-			
+
 
 			$orderBomCostingBookingList = OrderBomCostingBooking::
 			with('supplier')
@@ -2131,14 +2130,14 @@ $bookrequired = DB::table('mr_order_entry as a')
 					$supplierList[$single->mr_supplier_sup_id] = $single->supplier->sup_name;
 				}
 			}
-        
+
             // dd($supplierList);
 
 			$orderList = DB::table('mr_order_entry as a')
 				->whereNotIn('a.order_status',['Completed','Inactive'])
 				->pluck('order_code','order_id')->toArray();
 
-			
+
 
 			$poBookingList = PoBooking::pluck('booking_ref_no','id')->toArray();
 
@@ -2148,16 +2147,16 @@ $bookrequired = DB::table('mr_order_entry as a')
 		} catch(\Exception $e) {
 			return $e->getMessage();
 		}
-		
+
 	}
 
 	public function update(Request $request)
-	{ 
+	{
 		// dd($request->all());
 		try {
 
 			for ($i = 0; $i < sizeof($request->id); $i++) {
-		
+
 				DB::table('mr_booking')->where('id', $request->id[$i])
 					->update([
 						'currency' => $request->currency[$i],
@@ -2167,7 +2166,7 @@ $bookrequired = DB::table('mr_order_entry as a')
 			}
 				toastr()->success('Booking Updated.');
 				return redirect()->back();
-			
+
 		} catch(\Exception $e) {
 			return $e->getMessage();
 		}

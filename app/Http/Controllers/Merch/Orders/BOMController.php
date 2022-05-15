@@ -8,7 +8,7 @@ use App\Models\Hr\Unit;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\OperationCost;
-use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\SampleStyle;
 use App\Models\Merch\Season;
@@ -260,13 +260,13 @@ class BOMController extends Controller
     	try {
     		// check order exists
     		$oldItem = array_filter($input['bomitemid'], 'strlen');
-	    	$getItemBom = OrderBOM::getOrderWiseItem($input['order_id'], ['id']);
+	    	$getItemBom = OrderBomCostingBooking::getOrderWiseItem($input['order_id'], ['id']);
 	    	$itemBomCount = count($getItemBom);
 	    	$getBomId = collect($getItemBom->toArray())->pluck('id')->toArray();
 	    	$itemDiff = array_diff($getBomId, $oldItem);
 	    	// return $itemDiff;
 	    	for ($d=0; $d < count($itemDiff); $d++) {
-	    		OrderBOM::whereIn('id', $itemDiff)->delete();
+	    		OrderBomCostingBooking::whereIn('id', $itemDiff)->delete();
 	    	}
 
 
@@ -303,10 +303,10 @@ class BOMController extends Controller
 							'data' => $bom,
 							'keyval' => $input['bomitemid'][$i]
 					    ];
-            			// OrderBOM::where('id', $input['bomitemid'][$i])->update($bom);
+            			// OrderBomCostingBooking::where('id', $input['bomitemid'][$i])->update($bom);
             		}else{
             			// create
-            			$bomId = OrderBOM::create($bom)->id;
+            			$bomId = OrderBomCostingBooking::create($bom)->id;
             			$data['value'][$i] = $bomId;
             		}
 
@@ -476,7 +476,7 @@ class BOMController extends Controller
 				->orderBy('b.sl', 'asc')
 				->get();
 				// dd($excelView);
-               
+
                 //dd($data);
                /// For Order download
                 if($request->export=='excel'){
@@ -485,12 +485,12 @@ class BOMController extends Controller
 							return Excel::download(new OrderBomExport($data), $filename);
 						}
 
- 
+
 				// if($request->export=='excel'){
 				// 			$filename = 'Order-Costing';
 				// 			$filename .= '.xlsx';
 				// 			return Excel::download(new OrderCostingExport($data), $filename);
-				// 		}	
+				// 		}
 
 			    //dd($getColor);
 			    return view('merch.order_bom.orderSingleView', $data);

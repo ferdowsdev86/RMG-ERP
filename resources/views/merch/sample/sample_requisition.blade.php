@@ -274,7 +274,7 @@
 
                                         <div class="col-sm-4 has-required" id="buyerSection">
 
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group has-float-label has-required">
                                                 <input type="text" id="stl_code" name="stl_code" placeholder="Enter Value"
                                                     class=" form-control" autocomplete="off" required="number"
                                                     required-allowing="float" />
@@ -283,7 +283,7 @@
 
 
 
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group has-float-label has-required">
                                                 <input type="text" id="stl_des" name="stl_des" placeholder="Enter Value"
                                                     class=" form-control" autocomplete="off" required="number"
                                                     required-allowing="float" />
@@ -325,7 +325,7 @@
                                             </div>
 
                                             <div class="form-group has-float-label has-required">
-                                                <input type="text" id="qty_id" name="qty_id" placeholder="Enter Value"
+                                                <input type="number" id="qty_id" name="qty_id" placeholder="Enter Value"
                                                     class=" form-control" autocomplete="off" required="number"
                                                     required-allowing="float" />
                                                 <label for="qty_id"> Quantity </label>

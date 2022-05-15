@@ -25,7 +25,7 @@ use App\Models\Merch\StlWashType;
 use App\Exports\Merch\SampleExport;
 use Maatwebsite\Excel\Facades\Excel;
 use DataTables;
-use BD, auth,Validator;
+use BD, auth, Validator;
 
 
 use DB;
@@ -67,8 +67,20 @@ class sampleRequisitionController extends Controller
 
     public function savetData(Request $request)
     {
-
         try {
+            if (isset($request->size_val) && isset($request->qty_id)) {
+                $count = 0;
+                foreach ($request->size_val as $key => $value) {
+                    if (!empty($value[0])) {
+                        $count += $value[0];
+                    }
+                }
+                if ($count > (int)$request->qty_id) {
+
+                    toastr()->error('Total size must be equal or less than quantity!');
+                    return back();
+                }
+            }
             $sampleStyle = '';
             $splWash = '';
             if (isset($request->mr_sample_style)) {
@@ -357,7 +369,19 @@ class sampleRequisitionController extends Controller
         try {
 
 
-            // dd($request->all());
+            if (isset($request->size_val) && isset($request->qty_id)) {
+                $count = 0;
+                foreach ($request->size_val as $key => $value) {
+                    if (!empty($value[0])) {
+                        $count += $value[0];
+                    }
+                }
+                if ($count > (int)$request->qty_id) {
+
+                    toastr()->error('Total size must be equal or less than quantity!');
+                    return back();
+                }
+            }
 
             $currentValue = $request->size_val;
             $currentValue = array_filter($currentValue);
@@ -474,7 +498,7 @@ class sampleRequisitionController extends Controller
             //  // ->where('id', $request->id)
             //  ->where('id',$id)
             //  ->delete();
-            $delete=SampleRequisition::where('req_id', $request->id)->delete();
+            $delete = SampleRequisition::where('req_id', $request->id)->delete();
             toastr()->success('Successfully dalete');
             return back();
         } catch (\Exception $e) {
@@ -657,27 +681,33 @@ class sampleRequisitionController extends Controller
     {
         DB::beginTransaction();
         try {
-            $validator = Validator::make($request->all(), [
-                'testsend'            => 'required|date',
-                'sqlstatus'    => 'required',
-            ]);
-
-
-            if ($validator->fails() || $request->sqlstatus == '0') {
-                return 'failed';
-            }
             $last_smp_req_his = DB::table('mr_sample_requisition_history')->where('req_id', $request->splid)->orderByDesc('id')
                 ->first();
-            if (strtotime($request->testsend) <= strtotime($last_smp_req_his->test_send_date)) {
-                return 'failed_test_send_date';
+            $sqlStatus = $request->sqlstatus;
+            if ($sqlStatus == '0') {
+                $sqlStatus = null;
             }
+            // dd($request->sqlstatus);
+            // dd($request->testsend, $request->splid);
+            if (isset($last_smp_req_his->test_status) && $last_smp_req_his->test_status == "Pass") {
+                return ['status' => 'error', 'message' => 'Sample already Pass!'];
+            }
+            if (isset($last_smp_req_his->test_status) && $last_smp_req_his->test_status == "Fail") {
+                $sqlStatus = "Fail";
+                if (isset($last_smp_req_his->test_send_date)) {
+                    if (strtotime($request->testsend) <= strtotime($last_smp_req_his->test_send_date)) {
+                        return ['status' => 'error', 'message' => 'Provide updated Test Send Date!'];
+                    }
+                }
+            }
+
 
             $print = DB::table('mr_sample_requisition')->where('req_id', $request->splid)
                 ->update([
                     'test_send_date' => $request->testsend,
-                    'test_status' => $request->sqlstatus
+                    'test_status' => $sqlStatus
                 ]);
-            $req_his_id = DB::table('mr_sample_requisition_history')->insertGetId(['req_id' => $request->splid, 'test_status' => $request->sqlstatus, 'test_send_date' => $request->testsend]);
+            $req_his_id = DB::table('mr_sample_requisition_history')->insertGetId(['req_id' => $request->splid, 'test_status' => $sqlStatus, 'test_send_date' => $request->testsend]);
 
             $sample_req = DB::table('mr_sample_requisition')->where('req_id', $request->splid)->first();
             $sample_ids = explode(',', $sample_req->sample_type);
@@ -689,14 +719,14 @@ class sampleRequisitionController extends Controller
                         $comment = $request->comment[$sample_id] ?? null;
                     }
                     DB::table('mr_sample_type_tracking')
-                    ->insert(
-                        ['sample_id' => $sample_id, 'req_his_id' => $req_his_id, 'status' => $status, 'comment' => $comment]
-                    );
+                        ->insert(
+                            ['sample_id' => $sample_id, 'req_his_id' => $req_his_id, 'status' => $status, 'comment' => $comment]
+                        );
                 }
             }
             DB::commit();
 
-            return 'success';
+            return ['status' => 'success', 'message' => 'sucessfully status updated'];
         } catch (Exception $e) {
             // return($e);
             toastr()->error($e->getMessage());

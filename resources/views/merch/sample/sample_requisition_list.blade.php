@@ -191,15 +191,44 @@
     </div>
     @push('js')
         <script type="text/javascript">
+            $("#sqlstatus").change(function() {
+                var smpTestStatus = $("#sqlstatus").val();
+                var smpTestSendDate = $("#sqltestsend").val() ?? false;
+                var smpId = $("#splid").val();
+                if (!smpTestSendDate) {
+                    $.notify('Provide Test Send Date!', 'error');
+                }
+                if (smpTestStatus != 0) {
+                    $.ajax({
+                        url: "{{ url('merch/sample/checkTestSendDate') }}",
+                        type: 'get',
+                        data: {
+                            'smpId': smpId,
+                            'smpTestSendDate': smpTestSendDate,
+                        },
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        success: function(data) {
+                            if (data.status == 'error') {
+                                $.notify(data.message, data.status);
+                            }
+                        },
+                        error: function(error) {
+                            console.log(error)
+                        }
+                    });
+                }
+            });
             $(document).on('click', '.splTrack', function() {
                 $('#splTrack-modal').modal('show');
                 // console.log($(this).data('spltrackingid'))
                 var splid = $(this).data('spltrackingid');
                 var test_send_data = $(this).data('spltestsenddt');
                 var test_status = $(this).data('splteststatus');
-                if (test_status) {
-                    $("#sqlstatus").val(test_status).change();
-                }
+                // if (test_status) {
+                //     $("#sqlstatus").val(test_status).change();
+                // }
                 $("#sqltestsend").val(test_send_data);
                 $("#splid").val(splid);
                 $.ajax({

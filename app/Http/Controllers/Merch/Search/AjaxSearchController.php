@@ -157,7 +157,7 @@ class AjaxSearchController extends Controller
                 ->whereIn('s.mr_buyer_b_id', auth()->user()->buyer_permissions())
                 ->where("s.stl_no", "LIKE", "%{$search}%")
                 ->where('s.bom_status', 1)
-                ->where('s.costing_status', 1)
+                ->where('s.costing_status', 2)
                 ->take(10)
                 ->get();
         }

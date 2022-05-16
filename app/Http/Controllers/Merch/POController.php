@@ -12,23 +12,24 @@ use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\PoBOM;
+use App\Models\Merch\PoFile;
 use App\Models\Merch\PoSizeQty;
 use App\Models\Merch\ProductSize;
 use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\StyleSizeGroup;
-use App\Repository\Merch\PoRepository;
+use App\Services\Merch\PoService;
 use DB, Validator;
 use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
 
 class POController extends Controller
 {
-    protected $po;
+    protected $poService;
 
-    public function __construct(PoRepository $po)
+    public function __construct(PoService $poService)
     {
         ini_set('zlib.output_compression', 1);
-        $this->po = $po;
+        $this->poService = $poService;
     }
     /**
      * Display a listing of the resource.
@@ -190,21 +191,34 @@ class POController extends Controller
     public function orderWise(Request $request)
     {
         $input = $request->all();
+        
         try {
             $order = OrderEntry::orderInfoWithStyle($input['order_id']);
+
             if($order == null || $order->style == null){
                 toastr()->error("Order Not Found!");
                 return back();
             }
 
             $sizeGroup= StyleSizeGroup::getSizeGroupIdStyleWise($order->style->stl_id);
+
             $getSizeGroup = [];
+            $sizeValue = [];
             if($sizeGroup != null){
                 $getSizeGroup= ProductSize::getProductSizeGroupIdWiseInfo($sizeGroup);
+                $sizeValue = collect($getSizeGroup)->pluck('value','mr_product_pallete_name');
             }
-            $sizeValue = collect($getSizeGroup)->pluck('value','mr_product_pallete_name');
 
-            $polist = PurchaseOrder::getPOListOrderIdWise($input['order_id'], ['po_id as id', 'po_no', 'po_qty', 'po_ex_fty', 'clr_id', 'po_delivery_country as country_id', 'port_id', 'mr_order_entry_order_id as order_id', 'country_address'], 'desc');
+            $polist = PurchaseOrder::getPOListOrderIdWise($input['order_id'], ['po_id as id', 'po_no', 'po_qty', 'po_ex_fty', 'clr_id', 'po_delivery_country as country_id', 'port_id', 'mr_order_entry_order_id as order_id', 'country_address', 'others', 'remarks'], 'desc');
+            $poIds = collect($polist)->pluck('id');
+            $poFile = PoFile::getPoFileByMultiPoId($poIds);
+            
+            $polist = collect($polist)->map(function($q) use ($poFile){
+                $q->files = $poFile[$q->id]??[];
+                return $q;
+            });
+            // dd($polist);
+
             $totalPoQty = collect($polist)->sum('po_qty')??0;
 
             $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
@@ -247,6 +261,16 @@ class POController extends Controller
             $input['country_fob'] = $orderOtherCosting->agent_fob;
             $input['mr_order_entry_order_id'] = $input['order_id'];
             $poId = PurchaseOrder::create($input)->po_id;
+            // purchase order file
+            if($request->file('attached_file')){
+                $filePath = $this->poService->fileSore($request->file('attached_file'));
+                DB::table('mr_po_file')
+                    ->insert([
+                        'po_id' => $poId,
+                        'file' => $filePath,
+                        'name' => 'size color breakdown'
+                    ]);
+            }
             // mr_po_size_qty create & check
             foreach ($input['size_group'] as $key => $value) {
                 if($value != "0" || $value != 0){
@@ -335,8 +359,8 @@ class POController extends Controller
 
             $order = OrderEntry::orderInfoWithStyle($po->mr_order_entry_order_id);
 
-            $polist = PurchaseOrder::getPOListOrderIdWise($order->order_id, ['po_id as id', 'po_no', 'po_qty', 'po_ex_fty', 'clr_id', 'po_delivery_country as country_id', 'port_id', 'mr_order_entry_order_id as order_id',], 'desc');
-
+            $polist = PurchaseOrder::getPOListOrderIdWise($order->order_id, ['po_id as id', 'po_no', 'po_qty', 'po_ex_fty', 'clr_id', 'po_delivery_country as country_id', 'port_id', 'mr_order_entry_order_id as order_id', 'country_address', 'others', 'remarks'], 'desc');
+            $polist = collect($polist)->whereNotIn('id', [$id]);
 
             if($order == null || $order->style == null){
                 toastr()->error("Order Not Found!");
@@ -395,8 +419,7 @@ class POController extends Controller
                     return $data;
                 }
             }
-            // Order BOM other costing
-            $orderOtherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($input['order_id']);
+            
             // PO create
             $getPo = PurchaseOrder::findOrFail($id);
             $getPo->update($input);
@@ -468,31 +491,7 @@ class POController extends Controller
 
     public function process(Request $request)
     {
-        $result['type'] = 'error';
-        if(isset($request->multi_file)){
-            $validator = Validator::make($request->all(), [
-                'size_color_file' => 'required|mimes:xlsx,pdf',
-                'purchase_order_file' => 'required|mimes:xlsx,pdf',
-            ]);
-        }else{
-            $validator = Validator::make($request->all(), [
-                'size_color_file' => 'required|mimes:xlsx,pdf'
-            ]);
-        }
-
-        if($validator->fails()){
-            foreach ($validator->errors()->all() as $message){
-                $result['message'] = $message;
-            }
-            return $result;
-        }
-
-        try {
-            return $this->po->pdfProcess($request);
-        } catch (\Exception $e) {
-            $result['message'] = $e->getMessage();
-            return $result;
-        }
+        return $this->poService->pdfProcessNUpload($request);
     }
 
     public function sizeBreakdown(Request $request)
@@ -534,6 +533,27 @@ class POController extends Controller
             return 'error';
         }
     }
+
+
+    public function poSizeQty(Request $request)
+    {
+        $input = $request->all();
+        try {
+            $getPoSizeQty = DB::table('mr_po_size_qty')
+                ->where('po_id', $input['po_id'])
+                ->pluck('qty','mr_product_size_id');
+
+            // $poQty = array_sum(array_values($getPoSizeQty->toArray()));
+            $productSize = size_by_id();
+            return view('merch.po.po_size_breakdown', compact('getPoSizeQty', 'productSize', 'input'));
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+            return 'error';
+        }
+    }
+
     public function getPoProfile($id)
     {
         try {

@@ -165,6 +165,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::get('po-order', 'POController@orderWise');
 	Route::post('po-process-text', 'POController@process');
 	Route::get('po-size-breakdown', 'POController@sizeBreakdown');
+	Route::get('single-po-size-breakdown', 'POController@poSizeQty');
 
     //PO Profile
 	Route::get('po-profile/{id}', 'POController@getPoProfile');

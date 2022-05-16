@@ -67,7 +67,7 @@ class TestController extends Controller
     {
 
 
-        return $this->processLeftSalary();
+        return $this->activeMaternity();
         return '';
 
     }
@@ -76,7 +76,7 @@ class TestController extends Controller
     {
         //return '';
         // $firstDate = date('Y-m').'-01';
-        $firstDate = '2021-12-05';
+        $firstDate = '2022-05-04';
         $today = date('Y-m-d');
 
         $leaveEnd = DB::table('hr_maternity_leave')

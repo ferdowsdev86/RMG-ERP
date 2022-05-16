@@ -450,7 +450,7 @@
 							$head = '';
 						}
 					@endphp
-					<table class="table table-bordered table-hover table-head" border="1" style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" cellpadding="5">
+					<table class="table table-bordered table-hover table-head table-responsive" border="1" style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" cellpadding="5">
 						<!-- custom design for all-->
 						
 						<thead>
@@ -461,7 +461,7 @@
 								<th rowspan="2">OT Hour</th>
 								@if($summary->totalAdvanceAmount > 0)
 									<th rowspan="2">Total Salary</th>
-									<th rowspan="2">Advance Salary</th>
+									<th colspan="3">Advance Salary</th>
 									<th rowspan="2">Remaining Payable Salary</th>
 								@else
 									<th rowspan="2">Payable Salary</th>
@@ -474,6 +474,11 @@
 								<th>Non OT</th>
 								<th>OT</th>
 								<th>Total</th>
+								@if($summary->totalAdvanceAmount > 0)
+								<th>Bank</th>
+								<th>Cash</th>
+								<th>Total</th>
+								@endif
 								<th>Salary</th>
 								<th>Wages</th>
 								<th>OT Amount</th>
@@ -548,6 +553,12 @@
 										{{ bn_money(round($groupSal->totalPayable+$groupSal->stamp+$groupSal->foodAmount + $groupSal->advanceAmount)) }}
 									</td>
 									<td class="text-right">
+										{{ bn_money(round($groupSal->advBankPayable)) }}
+									</td>
+									<td class="text-right">
+										{{ bn_money(round($groupSal->advCashPayable)) }}
+									</td>
+									<td class="text-right">
 										{{ bn_money(round($groupSal->advanceAmount)) }}
 									</td>
 								@endif
@@ -595,6 +606,8 @@
 								<td class="text-right fwb">{{ numberToTimeClockFormat(round($summary->totalOtHour,2)) }}</td>
 								@if($summary->totalAdvanceAmount > 0)
 									<td class="text-right fwb">{{ bn_money(round($summary->totalSalary + $summary->totalStamp + $summary->totalFood + $summary->totalAdvanceAmount)) }}</td>
+									<td class="text-right fwb">{{ bn_money(round($summary->totalAdvBankSalary)) }}</td>
+									<td class="text-right fwb">{{ bn_money(round($summary->totalAdvCashSalary)) }}</td>
 									<td class="text-right fwb">{{ bn_money(round($summary->totalAdvanceAmount)) }}</td>
 								@endif
 								<td class="text-right fwb">{{ bn_money(round($summary->totalSalary + $summary->totalStamp + $summary->totalFood)) }}</td>

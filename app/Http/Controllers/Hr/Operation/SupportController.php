@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Hr\Operation;
 
 use App\Http\Controllers\Controller;
+use App\Models\Employee;
 use App\Repository\Hr\PartialSalaryRepository;
 use Carbon\Carbon;
 use DB;
@@ -169,9 +170,9 @@ class SupportController extends Controller
                 ->where('year', $year)
                 ->get()
                 ->keyBy('pp');
-
+            
+            $ins = [];
             foreach ($holidays as $key => $emp) {
-                $ins = [];
                 foreach ($emp as $k1 => $h) {
                     if(isset($date_by_day[$key])){ 
                         
@@ -179,7 +180,7 @@ class SupportController extends Controller
                             
                             if(!isset($exists[$v.$h->associate_id])){
 
-                                $ins[$v.$h->associate_id] = array(
+                                $ins[] = array(
                                     'year'  => $year,
                                     'month' => $month,
                                     'as_id' => $h->associate_id,
@@ -188,18 +189,24 @@ class SupportController extends Controller
                                     'status' => 1
                                 );
                                 
-                                DB::table('hr_absent')->where('associate_id',$h->associate_id)->where('date', $v)->delete();
-                                $data['value'] .= '<p>'.$h->associate_id.' Successfully Holiday On - '.$v.' </p>';
+                                // $data['value'] .= '<p>'.$h->associate_id.' Successfully Holiday On - '.$v.' </p>';
                             }
                         }
+                        // if(date('d') > 1){
+                        //     DB::table('hr_absent')->where('associate_id',$h->associate_id)->whereIn('date', $date_by_day[$key])->delete();
+                        // }
                     }
                 }
-
-                DB::table('holiday_roaster')->insertOrIgnore($ins);
             }
-            if($data['value'] == ''){
+            if(count($ins) > 0){
+                $chunk = collect($ins)->chunk(200);
+                foreach ($chunk as $key => $n) {        
+                    DB::table('holiday_roaster')->insertOrIgnore(collect($n)->toArray());
+                }
+            }else{
                 $data['value'] = 'No Holiday Employee Found';
             }
+            
             $data['type'] = 'success';
             $data['message'] = 'Successfully Holiday Active';
             return $data;
@@ -303,6 +310,23 @@ class SupportController extends Controller
             $startDate = date('Y-m-d', strtotime($yearMonth.'-01'));
             $endDate = date('Y-m-t', strtotime($startDate));
             $tableName = get_att_table($params['unit']).' AS a';
+
+            $benefits = DB::table('hr_benefits')
+                ->select('ben_as_id')
+                ->
+                ->get()->keyBy('ben_as_id');
+
+            $query = DB::table('hr_as_basic_info')
+                ->select();
+                if($params['unit'] == 1){
+                    $query->whereIn('as_unit_id', [1,4,5]);
+                }else{
+                    $query->where('as_unit_id', $params['unit']);
+                }
+                $query->whereBetween('as_status_date', [$startDate, $endDate])
+                ->whereIn('as_status', [2,5])
+
+
             
             $data = DB::table($tableName)
                 ->select('b.associate_id', DB::raw('max(in_date) as in_date'))
@@ -372,16 +396,16 @@ class SupportController extends Controller
                                 'salary_date' => $dt 
                             ]
                         );
-                    $data['value'] .= '<p>'.$lv->associate_id.' Successfully Active On - '.$date.' </p>';
+                    $data['value'] .= '<p>'.$v->associate_id.' - Last date of salary On - '.$dt.' </p>';
 
                 }
             }
             
             if($data['value'] == ''){
-                $data['value'] = 'No Maternity Employee Found';
+                $data['value'] = 'No Lefty Employee Found';
             }
             $data['type'] = 'success';
-            $data['message'] = 'Successfully Maternity Active';
+            $data['message'] = 'Successfully Lefty process';
             return $data;
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

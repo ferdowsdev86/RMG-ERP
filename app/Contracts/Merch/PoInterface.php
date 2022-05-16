@@ -5,5 +5,5 @@ use Illuminate\Support\Collection;
 
 interface PoInterface
 {
-   public function pdfProcess($request);  
+   public function poAutoInsert($params, $otherInfo);
 }

@@ -946,9 +946,9 @@ $stl_type = 'B';
             })
             ->editColumn('status_color', function ($data){
                 $backgroundColor='';
-                if($data->bom_status == 1 && $data->costing_status ==1){
+                if($data->bom_status == 1 && $data->costing_status ==2){
                     $backgroundColor = 'bg-warning';
-                }else if($data->bom_status == 1 && $data->costing_status ==2){
+                }else if($data->bom_status == 1 && $data->costing_status ==1){
                     $backgroundColor = 'bg-success';
                 }else if($data->bom_status == 1 && $data->costing_status ==3){
                      $backgroundColor = 'bg-danger';
@@ -961,10 +961,10 @@ $stl_type = 'B';
             ->editColumn('status', function ($data){
                 $styleStatus= 'pending';
                 $backgroundColor='';
-                if($data->bom_status == 1 && $data->costing_status ==1){
+                if($data->bom_status == 1 && $data->costing_status ==2){
                     $styleStatus = 'Approval Process';
                     $backgroundColor = 'bg-warning';
-                }else if($data->bom_status == 1 && $data->costing_status ==2){
+                }else if($data->bom_status == 1 && $data->costing_status ==1){
                     $styleStatus = 'Costing Approved';
                     $backgroundColor = 'bg-success';
                 }else if($data->bom_status == 1 && $data->costing_status ==3){

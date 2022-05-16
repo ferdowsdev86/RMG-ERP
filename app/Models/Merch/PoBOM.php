@@ -2,9 +2,10 @@
 
 namespace App\Models\Merch;
 
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\PoBOM;
-use Illuminate\Database\Eloquent\Model;
 use DB;
+use Illuminate\Database\Eloquent\Model;
 
 class PoBOM extends Model
 {
@@ -14,7 +15,7 @@ class PoBOM extends Model
 
     public static function getOrderBomOrderIdWiseSelectItemIdName($orderId)
     {
-    	return OrderBOM::where('order_id', $orderId)
+    	return OrderBomCostingBooking::where('order_id', $orderId)
     	->get();
     }
 

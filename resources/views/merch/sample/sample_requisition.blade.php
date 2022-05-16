@@ -274,7 +274,7 @@
 
                                         <div class="col-sm-4 has-required" id="buyerSection">
 
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group has-float-label has-required">
                                                 <input type="text" id="stl_code" name="stl_code" placeholder="Enter Value"
                                                     class=" form-control" autocomplete="off" required="number"
                                                     required-allowing="float" />
@@ -283,7 +283,7 @@
 
 
 
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group has-float-label has-required">
                                                 <input type="text" id="stl_des" name="stl_des" placeholder="Enter Value"
                                                     class=" form-control" autocomplete="off" required="number"
                                                     required-allowing="float" />
@@ -325,7 +325,7 @@
                                             </div>
 
                                             <div class="form-group has-float-label has-required">
-                                                <input type="text" id="qty_id" name="qty_id" placeholder="Enter Value"
+                                                <input type="number" id="qty_id" name="qty_id" placeholder="Enter Value"
                                                     class=" form-control" autocomplete="off" required="number"
                                                     required-allowing="float" />
                                                 <label for="qty_id"> Quantity </label>
@@ -387,7 +387,7 @@
                                 </div>
                             </div>
                             <div class="form-group">
-                                <button style="width: 100px;" class="btn btn-success" type="submit">
+                                <button style="width: 100px;" class="btn btn-success" type="submit" onclick="checkQty()">
                                     Save &nbsp;
                                 </button>
                             </div>
@@ -421,6 +421,22 @@
     </div>
     @push('js')
         <script type="text/javascript">
+            function checkQty() {
+                var quantity = $("#qty_id").val();
+                if (quantity) {
+                    var sizeQty = 0;
+                    $('.size').each(function() {
+                        if (!isNaN(parseInt($(this).val()))) {
+                            sizeQty += parseInt($(this).val());
+                        }
+                    });
+
+                    if (quantity < sizeQty) {
+                        $.notify('Total size must be equal or less than quantity!', 'error');
+                        event.preventDefault();
+                    }
+                }
+            }
             //Show Selected Wash Type from Modal
 
             var wmodal = $("#washTypeSelectModal");

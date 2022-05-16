@@ -142,6 +142,18 @@ $(document).on('click', '.add-new', function() {
     });
     
 });
+
+$(document).on('change','#unit-name', function(){
+  let currentUnit = $('#current-unit').val();
+  let changedUnit = $('#unit-name').val()
+  if( currentUnit !== changedUnit){
+    $('#unit-change-status').val(1);
+  }else{
+    $('#unit-change-status').val(0);
+  }
+  
+  console.log($('#unit-name').val());
+});
 $(document).on('click', '#itemBtn', function(event) {
   $("#app-loader").show();
   var curStep = jQuery(this).closest("#itemForm"),

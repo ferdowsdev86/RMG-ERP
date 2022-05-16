@@ -92,12 +92,13 @@
 				    </div>
 		    	</div>
 		    </div>
-		    
+		    @if($order->unit_change_status != 1)
 		    <div class="form-group">
 		        <button class="btn btn-outline-success pull-right" type="button" id="itemBtn">
 		            <i class="fa fa-save"></i> Update
 		        </button>
-		    </div>                                 
+		    </div>
+			@endif                               
 		</form>
 	</div>
 </div>

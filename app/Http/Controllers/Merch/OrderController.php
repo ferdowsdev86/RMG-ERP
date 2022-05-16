@@ -336,6 +336,7 @@ class OrderController extends Controller
         try {
             $order = OrderEntry::orderInfoWithStyle($id);
             $unitList = unit_by_id();
+            $unitList = collect($unitList)->pluck('hr_unit_name','hr_unit_id');
             $buyerList = buyer_by_id();
             $seasonList = season_by_id();
             $getRes = Reservation::getReservationIdWiseReservation($order->res_id);
@@ -345,7 +346,7 @@ class OrderController extends Controller
             $poQty = PurchaseOrder::getPoOrderSumQtyOrderIdWise($id);
             $poQty = $poQty ?? 0;
 
-            return view('merch.order.edit', compact('order', 'unitList', 'buyerList', 'poQty', 'resQty', 'seasonList'));
+            return view('merch.order.edit', compact('order', 'unitList', 'buyerList', 'poQty', 'resQty', 'seasonList','unitList'));
         } catch (\Exception $e) {
             return 'error';
         }
@@ -382,11 +383,13 @@ class OrderController extends Controller
                 'order_qty'           => $input['order_qty'],
                 'order_delivery_date' => $input['order_delivery_date'],
                 'pcd'                 => $input['pcd'],
+                'unit_change_status'  => $input['unit_change_status'],
+                'changed_unit_id'     => $input['hr_unit_id'],
                 'updated_by'          => auth()->user()->id
             ]);
 
             $data['url'] = url()->previous();
-            $data['message'] = "Order Successfully Update.";
+            $data['message'] = "Order Updated Successfully!";
 
             DB::commit();
             $data['type'] = 'success';

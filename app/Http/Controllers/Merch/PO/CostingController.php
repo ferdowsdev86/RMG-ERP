@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Merch\MrPoBomOtherCosting;
 use App\Models\Merch\MrPoOperationNCost;
 use App\Models\Merch\OperationCost;
-use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\OrderOperationNCost;
@@ -34,7 +34,7 @@ class CostingController extends Controller
     	try {
 			$data = [];
 			$data['id'] = $id;
-			
+
 
     		$data['po'] = PurchaseOrder::findOrFail($id);
 			if($data['po'] == null){
@@ -61,7 +61,7 @@ class CostingController extends Controller
 			$data['otherCosting'] = MrPoBomOtherCosting::getOpIdWisePoOtherCosting($id);
 
 			// order costing info
-			$data['orderCosting'] = OrderBOM::getOrderIdWiseOrderBOM($data['orderId']);
+			$data['orderCosting'] = OrderBomCostingBooking::getOrderIdWiseOrderBOM($data['orderId']);
 			$data['orderCosting'] = collect($data['orderCosting']->toArray())->keyBy('id')->toArray();
 
 			$data['ordSPOperation'] = OrderOperationNCost::getOrderIdWiseOperationInfo($data['orderId'], 2);
@@ -76,13 +76,13 @@ class CostingController extends Controller
         	$data['getArticle'] = article_by_id();
         	$data['getItem'] = item_by_id();
 		    $data['getColor'] = material_color_by_id();
-			
+
 		    $data['itemCategory'] = item_category_by_id();
 		    $data['getBuyer'] = buyer_by_id();
 		    $data['uom'] = uom_by_id();
 			$data['uom'] = collect($data['uom'])->pluck('measurement_name','id');
 
-			
+
 
 		    return view('merch.po.costing', $data);
 
@@ -94,14 +94,14 @@ class CostingController extends Controller
 		}
     }
 
-	
+
 
 	public function single_view(Request $request, $id)
     {
     	try {
 			$data = [];
 			$data['id'] = $id;
-			
+
 
     		$data['po'] = PurchaseOrder::findOrFail($id);
 			if($data['po'] == null){
@@ -115,12 +115,12 @@ class CostingController extends Controller
 				toastr()->error("Order Not Found!");
 				return back();
 			}
-			
+
 
 			// PO BOM & Costing
 			$data['getBom'] = PoBOM::getPoIdWisePoBOM($id);
 			$data['groupBom'] = collect($data['getBom']->toArray())->groupBy('mcat_id',true);
-			
+
 
 			$data['specialOperation'] = MrPoOperationNCost::getPoIdWiseOperationInfo($id, 2);
 			$data['otherCosting'] = MrPoBomOtherCosting::getOpIdWisePoOtherCosting($id);
@@ -131,7 +131,7 @@ class CostingController extends Controller
         	$data['getItems'] = collect($data['getItems']->toArray())->keyBy('id');
 
 			// order costing info
-			$data['orderCosting'] = OrderBOM::getOrderIdWiseOrderBOM($data['orderId']);
+			$data['orderCosting'] = OrderBomCostingBooking::getOrderIdWiseOrderBOM($data['orderId']);
 			$data['orderCosting'] = collect($data['orderCosting']->toArray())->keyBy('id')->toArray();
 
 			$data['ordSPOperation'] = OrderOperationNCost::getOrderIdWiseOperationInfo($data['orderId'], 2);
@@ -155,7 +155,7 @@ class CostingController extends Controller
 
 
 
-		
+
 
 			if(isset($request->export_costing)){
 				$filename = 'Po-costing';
@@ -169,7 +169,7 @@ class CostingController extends Controller
                 return Excel::download(new PoBomExport($data), $filename);
             }
 
-		   
+
 
 		} catch (\Exception $e) {
 			//dd($e);

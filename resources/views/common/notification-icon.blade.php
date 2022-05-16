@@ -1,21 +1,23 @@
 @php
-   $typeWiseCount = typewise_approval_count();
-   $leftCount = $typeWiseCount[5]??0;
-   $resignCount = $typeWiseCount[2]??0;
-   $maternityCount = maternity_approval_count();
-   $leaveCount = leave_approval_count();
-   $recruitCount = recruit_approval_count();
-   $assessmentCount = assessment_approval_count();
-   
-   $countApproval = ($leftCount+$resignCount+$maternityCount+$leaveCount+$recruitCount+$assessmentCount);
+    $typeWiseCount = typewise_approval_count();
+    $leftCount = $typeWiseCount[5]??0;
+    $resignCount = $typeWiseCount[2]??0;
+    $maternityCount = maternity_approval_count();
+    $leaveCount = leave_approval_count();
+    $recruitCount = recruit_approval_count();
+    $assessmentCount = assessment_approval_count();
+    $styleCostingCount = style_costing_approval_count();
+    $hrGroupCountApproval = ($leftCount+$resignCount+$maternityCount+$leaveCount+$recruitCount+$assessmentCount);
+    $merchandiseGroupCountApproval = count($styleCostingCount);
+    $countApproval = ($hrGroupCountApproval+$merchandiseGroupCountApproval);
 @endphp
 @if($countApproval > 0)
 <ul class="navbar-nav ml-auto navbar-list">
-   
+
    <li class="nav-item">
        <a href="#" class="search-toggle iq-waves-effect inline">
        {{-- <i class="fa fa-bell"></i> --}}
-       <i class="lab la-asymmetrik icon-28"></i>
+       <i class="las la-bell icon-28"></i>
        {{-- <i class="lab la-atlassian icon-28"></i> --}}
        <span class="bg-danger @if($countApproval > 0) dots @endif"></span>
        </a>
@@ -23,99 +25,157 @@
           <div class="iq-card shadow-none m-0">
              <div class="iq-card-body p-0 ">
                 <div class="bg-primary p-3">
-                  <a href="{{ url('hr/approval') }}">
+                  {{-- <a href="{{ url('hr/approval') }}"> --}}
+                    <a href="javascript::void(0);">
                    <h5 class="mb-0 text-white">All Approval<small class="badge  badge-light float-right pt-1">{{ $countApproval }}</small></h5>
                   </a>
                 </div>
-                @if($countApproval == 0)
-                <a class="iq-sub-card" >
-                   <div class="media align-items-center">
-                      
-                      <div class="media-body ml-3">
-                         <h5 class="mb-0 text-center">No Notification Found!</h5>
-                         
-                      </div>
-                   </div>
-                </a>
+                <!-- Start:: HR Notification Group -->
+                @if($hrGroupCountApproval > 0)
+                    <div class='w-100'>
+                        <h5  class="ml-3 font-weight-bolder">HR</h5>
+                        <div class="w-100">
+
+                            @if($leftCount > 0)
+                                <a href="{{ url('hr/approval/process/5') }}" class="iq-sub-card" >
+                                <div class="media align-items-center">
+                                    <div class="">
+                                        <i class="las la-user-times icon-28 rounded" styles="font-size:22px !important;"></i>
+                                    </div>
+                                    <div class="media-body ml-3">
+                                        <h6 class="">Left Approval <small class="badge  badge-light float-right pt-1">{{ $leftCount }}</small></h6>
+
+                                    </div>
+                                </div>
+                                </a>
+                            @endif
+                            @if($resignCount > 0)
+                                <a href="{{ url('hr/approval/process/2') }}" class="iq-sub-card" >
+                                <div class="media align-items-center">
+                                    <div class="">
+                                        <i class="las la-user-minus icon-28 rounded" styles="font-size:22px !important;"></i>
+                                    </div>
+                                    <div class="media-body ml-3">
+                                        <h6 class="">Resign Approval <small class="badge  badge-light float-right pt-1">{{ $resignCount }}</small></h6>
+
+                                    </div>
+                                </div>
+                                </a>
+                            @endif
+                            @if($maternityCount > 0)
+                                <a href="{{ url('hr/approval/process/6') }}" class="iq-sub-card" >
+                                <div class="media align-items-center">
+                                    <div class="">
+                                        <i class="las la-female icon-28 rounded" styles="font-size:22px !important;"></i>
+                                    </div>
+                                    <div class="media-body ml-3">
+                                        <h6 class="">Maternity Approval <small class="badge badge-light float-right pt-1">{{ $maternityCount }}</small></h6>
+
+                                    </div>
+                                </div>
+                                </a>
+                            @endif
+                            @if($leaveCount > 0)
+                                <a href="{{ url('hr/approval/process/leave') }}" class="iq-sub-card" >
+                                <div class="media align-items-center">
+                                    <div class="">
+                                        <i class="las la-user-injured icon-28 rounded" styles="font-size:22px !important;"></i>
+                                    </div>
+                                    <div class="media-body ml-3">
+                                        <h6 class="">Leave Approval <small class="badge badge-light float-right pt-1">{{ $leaveCount }}</small></h6>
+
+                                    </div>
+                                </div>
+                                </a>
+                            @endif
+                            @if($recruitCount > 0)
+                                <a href="{{ url('hr/approval/process/recruitment') }}" class="iq-sub-card" >
+                                <div class="media align-items-center">
+                                    <div class="">
+                                        <i class="las la-user-plus icon-28 rounded" styles="font-size:22px !important;"></i>
+                                    </div>
+                                    <div class="media-body ml-3">
+                                        <h6 class="">Recruitment Approval <small class="badge badge-light float-right pt-1">{{ $recruitCount }}</small></h6>
+
+                                    </div>
+                                </div>
+                                </a>
+                            @endif
+                            @if($assessmentCount > 0)
+                                <a href="{{ url('hr/approval/process/assessment') }}" class="iq-sub-card" >
+                                <div class="media align-items-center">
+                                    <div class="">
+                                        <i class="las la-user-shield icon-28 rounded" styles="font-size:22px !important;"></i>
+                                    </div>
+                                    <div class="media-body ml-3">
+                                        <h6 class="">Recruitment Assessment <small class="badge badge-light float-right pt-1">{{ $assessmentCount }}</small></h6>
+
+                                    </div>
+                                </div>
+                                </a>
+                            @endif
+                        </div>
+                    </div>
                 @endif
-                @if($leftCount > 0)
-                <a href="{{ url('hr/approval/process/5') }}" class="iq-sub-card" >
-                   <div class="media align-items-center">
-                      <div class="">
-                         <i class="las la-user-times icon-28 rounded"></i>
-                      </div>
-                      <div class="media-body ml-3">
-                         <h5 class="">Left Approval <small class="badge  badge-light float-right pt-1">{{ $leftCount }}</small></h5>
-                         
-                      </div>
-                   </div>
-                </a>
+                <!-- End:: HR Notification Group -->
+
+                <!-- Start:: Merchandise Notification Group -->
+                @if($merchandiseGroupCountApproval > 0)
+                <div class='w-100'>
+                    <h5 class="ml-3 font-weight-bolder mt-3">Merchandise</h5>
+                    <div class="w-100" style="height: 260px;overflow-y:scroll;">
+                        @if(count($styleCostingCount) > 0)
+                            @foreach ($styleCostingCount as $item)
+                                @php
+                                $user = '';
+                                $stage = $item->process_details->label_name;
+                                if ($item->has_process->status == 0){
+                                    $badge_color =  'badge-light';
+                                    $bg_color = 'bg-warning';
+                                    $status =  'Pending';
+                                    $user = 'Sent By: '.$item->sender->name;
+                                    $user = 'Sent By: '.$item->sender->name;
+
+                                }elseif ($item->has_process->status == 1){
+                                    $badge_color =  'badge-success';
+                                    $status =  'Approved';
+                                    $bg_color = 'bg-success';
+                                    $user = 'Approved By: '.$item->approver->name;
+                                }else{
+                                    $badge_color =  'badge-danger';
+                                    $status =  'Rejected';
+                                    $bg_color = 'bg-danger';
+                                    $user = 'Reject By: '.$item->approver->name;
+                                }
+                                @endphp
+                                    <a href="{{ $item->has_process->status == 0 ? url('merch/style/style-approval-list') : url('merch/style/style_list') }}" class="iq-sub-card" >
+                                        <div class="media align-items-center">
+                                            <div data-toggle="tooltip" data-placement="top" title="{{$status}}" class="{{$bg_color}}" style="width: 35px; height: 35px;border-radius: 50%;color:white;font-size:14px;display: flex;justify-content: center;align-items: center;">
+                                                {{substr($status, 0, 1)}}
+                                            </div>
+                                            <div class="media-body ml-3">
+                                                <h6 class="">@if ($item->buyer)
+                                                    <b>{{$item->buyer.' '}}</b>
+                                                @endif Style Costing <b>(#{{$item->stl_no}})</b> Approval</h6>
+                                                <div><b>{{$stage}}</b></div>
+                                                <div>
+                                                    <small class="float-left">{{$user}}</small>
+                                                    @if(date('Y-m-d') == date('Y-m-d',strtotime($item->has_process->created_at)))
+                                                    <small class="float-right">{{ date('h:i A',strtotime($item->has_process->created_at)) }}</small>
+                                                    @else
+                                                    <small class="float-right">{{ date('d-m-Y',strtotime($item->has_process->created_at)) }}</small>
+                                                    @endif
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </a>
+                            @endforeach
+                        @endif
+                    </div>
+                </div>
                 @endif
-                @if($resignCount > 0)
-                <a href="{{ url('hr/approval/process/2') }}" class="iq-sub-card" >
-                   <div class="media align-items-center">
-                      <div class="">
-                         <i class="las la-user-minus icon-28 rounded"></i>
-                      </div>
-                      <div class="media-body ml-3">
-                         <h5 class="">Resign Approval <small class="badge  badge-light float-right pt-1">{{ $resignCount }}</small></h5>
-                         
-                      </div>
-                   </div>
-                </a>
-                @endif
-                @if($maternityCount > 0)
-                <a href="{{ url('hr/approval/process/6') }}" class="iq-sub-card" >
-                   <div class="media align-items-center">
-                      <div class="">
-                         <i class="las la-female icon-28 rounded"></i>
-                      </div>
-                      <div class="media-body ml-3">
-                         <h5 class="">Maternity Approval <small class="badge badge-light float-right pt-1">{{ $maternityCount }}</small></h5>
-                         
-                      </div>
-                   </div>
-                </a>
-                @endif
-                @if($leaveCount > 0)
-                <a href="{{ url('hr/approval/process/leave') }}" class="iq-sub-card" >
-                   <div class="media align-items-center">
-                      <div class="">
-                         <i class="las la-user-injured icon-28 rounded"></i>
-                      </div>
-                      <div class="media-body ml-3">
-                         <h5 class="">Leave Approval <small class="badge badge-light float-right pt-1">{{ $leaveCount }}</small></h5>
-                         
-                      </div>
-                   </div>
-                </a>
-                @endif
-                @if($recruitCount > 0)
-                <a href="{{ url('hr/approval/process/recruitment') }}" class="iq-sub-card" >
-                   <div class="media align-items-center">
-                      <div class="">
-                         <i class="las la-user-plus icon-28 rounded"></i>
-                      </div>
-                      <div class="media-body ml-3">
-                         <h5 class="">Recruitment Approval <small class="badge badge-light float-right pt-1">{{ $recruitCount }}</small></h5>
-                         
-                      </div>
-                   </div>
-                </a>
-                @endif
-                @if($assessmentCount > 0)
-                <a href="{{ url('hr/approval/process/assessment') }}" class="iq-sub-card" >
-                   <div class="media align-items-center">
-                      <div class="">
-                         <i class="las la-user-shield icon-28 rounded"></i>
-                      </div>
-                      <div class="media-body ml-3">
-                         <h5 class="">Recruitment Assessment <small class="badge badge-light float-right pt-1">{{ $assessmentCount }}</small></h5>
-                         
-                      </div>
-                   </div>
-                </a>
-                @endif
+                <!-- End:: Merchandise Notification Group -->
              </div>
           </div>
        </div>

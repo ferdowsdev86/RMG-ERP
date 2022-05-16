@@ -50,19 +50,19 @@
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="{{ url('/hr') }}"> Human Resource </a>
-                </li> 
+                </li>
                 <li>
                     <a href="{{ url('hr/approval') }}"> Approval </a>
                 </li>
                 <li class="active">Approval Process</li>
-                
+
                 <li class="top-nav-btn">
                     <div id="unit-summery" class="inline"></div>
                     <button type="button" class="btn btn-sm btn-primary hidden-print print-hidden eligible-print" onclick="printDiv('print-section')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="display:none"><i class="las la-print"></i> </button>
                     <a class="btn view no-padding clear-filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Clear Filter">
                         <i class="las la-redo-alt" style="color: #f64b4b; border-color:#be7979"></i>
                     </a>
-                      
+
                     <a class="btn view no-padding filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Advanced Filter">
                         <i class="fa fa-filter"></i>
                     </a>
@@ -70,15 +70,15 @@
                         <i class="las la-list"></i>
                     </a>
                 </li>
-            </ul><!-- /.breadcrumb --> 
+            </ul><!-- /.breadcrumb -->
         </div>
-        
+
         <div class="row">
             <div class="col">
               <form role="form" method="get" action="{{ url("hr/payroll/benefits-approval-list") }}" id="formReport">
-                
+
                 <div class="iq-card m-0" id="result-section">
-                  
+
                 </div>
               </form>
             </div>
@@ -86,7 +86,7 @@
         <div class="iq-card">
             <div class="iq-card-body p-0">
                 <div class="approval-result" id="result-data">
-                  
+
                 </div>
             </div>
         </div>
@@ -96,7 +96,7 @@
     @php
         $filter_status = '';
     @endphp
-    
+
     @if(isset($emp_status))
     <input type="hidden" name="emp_status[]" value="{{ $emp_status }}">
     @endif
@@ -121,7 +121,7 @@
 @include('hr.common.right-modal')
 @push('js')
 <script src="{{ asset('assets/js/moment.min.js')}}"></script>
-<script type="text/javascript"> 
+<script type="text/javascript">
     $(document).ready(function(){
         advFilter();
     });
@@ -141,7 +141,7 @@
       });
       return _;
     }
-    
+
     $(document).on('click','.process-submit', function(e) {
         e.preventDefault();
         var type = $(this).data('type');
@@ -169,6 +169,7 @@
         $('.app-loader').show();
         var url = $("#process-action").attr("action");
         var data = $(dataId).getForm2obj();
+        console.log(dataId,data);
         const chunksize = 300;
 
         const processdata = Object.keys(data.benefit).reduce((c, k, i) => {
@@ -202,7 +203,7 @@
                     // if(res.status === 'success'){
                     //     window.location.reload();
                     // }
-                    
+
                 },
                 error: function (reject) {
                 }
@@ -213,7 +214,7 @@
         }
 
         $.when.apply(null, promises).done(function() {
-            
+
             $('.app-loader').hide();
             setTimeout(function(){
                 window.location.reload();
@@ -233,13 +234,13 @@
 
     function getSum()
     {
-        var total = 0; 
-        var emp = 0; 
+        var total = 0;
+        var emp = 0;
         $('.payment-amount').each(function( index ) {
             if($(this).val() && $(this).data('checked') == 1){
             // if($(this).val()){
-                total += parseInt($(this).val()); 
-                emp++; 
+                total += parseInt($(this).val());
+                emp++;
             }
         });
         var totalS = parseFloat(total);
@@ -260,7 +261,7 @@
       if($(val).is(':checked')){
         $('.checkbox-inc').prop("checked", true);
         $('.payment-amount').data('checked',1);
-       
+
       }else{
         $('.checkbox-inc').prop("checked", false);
         $('.payment-amount').data('checked',0);
@@ -302,7 +303,7 @@
         var url = '';
         if(type === 'jobcard'){
             url = "{{ url('hr/reports/job-card-report') }}?associate="+associate+'&month_year='+yearMonth;
-            
+
         }else if(type === 'benefit'){
             url = '{{ url('hr/preview/end-of-job-benefits') }}/'+id;
         }else if(type === 'partial'){
@@ -342,7 +343,7 @@
           display:"block",
             left: "70px"
         });
-          
+
         // disable default context menu
         return false;
     });
@@ -352,15 +353,15 @@
         $(".context-menu").hide();
     });
 
-    $(document).mouseup(function(e) 
+    $(document).mouseup(function(e)
     {
         var auditpopover = $(".auditpopover");
         var cancleAuditPopover = $(".cancleAuditPopover");
-        if (!auditpopover.is(e.target) && auditpopover.has(e.target).length === 0) 
+        if (!auditpopover.is(e.target) && auditpopover.has(e.target).length === 0)
         {
             auditpopover.hide();
         }
-        if (!cancleAuditPopover.is(e.target) && cancleAuditPopover.has(e.target).length === 0) 
+        if (!cancleAuditPopover.is(e.target) && cancleAuditPopover.has(e.target).length === 0)
         {
             cancleAuditPopover.hide();
         }

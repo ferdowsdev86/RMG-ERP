@@ -9,7 +9,6 @@ use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\Supplier;
 use App\Models\Merch\MrOrderBooking;
-use App\Models\Merch\OrderBOM;
 use App\Models\Commercial\PiForwardDetails;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
@@ -32,7 +31,7 @@ class ProformaInvoiceController extends Controller
 	public function showList()
 	{
 		try {
-			
+
 			return view("merch.proforma_invoice.pi_list");
 		}catch(\Exception $e) {
 			return $e->getMessage();
@@ -107,32 +106,32 @@ class ProformaInvoiceController extends Controller
 	// 			})
 	// 			->addColumn('action', function($data){
 	// 				$action_buttons=" <center><div class=\"btn-group \">
-					   
+
 	// 									<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
-	// 									<i class=\"las la-cog icon-action action-icon-group\"></i>  
+	// 									<i class=\"las la-cog icon-action action-icon-group\"></i>
 	// 									</a>
-		
-									   
+
+
 	// 								<div class=\"dropdown-menu \">
-									
-										  
+
+
 	// 									<a href=".url('merch/proforma_invoice/edit/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
 	// 									<center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
-										  
+
 	// 									</a>
-									
+
 	// 									<a href=".url('merch/proforma_invoice/view/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
 	// 									<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
-										  
+
 	// 									</a>
-		
+
 	// 									<a href=".url('merch/proforma_invoice/delete/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
 	// 									<center><i class=\"ace-icon fa fa-trash icon-color-costing\"></i></center>
-										  
+
 	// 									</a>
-		
+
 	// 								</div>
-								   
+
 	// 							</div></center>";
 	// 				return $action_buttons;
 
@@ -144,8 +143,8 @@ class ProformaInvoiceController extends Controller
 
 	public function getPIListData()
 	{
-		
-		
+
+
 		$data = DB::table('cm_pi_master as a')
 				->select([
 					'a.id',
@@ -158,10 +157,10 @@ class ProformaInvoiceController extends Controller
 					'a.pi_date',
 					'a.pi_status'
 				])
-				
+
 				->orderBy('a.id','DESC')
 				->get();
-		
+
 
 // dd($data);
 
@@ -171,29 +170,29 @@ class ProformaInvoiceController extends Controller
 				})
 				->addColumn('action', function($data){
 					$action_buttons=" <center><div class=\"btn-group \">
-					   
+
 										<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
-										<i class=\"las la-cog icon-action action-icon-group\"></i>  
+										<i class=\"las la-cog icon-action action-icon-group\"></i>
 										</a>
-		
-									   
+
+
 									<div class=\"dropdown-menu \">
-									
-										  
+
+
 										<a href=".url('merch/proforma_invoice/edit/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
 										<center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
-										  
+
 										</a>
-									
+
 										<a href=".url('merch/proforma_invoice/view/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
 										<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
-										  
+
 										</a>
-		
-										
-		
+
+
+
 									</div>
-								   
+
 								</div></center>";
 					return $action_buttons;
 
@@ -298,7 +297,7 @@ class ProformaInvoiceController extends Controller
 		->get();
 		return view("merch.proforma_invoice.ajax_get_booking", compact('bookingList','supId','checkedBooking','pi_id'))->render();
 	}
-	
+
 
 	public function getBomBookingItemForEdit($booking_id,$masterId,$view)
 	{
@@ -408,12 +407,12 @@ class ProformaInvoiceController extends Controller
 			'ship_mode'     => 'required',
 			'pi_status'     => 'required'
 		]);
-		
+
 		if ($validator->fails()) {
 			foreach ($validator->errors()->all() as $message){
                 toastr()->error($message);
             }
-            return back()->withInput();			
+            return back()->withInput();
         }else{
 			try {
 
@@ -430,7 +429,7 @@ class ProformaInvoiceController extends Controller
 				$piMaster->total_pi_qty = $request->total_pi_qty;
 				$piMaster->total_pi_value = $request->total_pi_value;
 				$piMaster->save();
-	
+
 				// $piMaster->id;
 				// if (!empty($request->terms_title) && is_array($request->terms_title)) {
 				// 	for ($i = 0; $i < sizeof($request->terms_title); $i++) {
@@ -440,18 +439,18 @@ class ProformaInvoiceController extends Controller
 				// 			$bookingTerms->created_by = \Auth::User()->id;
 				// 			$bookingTerms->status = $termStatus;
 				// 		if ($request->terms_title[$i] != null) {
-				// 			$bookingTerms->term_title =$request->terms_title[$i];     
+				// 			$bookingTerms->term_title =$request->terms_title[$i];
 				// 		}
 				// 		if($request->terms_details[$i] != null){
-				// 			$bookingTerms->term_details =$request->terms_details[$i]; 
+				// 			$bookingTerms->term_details =$request->terms_details[$i];
 				// 		}
 				// 		$bookingTerms->save();
 				// 	}
 				// }
 				// if pi master saved
 
-				
-	
+
+
 				if($piMaster->id){
 
 					if (!empty($request->data) && is_array($request->data)) {
@@ -459,8 +458,8 @@ class ProformaInvoiceController extends Controller
 
 							// foreach ($input['data'] as  $value) {
 								$pidata=json_decode($request->data[$i]);
-		
-								
+
+
 								//  dd($pidata);
 								DB::table('cm_pi_details')->insert([
 								'pi_id'=>$piMaster->id,
@@ -486,49 +485,49 @@ class ProformaInvoiceController extends Controller
 								'pi_qty'=>$request->piQty[$i],
 								'pi_unit_price'=>$request->piUnitPrice[$i],
 								'pi_value'=>$request->pi_value[$i]
-			
+
 									]);
 								// }
-							
+
 							// if ($request->piUnitPrice[$i] != null) {
-							// 	$bookingTerms->term_title =$request->terms_title[$i];     
+							// 	$bookingTerms->term_title =$request->terms_title[$i];
 							// }
 							// if($request->pi_value[$i] != null){
-							// 	$bookingTerms->term_details =$request->terms_details[$i]; 
+							// 	$bookingTerms->term_details =$request->terms_details[$i];
 							// }
-							
+
 						}
 					}
-	
-						
+
+
 					}
-				
-	
+
+
 				toastr()->success('Successfully Saved');
-	
+
 			   return redirect('merch/proforma_invoice/');
-	
+
 			}
 			catch(\Exception $e) {
-	
+
 				return back()->withInput()->with('error', $e->getMessage());
-	
+
 				// return  $e->getMessage();
-	
+
 			}
 		}
-		
+
 	}
 
 	public function edit($pi_id)
 	{
 
 		try {
-			
+
 			$piMaster = CmPiMaster::find($pi_id);
-			
+
 		 	if($piMaster != null){
-		 	
+
 				$piDetails = DB::table('cm_pi_details as a')
 				->select([
 					'a.*',
@@ -547,11 +546,11 @@ class ProformaInvoiceController extends Controller
 				->get();
 				    //  dd($piDetails);
 				$unitList = unit_by_id()->pluck('hr_unit_name','hr_unit_id');
-				$buyerList = buyer_by_id()->pluck('b_name','b_id'); 
+				$buyerList = buyer_by_id()->pluck('b_name','b_id');
 				$supplierList = Supplier::where('sup_id',$piMaster->mr_supplier_sup_id)->pluck('sup_name','sup_id');
-				
+
 				return view("merch.proforma_invoice.pi_booking_edit", compact('pi_id','supplierList','unitList','buyerList', 'piMaster','piDetails'));
-				
+
 		 	}else{
 		 		return back()->with('error', 'PI Not Found');
 		 	}
@@ -575,17 +574,17 @@ class ProformaInvoiceController extends Controller
 	}
 
 	public function view($pi_id)
-	{ 
+	{
 		// dd($pi_id);
 		 try {
-		 	
+
 			$unitList = unit_by_id()->pluck('hr_unit_name','hr_unit_id');
-			$buyerList = buyer_by_id()->pluck('b_name','b_id'); 
+			$buyerList = buyer_by_id()->pluck('b_name','b_id');
 			//  dd($buyerList);
 		 	$piMaster = CmPiMaster::find($pi_id);
 			//  dd($piMaster);
 		 	if($piMaster != null){
-		 	
+
 				$piDetails = DB::table('cm_pi_details as a')
 				->select([
 					'a.*',
@@ -604,7 +603,7 @@ class ProformaInvoiceController extends Controller
 				->get();
 
 				return view("merch.proforma_invoice.pi_booking_view", compact('piMaster','piDetails','unitList','buyerList'));
-				
+
 		 	}else{
 		 		return back()->with('error', 'PI Not Found');
 		 	}
@@ -656,11 +655,11 @@ class ProformaInvoiceController extends Controller
 							'pi_value'=>$request->pi_value[$i]
 						]);
 
-						
-					}	
-				
+
+					}
+
 			}
-			
+
 			toastr()->success('Proforma Invoice Updated Successfully');
 			return redirect()->back();
 
@@ -703,7 +702,7 @@ class ProformaInvoiceController extends Controller
 		// $orderId = $request->order_id;
 		$buyerId = $request->buyer_id;
 		$supId   = $request->sup_id;
-		
+
 
     	$booked=DB::table('mr_booking as a')
             ->select('a.mr_booking_id',
@@ -752,7 +751,7 @@ class ProformaInvoiceController extends Controller
 			        $bs->balanceqty=($bs->req_qty-$bs->total_booked);
 			    }
 
-           
+
 
 		$orderListData = DB::table('mr_order_entry')->select([
 			'order_id',
@@ -781,7 +780,7 @@ class ProformaInvoiceController extends Controller
 		return view('merch.proforma_invoice.avalible_booking_list_render',
 			compact('booked'))->render();
 
-		
+
 
 	}
 
@@ -789,7 +788,7 @@ class ProformaInvoiceController extends Controller
 	{
 		//   dd($request->all());
 		try {
-				
+
 			$team =[];
 
 		// $unitId  = $request->unit_id;
@@ -800,7 +799,7 @@ class ProformaInvoiceController extends Controller
 		$maincatId=$request->maincat_id;
 		$itemId=$request->item_id;
 		$id=$request->id;
-		
+
 
     $pi=DB::table('mr_booking as a')
             ->select('a.mr_booking_id',

@@ -1,38 +1,41 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Helpers\EmployeeHelper;
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\Hr\IDGenerator as IDGenerator;
-use App\Jobs\ProcessAttendanceInOutTime;
-use App\Jobs\ProcessAttendanceIntime;
-use App\Jobs\ProcessAttendanceOuttime;
-use App\Jobs\ProcessBuyerSalary;
-use App\Jobs\ProcessUnitWiseSalary;
-use App\Mail\TestMail;
-use App\Models\Employee;
-use App\Models\Hr\Absent;
-use App\Models\Hr\AdvanceInfo;
-use App\Models\Hr\Attendace;
-use App\Models\Hr\AttendaceManual;
-use App\Models\Hr\HolidayRoaster;
-use App\Models\Hr\HrLateCount;
-use App\Models\Hr\HrMonthlySalary;
-use App\Models\Hr\Leave;
-use App\Models\Hr\MedicalInfo;
-use App\Models\Hr\SalaryAddDeduct;
-use App\Models\Hr\SalaryAdjustDetails;
-use App\Models\Hr\SalaryAdjustMaster;
-use App\Models\Hr\Shift;
-use App\Models\Hr\Unit;
-use App\Models\Hr\YearlyHolyDay;
-use App\Repository\Hr\PartialSalaryRepository;
+use stdClass;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
+use App\Mail\TestMail;
+use App\Models\Hr\Unit;
+use App\Models\Employee;
+use App\Models\Hr\Leave;
+use App\Models\Hr\Shift;
+use App\Models\Hr\Absent;
+use App\Mail\ApprovalMail;
 use Illuminate\Support\Arr;
+use App\Models\Hr\Attendace;
+use Illuminate\Http\Request;
+use App\Models\Hr\AdvanceInfo;
+use App\Models\Hr\HrLateCount;
+use App\Models\Hr\MedicalInfo;
+use App\Helpers\EmployeeHelper;
+use App\Jobs\ProcessBuyerSalary;
+use App\Models\Hr\YearlyHolyDay;
+use App\Jobs\SendApprovalMailJob;
+use App\Models\Hr\HolidayRoaster;
+use App\Models\Hr\AttendaceManual;
+use App\Models\Hr\HrMonthlySalary;
+use App\Models\Hr\SalaryAddDeduct;
+use App\Jobs\ProcessUnitWiseSalary;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Mail;
-use PDF, Validator, Auth, ACL, DB, DataTables, Cache;
 use Rap2hpoutre\FastExcel\FastExcel;
+use App\Jobs\ProcessAttendanceIntime;
+use App\Models\Hr\SalaryAdjustMaster;
+use App\Jobs\ProcessAttendanceOuttime;
+use App\Models\Hr\SalaryAdjustDetails;
+use App\Jobs\ProcessAttendanceInOutTime;
+use App\Repository\Hr\PartialSalaryRepository;
+use PDF, Validator, Auth, ACL, DB, DataTables, Cache;
+use App\Http\Controllers\Hr\IDGenerator as IDGenerator;
 
 
 class TestController extends Controller
@@ -62,25 +65,25 @@ class TestController extends Controller
 
     public function test()
     {
-        
+
 
         return $this->activeMaternity();
         return '';
-        
+
     }
-    
+
     public function activeMaternity()
     {
         //return '';
         // $firstDate = date('Y-m').'-01';
         $firstDate = '2022-05-04';
         $today = date('Y-m-d');
-        
+
         $leaveEnd = DB::table('hr_maternity_leave')
             ->where('leave_to','>=',$firstDate)
             ->where('leave_to','<=',$today)
             ->get();
-        
+
         foreach($leaveEnd as $k => $lv){
             DB::table('hr_as_basic_info')
              ->where('associate_id', $lv->associate_id)
@@ -92,7 +95,7 @@ class TestController extends Controller
         }
         return $leaveEnd;
     }
-    
+
     public function processLeftSalary()
     {
         $data = DB::table('hr_attendance_cew as a')
@@ -105,23 +108,23 @@ class TestController extends Controller
         ->whereIn('b.associate_id',['21F113677N'])
         ->groupBy('a.as_id')
         ->pluck('in_date','associate_id');
-        
+
         // return $data;
         //$data = ['20F025016D' =>  '2021-08-31'];
-        
+
         $leave = DB::table('hr_leave')
          ->select('leave_ass_id', DB::raw('max(leave_to) as in_date'))
          ->where('leave_to','>=', '2022-02-01')
          ->whereIn('leave_ass_id', collect($data)->keys()->toArray())
          ->groupBy('leave_ass_id')
          ->pluck('in_date', 'leave_ass_id');
-         
-        
+
+
         $datas = Employee::whereIn('associate_id', collect($data)->keys()->toArray())
             ->leftJoin('hr_benefits as ben', 'hr_as_basic_info.associate_id','ben.ben_as_id')
             ->get();
-            
-            
+
+
         $ids = collect($datas)->pluck('associate_id');
 
         $ben = DB::table('hr_all_given_benefits')
@@ -139,16 +142,16 @@ class TestController extends Controller
             }
             // check holiday
             $dt = $this->isHoliday($v->associate_id, $dt);
-            
+
             if($v->shift_roaster_status == 0){
                 $dt = $this->isGlobalHoliday($v->as_unit_id, $dt);
             }
-            
+
             //return $dt;
             $sp = clone $this->partialSalaryRepository;
             $pq = $sp->process($v, $dt ,$v->as_status);
              $h[$v->associate_id] = $pq->status.'-'.$dt;
-            
+
 
             if(isset($ben[$v->associate_id])){
                 $ldt = $ben[$v->associate_id]->status_date??$dt;
@@ -156,48 +159,48 @@ class TestController extends Controller
                 if($dt >=  $ldt || $v->as_status == 2){
 
                     $ldt = Carbon::parse($dt)->addDay()->toDateString();
-    
+
 
                 }
                 DB::table('hr_as_basic_info')
                     ->where('as_id', $v->as_id)
                     ->update(['as_status_date' => $ldt]);
 
-               
+
                DB::table('hr_all_given_benefits')
                     ->where('associate_id', $v->associate_id)
                     ->update(
                         [
                             'status_date' => $ldt,
-                            'salary_date' => $dt 
+                            'salary_date' => $dt
                         ]
                     );
 
             }
         }
-        
+
         return ( $h);
     }
-    
+
     public function makeHoliday()
     {
         $first_day = date('Y-12-31');
         $year = date('Y', strtotime($first_day));
         $yearMonth = date('Y/m', strtotime($first_day));
-        
+
         $month = date('m', strtotime($first_day));
         $day_count = 31;
         $date_by_day = [];
         for ($i = 1; $i <= $day_count; $i++) {
             $date = $yearMonth.'/'.$i;
-            
+
             $date = date('Y-m-d', strtotime($date));
             $day = date('D', strtotime($date));
             $date_by_day[$day][] = $date;
             //$date_by_day[] = $date;
         }
 
-           
+
         $holiday = DB::table('hr_roaster_holiday as r')
             ->select('r.*','b.associate_id')
             ->where('b.shift_roaster_status', 1)
@@ -207,8 +210,8 @@ class TestController extends Controller
 
         $holidays = collect($holiday)
                         ->groupBy('day');
-       
-                        
+
+
         //return $holidays;
         $exists = DB::table('holiday_roaster')
             ->select(
@@ -223,10 +226,10 @@ class TestController extends Controller
         foreach ($holidays as $key => $emp) {
             $ins = [];
             foreach ($emp as $k1 => $h) {
-                if(isset($date_by_day[$key])){ 
-                    
+                if(isset($date_by_day[$key])){
+
                     foreach ($date_by_day[$key] as $k => $v) {
-                        
+
                         if(!isset($exists[$v.$h->associate_id])){
 
                             $ins[$v.$h->associate_id] = array(
@@ -237,7 +240,7 @@ class TestController extends Controller
                                 'remarks'   => 'Holiday',
                                 'status' => 1
                             );
-                            
+
                             DB::table('hr_absent')->where('associate_id',$h->associate_id)->where('date', $v)->delete();
                         }
                     }
@@ -248,11 +251,11 @@ class TestController extends Controller
 
         return 'done';
     }
-    
+
     public function makeholidayE()
     {
         $data = [];
-                
+
             foreach($data as $d){
                 DB::table('holiday_roaster')
                 ->insertOrIgnore([
@@ -265,7 +268,7 @@ class TestController extends Controller
                 ]);
             }
     }
-    
+
     public function makeatt()
     {
         $data =  DB::table('hr_buyer_att_ceil4')
@@ -274,21 +277,21 @@ class TestController extends Controller
             ->where('in_time', 'like', '%08:02%')
             ->where('late_status',1)
             ->get();
-            
-        
-            
+
+
+
         foreach($data as $k => $v){
             $in = Carbon::parse($v->in_time)->addMinute()->format('Y-m-d H:i:s');
             DB::table('hr_buyer_att_ceil4')
                 ->where('id', $v->id)
                 ->update(['in_time' => $in]);
         }
-        
+
         return '';
-        
-        
+
+
     }
-    
+
     public function leaveHoliday()
     {
         $roaster = ['2021-02-05','2021-02-12','2021-02-12'];
@@ -299,16 +302,16 @@ class TestController extends Controller
                 ->where('leave_from','>=',$v->date)
                 ->where('leave_to','<=',$v->date)
                 ->first();
-                
+
             if($c){
                 $lv[] = $c;
             }
         }
-        
+
         return $lv;
     }
-    
-    
+
+
 
     public function jobcardupdate()
     {
@@ -319,18 +322,18 @@ class TestController extends Controller
                 ->where('b.as_ot', 1)
                 //->where('s.ot_hour','>', 0)
                 ->pluck('b.as_id');*/
-                
+
         $id = DB::table('hr_as_basic_info')
             ->whereIn('associate_id', [])->pluck('as_unit_id','as_id');
-    foreach($id as $k => $i)   {   
+    foreach($id as $k => $i)   {
         $tb = get_att_table($i);
         $data = DB::table($tb)
             ->where('in_date','>=','2021-03-01')
             ->where('in_date','<=','2021-03-10')
             ->where('as_id', $k)
             ->get();
-    
-        foreach ($data as $key => $v) 
+
+        foreach ($data as $key => $v)
         {
             if($v->in_time && $v->out_time){
                 $queue = (new ProcessAttendanceOuttime($tb, $k, $i))
@@ -338,14 +341,14 @@ class TestController extends Controller
                         dispatch($queue);
             }
 
-            
 
-            
+
+
         }
     }
         return count($id);
 
-    } 
+    }
 
     public function updateSalary()
     {
@@ -369,7 +372,7 @@ class TestController extends Controller
         }
         return 'done';
     }
-    
+
     public function otHourCheck()
     {
         $getBasic = DB::table('hr_as_basic_info')
@@ -390,7 +393,7 @@ class TestController extends Controller
             ->whereNotNull('m.in_time')
             ->get();
             // dd($getData);
-           
+
             foreach ($getData as $data) {
                 $punchOut = $data->out_time;
                 $shiftOuttime = date('Y-m-d', strtotime($punchOut)).' '.$data->hr_shift_end_time;
@@ -402,11 +405,11 @@ class TestController extends Controller
                         dispatch($queue);*/
                 }
             }
-            
-            
-        
+
+
+
         return ($getat);
-       
+
     }
     public function lineAtt()
     {
@@ -451,7 +454,7 @@ class TestController extends Controller
     }
 
 
-    
+
 
     public function processSalaryLeft()
     {
@@ -500,7 +503,7 @@ class TestController extends Controller
         return 'hi';
     }
 
-   
+
 
 
     public function migrateemployee()
@@ -532,9 +535,9 @@ class TestController extends Controller
 
             $data = collect($data)->keyBy('associate_id');
             $units = auth()->user()->unit_permissions();
-        
+
             $filename = 'Employee record -'.$date.'.xlsx';
-            
+
             $designation = designation_by_id();
             $department = department_by_id();
             $section = section_by_id();
@@ -542,7 +545,7 @@ class TestController extends Controller
             $unit = unit_by_id();
             $excel = [];
             foreach ($units as $key => $u) {
-                
+
                 $table = get_att_table($u).' AS a';
                 $att = DB::table($table)
                         ->leftJoin('hr_as_basic_info as b','b.as_id','a.as_id')
@@ -551,7 +554,7 @@ class TestController extends Controller
                         ->leftJoin('hr_benefits as c','b.associate_id','c.ben_as_id')
                         ->where('a.in_date', $date)
                         ->get();
-                
+
                 foreach ($att as $key => $a) {
                     $excel[$a->associate_id] = array(
                         'Associate ID' => $a->associate_id,
@@ -588,10 +591,10 @@ class TestController extends Controller
                     $excel[$a->associate_id]['AsStatus'] = $a->as_status;
                     $excel[$a->associate_id]['AsStatusDate'] = $a->as_status_date;
                 }
-                
-                
+
+
             }
-            
+
             $ab = DB::table('hr_absent as a')
                     ->leftJoin('hr_as_basic_info as b','b.associate_id','a.associate_id')
                     ->leftJoin('hr_benefits as c','b.associate_id','c.ben_as_id')
@@ -621,11 +624,11 @@ class TestController extends Controller
                     ->where('a.remarks', 'Holiday')
                     ->get();
 
-            
 
-            
 
-                
+
+
+
 
             foreach ($ab as $key => $a) {
                 $excel[$a->associate_id] = array(
@@ -748,7 +751,7 @@ class TestController extends Controller
                 }
             }
 
-            
+
 
             return (new FastExcel(collect($excel)))->download($filename);
         }
@@ -782,8 +785,8 @@ class TestController extends Controller
             $outtime = date('H:i:s', strtotime($request['out_time'].'.0'));
         }
 
-        
-        
+
+
 
         $day_of_date = date('j', strtotime($date));
         $day_num = "day_".$day_of_date;
@@ -806,7 +809,7 @@ class TestController extends Controller
         })
         ->orderBy('hr_shift.hr_shift_id', 'desc')
         ->first();
-        
+
         if(!empty($shift) && $shift->$day_num != null){
             $shift_start= $shift->hr_shift_start_time;
             $shift_end= $shift->hr_shift_end_time;
@@ -832,7 +835,7 @@ class TestController extends Controller
                         $insert['as_id'] = $info->as_id;
                         $insert['hr_shift_code'] = $shiftCode;
 
-                        
+
                         if (strpos($intime, ':') !== false) {
                             list($one,$two,$three) = array_pad(explode(':',$intime),3,0);
                             if((int)$one+(int)$two+(int)$three == 0) {
@@ -840,7 +843,7 @@ class TestController extends Controller
                             }
                         }
 
-                        
+
                         if (strpos($outtime, ':') !== false) {
                             list($one,$two,$three) = array_pad(explode(':',$outtime),3,0);
                             if((int)$one+(int)$two+(int)$three == 0) {
@@ -848,7 +851,7 @@ class TestController extends Controller
                             }
                         }
 
-                        
+
 
                         if($intime == null && $outtime == null){
                             $absentData = [
@@ -903,7 +906,7 @@ class TestController extends Controller
                             }
                             $insert['in_date'] = date('Y-m-d', strtotime($insert['in_time']));
                             DB::table($tableName)->insert($insert);
-                            
+
                             //
                             $absentWhere = [
                                 'associate_id' => $info->associate_id,
@@ -911,7 +914,7 @@ class TestController extends Controller
                                 'hr_unit' => $info->as_unit_id
                             ];
                             Absent::where($absentWhere)->delete();
-                            
+
                         }
                     }else{
                         $absentWhere = [
@@ -922,7 +925,7 @@ class TestController extends Controller
                         Absent::where($absentWhere)->delete();
                     }
 
-              
+
 
             //dd($year);exit;
             $yearMonth = $year.'-'.$month;
@@ -937,7 +940,7 @@ class TestController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             return $e->getMessage();
-             
+
         }
     }
 
@@ -964,7 +967,7 @@ class TestController extends Controller
         return $late;
     }
 
-    
+
 
     public function noMacth()
     {
@@ -996,7 +999,7 @@ class TestController extends Controller
     public function check()
     {
 
-        
+
         $leave_array = [];
             $absent_array = [];
             for($i=1; $i<=31; $i++) {
@@ -1018,7 +1021,7 @@ class TestController extends Controller
             // return "done";
             dump($leave_array,$absent_array);
             dd('end');
-        
+
     }
     public function monthlycheck($value='')
     {
@@ -1029,10 +1032,10 @@ class TestController extends Controller
                                       ->where('as_id', $e->associate_id)
                                       ->whereDate('date','<',$e->as_doj)
                                       ->get()->toArray();
-            
+
         }
         dd($query);
-        
+
         $leave_array = [];
         $absent_array = [];
         for($i=1; $i<=31; $i++) {
@@ -1093,9 +1096,9 @@ class TestController extends Controller
                     ->where('b.as_status_date', '>=', '2020-11-01')->where('b.as_status_date', '<=', '2020-11-30')->get();
 
 
-       
-           
-        
+
+
+
         foreach ($data as $key => $e) {
             $sal[] = array(
                 'Associate ID' =>  $e->associate_id,
@@ -1116,8 +1119,8 @@ class TestController extends Controller
         return (new FastExcel(collect($sal)))->download('Monthly Summary.xlsx');
 
     }
-    
-    
+
+
     public function getMonthlySalary(Request $request)
     {
         $month = $request->month??date('m');
@@ -1139,7 +1142,7 @@ class TestController extends Controller
                     ->where('s.month',$month )
                     ->where('s.year', $year)
                     ->get();
-        
+
         foreach ($data as $key => $e) {
             $sal[] = array(
                 'Name' =>  $e->as_name,
@@ -1185,7 +1188,7 @@ class TestController extends Controller
     public function incrementexcel()
     {
         $data = [];
-        
+
         $exist = []; $not = [];
         foreach ($data as $key => $val) {
 
@@ -1222,7 +1225,7 @@ class TestController extends Controller
         }
         return $not;
     }
-    
+
     public function increment()
     {
         $data = DB::table('hr_increment as ic')
@@ -1232,8 +1235,8 @@ class TestController extends Controller
                 ->where('ic.created_at','like','2021-02-01%')
                 //->where('ic.status', 0)
                 ->get();
-                
-        
+
+
 
         foreach ($data as $key => $d) {
            /* $gross = $d->current_salary + $d->increment_amount;
@@ -1257,7 +1260,7 @@ class TestController extends Controller
             $tableName = get_att_table($d->as_unit_id);
 
             if($d->as_status == 1){
-                
+
                 $month = date('m', strtotime($d->effective_date));
               $year = date('Y', strtotime($d->effective_date));
               $t = date('t', strtotime($d->effective_date));
@@ -1271,14 +1274,14 @@ class TestController extends Controller
         }
         return count($data);
     }
-    
+
     public function testMail()
     {
-        $data['title'] = 'Hello Word!';
-        $data['body'] = 'Lorem Ipsum dor amit!';
-
-        Mail::to('ali.zinnah@mbm.group')->send(new TestMail($data));
-        return 'success';
+        $data = new stdClass();
+        $data->email = "mohammadarman.iiuc.cse@gmail.com";
+        SendApprovalMailJob::dispatch($data)->delay(now()->addSeconds(2));
+        // Mail::to("mohammadarman.iiuc.cse@gmail.com")->send(new ApprovalMail($data));
+        // Mail::to('rakib@mbmdhaka.com')->send(new TestMail($data));
     }
 
     public function makeAbsent()
@@ -1306,9 +1309,9 @@ class TestController extends Controller
                     ->leftJoin('hr_as_basic_info as b', 'a.as_id', 'b.as_id')
                     ->where('a.out_time', 'like', $outdate.'%')
                     ->get();
-        
+
         foreach ($outtime as $key => $val) {
-            
+
         }
     }
 
@@ -1325,7 +1328,7 @@ class TestController extends Controller
 
     }
 
-    
+
 
     public function insertRoaster()
     {
@@ -1339,7 +1342,7 @@ class TestController extends Controller
 
         return 'success';
     }
-    
+
     public function substitute()
     {
         $designation = designation_by_id();
@@ -1349,7 +1352,7 @@ class TestController extends Controller
         $unit = unit_by_id();
         $disctrict = district_by_id();
         $upzilla = upzila_by_id();
-        
+
         $data = DB::table('hr_as_basic_info AS b')
                 ->select('r.as_id','r.in_date','b.associate_id','b.as_oracle_code','b.as_status','b.as_name','b.as_section_id','b.as_designation_id','b.as_department_id','b.as_unit_id','bn.ben_current_salary','b.as_doj')
                 ->leftJoin('hr_attendance_mbm AS r','b.as_id','r.as_id')
@@ -1358,7 +1361,7 @@ class TestController extends Controller
                 //->where('b.as_emp_type_id', 3)
                 //->where('b.as_doj','>=','2020-08-09')
                 ->get();
-           
+
         $employees = collect($data)->groupBy('as_id');
         $sal=[];
         foreach ($employees as $key => $e) {
@@ -1376,7 +1379,7 @@ class TestController extends Controller
                 'Per Day' =>  round($e[0]->ben_current_salary/31,2),
                 'Total' => ceil(count($e)*round($e[0]->ben_current_salary/31,2)),
                 'Status' => emp_status_name($e[0]->as_status)
-                
+
             );
             $sal[$key]['Date1'] = '';
             $sal[$key]['Date2'] = '';
@@ -1391,12 +1394,12 @@ class TestController extends Controller
                 }else{
                     $sal[$key]['Date1'] =  $e[1]->in_date;
                 }
-                  
+
             }
         }
         return (new FastExcel(collect($sal)))->download('Substitute Holiday Payment.xlsx');
     }
-    
+
     public function newMigrate()
     {
         $section = subSection_by_id();
@@ -1450,7 +1453,7 @@ class TestController extends Controller
 
         return (count($insert));
     }
-    
+
     public function migrateAll(){
         $data = DB::table('hr_worker_recruitment')
             ->where('worker_unit_id', 3)
@@ -1464,19 +1467,19 @@ class TestController extends Controller
             try {
                 if ( ($worker->worker_unit_id != null || $worker->worker_unit_id != ''))
                 {
-                    $location= DB::table('hr_location')->where('hr_location_unit_id', $worker->worker_unit_id)->orderBy('hr_location_id', 'asc')->first(['hr_location_id']); 
+                    $location= DB::table('hr_location')->where('hr_location_unit_id', $worker->worker_unit_id)->orderBy('hr_location_id', 'asc')->first(['hr_location_id']);
                     $shift_exist= DB::table('hr_shift')
                             ->where('hr_shift_unit_id', $worker->worker_unit_id)
                             ->where('hr_shift_default', 1)
                             ->pluck('hr_shift_name')
                             ->first();
-                    
+
                     $IDGenerator = (new  \App\Http\Controllers\Hr\IDGenerator)->generator2(array(
                         'department' => $worker->worker_department_id,
                         'date' => $worker->worker_doj
                     ));
 
-                    
+
 
                     if (!empty($IDGenerator['error']))
                     {
@@ -1551,13 +1554,13 @@ class TestController extends Controller
                             'hr_unit' => $worker->worker_unit_id
                         ]);
                         $d[] = $IDGenerator['id'];
-                        
+
 
                         Cache::forget('employee_count');
                         DB::commit();
                     }
                 }
-                
+
             } catch (\Exception $e) {
                 $d[] = $e->getMessage();
                 DB::rollback();
@@ -1567,7 +1570,7 @@ class TestController extends Controller
 
         return $d;
     }
-    
+
     public function set_emp_type_id()
     {
         $designation = designation_by_id();
@@ -1589,10 +1592,10 @@ class TestController extends Controller
             }
             # code...
         }
-        
+
         return 'done';
     }
-    
+
     public function updateRFID()
     {
         $data = [];
@@ -1609,7 +1612,7 @@ class TestController extends Controller
 
         return 'done';
     }
-    
+
     public function advBn()
     {
         $data = [];
@@ -1628,12 +1631,12 @@ class TestController extends Controller
                 DB::table('hr_as_adv_info')
                     ->where('emp_adv_info_as_id', $as[$key])
                     ->update([
-                        'emp_adv_info_nationality' => 'BANGLADESHI', 
-                        'emp_adv_info_fathers_name' => $v['FNAME'], 
-                        'emp_adv_info_mothers_name' => $v['MNAME'], 
-                        'emp_adv_info_spouse' => $v['HNAME'], 
+                        'emp_adv_info_nationality' => 'BANGLADESHI',
+                        'emp_adv_info_fathers_name' => $v['FNAME'],
+                        'emp_adv_info_mothers_name' => $v['MNAME'],
+                        'emp_adv_info_spouse' => $v['HNAME'],
                         /*'emp_adv_info_children' => $v['CHILDREN'], */
-                        //'emp_adv_info_religion' => $v['FNAME'], 
+                        //'emp_adv_info_religion' => $v['FNAME'],
                         'emp_adv_info_per_vill' => $v['PAD1'],
                         'emp_adv_info_per_po' => $v['PPOST'],
                         /*'emp_adv_info_per_dist' => $v['PDIST'],*/
@@ -1648,9 +1651,9 @@ class TestController extends Controller
                     DB::table('hr_employee_bengali')
                         ->where('hr_bn_associate_id', $as[$key])
                         ->update([
-                        'hr_bn_associate_name' => $v['Bn_name'], 
-                        'hr_bn_father_name' => $v['BFATHER'], 
-                        'hr_bn_mother_name' => $v['MOTHER'], 
+                        'hr_bn_associate_name' => $v['Bn_name'],
+                        'hr_bn_father_name' => $v['BFATHER'],
+                        'hr_bn_mother_name' => $v['MOTHER'],
                         'hr_bn_permanent_village' => $v['BGRAM'],
                         'hr_bn_permanent_po' => $v['BPOST'],
                         'hr_bn_present_road' => $v['ROAD_NO'],
@@ -1661,9 +1664,9 @@ class TestController extends Controller
                 }else{
                     $insert[$key] = [
                         'hr_bn_associate_id' => $as[$key],
-                        'hr_bn_associate_name' => $v['Bn_name'], 
-                        'hr_bn_father_name' => $v['BFATHER'], 
-                        'hr_bn_mother_name' => $v['MOTHER'], 
+                        'hr_bn_associate_name' => $v['Bn_name'],
+                        'hr_bn_father_name' => $v['BFATHER'],
+                        'hr_bn_mother_name' => $v['MOTHER'],
                         'hr_bn_permanent_village' => $v['BGRAM'],
                         'hr_bn_permanent_po' => $v['BPOST'],
                         'hr_bn_present_road' => $v['ROAD_NO'],
@@ -1677,40 +1680,40 @@ class TestController extends Controller
 
         return 'dd';
     }
-    
-    
+
+
     public function isHoliday($associateId, $date){
-        $ndate = Carbon::parse($date)->addDay()->toDateString(); 
+        $ndate = Carbon::parse($date)->addDay()->toDateString();
         $dt = DB::table('holiday_roaster')
           ->where('date', $ndate)
           ->where('as_id', $associateId)
           ->whereIn('remarks', ['Holiday', 'OT'])
           ->first();
-          
+
         if($dt){
             return $this->isHoliday($associateId, $ndate);
         }else{
             return $date;
         }
     }
-    
+
     public function isGlobalHoliday($unit, $date){
-        $ndate = Carbon::parse($date)->addDay()->toDateString(); 
+        $ndate = Carbon::parse($date)->addDay()->toDateString();
         $dt = DB::table('hr_yearly_holiday_planner')
           ->where('hr_yhp_dates_of_holidays', $ndate)
           ->where('hr_yhp_unit', $unit)
           ->whereIn('hr_yhp_open_status', [0,2])
           ->first();
-          
+
         if($dt){
             return $this->isGlobalHoliday($unit, $ndate);
         }else{
             return $date;
         }
     }
-    
-    
-    
+
+
+
     public function processBuyerLeftSalary()
     {
         $month = '09'; $table = 'hr_buyer_salary_aql'; $attTable = 'hr_buyer_att_aql';
@@ -1814,17 +1817,17 @@ class TestController extends Controller
             $attBonus = 0;
             $salary_date = $v->present + $v->holiday + $v->leave + $v->absent;
             $stamp = $v->stamp;
-            
+
 
             $perDayBasic = round(($v->basic / 30),2);
             $perDayGross = round(($v->gross /  $dayCount),2);
             $getAbsentDeduct = (int)($v->absent * $perDayBasic);
 
-            
-            
+
+
             // get salary payable calculation
             $salaryPayable = round((($perDayGross*$salary_date) - ($getAbsentDeduct + $deductCost + $stamp)), 2);
-            
+
             $partialAmount = $v->partial_amount;
             $totalPayable = ceil((float)($salaryPayable + $ot   + $v->production_bonus + $lvadjust - $partialAmount));
             $at['partial_amount'] = $partialAmount;
@@ -1882,13 +1885,13 @@ class TestController extends Controller
             }
 
 
-            
-            
+
+
         }
 
 
         $inv = DB::table($table)
-        
+
             ->whereNotIn('as_id', $as_id)
             ->whereIn('emp_status', [2,5])
             ->where('month', $month)
@@ -1897,13 +1900,13 @@ class TestController extends Controller
 
         return $inv;
     }
-    
+
     public function addRocket(){
-        
-            
-        
-        $data = [];     
-        
+
+
+
+        $data = [];
+
         $emp = DB::table('hr_as_basic_info as b')
                 ->select('b.as_id','b.associate_id','ben.ben_current_salary','b.as_oracle_code')
                 ->leftJoin('hr_benefits as ben','b.associate_id','ben.ben_as_id')
@@ -1914,7 +1917,7 @@ class TestController extends Controller
         foreach($data as $key => $d){
             //$key = isset($emp[$key])?$key:'A'.$key;
             if(isset($emp[$key])){
-                
+
             DB::table('hr_benefits')
                 ->where('ben_as_id', $key)
                 ->update([
@@ -1923,7 +1926,7 @@ class TestController extends Controller
                     'bank_name' => 'rocket',
                     'bank_no' => $d['Account']
                   ]);
-                  
+
            $queue = (new ProcessUnitWiseSalary('hr_attendance_mbm', '05', 2021, $emp[$key]->as_id, 31))
                             ->onQueue('salarygenerate')
                             ->delay(Carbon::now()->addSeconds(2));
@@ -1934,7 +1937,7 @@ class TestController extends Controller
         }
         return (new FastExcel(collect($dp)))->download('Rocket.xlsx');
     }
-    
+
     public function addSalary()
     {
         $emp = DB::table('hr_as_basic_info')
@@ -1961,7 +1964,7 @@ class TestController extends Controller
                 $up['ben_basic'] = ceil(($val['salary']-1850)/1.5);
                 $up['ben_house_rent'] = $val['salary'] -1850 - $up['ben_basic'];
 
-                // bank 
+                // bank
               /*  if($val['dbbl'] != '#N/A'){
                     $up['ben_bank_amount'] = $val['bank'];
                     $up['ben_cash_amount'] = $val['salary'] - $val['bank'] ;
@@ -1996,13 +1999,13 @@ class TestController extends Controller
                 }
             }
         }
-        
+
         DB::table('hr_benefits')->insert($ins);
     }
 
 
 
-    
+
     public function gross2pay()
     {
 
@@ -2011,7 +2014,7 @@ class TestController extends Controller
         $year  = date('Y', strtotime($date));
         $gr = 2;
         $day_count = cal_days_in_month(CAL_GREGORIAN,$month,$year);
-        
+
         $ex = DB::table('hr_salary_adjust_details as d')
                     ->select(DB::raw('concat(m.associate_id,d.date) as d'), 'd.amount')
                     ->leftJoin('hr_salary_adjust_master as m', 'm.id','d.salary_adjust_master_id')
@@ -2019,11 +2022,11 @@ class TestController extends Controller
                     ->where('d.type', 2)
                     ->get()
                     ->pluck('amount','d');
-        
-        
+
+
         $data = DB::table('hr_attendance_mbm as a')
                  ->select(
-                    'b.as_id','b.associate_id','b.as_unit_id', 
+                    'b.as_id','b.associate_id','b.as_unit_id',
                     DB::raw('ben.ben_current_salary/'.$day_count.' as gs')
                 )
                  ->leftJoin('hr_as_basic_info as b', 'b.as_id', 'a.as_id')
@@ -2040,16 +2043,16 @@ class TestController extends Controller
                  ->where('a.in_date', $date)
                  //->where('h.date', $date)
                  ->get();
-                 
-                 
+
+
         //return $data;
-        //return count($data); 
+        //return count($data);
         $chk = [];
         foreach($data as $d){
             $tableName = get_att_table($d->as_unit_id);
-            
+
             $chk[] =  $d->associate_id.$date;
-            
+
             $master = SalaryAdjustMaster::firstOrNew([
                 'associate_id' => $d->associate_id,
                 'month' => $month,
@@ -2066,19 +2069,19 @@ class TestController extends Controller
                 [
                     'amount' => number_format((float)$gor, 2, '.', ''),
                     'comment' => ''
-                ]   
+                ]
             );
-            
+
             $queue = (new ProcessUnitWiseSalary($tableName, $month, $year, $d->as_id, $day_count))
                 ->onQueue('salarygenerate')
                 ->delay(Carbon::now()->addSeconds(2));
                 dispatch($queue);
         }
-        
+
         return $chk;
-        
+
     }
-    
+
     public function giveRoaster()
     {
         $data = [];
@@ -2100,21 +2103,21 @@ class TestController extends Controller
         return $emp;
 
     }
-    
+
     public function makeAllDayHoliday()
     {
         return [];
         $first_day = '2021-07-31';
         $last_day  = '2021-07-31';
-        
+
         $month = date('m', strtotime($first_day));
-        
+
         /*$emp = DB::table('hr_as_basic_info as b')
                 ->where('b.as_unit_id', 8)
                 ->where('as_shift_id','!=','Night')
                 ->where('as_status', 1)
                 ->get();*/
-                
+
         $emp = [];
         $emp =  DB::table('hr_as_basic_info as b')
                 ->where('b.as_unit_id', 8)
@@ -2122,7 +2125,7 @@ class TestController extends Controller
                 ->where('as_status', 1)
                 ->pluck('associate_id')->toArray();
                 return $emp;
-                
+
         $exists = DB::table('holiday_roaster')
             ->select(
                 DB::raw("CONCAT(date,as_id) AS pp"),
@@ -2132,15 +2135,15 @@ class TestController extends Controller
             ->where('year', date('Y'))
             ->get()
             ->keyBy('pp');
-        
-        
-            
-        
+
+
+
+
         $dates = [];
         $date = $first_day;
         while($date <= $last_day){
             $dates[] = $date;
-            
+
             $ins = [];
             foreach ($emp as $k1 => $h) {
                 if(!isset($exists[$date.$h])){
@@ -2154,25 +2157,25 @@ class TestController extends Controller
                         'comment' => 'Special Leave',
                         'status' => 1
                     );
-                    
+
                     DB::table('hr_absent')->where('associate_id',$h)->where('date', $date)->delete();
                 }
-                   
+
             }
             //return $ins;
             DB::table('holiday_roaster')->insertOrIgnore($ins);
-            
+
             $date = \Carbon\Carbon::parse($date)->addDay()->toDateString();
         }
-        
+
         return count($ins);
-        
+
     }
-    
-    
-    
+
+
+
     public function rfidpx(){
-        
+
             $data = [];
             $errors = [];
             foreach($data as $k => $v){
@@ -2181,15 +2184,15 @@ class TestController extends Controller
                     ->where('as_unit_id', 8)
                     ->where('as_oracle_sl', $k)
                     ->update(['as_rfid_code' =>  $v['rf']]);
-                    
+
                 }catch (\Exception $e) {
                   $errors[] = $v['rf'].$e->getMessage();
-        
+
               }
             }
-            
+
             return $errors;
-    
+
 }
 
     public function setIncrementMonth()
@@ -2227,7 +2230,7 @@ class TestController extends Controller
 
         return count($d);
     }
-    
+
     public function updateDept()
     {
         $data = [];
@@ -2251,7 +2254,7 @@ class TestController extends Controller
 
         return 'done';
     }
-    
+
     public function checkDuplicate()
     {
         $p = [];
@@ -2263,13 +2266,13 @@ class TestController extends Controller
             ->where('h.remarks', 'Holiday')
             ->whereIn('b.as_unit_id',[1,4,5])
             ->get();
-            
+
         foreach($dt as $key => $d){
             /*$a = DB::table('hr_attendance_mbm')
                 ->where('in_date', $d->date)
                 ->where('as_id', $d->as_id)
                 ->first();*/
-                
+
             $a = DB::table('hr_absent')
                 ->where('date',$d->date)
                 ->where('associate_id', $d->associate_id)
@@ -2278,12 +2281,12 @@ class TestController extends Controller
                 $p[] = $a ;
             }
         }
-            
+
         return $p;
-            
-            
+
+
     }
-    
+
     public function removefriday()
     {
         $dt = '2021-03-26';
@@ -2297,7 +2300,7 @@ class TestController extends Controller
                 ->whereIn('as_id',$data)
                 ->delete();
     }
-    
+
     public function findFriday()
     {
         $dt = '2021-03-26';
@@ -2328,7 +2331,7 @@ class TestController extends Controller
         foreach ($att as $key => $value) {
             $this->extractSpecialOT($dt, $value->raw_data, $data[$value->as_id], $shift);
         }
-        
+
         return 'done';
 
     }
@@ -2348,7 +2351,7 @@ class TestController extends Controller
         $out_time_begin = $in_time_end->copy()->addSecond();
         $out_time_end   = $out_time->copy()->addHours(4);
 
-       
+
 
         if($time > $in_time_begin && $time < $out_time_end ){
 
@@ -2417,7 +2420,7 @@ class TestController extends Controller
         if($minutes > 0.16667 && $minutes <= 0.75) $minutes = $minutes;
         else if($minutes >= 0.75) $minutes = 1;
         else $minutes = 0;
-        
+
         if($minutes > 0 && $minutes != 1){
             $min = (int)round($minutes*60);
             $minOT = min_to_ot();
@@ -2429,7 +2432,7 @@ class TestController extends Controller
 
         return  $overtimes;
     }
-    
+
     public function floorUpdate()
     {
         $data = [];
@@ -2440,7 +2443,7 @@ class TestController extends Controller
                 ->update(['as_floor_id' => $v['fl']]);
         }
     }
-    
+
     public function reflectArear()
     {
         return '';
@@ -2451,9 +2454,9 @@ class TestController extends Controller
             ->where('i.effective_date', '>', '2020-12-31')
             ->where('i.effective_date', '<', '2021-04-01')
             ->get();
-            
+
         $k = [];
-        
+
         foreach($data as $key => $d){
             $arearMonths = 4 - date('n', strtotime($d->effective_date));
 
@@ -2466,7 +2469,7 @@ class TestController extends Controller
                     'year' => date('Y')
                 ]);
                 $master->save();
-    
+
                 $detail = new SalaryAdjustDetails();
                 $detail->salary_adjust_master_id = $master->id;
                 $detail->date                    = '2021-04-26';
@@ -2479,11 +2482,12 @@ class TestController extends Controller
                             ->onQueue('salarygenerate')
                             ->delay(Carbon::now()->addSeconds(2));
                             dispatch($queue);
-            
-            
+
+
         }
         return $k;
 
     }
+
 
 }

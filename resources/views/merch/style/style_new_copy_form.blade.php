@@ -383,7 +383,7 @@
                                             <label> Techpack Upload </label>
                                             <div class="row">
                                                 <div class="col-6">
-                                                    <tdwidth="50%"><a href="{{ asset($style->techpack) }}"
+                                                    <td width="50%"><a href="{{ asset($style->techpack) }}"
                                                             target="blank" class="btn btn-lg btn-primary"><i
                                                                 class="las la-eye"></i></a>
                                                         </td>
@@ -1697,15 +1697,15 @@ function readURL(input,image_load_id) {
 
     }
 
-    $('#form-action').on('submit', function(e){
+    // $('#form-action').on('submit', function(e){
 
-        var sizeGroup = $('input[name="prdsz_id[]"]').val();
-        if(sizeGroup === undefined){
-            $.notify('Please Select Size Group', 'error');
-            return false;
-        }
-        return true;
-    });
+    //     var sizeGroup = $('input[name="prdsz_id[]"]').val();
+    //     if(sizeGroup === undefined){
+    //         $.notify('Please Select Size Group', 'error');
+    //         return false;
+    //     }
+    //     return true;
+    // });
 </script>
 
 @endpush

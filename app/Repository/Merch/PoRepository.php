@@ -7,7 +7,7 @@ use App\Models\Merch\Country;
 use App\Models\Merch\MaterialColor;
 use App\Models\Merch\MrPoBomOtherCosting;
 use App\Models\Merch\MrPoOperationNCost;
-use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\PoBOM;
@@ -29,7 +29,7 @@ class PoRepository implements PoInterface
 
     public function poAutoInsert($params, $otherInfo)
     {
-        
+
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -44,12 +44,13 @@ class PoRepository implements PoInterface
             // Order BOM other costing
             // $orderOtherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($orderId);
             $orderOtherCosting = $otherInfo['orderOtherCosting'];
-            
+
             // PO create
             $params['summery']['mr_order_entry_order_id'] = $orderId;
             $params['summery']['country_fob'] = $orderOtherCosting->agent_fob;
             $params['summery']['po_qty'] = 0;
             $poId = PurchaseOrder::create($params['summery'])->po_id;
+
             // purchase file
             if(isset($params['input']['files']) && count($params['input']['files']) > 0){
                 foreach ($params['input']['files'] as $key => $value) {
@@ -61,14 +62,15 @@ class PoRepository implements PoInterface
                         ]);
                 }
             }
+
             // mr_po_size_qty create & check
             $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
-            
+
             $sizeData = [];
             $totalPoQty = 0;
             $sizeIssue = [];
             foreach ($params['value'] as $key => $value) {
-                
+
                 $sizeId = $getSize[$key]??'';
                 $value = (float) str_replace(',', '', $value);
                 if($sizeId != '' && $value > 0){
@@ -77,7 +79,7 @@ class PoRepository implements PoInterface
                         'mr_product_size_id' => $sizeId,
                         'qty' => $value
                     ];
-                    
+
                     $totalPoQty += $value;
                 }else{
                     $sizeIssue[] = $key.'-'.$value.' Not Store, because this '.$key.' not found in ERP library!';
@@ -87,10 +89,10 @@ class PoRepository implements PoInterface
 
                 }
             }
-            
+
             if(count($sizeData) > 0){
                 $chunk = collect($sizeData)->chunk(15);
-                foreach ($chunk as $key => $n) {        
+                foreach ($chunk as $key => $n) {
                     DB::table('mr_po_size_qty')->insertOrIgnore(collect($n)->toArray());
                 }
             }
@@ -99,7 +101,7 @@ class PoRepository implements PoInterface
             PurchaseOrder::where('po_id', $poId)->update(['po_qty'=>$totalPoQty]);
 
             // Order BOM & Costing info
-            // $getOrderBOMCosting = OrderBOM::getOrderWiseItem($orderId, 'all')->toArray();
+            // $getOrderBOMCosting = OrderBomCostingBooking::getOrderWiseItem($orderId, 'all')->toArray();
             $getOrderBOMCosting = $otherInfo['getOrderBOMCosting'];
 
             // PO BOM create
@@ -171,8 +173,5 @@ class PoRepository implements PoInterface
         }
         return $id;
     }
-
-    
-
 
 }

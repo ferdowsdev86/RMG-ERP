@@ -2,10 +2,12 @@
 
 namespace App\Models\Merch;
 
-use App\Models\Merch\Style;
-use App\Models\Merch\StyleImage;
-use Illuminate\Database\Eloquent\Model;
 use DB;
+use App\Models\Merch\Style;
+use App\Models\ApprovalProcess;
+use App\Models\Merch\StyleImage;
+use App\Models\Merch\MrCommonApproval;
+use Illuminate\Database\Eloquent\Model;
 
 class Style extends Model
 {
@@ -15,6 +17,8 @@ class Style extends Model
     //
     //         "stl_no" => "required|max:30|unique:mr_style,mr_buyer_b_id,prd_type_id,mr_season_se_id",
     //      ];
+
+    protected static $process = ['module'=>'Merchandising', 'name'=>'Style Costing Approval'];
 
     public static function checkStyleNoTextWise($stl_no)
     {
@@ -68,5 +72,16 @@ class Style extends Model
         ->get();
 
         return $getSeason;
+    }
+    public static function getProcess()
+    {
+        $module = Style::$process;
+        return ApprovalProcess::getApprovalProcessByNameModule($module);
+
+    }
+
+    public function process()
+    {
+        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'stl_id');
     }
 }

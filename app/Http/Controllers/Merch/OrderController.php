@@ -6,10 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Merch\BomCosting;
 use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\OperationCost;
-use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\OrderOperationNCost;
+use App\Models\Merch\StyleSizeGroup;
 use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\Reservation;
 use App\Models\Merch\Style;
@@ -95,6 +96,7 @@ class OrderController extends Controller
         $input = $request->all();
         //    dd($input);
         $data['type'] = 'error';
+        $data['stl_size_group'] = '';
 
         $input['created_by'] = auth()->user()->id;
         if (!isset($input['hr_unit_id'])) {
@@ -144,6 +146,14 @@ class OrderController extends Controller
                 DB::rollback();
                 $data['message'] = "Style Not Found!";
                 return response()->json($data);
+            } else {
+                $styleSizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise($input['mr_style_stl_id']);
+                if ($styleSizeGroup->isEmpty()) {
+                    DB::rollback();
+                    $data['stl_size_group'] = 'not found';
+                    $data['message'] = "Size Group Not Found!";
+                    return response()->json($data);
+                }
             }
             // check order qty > reservation qty
             if ($input['order_qty'] > $input['res_quantity']) {
@@ -181,7 +191,7 @@ class OrderController extends Controller
                 unset($bomNCosting['id']);
                 return $bomNCosting;
             });
-            OrderBOM::insert($orderBOMCosting->toArray());
+            OrderBomCostingBooking::insert($orderBOMCosting->toArray());
             // style Special operation
             $getStlSP = OperationCost::getStyleIdWiseSpOperationInfo($input['mr_style_stl_id'], 2)->toArray();
 
@@ -216,6 +226,7 @@ class OrderController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             $bug = $e->getMessage();
+            $data['type'] = 'error';
             $data['message'] = $bug;
             return response()->json($data);
         }
@@ -229,9 +240,89 @@ class OrderController extends Controller
      */
     public function show($id)
     {
-        $order = OrderEntry::orderInfoWithStyle($id);
-        $pagesize = '';
-        return view('merch.order.show', compact('order', 'pagesize'));
+        try {
+            $order = OrderEntry::orderInfoWithStyle($id);
+            $pagesize = '';
+
+
+            // bom and costing information;
+            $poBomNCosting = DB::table("mr_order_bom_costing_booking")
+                ->where('order_id', $id)
+                ->get();
+            $materialCategory = collect(item_category_by_id());
+            $catItem = collect(item_by_id());
+            $supplier = collect(supplier_by_id());
+            $article = collect(article_by_id());
+            $materialColor = collect(material_color_by_id());
+
+            if ($poBomNCosting != null) {
+                $poBomNCosting = $poBomNCosting->map(function ($item) use ($materialCategory, $catItem, $supplier, $article, $materialColor) {
+                    $q = collect($item)->toArray();
+                    $q['mcat_id'] = $materialCategory[$q['mr_material_category_mcat_id']]->mcat_id ?? '0';
+                    $q['mcat_name'] = $materialCategory[$q['mr_material_category_mcat_id']]->mcat_name ?? '';
+
+                    $q['item_name'] = $catItem[$q['mr_cat_item_id']]->item_name ?? '';
+                    $q['item_code'] = $catItem[$q['mr_cat_item_id']]->item_code ?? '';
+                    $q['dependent_on'] = $catItem[$q['mr_cat_item_id']]->dependent_on ?? '';
+                    $q['mr_material_sub_cat_id'] = $catItem[$q['mr_cat_item_id']]->mr_material_sub_cat_id ?? '';
+                    $q['description'] = $catItem[$q['mr_cat_item_id']]->description ?? '';
+                    $q['tab_index'] = $catItem[$q['mr_cat_item_id']]->tab_index ?? '';
+
+                    $q['sup_id'] = $supplier[$q['mr_supplier_sup_id']]->sup_id ?? '';
+                    $q['cnt_id'] = $supplier[$q['mr_supplier_sup_id']]->cnt_id ?? '';
+                    $q['sup_name'] = $supplier[$q['mr_supplier_sup_id']]->sup_name ?? '';
+                    $q['sup_address'] = $supplier[$q['mr_supplier_sup_id']]->sup_address ?? '';
+                    $q['sup_type'] = $supplier[$q['mr_supplier_sup_id']]->sup_type ?? '';
+                    $q['status'] = $supplier[$q['mr_supplier_sup_id']]->status ?? '';
+                    $q['unit_id'] = $supplier[$q['mr_supplier_sup_id']]->unit_id ?? '';
+
+                    $q['art_name'] = $article[$q['mr_article_id']]->art_name ?? '';
+                    $q['composition'] = $article[$q['mr_article_id']]->composition ?? '';
+                    $q['construction'] = $article[$q['mr_article_id']]->construction ?? '';
+
+                    $q['clr_name'] = $materialColor[$q['clr_id']]->clr_name ?? '';
+                    $q['clr_code'] = $materialColor[$q['clr_id']]->clr_code ?? '';
+                    $q['clr_description'] = $materialColor[$q['clr_id']]->clr_description ?? '';
+
+
+
+
+
+                    return $q;
+                });
+            }
+
+
+            $poCatMcatFabs = $poBomNCosting->where('mr_material_category_mcat_id', 1);
+            $poCatMcatSwings = $poBomNCosting->where('mr_material_category_mcat_id', 2);
+            $poCatMcatFinishing = $poBomNCosting->where('mr_material_category_mcat_id', 3);
+
+            $special_operations = DB::table("mr_order_operation_n_cost AS oc")
+                ->leftJoin("mr_operation AS o", "oc.mr_operation_opr_id", "=", "o.opr_id")
+                ->where("oc.mr_order_entry_order_id", $id)
+                ->where("oc.opr_type", 2)
+                ->get();
+
+            $other_cost =  DB::table("mr_order_bom_other_costing")
+                ->where('mr_order_entry_order_id', $id)
+                ->first();
+
+            return view('merch.order.show', compact(
+                'order',
+                'pagesize',
+
+                'poCatMcatFabs',
+                'poCatMcatSwings',
+                'poCatMcatFinishing',
+                'special_operations',
+                'other_cost'
+            ));
+        } catch (\Exception $e) {
+
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return 'error';
+        }
     }
 
     /**
@@ -379,11 +470,13 @@ class OrderController extends Controller
                             <i class=\"las ace-icon fa fa-pencil icon-color-edit \"></i>
                             </center>
                             </a>";
-                $return .= "<a class=\"dropdown-item btn btn-sm  text-white\" data-toggle=\"tooltip\" title=\"Order Copy\" href='order_copy_search?order_no=$data->order_id'>
+                if (auth()->user()->hasRole('Super Admin')) {
+                    $return .= "<a class=\"dropdown-item btn btn-sm  text-white\" data-toggle=\"tooltip\" title=\"Order Copy\" href='order_copy_search?order_no=$data->order_id'>
                     <center>
                     <i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i>
                     </center>
                       </a>";
+                }
 
                 $bomStatus = ($data->bom_status == 1) ? 'Edit Order BOM' : 'Create Order BOM';
                 $bomClass = ($data->bom_status == 1) ? 'btn-primary' : 'btn-warning';
@@ -417,6 +510,13 @@ class OrderController extends Controller
                               <i class=\"las la-shopping-cart icon-color-orderTOpo\"></i>
                               </center>
                               </a>";
+                }
+                if (auth()->user()->hasRole('Super Admin')) {
+                    $return .= "<a data-orderid='" . $data->order_id . "' data-type='Order View' class=\"add-new dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"Order View\">
+                    <center>
+                    <i class=\"las la-eye icon-action\"></i>
+                    </center>
+                    </a>";
                 }
                 $return .= "</div>";
                 $return .= "</div> </center>";
@@ -514,6 +614,13 @@ class OrderController extends Controller
                 DB::rollback();
                 $data['message'] = "Style Not Found!";
                 return response()->json($data);
+            } else {
+                $styleSizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise($input['mr_style_stl_id']);
+                if ($styleSizeGroup->isEmpty()) {
+                    DB::rollback();
+                    $data['message'] = "Size Group Not Found!";
+                    return response()->json($data);
+                }
             }
             // check order qty > reservation qty
             if ($input['order_qty'] > $input['res_quantity']) {
@@ -540,7 +647,7 @@ class OrderController extends Controller
             $orderId = OrderEntry::create($input)->order_id;
 
             // Data copy from Order Bom
-            $orderBom = OrderBOM::getOrderBomOrderIdWiseSelectItemIdName($request->order_no);
+            $orderBom = OrderBomCostingBooking::getOrderBomOrderIdWiseSelectItemIdName($request->order_no);
 
             // Order BOM create
             $orderBOMCosting = collect($orderBom)->map(function ($q) use ($orderId) {
@@ -552,7 +659,7 @@ class OrderController extends Controller
             });
 
             //order Bom store
-            OrderBOM::insert($orderBOMCosting->toArray());
+            OrderBomCostingBooking::insert($orderBOMCosting->toArray());
 
             // data copy from order operation and cost
             $orderOperationNCost = OrderOperationNCost::getOrderIdWiseOperationNCost($request->order_no)->toArray();
@@ -593,4 +700,23 @@ class OrderController extends Controller
             return response()->json($data);
         }
     }
+
+    public function sizeGroupAdd(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            DB::table('mr_stl_size_group')->insert(['mr_product_size_group_id' => $request->mr_product_size_group_id, 'mr_style_stl_id' => $request->mr_style_stl_id]);
+
+            $data['message'] = "Size Group add Successfully.";
+            $data['type'] = 'success';
+            DB::commit();
+            return response()->json($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $bug = $e->getMessage();
+            $data['message'] = $bug;
+            return response()->json($data);
+        }
+    }
+
 }

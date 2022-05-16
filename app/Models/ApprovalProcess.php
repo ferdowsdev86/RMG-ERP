@@ -2,11 +2,12 @@
 
 namespace App\Models;
 
-use App\Models\ApprovalProcessDetails;
 use DB;
+use App\Models\Merch\Style;
+use App\Models\ApprovalProcessDetails;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ApprovalProcess extends Model
 {
@@ -40,5 +41,10 @@ class ApprovalProcess extends Model
         where('name', $value['name'])
         ->where('module', $value['module'])
         ->first();
+    }
+
+    public function subject()
+    {
+        return $this->morphTo();
     }
 }

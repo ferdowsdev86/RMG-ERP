@@ -15,7 +15,7 @@ use App\Models\Merch\Reservation;
 use App\Models\Merch\PoInseamSize;
 use App\Models\Merch\PoSubStyle;
 use App\Models\Merch\Country;
-use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderOperationNCost;
 use App\Http\Controllers\Merch\ShortCodeLib as ShortCodeLib;
@@ -27,7 +27,7 @@ class NewReportController extends Controller
 {
 
   public function styleDetailsFinal(Request $request){
-   
+
         $b_permissions =  auth()->user()->buyer_permissions();
         $buyerList        = DB::table('mr_buyer as b')
         ->whereIn('b.b_id', $b_permissions)
@@ -42,13 +42,13 @@ class NewReportController extends Controller
         $getGermentType = garment_type_by_id();
 
         $styleDetails = DB::table('mr_style AS b')
-    
+
             ->select([
                 DB::raw("GROUP_CONCAT( distinct (o.opr_name) order by oc.mr_operation_opr_id asc SEPARATOR ', ') AS operation "),
                 DB::raw("GROUP_CONCAT(distinct (m.spmachine_name) SEPARATOR ', ') AS spmachine_name"),
                 DB::raw("GROUP_CONCAT(distinct (st.sample_name)) AS sample"),
-                
-                
+
+
                 'b.stl_id',
                 'b.mr_buyer_b_id',
                 'b.stl_no',
@@ -62,8 +62,8 @@ class NewReportController extends Controller
                 'b.stl_smv',
                 'b.stl_img_link',
                 'b.stl_year'
-                
- 
+
+
             ])
             ->leftJoin('mr_style_operation_n_cost AS oc', 'oc.mr_style_stl_id','=',  'b.stl_id')
             ->leftJoin('mr_operation AS o', 'o.opr_id', '=',  'oc.mr_operation_opr_id')
@@ -71,7 +71,7 @@ class NewReportController extends Controller
             ->leftJoin('mr_special_machine AS m', 'm.spmachine_id', '=',  'sm.spmachine_id')
             ->leftJoin('mr_stl_sample AS ss', 'ss.stl_id','=',  'b.stl_id')
             ->leftJoin('mr_sample_type AS st', 'st.sample_id', '=',  'ss.sample_id')
-            
+
             ->where(function ($query) use ($request) {
                 if($request->gender != null){
                     $query->where('b.gender', $request->gender);
@@ -85,26 +85,26 @@ class NewReportController extends Controller
                 if($request->productType != ""){
                   $query->where('b.prd_type_id', '=', $request->productType);
                   }
-              
-          })    
+
+          })
             ->orderBy('b.stl_id', 'desc')
-            
-            ->groupBy('oc.mr_style_stl_id') 
+
+            ->groupBy('oc.mr_style_stl_id')
             ->get();
 
-           
+
             $stlIds = collect($styleDetails)->pluck('stl_id');
 
-            
-           
+
+
 
             //dd($styleDetails);
-        
+
 
         return view('merch.report.style_details_final', compact('buyerList','seasonList','productTypeList','styleDetails','getBuyer','getSeason','getBrand','getProductType','getGermentType'));
   }
 
-	
+
 
    # show list
   public function styleDetails()
@@ -115,7 +115,7 @@ class NewReportController extends Controller
     ->pluck('b.b_name', 'b.b_id')
     ->toArray();
     //$buyerList  = Buyer::pluck('b_name', 'b_id');
-   
+
     $productTypeList  = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
     $seasonList = Season::pluck('se_name','se_id');
     return view("merch.report.style_details", compact(
@@ -134,21 +134,21 @@ class NewReportController extends Controller
     $getBrand = brand_by_id();
     $getProductType = product_type_by_id();
     $getGermentType = garment_type_by_id();
-    
-    
+
+
 
     // $data = Style::getStyleInfo(["stl_id","gmt_id","gender", "stl_description", "stl_type", "prd_type_id", "stl_img_link", "mr_buyer_b_id", "mr_brand_br_id", "prd_type_id", "stl_no", "stl_product_name", "stl_smv", "mr_season_se_id", 'stl_year', 'bom_status', 'costing_status']);
-    
+
 
 
     $data = DB::table('mr_style AS b')
-    
+
             ->select([
                 DB::raw("GROUP_CONCAT( distinct (o.opr_name) order by oc.mr_operation_opr_id asc) AS operation "),
                 DB::raw("GROUP_CONCAT(distinct (m.spmachine_name) ) AS spmachine_name"),
                 DB::raw("GROUP_CONCAT(distinct (st.sample_name)) AS sample"),
-                
-                
+
+
                 'b.stl_id',
                 'b.mr_buyer_b_id',
                 'b.stl_no',
@@ -162,8 +162,8 @@ class NewReportController extends Controller
                 'b.stl_smv',
                 'b.stl_img_link',
                 'b.stl_year'
-                
- 
+
+
             ])
             ->leftJoin('mr_style_operation_n_cost AS oc', 'oc.mr_style_stl_id','=',  'b.stl_id')
             ->leftJoin('mr_operation AS o', 'o.opr_id', '=',  'oc.mr_operation_opr_id')
@@ -171,7 +171,7 @@ class NewReportController extends Controller
             ->leftJoin('mr_special_machine AS m', 'm.spmachine_id', '=',  'sm.spmachine_id')
             ->leftJoin('mr_stl_sample AS ss', 'ss.stl_id','=',  'b.stl_id')
             ->leftJoin('mr_sample_type AS st', 'st.sample_id', '=',  'ss.sample_id')
-            
+
             ->where(function ($query) use ($request) {
                 if($request->gender != null){
                     $query->where('b.gender', $request->gender);
@@ -185,18 +185,18 @@ class NewReportController extends Controller
                 if($request->productType != ""){
                   $query->where('b.prd_type_id', '=', $request->productType);
                   }
-              
-          })    
+
+          })
             ->orderBy('b.stl_id', 'desc')
-            
-            ->groupBy('oc.mr_style_stl_id') 
+
+            ->groupBy('oc.mr_style_stl_id')
             ->get();
 
-           
+
             $stlIds = collect($data)->pluck('stl_id');
 
-    
-    
+
+
     return DataTables::of($data)
         ->addIndexColumn()
         ->editColumn('stl_img_link', function ($data) {
@@ -204,7 +204,7 @@ class NewReportController extends Controller
           return '<img src="'.asset($imageUrl).'" width="30" height="40">';
         })
 
-        
+
         ->editColumn('b_name', function ($data) use ($getBuyer) {
             return $getBuyer[$data->mr_buyer_b_id]->b_name??'';
         })
@@ -221,13 +221,13 @@ class NewReportController extends Controller
             return $getSeason[$data->mr_season_se_id]->se_name.'-'.date('y', strtotime($data->stl_year))??'';
         })
       //   ->addColumn('special_machine', function($special_machine) {
-          
+
       //       return $special_machine;
-          
+
       // })
-        
-        
-        
+
+
+
         ->rawColumns(['stl_img_link','se_name','b_name','stl_no','spmachine_name'])
         ->make(true);
   }
@@ -247,7 +247,7 @@ class NewReportController extends Controller
         ->whereIn('mr_order_entry_order_id', $orderIds)
         ->pluck('agent_fob', 'mr_order_entry_order_id');
 //dd($orederDetails);
-        
+
     return view('merch.report.order_details',compact(
       "getBuyer",
       "getUnit",
@@ -490,6 +490,6 @@ private function formateOrder($orders,$buyerList,$unitList,$team){
 }
 
  /*  ############################ */
- 
-   
+
+
 }

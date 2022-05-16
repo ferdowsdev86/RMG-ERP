@@ -1,35 +1,37 @@
 <?php
-use App\Models\District;
-use App\Models\Employee;
-use App\Models\Hr\Area;
-use App\Models\Hr\Assessment;
-use App\Models\Hr\BillType;
-use App\Models\Hr\BonusType;
-use App\Models\Hr\Department;
-use App\Models\Hr\Designation;
-use App\Models\Hr\EarnLeaveProcess;
-use App\Models\Hr\EarnedLeave;
-use App\Models\Hr\EmpType;
-use App\Models\Hr\Floor;
-use App\Models\Hr\HrAllGivenBenefits;
-use App\Models\Hr\HrMonthlySalary;
-use App\Models\Hr\Leave;
-use App\Models\Hr\LeaveApproval;
-use App\Models\Hr\Line;
-use App\Models\Hr\Location;
-use App\Models\Hr\MaternityLeave;
-use App\Models\Hr\SalaryAudit;
-use App\Models\Hr\Section;
-use App\Models\Hr\Shift;
-use App\Models\Hr\Subsection;
-use App\Models\Hr\Unit;
-use App\Models\Hr\WorkerRecruitment;
-use App\Models\Upazilla;
-use App\Models\UserLog;
 use App\User;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Cache;
+use App\Models\Hr\Area;
+use App\Models\Hr\Line;
+use App\Models\Hr\Unit;
+use App\Models\UserLog;
+use App\Models\District;
+use App\Models\Employee;
+use App\Models\Hr\Floor;
+use App\Models\Hr\Leave;
+use App\Models\Hr\Shift;
+use App\Models\Upazilla;
+use App\Models\Hr\EmpType;
+use App\Models\Hr\Section;
+use App\Models\Hr\BillType;
+use App\Models\Hr\Location;
+use App\Models\Merch\Style;
+use App\Models\Hr\BonusType;
+use App\Models\Hr\Assessment;
+use App\Models\Hr\Department;
+use App\Models\Hr\Subsection;
+use App\Models\Hr\Designation;
+use App\Models\Hr\EarnedLeave;
+use App\Models\Hr\SalaryAudit;
+use App\Models\Hr\LeaveApproval;
+use App\Models\Hr\MaternityLeave;
+use App\Models\Hr\HrMonthlySalary;
 use Illuminate\Support\Facades\DB;
+use App\Models\Hr\EarnLeaveProcess;
+use App\Models\Hr\WorkerRecruitment;
+use App\Models\Hr\HrAllGivenBenefits;
+use Illuminate\Support\Facades\Cache;
+use App\Models\Merch\MrCommonApproval;
 
 
 if(!function_exists('check_permission')){
@@ -982,7 +984,7 @@ if(!function_exists('designation_by_id')){
     function designation_by_id()
     {
        return  Cache::remember('designation', 10000000, function () {
-            $designation = Designation::select('hr_designation.hr_designation_id', 'hr_designation.hr_designation_emp_type', 'hr_designation.hr_designation_name', 'hr_designation.hr_designation_name_bn', 'hr_designation.designation_short_name', 'hr_designation.hr_designation_status', 'hr_designation.grade_id', 'hr_designation.hr_designation_grade', DB::raw('(CASE 
+            $designation = Designation::select('hr_designation.hr_designation_id', 'hr_designation.hr_designation_emp_type', 'hr_designation.hr_designation_name', 'hr_designation.hr_designation_name_bn', 'hr_designation.designation_short_name', 'hr_designation.hr_designation_status', 'hr_designation.grade_id', 'hr_designation.hr_designation_grade', DB::raw('(CASE
                             WHEN g.grade_sequence != "" THEN g.grade_sequence
                             ELSE "0"
                             END) AS grade_sequence'))
@@ -1345,8 +1347,8 @@ if(!function_exists('attendance_table')){
     {
         return [
             '1'=>'hr_attendance_mbm',
-            '2'=>'hr_attendance_ceil', 
-            '3'=>'hr_attendance_aql', 
+            '2'=>'hr_attendance_ceil',
+            '3'=>'hr_attendance_aql',
             '4'=>'hr_attendance_mbm',
             '5'=>'hr_attendance_mbm',
             '8'=>'hr_attendance_cew',
@@ -1385,7 +1387,7 @@ if(!function_exists('maternity_approval_count')){
     {
         // return  Cache::remember('maternity_approval_count', Carbon::now()->addHour(12), function () {
             $queryData = MaternityLeave::with('process')->select('id', 'complete_status')
-                ->where('complete_status', 0)->get();  
+                ->where('complete_status', 0)->get();
             $maternityData = collect($queryData)->map(function($q){
                 if(count($q->process) > 0){
                     foreach($q->process as $pp){
@@ -1421,7 +1423,7 @@ if(!function_exists('recruit_approval_count')){
                 ->where('process_status', 1)
                 ->whereIn('worker_unit_id', auth()->user()->unit_permissions())
                 ->whereIn('location_id', auth()->user()->location_permissions())
-                ->get();  
+                ->get();
             $recruitData = collect($recruitData)->map(function($q){
                 if(count($q->process) > 0){
                     foreach($q->process as $pp){
@@ -1446,7 +1448,7 @@ if(!function_exists('assessment_approval_count')){
             $assessmentData = Assessment::with('process')
                 ->select('id', 'status')
                 ->where('status', 0)
-                ->get();  
+                ->get();
             $assessmentData = collect($assessmentData)->map(function($q){
                 if(count($q->process) > 0){
                     foreach($q->process as $pp){
@@ -1465,12 +1467,12 @@ if(!function_exists('assessment_approval_count')){
 
 if(!function_exists('earnleave_approval_count')){
     function earnleave_approval_count()
-    { 
+    {
         $elData = EarnLeaveProcess::with('process')
             ->select('id', 'status')
             ->whereIn('unit_id', auth()->user()->unit_permissions())
             ->where('status', 0)
-            ->get();  
+            ->get();
         $elData = collect($elData)->map(function($q){
             if(count($q->process) > 0){
                 foreach($q->process as $pp){
@@ -1483,7 +1485,7 @@ if(!function_exists('earnleave_approval_count')){
         });
         $elData = array_filter($elData->toArray());
         return count($elData);
-        
+
     }
 }
 
@@ -1535,3 +1537,33 @@ if(!function_exists('module_name')){
     }
 }
 
+if(!function_exists('style_costing_approval_count')){
+    function style_costing_approval_count()
+    {
+        $getBuyer = buyer_by_id();
+        $queryData = Style::with('process')->whereHas('process')->select('stl_id', 'costing_status','stl_no','mr_buyer_b_id')
+            ->where('costing_status', 1)->get();
+        $styleData = collect($queryData)->map(function($q) use($getBuyer){
+            $q->buyer = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
+            if(count($q->process) > 0){
+                foreach($q->process as $pp){
+                    if(auth()->user()->canany([$pp->permission])){
+                        $process_details = MrCommonApproval::with('process_details','creator','modifier','approver')->find($pp->id);
+                        $q->has_process = $pp;
+                        $q->process_details = $process_details ? $process_details->process_details : null;
+                        $q->sender = $process_details ? $process_details->creator : null;
+                        $q->approver = $process_details ? $process_details->approver : null;
+                        $q->modifier = $process_details ? $process_details->modifier : null;
+                        $q->notification_date = $pp->created_at;
+                        return json_decode(json_encode((object) $q), FALSE);
+                    }
+                }
+            }
+            return null;
+        })->sortByDesc('notification_date')->filter()->all();
+        // dd($styleData);
+        return $styleData;
+
+
+    }
+}

@@ -415,13 +415,13 @@ export default {
 
     methods: {
       filterName(item) {
-            return item.sup_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
+            return item.sup_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
         },
         filterPhone(item) {
-            return item.phone.toLowerCase().includes(this.filterPhoneInput.toLowerCase());
+            return item.phone?.toLowerCase().includes(this.filterPhoneInput.toLowerCase());
         },
         filterType(item) {
-            return item.sup_type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
+            return item.sup_type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
         },
 
         save(){

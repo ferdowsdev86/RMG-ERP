@@ -12,7 +12,7 @@ use App\Models\Merch\CatItemUom;
 use App\Models\Merch\OrdBomGmtColor;
 use App\Models\Merch\OrdBomItemColorMeasurement;
 use App\Models\Merch\OrdBomPlacement;
-use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderDetailsBooking;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\PoBOM;
@@ -65,7 +65,7 @@ class OrderBomController extends Controller
 									->whereIn('mr_excecutive_team_id',$teamid)
 									->leftJoin('hr_as_basic_info as b','mr_excecutive_team_members.member_id','b.as_id')
 									->pluck('associate_id');
-																		 
+
 			$team = array_merge($team_members_associateId->toArray(),$team_lead->toArray());
 		}else{
 		 	$team =[];
@@ -107,7 +107,7 @@ class OrderBomController extends Controller
 			return custom_date_format($data->order_delivery_date);
 		})
 		->addColumn('action', function ($data) {
-			/*$isBom= OrderBOM::where('order_id', $data->order_id)->exists();
+			/*$isBom= OrderBomCostingBooking::where('order_id', $data->order_id)->exists();
 			if($isBom){
 				$action_buttons= "<div class=\"btn-group\">
 				<a href=".url('merch/order/bom/'.$data->order_id)." class=\"btn btn-xs btn-success\" data-toggle=\"tooltip\" title=\"Edit BOM\">
@@ -373,7 +373,7 @@ class OrderBomController extends Controller
 		// dd($order);
 		//roder id
 		$order_id= $request->id;
-		$isBom= OrderBOM::where('order_id', $order_id)->exists();
+		$isBom= OrderBomCostingBooking::where('order_id', $order_id)->exists();
 		$isDBooking= OrderDetailsBooking::where('mr_order_entry_order_id', $order_id)->exists();
 		//style id
 
@@ -385,7 +385,7 @@ class OrderBomController extends Controller
 						->exists();
 		// If BOM exists then show edit option
 		if($isBom){
-			$existItem = OrderBOM::where('order_id',$order_id)
+			$existItem = OrderBomCostingBooking::where('order_id',$order_id)
                         ->pluck('mr_cat_item_id')
                         ->toArray();
 	        //show category select is Modal
@@ -520,7 +520,7 @@ class OrderBomController extends Controller
 	        // $bomCostingArray = $boms->pluck('id')->toArray();
 	        $bomItemsData = $boms->get()->keyBy('mr_cat_item_id');
 		}
-		
+
 		$items = DB::table("mr_cat_item as i")
         ->select('i.*', 'ics.msubcat_name', 'ics.subcat_index')
         ->leftJoin("mr_material_sub_cat AS ics", 'ics.msubcat_id', 'i.mr_material_sub_cat_id')
@@ -969,7 +969,7 @@ class OrderBomController extends Controller
 			  	->leftJoin('mr_style AS stl', 'stl.stl_id', "OE.mr_style_stl_id")
 			  	->first();
 
-  		$orderItems = OrderBOM::getOrderBomOrderIdWiseSelectItemIdName($orderId);
+  		$orderItems = OrderBomCostingBooking::getOrderBomOrderIdWiseSelectItemIdName($orderId);
   		$orderDetails = OrdBomPlacement::getOrderItemDetailsOrderIdWise($orderId);
 		//echo "<pre>"; print_r($orderDetails); exit;
   		return view("merch.order_bom.order_bom_preview", compact('order', 'orderItems', 'orderDetails'));
@@ -995,10 +995,10 @@ class OrderBomController extends Controller
 		  		$order_id = request()->segment(3);
 		  		$po_no = request()->segment(5);
 				//check BOM available or not for this order
-		  		$bom_exists= OrderBOM::where('order_id', $order_id)->exists();
+		  		$bom_exists= OrderBomCostingBooking::where('order_id', $order_id)->exists();
 		  		if($bom_exists){
 					//Delete BOM which are deselected while Editing
-					$isSelected= OrderBOM::where('order_id', $order_id)
+					$isSelected= OrderBomCostingBooking::where('order_id', $order_id)
 										//->where('mr_style_stl_id', null)
 										->pluck('id');
 
@@ -1011,7 +1011,7 @@ class OrderBomController extends Controller
 						for($i=0; $i<sizeof($isSelected); $i++){
 							if(!(in_array($isSelected[$i], $request->order_primary_key_id))){
 
-								$getOrdBom = OrderBOM::findOrFail($isSelected[$i]);
+								$getOrdBom = OrderBomCostingBooking::findOrFail($isSelected[$i]);
 								$getPlacement = OrdBomPlacement::where('order_id', $getOrdBom->order_id)->where('item_id', $getOrdBom->mr_cat_item_id)->get();
 
 								$totalPlacement = count($getPlacement);
@@ -1029,7 +1029,7 @@ class OrderBomController extends Controller
 
 					              	$getOrdBomPlacement->delete();
 					      		}
-								OrderBOM::where('id', $isSelected[$i])->delete();
+								OrderBomCostingBooking::where('id', $isSelected[$i])->delete();
 							}
 						}
 					}
@@ -1060,7 +1060,7 @@ class OrderBomController extends Controller
 									"po_no" => $po_no
 								];
 								$orderUpdateDateStore[] = $orderUpdateDate;
-								OrderBOM::where('id', $request->order_primary_key_id[$i])
+								OrderBomCostingBooking::where('id', $request->order_primary_key_id[$i])
 										->update($orderUpdateDate);
 								$this->logFileWrite("Order BOM Updated", $request->order_primary_key_id[$i]);
 							}
@@ -1104,7 +1104,7 @@ class OrderBomController extends Controller
 		  							$insertPO['po_id'] = $po_no;
 		  						}
 		  						$orderUpdateDateStore[] = $insertPO;
-		  						$x = OrderBOM::insertGetId($insertBOM);
+		  						$x = OrderBomCostingBooking::insertGetId($insertBOM);
 
 								$ob_id = DB::getPdo()->lastInsertId();
 		  						$this->logFileWrite("Order BOM Updated", $ob_id);
@@ -1197,7 +1197,7 @@ class OrderBomController extends Controller
 	  							$insertBOM['po_no'] = $po_no;
 	  							$insertPO['po_id'] = $po_no;
 	  						}
-							OrderBOM::insert($insertBOM);
+							OrderBomCostingBooking::insert($insertBOM);
 							PoBOM::insert($insertPO);
 
 							$ob_id = DB::getPdo()->lastInsertId();

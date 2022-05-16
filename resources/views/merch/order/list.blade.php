@@ -83,18 +83,19 @@
                         <table id="example" class="table table-striped table-bordered" style="display: block;overflow-x: auto;width: 100%;" border="1">
                             <thead>
                                 <tr class="success">
-                                    <th width="5%">SL.</th>
-                                    <th width="10%">Order No</th>
-                                    <th width="10%">Order Ref. No</th>
+                                    <th width="2%">SL.</th>
+                                    <th width="8%">Order No</th>
+                                    <th width="5%">Order Ref. No</th>
                                     <th width="10%">Unit</th>
                                     <th width="10%">Buyer</th>
                                     <th width="10%">Brand</th>
-                                    <th width="10%">Season</th>
+                                    <th width="8%">Season</th>
                                     <th width="10%">Style No</th>
-                                    <th width="10%">Quantity</th>
+                                    <th width="5%">Quantity</th>
                                     <th width="10%">Delivery Date</th>
                                     <th width="10%">FOB</th>
-                                    <th width="8%">Action</th>
+                                    <th width="10%">Status</th>
+                                    <th width="2%">Action</th>
                                 </tr>
                             </thead>
 
@@ -372,8 +373,13 @@ $(document).ready(function(){
             { data: 'order_qty', name: 'order_qty' },
             { data: 'order_delivery_date', name: 'order_delivery_date' },
             { data: 'fob', name: 'fob' },
+            { data: 'status', name: 'status' },
             { data: 'action', name: 'action', orderable: false, searchable: false }
         ],
+        createdRow: (row, data, dataIndex, cells) => {
+                $(cells[11]).addClass(data.status_color);
+                $(cells[11]).addClass('text-center');
+            },
 
         initComplete: function () {   
             var api =  this.api();

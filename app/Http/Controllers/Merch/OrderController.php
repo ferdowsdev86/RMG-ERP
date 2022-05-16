@@ -40,7 +40,7 @@ class OrderController extends Controller
         $buyerList = buyer_by_id();
         $buyerList = collect($buyerList)->pluck('b_name', 'b_id');
         $brandList = brand_by_id();
-        return view("merch/order/list", compact('unitList', 'buyerList', 'brandList'));
+        return view("merch.order.list", compact('unitList', 'buyerList', 'brandList'));
     }
 
 
@@ -471,12 +471,14 @@ class OrderController extends Controller
         // return $getUnit;
 
         $data = OrderEntry::getOrderListWithStyleResIdWise();
+        
         $orderIds = collect($data)->pluck('order_id');
         $orderFOB = DB::table('mr_order_bom_other_costing')
             ->whereIn('mr_order_entry_order_id', $orderIds)
             ->pluck('agent_fob', 'mr_order_entry_order_id');
         return DataTables::of($data)
             ->addIndexColumn()
+            ->addColumn('status_color', ' ')
             ->addColumn('order_code', function ($data) {
                 return '<a class="add-new" id="order-view-' . $data->order_id . '" data-orderid="' . $data->order_id . '" data-type="Order View" data-toggle="tooltip" data-placement="top" title="" data-original-title="Order View">' . $data->order_code . '</a>';
             })
@@ -501,6 +503,34 @@ class OrderController extends Controller
             })
             ->editColumn('fob', function ($data) use ($orderFOB) {
                 return $orderFOB[$data->order_id] ?? 0;
+            })
+            ->editColumn('status_color', function ($data){
+                $backgroundColor='';
+                if($data->unit_change_status ==1){
+                    $backgroundColor = 'bg-warning';
+                }else if($data->unit_change_status ==2){
+                    $backgroundColor = 'bg-success';
+                }else if($data->unit_change_status ==3){
+                     $backgroundColor = 'bg-danger';
+                }else{
+                     $backgroundColor = 'bg-primary';
+                }
+                return $backgroundColor;
+            })
+            
+            ->editColumn('status', function ($data){
+                $changeStatus= 'No Change';
+                if($data->unit_change_status ==1){
+                    $changeStatus = 'Approval Process';
+                }else if($data->unit_change_status ==2){
+                    $changeStatus = 'Change Approved';
+                }else if($data->unit_change_status ==3){
+                    $changeStatus = 'Change Rejected';
+                }else{
+                    $changeStatus = 'No Change';
+                }
+                return $html = '<a href="javascript::void(0);" style="color:white !important" onClick="showChangeApprovalHistory('.$data->order_id.')">'.$changeStatus.'</a>';
+                
             })
             ->addColumn('action', function ($data) {
 
@@ -575,7 +605,7 @@ class OrderController extends Controller
             })
 
 
-            ->rawColumns(['order_code', 'order_ref_no', 'hr_unit_name', 'b_name', 'se_name', 'stl_no', 'order_qty', 'order_delivery_date', 'fob', 'action'])
+            ->rawColumns(['order_code', 'order_ref_no', 'hr_unit_name', 'b_name', 'se_name', 'stl_no', 'order_qty', 'order_delivery_date', 'fob','status', 'action'])
             ->make(true);
     }
 

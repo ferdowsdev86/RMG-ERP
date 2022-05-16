@@ -891,7 +891,7 @@ $stl_type = 'B';
             ->pluck('b.b_name', 'b.b_id')
             ->toArray();
         $seasonList = Season::pluck('se_name', 'se_id');
-        return view("merch/style/style_list", compact(
+        return view("merch.style.style_list", compact(
             "buyerList",
             "seasonList"
         ));

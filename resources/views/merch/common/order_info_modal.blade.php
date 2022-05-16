@@ -443,3 +443,8 @@ $getBuyer = buyer_by_id();
         </div>
     </div>
 </div>
+
+<!-- Warning :: Never delete this below section. This section only show in approval process details view -->
+<div class="col-md-12 pt-5 text-right" id="approval-btn">
+    
+</div>

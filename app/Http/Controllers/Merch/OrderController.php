@@ -792,7 +792,6 @@ class OrderController extends Controller
             }else{
                 $resQty = 0;
             }
-            // $data = $resQty;
             return Response::json($resQty);
 
         }

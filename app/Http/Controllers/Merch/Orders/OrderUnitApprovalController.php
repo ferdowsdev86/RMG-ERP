@@ -300,4 +300,95 @@ class OrderUnitApprovalController extends Controller
             }
         }
     }
+
+    public function order_details(int $mca_id)
+    {
+        
+        try {
+            $approve_data = MrCommonApproval::find($mca_id);
+            $id = $approve_data->subject_id;
+            $order = OrderEntry::orderInfoWithStyle($id);
+            $pagesize = '';
+
+
+            // bom and costing information;
+            $poBomNCosting = DB::table("mr_order_bom_costing_booking")
+                ->where('order_id', $id)
+                ->get();
+            $materialCategory = collect(item_category_by_id());
+            $catItem = collect(item_by_id());
+            $supplier = collect(supplier_by_id());
+            $article = collect(article_by_id());
+            $materialColor = collect(material_color_by_id());
+
+            if ($poBomNCosting != null) {
+                $poBomNCosting = $poBomNCosting->map(function ($item) use ($materialCategory, $catItem, $supplier, $article, $materialColor) {
+                    $q = collect($item)->toArray();
+                    $q['mcat_id'] = $materialCategory[$q['mr_material_category_mcat_id']]->mcat_id ?? '0';
+                    $q['mcat_name'] = $materialCategory[$q['mr_material_category_mcat_id']]->mcat_name ?? '';
+
+                    $q['item_name'] = $catItem[$q['mr_cat_item_id']]->item_name ?? '';
+                    $q['item_code'] = $catItem[$q['mr_cat_item_id']]->item_code ?? '';
+                    $q['dependent_on'] = $catItem[$q['mr_cat_item_id']]->dependent_on ?? '';
+                    $q['mr_material_sub_cat_id'] = $catItem[$q['mr_cat_item_id']]->mr_material_sub_cat_id ?? '';
+                    $q['description'] = $catItem[$q['mr_cat_item_id']]->description ?? '';
+                    $q['tab_index'] = $catItem[$q['mr_cat_item_id']]->tab_index ?? '';
+
+                    $q['sup_id'] = $supplier[$q['mr_supplier_sup_id']]->sup_id ?? '';
+                    $q['cnt_id'] = $supplier[$q['mr_supplier_sup_id']]->cnt_id ?? '';
+                    $q['sup_name'] = $supplier[$q['mr_supplier_sup_id']]->sup_name ?? '';
+                    $q['sup_address'] = $supplier[$q['mr_supplier_sup_id']]->sup_address ?? '';
+                    $q['sup_type'] = $supplier[$q['mr_supplier_sup_id']]->sup_type ?? '';
+                    $q['status'] = $supplier[$q['mr_supplier_sup_id']]->status ?? '';
+                    $q['unit_id'] = $supplier[$q['mr_supplier_sup_id']]->unit_id ?? '';
+
+                    $q['art_name'] = $article[$q['mr_article_id']]->art_name ?? '';
+                    $q['composition'] = $article[$q['mr_article_id']]->composition ?? '';
+                    $q['construction'] = $article[$q['mr_article_id']]->construction ?? '';
+
+                    $q['clr_name'] = $materialColor[$q['clr_id']]->clr_name ?? '';
+                    $q['clr_code'] = $materialColor[$q['clr_id']]->clr_code ?? '';
+                    $q['clr_description'] = $materialColor[$q['clr_id']]->clr_description ?? '';
+
+
+
+
+
+                    return $q;
+                });
+            }
+
+
+            $poCatMcatFabs = $poBomNCosting->where('mr_material_category_mcat_id', 1);
+            $poCatMcatSwings = $poBomNCosting->where('mr_material_category_mcat_id', 2);
+            $poCatMcatFinishing = $poBomNCosting->where('mr_material_category_mcat_id', 3);
+
+            $special_operations = DB::table("mr_order_operation_n_cost AS oc")
+                ->leftJoin("mr_operation AS o", "oc.mr_operation_opr_id", "=", "o.opr_id")
+                ->where("oc.mr_order_entry_order_id", $id)
+                ->where("oc.opr_type", 2)
+                ->get();
+
+            $other_cost =  DB::table("mr_order_bom_other_costing")
+                ->where('mr_order_entry_order_id', $id)
+                ->first();
+
+            return view('merch.order.show', compact(
+                'order',
+                'pagesize',
+
+                'poCatMcatFabs',
+                'poCatMcatSwings',
+                'poCatMcatFinishing',
+                'special_operations',
+                'other_cost'
+            ));
+        } catch (\Exception $e) {
+
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return 'error';
+        }
+
+    }
 }

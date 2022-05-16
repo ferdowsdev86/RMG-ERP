@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Merch\Reports;
 
 use Carbon\Carbon;
@@ -27,15 +28,15 @@ class ReportBuilderController extends Controller
     {
         $data['lastSegment'] = request()->segment(count(request()->segments()));
         $year        = $request->year ?? date('Y');
-        $yearMonth   = $request->year_month??date('Y-m');
+        $yearMonth   = $request->year_month ?? date('Y-m');
         $data['input']     = $request->all();
         $data['year']      = $year;
         $data['yearMonth'] = $yearMonth;
         $data['date']      = date('Y-m-d');
         $data['unitList']  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
-        $data['buyers']    = DB::table('mr_buyer')->select('b_id','b_name')->get();
-        $data['styles']    = DB::table('mr_style')->select('stl_id','stl_no')->get();
-        $data['brands']    = DB::table('mr_brand')->select('br_id','br_name')->get();
+        $data['buyers']    = DB::table('mr_buyer')->select('b_id', 'b_name')->get();
+        $data['styles']    = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+        $data['brands']    = DB::table('mr_brand')->select('br_id', 'br_name')->get();
         // dd($data);
         return view('merch.reports.index', compact('data'));
     }
@@ -44,71 +45,69 @@ class ReportBuilderController extends Controller
     {
         $result['type'] = 'success';
         $result['total_order'] = 0;
-        $result['year']='';
-        $result['month']='';
+        $result['year'] = '';
+        $result['month'] = '';
         $input = $request->all();
 
-        if(!isset($request->unit)){
+        if (!isset($request->unit)) {
             $input['unit'] = [];
         }
-        if(!isset($request->buyer)){
+        if (!isset($request->buyer)) {
             $input['buyer'] = [];
         }
-        if(!isset($request->brand)){
+        if (!isset($request->brand)) {
             $input['brand'] = [];
         }
         try {
-            if($input['report_type'] == 'style_details') //Style Details Report
+            // dd($input['report_type']);
+            if ($input['report_type'] == 'style_details') //Style Details Report
             {
                 $data = collect($this->styleDetailsReportData())->all();
-            }elseif ($input['report_type'] == 'production_status') { //Porduction Status Report
+            } elseif ($input['report_type'] == 'production_status') { //Porduction Status Report
                 $data = $this->productionStatusReportData();
-            }elseif ($input['report_type'] == 'order_details') { //Order Details Report
+            } elseif ($input['report_type'] == 'order_details') { //Order Details Report
                 $data = $this->orderDetailsReportData();
-
-            }elseif ($input['report_type'] == 'order_po_details') { //Order PO Details Report
+            } elseif ($input['report_type'] == 'order_po_details') { //Order PO Details Report
                 $data = $this->orderPODetailsReportData($request);
-            }elseif ($input['report_type'] == 'shipment_schedule') {
+            } elseif ($input['report_type'] == 'shipment_schedule') {
                 $data = $this->shipmentScheduleReport();
+            } elseif ($input['report_type'] == 'po_cutting_sheet') {
+                $data = $this->poCuttingSheetReport();
             }
 
-            if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details'|| $input['report_type'] == 'shipment_schedule') {
-                if(isset($input['buyer'])){
-                    $input['buyer'] = collect(DB::table('mr_buyer')->whereIn('b_id',$input['buyer'])->get('b_name'))->pluck('b_name')->all();
+            if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
+                if (isset($input['buyer'])) {
+                    $input['buyer'] = collect(DB::table('mr_buyer')->whereIn('b_id', $input['buyer'])->get('b_name'))->pluck('b_name')->all();
                 }
-                if(isset($input['brand'])){
-                    $input['brand'] = collect(DB::table('mr_brand')->whereIn('br_id',$input['brand'])->get('br_name'))->pluck('br_name')->all();
+                if (isset($input['brand'])) {
+                    $input['brand'] = collect(DB::table('mr_brand')->whereIn('br_id', $input['brand'])->get('br_name'))->pluck('br_name')->all();
                 }
-                if(isset($input['style'])){
-                    $input['style'] = DB::table('mr_style')->where('stl_id',$input['style'])->value('stl_no');
+                if (isset($input['style'])) {
+                    $input['style'] = DB::table('mr_style')->where('stl_id', $input['style'])->value('stl_no');
                 }
             }
 
             $getData = $this->getFilterAll($input, $data); // Filter Report Data According To Search Parameters
-            if($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details')
-            {
+            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') {
                 $result['total_order'] = collect($getData)->sum('order_qty');
             }
-            if($input['report_type'] == 'shipment_schedule')
-            {
-                if(isset($input['unit']) && count($input['unit']) > 0){
+            if ($input['report_type'] == 'shipment_schedule') {
+                if (isset($input['unit']) && count($input['unit']) > 0) {
                     $unit = '';
                     $count = count($input['unit']);
-                    foreach($input['unit'] as $i => $u)
-                    {
-                        if(!(int)$u)
-                        {
-                            $unit .= $u.($count == 1 ? '' : ', ');
+                    foreach ($input['unit'] as $i => $u) {
+                        if (!(int)$u) {
+                            $unit .= $u . ($count == 1 ? '' : ', ');
                         }
                     }
                     $result['unit'] = $unit;
                 }
 
-                if($input['date_type'] == 'month'){
-                    if($input['year_month'] != ''){
+                if ($input['date_type'] == 'month') {
+                    if ($input['year_month'] != '') {
                         $year_month = $input['year_month'];
-                        $result['year'] = date('Y',strtotime($year_month));
-                        $result['month'] = date('M',strtotime($year_month));
+                        $result['year'] = date('Y', strtotime($year_month));
+                        $result['month'] = date('M', strtotime($year_month));
                     }
                 }
             }
@@ -116,17 +115,16 @@ class ReportBuilderController extends Controller
             // dd(count($result['total_order']));
 
             $urldata = http_build_query($input) . "\n";
-            $input ['columns']  = collect($input['columns'])->sortBy('sl');
+            $input['columns']  = collect($input['columns'])->sortBy('sl');
             $result['data']     = $getData;
             $result['input']    = $input;
             $result['url_data'] = url("/merch/reports/builder?$urldata&export=excel");
-            if(isset($input['export']) && $input['export'] == 'excel'){
-                $filename = str_replace(' ','-',ucwords(str_replace('_',' ',$input['report_type'])).' Report');
+            if (isset($input['export']) && $input['export'] == 'excel') {
+                $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                 $filename .= '.xlsx';
                 return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
             }
-
-        }catch (\Exception $e) {
+        } catch (\Exception $e) {
             $result['type'] = 'error';
             $result['message'] = $e->getMessage();
         }
@@ -137,11 +135,11 @@ class ReportBuilderController extends Controller
     {
         $collection = collect($dataRow);
         //Unit Search
-        if(isset($input['unit']) && count($input['unit']) > 0){
-            if($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule'){
+        if (isset($input['unit']) && count($input['unit']) > 0) {
+            if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
                 $unit = $input['unit'];
-                if(in_array('CEIL',$input['unit'])){
-                    array_push($unit,'CEG');
+                if (in_array('CEIL', $input['unit'])) {
+                    array_push($unit, 'CEG');
                 }
 
                 $collection = collect($collection)->whereIn('unit', $unit);
@@ -149,87 +147,85 @@ class ReportBuilderController extends Controller
             }
         }
         //Buyer Search
-        if(isset($input['buyer']) && count($input['buyer']) > 0){
-            if($input['report_type'] == 'style_details'){
+        if (isset($input['buyer']) && count($input['buyer']) > 0) {
+            if ($input['report_type'] == 'style_details') {
                 $collection = collect($collection)->whereIn('mr_buyer_b_id', $input['buyer']);
             }
-            if($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details'|| $input['report_type'] == 'shipment_schedule'){
+            if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
                 $collection = collect($collection)->whereIn('buyer', $input['buyer']);
             }
-
         }
         //Style Search
-        if(isset($input['style']) && count($input['style']) > 0){
-            if($input['report_type'] == 'style_details'){
+        if (isset($input['style']) && count($input['style']) > 0) {
+            if ($input['report_type'] == 'style_details') {
                 $collection = collect($collection)->where('stl_id', $input['style']);
             }
-            if($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details'){
+            if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') {
                 $collection = collect($collection)->where('style', $input['style']);
             }
         }
         //Brand Search
-        if(isset($input['brand']) && count($input['brand']) > 0){
-            if($input['report_type'] == 'style_details'){
+        if (isset($input['brand']) && count($input['brand']) > 0) {
+            if ($input['report_type'] == 'style_details') {
                 $collection = collect($collection)->whereIn('br_id', $input['brand']);
             }
-            if($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details'){
+            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') {
                 $collection = collect($collection)->whereIn('brand', $input['brand']);
             }
         }
 
         //Month/Year/Date Range Search
-        if(isset($input['date_type'])){
+        if (isset($input['date_type'])) {
 
             $from_date = '';
             $to_date   = '';
 
-            if($input['date_type'] == 'month'){
-                if($input['year_month'] != ''){
+            if ($input['date_type'] == 'month') {
+                if ($input['year_month'] != '') {
                     $year_month = $input['year_month'];
-                    $from_date = date('Y-m-01',strtotime($year_month));
-                    $to_date   = date('Y-m-t',strtotime($year_month));
+                    $from_date = date('Y-m-01', strtotime($year_month));
+                    $to_date   = date('Y-m-t', strtotime($year_month));
 
 
-                    if(($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') && isset($input['year_month'])){
-                        $year = substr(date('Y',strtotime($year_month)),2,2);
+                    if (($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') && isset($input['year_month'])) {
+                        $year = substr(date('Y', strtotime($year_month)), 2, 2);
                         $month = date("M", strtotime($year_month));
-                        $collection = collect($collection)->where('year', $year)->where('month',$month);
+                        $collection = collect($collection)->where('year', $year)->where('month', $month);
                     }
                 }
-
-            }elseif ($input['date_type'] == 'year') {
-                if($input['year'] != ''){
+            } elseif ($input['date_type'] == 'year') {
+                if ($input['year'] != '') {
                     $year = $input['year'];
-                    $from_date = date('Y-01-01',strtotime($year));
-                    $to_date   = date('Y-12-31',strtotime($year));
+                    $from_date = date('Y-01-01', strtotime($year));
+                    $to_date   = date('Y-12-31', strtotime($year));
 
-                    if(($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') && isset($input['year'])){
-                        $year = substr($year,2,2);
+                    if (($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') && isset($input['year'])) {
+                        $year = substr($year, 2, 2);
                         $collection = collect($collection)->where('year', $year);
                     }
                 }
-            }else{
-                if($input['from_date'] != '' && $input['to_date'] != ''){
-                    $from_date = date('Y-m-d',strtotime($input['from_date']));
-                    $to_date   = date('Y-m-d',strtotime($input['to_date']));
+            } else {
+                if ($input['from_date'] != '' && $input['to_date'] != '') {
+                    $from_date = date('Y-m-d', strtotime($input['from_date']));
+                    $to_date   = date('Y-m-d', strtotime($input['to_date']));
                 }
             }
-            if($input['report_type'] == 'production_status'){
-                if($from_date != '' && $to_date != ''){
-                    $collection = collect($collection)->whereBetween('del_date', [$from_date,$to_date]);
+            if ($input['report_type'] == 'production_status') {
+                if ($from_date != '' && $to_date != '') {
+                    $collection = collect($collection)->whereBetween('del_date', [$from_date, $to_date]);
                 }
             }
-            if($input['report_type'] == 'shipment_schedule'){
-                if($from_date != '' && $to_date != ''){
-                    $collection = collect($collection)->whereBetween('final_inspection_date', [$from_date,$to_date]);
+            if ($input['report_type'] == 'shipment_schedule') {
+                if ($from_date != '' && $to_date != '') {
+                    $collection = collect($collection)->whereBetween('final_inspection_date', [$from_date, $to_date]);
                 }
             }
         }
 
         //Ex Factory Date Search
-        if(isset($input['ex_factory_date'])){
-            $ex_factory_date = $input['ex_factory_date'] ? date('Y-m-d',strtotime($input['ex_factory_date'])) : date('Y-m-d');
-            if($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details'){
+        if (isset($input['ex_factory_date'])) {
+            $ex_factory_date = $input['ex_factory_date'] ? date('Y-m-d', strtotime($input['ex_factory_date'])) : date('Y-m-d');
+            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') {
                 $collection = collect($collection)->where('ex_factory_date', $ex_factory_date);
             }
         }
@@ -240,35 +236,56 @@ class ReportBuilderController extends Controller
     protected function styleDetailsReportData()
     {
         return DB::table('mr_style as a')
-        ->select('a.stl_no as style','a.stl_year as year','b.se_name as season','d.b_name as buyer','a.gender',
-        'f.prd_type_name as product_type','g.br_name as brand','h.gmt_name as garment_type','a.stl_smv as smv','a.mr_buyer_b_id','a.stl_id','g.br_id')
-        ->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
-        ->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
-        ->join('mr_product_type as f','a.prd_type_id','=','f.prd_type_id')
-        ->join('mr_brand as g','a.mr_buyer_b_id','=','g.br_id')
-        ->join('mr_garment_type as h','a.gmt_id','=','h.gmt_id')
-        ->where('stl_status','=',0)
-        ->orderby('a.stl_year','desc')
-        ->get();
+            ->select(
+                'a.stl_no as style',
+                'a.stl_year as year',
+                'b.se_name as season',
+                'd.b_name as buyer',
+                'a.gender',
+                'f.prd_type_name as product_type',
+                'g.br_name as brand',
+                'h.gmt_name as garment_type',
+                'a.stl_smv as smv',
+                'a.mr_buyer_b_id',
+                'a.stl_id',
+                'g.br_id'
+            )
+            ->join('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
+            ->join('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
+            ->join('mr_product_type as f', 'a.prd_type_id', '=', 'f.prd_type_id')
+            ->join('mr_brand as g', 'a.mr_buyer_b_id', '=', 'g.br_id')
+            ->join('mr_garment_type as h', 'a.gmt_id', '=', 'h.gmt_id')
+            ->where('stl_status', '=', 0)
+            ->orderby('a.stl_year', 'desc')
+            ->get();
     }
 
     protected function productionStatusReportData()
     {
         return collect(DB::table('production_infos as a')
-        ->select('a.mbm_order','a.unit','a.buyer', 'a.style','a.item','a.po','a.del_date' ,'a.po_qty',
-            DB::raw('SUM(a.day_cut) as total_cut'),
-            DB::raw('SUM(a.sew_output) as total_sew'),
-            DB::raw('SUM(a.wash_send) as wash_send'),
-            DB::raw('SUM(a.wash_received) as wash_received'),
-            DB::raw('SUM(a.fns_output) as fns_output'),
-            DB::raw('SUM(a.pack_qty) as pack_qty'),
-            DB::raw('SUM(a.ship_qty) as ship_qty'))
-        ->groupBy(['a.mbm_order','a.unit','a.buyer', 'a.style','a.item','a.po','a.del_date' ,'a.po_qty'])
-        ->orderBy('a.del_date','desc')
-        ->get())->map(function($q){
+            ->select(
+                'a.mbm_order',
+                'a.unit',
+                'a.buyer',
+                'a.style',
+                'a.item',
+                'a.po',
+                'a.del_date',
+                'a.po_qty',
+                DB::raw('SUM(a.day_cut) as total_cut'),
+                DB::raw('SUM(a.sew_output) as total_sew'),
+                DB::raw('SUM(a.wash_send) as wash_send'),
+                DB::raw('SUM(a.wash_received) as wash_received'),
+                DB::raw('SUM(a.fns_output) as fns_output'),
+                DB::raw('SUM(a.pack_qty) as pack_qty'),
+                DB::raw('SUM(a.ship_qty) as ship_qty')
+            )
+            ->groupBy(['a.mbm_order', 'a.unit', 'a.buyer', 'a.style', 'a.item', 'a.po', 'a.del_date', 'a.po_qty'])
+            ->orderBy('a.del_date', 'desc')
+            ->get())->map(function ($q) {
             $q->order_no           = $q->mbm_order;
-            $q->month              = date('M',strtotime($q->del_date));
-            $q->year               = date('Y',strtotime($q->del_date));
+            $q->month              = date('M', strtotime($q->del_date));
+            $q->year               = date('Y', strtotime($q->del_date));
             $q->style_description  = $q->item;
             $q->po_no              = $q->po;
             $q->ex_factory_date    = $q->del_date;
@@ -287,11 +304,19 @@ class ReportBuilderController extends Controller
     protected function orderDetailsReportData()
     {
         $monthlyOrder = DB::table('mr_order_entry as a')
-		->select('e.hr_unit_short_name as unit','a.order_code as order_no','a.order_qty',
-        'a.order_delivery_date as ex_factory_date',
-        'b.se_name as season','c.stl_no as style','f.br_name as brand', 'c.stl_smv as smv',DB::raw('0 as cm '),
-			'a.pcd as pcd_date',DB::raw('substring(a.order_year,3,2) as year'),
-		\DB::raw('(CASE
+            ->select(
+                'e.hr_unit_short_name as unit',
+                'a.order_code as order_no',
+                'a.order_qty',
+                'a.order_delivery_date as ex_factory_date',
+                'b.se_name as season',
+                'c.stl_no as style',
+                'f.br_name as brand',
+                'c.stl_smv as smv',
+                DB::raw('0 as cm '),
+                'a.pcd as pcd_date',
+                DB::raw('substring(a.order_year,3,2) as year'),
+                \DB::raw('(CASE
             WHEN a.order_month = "1" THEN "Jan"
             WHEN a.order_month = "2" THEN "Feb"
             WHEN a.order_month = "3" THEN "Mar"
@@ -305,95 +330,114 @@ class ReportBuilderController extends Controller
             WHEN a.order_month = "11" THEN "Nov"
             WHEN a.order_month = "12" THEN "Dec"
             ELSE 0
-            END) AS month'),'d.b_name as buyer','a.order_id','c.stl_id',
-	    DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),DB::raw('null as file_no'))
-		->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
-		->join('mr_style as c','a.mr_style_stl_id','=','c.stl_id')
-		->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
-		->join('hr_unit as e','a.unit_id','=','e.hr_unit_id')
-		->join('mr_brand as f','a.mr_brand_br_id','=','f.br_id')
-        ->orderBy('a.order_year','desc')
-        ->orderBy('a.order_month','desc')
-		->get();
+            END) AS month'),
+                'd.b_name as buyer',
+                'a.order_id',
+                'c.stl_id',
+                DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),
+                DB::raw('null as file_no')
+            )
+            ->join('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
+            ->join('mr_style as c', 'a.mr_style_stl_id', '=', 'c.stl_id')
+            ->join('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
+            ->join('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
+            ->join('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
+            ->orderBy('a.order_year', 'desc')
+            ->orderBy('a.order_month', 'desc')
+            ->get();
 
-		$getPoList = DB::table('mr_purchase_order')
-			->select('mr_order_entry_order_id as order_id', DB::raw('SUM(po_qty) as po_qty'))
-			->groupBy('mr_order_entry_order_id')
-			->pluck('po_qty', 'order_id');
-
-
-		$monthlyOrder = collect($monthlyOrder)->map(function($q) use ($getPoList){
-			$q->po_qty = $getPoList[$q->order_id]??0;
-			$q->status = 0;
-			if(!isset($getPoList[$q->order_id])){
-				$q->status = 0; // 0 for Danger
-			}elseif($q->order_qty != $q->po_qty){
-				$q->status = 1; // 1 for warning
-			}elseif($q->po_qty == $q->order_qty){
-				$q->status = 2; // 2 for sucess
-			}
-
-			return $q;
-		})->all();
+        $getPoList = DB::table('mr_purchase_order')
+            ->select('mr_order_entry_order_id as order_id', DB::raw('SUM(po_qty) as po_qty'))
+            ->groupBy('mr_order_entry_order_id')
+            ->pluck('po_qty', 'order_id');
 
 
+        $monthlyOrder = collect($monthlyOrder)->map(function ($q) use ($getPoList) {
+            $q->po_qty = $getPoList[$q->order_id] ?? 0;
+            $q->status = 0;
+            if (!isset($getPoList[$q->order_id])) {
+                $q->status = 0; // 0 for Danger
+            } elseif ($q->order_qty != $q->po_qty) {
+                $q->status = 1; // 1 for warning
+            } elseif ($q->po_qty == $q->order_qty) {
+                $q->status = 2; // 2 for sucess
+            }
 
-		$MonthlyOracleOrders=DB::table('mbm_order_fileupload as a')
-         ->select('a.company as unit','a.mbm_order as order_no','a.qty as order_qty','a.gdd as ex_factory_date',
-         DB::raw('null as season'),'a.br1 as style','a.smv',DB::raw('null as pcd_date'),'a.yr as year','a.mon as month',
-         'a.byr as buyer','a.cm as cm','a.fno as file_no',
-         DB::raw('null as order_id'),DB::raw('null as brand'),DB::raw('null as stl_id'),
-         DB::raw('round((a.qty*a.smv)/60) as sah'))
-         ->join('mr_buyer as b','a.mbm_byrID','=','b.b_id')
-         ->orderBy('a.yr','desc')
-         ->orderBy('a.mon','desc')
-		->get();
+            return $q;
+        })->all();
 
-		$mbmPoList= DB::table('order_po_infos')
-			->select('mbm_order',DB::raw('SUM(qty) as po_qty'))
-			->groupBy('mbm_order')
-			->pluck('po_qty', 'mbm_order');
 
-		$MonthlyOracleOrders = collect($MonthlyOracleOrders)->map(function($q) use ($mbmPoList){
-			$q->po_qty = $mbmPoList[$q->order_no]??0;
-			$q->status = 0;
-			if(!isset($mbmPoList[$q->order_no])){
-				$q->status = 0; // 0 for Danger
-			}elseif($q->order_qty != $q->po_qty){
-				$q->status = 1; // 1 for warning
-			}elseif($q->po_qty == $q->order_qty){
-				$q->status = 2; // 2 for sucess
-			}
-			return $q;
-		})->all();
 
-		$monthlyOrder = array_merge($monthlyOrder, $MonthlyOracleOrders);
+        $MonthlyOracleOrders = DB::table('mbm_order_fileupload as a')
+            ->select(
+                'a.company as unit',
+                'a.mbm_order as order_no',
+                'a.qty as order_qty',
+                'a.gdd as ex_factory_date',
+                DB::raw('null as season'),
+                'a.br1 as style',
+                'a.smv',
+                DB::raw('null as pcd_date'),
+                'a.yr as year',
+                'a.mon as month',
+                'a.byr as buyer',
+                'a.cm as cm',
+                'a.fno as file_no',
+                DB::raw('null as order_id'),
+                DB::raw('null as brand'),
+                DB::raw('null as stl_id'),
+                DB::raw('round((a.qty*a.smv)/60) as sah')
+            )
+            ->join('mr_buyer as b', 'a.mbm_byrID', '=', 'b.b_id')
+            ->orderBy('a.yr', 'desc')
+            ->orderBy('a.mon', 'desc')
+            ->get();
 
-		$orderStlId = collect($monthlyOrder)->pluck('stl_id','order_id')->toArray();
+        $mbmPoList = DB::table('order_po_infos')
+            ->select('mbm_order', DB::raw('SUM(qty) as po_qty'))
+            ->groupBy('mbm_order')
+            ->pluck('po_qty', 'mbm_order');
 
-		$styleFob=DB::table('mr_stl_bom_other_costing')->select('mr_style_stl_id','cm as styleCM','agent_fob as styleFob')
-		->whereIn('mr_style_stl_id',array_values($orderStlId))->get()->keyBy('mr_style_stl_id');
+        $MonthlyOracleOrders = collect($MonthlyOracleOrders)->map(function ($q) use ($mbmPoList) {
+            $q->po_qty = $mbmPoList[$q->order_no] ?? 0;
+            $q->status = 0;
+            if (!isset($mbmPoList[$q->order_no])) {
+                $q->status = 0; // 0 for Danger
+            } elseif ($q->order_qty != $q->po_qty) {
+                $q->status = 1; // 1 for warning
+            } elseif ($q->po_qty == $q->order_qty) {
+                $q->status = 2; // 2 for sucess
+            }
+            return $q;
+        })->all();
 
-		$orderFob=DB::table('mr_order_bom_other_costing')->select('mr_style_stl_id','cm as orderCM','agent_fob as orderFob')
-		->whereIn('mr_order_entry_order_id',array_keys($orderStlId))->get()->keyBy('mr_style_stl_id');
+        $monthlyOrder = array_merge($monthlyOrder, $MonthlyOracleOrders);
 
-		$washCost=DB::table('mr_style_operation_n_cost')
-		->select('mr_style_stl_id','opr_type','mr_operation_opr_id','unit_price')
-		->whereIn('mr_style_stl_id',array_values($orderStlId))
-		->where('mr_operation_opr_id',9)
-		->get()->keyBy('mr_style_stl_id');
+        $orderStlId = collect($monthlyOrder)->pluck('stl_id', 'order_id')->toArray();
 
-		$monthlyOrder = collect($monthlyOrder)->map(function($q) use ($styleFob, $orderFob,$washCost){
+        $styleFob = DB::table('mr_stl_bom_other_costing')->select('mr_style_stl_id', 'cm as styleCM', 'agent_fob as styleFob')
+            ->whereIn('mr_style_stl_id', array_values($orderStlId))->get()->keyBy('mr_style_stl_id');
+
+        $orderFob = DB::table('mr_order_bom_other_costing')->select('mr_style_stl_id', 'cm as orderCM', 'agent_fob as orderFob')
+            ->whereIn('mr_order_entry_order_id', array_keys($orderStlId))->get()->keyBy('mr_style_stl_id');
+
+        $washCost = DB::table('mr_style_operation_n_cost')
+            ->select('mr_style_stl_id', 'opr_type', 'mr_operation_opr_id', 'unit_price')
+            ->whereIn('mr_style_stl_id', array_values($orderStlId))
+            ->where('mr_operation_opr_id', 9)
+            ->get()->keyBy('mr_style_stl_id');
+
+        $monthlyOrder = collect($monthlyOrder)->map(function ($q) use ($styleFob, $orderFob, $washCost) {
             $q->unit = $q->unit == 'CEG' ? 'CEIL' : $q->unit;
-			$q->cm =  $q->cm != null? $q->cm : ($styleFob[$q->stl_id]->styleCM ?? 0);
-			$q->total_fob = $styleFob[$q->stl_id]->styleFob??0;
-			$q->orderCM = $orderFob[$q->stl_id]->orderCM??0;
-			$q->orderFob = $orderFob[$q->stl_id]->orderFob??0;
-			$q->wash_cm = $washCost[$q->stl_id]->unit_price??0;
-			return $q;
-		});
+            $q->cm =  $q->cm != null ? $q->cm : ($styleFob[$q->stl_id]->styleCM ?? 0);
+            $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
+            $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
+            $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
+            $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 0;
+            return $q;
+        });
 
-		return $monthlyOrder;
+        return $monthlyOrder;
     }
 
     protected function orderPODetailsReportData($request)
@@ -439,14 +483,14 @@ class ReportBuilderController extends Controller
             ->join('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
             ->join('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
             ->join('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
-            ->orderBy('a.order_year','desc')
-            ->orderBy('a.order_month','desc')
+            ->orderBy('a.order_year', 'desc')
+            ->orderBy('a.order_month', 'desc')
             ->get();
 
 
         $MonthlyOracleOrders = collect([]);
 
-        if(!isset($request->brand)){
+        if (!isset($request->brand)) {
             $MonthlyOracleOrders = DB::table('mbm_order_fileupload as a')
                 ->select(
                     'a.company as unit',
@@ -469,8 +513,8 @@ class ReportBuilderController extends Controller
                     DB::raw('round((a.qty*a.smv)/60) as sah')
                 )
                 ->join('mr_buyer as b', 'a.mbm_byrID', '=', 'b.b_id')
-                ->orderBy('a.yr','desc')
-                ->orderBy('a.mon','desc')
+                ->orderBy('a.yr', 'desc')
+                ->orderBy('a.mon', 'desc')
                 ->get();
         }
 
@@ -486,16 +530,16 @@ class ReportBuilderController extends Controller
         // dd($orderId);
 
         $styleFob = DB::table('mr_stl_bom_other_costing')
-        ->select('mr_style_stl_id', 'cm as styleCM', 'agent_fob as styleFob')
-        ->whereIn('mr_style_stl_id', array_values($orderStlId))
-        ->get()->keyBy('mr_style_stl_id');
+            ->select('mr_style_stl_id', 'cm as styleCM', 'agent_fob as styleFob')
+            ->whereIn('mr_style_stl_id', array_values($orderStlId))
+            ->get()->keyBy('mr_style_stl_id');
 
         // dd($styleFob);
 
         $orderFob = DB::table('mr_order_bom_other_costing')
-        ->select('mr_style_stl_id', 'cm as orderCM', 'agent_fob as orderFob')
-        ->whereIn('mr_order_entry_order_id', array_keys($orderStlId))
-        ->get()->keyBy('mr_style_stl_id');
+            ->select('mr_style_stl_id', 'cm as orderCM', 'agent_fob as orderFob')
+            ->whereIn('mr_order_entry_order_id', array_keys($orderStlId))
+            ->get()->keyBy('mr_style_stl_id');
         // dd($styleFob);
 
         $washCost = DB::table('mr_style_operation_n_cost')
@@ -562,8 +606,8 @@ class ReportBuilderController extends Controller
                 DB::raw('round((a.qty*a.smv)/60) as sah')
             )
             ->join('mr_buyer as b', 'a.mbm_byrID', '=', 'b.b_id')
-            ->orderBy('a.yr','desc')
-            ->orderBy('a.mon','desc')
+            ->orderBy('a.yr', 'desc')
+            ->orderBy('a.mon', 'desc')
             ->get();
 
 
@@ -599,10 +643,10 @@ class ReportBuilderController extends Controller
             WHEN b.order_month = "12" THEN "Dec"
             ELSE 0
             END) AS month'),
-            DB::raw('substring(b.order_year,3,2) as year')
-                )
+                DB::raw('substring(b.order_year,3,2) as year')
+            )
             ->rightJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
-            ->join('mr_country as cnt', 'a.po_delivery_country','=','cnt.cnt_id')
+            ->join('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
             ->join('mr_material_color as mc', 'mc.clr_id', '=', 'a.clr_id')
             ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
             ->join('mr_stl_bom_other_costing as g', 'c.stl_id', '=', 'g.mr_style_stl_id')
@@ -633,17 +677,42 @@ class ReportBuilderController extends Controller
                 'po.po_fob as fob',
                 'a.smv',
                 DB::raw('null as wsh'),
-                'a.yr as year','a.mon as month'
-                )
-            ->rightJoin('mbm_order_fileupload as a', 'po.mbm_order','=','a.mbm_order')
+                'a.yr as year',
+                'a.mon as month'
+            )
+            ->rightJoin('mbm_order_fileupload as a', 'po.mbm_order', '=', 'a.mbm_order')
             ->orderByDesc('a.gdd')
             ->get();
-        $oracleOrderList = collect($oracleOrderList)->map(function($q){
+        $oracleOrderList = collect($oracleOrderList)->map(function ($q) {
             $q->unit = $q->unit == 'CEG' ? 'CEIL' : $q->unit;
             $q->order_no = $q->order_no ? $q->order_no : $q->mbm_order;
             return $q;
         })->all();
         $orderListData = collect(array_merge($orderList->toArray(), $oracleOrderList))->sortBy('year');
         return $orderListData->all();
+    }
+    public function poCuttingSheetReport()
+    {
+        $getColors = material_color_by_id();
+        $allPo = collect(DB::table('mr_purchase_order As po')
+            ->leftJoin('mr_order_entry As oe', 'po.mr_order_entry_order_id', '=', 'oe.order_id')
+            ->leftJoin('mr_po_size_qty As psq', 'po.po_id', '=', 'psq.po_id')
+            ->leftJoin('mr_product_size As ps', 'psq.mr_product_size_id', '=', 'ps.id')
+            ->select('po.po_id as po_id', 'po.clr_id as clr_id', 'po.po_qty as po_qty', 'oe.order_delivery_date as order_delivery_date', 'psq.qty as qty', 'ps.mr_product_pallete_name as mr_product_pallete_name')
+            ->get());
+        $colors = [];
+        $sizes = [];
+        //po colors and sizes
+        foreach ($allPo as $po) {
+            $colors[$po->clr_id] = $getColors[$po->clr_id];
+            $sizes[$po->mr_product_pallete_name] = $po->mr_product_pallete_name;
+        }
+        $allPo = $allPo->groupBy('clr_id');
+        $newPo = [];
+        foreach ($allPo as  $key => $po) {
+            $newPo[$key] = ($po->groupBy('order_delivery_date'));
+        }
+
+        dd($newPo, $colors, $sizes);
     }
 }

@@ -155,7 +155,7 @@ class StyleApprovalController extends Controller
                             }
                         }
                     }else{
-                        Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 2]);
+                        Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 1]);
                     }
                 }else{
                     Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 3]);
@@ -236,7 +236,7 @@ class StyleApprovalController extends Controller
                                     }
                                 }
                             }else{
-                                Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 2]);
+                                Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 1]);
                             }
                         }else{
                             Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 3]);

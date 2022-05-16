@@ -1543,7 +1543,7 @@ if(!function_exists('style_costing_approval_count')){
     {
         $getBuyer = buyer_by_id();
         $queryData = Style::with('process')->whereHas('process')->select('stl_id', 'costing_status','stl_no','mr_buyer_b_id')
-            ->where('costing_status', 1)->get();
+            ->where('costing_status', 2)->get();
         $styleData = collect($queryData)->map(function($q) use($getBuyer){
             $q->buyer = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
             if(count($q->process) > 0){

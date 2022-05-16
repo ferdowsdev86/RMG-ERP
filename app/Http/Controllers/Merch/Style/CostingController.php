@@ -311,6 +311,74 @@ class CostingController extends Controller
 					$data['message'] = "Costing Send for Approval.";
                     Cache::forget('typewise_approval_count');
                 }
+                if($getProcess != null && count($getProcess->active_process) > 0){
+                    $firstStage = $getProcess->active_process[0];
+                    $approval = [
+                        'as_id' => null,
+                        'process_id' => $firstStage->id,
+                        'approval_name' => 'style_costing',
+                        'description' => 'Style Costing Approval',
+                        'subject_type' => 'App\Models\Merch\Style',
+                        'subject_id' => $getStyle->stl_id,
+                        'causer_type' => 'App\User',
+                        // 'causer_id' => auth()->user()->id,
+                        'position' => 1,
+                        'stage_status' => $firstStage->serial,
+                        'permission' => $firstStage->permission,
+                        'created_by' => auth()->user()->id,
+                        'created_at' => date('Y-m-d H:i:s')
+                    ];
+
+                    MrCommonApproval::insertOrIgnore($approval);
+                    $approval['notifiable_type'] = 'style_costing';
+                    $approval['style_no'] = $getStyle->stl_no;
+                    $approval['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
+                    $users = User::permission($firstStage->permission)->get();
+                    if(!$users->isEmpty())
+                    {
+                        foreach ($users as $user) {
+                            $approval['btn_link'] = url('verify-style-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
+                            $user->notify((new StyleCostingApprovalNotification($approval))->delay(now()->addSeconds(2)));
+                        }
+                    }
+					$data['type'] = 'success';
+					$data['message'] = "Costing Send for Approval.";
+                    Cache::forget('typewise_approval_count');
+                }
+                if($getProcess != null && count($getProcess->active_process) > 0){
+                    $firstStage = $getProcess->active_process[0];
+                    $approval = [
+                        'as_id' => null,
+                        'process_id' => $firstStage->id,
+                        'approval_name' => 'style_costing',
+                        'description' => 'Style Costing Approval',
+                        'subject_type' => 'App\Models\Merch\Style',
+                        'subject_id' => $getStyle->stl_id,
+                        'causer_type' => 'App\User',
+                        // 'causer_id' => auth()->user()->id,
+                        'position' => 1,
+                        'stage_status' => $firstStage->serial,
+                        'permission' => $firstStage->permission,
+                        'created_by' => auth()->user()->id,
+                        'created_at' => date('Y-m-d H:i:s')
+                    ];
+
+                    MrCommonApproval::insertOrIgnore($approval);
+                    $approval['notifiable_type'] = 'style_costing';
+                    $approval['style_no'] = $getStyle->stl_no;
+                    $approval['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
+                    $users = User::permission($firstStage->permission)->get();
+                    if(!$users->isEmpty())
+                    {
+                        foreach ($users as $user) {
+                            $approval['btn_link'] = url('verify-style-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
+                            $user->notify((new StyleCostingApprovalNotification($approval))->delay(now()->addSeconds(2)));
+                        }
+                    }
+					$data['type'] = 'success';
+					$data['message'] = "Costing Send for Approval.";
+                    Cache::forget('typewise_approval_count');
+                }
             }else{
 				$data['type'] = 'success';
 				$data['message'] = "Partial Saved Costing Successfully.";

@@ -2,21 +2,25 @@
 
 namespace App\Http\Controllers\Merch;
 
-use App\Http\Controllers\Controller;
-use App\Models\Merch\BomCosting;
-use App\Models\Merch\BomOtherCosting;
-use App\Models\Merch\OperationCost;
-use App\Models\Merch\OrderBomCostingBooking;
-use App\Models\Merch\OrderBomOtherCosting;
-use App\Models\Merch\OrderEntry;
-use App\Models\Merch\OrderOperationNCost;
-use App\Models\Merch\StyleSizeGroup;
-use App\Models\Merch\PurchaseOrder;
-use App\Models\Merch\Reservation;
-use App\Models\Merch\Style;
 use DB;
+use App\User;
+use App\Models\Merch\Style;
 use Illuminate\Http\Request;
+use App\Models\Merch\BomCosting;
+use App\Models\Merch\OrderEntry;
 use Yajra\DataTables\DataTables;
+use App\Models\Merch\Reservation;
+use App\Models\Merch\OperationCost;
+use App\Models\Merch\PurchaseOrder;
+use App\Http\Controllers\Controller;
+use App\Models\Merch\StyleSizeGroup;
+use App\Models\Merch\BomOtherCosting;
+use Illuminate\Support\Facades\Cache;
+use App\Models\Merch\MrCommonApproval;
+use App\Models\Merch\OrderOperationNCost;
+use App\Models\Merch\OrderBomOtherCosting;
+use App\Models\Merch\OrderBomCostingBooking;
+use App\Notifications\Merch\OrderUnitApprovalNotification;
 
 class OrderController extends Controller
 {
@@ -376,7 +380,9 @@ class OrderController extends Controller
             }
 
             // update order
-            $ordId = OrderEntry::where('order_id', $id)->update([
+            $ordId = OrderEntry::where('order_id', $id)->first();
+            
+            $ordId->update([
                 'order_month'         => $input['order_month'],
                 'order_year'          => $input['order_year'],
                 'order_ref_no'        => $input['order_ref_no'],
@@ -388,8 +394,51 @@ class OrderController extends Controller
                 'updated_by'          => auth()->user()->id
             ]);
 
+            if($ordId->unit_change_status == 1){
+                $getProcess = OrderEntry::getProcess();
+                $getBuyer = buyer_by_id();
+                if($getProcess != null && count($getProcess->active_process) > 0){
+                    $firstStage = $getProcess->active_process[0];
+                    // dd($firstStage);
+                    $approval = [
+                        'as_id' => null,
+                        'process_id' => $firstStage->id,
+                        'approval_name' => 'order_unit',
+                        'description' => 'Order Unit Change Approval',
+                        'subject_type' => 'App\Models\Merch\OrderEntry',
+                        'subject_id' => $ordId->order_id,
+                        'causer_type' => 'App\User',
+                        'position' => 1,
+                        'stage_status' => $firstStage->serial,
+                        'permission' => $firstStage->permission,
+                        'created_by' => auth()->user()->id,
+                        'created_at' => date('Y-m-d H:i:s')
+                    ];
+
+                    MrCommonApproval::insertOrIgnore($approval);
+                    $approval['notifiable_type'] = 'order_unit';
+                    $approval['order_code'] = $ordId->order_code;
+                    $approval['from_unit'] = $ordId->unit->hr_unit_name;
+                    $approval['to_unit'] = $ordId->changed_unit->hr_unit_name;
+                    $approval['buyer'] = isset($getBuyer[$ordId->style->mr_buyer_b_id]) ? $getBuyer[$ordId->style->mr_buyer_b_id]->b_name : '';
+               
+                    $users = User::permission($firstStage->permission)->get();
+                    if(!$users->isEmpty())
+                    {
+                        foreach ($users as $user) {
+                            $approval['btn_link'] = url('verify-order-unit-change-approval-url?email='.$user->email.'&&_token='.base64_encode('order_unit'));
+                            $user->notify((new OrderUnitApprovalNotification($approval))->delay(now()->addSeconds(2)));
+                        }
+                    }
+					$data['type'] = 'success';
+					$data['message'] = "Order Unit Change Request Send for Approval.";
+                    Cache::forget('typewise_approval_count');
+                }
+            }else{
+                $data['message'] = "Order Updated Successfully!";
+            }
             $data['url'] = url()->previous();
-            $data['message'] = "Order Updated Successfully!";
+            
 
             DB::commit();
             $data['type'] = 'success';

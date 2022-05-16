@@ -132,6 +132,6 @@ class OrderEntry extends Model
 
     public function process()
     {
-        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'stl_id');
+        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'order_id');
     }
 }

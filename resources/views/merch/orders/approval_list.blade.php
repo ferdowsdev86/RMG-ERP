@@ -255,8 +255,24 @@ $(document).on("click", ".costing_card", function(e) {
     $.ajax({
         url: "{{ url('merch/order/order-details') }}/"+id,
         type: "GET",
-        success: function(response){
-            $("#content-result").empty().html(response);
+        success: function(response)
+        {
+          // console.log(response);
+          if(response !== 'error'){
+            $('#content-result').html(response);
+            $('#approval-btn').html(`
+            <button type="button" class="btn btn-danger btn-sm audit-fail-btn mr-3" onClick="rejectStyleApprove(2,${id})" data-toggle="tooltip" data-placement="top" title="" data-original-title='' ><i class="las la-times"></i> Reject</button>
+            <button type="button" class="btn btn-primary btn-sm audit-pass" onClick="changeApproveStatus(1,${id},2)" data-status="1"  data-type="approval" data-toggle="tooltip" data-placement="top" title="" data-original-title=''><i class="las la-check"></i> Approve</button>
+            `);
+            $('.filter').select2({
+                dropdownParent: $('#right_modal_item')
+            });
+          }else{
+            $('#content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+          }
+        },
+        error: function (reject) {
+          console.log(reject);
         }
     });
 });

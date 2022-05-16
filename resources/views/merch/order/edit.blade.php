@@ -11,6 +11,8 @@
 		    <input type="hidden" name="res_id" id="res-id" value="{{ $order->res_id }}" />
 		    <input type="hidden" name="unit_change_status" id="unit-change-status" value="0" />
 		    <input type="hidden" id="current-unit" value="{{$order->unit_id}}" />
+		    <input type="hidden" id="buyer-id" value="{{$order->mr_buyer_b_id}}" />
+		    <input type="hidden" id="style-id" value="{{$order->mr_style_stl_id}}" />
 		    <div class="row">
 		    	<div class="col-sm-6">
 					<div class="form-group has-required has-float-label select-search-group">
@@ -49,8 +51,8 @@
 		    <div class="row">
 		    	<div class="col-sm-6">
 		    		<div class="form-group has-required has-float-label">
-				        <input type="month" class="form-control" id="month" name="ord_year_month" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime($yearMonth)) }}"autocomplete="off" />
-				        <label for="month" > Year-Month </label>
+				        <input type="month" class="form-control" id="year-month" name="ord_year_month" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime($yearMonth)) }}"autocomplete="off" />
+				        <label for="year-month" > Year-Month </label>
 				    </div>
 		    	</div>
 		    	<div class="col-sm-6">
@@ -90,12 +92,13 @@
 				    </div>
 		    	</div>
 		    </div>
-		    
+		    @if($order->unit_change_status != 1)
 		    <div class="form-group">
 		        <button class="btn btn-outline-success pull-right" type="button" id="itemBtn">
 		            <i class="fa fa-save"></i> Update
 		        </button>
-		    </div>                                 
+		    </div>
+			@endif                               
 		</form>
 	</div>
 </div>

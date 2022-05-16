@@ -103,6 +103,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 
     Route::get('order_copy_search', 'OrderController@orderCopySearchForm');
 	Route::post('order_copy_store', 'OrderController@orderCopy');
+	Route::post('check-reservation-for-unit-change', 'OrderController@checkReservtionForUnitChange');
 
 	Route::group(['prefix' => 'order','namespace' => 'Orders'], function(){
 		//approval

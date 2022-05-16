@@ -104,17 +104,17 @@
 		      		<div class="offset-1 col-10">
 						<form class="form-horizontal" id="orderForm" role="form" method="post" >
 						    <input type="hidden" name="_token" value="{{ csrf_token() }}" />
-							<input type="hidden" id="buyer_id" value="{!! $buyerList[$style->mr_buyer_b_id]->b_id??'' !!}"/>
+							
 						    <input type="hidden" id="page-type" value="reservation-store" />
 						    <input type="hidden" name="mr_style_stl_id" id="mr_style_stl_id" value="{{ $style->stl_id}}">
 						    <input type="hidden" name="mr_season_se_id" value="{{ $style->mr_season_se_id}}">
 						    {{-- <input type="hidden" name="unit_id" value="{{ $style->unit_id}}"> --}}
-						    <input type="hidden" name="mr_buyer_b_id" value="{{ $style->mr_buyer_b_id}}">
-						    <input type="hidden" name="prd_type_id" value="{{ $style->prd_type_id}}">
+						    <input type="hidden" name="mr_buyer_b_id" id="buyer_id" value="{{ $style->mr_buyer_b_id}}">
+						    <input type="hidden" name="prd_type_id" id="product-type-id" value="{{ $style->prd_type_id}}">
 						    <input type="hidden" id="res_id" name="res_id" value="{{ $reservation->id??0}}">
 						    <input type="hidden" name="mr_brand_br_id" value="{{ $style->mr_brand_br_id??0}}">
 						    <input type="hidden" name="stl_order_type" value="B">
-							<input type="hidden" id="product-type-id"  value="{!! $productType[$style->prd_type_id]->prd_type_id??'' !!}"/>
+							
 						    <div class="row">
 						    	<div class="col-sm-4">
 						    		<div class="form-group has-required has-float-label select-search-group">

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Merch;
 
-use DB;
+use DB,Response;
 use App\User;
 use App\Models\Merch\Style;
 use Illuminate\Http\Request;
@@ -346,7 +346,6 @@ class OrderController extends Controller
             $getRes = Reservation::getReservationIdWiseReservation($order->res_id);
             $getOrd = OrderEntry::getResIdWiseOrder($order->res_id);
             $resQty = (($getRes->res_quantity ?? 0) - $getOrd->sum) + $order->order_qty;
-
             $poQty = PurchaseOrder::getPoOrderSumQtyOrderIdWise($id);
             $poQty = $poQty ?? 0;
 
@@ -769,6 +768,35 @@ class OrderController extends Controller
             $data['message'] = $bug;
             return response()->json($data);
         }
+    }
+
+    public function checkReservtionForUnitChange(Request $request){
+        if($request->ajax()){
+            $product_type_id = Style::getStyleIdWiseStyleInfo($request->style_id, ['prd_type_id']);
+            $reservation = Reservation::where([
+                'hr_unit_id' => $request->unit_id,
+                'b_id' => $request->buyer_id,
+                'prd_type_id' => $product_type_id->prd_type_id,
+                'res_month' => date("m",strtotime($request->year.'-'.$request->month)), 
+                'res_year' => $request->year 
+
+            ])->first();
+           
+
+
+            if(!empty($reservation)){
+                $res_id = $reservation['id'];
+                $getRes = Reservation::getReservationIdWiseReservation($res_id);
+                $getOrd = OrderEntry::getResIdWiseOrder($res_id);
+                $resQty = (($getRes->res_quantity ?? 0) - $getOrd->sum) + $request->oQty;
+            }else{
+                $resQty = 0;
+            }
+            // $data = $resQty;
+            return Response::json($resQty);
+
+        }
+        
     }
 
 }

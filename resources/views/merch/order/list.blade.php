@@ -145,15 +145,50 @@ $(document).on('click', '.add-new', function() {
 
 $(document).on('change','#unit-name', function(){
   let currentUnit = $('#current-unit').val();
-  let changedUnit = $('#unit-name').val()
+  let changedUnit = $('#unit-name').val();
+  let buyer = $('#buyer-id').val();
+  let styleId = $('#style-id').val();
+  let yearMonth = $('#year-month').val();
+  let oQty = $('#order_qty').val();
+  let result = yearMonth.split('-');
+  let orderYear = result[0];
+  let orderMonth = result[1];
   if( currentUnit !== changedUnit){
     $('#unit-change-status').val(1);
+    $.ajax({
+           url: "{{url('merch/check-reservation-for-unit-change')}}",
+            type: "POST",
+            data:{
+              buyer_id:buyer,
+              unit_id:changedUnit,
+              style_id: styleId,
+              year:orderYear,
+              month:orderMonth,
+              oQty:oQty,
+              _token:"{{ csrf_token() }}"
+              },
+              dataType: 'json',
+            success: function(data){
+              if(data != 0){
+                let changedUnitResQty = parseFloat(data);
+                $("#res-quantity").val(changedUnitResQty);
+              }else{
+                $("#res-quantity").val(0);
+                $.notify("No Researvation. Please Create Researvation first!!", 'error');
+              }
+                
+            },
+            error: function(error)
+            {
+                console.log(error)
+            }
+        });
   }else{
     $('#unit-change-status').val(0);
   }
-  
-  console.log($('#unit-name').val());
 });
+
+
 $(document).on('click', '#itemBtn', function(event) {
   $("#app-loader").show();
   var curStep = jQuery(this).closest("#itemForm"),
@@ -180,7 +215,7 @@ $(document).on('click', '#itemBtn', function(event) {
       return false;
     }
     if(parseFloat(orderQty) > parseFloat(resQty)){
-      $("#order_qty").notify('Reservation balance '+resQty, 'error');
+      $("#order_qty").notify('Reservation balance '+resQty+' is less than order quantity', 'error');
       $("#app-loader").hide();
       return false;
     }

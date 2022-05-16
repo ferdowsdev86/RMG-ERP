@@ -64,7 +64,7 @@ class TestController extends Controller
     {
         
 
-        return $this->processLeftSalary();
+        return $this->activeMaternity();
         return '';
         
     }
@@ -73,7 +73,7 @@ class TestController extends Controller
     {
         //return '';
         // $firstDate = date('Y-m').'-01';
-        $firstDate = '2021-12-05';
+        $firstDate = '2022-05-04';
         $today = date('Y-m-d');
         
         $leaveEnd = DB::table('hr_maternity_leave')
@@ -1274,9 +1274,11 @@ class TestController extends Controller
     
     public function testMail()
     {
-        $data = [];
+        $data['title'] = 'Hello Word!';
+        $data['body'] = 'Lorem Ipsum dor amit!';
 
-        Mail::to('rakib@mbmdhaka.com')->send(new TestMail($data));
+        Mail::to('ali.zinnah@mbm.group')->send(new TestMail($data));
+        return 'success';
     }
 
     public function makeAbsent()

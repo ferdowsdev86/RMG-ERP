@@ -30,7 +30,7 @@ class TestMail extends Mailable
      */
     public function build()
     {
-        $email = 'zinnah@mbmdhaka.com';
+        $email = 'ferdows.alam@mbm.group';
         return $this->view('mail.test', ['details'=>$this->details])->to($email)->subject("Test mail");
     }
 }

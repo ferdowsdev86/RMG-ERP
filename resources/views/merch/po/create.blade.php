@@ -99,10 +99,12 @@
                     @endif
                 </div>
             </div>
-            
+            @php
+                $existBuyer = [68, 47, 44];
+            @endphp
             @if(isset($order) && $order != null)
                 <div class="iq-accordion career-style mat-style  ">
-                    @if(in_array($order->mr_buyer_b_id, [68, 47]))
+                    @if(in_array($order->mr_buyer_b_id, $existBuyer))
                     <div class="iq-card iq-accordion-block accordion-active">
                        <div class="active-mat clearfix">
                           <div class="container-fluid">
@@ -160,7 +162,7 @@
                        </div>
                     </div>
                     @endif
-                    <div class="iq-card iq-accordion-block @if(!in_array($order->mr_buyer_b_id, [68, 47])) accordion-active @endif">
+                    <div class="iq-card iq-accordion-block @if(!in_array($order->mr_buyer_b_id, $existBuyer)) accordion-active @endif">
                        <div class="active-mat clearfix">
                             <div class="container-fluid">
                              
@@ -173,7 +175,7 @@
                        </div>
                        <div class="accordion-details">
                             <hr>
-                            <form class="form-horizontal" role="form" id="poForm">
+                            <form class="form-horizontal" role="form" id="poForm"  method="post" enctype="multipart/form-data">
                                 
                                 <input type="hidden" name="order_id" value="{{ $order->order_id }}">
                                 <input type="hidden" id="total-po-order" value="{{ $totalPoQty }}">
@@ -295,7 +297,7 @@
                                         <div class="col-sm-5">
                                             <div class="form-group file-zone">
                                                 <label for="attached-file">Po Attached File </label> 
-                                                <input type="file" name="attached_file[]" id="attached-file" class="" multiple>
+                                                <input type="file" name="attached_file" id="attached-file" class="">
                                                 
                                             </div>
                                         </div>
@@ -364,7 +366,7 @@
         function savePO(savetype) {
             if(savetype =='manual' ) $(".app-loader").show();
             var curStep = $("#poForm"),
-                curInputs = curStep.find("input[type='text'],input[type='hidden'],input[type='number'],input[type='date'],input[type='checkbox'],input[type='radio'],textarea,select"),
+                curInputs = curStep.find("input[type='text'],input[type='hidden'],input[type='number'],input[type='date'],input[type='checkbox'],input[type='radio'],input[type='file'],textarea,select"),
                 isValid = true;
             $(".form-group").removeClass("has-error");
             for (var i = 0; i < curInputs.length; i++) {
@@ -404,6 +406,7 @@
             }
 
             var form = $("#poForm");
+            
             if (isValid){
                 $.ajax({
                     type: "POST",

@@ -883,4 +883,25 @@ class LeaveRepository
         }
         return null;
     }
+
+    public function activeMaternity($date=null)
+    {
+        $today = $date!=null?$date:date('Y-m-d');
+        $previousDay = date('Y-m-d', strtotime('-1 day', strtotime($today)));
+        
+        $leaveEnd = DB::table('hr_maternity_leave')
+            ->whereBetween('leave_to',[$previousDay, $today])
+            ->get();
+        
+        foreach($leaveEnd as $k => $lv){
+            DB::table('hr_as_basic_info')
+             ->where('associate_id', $lv->associate_id)
+             ->where('as_status', 6)
+             ->update([
+                 'as_status' => 1,
+                 'as_status_date' => \Carbon\Carbon::parse($lv->leave_to)->addDay()->toDateString()
+            ]);
+        }
+        return $leaveEnd;
+    }
 }

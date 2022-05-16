@@ -8,6 +8,7 @@ use App\Models\Merch\Construction;
 use App\Models\Merch\McatItem;
 use App\Models\Merch\Supplier;
 use Illuminate\Database\Eloquent\Model;
+use DB;
 
 class OrderBomCostingBooking extends Model
 {

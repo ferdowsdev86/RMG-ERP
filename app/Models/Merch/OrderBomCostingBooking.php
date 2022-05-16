@@ -6,6 +6,7 @@ use App\Models\Merch\Article;
 use App\Models\Merch\Composition;
 use App\Models\Merch\Construction;
 use App\Models\Merch\McatItem;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\Supplier;
 use Illuminate\Database\Eloquent\Model;
 use DB;

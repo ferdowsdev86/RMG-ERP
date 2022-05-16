@@ -282,7 +282,7 @@ class POController extends Controller
                 }
             }
             // Order BOM & Costing info
-            $getOrderBOMCosting = OrderBOM::getOrderWiseItem($input['order_id'], 'all')->toArray();
+            $getOrderBOMCosting = OrderBomCostingBooking::getOrderWiseItem($input['order_id'], 'all')->toArray();
 
             // PO BOM create
             $poBOMCosting = collect($getOrderBOMCosting)->map(function($q) use ($poId) {

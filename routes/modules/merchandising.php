@@ -10,7 +10,8 @@ Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 	// Route::get('/', 'DashboardController@barChart');
 });
 
-Route::get('verify-approval-url','Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
+Route::get('verify-style-costing-approval-url','Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
+Route::get('verify-order-unit-change-approval-url','Merch\Orders\OrderUnitApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 /*
 *--------------------------------------------------------------
 * Style
@@ -102,6 +103,15 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 
     Route::get('order_copy_search', 'OrderController@orderCopySearchForm');
 	Route::post('order_copy_store', 'OrderController@orderCopy');
+
+	Route::group(['prefix' => 'order','namespace' => 'Orders'], function(){
+		//approval
+		Route::get('/order-unit-approval-list', 'OrderUnitApprovalController@index');
+		Route::post('/order-unit-approval-process-data', 'OrderUnitApprovalController@process_data');
+		Route::post('/change-order-unit-approve-status', 'OrderUnitApprovalController@changeOrderUnitApproveStatus');
+		Route::post('/order-unit-bulk-process-approval', 'OrderUnitApprovalController@processBulkApproval');
+		Route::get('/order-details/{mca_id}', 'OrderUnitApprovalController@order_details');
+	});
 	// Route::post('/order-create-n-reservation', 'OrderController@dirOrder');
 });
 // Route::get('merch/orders/mnthResCheck','Merch\OrderController@mnthResData');
@@ -155,6 +165,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::get('po-order', 'POController@orderWise');
 	Route::post('po-process-text', 'POController@process');
 	Route::get('po-size-breakdown', 'POController@sizeBreakdown');
+	Route::get('single-po-size-breakdown', 'POController@poSizeQty');
 
     //PO Profile
 	Route::get('po-profile/{id}', 'POController@getPoProfile');

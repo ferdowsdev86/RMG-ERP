@@ -162,7 +162,7 @@
                     <p id="dear_name" style="text-transform:capitalize; margin-top:8px">{{ $inc->employee->as_gender == 'Male'?'Mr.':'Mrs.' }} </p>
 
                     <p style="">We are pleased to inform you that, management appreciates your efforts towards organization. <br><br>
-                    We are glad by awarding you a salary increase of <strong id="increment_amount" style="text-transform:capitalize">{{ bn_money($inc->increment_amount).'/-'.' (Taka '.$nLakh->numToWord($inc->increment_amount).' Only)' }}</strong> <strong id="pro_designation">{{ $pro_designation }}</strong>. Your present Gross salary will be <strong id="grand_salary">{{ bn_money($inc->employee->ben_current_salary) }}</strong>/- with effective from <strong id="effective_date">{{ date('d-F-Y', strtotime($inc->effective_date)) }}</strong>. The upgraded salary breakdown will as below: </p>
+                    We are glad by awarding you a salary increase of <strong id="increment_amount" style="text-transform:capitalize">{{ bn_money($inc->increment_amount).'/-'.' (Taka '.$nLakh->numToWord($inc->increment_amount).' Only)' }}</strong> <strong id="pro_designation"> {{ $promotionContent }}</strong>. Your present Gross salary will be <strong id="grand_salary">{{ bn_money($inc->employee->ben_current_salary) }}</strong>/- with effective from <strong id="effective_date">{{ date('d-F-Y', strtotime($inc->effective_date)) }}</strong>. The upgraded salary breakdown will as below: </p>
 
                     <br>
                     <div class="salary-break-down" style="margin-left: 20%;">

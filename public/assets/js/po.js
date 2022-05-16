@@ -74,6 +74,36 @@ $(document).on('click', '.add-new', function() {
 
 });
 
+$(document).on('click','.po-qty-raw', function(){
+    $('#po-qty-details').modal('show');
+    $("#po-qty-size-details").html('<div class="animationLoading1 p-4"><div id="container-loader"><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div></div>');
+    var poId = $(this).data('po-id');
+    var poNo = $(this).data('po-no');
+    var poQty = $(this).data('po-qty');
+    $("#size-po-no").html(poNo);
+    $("#size-po-total-qty").html(poQty);
+    $.ajax({
+        type: "GET",
+        url: url+'/merch/single-po-size-breakdown',
+        data:{
+            po_id: poId
+        },
+        success: function(response)
+        {
+            // console.log(response);
+            if(response !== 'error'){
+                $('#po-qty-size-details').html(response);
+
+            }else{
+                $('#po-qty-size-details').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+            }
+        },
+        error: function (reject) {
+            console.log(reject);
+        }
+    });
+});
+
 function previewPO(){
     $(".right-modal-width").addClass('preview-small');
     $(".preview-small").removeClass('right-modal-width');

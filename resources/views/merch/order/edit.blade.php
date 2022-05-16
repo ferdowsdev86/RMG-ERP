@@ -9,12 +9,14 @@
 		    <input type="hidden" id="po-qty" value="{{ $poQty }}" />
 		    <input type="hidden" name="order_id" id="order-id" value="{{ $order->order_id }}" />
 		    <input type="hidden" name="res_id" id="res-id" value="{{ $order->res_id }}" />
+		    <input type="hidden" name="unit_change_status" id="unit-change-status" value="0" />
+		    <input type="hidden" id="current-unit" value="{{$order->unit_id}}" />
 		    <div class="row">
 		    	<div class="col-sm-6">
-		    		<div class="form-group has-required has-float-label">
-				        <input type="text" class="form-control" id="unit-name" placeholder="Unit Name" value="{{ $unitList[$order->unit_id]['hr_unit_name']??'' }}" readonly />
-				        <label for="unit-name" > Unit Name </label>
-				    </div>
+					<div class="form-group has-required has-float-label select-search-group">
+						{{Form::select('hr_unit_id', $unitList, $order->unit_id, [ 'id' => 'unit-name', 'placeholder' => 'Select Unit Name', 'class' => 'form-control filter unitChange', 'required'])}}
+						<label for="unit-name" > Unit Name </label>
+					  </div>
 		    	</div>
 		    	<div class="col-sm-6">
 		    		

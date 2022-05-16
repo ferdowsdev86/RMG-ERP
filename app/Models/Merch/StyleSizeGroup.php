@@ -21,6 +21,7 @@ class StyleSizeGroup extends Model
     {
     	return DB::table('mr_stl_size_group')
               ->where('mr_style_stl_id', $stlId)
-              ->pluck('mr_product_size_group_id');
+              ->pluck('mr_product_size_group_id')
+              ->first();
     }
 }

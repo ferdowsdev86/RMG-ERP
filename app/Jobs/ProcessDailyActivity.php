@@ -37,7 +37,8 @@ class ProcessDailyActivity implements ShouldQueue
      */
     public function handle(LeaveRepository $leave)
     {
-        return $leave->processEarnLeave();
+        $leave->activeMaternity();
+        $leave->processEarnLeave();
         // $this->processEarnLeave();
     }
 

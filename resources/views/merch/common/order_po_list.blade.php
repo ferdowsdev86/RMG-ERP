@@ -7,10 +7,11 @@
                 <th>PO</th>
                 <th>Color</th>
                 <th>Country</th>
-                <th>Port</th>
+                <th>Port/Plant</th>
                 <th>Country Address</th>
                 <th>Quantity</th>
                 <th>Ex-factory Date</th>
+                <th>Files</th>
                 <th>Action</th>
             </tr>
             </thead>
@@ -23,19 +24,33 @@
                         <td>{{ ++$i }}</td>
                         <td>{{ $po->po_no }}</td>
                         <td>
+                            @if(in_array($order->mr_buyer_b_id, [68]))
+                            {{ $po->remarks != null?$po->remarks:($getColor[$po->clr_id]??'') }}
+                            @else
                             {{ $getColor[$po->clr_id]??'' }}
+                            @endif
                         </td>
                         <td>
                             {{ $getCountry[$po->country_id]??'' }}
                         </td>
                         <td>
-                            {{ $getPort[$po->port_id]->port_name??'' }}
+                            {{ $po->others != null?$po->others:($getPort[$po->port_id]->port_name??'') }}
                         </td>
                         <td>{{ $po->country_address }}</td>
-                        <td>{{ $po->po_qty }}</td>
+                        <td>
+                            <a class="po-qty-raw" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-toggle="tooltip" data-placement="top" title="Size Breakdown Qty">{{ $po->po_qty }}</a>
+                        </td>
                         <td>{{ $po->po_ex_fty }}</td>
                         <td>
-                            <a href="{{url('merch/po/').'/'.$po->id.'/edit'}}" class="btn btn-sm btn-success text-white"  style=""  data-toggle="tooltip" data-placement="top" title="Edit PO"><i class="fa fa-pencil"></i></a>
+                            @if(isset($po->files))
+                            @foreach($po->files as $file)
+                                <a href='{{ url($file->file) }}' target="_blank"data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $file->name }} File"  class="btn btn-outline-primary btn-sm capitalize"><i class="fa fa-file-pdf-o"></i></a> &nbsp; 
+
+                            @endforeach
+                            @endif
+                        </td>
+                        <td>
+                            <a href="{{url('merch/po/').'/'.$po->id.'/edit'}}" class="btn btn-sm btn-success text-white" data-toggle="tooltip" data-placement="top" title="Edit PO"><i class="fa fa-pencil"></i></a>
                             @if(auth()->user()->hasRole('Super Admin'))
                             <a class="btn btn-sm btn-danger" data-toggle="tooltip" data-placement="top" title="Delete PO"onclick="event.preventDefault();
                                if(confirm('Are you really want to delete?')){
@@ -53,7 +68,7 @@
                 @endforeach
                 @else
                 <tr>
-                    <td colspan="8" class="text-center">No Data Found!</td>
+                    <td colspan="10" class="text-center">No Data Found!</td>
                 </tr>
                 @endif
             </tbody>
@@ -61,3 +76,19 @@
 
     </div>
 </div>
+
+{{-- modal --}}
+<div class="modal fade apps-modal" id="po-qty-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="height:300px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+            <div class="content-area pt-4 pl-4 pb-0">
+                <h4 class="font-weight-bold text-center">PO Size color breakdown <b id="po-total-qty"></b></h4>
+                <h5 class="text-center">PO No: <b id="size-po-no"></b></h5>
+                <h5 class="text-center">Total Qty: <b id="size-po-total-qty"></b></h5>
+            </div>
+            <div id="po-qty-size-details" class="pb-1" style="overflow:auto"></div>
+        </div>
+    </div>
+</div>
+

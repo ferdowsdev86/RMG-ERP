@@ -55,6 +55,8 @@ class SalaryRepository implements SalaryInterface
                 $sum->stamp         = $q->sum('stamp');
                 $sum->tds           = $q->sum('tds');
                 $sum->advanceAmount = $q->sum('partial_amount');
+                $sum->advCashPayable   = $q->sum('partial_cash');
+                $sum->advBankPayable   = $q->sum('partial_bank');
                 $sum->salaryPayable = $q->sum('salary_payable');
                 $sum->grossPayable = $q->sum('gross');
                 $sum->totalPayable  = $q->sum('total_payable');
@@ -83,10 +85,12 @@ class SalaryRepository implements SalaryInterface
         
         $subSection = subSection_by_id();
         $getFoodDeduct = $this->getFoodDeductList($input['year_month']);
+        $getPartialSal = $this->getPartialSalaryList($input['year_month']);
+
         $getGrade = designation_grade_by_id();
         $getDesignation = designation_by_id();
 
-        return collect($dataRow)->map(function($q) use ($subSection, $employee, $getFoodDeduct, $getGrade, $getDesignation) {
+        return collect($dataRow)->map(function($q) use ($subSection, $employee, $getFoodDeduct, $getGrade, $getDesignation, $getPartialSal) {
             $designationGrade = $getDesignation[$q->designation_id]['grade_id']??'';
 
             if($designationGrade == ''){
@@ -123,11 +127,30 @@ class SalaryRepository implements SalaryInterface
             }
             $q->grade_sequence = $gradeSequence;
             $q->grade_name = $gradeName;
+            // partial salary
+            $q->partial_cash = 0;
+            $q->partial_bank = 0;
+            if($q->partial_amount > 0){
+                $emp = $employee[$q->as_id];
+                $q->partial_cash = $getPartialSal[$emp->id]->cash_payable;
+                $q->partial_bank = $getPartialSal[$emp->id]->bank_payable;
+            }
             unset($q->unit_id, $q->location_id, $q->sub_section_id, $q->designation_id);
             return $q;
         });
 
         // return collect($getSalary)->sortByDesc('grade_sequence');
+    }
+
+    protected function getPartialSalaryList($yearMonth)
+    {
+        $yearMonthExp = explode('-', $yearMonth);
+        return DB::table('hr_partial_salary')
+            ->select('as_id', 'bank_payable', 'cash_payable')
+            ->where('year', $yearMonthExp[0])
+            ->where('month', $yearMonthExp[1])
+            ->get()
+            ->keyBy('as_id');
     }
 
     protected function getFoodDeductList($yearMonth)
@@ -203,6 +226,8 @@ class SalaryRepository implements SalaryInterface
         $sum->totalTax         = $data->sum('tds');
         $sum->totalAttBonus    = $data->sum('attendance_bonus');
         $sum->totalAdvanceAmount = $data->sum('partial_amount');
+        $sum->totalAdvCashSalary  = $data->sum('partial_cash');
+        $sum->totalAdvBankSalary  = $data->sum('partial_bank');
         $sum->totalEmployees   = $data->count();
         $sum->totalFood        = $data->sum('food_deduct');
         $sum->totalOTHourAmount   = $data->sum(function ($s) {
@@ -611,6 +636,11 @@ class SalaryRepository implements SalaryInterface
                 // attendance count like - present, holiday, leave, absent, late etc.
                 $attCount = $this->attProcess->makeEmployeeAttendanceCount($row);
                 $row = array_merge($row, $getBenefit->toArray(), $attCount);
+                if(($row['leaveCount'] + $row['holidayCount'] + $row['presentCount'] + $row['absentCount']) > $row['totalDay']){
+                    DB::table('error')->insert(['msg' => $asId.' total day less than job card count']);
+                    $data['message'] = ' total day less than job card count';
+                    return $data;
+                }
                 // all benefit calculate for pay
                 $benefit = $this->makeEmployeeBenefitValue($row);
                 // salary store

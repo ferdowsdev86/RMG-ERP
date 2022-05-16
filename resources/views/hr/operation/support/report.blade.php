@@ -241,6 +241,7 @@ function processbar(percentage) {
 }
 
 function generate() {
+
     processbar(0);
     $("#data-processing").show();
     $("#data-indexing").hide();
@@ -271,17 +272,65 @@ function generate() {
             $.notify('Something wrong, please try again!', 'error');
         })
         .always(function(response) {
-            $.notify(response.message, response.type);
             if(response.type === 'success'){
-                $("#log-section").html(response.value);
-                setTimeout(function(){
-                    $("#data-processing").hide();
-                    $("#data-indexing").show();
-                }, 1000)
+                if(typeof(response.params) != "undefined" && response.params.type === 'tiffin-dinner'){
+                    dataProcess(response);
+                }else{
+                    $.notify(response.message, response.type);
+                    $("#log-section").html(response.value);
+                    setTimeout(function(){
+                        $("#data-processing").hide();
+                        $("#data-indexing").show();
+                    }, 1000)
+                }
             }
         });
         
     }
+}
+
+function dataProcess(argument) {
+    console.log(argument);
+    var datas = argument.valueChunk;
+    var dataLength = datas.length - 1;
+    var per = (100 / datas.length).toFixed(2);
+    console.log(datas);
+    console.log(dataLength);
+    console.log(per);
+    var i = 0;
+    $.each(datas, function(len, val) {
+        i++;
+        setTimeout(function(){
+            $.ajax({
+                url: '{{ url('/hr/operation/support-data-process') }}',
+                type: 'post',
+                headers: {
+                  'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                },
+                data: argument,
+                success: function(response){
+                    console.log(response);
+                    // if(response == 'success'){
+                    //     cur = parseFloat(parseFloat(cur) + parseFloat(per)).toFixed(2);
+                    //     if(cur<100){
+                    //         $('#progress-bar').html(cur+'%');
+                    //         $('#progress-bar').css({width: cur+'%'});
+                    //         $('#progress-bar').attr('aria-valuenow', cur+'%');
+                    //     }
+                    // }
+                    // if(len === dataLength){
+                    //     // console.log('complete');
+                    //     $("#data-processing").hide();
+                    //     $("#data-indexing").show();
+                    // }
+                    
+                }, 
+                error: function(response) {
+                    console.log(response);
+                }
+            });
+        }, 1000 * i);
+    });
 }
 </script>
 @endpush

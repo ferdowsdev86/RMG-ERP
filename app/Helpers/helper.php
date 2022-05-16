@@ -24,6 +24,7 @@ use App\Models\Hr\Designation;
 use App\Models\Hr\EarnedLeave;
 use App\Models\Hr\SalaryAudit;
 use App\Models\Hr\LeaveApproval;
+use App\Models\Merch\OrderEntry;
 use App\Models\Hr\MaternityLeave;
 use App\Models\Hr\HrMonthlySalary;
 use Illuminate\Support\Facades\DB;
@@ -1563,7 +1564,34 @@ if(!function_exists('style_costing_approval_count')){
         })->sortByDesc('notification_date')->filter()->all();
         // dd($styleData);
         return $styleData;
+    }
+}
 
-
+if(!function_exists('order_unit_change_approval_count')){
+    function order_unit_change_approval_count()
+    {
+        $getBuyer = buyer_by_id();
+        $queryData = OrderEntry::with('process')->whereHas('process')->select('order_id', 'unit_change_status','order_code','mr_buyer_b_id')
+            ->where('unit_change_status', 1)->get();
+        $orderData = collect($queryData)->map(function($q) use($getBuyer){
+            $q->buyer = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
+            if(count($q->process) > 0){
+                foreach($q->process as $pp){
+                    if(auth()->user()->canany([$pp->permission])){
+                        $process_details = MrCommonApproval::with('process_details','creator','modifier','approver')->find($pp->id);
+                        $q->has_process = $pp;
+                        $q->process_details = $process_details ? $process_details->process_details : null;
+                        $q->sender = $process_details ? $process_details->creator : null;
+                        $q->approver = $process_details ? $process_details->approver : null;
+                        $q->modifier = $process_details ? $process_details->modifier : null;
+                        $q->notification_date = $pp->created_at;
+                        return json_decode(json_encode((object) $q), FALSE);
+                    }
+                }
+            }
+            return null;
+        })->sortByDesc('notification_date')->filter()->all();
+        // dd($orderData);
+        return $orderData;
     }
 }

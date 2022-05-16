@@ -10,6 +10,7 @@ use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\Supplier;
 use DB;
 use Illuminate\Database\Eloquent\Model;
+use DB;
 
 class OrderBomCostingBooking extends Model
 {

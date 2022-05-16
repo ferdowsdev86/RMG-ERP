@@ -8,6 +8,7 @@ use App\Models\Merch\OrderEntry;
 use App\Models\Merch\Reservation;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use App\Models\Merch\MrCommonApproval;
 use App\Notifications\Merch\OrderUnitApprovalNotification;
@@ -128,29 +129,31 @@ class OrderUnitApprovalController extends Controller
                             if(!$users->isEmpty())
                             {
                                 foreach ($users as $user) {
-                                    $approval['btn_link'] = url('verify-order-unit-change-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
+                                    $approval['btn_link'] = url('verify-order-unit-change-approval-url?email='.$user->email.'&&_token='.base64_encode('order_unit'));
                                     $user->notify((new OrderUnitApprovalNotification($approval))->delay(now()->addSeconds(2)));
                                 }
                             }
                         }
                     }else{
                         $order = OrderEntry::with('style')->where('order_id', $getProcess->subject_id)->first();
+                        
                         if($order->changed_unit_id)
                         {
                             $reservation = Reservation::where([
                                 'hr_unit_id' => $order->changed_unit_id, 
                                 'b_id' => $order->mr_buyer_b_id,
-                                'res_month' => $order->order_month, 
-                                'res_year' => $order->order_year, 
+                                'res_month' => date("m",strtotime($order->order_year.'-'.$order->order_month)), 
+                                'res_year' => $order->order_year,
                                 'prd_type_id' => $order->style->prd_type_id
                             ])->first();
-                            
                             $order->update([
                                 'unit_change_status' => 2,
-                                'res_id' => $reservation->id,
-                                'unit_id' => $order->changed_unit_id
+                                'res_id' => $reservation ? $reservation->id : $order->res_id,
+                                'unit_id' => $order->changed_unit_id,
+                                'changed_unit_id'=> NULL
                             ]);
                         }
+                        // dd($order);
                     }
                 }else{
                     OrderEntry::where('order_id', $getProcess->subject_id)->update(['unit_change_status' => 3,'changed_unit_id'=> NULL]);
@@ -170,5 +173,224 @@ class OrderUnitApprovalController extends Controller
 
             return response()->json($output);
         }
+    }
+
+    public function processBulkApproval(Request $request)
+    {
+        if($request->ajax())
+        {
+            // dd($request->all());
+            DB::beginTransaction();
+            try {
+                $getBuyer = buyer_by_id();
+                $approvalProcess = collect($request->approval_process)->keyBy('permission');
+                $approvalProcessKeys = array_keys($approvalProcess->toArray());
+                $inserted = 0;
+                if(!empty($request->data) && count($request->data) > 0)
+                {
+                    foreach ($request->data as $data)
+                    {
+                        $getProcess = MrCommonApproval::with('process_details')->findOrFail($data['id']);
+                        $pendingProcess = $approvalProcess[$data['process_name']];
+                        $getProcess->comment = $request->comment ?? '';
+                        $getProcess->status = $request->status;
+                        $getProcess->causer_id =  auth()->user()->id;
+                        $getProcess->updated_by = auth()->user()->id;
+                        $result = $getProcess->update();
+                        if($getProcess->status == 1){
+                            if($getProcess->process_details->stage == 0)
+                            {
+                                $nextPermission = $approvalProcessKeys[array_search($data['process_name'],$approvalProcessKeys)+1];
+
+                                $nextProcess = $approvalProcess[$nextPermission];
+                                if($nextProcess != null){
+                                    $approval = array(
+                                        'process_id' => $nextProcess['id'],
+                                        'approval_name' => $getProcess->approval_name,
+                                        'description' => $getProcess->description,
+                                        'subject_type' => $getProcess->subject_type,
+                                        'subject_id' => $getProcess->subject_id,
+                                        'causer_type' => 'App\User',
+                                        // 'causer_id' => auth()->user()->id,
+                                        'status' => 0,
+                                        'position' => $nextPermission,
+                                        'stage_status' => $nextProcess['serial'],
+                                        'permission' => $nextProcess['permission'],
+                                        'created_by' => auth()->user()->id,
+                                        'created_at' => date('Y-m-d H:i:s')
+                                    );
+                                    MrCommonApproval::insertOrIgnore($approval);
+                                    $approval['notifiable_type'] = $getProcess->approval_name;
+                                    $getOrder = OrderEntry::with('style','unit','changed_unit')->where('order_id',$getProcess->subject_id)->first();
+                                    $approval['order_code'] = $getOrder->order_code;
+                                    $approval['from_unit'] = $getOrder->unit->hr_unit_name;
+                                    $approval['to_unit'] = $getOrder->changed_unit->hr_unit_name;
+                                    $approval['buyer'] = isset($getBuyer[$getOrder->style->mr_buyer_b_id]) ? $getBuyer[$getOrder->style->mr_buyer_b_id]->b_name : '';
+                                    $users = User::permission($nextProcess['permission'])->get();
+                                    if(!$users->isEmpty())
+                                    {
+                                        foreach ($users as $user) {
+                                            $approval['btn_link'] = url('verify-order-unit-change-approval-url?email='.$user->email.'&&_token='.base64_encode('order_unit'));
+                                            $user->notify((new OrderUnitApprovalNotification($approval))->delay(now()->addSeconds(2)));
+                                        }
+                                    }
+                                }
+                            }else{
+                                $order = OrderEntry::with('style')->where('order_id', $getProcess->subject_id)->first();
+                                if($order->changed_unit_id)
+                                {
+                                    $reservation = Reservation::where([
+                                        'hr_unit_id' => $order->changed_unit_id, 
+                                        'b_id' => $order->mr_buyer_b_id,
+                                        'res_month' => date("m",strtotime($order->order_year.'-'.$order->order_month)), 
+                                        'res_year' => $order->order_year,
+                                        'prd_type_id' => $order->style->prd_type_id
+                                    ])->first();
+                                    $order->update([
+                                        'unit_change_status' => 2,
+                                        'res_id' => $reservation ? $reservation->id : $order->res_id,
+                                        'unit_id' => $order->changed_unit_id,
+                                        'changed_unit_id'=> NULL
+                                    ]);
+                                }
+                            }
+                        }else{
+                            OrderEntry::where('order_id', $getProcess->subject_id)->update(['unit_change_status' => 3,'changed_unit_id'=> NULL]);
+                        }
+                        $result ? $inserted++ : '';
+
+                    }
+                }
+
+                if($inserted > 0)
+                {
+                    $output = ['status'=>'success','msg'=> 'All Status changed Successfully'];
+                }else{
+                    $output = ['status'=>'error','msg'=>'Failed to change all status!'];
+                }
+                Cache::forget('typewise_approval_count');
+                DB::commit();
+            } catch (\Throwable $th) {
+                DB::rollBack();
+                $output = ['status'=>'error','msg'=> $th->getMessage()];
+            }
+            return response()->json($output);
+        }
+    }
+
+    public function verify_approval_url(Request $request)
+    {
+        if(auth()->check())
+        {
+            if(($request->email == auth()->user()->email) && (base64_decode($request->_token) == 'order_unit'))
+            {
+                return redirect('merch/order/order-unit-approval-list');
+            }else{
+                return redirect('merchandising');
+            }
+        }else{
+            $user = User::where('email',$request->email)->first();
+            if($user)
+            {
+                if (Auth::loginUsingId($user->id)) {
+                    return redirect('merch/order/order-unit-approval-list');
+                }else{
+                    return redirect('merchandising');
+                }
+            }else{
+                return redirect('merchandising');
+            }
+        }
+    }
+
+    public function order_details(int $mca_id)
+    {
+        
+        try {
+            $approve_data = MrCommonApproval::find($mca_id);
+            $id = $approve_data->subject_id;
+            $order = OrderEntry::orderInfoWithStyle($id);
+            $pagesize = '';
+
+
+            // bom and costing information;
+            $poBomNCosting = DB::table("mr_order_bom_costing_booking")
+                ->where('order_id', $id)
+                ->get();
+            $materialCategory = collect(item_category_by_id());
+            $catItem = collect(item_by_id());
+            $supplier = collect(supplier_by_id());
+            $article = collect(article_by_id());
+            $materialColor = collect(material_color_by_id());
+
+            if ($poBomNCosting != null) {
+                $poBomNCosting = $poBomNCosting->map(function ($item) use ($materialCategory, $catItem, $supplier, $article, $materialColor) {
+                    $q = collect($item)->toArray();
+                    $q['mcat_id'] = $materialCategory[$q['mr_material_category_mcat_id']]->mcat_id ?? '0';
+                    $q['mcat_name'] = $materialCategory[$q['mr_material_category_mcat_id']]->mcat_name ?? '';
+
+                    $q['item_name'] = $catItem[$q['mr_cat_item_id']]->item_name ?? '';
+                    $q['item_code'] = $catItem[$q['mr_cat_item_id']]->item_code ?? '';
+                    $q['dependent_on'] = $catItem[$q['mr_cat_item_id']]->dependent_on ?? '';
+                    $q['mr_material_sub_cat_id'] = $catItem[$q['mr_cat_item_id']]->mr_material_sub_cat_id ?? '';
+                    $q['description'] = $catItem[$q['mr_cat_item_id']]->description ?? '';
+                    $q['tab_index'] = $catItem[$q['mr_cat_item_id']]->tab_index ?? '';
+
+                    $q['sup_id'] = $supplier[$q['mr_supplier_sup_id']]->sup_id ?? '';
+                    $q['cnt_id'] = $supplier[$q['mr_supplier_sup_id']]->cnt_id ?? '';
+                    $q['sup_name'] = $supplier[$q['mr_supplier_sup_id']]->sup_name ?? '';
+                    $q['sup_address'] = $supplier[$q['mr_supplier_sup_id']]->sup_address ?? '';
+                    $q['sup_type'] = $supplier[$q['mr_supplier_sup_id']]->sup_type ?? '';
+                    $q['status'] = $supplier[$q['mr_supplier_sup_id']]->status ?? '';
+                    $q['unit_id'] = $supplier[$q['mr_supplier_sup_id']]->unit_id ?? '';
+
+                    $q['art_name'] = $article[$q['mr_article_id']]->art_name ?? '';
+                    $q['composition'] = $article[$q['mr_article_id']]->composition ?? '';
+                    $q['construction'] = $article[$q['mr_article_id']]->construction ?? '';
+
+                    $q['clr_name'] = $materialColor[$q['clr_id']]->clr_name ?? '';
+                    $q['clr_code'] = $materialColor[$q['clr_id']]->clr_code ?? '';
+                    $q['clr_description'] = $materialColor[$q['clr_id']]->clr_description ?? '';
+
+
+
+
+
+                    return $q;
+                });
+            }
+
+
+            $poCatMcatFabs = $poBomNCosting->where('mr_material_category_mcat_id', 1);
+            $poCatMcatSwings = $poBomNCosting->where('mr_material_category_mcat_id', 2);
+            $poCatMcatFinishing = $poBomNCosting->where('mr_material_category_mcat_id', 3);
+
+            $special_operations = DB::table("mr_order_operation_n_cost AS oc")
+                ->leftJoin("mr_operation AS o", "oc.mr_operation_opr_id", "=", "o.opr_id")
+                ->where("oc.mr_order_entry_order_id", $id)
+                ->where("oc.opr_type", 2)
+                ->get();
+
+            $other_cost =  DB::table("mr_order_bom_other_costing")
+                ->where('mr_order_entry_order_id', $id)
+                ->first();
+
+            return view('merch.order.show', compact(
+                'order',
+                'pagesize',
+
+                'poCatMcatFabs',
+                'poCatMcatSwings',
+                'poCatMcatFinishing',
+                'special_operations',
+                'other_cost'
+            ));
+        } catch (\Exception $e) {
+
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return 'error';
+        }
+
     }
 }

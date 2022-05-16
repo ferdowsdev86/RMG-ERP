@@ -47,7 +47,7 @@ class PoService
 	        if($request->file('size_color_file')){
 	        	
 	        	$extension = $request->size_color_file->getClientOriginalExtension();
-				if($extension == 'pdf'){
+				if(in_array($extension, ['pdf', 'PDF'])){
 					$parser = new \Smalot\PdfParser\Parser();
 		            $pdf = $parser->parseFile($request->file('size_color_file'));
 		            $pages = $pdf->getPages();
@@ -69,7 +69,7 @@ class PoService
 		            }
 
 	            }else{
-					$result['message'] = 'This layout is under construction, please PO Save Manual!';
+					$result['message'] = 'This extension format is under construction, please PO Save Manual!';
 				}
 	            
 	        }

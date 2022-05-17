@@ -9,7 +9,7 @@
         font-size: 12px;
         font-weight: bold;
     }
-    #example th:nth-child(2) input{
+    /* #example th:nth-child(2) input{
       width: 90px !important;
     }
     #example th:nth-child(3) input{
@@ -35,6 +35,34 @@
     }
     #example th:nth-child(10) input{
       width: 60px !important;
+    } */
+    #example th:nth-child(2) input{
+      width: 95% !important;
+    }
+    #example th:nth-child(3) input{
+      width: 95% !important;
+    }
+    #example th:nth-child(4) select{
+      width: 100% !important;
+    }
+    #example th:nth-child(5) input{
+      width: 100% !important;
+    }
+    
+    #example th:nth-child(6) input{
+      width: 95% !important;
+    }
+    #example th:nth-child(7) input{
+      width: 90% !important;
+    }
+    #example th:nth-child(8) input{
+      width: 100% !important;
+    }
+    #example th:nth-child(9) input{
+      width: 95% !important;
+    }
+    #example th:nth-child(10) input{
+      width: 95% !important;
     }
     .text-warning {
         color: #c49090!important;
@@ -86,14 +114,14 @@
                                     <th width="2%">SL.</th>
                                     <th width="8%">Order No</th>
                                     <th width="5%">Order Ref. No</th>
-                                    <th width="10%">Unit</th>
+                                    <th width="15%">Unit</th>
                                     <th width="10%">Buyer</th>
-                                    <th width="10%">Brand</th>
+                                    <th width="8%">Brand</th>
                                     <th width="8%">Season</th>
-                                    <th width="10%">Style No</th>
+                                    <th width="13%">Style No</th>
                                     <th width="5%">Quantity</th>
-                                    <th width="10%">Delivery Date</th>
-                                    <th width="10%">FOB</th>
+                                    <th width="9%">Delivery Date</th>
+                                    <th width="5%">FOB</th>
                                     <th width="10%">Status</th>
                                     <th width="2%">Action</th>
                                 </tr>

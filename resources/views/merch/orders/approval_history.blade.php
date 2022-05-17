@@ -1,0 +1,42 @@
+<div class="col-md-12 px-0">
+    @if(!$approval_history->isEmpty())
+    <ul class="speciality-list m-0 p-0">
+        @foreach($approval_history as $history)
+            @php
+            if($history->status == 1){
+                $color = 'iq-bg-success';
+                $icon = 'la-check-circle';
+            }elseif($history->status == 2){
+                $color = 'iq-bg-danger';
+                $icon = 'la-times-circle';
+            }else{
+                $color = 'iq-bg-warning';
+                $icon = 'la-clock';
+            }
+            @endphp
+            <li class="d-flex mb-4 align-items-center">
+            <div class="user-img img-fluid">
+                <a href="#" class="{{ $color }}">
+                    <i class="las f-18 {{$icon}}"></i>
+                </a>
+            </div>
+            <div class="media-support-info ml-3">
+
+                <h6 style="text-transform:uppercase;font-size:10px;">
+                {{$history->label_name}}
+                <small class="float-right mt-1" style="font-size:9px;">{{ date('d-m-Y h:i A',strtotime($history->created_at)) }}</small>
+                </h6>
+                <h6  style="text-transform:capitalize !important;font-size:10px;">- {{ $history->user_name }}</h6>
+                @if($history->comment != null)
+                <span class="mb-0">
+                <blockquote style="padding: 0 5px;font-size:10px;">{{ $history->comment }}</blockquote>
+                </span>
+                @endif
+            </div>
+            </li>
+        @endforeach
+    </ul>
+    @else
+    <p class='text-danger text-center'>No History Available!</p>
+    @endif
+</div>

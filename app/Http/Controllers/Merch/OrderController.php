@@ -146,13 +146,13 @@ class OrderController extends Controller
 
             // }
             // check & create order base on mr_style_stl_id
-            if ($input['mr_style_stl_id'] == null && $input['mr_style_stl_id'] == '') {
+            if ($input['mr_style_stl_id'] == null || $input['mr_style_stl_id'] == '') {
                 DB::rollback();
                 $data['message'] = "Style Not Found!";
                 return response()->json($data);
             } else {
                 $styleSizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise($input['mr_style_stl_id']);
-                if ($styleSizeGroup) {
+                if (!$styleSizeGroup) {
                     DB::rollback();
                     $data['stl_size_group'] = 'not found';
                     $data['message'] = "Size Group Not Found!";

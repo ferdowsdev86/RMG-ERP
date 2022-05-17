@@ -152,7 +152,7 @@ class OrderController extends Controller
                 return response()->json($data);
             } else {
                 $styleSizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise($input['mr_style_stl_id']);
-                if ($styleSizeGroup->isEmpty()) {
+                if ($styleSizeGroup) {
                     DB::rollback();
                     $data['stl_size_group'] = 'not found';
                     $data['message'] = "Size Group Not Found!";
@@ -183,7 +183,7 @@ class OrderController extends Controller
             }
 
             $orderId = OrderEntry::create($input)->order_id;
-            $this->logFileWrite("Order Data Saved", $ordId);
+            $this->logFileWrite("Order Data Saved", $orderId);
             // style BOM & Costing
             $stlBomCosting = BomCosting::getStyleWiseItem($input['mr_style_stl_id'], 'all');
 
@@ -710,7 +710,7 @@ class OrderController extends Controller
                 return response()->json($data);
             } else {
                 $styleSizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise($input['mr_style_stl_id']);
-                if ($styleSizeGroup->isEmpty()) {
+                if ($styleSizeGroup) {
                     DB::rollback();
                     $data['message'] = "Size Group Not Found!";
                     return response()->json($data);

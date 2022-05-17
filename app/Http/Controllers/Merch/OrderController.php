@@ -183,6 +183,7 @@ class OrderController extends Controller
             }
 
             $orderId = OrderEntry::create($input)->order_id;
+            $this->logFileWrite("Order Data Saved", $ordId);
             // style BOM & Costing
             $stlBomCosting = BomCosting::getStyleWiseItem($input['mr_style_stl_id'], 'all');
 

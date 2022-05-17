@@ -726,6 +726,11 @@ class PoService
 					$exFactory = date("Y-m-d", $UNIX_DATE);
 				}
 
+				// location address
+				if(in_array('Whse Loc', $row)){
+					$countryName = 'USA, '.$row[9];
+				}
+
 				if($itemFlag == 1){
 					if($row[4] != 'Color Level Subtotal' && $row[1] != 'Pack item Subtotal'){
 						// start size color breakdown
@@ -736,10 +741,12 @@ class PoService
 
 						if($sizeQtyFlag == 1){
 							$key = str_replace(' TALL', '',$row[34]);
+							$key = str_replace('X', 'x', $key);
 							$qty = (int)$row[42];
 							$others = $row[33];
 						}else{
 							$key = str_replace(' TALL', '',$row[24]);
+							$key = str_replace('X', 'x', $key);
 							$qty = (int)$row[38];
 							$others = $color;
 						}
@@ -756,10 +763,12 @@ class PoService
 
 						if($sizeQtyFlag == 1){
 							$key = str_replace(' TALL', '',$row[34]);
+							$key = str_replace('X', 'x', $key);
 							$qty = (int)$row[42];
 							$others = $row[33];
 						}else{
 							$key = str_replace(' TALL', '',$row[22]);
+							$key = str_replace('X', 'x', $key);
 							$qty = (int)$row[39];
 							$others = $color;
 						}

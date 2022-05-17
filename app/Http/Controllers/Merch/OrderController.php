@@ -392,7 +392,7 @@ class OrderController extends Controller
                 'changed_unit_id'     => $input['hr_unit_id'],
                 'updated_by'          => auth()->user()->id
             ]);
-
+            $this->logFileWrite("Order Data Updated", $ordId->order_id);
             if($ordId->unit_change_status == 1){
                 $getProcess = OrderEntry::getProcess();
                 $getBuyer = buyer_by_id();

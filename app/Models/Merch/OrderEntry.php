@@ -19,8 +19,9 @@ class OrderEntry extends Model
     public $timestamps= false;
     protected static $process = ['module'=>'Merchandising', 'name'=>'Order Unit Change Approval'];
 
-    protected static $logAttributes = ['order_code', 'res_id', 'unit_id', 'order_status', 'bom_status', 'costing_status','unit_change_status','changed_unit_id'];
+    protected static $logAttributes = ['res_id', 'unit_id', 'order_month', 'order_year', 'order_qty','order_delivery_date','pcd', 'unit_change_status','changed_unit_id'];
     protected static $logName = 'order';
+    protected static $logOnlyDirty = true;
 
     public static function getResIdWiseOrder($rId)
     {

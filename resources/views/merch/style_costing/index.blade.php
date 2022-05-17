@@ -362,7 +362,7 @@
     function saveCosting(savetype) {
       if(savetype =='manual' || savetype =='approval') $(".app-loader").show();
       if(savetype =='manual' ) $('#costing_status').val(0);
-      if(savetype =='approval' ) $('#costing_status').val(1);
+      if(savetype =='approval' ) $('#costing_status').val(2);
       var curStep = $(this).closest("#costingForm"),
         curInputs = curStep.find("input[type='text'],input[type='hidden'],input[type='number'],input[type='date'],input[type='checkbox'],input[type='radio'],textarea,select"),
         isValid = true;

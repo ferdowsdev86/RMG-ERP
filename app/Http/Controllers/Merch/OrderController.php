@@ -553,13 +553,7 @@ class OrderController extends Controller
                     </a>"; 
                 }
                 
-                if (auth()->user()->hasRole('Super Admin')) {
-                    $return .= "<a class=\"dropdown-item btn btn-sm  text-white\" data-toggle=\"tooltip\" title=\"Order Copy\" href='order_copy_search?order_no=$data->order_id'>
-                    <center>
-                    <i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i>
-                    </center>
-                      </a>";
-                }
+                
 
                 $bomStatus = ($data->bom_status == 1) ? 'Edit Order BOM' : 'Create Order BOM';
                 $bomClass = ($data->bom_status == 1) ? 'btn-primary' : 'btn-warning';
@@ -600,6 +594,13 @@ class OrderController extends Controller
                     <i class=\"las la-eye icon-action\"></i>
                     </center>
                     </a>";
+                }
+                if (auth()->user()->hasRole('Super Admin')) {
+                    $return .= "<a class=\"dropdown-item btn btn-sm  text-white\" data-toggle=\"tooltip\" title=\"Order Copy\" href='order_copy_search?order_no=$data->order_id'>
+                    <center>
+                    <i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i>
+                    </center>
+                      </a>";
                 }
                 $return .= "</div>";
                 $return .= "</div> </center>";

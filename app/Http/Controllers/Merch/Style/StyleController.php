@@ -1075,7 +1075,7 @@ $stl_type = 'B';
         ->leftJoin('users as u','mca.causer_id','=','u.id')
         ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
         ->select('mca.*','apd.label_name','apd.serial','apd.status as process_status','apd.stage','u.name as user_name')
-        ->where([['mca.subject_id',$stl_id],['mca.status','!=',0]])
+        ->where([['mca.subject_id',$stl_id],['mca.status','!=',0],['mca.approval_name','style_costing']])
         ->orderBy('mca.id','asc')
         ->get();
         
@@ -2464,7 +2464,7 @@ $stl_type = 'B';
         ->leftJoin('users as u','mca.causer_id','=','u.id')
         ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
         ->select('mca.*','apd.label_name','apd.serial','apd.status as process_status','apd.stage','u.name as user_name')
-        ->where([['mca.subject_id',$styleId],['mca.status','!=',0]])
+        ->where([['mca.subject_id',$styleId],['mca.status','!=',0],['mca.approval_name','style_costing']])
         ->orderBy('mca.id','asc')
         ->get();
         return view('merch/style/style_profile_new', compact(

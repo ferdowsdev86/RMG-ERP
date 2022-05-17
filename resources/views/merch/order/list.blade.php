@@ -134,6 +134,21 @@
         </div><!-- /.page-content -->
     </div>
 </div>
+<div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
+  <div class="modal-dialog modal-lg navbar-modal" role="document" >
+      <div class="modal-content">
+          <div class="modal-header fixed-head">
+              <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                  <i class="las la-chevron-left"></i>
+              </a>
+              <h5 class="modal-title right-modal-title text-center" id="navbar-title-right"> &nbsp; </h5>
+          </div>
+          <div class="modal-body">
+              <div class="modal-content-result row px-2" id="content-result"></div>
+          </div>
+      </div>
+  </div>
+</div>
 @include('merch.common.right-modal')
 @push('js')
 
@@ -142,7 +157,7 @@ $(document).on('click', '.add-new', function() {
     type = $(this).data('type');
     $('#right_modal_item').modal('show');
     $('#modal-title-right').html(type);
-    $("#content-result").html(loaderContent);
+    $("#right_modal_item #content-result").html(loaderContent);
     var url = '';
     var id = $(this).data('orderid');
     if(type === 'Order Edit'){
@@ -157,12 +172,12 @@ $(document).on('click', '.add-new', function() {
         {
           // console.log(response);
           if(response !== 'error'){
-            $('#content-result').html(response);
+            $('#right_modal_item #content-result').html(response);
             $('.filter').select2({
                 dropdownParent: $('#right_modal_item')
             });
           }else{
-            $('#content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+            $('#right_modal_item #content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
           }
         },
         error: function (reject) {
@@ -452,6 +467,19 @@ $(document).ready(function(){
    }); 
 
 }); 
+function showChangeApprovalHistory(order_id) //
+{
+    $("#right-modal-title").html('Order Unit Change Approval History');
+    $('#right_modal_navbar').modal('show');
+    $("#right_modal_navbar #content-result").html(loaderContent);
+    $.ajax({
+        url: "{{ url('merch/orders/approval-history') }}/"+order_id,
+        type: "GET",
+        success: function(response){
+            $("#right_modal_navbar #content-result").empty().html(response);
+        }
+    });
+}
 @if(!empty(Request::get('view')))
 var orderId = "{{ Request::get('view') }}";
 setTimeout(function(){

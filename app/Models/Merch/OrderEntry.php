@@ -6,9 +6,11 @@ use App\Models\ApprovalProcess;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\MrCommonApproval;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class OrderEntry extends Model
 {
+    use LogsActivity;
     protected $table= 'mr_order_entry';
     protected $primaryKey = 'order_id';
     protected $fillable = ['order_code', 'res_id', 'unit_id', 'mr_buyer_b_id', 'mr_brand_br_id', 'order_month', 'order_year', 
@@ -16,6 +18,10 @@ class OrderEntry extends Model
     'order_entry_source', 'pcd', 'bom_status', 'costing_status', 'created_by', 'updated_by','unit_change_status','changed_unit_id'];
     public $timestamps= false;
     protected static $process = ['module'=>'Merchandising', 'name'=>'Order Unit Change Approval'];
+
+    protected static $logAttributes = ['res_id', 'unit_id', 'order_month', 'order_year', 'order_qty','order_delivery_date','pcd', 'unit_change_status','changed_unit_id'];
+    protected static $logName = 'order';
+    protected static $logOnlyDirty = true;
 
     public static function getResIdWiseOrder($rId)
     {
@@ -133,5 +139,16 @@ class OrderEntry extends Model
     public function process()
     {
         return $this->hasMany(MrCommonApproval::class, 'subject_id', 'order_id');
+    }
+
+    public static function unitChangeHistory($orderId)
+    {
+        return DB::table('mr_common_approval as mca')
+        ->leftJoin('users as u','mca.causer_id','=','u.id')
+        ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
+        ->select('mca.*','apd.label_name','apd.serial','apd.status as process_status','apd.stage','u.name as user_name')
+        ->where([['mca.subject_id',$orderId],['mca.status','!=',0],['mca.approval_name','order_unit']])
+        ->orderBy('mca.id','asc')
+        ->get();
     }
 }

@@ -122,7 +122,7 @@
                                     <th width="17%">Style Status</th>
                                     <th width="2%">Action</th>
                                   </tr>
-
+                                </thead>
                         </table>
                     </div><!-- /.col -->
                   </div>

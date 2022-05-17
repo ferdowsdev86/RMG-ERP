@@ -392,7 +392,7 @@ class OrderController extends Controller
                 'changed_unit_id'     => $input['hr_unit_id'],
                 'updated_by'          => auth()->user()->id
             ]);
-
+            $this->logFileWrite("Order Data Updated", $ordId->order_id);
             if($ordId->unit_change_status == 1){
                 $getProcess = OrderEntry::getProcess();
                 $getBuyer = buyer_by_id();
@@ -609,6 +609,15 @@ class OrderController extends Controller
             ->make(true);
     }
 
+    public function unitChangeHistory(int $order_id)
+    {
+        
+        $data['approval_history'] = OrderEntry::unitChangeHistory($order_id);
+        
+        return view('merch/orders/approval_history',$data)->render();
+        
+        
+    }
 
     public function monthReservatiionCheck(Request $request)
     {

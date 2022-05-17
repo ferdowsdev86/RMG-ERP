@@ -129,7 +129,7 @@ $(document).on('click', '.add-new', function() {
     type = $(this).data('type');
     $('#right_modal_item').modal('show');
     $('#modal-title-right').html(type);
-    $("#content-result").html(loaderContent);
+    $("#right_modal_item #content-result").html(loaderContent);
     var url = '';
     var id = $(this).data('orderid');
     if(type === 'Order Edit'){
@@ -144,12 +144,12 @@ $(document).on('click', '.add-new', function() {
         {
           // console.log(response);
           if(response !== 'error'){
-            $('#content-result').html(response);
+            $('#right_modal_item #content-result').html(response);
             $('.filter').select2({
                 dropdownParent: $('#right_modal_item')
             });
           }else{
-            $('#content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+            $('#right_modal_item #content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
           }
         },
         error: function (reject) {
@@ -443,12 +443,12 @@ function showChangeApprovalHistory(order_id) //
 {
     $("#right-modal-title").html('Order Unit Change Approval History');
     $('#right_modal_navbar').modal('show');
-    $("#content-result").html(loaderContent);
+    $("#right_modal_navbar #content-result").html(loaderContent);
     $.ajax({
         url: "{{ url('merch/orders/approval-history') }}/"+order_id,
         type: "GET",
         success: function(response){
-            $("#content-result").empty().html(response);
+            $("#right_modal_navbar #content-result").empty().html(response);
         }
     });
 }

@@ -6,9 +6,11 @@ use App\Models\ApprovalProcess;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\MrCommonApproval;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class OrderEntry extends Model
 {
+    use LogsActivity;
     protected $table= 'mr_order_entry';
     protected $primaryKey = 'order_id';
     protected $fillable = ['order_code', 'res_id', 'unit_id', 'mr_buyer_b_id', 'mr_brand_br_id', 'order_month', 'order_year', 
@@ -16,6 +18,9 @@ class OrderEntry extends Model
     'order_entry_source', 'pcd', 'bom_status', 'costing_status', 'created_by', 'updated_by','unit_change_status','changed_unit_id'];
     public $timestamps= false;
     protected static $process = ['module'=>'Merchandising', 'name'=>'Order Unit Change Approval'];
+
+    protected static $logAttributes = ['order_code', 'res_id', 'unit_id', 'order_status', 'bom_status', 'costing_status','unit_change_status','changed_unit_id'];
+    protected static $logName = 'order';
 
     public static function getResIdWiseOrder($rId)
     {

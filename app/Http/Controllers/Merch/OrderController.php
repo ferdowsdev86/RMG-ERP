@@ -542,23 +542,19 @@ class OrderController extends Controller
                             <i class=\"las la-cog icon-action action-icon-group\"></i>
                             </a>";
                 $return .= "<div class=\"dropdown-menu\">";
-
-                $return .= "<a href='#' class=\"dropdown-item btn btn-xs btn-secondary add-new\"
-                                        data-type=\"Order Edit\"
-                                        data-toggle=\"tooltip\"
-                                        title=\"Order Edit\"
-                                        data-orderid=\"$data->order_id\">
-                           <center>
-                            <i class=\"las ace-icon fa fa-pencil icon-color-edit \"></i>
-                            </center>
-                            </a>";
-                if (auth()->user()->hasRole('Super Admin')) {
-                    $return .= "<a class=\"dropdown-item btn btn-sm  text-white\" data-toggle=\"tooltip\" title=\"Order Copy\" href='order_copy_search?order_no=$data->order_id'>
-                    <center>
-                    <i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i>
-                    </center>
-                      </a>";
+                if($data->unit_change_status != 1){
+                    $return .= "<a href='#' class=\"dropdown-item btn btn-xs btn-secondary add-new\"
+                        data-type=\"Order Edit\"
+                        data-toggle=\"tooltip\"
+                        title=\"Order Edit\"
+                        data-orderid=\"$data->order_id\">
+                        <center>
+                        <i class=\"las ace-icon fa fa-pencil icon-color-edit \"></i>
+                        </center>
+                    </a>"; 
                 }
+                
+                
 
                 $bomStatus = ($data->bom_status == 1) ? 'Edit Order BOM' : 'Create Order BOM';
                 $bomClass = ($data->bom_status == 1) ? 'btn-primary' : 'btn-warning';
@@ -599,6 +595,13 @@ class OrderController extends Controller
                     <i class=\"las la-eye icon-action\"></i>
                     </center>
                     </a>";
+                }
+                if (auth()->user()->hasRole('Super Admin')) {
+                    $return .= "<a class=\"dropdown-item btn btn-sm  text-white\" data-toggle=\"tooltip\" title=\"Order Copy\" href='order_copy_search?order_no=$data->order_id'>
+                    <center>
+                    <i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i>
+                    </center>
+                      </a>";
                 }
                 $return .= "</div>";
                 $return .= "</div> </center>";

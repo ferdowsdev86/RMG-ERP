@@ -609,6 +609,15 @@ class OrderController extends Controller
             ->make(true);
     }
 
+    public function unitChangeHistory(int $order_id)
+    {
+        
+        $data['approval_history'] = OrderEntry::unitChangeHistory($order_id);
+        
+        return view('merch/orders/approval_history',$data)->render();
+        
+        
+    }
 
     public function monthReservatiionCheck(Request $request)
     {

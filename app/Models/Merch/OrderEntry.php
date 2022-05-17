@@ -134,4 +134,15 @@ class OrderEntry extends Model
     {
         return $this->hasMany(MrCommonApproval::class, 'subject_id', 'order_id');
     }
+
+    public static function unitChangeHistory($orderId)
+    {
+        return DB::table('mr_common_approval as mca')
+        ->leftJoin('users as u','mca.causer_id','=','u.id')
+        ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
+        ->select('mca.*','apd.label_name','apd.serial','apd.status as process_status','apd.stage','u.name as user_name')
+        ->where([['mca.subject_id',$orderId],['mca.status','!=',0],['mca.approval_name','order_unit']])
+        ->orderBy('mca.id','asc')
+        ->get();
+    }
 }

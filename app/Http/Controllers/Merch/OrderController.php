@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Merch;
 
-use DB,Response;
 use App\User;
+use DB,Response;
 use App\Models\Merch\Style;
 use Illuminate\Http\Request;
 use App\Models\Merch\BomCosting;
@@ -20,6 +20,7 @@ use App\Models\Merch\MrCommonApproval;
 use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderBomCostingBooking;
+use App\Notifications\Merch\PlannerNotification;
 use App\Notifications\Merch\OrderUnitApprovalNotification;
 
 class OrderController extends Controller
@@ -429,6 +430,19 @@ class OrderController extends Controller
                             $approval['btn_link'] = url('verify-order-unit-change-approval-url?email='.$user->email.'&&_token='.base64_encode('order_unit'));
                             $user->notify((new OrderUnitApprovalNotification($approval))->delay(now()->addSeconds(2)));
                         }
+                    }
+
+                    $planner_mail_data = [
+                    'mail_subject' => 'Buyer '.$approval['buyer'].' Order Unit Change Approval Notification - '.$approval['order_code'],
+                    'mail_body' => 'This is to inform you that Order No. <b>"'.$approval['order_code'].'"</b> of the buyer 
+                    <b>'.$approval['buyer'].'</b> requested to change the unit from <b>'.$approval['from_unit'].'</b> to 
+                    <b>'.$approval['to_unit'].'</b>.'
+                    ];
+
+                    $planning_users = User::whereIn('email',['noor.plan@aql-bd.com','sium@cuttingedgebd.com'])->get();
+                    // $planning_users = User::whereIn('email',['mohammadarman.iiuc.cse@gmail.com','arman.ctgbd1394@gmail.com'])->get();
+                    foreach ($planning_users as $user) {
+                        $user->notify((new PlannerNotification($planner_mail_data))->delay(now()->addSeconds(2)));
                     }
 					$data['type'] = 'success';
 					$data['message'] = "Order Unit Change Request Send for Approval.";

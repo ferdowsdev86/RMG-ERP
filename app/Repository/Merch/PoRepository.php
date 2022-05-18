@@ -29,17 +29,15 @@ class PoRepository implements PoInterface
 
     public function poAutoInsert($params, $otherInfo)
     {
-
         $result['type'] = 'error';
+        $getPo = PurchaseOrder::getPOCheckUniqueWiseExists($params['summery']);
+        if($getPo == true){
+            $result['message'] = "PO Already Exists - ".$params['summery']['country_address'];
+            return $result;
+        }
         DB::beginTransaction();
         try {
             // PO create
-            $getPo = PurchaseOrder::getPOCheckUniqueWiseExists($params['summery']);
-            if($getPo == true){
-                $result['message'] = "PO Already Exists - ".$params['summery']['country_address'];
-                return $result;
-            }
-
             $orderId = $params['summery']['order_id'];
             // Order BOM other costing
             // $orderOtherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($orderId);
@@ -146,7 +144,7 @@ class PoRepository implements PoInterface
             $result['type'] = 'success';
             $result['stage'] = 1;
             $result['size_issue'] = $sizeIssue;
-            $result['message'] = 'Successfully Upload PO File';
+            $result['message'] = 'Successfully Upload PO - '.$poId;
             return $result;
         } catch (\Exception $e) {
             DB::rollback();

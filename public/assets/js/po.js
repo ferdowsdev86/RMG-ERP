@@ -23,10 +23,10 @@ $('#pdfProcess').submit(function(e) {
         contentType: false,
         processData: false,
         success: (response) => {
-            console.log(response)
+            // console.log(response)
             $(".app-loader").hide();
-            if(response.type === 'success'){
-                $.notify('Successfully PO Upload', response.type);
+            if(response.type === 'success' || (response.stage !== undefined && response.stage === 1)){
+                $.notify('Successfully PO Upload', 'success');
                 location.reload();
             }else{
                 $("#alert-message").html(response.message);

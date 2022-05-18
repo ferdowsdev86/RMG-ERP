@@ -689,6 +689,8 @@ class PoService
                 $resultData['type'] = 'error';
                 $resultData['message'][] = $result['message'];
             }else{
+            	$resultData['type'] = 'success';
+            	$resultData['stage'] = $result['stage'];
             	$resultData['message'][] = $result['message'];
             }
         }

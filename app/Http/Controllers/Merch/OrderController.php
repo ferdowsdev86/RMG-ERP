@@ -631,7 +631,7 @@ class OrderController extends Controller
     {
         
         $data['approval_history'] = OrderEntry::unitChangeHistory($order_id);
-        
+        dd($data);
         return view('merch/orders/approval_history',$data)->render();
         
         

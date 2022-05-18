@@ -48,12 +48,14 @@ class StyleApprovalController extends Controller
         ->leftJoin("mr_product_type AS t", "t.prd_type_id", "=", "ms.prd_type_id")
         ->select('mca.id as mca_id','ms.*')
         ->where([['mca.status',0],['mca.approval_name','style_costing']])
+        ->whereIn('ms.mr_buyer_b_id', auth()->user()->buyer_permissions())
         ->when($request->buyer != '',function($q) use($request){
             $q->where("ms.mr_buyer_b_id",$request->buyer);
         })
         ->when($request->product_type != '',function($q) use($request){
             $q->where("ms.prd_type_id",$request->product_type);
         })
+        ->orderBy('mca.id','desc')
         ->get();
         // dd($styles);
         $stlIds = collect($styles)->pluck('stl_id');
@@ -108,6 +110,7 @@ class StyleApprovalController extends Controller
             // dd($request->all());
             DB::beginTransaction();
             try {
+                $msg = '';
                 $getBuyer = buyer_by_id();
                 $approvalProcess = collect($request->approval_process)->keyBy('permission');
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
@@ -132,7 +135,6 @@ class StyleApprovalController extends Controller
                                 'subject_type' => $getProcess->subject_type,
                                 'subject_id' => $getProcess->subject_id,
                                 'causer_type' => 'App\User',
-                                // 'causer_id' => auth()->user()->id,
                                 'status' => 0,
                                 'position' => $nextPermission,
                                 'stage_status' => $nextProcess['serial'],
@@ -140,29 +142,39 @@ class StyleApprovalController extends Controller
                                 'created_by' => auth()->user()->id,
                                 'created_at' => date('Y-m-d H:i:s')
                             );
-                            MrCommonApproval::insertOrIgnore($approval);
-                            $approval['notifiable_type'] = $getProcess->approval_name;
+                            $mail_notification_data = $approval;
+                            $mail_notification_data['notifiable_type'] = $getProcess->approval_name;
                             $getStyle = Style::where('stl_id',$getProcess->subject_id)->first();
-                            $approval['style_no'] = $getStyle->stl_no;
-                            $approval['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
+                            $mail_notification_data['style_no'] = $getStyle->stl_no;
+                            $mail_notification_data['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
+                            $notified_users = [];
                             $users = User::permission($nextProcess['permission'])->get();
                             if(!$users->isEmpty())
                             {
                                 foreach ($users as $user) {
-                                    $approval['btn_link'] = url('verify-style-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
-                                    $user->notify((new StyleCostingApprovalNotification($approval))->delay(now()->addSeconds(2)));
+                                    $buyer_permissions = explode(",", $user->buyer_permissions);
+                                    if(in_array($getStyle->mr_buyer_b_id,$buyer_permissions))
+                                    {
+                                        array_push($notified_users,$user->id);
+                                        $mail_notification_data['btn_link'] = url('verify-style-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
+                                        $user->notify((new StyleCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                                    }
                                 }
                             }
+                            $approval['notified_id'] = implode(",",$notified_users);
+                            MrCommonApproval::insertOrIgnore($approval);
                         }
                     }else{
                         Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 1]);
+
                     }
                 }else{
                     Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 3]);
+                    $msg = 'Rejected Successfully';
                 }
                 if($result)
                 {
-                    $output = ['status'=>'success','msg'=> 'Status changed Successfully'];
+                    $output = ['status'=>'success','msg'=> $msg ? $msg : 'Approved Successfully'];
                 }else{
                     $output = ['status'=>'error','msg'=>'Failed to change status!'];
                 }
@@ -184,6 +196,7 @@ class StyleApprovalController extends Controller
             // dd($request->all());
             DB::beginTransaction();
             try {
+                $msg = '';
                 $getBuyer = buyer_by_id();
                 $approvalProcess = collect($request->approval_process)->keyBy('permission');
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
@@ -213,7 +226,6 @@ class StyleApprovalController extends Controller
                                         'subject_type' => $getProcess->subject_type,
                                         'subject_id' => $getProcess->subject_id,
                                         'causer_type' => 'App\User',
-                                        // 'causer_id' => auth()->user()->id,
                                         'status' => 0,
                                         'position' => $nextPermission,
                                         'stage_status' => $nextProcess['serial'],
@@ -221,25 +233,34 @@ class StyleApprovalController extends Controller
                                         'created_by' => auth()->user()->id,
                                         'created_at' => date('Y-m-d H:i:s')
                                     );
-                                    MrCommonApproval::insertOrIgnore($approval);
-                                    $approval['notifiable_type'] = $getProcess->approval_name;
+                                    $mail_notification_data = $approval;
+                                    $mail_notification_data['notifiable_type'] = $getProcess->approval_name;
                                     $getStyle = Style::where('stl_id',$getProcess->subject_id)->first();
-                                    $approval['style_no'] = $getStyle->stl_no;
-                                    $approval['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
+                                    $mail_notification_data['style_no'] = $getStyle->stl_no;
+                                    $mail_notification_data['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
+                                    $notified_users = [];
                                     $users = User::permission($nextProcess['permission'])->get();
                                     if(!$users->isEmpty())
                                     {
                                         foreach ($users as $user) {
-                                            $approval['btn_link'] = url('verify-style-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
-                                            $user->notify((new StyleCostingApprovalNotification($approval))->delay(now()->addSeconds(2)));
+                                            $buyer_permissions = explode(",", $user->buyer_permissions);
+                                            if(in_array($getStyle->mr_buyer_b_id,$buyer_permissions))
+                                            {
+                                                array_push($notified_users,$user->id);
+                                                $mail_notification_data['btn_link'] = url('verify-style-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
+                                                $user->notify((new StyleCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                                            }
                                         }
                                     }
+                                    $approval['notified_id'] = implode(",",$notified_users);
+                                    MrCommonApproval::insertOrIgnore($approval);
                                 }
                             }else{
                                 Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 1]);
                             }
                         }else{
                             Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 3]);
+                            $msg = 'All Selected Rejected Successfully';
                         }
                         $result ? $inserted++ : '';
 
@@ -248,7 +269,7 @@ class StyleApprovalController extends Controller
 
                 if($inserted > 0)
                 {
-                    $output = ['status'=>'success','msg'=> 'All Status changed Successfully'];
+                    $output = ['status'=>'success','msg'=> $msg ? $msg : 'All Selected Approved Successfully'];
                 }else{
                     $output = ['status'=>'error','msg'=>'Failed to change all status!'];
                 }

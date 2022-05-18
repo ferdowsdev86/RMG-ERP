@@ -402,7 +402,6 @@ class OrderController extends Controller
                     $firstStage = $getProcess->active_process[0];
                     // dd($firstStage);
                     $approval = [
-                        'as_id' => null,
                         'process_id' => $firstStage->id,
                         'approval_name' => 'order_unit',
                         'description' => 'Order Unit Change Approval',
@@ -415,22 +414,31 @@ class OrderController extends Controller
                         'created_by' => auth()->user()->id,
                         'created_at' => date('Y-m-d H:i:s')
                     ];
+                    $mail_notification_data = $approval;
 
-                    MrCommonApproval::insertOrIgnore($approval);
-                    $approval['notifiable_type'] = 'order_unit';
-                    $approval['order_code'] = $ordId->order_code;
-                    $approval['from_unit'] = $ordId->unit->hr_unit_name;
-                    $approval['to_unit'] = $ordId->changed_unit->hr_unit_name;
-                    $approval['buyer'] = isset($getBuyer[$ordId->style->mr_buyer_b_id]) ? $getBuyer[$ordId->style->mr_buyer_b_id]->b_name : '';
-               
+                    
+                    $mail_notification_data['notifiable_type'] = 'order_unit';
+                    $mail_notification_data['order_code'] = $ordId->order_code;
+                    $mail_notification_data['from_unit'] = $ordId->unit->hr_unit_name;
+                    $mail_notification_data['to_unit'] = $ordId->changed_unit->hr_unit_name;
+                    $mail_notification_data['buyer'] = isset($getBuyer[$ordId->style->mr_buyer_b_id]) ? $getBuyer[$ordId->style->mr_buyer_b_id]->b_name : '';
+                    $notified_users = [];
+
                     $users = User::permission($firstStage->permission)->get();
                     if(!$users->isEmpty())
                     {
                         foreach ($users as $user) {
-                            $approval['btn_link'] = url('verify-order-unit-change-approval-url?email='.$user->email.'&&_token='.base64_encode('order_unit'));
-                            $user->notify((new OrderUnitApprovalNotification($approval))->delay(now()->addSeconds(2)));
+                            $buyer_permissions = explode(",", $user->buyer_permissions);
+							if(in_array($ordId->mr_buyer_b_id,$buyer_permissions))
+							{
+								array_push($notified_users,$user->id);
+                                $mail_notification_data['btn_link'] = url('verify-order-unit-change-approval-url?email='.$user->email.'&&_token='.base64_encode('order_unit'));
+                                $user->notify((new OrderUnitApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                            }
                         }
                     }
+                    $approval['notified_id'] = implode(",",$notified_users);
+                    MrCommonApproval::insertOrIgnore($approval);
 
                     $planner_mail_data = [
                     'mail_subject' => 'Buyer '.$approval['buyer'].' Order Unit Change Approval Notification - '.$approval['order_code'],
@@ -630,8 +638,20 @@ class OrderController extends Controller
     public function unitChangeHistory(int $order_id)
     {
         
-        $data['approval_history'] = OrderEntry::unitChangeHistory($order_id);
-        dd($data);
+        $approval_history = OrderEntry::unitChangeHistory($order_id);
+        $data['approval_history'] = collect($approval_history)->map(function($q){
+            $q->notified_users = '';
+            if(!empty($q->notified_id) && $q->status == 0)
+            {
+                $notified_users = explode(',', $q->notified_id);
+                $users = User::whereIn('id',$notified_users)->get();
+                $users = collect($users)->pluck('name')->all();
+                $q->notified_users = implode(', ',$users);
+            }
+            
+            return $q;
+
+        });
         return view('merch/orders/approval_history',$data)->render();
         
         

@@ -688,6 +688,8 @@ class PoService
             if($result['type'] == 'error'){
                 $resultData['type'] = 'error';
                 $resultData['message'][] = $result['message'];
+            }else{
+            	$resultData['message'][] = $result['message'];
             }
         }
         return $resultData;

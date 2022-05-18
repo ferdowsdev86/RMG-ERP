@@ -193,7 +193,7 @@ $(document).on('change','#unit-name', function(){
   let buyer = $('#buyer-id').val();
   let styleId = $('#style-id').val();
   let yearMonth = $('#year-month').val();
-  let oQty = $('#order_qty').val();
+  // let oQty = $('#order_qty').val();
   let result = yearMonth.split('-');
   let orderYear = result[0];
   let orderMonth = result[1];
@@ -208,7 +208,7 @@ $(document).on('change','#unit-name', function(){
               style_id: styleId,
               year:orderYear,
               month:orderMonth,
-              oQty:oQty,
+              
               _token:"{{ csrf_token() }}"
               },
               dataType: 'json',

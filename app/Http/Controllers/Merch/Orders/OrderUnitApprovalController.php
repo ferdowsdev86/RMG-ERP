@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use App\Models\Merch\MrCommonApproval;
+use App\Notifications\Merch\PlannerNotification;
 use App\Notifications\Merch\OrderUnitApprovalNotification;
 
 class OrderUnitApprovalController extends Controller
@@ -135,7 +136,14 @@ class OrderUnitApprovalController extends Controller
                             }
                         }
                     }else{
-                        $order = OrderEntry::with('style')->where('order_id', $getProcess->subject_id)->first();
+                        $order = OrderEntry::with('style','unit','changed_unit')->where('order_id', $getProcess->subject_id)->first();
+                        // dd($order);
+                        $buyer = isset($getBuyer[$order->style->mr_buyer_b_id]) ? $getBuyer[$order->style->mr_buyer_b_id]->b_name : '';
+                        $planner_mail_data = [
+                            'mail_subject' => 'Buyer '.$buyer.' Order Unit Changed- '.$order->order_code,
+                            'mail_body' => 'This is to inform you that unit has been changed from <b>'.$order->unit->hr_unit_name.'</b> to <b>'.$order->changed_unit->hr_unit_name.'</b> for the Order No. <b>"'.$order->order_code.'"</b> of buyer <b>'.$buyer.'</b> '
+                        ];
+
                         
                         if($order->changed_unit_id)
                         {
@@ -152,6 +160,12 @@ class OrderUnitApprovalController extends Controller
                                 'unit_id' => $order->changed_unit_id,
                                 'changed_unit_id'=> NULL
                             ]);
+                        }
+                        
+                        $planning_users = User::whereIn('email',['noor.plan@aql-bd.com','sium@cuttingedgebd.com'])->get();
+                        // $planning_users = User::whereIn('email',['mohammadarman.iiuc.cse@gmail.com','arman.ctgbd1394@gmail.com'])->get();
+                        foreach ($planning_users as $user) {
+                            $user->notify((new PlannerNotification($planner_mail_data))->delay(now()->addSeconds(2)));
                         }
                         // dd($order);
                     }

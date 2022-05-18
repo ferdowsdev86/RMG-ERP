@@ -311,7 +311,7 @@
 
                                     </div>
                                 </div>
-                                @if($style->bom_status == 1 && $style->costing_status == 0 || $style->costing_status == 3)
+                                @if($style->costing_status == 0 || $style->costing_status == 3)
                                 <div class="row">
                                     <div class="col-sm-12">
                                         <div class="submit-invoice invoice-save-btn pull-right" style="margin-left: 5px !important;">

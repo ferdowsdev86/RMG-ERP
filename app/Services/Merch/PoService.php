@@ -665,10 +665,11 @@ class PoService
             $dataFormat['message'] = 'Size not found!';
             return $dataFormat;
         }
+        
         $input = $request->all();
         // purchase order file
-        $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $summery[0]['po_no'].'-size-color-breakdown');
-        $input['files']['purchase order'] = $this->fileSore($request->file('purchase_order_file'), $summery[0]['po_no'].'-purchase-order');
+        $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $totalSummer[0]['po_no'].'-size-color-breakdown');
+        $input['files']['purchase order'] = $this->fileSore($request->file('purchase_order_file'), $totalSummer[0]['po_no'].'-purchase-order');
 
         $dataFormat['input'] = $input;
         // order wise bom & costing info

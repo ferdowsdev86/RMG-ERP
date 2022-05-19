@@ -140,6 +140,7 @@ class TnaOrderController extends Controller
 		}
      $library=TnaLibrary::get();
      $tnatype=TnaTemplate::pluck('tna_temp_name','id');
+    //  dd($tnatype);
      if(!empty($team)){
         $order_en=OrderEntry::whereIn('created_by',$team)->pluck('order_code','order_id');
 
@@ -406,7 +407,7 @@ class TnaOrderController extends Controller
  # TNA Generator Store
     public function tnaGenerateStore(Request $request){
         #-----------------------------------------------------------#
-        //dd($request->all());
+        dd($request->all());
          $validator= Validator::make($request->all(),[
             'mbm_order'        => 'required',
             'confirm_date'     => 'required',

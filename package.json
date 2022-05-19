@@ -28,6 +28,7 @@
     },
     "dependencies": {
         "@chenfengyuan/vue-barcode": "^1.0.1",
+        "@johmun/vue-tags-input": "^2.1.0",
         "chart.js": "^2.9.4",
         "http-build-query": "^0.7.0",
         "vue-autosuggest": "^2.2.0",

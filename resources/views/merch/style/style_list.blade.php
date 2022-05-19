@@ -17,7 +17,7 @@
     }
     #example th:nth-child(4) input{
       width: 140px !important;
-    } 
+    }
     #example th:nth-child(6) select{
       width: 80px !important;
     }
@@ -38,7 +38,7 @@
       width: 70px !important;
     } */
 
-    
+
     #example th:nth-child(3) input{
       width: 90% !important;
     }
@@ -47,7 +47,7 @@
     }
     #example th:nth-child(4) input{
       width: 90% !important;
-    } 
+    }
     #example th:nth-child(6) select{
       width: 90% !important;
     }
@@ -60,8 +60,8 @@
     #example th:nth-child(9) input{
       width: 80% !important;
     }
-    
-    
+
+
     .text-warning {
         color: #c49090!important;
     }
@@ -92,12 +92,13 @@
                       </li>
                       <li class="active">Style List</li>
                       <li class="top-nav-btn">
-                        <a class="btn btn-sm btn-primary" href="{{ url('merch/style/create') }}"><i class="las la-plus"></i> New Style</a>
+                        <a class="btn btn-sm btn-primary" href="{{ url('merch/style/create') }}" data-toggle="tooltip" data-placement="top" title=""
+                        data-original-title="New Style"><i class="las la-plus"></i></a>
                         </li>
                   </ul><!-- /.breadcrumb -->
-       
+
               </div>
-              
+
               <div class="panel">
 
                 <div class="panel-body">
@@ -108,20 +109,20 @@
                             <thead>
                                 <tr>
                                     <th width="2%">SL</th>
-                                    <th width="10%">Image</th>
-                                    {{-- <th>Style Type</th> --}}
-                                    <th width="10%">Product Type</th>
-                                    <th width="10%">Style Reference 1</th>
-                                    <th width="14%">Season</th>
+                                    <th width="5%">Image</th>
+                                    <th width="8%">Product Type</th>
+                                    <th width="13%">Style Reference 1</th>
+                                    <th width="10%">Season</th>
                                     <th width="10%">Buyer</th>
-                                    <th width="10%">Brand</th>
-                                    <th width="10%">Style Reference 2</th>
+                                    <th width="8%">Brand</th>
+                                    <th width="8%">Style Reference 2</th>
                                     <th width="2%">SMV</th>
-                                    <th width="10%">FOB</th>
-                                    <th width="10%">Local Agent</th>
+                                    <th width="5%">FOB</th>
+                                    <th width="8%">Local Agent</th>
+                                    <th width="17%">Style Status</th>
                                     <th width="2%">Action</th>
-                                  </tr>  
-
+                                  </tr>
+                                </thead>
                         </table>
                     </div><!-- /.col -->
                   </div>
@@ -131,11 +132,25 @@
       </div>
   </div>
 
-{{-- @include('merch.common.list-page-freeze') --}}
+<div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
+    <div class="modal-dialog modal-lg navbar-modal" role="document" >
+        <div class="modal-content">
+            <div class="modal-header fixed-head">
+                <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                    <i class="las la-chevron-left"></i>
+                </a>
+                <h5 class="modal-title right-modal-title text-center" id="navbar-title-right"> &nbsp; </h5>
+            </div>
+            <div class="modal-body">
+                <div class="modal-content-result row px-2" id="content-result"></div>
+            </div>
+        </div>
+    </div>
+</div>
 @push('js')
 <script type="text/javascript">
 
-$(document).ready(function(){ 
+$(document).ready(function(){
     var searchable = [2,3,4,5,6,7,8];
     // var selectable = [5];
     var exportColName = ['Sl','Image','Product Type','Style Reference 1', 'Season', 'Buyer','Brand','Style Reference 2','Sewing SMV','FOB','Local Agent'];
@@ -154,18 +169,18 @@ $(document).ready(function(){
           },
           responsive: true,
           serverSide: true,
-          pagingType: "full_numbers", 
+          pagingType: "full_numbers",
           ajax: {
                url: '{!! url("merch/style/style_list_data") !!}',
                type: "POST",
                headers: {
                      'X-CSRF-TOKEN': '{{ csrf_token() }}'
-               } 
-          }, 
+               }
+          },
           dom: "lBftrip",
-          buttons: [   
+          buttons: [
               {
-                  extend: 'csv', 
+                  extend: 'csv',
                   className: 'btn btn-sm btn-success',
                   title: 'Style list',
                   header: true,
@@ -180,9 +195,9 @@ $(document).ready(function(){
                   },
                   "action": allExport,
                   messageTop: ''
-              }, 
+              },
               {
-                  extend: 'excel', 
+                  extend: 'excel',
                   className: 'btn btn-sm btn-warning',
                   title: 'Style list',
                   header: true,
@@ -197,10 +212,10 @@ $(document).ready(function(){
                   },
                   "action": allExport,
                   messageTop: ''
-              }, 
+              },
               {
-                  extend: 'pdf', 
-                  className: 'btn btn-sm btn-primary', 
+                  extend: 'pdf',
+                  className: 'btn btn-sm btn-primary',
                   title: 'Style list',
                   header: true,
                   footer: false,
@@ -214,9 +229,9 @@ $(document).ready(function(){
                   },
                   "action": allExport,
                   messageTop: ''
-              }, 
+              },
               {
-                  extend: 'print', 
+                  extend: 'print',
                   className: 'btn btn-sm btn-default',
                   title: '',
                   header: true,
@@ -231,9 +246,9 @@ $(document).ready(function(){
                   },
                   "action": allExport,
                   messageTop: customReportHeader('Style list', { })
-              } 
+              }
           ],
-          columns: [  
+          columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex' },
                 {data: 'stl_img_link', name: 'stl_img_link'},
                 // {data: 'stl_type',  name: 'stl_type'},se_name
@@ -246,16 +261,22 @@ $(document).ready(function(){
                 {data: 'stl_smv', name: 'stl_smv'},
                 {data: 'agent_fob', name: 'agent_fob'},
                 {data: 'agent_name', name: 'agent_name'},
+                {data: 'status', name: 'status'},
+                // {data: 'status_with_color', name: 'status_with_color'},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
 
-          initComplete: function () {   
+            createdRow: (row, data, dataIndex, cells) => {
+                $(cells[11]).addClass(data.status_color);
+                $(cells[11]).addClass('text-center');
+            },
+          initComplete: function () {
                 var api =  this.api();
 
-                // Apply the search 
+                // Apply the search
                 api.columns(searchable).every(function () {
-                    var column = this; 
-                    var input = document.createElement("input"); 
+                    var column = this;
+                    var input = document.createElement("input");
                     input.setAttribute('placeholder', $(column.header()).text());
                     input.setAttribute('style', 'width: 120px; height:25px; border:1px solid whitesmoke;');
 
@@ -277,7 +298,7 @@ $(document).ready(function(){
                 //             var val = $.fn.dataTable.util.escapeRegex(
                 //                 $(this).val()
                 //             );
-                            
+
                 //             //column.search(val ? '^'+val+'$' : '', true, true ).draw();
                 //             column.search(val ? ('^'+val.replace("'S","").replace( /&/g, '&amp;' )+'$'): '', true, true ).draw();
 
@@ -290,10 +311,22 @@ $(document).ready(function(){
                 // // }, 1000);
                 // });
              }
-       }); 
+       });
 
-}); 
-
+});
+function showCostingApprovalHistory(stl_id) //
+{
+    $("#right-modal-title").html('Style Costing Approval History');
+    $('#right_modal_navbar').modal('show');
+    $("#content-result").html(loaderContent);
+    $.ajax({
+        url: "{{ url('merch/style/style-costing-history') }}/"+stl_id,
+        type: "GET",
+        success: function(response){
+            $("#content-result").empty().html(response);
+        }
+    });
+}
 </script>
 @endpush
 @endsection

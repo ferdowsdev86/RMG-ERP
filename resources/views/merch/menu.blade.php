@@ -46,7 +46,7 @@
         @endif
 
      {{-- Sample start --}}
-        {{-- @if(auth()->user()->canany(['Manage Sample', 'Create Sample', 'Update Sample', 'View Sample', 'Sample List']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage Sample', 'Create Sample', 'Update Sample', 'View Sample', 'Sample List']) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'sample') active @endif">
                 <a href="#sample" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
@@ -56,7 +56,7 @@
                     @if($user->can('Sample Requisition') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'sample' && $segment3=='create') active @endif">
                             <a href="{{ url('merch/sample/sample_requisition') }}"><i class="las la-book-medical"></i> Sample Requisition</a>
-                            
+
                         </li>
                     @endif
                      @if($user->can('Sample List') || $user->hasRole('Super Admin'))
@@ -64,10 +64,10 @@
                             <a href="{{ url('merch/sample/sample_requisition_list') }}"><i class="las la-list-ol"></i> Sample List</a>
                         </li>
                     @endif
-                  
+
                 </ul>
             </li>
-        @endif --}}
+        @endif
 
         @if(auth()->user()->canany(['Manage Order', 'Create Order', 'Edit Order', 'Order List', 'Create Order BOM', 'Edit Order BOM', 'Create Order Costing', 'Edit Order Costing', 'Order View']) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'orders') active @endif">
@@ -226,7 +226,7 @@
             </li>
 
         @endif
-        
+
         @if(auth()->user()->canany(['Manage Report','Load Vs Capacity','Capacity Utilization','Style Details','Production Status','Order Details','Order & Po Details']) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'report') active @endif">
@@ -276,12 +276,18 @@
                                     class="las la-file-invoice"></i> Order Po Details</a>
                         </li>
                     @endif
-                   
+
                 </ul>
             </li>
 
         @endif
-        
+
+        @if(auth()->user()->canany(['Reports']) || $user->hasRole('Super Admin'))
+            <li class="@if($segment2 == 'reports' && $segment3=='builder') active @endif">
+             <a href="{{ url('merch/reports/builder')}}" class="iq-waves-effect"><i class="las la-file-invoice"></i><span>Reports</span></a>
+            </li>
+        @endif
+
         @if(auth()->user()->canany(['Manage Setup', 'Buyer Manage', 'Buyer List', 'Buyer Agent Manage', 'Buyer Agent List', 'Sea Port Manage', 'Sea Port List', 'Brand Manage', 'Brand List', 'Sample Type Manage', 'Sample Type List', 'Size Group Manage', 'Size Group List', 'Product Type Manage', 'Product Type List', 'Germents Type Manage', 'Germents Type List', 'Season Manage', 'Season List', 'Supplier Manage', 'Supplier List', 'Item Manage', 'Item List', 'Color Manage', 'Color List', 'Article Manage', 'Article List', 'Operation Manage', 'Operation List', 'Special Machine Manage', 'Special Machine List', 'Wash Category Manage', 'Wash Category List', 'Wash Type Manage', 'Wash Type List', 'Booking Terms Manage', 'Booking Terms List', 'TNA Libray Manage', 'TNA Libray List', 'TNA Template Manage', 'TNA Template List']) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'setup') active @endif">

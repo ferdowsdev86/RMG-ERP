@@ -1,63 +1,103 @@
 <div class="panel">
     <div class="panel-body">
-        <table class="table table-striped">
+        <table class="table table-striped table-bordered table-head">
             <thead>
             <tr>
+                <th>SL</th>
                 <th>PO</th>
                 <th>Color</th>
                 <th>Country</th>
-                <th>Port</th>
+                <th>Port/Plant</th>
+                <th>Country Address</th>
                 <th>Quantity</th>
-                <th>Exfactory Date</th>
+                <th>Ex-factory Date</th>
+                <th>Files</th>
                 <th>Action</th>
             </tr>
             </thead>
 
             <tbody>
-            @foreach($polist as $po)
-                <tr>
-                    <td>{{$po->PO}}</td>
-                    <td>{{$po->Color}}</td>
-                    <td>{{$po->Country}}</td>
-                    <td>{{$po->Port}}</td>
-                    <td>{{$po->Quantity}}</td>
-                    <td>{{$po->Exfactory_Date}}</td>
-                    <td>
-                        <center>
-                            <div class="btn-group">
-                                <a type="button" class="dropdown-toggle" data-toggle="dropdown"
-                                   aria-haspopup="true" aria-expanded="false" title="Action">
-                                    <i class="las la-cog"></i>
-                                </a>
-                                <div class="dropdown-menu">
-                                    <a href="{{url('merch/po/').'/'.$po->id.'/edit'}}"
-                                       class=" dropdown-item btn btn-xs btn-secondary" data-toggle="tooltip"
-                                       title="PO Edit">
-                                        <center>
-                                            <i class=" ace-icon fa fa-pencil bigger-120"></i>
-                                        </center>
-                                    </a>
-                                    {{-- <center>
-                                                   <span class="las la-trash" onclick="event.preventDefault();
-                                                       if(confirm('Are you really want to delete?')){
-                                                       document.getElementById('form-delete-{{$po->id}}')
-                                                       .submit()
-                                                       }"></span>
-                                    </center>
+                @php $i = 0; @endphp
+                @if(count($polist) > 0)
+                @foreach($polist as $po)
+                    <tr>
+                        <td>{{ ++$i }}</td>
+                        <td>{{ $po->po_no }}</td>
+                        <td>
+                            @if(in_array($order->mr_buyer_b_id, [68]))
+                            {{ $po->remarks != null?$po->remarks:($getColor[$po->clr_id]??'') }}
+                            @else
+                            {{ $getColor[$po->clr_id]??'' }}
+                            @endif
+                        </td>
+                        <td>
+                            {{ $getCountry[$po->country_id]??'' }}
+                        </td>
+                        <td>
+                            {{ $po->others != null?$po->others:($getPort[$po->port_id]->port_name??'') }}
+                        </td>
+                        <td>{{ $po->country_address }}</td>
+                        <td>
+                            <a class="po-qty-raw" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-toggle="tooltip" data-placement="top" title="Size Breakdown Qty">{{ $po->po_qty }}</a>
+                        </td>
+                        <td>{{ $po->po_ex_fty }}</td>
+                        <td>
+                            @if(isset($po->files))
+                            @foreach($po->files as $file)
+                                @php
+                                    $fileExteEx = explode('.', $file->file);
+                                    $fileEx = end($fileExteEx);
+                                    if(in_array($fileEx, ['xlsx', 'xls', 'XLSX', 'XLS'])){
+                                        $fileIcon = 'fa-file-excel-o';
+                                    }else{
+                                        $fileIcon = 'fa-file-pdf-o';
+                                    }
+                                @endphp
+                                <a href='{{ url($file->file) }}' target="_blank"data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $file->name }} File"  class="btn btn-outline-primary btn-sm capitalize"><i class="fa {{ $fileIcon }}"></i></a> &nbsp; 
 
-                                    <form style="display:none" id="{{'form-delete-'.$po->id}}" method="post"
-                                          action="{{route('po.destroy',$po->id)}}">
-                                        @csrf
-                                        @method('delete')
-                                    </form> --}}
-                                </div>
-                            </div>
-                        </center>
-                    </td>
+                            @endforeach
+                            @endif
+                        </td>
+                        <td>
+                            <a href="{{url('merch/po/').'/'.$po->id.'/edit'}}" class="btn btn-sm btn-success text-white" data-toggle="tooltip" data-placement="top" title="Edit PO"><i class="fa fa-pencil"></i></a>
+                            @if(auth()->user()->hasRole('Super Admin'))
+                            <a class="btn btn-sm btn-danger" data-toggle="tooltip" data-placement="top" title="Delete PO"onclick="event.preventDefault();
+                               if(confirm('Are you really want to delete?')){
+                               document.getElementById('form-delete-{{$po->id}}')
+                               .submit()
+                               }"><i class="fa fa-trash" ></i></a>
+                            <form style="display:none" id="{{'form-delete-'.$po->id}}" method="post" action="{{route('po.destroy',$po->id)}}">
+                                @csrf
+                                @method('delete')
+                            </form>
+                            @endif
+                            
+                        </td>
+                    </tr>
+                @endforeach
+                @else
+                <tr>
+                    <td colspan="10" class="text-center">No Data Found!</td>
                 </tr>
-            @endforeach
+                @endif
             </tbody>
         </table>
 
     </div>
 </div>
+
+{{-- modal --}}
+<div class="modal fade apps-modal" id="po-qty-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="height:300px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+            <div class="content-area pt-4 pl-4 pb-0">
+                <h4 class="font-weight-bold text-center">PO Size color breakdown <b id="po-total-qty"></b></h4>
+                <h5 class="text-center">PO No: <b id="size-po-no"></b></h5>
+                <h5 class="text-center">Total Qty: <b id="size-po-total-qty"></b></h5>
+            </div>
+            <div id="po-qty-size-details" class="pb-1" style="overflow:auto"></div>
+        </div>
+    </div>
+</div>
+

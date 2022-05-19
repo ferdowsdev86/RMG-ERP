@@ -20,6 +20,10 @@ class ProductSize extends Model
 
 	public static function getProductSizeGroupIdWiseInfo($sizeId)
     {
-    	return DB::table('mr_product_size')->select('mr_product_size.*', DB::raw("'0' as value"))->where('mr_product_size_group_id', $sizeId)->orderBy('mr_product_size_serial', 'asc')->get();
+    	return DB::table('mr_product_size')
+            ->select('mr_product_size.*', DB::raw("'0' as value"))
+            ->where('mr_product_size_group_id', $sizeId)
+            ->orderBy('mr_product_size_serial', 'asc')
+            ->get();
     }    
 }

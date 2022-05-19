@@ -28,25 +28,25 @@
         li{
             display: none;
         }
-        
+
     }
 </style>
 <div class="steps-div">
     <ul class="steps" style="margin-left: 0">
     <?php
         $active = '';
-        $url = '#'; 
+        $url = '#';
     ?>
 
     @if(isset($data['bom']))
         @php
         $active = 'class=active';
-        $url = url('merch/style_bom').'/'.$id.'/edit'; 
+        $url = url('merch/style_bom').'/'.$id.'/edit';
         @endphp
     @else
         @php
             $active = '';
-            $url = url('merch/style_bom').'/'.$id.'/create'; 
+            $url = url('merch/style_bom').'/'.$id.'/create';
         @endphp
     @endif
         <li data-step="1"  {{$active}}>
@@ -59,19 +59,19 @@
     @if(isset($data['costing']))
         @php
         $active = 'class=active';
-        $url = url('merch/style_costing').'/'.$id.'/edit'; 
+        $url = url('merch/style_costing').'/'.$id.'/edit';
         @endphp
     @else
-        @php 
+        @php
         $active = '';
-        $url = url('merch/style_costing').'/'.$id.'/create'; 
+        $url = url('merch/style_costing').'/'.$id.'/create';
         @endphp
 
     @endif
     @if(!isset($data['bom']))
-        @php 
+        @php
             $active = '';
-            $url = '#'; 
+            $url = '#';
         @endphp
     @endif
 
@@ -82,35 +82,27 @@
             </a>
         </li>
 
-    @if(isset($data['approval']))
+    @if($data['approval'] == 2)
         @php
         $active = 'class=active';
         $url = url('merch/style_costing').'/'.$id.'/edit';
-            if($data['approval']->level == 1){
-                $color = '#039e08 #039e08 #CED1D6 #CED1D6';
-            }else if($data['approval']->level == 2){
-                $color = '#039e08 #039e08 #039e08 #CED1D6';
-            }else if($data['approval']->level == 3){
-                $color = '#039e08';
-            }else{
-                $color = '#039e08 #CED1D6 #CED1D6 #CED1D6';
-            } 
-        $tooltip = 'In Level-'.$data['approval']->level.' To '.$data['approval']->name; 
+        $color = '#5293c4';
+        $tooltip = '';
         @endphp
     @else
-        @php 
+        @php
         $active = '';
         $tooltip = 'No Approval Request';
         $color = '#CED1D6';
-        $url = url('merch/style_costing').'/'.$id.'/edit'; 
+        $url = url('merch/style_costing').'/'.$id.'/edit';
         @endphp
     @endif
 
     @if(!isset($data['costing']))
-        @php 
+        @php
             $active = '';
             $url = '#';
-            $tooltip = 'Add Costing First'; 
+            $tooltip = 'Add Costing First';
         @endphp
     @endif
 

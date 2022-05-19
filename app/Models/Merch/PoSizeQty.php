@@ -17,4 +17,11 @@ class PoSizeQty extends Model
     	->where('po_id', $poId)
     	->get();
     }
+
+    public static function deletePoSizeQtyByPoId($poId)
+    {
+        return DB::table('mr_po_size_qty')
+        ->where('po_id', $poId)
+        ->delete();
+    }
 }

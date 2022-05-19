@@ -2,15 +2,29 @@
 
 namespace App\Models\Merch;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Merch\PoFile;
 use DB;
+use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class PurchaseOrder extends Model
 {
+    use LogsActivity;
+
     protected $table= 'mr_purchase_order';
     protected $primaryKey = 'po_id';
-    protected $fillable = ['mr_order_entry_order_id', 'po_no', 'po_qty', 'po_ex_fty', 'po_delivery_country', 'country_fob', 'remarks', 'port_id', 'clr_id'];
+    protected $fillable = ['mr_order_entry_order_id', 'po_no', 'po_qty', 'po_ex_fty', 'po_delivery_country', 'country_fob', 'remarks', 'port_id', 'clr_id', 'status', 'country_address', 'others'];
     public $timestamps= false;
+
+    protected static $logAttributes = ['mr_order_entry_order_id', 'po_no', 'po_qty', 'po_ex_fty', 'po_delivery_country', 'country_fob', 'country_address', 'others', 'remarks'];
+
+    protected static $logName = 'po';
+    protected static $logOnlyDirty = true;
+
+
+    public function files(){
+        return $this->hasMany(PoFile::class, 'po_id', 'po_id');
+    }
 
     public static function getPOCheckUniqueWiseExists($value)
     {
@@ -41,10 +55,14 @@ class PurchaseOrder extends Model
         ->first();
     }
 
-    public static function getPOListOrderIdWise($orderId)
+    public static function getPOListOrderIdWise($orderId, $selectedField=null, $orderBy=null)
     {
-        return DB::table('mr_purchase_order')
-        ->where('mr_order_entry_order_id', $orderId)
-        ->get();
+        $orderBy = $orderBy != null?$orderBy:'asc';
+        $query = PurchaseOrder::
+            where('mr_order_entry_order_id', $orderId);
+            if($selectedField != null){
+                $query->select($selectedField);
+            }
+        return $query->orderBy('po_id', $orderBy)->get();
     }
 }

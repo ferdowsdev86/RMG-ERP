@@ -12,7 +12,7 @@ use App\Models\Merch\CatItemUom;
 use App\Models\Merch\OrdBomGmtColor;
 use App\Models\Merch\OrdBomItemColorMeasurement;
 use App\Models\Merch\OrdBomPlacement;
-use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderDetailsBooking;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\Season;
@@ -1049,7 +1049,7 @@ class POOrderBOMController extends Controller
 			  	->leftJoin('mr_style AS stl', 'stl.stl_id', "OE.mr_style_stl_id")
 			  	->first();
 
-  		$orderItems = OrderBOM::getOrderBomOrderIdWiseSelectItemIdName($orderId);
+  		$orderItems = OrderBomCostingBooking::getOrderBomOrderIdWiseSelectItemIdName($orderId);
   		$orderDetails = OrdBomPlacement::getOrderItemDetailsOrderIdWise($orderId);
 		//echo "<pre>"; print_r($orderDetails); exit;
   		return view("merch.order_bom.order_bom_preview", compact('order', 'orderItems', 'orderDetails'));

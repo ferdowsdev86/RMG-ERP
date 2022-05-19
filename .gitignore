@@ -15,4 +15,6 @@ yarn-error.log
 /public/assets/log.txt
 /public/assets/files/techpack
 /public/assets/files/style
+/public/assets/files/po
 /storage
+/public/upload

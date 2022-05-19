@@ -6,7 +6,6 @@ use App\Models\Hr\Location;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\Unit;
 use App\Models\Merch\MrOrderBooking;
-use App\Models\Merch\OrderBOM;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\PoBooking;
 use App\Models\Merch\PoBookingDetail;
@@ -362,7 +361,7 @@ class Custom
                     // ->pluck('b.item_name','a.id')
                     ->get()
                     ->toArray();
-                    
+
         $poBookingDetails = PoBookingDetail::where(['mr_order_entry_order_id' => $orderId])->pluck('mr_order_bom_costing_booking_id','id')->toArray();
         $result = [];
 /*       if(empty($poBookingDetails)) {

@@ -238,7 +238,7 @@
                                                 <td>Piece</td>
                                                 <td colspan="4"></td>
                                                 <td>
-                                                  <input type="text" step="any" min="0" name="cm" id="cmunitprice" class="form-control sp_price cmunitprice action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $otherCosting->cm??'0' }}">
+                                                  <input type="text" step="any" min="0" name="cm" id="cmunitprice" class="form-control sp_price cmunitprice action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $otherCosting->cm??'0' }}" required>
                                                 </td>
                                                 <td>
                                                   <p id="cm-cost" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($otherCosting->cm??'0'), 6,'.','') }}</p>
@@ -311,13 +311,18 @@
 
                                     </div>
                                 </div>
+                                @if($style->costing_status == 0 || $style->costing_status == 3)
                                 <div class="row">
                                     <div class="col-sm-12">
-                                        <div class="submit-invoice invoice-save-btn pull-right">
-                                            <button type="button" class="btn btn-outline-success btn-md text-center saveBom" onclick="saveCosting('manual')"><i class="fa fa-save"></i> Save</button>
+                                        <div class="submit-invoice invoice-save-btn pull-right" style="margin-left: 5px !important;">
+                                          <button type="button" class="btn btn-outline-primary btn-md text-center saveBom" data-toggle="tooltip" data-placement="auto" data-original-title="Save and Send for Approval" onclick="saveCosting('approval')"><i class="fa fa-save"></i> Send for Approval</button>
                                         </div>
+                                        <div class="submit-invoice invoice-save-btn pull-right">
+                                            <button type="button" class="btn btn-outline-success btn-md text-center saveBom" data-toggle="tooltip" data-placement="top" title="" data-original-title="Save" onclick="saveCosting('manual')"><i class="fa fa-save"></i> Save</button>
+                                        </div> 
                                     </div>
                                 </div>
+                                @endif
                             </div>
                         </form>
                     </div>
@@ -331,6 +336,7 @@
 {{--</div>--}}
 @push('js')
 <script src="{{ asset('assets/js/jquery-ui.js')}}"></script>
+
 
 <script src="{{ asset('assets/js/costing.js')}}"></script>
 <script>
@@ -350,10 +356,13 @@
             console.log('sorry');
         }
     });*/
+    
+
 
     function saveCosting(savetype) {
-      if(savetype =='manual' ) $(".app-loader").show();
-      if(savetype =='manual' ) $('#costing_status').val(1);
+      if(savetype =='manual' || savetype =='approval') $(".app-loader").show();
+      if(savetype =='manual' ) $('#costing_status').val(0);
+      if(savetype =='approval' ) $('#costing_status').val(2);
       var curStep = $(this).closest("#costingForm"),
         curInputs = curStep.find("input[type='text'],input[type='hidden'],input[type='number'],input[type='date'],input[type='checkbox'],input[type='radio'],textarea,select"),
         isValid = true;
@@ -380,7 +389,7 @@
               {
                 // console.log(response);
                 if(response.type === 'success'){
-                  if(savetype =='manual' ){
+                  if(savetype =='manual' || savetype =='approval'){
                     $.notify(response.message, response.type);
                     setTimeout(function(){
                       window.location.href=response.url;

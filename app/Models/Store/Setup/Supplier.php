@@ -3,10 +3,12 @@
 namespace App\Models\Store\Setup;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use DB;
 
 class Supplier extends Model
 {
+    use SoftDeletes;
 	// protected $connection = 'mbmcomm';
 	protected $table = 'mbm_store.setup_suppliers';
 	protected $primaryKey = 'id';

@@ -330,7 +330,7 @@
                                                         <input type="text" id="sewing_smv" name="operation_smv[]"
                                                             placeholder="Enter Value" class=" form-control smv-calculate"
                                                             autocomplete="off" required="number" required-allowing="float"
-                                                            value="{{ $sewingSmv[0]->operation_smv ?? '' }}" />
+                                                            value="{{ number_format($sewingSmv[0]->operation_smv,2)?? '' }}" />
                                                         <label for="sewing_smv">Sewing SMV </label>
                                                         <input type="hidden" name="smv_opr_id[]" value="2">
                                                     </div>
@@ -338,7 +338,7 @@
                                                 <div class="col-sm-6">
                                                     <div class="form-group has-float-label">
                                                         <input type="number" id="total_smv" name="stl_smv"
-                                                            value="{{ $style->stl_smv }}" placeholder="Enter Value"
+                                                            value="{{ number_format($style->stl_smv,2) }}" placeholder="Enter Value"
                                                             class=" form-control" autocomplete="off" required="number"
                                                             required-allowing="float" readonly />
                                                         <label for="total_smv">Total SMV </label>
@@ -396,7 +396,7 @@
                                             <label> Techpack Upload </label>
                                             <div class="row">
                                                 <div class="col-6">
-                                                    <tdwidth="50%"><a href="{{ asset($style->techpack) }}" target="blank"
+                                                    <td width="50%"><a href="{{ asset($style->techpack) }}" target="blank"
                                                             class="btn btn-lg btn-primary"><i
                                                                 class="las la-eye"></i></a>
                                                         </td>
@@ -1240,7 +1240,7 @@
                     $(".smv-calculate").each(function() {
                         sum += +$(this).val();
                     });
-                    $("#total_smv").val(sum);
+                    $("#total_smv").val(parseFloat(sum).toFixed(2));
                     // console.log(sum);
                 });
 
@@ -1772,15 +1772,15 @@
 
             }
 
-            $('#form-action').on('submit', function(e) {
+            // $('#form-action').on('submit', function(e) {
 
-                var sizeGroup = $('input[name="prdsz_id[]"]').val();
-                if (sizeGroup === undefined) {
-                    $.notify('Please Select Size Group', 'error');
-                    return false;
-                }
-                return true;
-            });
+            //     var sizeGroup = $('input[name="prdsz_id[]"]').val();
+            //     if (sizeGroup === undefined) {
+            //         $.notify('Please Select Size Group', 'error');
+            //         return false;
+            //     }
+            //     return true;
+            // });
         </script>
     @endpush
 @endsection

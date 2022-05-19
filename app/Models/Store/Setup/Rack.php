@@ -3,9 +3,11 @@
 namespace App\Models\Store\Setup;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use DB;
 class Rack extends Model
 {
+    use SoftDeletes;
 	protected $table = 'mbm_store.setup_racks';
 	protected $primaryKey = 'id';
     protected $fillable = ['rack_name','rack_location','status'];

@@ -7,8 +7,8 @@
                         <h6>Item</h6>
                     </div>
                     <div class="panel-body">
-                            <div class="row">
-                              <div class="col">
+                        <div class="row">
+                            <div class="col">
                                 <div class="form-group has-required has-float-label">
                                   <v-select v-model="fields.sub_category" :options="sub_category" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Sub Category">
                                         <template slot="option.id" slot-scope="option">
@@ -23,25 +23,30 @@
                                   <input type="text" id="item_name" placeholder="Enter Item Name" class="form-control" v-model="fields.name" autocomplete="off" required/>
                                   <label for="item_name" > Item Name </label>
                                 </div>
-                                <div class="form-group has-required has-float-label">
+                                <!-- <div class="form-group has-required has-float-label">
                                   <input type="text" id="item_code" placeholder="Enter Item Code" class="form-control" v-model="fields.item_code" autocomplete="off" required/>
                                   <label for="item_code" > Item Code </label>
+                                </div> -->
+                                <div class="form-group has-float-label">
+                                    <vue-tags-input
+                                      v-model="fields.alternative_name"
+                                      :tags="tags"
+                                      @tags-changed="newTags => tags = newTags"
+                                      placeholder="Add Alternative Name"
+                                    />
+                                    <label for="alternative-name">Alternative Name (Multiple) </label>
                                 </div>
                                 <div class="form-group has-float-label">
                                   <input type="text" id="description" placeholder="Enter Description" class="form-control" v-model="fields.description" autocomplete="off"/>
                                   <label for="description" > Description </label>
                                 </div>
-
-                              </div>
-
+                                <div class="form-group">
+                                    <button class="btn btn-outline-success pull-right" @click="save" >
+                                        <i class="fa fa-save"></i> Save
+                                    </button>
+                                </div>
                             </div>
-
-                            <div class="form-group">
-                                <button class="btn btn-outline-success" @click="save" >
-                                    <i class="fa fa-save"></i> Save
-                                </button>
-                            </div>
-
+                        </div>
                     </div>
                 </div>
             </div>
@@ -340,6 +345,7 @@
         </div><!-- /.page-content -->
 </template>
 <script>
+import VueTagsInput from '@johmun/vue-tags-input';
 export default {
     name: "Item",
     data() {
@@ -350,6 +356,7 @@ export default {
             filterDescriptionInput: '',
             dialogDelete: false,
             dialog: false,
+            tags:[],
             fields:{
                 name:"",
                 sub_category:"",
@@ -387,8 +394,10 @@ export default {
             tableData:[]
         };
     },
-     props: ['sub_category','item'],
-
+    props: ['sub_category','item'],
+    components: {
+        VueTagsInput,
+    },
     mounted() {
         // console.log(this.bank);
         // this.$refs.searchbar.$v-text-field.focus();
@@ -417,7 +426,6 @@ export default {
                 conditions.push(this.filterDescription);
             }
 
-
             if (conditions.length > 0) {
                 return this.tableData.filter((data) => {
                     return conditions.every((condition) => {
@@ -434,16 +442,16 @@ export default {
     methods: {
         filterSubCategory(item) {
 
-            return item.sub_category.name.toLowerCase().includes(this.filterSubCategoryInput.toLowerCase());
+            return item.sub_category.name?.toLowerCase().includes(this.filterSubCategoryInput.toLowerCase());
         },
         filterItemName(item) {
-            return item.item_name.toLowerCase().includes(this.filterItemNameInput.toLowerCase());
+            return item.item_name?.toLowerCase().includes(this.filterItemNameInput.toLowerCase());
         },
         filterItemCode(item) {
-            return item.item_code.toLowerCase().includes(this.filterItemCodeInput.toLowerCase());
+            return item.item_code?.toLowerCase().includes(this.filterItemCodeInput.toLowerCase());
         },
         filterDescription(item) {
-            return item.description.toLowerCase().includes(this.filterDescriptionInput.toLowerCase());
+            return item.description?.toLowerCase().includes(this.filterDescriptionInput.toLowerCase());
         },
         save(){
 
@@ -506,14 +514,12 @@ export default {
                 console.log(e)
             }
         },
-         deleteItem(data, k){
+        deleteItem(data, k){
             this.dialogDelete = true
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.name = data.item_name;
             this.fieldsEdit.index = k;
         },
-
-
         deleteConfirm(){
             try{
                 axios.delete('/store/setup/item/'+this.fieldsEdit.id)
@@ -530,7 +536,8 @@ export default {
             } catch (e){
                 console.log(e)
             }
-        }
+        },
+        updateOnSpace(tags) { this.$refs[tags].onEnterDown(); },
 
     }
 };

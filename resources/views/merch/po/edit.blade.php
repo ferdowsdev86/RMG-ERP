@@ -34,10 +34,6 @@
        margin-left: -25px;
    }
 
-
-   .fa-pencil {
-       color: #089bab;
-   }
    .la-clipboard-list {
        color: #fda363;
    }
@@ -114,6 +110,7 @@
 			    	$getCountry = country_by_id();
 			    	$getCountry = collect($getCountry)->pluck('cnt_name', 'cnt_id');
 			    	$getBuyer = buyer_by_id();
+			    	$getPort = port_by_id();
 			    @endphp
                 @include('merch.common.order_info')
                 @endif
@@ -192,7 +189,7 @@
                                 	{{-- <select name="port_id" id="port" class="form-control" required>
                                         <option value=""> - Select - </option>
                                     </select> --}}
-                                    {{ Form::select('port_id', $getPort, $po->port_id, ['placeholder'=>'Select Port', 'id'=>'port', 'class'=> 'form-control']) }}
+                                    {{ Form::select('port_id', $getPorts, $po->port_id, ['placeholder'=>'Select Port', 'id'=>'port', 'class'=> 'form-control']) }}
                                     <label  for="port"> Port </label>
                                 </div>
 		                	</div>
@@ -217,7 +214,7 @@
 		                	</div>
 		                	<div class="col">
 		                		<div class="form-group has-float-label has-required mb-0">
-                                	<input type="text" step="any" min="0" name="po_qty" id="quantity" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $po->po_qty }}" required>
+                                	<input type="text" step="any" min="0" name="po_qty" id="quantity" class="form-control changesNo action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" value="{{ $po->po_qty }}" required @if(in_array($order->mr_buyer_b_id, [68, 47])) readonly @endif>
                                     <input type="hidden" id="previous_quantity" value="{{ $po->po_qty }}">
                                     <label  for="quantity">Po Quantity </label>
                                 </div>

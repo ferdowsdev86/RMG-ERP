@@ -70,7 +70,6 @@ class ApprovalProcessController extends Controller
      */
     public function store(Request $request)
     {
-        // dd($request->all());
         $data['type'] = 'error';
         $validator= Validator::make($request->all(), [
             'module' => 'required',
@@ -194,7 +193,63 @@ class ApprovalProcessController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+
+        $data['type'] = 'error';
+        $validator= Validator::make($request->all(), [
+            'module' => 'required',
+            'name' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $data['message'][] = $message;
+            }
+            return $data;
+        }
+        
+        $input = $request->all();
+        DB::beginTransaction();
+        try{
+            $totalRow = count($input['label_name']);
+            $serial = 1;
+            for ($i=0; $i < $totalRow; $i++) { 
+                if($input['label_name'][$i] != ''){
+                    $permissionName = $input['name'].' '.$input['label_name'][$i];
+                    $permissionName = preg_replace( '/\s+/', ' ', $permissionName );
+                    $permission = Permission::updateOrCreate(
+                        ['name' => $permissionName, 'module' => $input['module']],
+                        ['guard_name' => 'web','groups' => 'Approval Process']
+                    );
+
+                    ApprovalProcessDetails::updateOrCreate([
+                        'approval_id' => $input['process_id'],
+                        'label_name'  => $input['label_name'][$i]
+                    ],[
+                        'approval_id' => $input['process_id'],
+                        'label_name'  => $input['label_name'][$i],
+                        'serial' => $serial,
+                        'access_emp_type' => isset($input['access_emp_type'.$i])?implode(",", $input['access_emp_type'.$i]):null,
+                        'approval_emp_type' => isset($input['approval_emp_type'.$i])?implode(",", $input['approval_emp_type'.$i]):null,
+                        'min_designation' => isset($input['min_designation'][$i])?$input['min_designation'][$i]:null,
+                        'max_designation' => isset($input['max_designation'][$i])?$input['max_designation'][$i]:null,
+                        'status' => $input['status'.$i],
+                        'permission' => $permissionName,
+                        'stage' => isset($input['stage'.$i])?$input['stage'.$i]:0,
+                        'updated_by' => auth()->user()->id
+                    ]);
+                    $serial++;
+                }
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'][] = 'Successfully Updated';
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'][] = $e->getMessage();
+            return response($data);
+        }
+
     }
 
     /**

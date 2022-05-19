@@ -26,6 +26,10 @@ p.search-title{
     margin:10px 0;
     color: rgba(8, 155, 171, 1);
 }
+
+input::placeholder, ::placeholder{
+    font-size: 12px;
+}
 .icon-28{
     font-size: 28px;
 }

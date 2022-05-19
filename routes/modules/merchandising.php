@@ -10,7 +10,8 @@ Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 	// Route::get('/', 'DashboardController@barChart');
 });
 
-
+Route::get('verify-style-costing-approval-url','Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
+Route::get('verify-order-unit-change-approval-url','Merch\Orders\OrderUnitApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 /*
 *--------------------------------------------------------------
 * Style
@@ -31,6 +32,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	Route::get('remove_image/', 'StyleController@removeGalleryImage');
 	Route::post('style_store', 'StyleController@store');
 	Route::get('style_list', 'StyleController@showList')->middleware(['permission:Manage Style|Style List']);
+	Route::get('style-costing-history/{stl_id}', 'StyleController@costingHistory');
 	Route::get("delete/{id}", "StyleController@styleDelete");
 	Route::get('sample_garments', 'StyleController@garmentsList');
 
@@ -79,6 +81,13 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	Route::get("/costing-list-data", "CostingController@getListData");
 	Route::get('costing/{id}', 'CostingController@show')->middleware(['permission:Manage Style|Create Style Costing']);
 	Route::post('costing-ajax-store', 'CostingController@ajaxStore');
+
+	//approval
+	Route::get('/style-approval-list', 'StyleApprovalController@list');
+	Route::post('/style-approval-process-data', 'StyleApprovalController@process_data');
+	Route::post('/change-style-approve-status', 'StyleApprovalController@changeStyleApproveStatus');
+	Route::post('/style-bulk-process-approval', 'StyleApprovalController@processBulkApproval');
+    Route::get('/style-costing-details/{mca_id}', 'StyleApprovalController@style_costing_details');
 });
 
 /*
@@ -88,11 +97,22 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 */
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('orders', 'OrderController');
+	Route::post('orders/sizeGroupAdd', 'OrderController@sizeGroupAdd');
 	Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
 	Route::post('/orders-list-data','OrderController@list');
-
+	Route::get('orders/approval-history/{order_id}', 'OrderController@unitChangeHistory');
     Route::get('order_copy_search', 'OrderController@orderCopySearchForm');
 	Route::post('order_copy_store', 'OrderController@orderCopy');
+	Route::post('check-reservation-for-unit-change', 'OrderController@checkReservtionForUnitChange');
+
+	Route::group(['prefix' => 'order','namespace' => 'Orders'], function(){
+		//approval
+		Route::get('/order-unit-approval-list', 'OrderUnitApprovalController@index');
+		Route::post('/order-unit-approval-process-data', 'OrderUnitApprovalController@process_data');
+		Route::post('/change-order-unit-approve-status', 'OrderUnitApprovalController@changeOrderUnitApproveStatus');
+		Route::post('/order-unit-bulk-process-approval', 'OrderUnitApprovalController@processBulkApproval');
+		Route::get('/order-details/{mca_id}', 'OrderUnitApprovalController@order_details');
+	});
 	// Route::post('/order-create-n-reservation', 'OrderController@dirOrder');
 });
 // Route::get('merch/orders/mnthResCheck','Merch\OrderController@mnthResData');
@@ -139,13 +159,17 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 * PO (Purchase Order)
 *--------------------------------------------------------------
 */
-    Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('po', 'POController');
 	Route::get('po-list', 'POController@list');
 	// Route::get('po-export/{id}', 'POController@bomSingleView');
 	Route::get('po-order', 'POController@orderWise');
 	Route::post('po-process-text', 'POController@process');
 	Route::get('po-size-breakdown', 'POController@sizeBreakdown');
+	Route::get('single-po-size-breakdown', 'POController@poSizeQty');
+
+    //PO Profile
+	Route::get('po-profile/{id}', 'POController@getPoProfile');
 
 	// BOM
 	Route::get('po-bom/{id}', 'PO\BOMController@show');
@@ -618,7 +642,9 @@ Route::get('merch/report/production_status', "Merch\Report\productionUpdateContr
 Route::get('merch/report/order_po_details', "Merch\Report\LoadVsCapacity@orderPoDetailsReport")->middleware(['permission:Manage Report|order_po_details']);
 Route::get('merch/report/buyerwisereservation', "Merch\Report\ReservationSummaryController@buyerReservation")->middleware(['permission:Manage Report|Capacity Utilization']);
 
-
+//Reports
+Route::get('merch/reports/builder', 'Merch\Reports\ReportBuilderController@index');
+Route::get('merch/reports/builder/data', 'Merch\Reports\ReportBuilderController@report_data');
 //Query
 Route::group(['prefix' => 'merch/query/','namespace' => 'Merch\Query'], function(){
 
@@ -724,6 +750,9 @@ Route::get('/sample_requisition_view/{id}','sampleRequisitionController@splreqvi
 Route::get('/sample_requisition_consumption', 'sampleRequisitionController@consumption');
 Route::post('/spltrackinsert', 'sampleRequisitionController@stltrack');
 Route::get('/getArtical', 'sampleRequisitionController@getArtical');
+Route::get('/getSampleTypes', 'sampleRequisitionController@getSampleTypes');
+Route::get('/checkTestSendDate', 'sampleRequisitionController@checkTestSendDate');
+
 
 
 

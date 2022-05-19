@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Merch\OrderBooking;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use App\Models\Hr\Unit; 
-use App\Models\Merch\Buyer; 
+use App\Models\Hr\Unit;
+use App\Models\Merch\Buyer;
 use App\Models\Merch\Brand;
-use App\Models\Merch\Style; 
+use App\Models\Merch\Style;
 use App\Models\Merch\Season;
-use App\Models\Merch\OrderBOM;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderOperationNCost;
@@ -282,7 +282,7 @@ class OrderBookingController extends Controller
     {
 
     	$order_id = $request->id;
-    	
+
 
     	$order= DB::table('mr_order_entry AS OE')
     				->where('OE.order_id', $order_id)
@@ -307,8 +307,8 @@ class OrderBookingController extends Controller
 					->leftJoin('mr_style AS stl', 'stl.stl_id', "OE.mr_style_stl_id")
 					->first();
 
-        
-			
+
+
 		$id= $order->mr_style_stl_id;
         //sampleTypes
 	    $samples = DB::table("mr_stl_sample AS ss")
@@ -346,7 +346,7 @@ class OrderBookingController extends Controller
 				"s.sup_name",
 				"a.art_name",
 				"com.comp_name",
-				"con.construction_name" 
+				"con.construction_name"
 			)
 			->leftJoin("mr_material_category AS c", function($join) {
 				$join->on("c.mcat_id", "=", "b.mr_material_category_mcat_id");
@@ -363,27 +363,27 @@ class OrderBookingController extends Controller
 			->where("b.order_id", $order_id)
 			->orderBy("b.mr_material_category_mcat_id")
 			->get();
-		
- 
-	    $bomItemData = ""; 
+
+
+	    $bomItemData = "";
 	    $previousCategory = null;
 	    $previousCategoryName = null;
 	    $loop = 0;
 	    $subtotalName = "no_category";
 	    #------------------------------------
-		foreach ($boms as $bom) 
-		{	  
-			$total_price = number_format(($bom->consumption*$bom->precost_unit_price), 2); 
-			// show subtotal  
+		foreach ($boms as $bom)
+		{
+			$total_price = number_format(($bom->consumption*$bom->precost_unit_price), 2);
+			// show subtotal
 			if ($loop == 0)
 			{
 				$previousCategory = $bom->mr_material_category_mcat_id;
 				$previousCategoryName = $bom->mcat_name;
 			}
 			else if (($previousCategory != $bom->mr_material_category_mcat_id))
-			{ 
+			{
 				if ($previousCategory==1)
-				{ 
+				{
 					$subtotalName = "total_fabric";
 				}
 				else if ($previousCategory==2)
@@ -398,7 +398,7 @@ class OrderBookingController extends Controller
 				$bomItemData .= "<tr><th colspan='18' class='text-center'> Total $previousCategoryName Price</th><th><input name=\"$subtotalName\" type=\"text\" class=\"fob form-control input-sm subtotal\" data-subtotal=\"$previousCategory\" placeholder=\"Sub Total\" readonly value=\"0\"/></th><th></th><th></th></tr>";
 				$previousCategory = $bom->mr_material_category_mcat_id;
 				$previousCategoryName = $bom->mcat_name;
-			} 
+			}
 			// ---------------------------------
 
 			$extra_qty = number_format((($bom->consumption/100)*$bom->extra_percent), 2);
@@ -420,19 +420,19 @@ class OrderBookingController extends Controller
 				<td>$bom->construction_name</td>
 				<td>$bom->sup_name</td>
 				<td class='consumption'>$bom->consumption</td>
-				<td class='extra'>$bom->extra_percent</td>  
+				<td class='extra'>$bom->extra_percent</td>
 				<td>$bom->uom</td>
 				<td>
 					<div class=\"radio\" style=\"margin:0\">
 					  <label style=\"font-size:9px;min-height:0\">
 					    <input type=\"radio\" name=\"bom_term[$loop]\" value=\"FOB\" class=\"bom_term\" style=\"margin-top:0\" ".($bom->bom_term=='FOB'?'checked':null)." disabled> FOB
 					  </label>
-					</div> 
+					</div>
 					<div class=\"radio\" style=\"margin:0\">
 					  <label style=\"font-size:9px;min-height:0\">
 					    <input type=\"radio\" name=\"bom_term[$loop]\" value=\"C&F\" class=\"bom_term\" style=\"margin-top:0\" ".($bom->bom_term=='C&F'?'checked':null)." disabled> C&F
 					  </label>
-					</div> 
+					</div>
 				</td>
 				<td><input name=\"precost_fob[]\" type=\"text\" class=\"fob form-control input-sm\" placeholder=\"FOB\" value=\"$bom->precost_fob\" data-validation=\"required\" autocomplete=\"off\" ".($bom->bom_term=='C&F'?'readonly':null)." readonly/></td>
 				<td><input name=\"precost_lc[]\" type=\"text\" class=\"lc form-control input-sm\" placeholder=\"L/C\" value=\"$bom->precost_lc\" data-validation=\"required\" autocomplete=\"off\" ".($bom->bom_term=='C&F'?'readonly':null)." readonly/></td>
@@ -444,11 +444,11 @@ class OrderBookingController extends Controller
 				<td><input name=\"total_quantity[]\" type=\"text\" class=\"form-control input-sm\" placeholder=\"Precost Value\" value=\"".($bom->precost_req_qty*$order->order_qty)."\" data-validation=\"required\" autocomplete=\"off\" readonly/></td>
 				<td><input name=\"booking_qty[]\" type=\"text\" class=\"form-control input-sm\" placeholder=\"Booking Quantity\" value=\"".(($bom->booking_qty>0)?$bom->booking_qty: 0) ."\" data-validation=\"required number\" autocomplete=\"off\"/></td>
 				<td><input name=\"del_date[]\" type=\"text\" class=\"form-control input-sm datepicker\" placeholder=\"Del. Date\" value=\"$bom->delivery_date\" autocomplete=\"off\" style=\"width:65px;\" /></td>
-			</tr>";  
+			</tr>";
 
-			// show subtotal  
+			// show subtotal
 			if ($loop+1 == sizeof($boms))
-			{ 
+			{
 				if ($previousCategory==1)
 				{
 					$subtotalName = "total_fabric";
@@ -462,11 +462,11 @@ class OrderBookingController extends Controller
 					$subtotalName = "total_finishing";
 				}
 				$bomItemData .= "<tr><th colspan='18' class='text-center'> Total $previousCategoryName Price</th><th><input name=\"$subtotalName\" type=\"text\" class=\"fob form-control input-sm subtotal\" data-subtotal=\"$previousCategory\" placeholder=\"Sub Total\" readonly value=\"0\"/></th><th></th><th></th></tr>";
-			} 
+			}
 			// ---------------------------------
 
 			$loop++;
-		}  
+		}
 		/*
 		* LOAD STYLE OPERATION & COST
 		*---------------------------------------------
@@ -474,16 +474,16 @@ class OrderBookingController extends Controller
 		$special_operation = DB::table("mr_order_operation_n_cost AS oc")
 			->select(
 				"oc.*",
-				"o.opr_name" 
+				"o.opr_name"
 			)
 			->leftJoin("mr_operation AS o", "o.opr_id", "=", "oc.mr_operation_opr_id")
 			->where("oc.mr_order_entry_order_id", $request->segment(3))
 			->where("oc.opr_type", 2)
 			->get();
-		
 
-		foreach ($special_operation as $spo) 
-		{ 
+
+		foreach ($special_operation as $spo)
+		{
 			$bomItemData .= "
 			<tr>
 				<td colspan='10' class='text-center'>$spo->opr_name</td>
@@ -504,7 +504,7 @@ class OrderBookingController extends Controller
 					]).
 				"</td>
 				<td colspan='4'></td>
-				<td> 
+				<td>
 					<input type=\"hidden\" name=\"style_op_id[]\" value=\"$spo->order_op_id\"/>
 					<input type=\"text\" name=\"unit_price[]\" class=\"form-control input-sm sp_price\" placeholder=\"Unit Price\" value=\"$spo->unit_price\"/>
 				</td>
@@ -520,7 +520,7 @@ class OrderBookingController extends Controller
 		*---------------------------------------------
 		*/
 		$other_cost = OrderBomOtherCosting::where('mr_order_entry_order_id', $request->segment(3))->first();
-		
+
 		$bomItemData .= "
 			<input type=\"hidden\" name=\"other_cost_id\" value=\"$other_cost->id\"/>
 			<tr>
@@ -588,7 +588,7 @@ class OrderBookingController extends Controller
 				<td></td>
 			</tr>
 			<tr>
-				<th colspan='18' class='text-center'>Total FOB </th> 
+				<th colspan='18' class='text-center'>Total FOB </th>
 				<th>
 					<input name=\"final_fob\" type=\"text\" class=\"form-control input-sm total_fob\" placeholder=\"Commision FOB\" value=\"0\" readonly/>
 				</th>
@@ -599,9 +599,9 @@ class OrderBookingController extends Controller
 		/*
 		* LOAD STYLE OPERATION & COST
 		*---------------------------------------------
-		*/ 
+		*/
 
-		$isBooking= OrderBOM::where('order_id', $order_id)
+		$isBooking= OrderBomCostingBooking::where('order_id', $order_id)
 								->where('booking_qty', '!=', null)
 								->Where('delivery_date', '!=', null)
 								->exists();
@@ -617,12 +617,12 @@ class OrderBookingController extends Controller
     }
     public function store(Request $request){
     	for($i=0; $i<sizeof($request->id); $i++){
-    		OrderBOM::where('id', $request->id[$i])
+    		OrderBomCostingBooking::where('id', $request->id[$i])
     					->update([
     						'booking_qty' 	=> $request->booking_qty[$i],
     						'delivery_date' => $request->del_date[$i]
     					]);
-    		//------------store log history-------------- 
+    		//------------store log history--------------
 		    	$this->logFileWrite("Order Booking updated", $request->id[$i]);
 		    	//---------------------------------------
     	}

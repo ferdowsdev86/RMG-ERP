@@ -1,7 +1,10 @@
 let rootUrl = window.location.origin;
-var i = $("table tr").length;
+var i = $("table tbody tr").length;
+
 $(document).on("click", ".add-arrows", function () {
     // check exists empty item
+    var i = $("#itemList tbody tr").length;
+    console.log(i);
     var lastId = i - 1;
     var flag = 0;
     var totalRow = $(".labelname").length;
@@ -341,7 +344,7 @@ function changeSaveApproval() {
     }
 }
 
-function changeUpdateApproval() {
+function changeUpdateApproval(id) {
     var curStep = $("#itemForm"),
         curInputs = curStep.find(
             "input[type='text'],input[type='hidden'],input[type='number'],input[type='checkbox'],input[type='radio'],textarea,select"
@@ -365,20 +368,20 @@ function changeUpdateApproval() {
         var form = $("#itemForm");
         if (isValid) {
             $.ajax({
-                type: "POST",
+                type: "PUT",
                 dataType: "json",
-                url: rootUrl + "/hr/administrator/approval-process",
+                url: rootUrl + "/hr/administrator/approval-process/"+id,
                 data: form.serialize(), // serializes the form's elements.
                 success: function (response) {
                     console.log(response);
                     $(".app-loader").hide();
-
-                    // $.each( response.message, function( index, value ){
-                    //   $.notify(value, response.type);
-                    // });
-                    // if(response.type === 'success'){
-                    //     $('.close').click();
-                    // }
+                    $.each(response.message, function (index, value) {
+                        $.notify(value, response.type);
+                    });
+                    if (response.type === "success") {
+                        $(".close").click();
+                        window.location.reload();
+                    }
                 },
                 error: function (reject) {
                     $(".app-loader").hide();

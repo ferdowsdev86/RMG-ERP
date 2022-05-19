@@ -624,7 +624,7 @@ class PoService
                     $key = str_replace(' ', '-', strtolower($key));
                     $summery[$key] = $value[1];
                 }
-                $summery['remarks'] = $summery['description'];
+                $summery['remarks'] = $summery['description']??'';
                 $colorId = $getColor[$summery['colour-name']]??'';
                 if($colorId == ''){
                     $colorId = $this->po->insertColor($summery['colour-name']);

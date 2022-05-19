@@ -45,7 +45,7 @@ class OrderUnitApprovalNotification extends Notification implements ShouldQueue
                     ->greeting('Dear Sir')
                     ->line('This is to inform you that Order No. <b>"'.$this->details['order_code'].'"</b> of the buyer <b>'.$this->details['buyer'].'</b> requested to change the unit from <b>'.$this->details['from_unit'].'</b> to <b>'.$this->details['to_unit'].'</b>. Please kindly click the below button to complete the approval process.')
                     ->action('Click Here', $this->details['btn_link'])
-                    ->line('NB: This is an automated email from MBM erp.');
+                    ->line('NB: This is an automated email from MBM ERP.');
     }
     /**
      * Get the array representation of the notification.

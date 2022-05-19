@@ -45,7 +45,7 @@ class PlannerNotification extends Notification implements ShouldQueue
         ->subject($this->details['mail_subject'])
         ->greeting('Dear Sir')
         ->line($this->details['mail_body'])
-        ->line('NB: This is an automated email from MBM erp.');
+        ->line('NB: This is an automated email from MBM ERP.');
     }
 
     /**

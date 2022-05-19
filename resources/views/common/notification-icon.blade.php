@@ -7,7 +7,10 @@
     $recruitCount = recruit_approval_count();
     $assessmentCount = assessment_approval_count();
     $styleCostingCount = style_costing_approval_count();
+    $styleCostingCount = is_array($styleCostingCount)?$styleCostingCount:[];
     $orderUnitChangeCount = order_unit_change_approval_count();
+    $orderUnitChangeCount = is_array($orderUnitChangeCount)?$orderUnitChangeCount:[];
+    
     $hrGroupCountApproval = ($leftCount+$resignCount+$maternityCount+$leaveCount+$recruitCount+$assessmentCount);
     $merchandiseGroupCountApproval = count($styleCostingCount) + count($orderUnitChangeCount);
     $countApproval = ($hrGroupCountApproval+$merchandiseGroupCountApproval);

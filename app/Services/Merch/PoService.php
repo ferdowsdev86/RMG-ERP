@@ -622,8 +622,9 @@ class PoService
                 foreach ($basicTop as $key => $value) {
                     $key = str_replace(':', '', $value[0]);
                     $key = str_replace(' ', '-', strtolower($key));
-                    $summery[$key] = $value[1];
+                    $summery[$key] = $value[1]??'';
                 }
+                
                 $summery['colour-name'] = trim($summery['colour-name']);
                 
                 $summery['remarks'] = $summery['description']??'';

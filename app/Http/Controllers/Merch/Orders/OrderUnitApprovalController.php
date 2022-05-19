@@ -39,9 +39,11 @@ class OrderUnitApprovalController extends Controller
         ->leftJoin("mr_style AS ms", "mo.mr_style_stl_id", "=", "ms.stl_id")
         ->select('mca.id as mca_id','mo.*','ms.mr_brand_br_id as brand_id','ms.mr_season_se_id as season_id','ms.stl_year','ms.stl_no')
         ->where([['mca.status',0],['mca.approval_name','order_unit']])
+        ->whereIn('mo.mr_buyer_b_id', auth()->user()->buyer_permissions())
         ->when($request->buyer != '',function($q) use($request){
             $q->where("mo.mr_buyer_b_id",$request->buyer);
         })
+        ->orderBy('mca.id','desc')
         ->get();
         // dd($orders);
 
@@ -89,6 +91,7 @@ class OrderUnitApprovalController extends Controller
             // dd($request->all());
             DB::beginTransaction();
             try {
+                $msg = '';
                 $getBuyer = buyer_by_id();
                 $approvalProcess = collect($request->approval_process)->keyBy('permission');
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
@@ -119,21 +122,29 @@ class OrderUnitApprovalController extends Controller
                                 'created_by' => auth()->user()->id,
                                 'created_at' => date('Y-m-d H:i:s')
                             );
-                            MrCommonApproval::insertOrIgnore($approval);
-                            $approval['notifiable_type'] = $getProcess->approval_name;
+                            $mail_notification_data = $approval;
+                            $mail_notification_data['notifiable_type'] = $getProcess->approval_name;
                             $getOrder = OrderEntry::with('style','unit','changed_unit')->where('order_id',$getProcess->subject_id)->first();
-                            $approval['order_code'] = $getOrder->order_code;
-                            $approval['from_unit'] = $getOrder->unit->hr_unit_name;
-                            $approval['to_unit'] = $getOrder->changed_unit->hr_unit_name;
-                            $approval['buyer'] = isset($getBuyer[$getOrder->style->mr_buyer_b_id]) ? $getBuyer[$getOrder->style->mr_buyer_b_id]->b_name : '';
+                            $mail_notification_data['order_code'] = $getOrder->order_code;
+                            $mail_notification_data['from_unit'] = $getOrder->unit->hr_unit_name;
+                            $mail_notification_data['to_unit'] = $getOrder->changed_unit->hr_unit_name;
+                            $mail_notification_data['buyer'] = isset($getBuyer[$getOrder->style->mr_buyer_b_id]) ? $getBuyer[$getOrder->style->mr_buyer_b_id]->b_name : '';
+                            $notified_users = [];
                             $users = User::permission($nextProcess['permission'])->get();
                             if(!$users->isEmpty())
                             {
                                 foreach ($users as $user) {
-                                    $approval['btn_link'] = url('verify-order-unit-change-approval-url?email='.$user->email.'&&_token='.base64_encode('order_unit'));
-                                    $user->notify((new OrderUnitApprovalNotification($approval))->delay(now()->addSeconds(2)));
+                                    $buyer_permissions = explode(",", $user->buyer_permissions);
+                                    if(in_array($getStyle->mr_buyer_b_id,$buyer_permissions))
+                                    {
+                                        array_push($notified_users,$user->id);
+                                        $mail_notification_data['btn_link'] = url('verify-order-unit-change-approval-url?email='.$user->email.'&&_token='.base64_encode('order_unit'));
+                                        $user->notify((new OrderUnitApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                                    }
                                 }
                             }
+                            $approval['notified_id'] = implode(",",$notified_users);
+                            MrCommonApproval::insertOrIgnore($approval);
                         }
                     }else{
                         $order = OrderEntry::with('style','unit','changed_unit')->where('order_id', $getProcess->subject_id)->first();
@@ -171,10 +182,11 @@ class OrderUnitApprovalController extends Controller
                     }
                 }else{
                     OrderEntry::where('order_id', $getProcess->subject_id)->update(['unit_change_status' => 3,'changed_unit_id'=> NULL]);
+                    $msg = 'Rejectes Successfully';
                 }
                 if($result)
                 {
-                    $output = ['status'=>'success','msg'=> 'Status changed Successfully'];
+                    $output = ['status'=>'success','msg'=> $msg ? $msg : 'Approved Successfully'];
                 }else{
                     $output = ['status'=>'error','msg'=>'Failed to change status!'];
                 }
@@ -196,6 +208,7 @@ class OrderUnitApprovalController extends Controller
             // dd($request->all());
             DB::beginTransaction();
             try {
+                $msg = '';
                 $getBuyer = buyer_by_id();
                 $approvalProcess = collect($request->approval_process)->keyBy('permission');
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
@@ -225,7 +238,6 @@ class OrderUnitApprovalController extends Controller
                                         'subject_type' => $getProcess->subject_type,
                                         'subject_id' => $getProcess->subject_id,
                                         'causer_type' => 'App\User',
-                                        // 'causer_id' => auth()->user()->id,
                                         'status' => 0,
                                         'position' => $nextPermission,
                                         'stage_status' => $nextProcess['serial'],
@@ -233,21 +245,29 @@ class OrderUnitApprovalController extends Controller
                                         'created_by' => auth()->user()->id,
                                         'created_at' => date('Y-m-d H:i:s')
                                     );
-                                    MrCommonApproval::insertOrIgnore($approval);
-                                    $approval['notifiable_type'] = $getProcess->approval_name;
+                                    $mail_notification_data = $approval;
+                                    $mail_notification_data['notifiable_type'] = $getProcess->approval_name;
                                     $getOrder = OrderEntry::with('style','unit','changed_unit')->where('order_id',$getProcess->subject_id)->first();
-                                    $approval['order_code'] = $getOrder->order_code;
-                                    $approval['from_unit'] = $getOrder->unit->hr_unit_name;
-                                    $approval['to_unit'] = $getOrder->changed_unit->hr_unit_name;
-                                    $approval['buyer'] = isset($getBuyer[$getOrder->style->mr_buyer_b_id]) ? $getBuyer[$getOrder->style->mr_buyer_b_id]->b_name : '';
+                                    $mail_notification_data['order_code'] = $getOrder->order_code;
+                                    $mail_notification_data['from_unit'] = $getOrder->unit->hr_unit_name;
+                                    $mail_notification_data['to_unit'] = $getOrder->changed_unit->hr_unit_name;
+                                    $mail_notification_data['buyer'] = isset($getBuyer[$getOrder->style->mr_buyer_b_id]) ? $getBuyer[$getOrder->style->mr_buyer_b_id]->b_name : '';
+                                    $notified_users = [];
                                     $users = User::permission($nextProcess['permission'])->get();
                                     if(!$users->isEmpty())
                                     {
                                         foreach ($users as $user) {
-                                            $approval['btn_link'] = url('verify-order-unit-change-approval-url?email='.$user->email.'&&_token='.base64_encode('order_unit'));
-                                            $user->notify((new OrderUnitApprovalNotification($approval))->delay(now()->addSeconds(2)));
+                                            $buyer_permissions = explode(",", $user->buyer_permissions);
+                                            if(in_array($getStyle->mr_buyer_b_id,$buyer_permissions))
+                                            {
+                                                array_push($notified_users,$user->id);
+                                                $mail_notification_data['btn_link'] = url('verify-order-unit-change-approval-url?email='.$user->email.'&&_token='.base64_encode('order_unit'));
+                                                $user->notify((new OrderUnitApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                                            }
                                         }
                                     }
+                                    $approval['notified_id'] = implode(",",$notified_users);
+                                    MrCommonApproval::insertOrIgnore($approval);
                                 }
                             }else{
                                 $order = OrderEntry::with('style')->where('order_id', $getProcess->subject_id)->first();
@@ -270,6 +290,7 @@ class OrderUnitApprovalController extends Controller
                             }
                         }else{
                             OrderEntry::where('order_id', $getProcess->subject_id)->update(['unit_change_status' => 3,'changed_unit_id'=> NULL]);
+                            $msg = 'All Selected Rejected Successfully';
                         }
                         $result ? $inserted++ : '';
 
@@ -278,7 +299,7 @@ class OrderUnitApprovalController extends Controller
 
                 if($inserted > 0)
                 {
-                    $output = ['status'=>'success','msg'=> 'All Status changed Successfully'];
+                    $output = ['status'=>'success','msg'=> $msg ? $msg : 'All Selected Approved Successfully'];
                 }else{
                     $output = ['status'=>'error','msg'=>'Failed to change all status!'];
                 }

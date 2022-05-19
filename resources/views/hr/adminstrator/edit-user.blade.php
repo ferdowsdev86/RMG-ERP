@@ -14,6 +14,7 @@
 			background: #089eaf;
 		}
 	</style>
+
 @endpush
 @section('main-content')
    <div class="breadcrumbs ace-save-state" id="breadcrumbs">
@@ -187,8 +188,13 @@
 							  
 							  
 							  <div class="form-group ">
-								 <label  for="roles" ><b>Buyer</b> </label>
-								 <br>
+								<div class="d-flex justify-content-between">
+									<label  for="roles" ><b>Buyer</b> </label>
+									<div class="custom-control custom-checkbox custom-checkbox-color-check">
+										<input type="checkbox" class="custom-control-input bg-success" id="select_all" onchange="check_all()">
+										<label class="custom-control-label" for="select_all">Check All</label>
+									</div>
+								</div>
 								 @php 
 									$buyer_permissions = [];
 									if($user->buyer_permissions){
@@ -197,7 +203,7 @@
 								 @endphp
 								 @foreach($buyers as $key => $buyer)
 								 <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-									<input class="custom-control-input bg-success" type="checkbox" value="{{ $buyer->b_id }}" id="buyer{{ $buyer->b_id }}" name="buyer_permissions[]"  @if(in_array($buyer->b_id, $buyer_permissions)) checked  @endif>
+									<input class="custom-control-input bg-success select_data" onchange="on_check_all_item_checked_check_all()" type="checkbox" value="{{ $buyer->b_id }}" id="buyer{{ $buyer->b_id }}" name="buyer_permissions[]"  @if(in_array($buyer->b_id, $buyer_permissions)) checked  @endif>
 									<label class="custom-control-label" for="buyer{{ $buyer->b_id }}">
 									{{ $buyer->b_name }}
 									</label>
@@ -222,3 +228,21 @@
 
 	 
 @endsection
+
+@push('js')
+<script type="text/javascript">
+function check_all() {
+    if($('#select_all:checked').length == 1){
+        $('.select_data').prop('checked',true); 
+    }else{
+        $('.select_data').prop('checked',false);
+    }
+}
+
+function on_check_all_item_checked_check_all(){
+    var total = $('.select_data').length; //count total checkbox
+    var total_checked =  $('.select_data:checked').length;//count total checked checkbox
+    (total == total_checked) ? $('#select_all').prop('checked',true) : $('#select_all').prop('checked',false);
+}
+</script>
+@endpush

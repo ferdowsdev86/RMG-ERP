@@ -280,7 +280,6 @@ class CostingController extends Controller
                 if($getProcess != null && count($getProcess->active_process) > 0){
                     $firstStage = $getProcess->active_process[0];
                     $approval = [
-                        'as_id' => null,
                         'process_id' => $firstStage->id,
                         'approval_name' => 'style_costing',
                         'description' => 'Style Costing Approval',
@@ -294,19 +293,29 @@ class CostingController extends Controller
                         'created_by' => auth()->user()->id,
                         'created_at' => date('Y-m-d H:i:s')
                     ];
-
-                    MrCommonApproval::insertOrIgnore($approval);
-                    $approval['notifiable_type'] = 'style_costing';
-                    $approval['style_no'] = $getStyle->stl_no;
-                    $approval['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
-                    $users = User::permission($firstStage->permission)->get();
+					$mail_notification_data = $approval;
+					$mail_notification_data['notifiable_type'] = 'style_costing';
+                    $mail_notification_data['style_no'] = $getStyle->stl_no;
+                    $mail_notification_data['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
+					$notified_users = [];
+					// dd($mail_notification_data);
+					$users = User::permission($firstStage->permission)->get();
                     if(!$users->isEmpty())
                     {
                         foreach ($users as $user) {
-                            $approval['btn_link'] = url('verify-style-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
-                            $user->notify((new StyleCostingApprovalNotification($approval))->delay(now()->addSeconds(2)));
+							$buyer_permissions = explode(",", $user->buyer_permissions);
+							if(in_array($getStyle->mr_buyer_b_id,$buyer_permissions))
+							{
+								array_push($notified_users,$user->id);
+								$mail_notification_data['btn_link'] = url('verify-style-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('style_costing'));
+                            	$user->notify((new StyleCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+							}
                         }
                     }
+					$approval['notified_id'] = implode(",",$notified_users);
+					MrCommonApproval::insertOrIgnore($approval);
+					
+
 					$data['type'] = 'success';
 					$data['message'] = "Costing Send for Approval.";
                     Cache::forget('typewise_approval_count');

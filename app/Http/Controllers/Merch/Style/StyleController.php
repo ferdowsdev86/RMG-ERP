@@ -2,37 +2,38 @@
 
 namespace App\Http\Controllers\Merch\Style;
 
-use App\Http\Controllers\Controller;
-use App\Models\Merch\BomCosting;
-use App\Models\Merch\BomOtherCosting;
-use App\Models\Merch\Brand;
-use App\Models\Merch\Buyer;
-use App\Models\Merch\Country;
-use App\Models\Merch\GarmentsType;
-use App\Models\Merch\Operation;
-use App\Models\Merch\OperationCost;
-use App\Models\Merch\ProductSize;
-use App\Models\Merch\ProductSizeGroup;
-use App\Models\Merch\ProductType;
-use App\Models\Merch\SampleStyle;
-use App\Models\Merch\SampleType;
-use App\Models\Merch\Season;
-use App\Models\Merch\Spmachine;
-use App\Models\Merch\StlWashType;
-use App\Models\Merch\Style;
-use App\Models\Merch\StyleCostApproval;
-use App\Models\Merch\StyleImage;
-use App\Models\Merch\StyleSizeGroup;
-use App\Models\Merch\StyleSpecialMachine;
-use App\Models\Merch\WashCategory;
-use App\Models\Merch\WashType;
-use Auth;
-use DataTables;
 use DB;
-use Illuminate\Http\Request;
+use Auth;
 use Image;
+use App\User;
 use Response;
 use Validator;
+use DataTables;
+use App\Models\Merch\Brand;
+use App\Models\Merch\Buyer;
+use App\Models\Merch\Style;
+use App\Models\Merch\Season;
+use Illuminate\Http\Request;
+use App\Models\Merch\Country;
+use App\Models\Merch\WashType;
+use App\Models\Merch\Operation;
+use App\Models\Merch\Spmachine;
+use App\Models\Merch\BomCosting;
+use App\Models\Merch\SampleType;
+use App\Models\Merch\StyleImage;
+use App\Models\Merch\ProductSize;
+use App\Models\Merch\ProductType;
+use App\Models\Merch\SampleStyle;
+use App\Models\Merch\StlWashType;
+use App\Models\Merch\GarmentsType;
+use App\Models\Merch\WashCategory;
+use App\Models\Merch\OperationCost;
+use App\Http\Controllers\Controller;
+use App\Models\Merch\StyleSizeGroup;
+use App\Models\Merch\BomOtherCosting;
+use App\Models\Merch\ProductSizeGroup;
+use App\Models\Merch\StyleCostApproval;
+use App\Models\Merch\StyleSpecialMachine;
 
 class StyleController extends Controller
 {
@@ -1071,14 +1072,28 @@ $stl_type = 'B';
     public function costingHistory(int $stl_id)
     {
         
-        $data['costing_history'] = DB::table('mr_common_approval as mca')
+        $costing_history = DB::table('mr_common_approval as mca')
         ->leftJoin('users as u','mca.causer_id','=','u.id')
         ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
         ->select('mca.*','apd.label_name','apd.serial','apd.status as process_status','apd.stage','u.name as user_name')
-        ->where([['mca.subject_id',$stl_id],['mca.status','!=',0],['mca.approval_name','style_costing']])
+        ->where([['mca.subject_id',$stl_id],['mca.approval_name','style_costing']])
         ->orderBy('mca.id','asc')
         ->get();
-        
+
+        $data['costing_history'] = collect($costing_history)->map(function($q){
+            $q->notified_users = '';
+            if(!empty($q->notified_id) && $q->status == 0)
+            {
+                $notified_users = explode(',', $q->notified_id);
+                $users = User::whereIn('id',$notified_users)->get();
+                $users = collect($users)->pluck('name')->all();
+                $q->notified_users = implode(', ',$users);
+            }
+            
+            return $q;
+
+        });
+ 
         return view('merch/style/style_costing_approval_history',$data)->render();
         
         
@@ -2464,9 +2479,22 @@ $stl_type = 'B';
         ->leftJoin('users as u','mca.causer_id','=','u.id')
         ->leftJoin('approval_process_details as apd','mca.process_id','=','apd.id')
         ->select('mca.*','apd.label_name','apd.serial','apd.status as process_status','apd.stage','u.name as user_name')
-        ->where([['mca.subject_id',$styleId],['mca.status','!=',0],['mca.approval_name','style_costing']])
+        ->where([['mca.subject_id',$styleId],['mca.approval_name','style_costing']])
         ->orderBy('mca.id','asc')
         ->get();
+        $costing_history = collect($costing_history)->map(function($q){
+            $q->notified_users = '';
+            if(!empty($q->notified_id) && $q->status == 0)
+            {
+                $notified_users = explode(',', $q->notified_id);
+                $users = User::whereIn('id',$notified_users)->get();
+                $users = collect($users)->pluck('name')->all();
+                $q->notified_users = implode(', ',$users);
+            }
+            
+            return $q;
+
+        });
         return view('merch/style/style_profile_new', compact(
             "style",
             "samples",

@@ -344,7 +344,6 @@ class UserController extends Controller
         $buyers = DB::table('mr_buyer')->get();
         $locations = Location::where('hr_location_status', 1)->get();
         $role = $user->roles()->first()->name??'';
-
         return view('hr.adminstrator.edit-user', compact('user','roles', 'units','role','locations','buyers'));
     }
 
@@ -358,6 +357,7 @@ class UserController extends Controller
     public function update(Request $request, $id)
     {
         try{
+            // dd($request->all());
             $input = $request->all();
             $user = User::findOrFail($id);
             if(isset($request->name)){
@@ -372,7 +372,7 @@ class UserController extends Controller
             if(isset($request->buyer_permissions)){
                 $input['buyer_permissions'] = $request->buyer_permissions?(implode(",", $request->buyer_permissions)):null;
             }
-
+            // dd($input['buyer_permissions']);
             // change password
             if(isset($request->password)){
                 $input['password'] = Hash::make($request->password);

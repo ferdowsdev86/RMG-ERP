@@ -66,6 +66,9 @@ class PoService
 					if($input['b_id'] == 44){
 		            	// purchase order file
 		                return $this->jcpSizeBreakDownFormat($importSheets, $request);
+		            }else if($input['b_id'] == 49){
+		            	// purchase order file
+		                return $this->gstarSizeBreakDownFormat($importSheets, $request);
 		            }
 
 	            }else{
@@ -826,6 +829,153 @@ class PoService
 			$multiPo[] = $colorWise;
 		}
 		
+		$input = $request->all();
+        // purchase order file
+		$fname = $summeryValue[0]['po_no'].','.end($summeryValue)['po_no'].'-size-color-breakdown.'.pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
+        
+        $dataFormat['input'] = $input;
+        // order wise bom & costing info
+        $otherInfo = $this->getOrderWiseBomNConstingInfo($request->order_id);
+        $resultData['type'] = 'success';
+
+        $totalPO = count($summeryValue);
+
+        for ($i=0; $i < $totalPO; $i++) { 
+        	if(!isset($summeryValue[$i]['size_qty']) || count($summeryValue[$i]['size_qty']) == 0){
+        		$resultData['type'] = 'error';
+                $resultData['message'][] = $summeryValue[$i]['po_no'].' size qty not found!';
+                continue;
+        	}
+            $dataFormat['summery'] = $summeryValue[$i];
+            $dataFormat['value'] = $summeryValue[$i]['size_qty'];
+            $result = $this->po->poAutoInsert($dataFormat, $otherInfo);
+            
+            if($result['type'] == 'error'){
+                $resultData['type'] = 'error';
+                $resultData['message'][] = $result['message'];
+            }
+        }
+
+        return $resultData;
+    }
+
+    /**
+    * @return JCP
+    */
+
+    public function gstarSizeBreakDownFormat($pages, $request)
+    {
+        $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+        $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
+        
+		$multiPo = [];
+		$summeryValue = [];
+		foreach ($pages as $key => $sheets) {
+			$colorWise = [];
+			$multiSheets = array_filter($sheets);
+			$rowKey = 0;
+			$itemFlag = 0;
+			foreach ($multiSheets as $key => $row) {
+				if(!empty(array_intersect(['Plant', 'St.Loc.', 'PO number', 'Material', 'Style', 'PO Ex.Fatc.Date', 'QTY - PCS'], $row))){
+					$rowKey = $key;
+					$itemFlag = 1;
+					break;
+				}
+				
+			}
+			if($itemFlag == 1){
+				$sheetHead = $multiSheets[$rowKey];
+				
+				$styleKey = array_search('Style', $sheetHead);
+				
+				$sheetData = array_slice($multiSheets, $rowKey+1);
+				$sheetData = collect($sheetData)->where($styleKey, $request->style);
+				if(count($sheetData) > 0){
+					$plantKey = array_search('Plant', $sheetHead);
+					$styleLocKey = array_search('St.Loc.', $sheetHead);
+					$poKey = array_search('PO number', $sheetHead);
+					$materialKey = array_search('Material', $sheetHead);
+					$exFacKey = array_search('PO Ex.Fatc.Date', $sheetHead);
+					$colorKey = array_search('Color', $sheetHead);
+					$colorTexKey = array_search('Color text', $sheetHead);
+					$qtyKey = array_search('QTY - PCS', $sheetHead);
+					$waistKey = array_search('Waist', $sheetHead);
+					$lenghtKey = array_search('Lenght', $sheetHead)??'';
+					$sizeKey = array_search('Size', $sheetHead);
+
+					// Material wise group by
+					$sheetGroupData = collect($sheetData)->groupBy($materialKey, true);
+					// dd($sheetGroupData);
+					$summeryValue = [];
+					foreach ($sheetGroupData as $mkey => $materialData) {
+						
+						if(count($materialData) > 0){
+							$sizeQty = [];
+							foreach ($materialData as $key => $value) {
+								if($sizeKey == false){
+									if($lenghtKey == '' || $lenghtKey == false){
+										$key = $value[$waistKey];
+									}else{
+										$key = $value[$waistKey].'x'.$value[$lenghtKey];
+									}
+								}else{
+									$key = $value[$sizeKey];
+								}
+								$qty = $value[$qtyKey];
+								$sizeQty[$key] = $qty;
+							}
+							$po = $value[$poKey];
+							$countryName = $value[$plantKey];
+							$countryId = $getCountry[$countryName]??'';
+			                if($countryId == ''){
+			                    $countryId = $this->po->insertCountry($countryName, $countryName);
+			                    $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
+			                }
+			                
+							$variantDate = $value[$exFacKey];
+							$UNIX_DATE = ($variantDate - 25569) * 86400;
+							$exFactory = date("Y-m-d", $UNIX_DATE);
+							$color = $value[$colorKey];
+							$colorId = $getColor[$color]??'';
+			                if($colorId == ''){
+			                    $colorId = $this->po->insertColor($color);
+			                    $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+			                }
+							$remarks = $mkey.' ('.$value[$colorTexKey].')';
+							$others = $value[$plantKey];
+							
+							if(count($sizeQty) > 0){
+								$summeryValue[] = [
+									'po_no' => $value[$poKey],
+									'order_id' => $request->order_id,
+									'po_delivery_country' => $countryId,
+									'po_ex_fty' => $exFactory,
+									'country_address' => $countryName.', '.$value[$styleLocKey],
+									'color' => $color,
+									'clr_id' => $colorId,
+									'others' => $others,
+									'remarks' => $remarks,
+									'size_qty' => $sizeQty
+								];
+							}
+							
+						}
+					}
+
+				}else{
+					// no size color 
+				}
+			}
+			
+		}
+		// check size qty
+		
+		if(count($summeryValue) == 0){
+			$resultData['type'] = 'error';
+            $resultData['message'] = 'Size not found!';
+            return $resultData;
+        }
 		$input = $request->all();
         // purchase order file
 		$fname = $summeryValue[0]['po_no'].','.end($summeryValue)['po_no'].'-size-color-breakdown.'.pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);

@@ -100,7 +100,7 @@
                 </div>
             </div>
             @php
-                $existBuyer = [68, 47, 44];
+                $existBuyer = [68, 47, 44, 49];
             @endphp
             @if(isset($order) && $order != null)
                 <div class="iq-accordion career-style mat-style  ">
@@ -122,6 +122,7 @@
                                     {{ csrf_field() }} 
                                     <input type="hidden" name="order_id" id="order_id" value="{{ $order->order_id }}">
                                     <input type="hidden" name="b_id" id="b_id" value="{{ $order->mr_buyer_b_id }}">
+                                    <input type="hidden" name="style" id="style_name" value="{{ trim($order->style->stl_no) }}">
                                     <div class="process w-100 mt-3" id="process-file">
                                         <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button> <p id="alert-message"></p></div>
                                         @if(in_array($order->mr_buyer_b_id, [47]))

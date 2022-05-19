@@ -2,7 +2,8 @@
 {{-- Header --}}
 @slot('header')
 @component('mail::header', ['url' => config('app.url')])
-<img src="http://172.16.101.56/images/login/logo.png" class="logo" alt="MBM ERP" style="width:100px;height:auto;">
+<img src="http://cuttingedge-alb-1922437290.ap-southeast-1.elb.amazonaws.com/images/MBM-logo-40-years.png" height="40" 
+alt="Postdrop" style="border: none; -ms-interpolation-mode: bicubic; max-width: 100%;">
 @endcomponent
 @endslot
 

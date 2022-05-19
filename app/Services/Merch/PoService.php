@@ -624,6 +624,8 @@ class PoService
                     $key = str_replace(' ', '-', strtolower($key));
                     $summery[$key] = $value[1];
                 }
+                $summery['colour-name'] = trim($summery['colour-name']);
+                
                 $summery['remarks'] = $summery['description']??'';
                 $colorId = $getColor[$summery['colour-name']]??'';
                 if($colorId == ''){
@@ -665,6 +667,7 @@ class PoService
         
         $totalValue = array_values(array_filter($data['value']));
         $totalSummer = array_values(array_filter($data['summery']));
+        
         if(count($totalValue) == 0){
             $dataFormat['message'] = 'Size not found!';
             return $dataFormat;

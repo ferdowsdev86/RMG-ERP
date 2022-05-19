@@ -32,7 +32,7 @@ class PoRepository implements PoInterface
         $result['type'] = 'error';
         $getPo = PurchaseOrder::getPOCheckUniqueWiseExists($params['summery']);
         if($getPo == true){
-            $result['message'] = "PO Already Exists - ".$params['summery']['country_address'];
+            $result['message'] = "PO Already Exists - ".$params['summery']['po_no'].'-'.$params['summery']['country_address'].' - '.$params['summery']['remarks'];
             return $result;
         }
         DB::beginTransaction();
@@ -81,11 +81,14 @@ class PoRepository implements PoInterface
                     $totalPoQty += $value;
                 }else{
                     $sizeIssue[] = $key.'-'.$value.' Not Store, because this '.$key.' not found in ERP library!';
-                    $result['message'] = $key.'- Not Store, because this '.$key.' not found in ERP library!';
-                    DB::rollback();
-                    return $result;
 
                 }
+            }
+
+            if(count($sizeIssue) > 0){
+                $result['message'] = $sizeIssue;
+                DB::rollback();
+                return $result;
             }
 
             if(count($sizeData) > 0){

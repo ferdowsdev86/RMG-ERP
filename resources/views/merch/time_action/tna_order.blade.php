@@ -106,11 +106,10 @@
                                             <label for="mbm_order" >MBM Order </label>
                                         </div>
                                     </div>
-                                    <div class="form-group has-float-label has-required">
-                                        <input type="text" name="confirm_date" id="confirm_date" style="padding-left: 10px" class="datepicker col-xs-12 form-control" value="" data-validation="required" autocomplete="off" placeholder="Y-m-d" />
-                                        <label for="confirm_date" >Confirm Date </label>
-                                        <div id="msg" class="col-sm-9 pull-right" style="color: red"></div>
-                                    </div>
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="date" class="form-control" id="confirm_date" name="confirm_date" placeholder="Confirm Date"required="required" value="" autocomplete="off" required/>
+                                            <label for="delivery-date" > Delivery Date </label>
+                                        </div>
                                     <div class="form-group has-float-label has-required">
 
                                         <input type="text" id="lead_days" name="lead_days" placeholder="Enter Text" class="col-xs-12 form-control" data-validation="required length custom" data-validation-length="1-50"/>
@@ -128,19 +127,24 @@
                                         <label for="tna_templatetype" >TNA Type </label>
                                         <div id="msg" class="col-sm-9 pull-right" style="color: red"></div>
                                     </div>
-                                    <div class="form-group has-float-label has-required ">
+                                    <div class="form-group">
+                                        <div class="form-group has-float-label select-search-group has-required">
 
-                                        <input type="text" name="ok_to_begin" id="ok_to_begin" style="padding-left: 10px" class="datepicker col-xs-12 form-control" value="" data-validation="required" autocomplete="off" placeholder="Y-m-d" />
-                                        <label  for="ok_to_begin" >OK to Begin </label>
+                                            {{ Form::select('tna_templatetype', $order_en, null, ['placeholder'=>'Select ','id'=>'tna_type','class'=> 'col-xs-12 form-control', 'data-validation' => 'required']) }}
+                                            <label for="tna_type" >MBM Order </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="date" class="form-control" id="ok-to-begin" name="ok_to_begin" placeholder="Ok to Begin"required="required" value="" autocomplete="off" required/>
+                                        <label for="ok-to-begin" > Delivery Date </label>
                                         <div id="msg" class="col-sm-9 pull-right" style="color: red"></div>
                                     </div>
-                                    <div class="form-group has-float-label has-required">
-
-
-                                        <input type="text" name="rev_ok_to_begin" style="padding-left: 10px" id="rev_ok_to_begin" class="datepicker col-xs-12 form-control" value="" data-validation="required" autocomplete="off" placeholder="Y-m-d" />
-                                        <label  for="rev_ok_to_begin" >Rev OK to Begin </label>
-                                        <div id="msg" class="col-sm-9 pull-right" style="color: red">
-                                        </div>
+                                    
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="date" class="form-control" id="rev-ok-to-begin" name="rev_ok_to_begin" placeholder="Rev Ok to Begin"required="required" value="" autocomplete="off" required/>
+                                        <label for="rev-ok-to-begin" > Delivery Date </label>
+                                        <div id="msg" class="col-sm-9 pull-right" style="color: red"></div>
                                     </div>
 
                                 </div>

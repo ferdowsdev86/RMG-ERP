@@ -290,7 +290,7 @@ class OrderUnitApprovalController extends Controller
                             }
                         }else{
                             OrderEntry::where('order_id', $getProcess->subject_id)->update(['unit_change_status' => 3,'changed_unit_id'=> NULL]);
-                            $msg = 'All Selected Rejected Successfully'
+                            $msg = 'All Selected Rejected Successfully';
                         }
                         $result ? $inserted++ : '';
 

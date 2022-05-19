@@ -416,7 +416,6 @@ class OrderController extends Controller
                     ];
                     $mail_notification_data = $approval;
 
-                    
                     $mail_notification_data['notifiable_type'] = 'order_unit';
                     $mail_notification_data['order_code'] = $ordId->order_code;
                     $mail_notification_data['from_unit'] = $ordId->unit->hr_unit_name;
@@ -441,10 +440,10 @@ class OrderController extends Controller
                     MrCommonApproval::insertOrIgnore($approval);
 
                     $planner_mail_data = [
-                    'mail_subject' => 'Buyer '.$approval['buyer'].' Order Unit Change Approval Notification - '.$approval['order_code'],
-                    'mail_body' => 'This is to inform you that Order No. <b>"'.$approval['order_code'].'"</b> of the buyer 
-                    <b>'.$approval['buyer'].'</b> requested to change the unit from <b>'.$approval['from_unit'].'</b> to 
-                    <b>'.$approval['to_unit'].'</b>.'
+                    'mail_subject' => 'Buyer '.$mail_notification_data['buyer'].' Order Unit Change Approval Notification - '.$mail_notification_data['order_code'],
+                    'mail_body' => 'This is to inform you that Order No. <b>"'.$mail_notification_data['order_code'].'"</b> of the buyer 
+                    <b>'.$mail_notification_data['buyer'].'</b> requested to change the unit from <b>'.$mail_notification_data['from_unit'].'</b> to 
+                    <b>'.$mail_notification_data['to_unit'].'</b>.'
                     ];
 
                     $planning_users = User::whereIn('email',['noor.plan@aql-bd.com','sium@cuttingedgebd.com'])->get();

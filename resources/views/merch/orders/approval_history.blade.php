@@ -26,7 +26,7 @@
 
                 <h6 style="text-transform:uppercase;font-size:10px;">
                 {{$history->label_name}}
-                <small class="float-right mt-1" style="font-size:9px;">{{ date('d-m-Y h:i A',strtotime($history->created_at)) }}</small>
+                <small class="float-right mt-1" style="font-size:9px;">{{ ($history->status == 0) ? date('d-m-Y h:i A',strtotime($history->created_at)) : date('d-m-Y h:i A',strtotime($history->updated_at)) }}</small>
                 </h6>
                 <h6  style="text-transform:capitalize !important;font-size:10px;">- {{ $user }}</h6>
                 @if($history->comment != null)

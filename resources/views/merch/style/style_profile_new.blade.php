@@ -1303,7 +1303,7 @@
 
                                                                     <h6>
                                                                     {{$history->label_name}}
-                                                                    <small class="float-right mt-1">{{ $history->created_at }}</small>
+                                                                    <small class="float-right mt-1">{{ ($history->status == 0) ? date('d-m-Y h:i A',strtotime($history->created_at)) : date('d-m-Y h:i A',strtotime($history->updated_at)) }}</small>
                                                                     </h6>
                                                                     <h6 class="capitalize">- {{ $user }}</h6>
                                                                     @if($history->comment != null)

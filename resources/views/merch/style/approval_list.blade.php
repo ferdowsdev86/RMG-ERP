@@ -1,4 +1,4 @@
-@extends('hr.layout')
+@extends('merch.layout')
 @section('title', 'Approval Process')
 @push('css')
 <style type="text/css">

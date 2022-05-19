@@ -863,9 +863,9 @@ class OrderController extends Controller
 
             if(!empty($reservation)){
                 $res_id = $reservation['id'];
-                $getRes = Reservation::getReservationIdWiseReservation($res_id);
+                // $getRes = Reservation::getReservationIdWiseReservation($res_id);
                 $getOrd = OrderEntry::getResIdWiseOrder($res_id);
-                $resQty = (($getRes->res_quantity ?? 0) - $getOrd->sum) + $request->oQty;
+                $resQty = (($reservation->res_quantity ?? 0) - $getOrd->sum);
             }else{
                 $resQty = 0;
             }

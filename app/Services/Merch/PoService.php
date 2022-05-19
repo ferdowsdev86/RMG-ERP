@@ -125,7 +125,8 @@ class PoService
         }
 
         $input = $request->all();
-        $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $summery['value']['po_no'].'-size-color-breakdown');
+        $fname = $summery['value']['po_no'].'-size-color-breakdown.'.pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
         $dataFormat['summery'] = $summery['value'];
         $dataFormat['value'] = $sizeBreakdown['value'];
         $dataFormat['input'] = $input;
@@ -659,8 +660,8 @@ class PoService
             $data['summery'][] = $summery;
         }
         
-        $totalValue = array_filter($data['value']);
-        $totalSummer = array_filter($data['summery']);
+        $totalValue = array_values(array_filter($data['value']));
+        $totalSummer = array_values(array_filter($data['summery']));
         if(count($totalValue) == 0){
             $dataFormat['message'] = 'Size not found!';
             return $dataFormat;
@@ -668,10 +669,12 @@ class PoService
         
         $input = $request->all();
         // purchase order file
-        $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $totalSummer[0]['po_no'].'-size-color-breakdown');
-        $input['files']['purchase order'] = $this->fileSore($request->file('purchase_order_file'), $totalSummer[0]['po_no'].'-purchase-order');
-
+        $fname = $totalSummer[0]['po_no'].'-size-color-breakdown.'.pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
+        $fname = $totalSummer[0]['po_no'].'-purchase-order.'.pathinfo($request->file("purchase_order_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $input['files']['purchase order'] = $this->fileSore($request->file('purchase_order_file'), $fname);
         $dataFormat['input'] = $input;
+
         // order wise bom & costing info
         $otherInfo = $this->getOrderWiseBomNConstingInfo($request->order_id);
         $resultData['type'] = 'success';
@@ -679,11 +682,16 @@ class PoService
         for ($i=0; $i < count($totalSummer); $i++) { 
             $dataFormat['summery'] = $totalSummer[$i];
             $dataFormat['value'] = $totalValue[$i];
+            
             $result = $this->po->poAutoInsert($dataFormat, $otherInfo);
             
             if($result['type'] == 'error'){
                 $resultData['type'] = 'error';
                 $resultData['message'][] = $result['message'];
+            }else{
+            	$resultData['type'] = 'success';
+            	$resultData['stage'] = $result['stage'];
+            	$resultData['message'][] = $result['message'];
             }
         }
         return $resultData;

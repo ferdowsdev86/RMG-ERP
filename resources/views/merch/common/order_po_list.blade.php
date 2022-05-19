@@ -24,7 +24,7 @@
                         <td>{{ ++$i }}</td>
                         <td>{{ $po->po_no }}</td>
                         <td>
-                            @if(in_array($order->mr_buyer_b_id, [68]))
+                            @if(in_array($order->mr_buyer_b_id, [68, 49]))
                             {{ $po->remarks != null?$po->remarks:($getColor[$po->clr_id]??'') }}
                             @else
                             {{ $getColor[$po->clr_id]??'' }}

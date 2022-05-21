@@ -82,7 +82,7 @@
             </a>
         </li>
 
-    @if($data['approval'] == 2)
+    @if($data['approval'] == 1)
         @php
         $active = 'class=active';
         $url = url('merch/style_costing').'/'.$id.'/edit';

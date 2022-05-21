@@ -622,9 +622,12 @@ class PoService
                 foreach ($basicTop as $key => $value) {
                     $key = str_replace(':', '', $value[0]);
                     $key = str_replace(' ', '-', strtolower($key));
-                    $summery[$key] = $value[1];
+                    $summery[$key] = $value[1]??'';
                 }
-                $summery['remarks'] = $summery['description'];
+                
+                $summery['colour-name'] = trim($summery['colour-name']);
+                
+                $summery['remarks'] = $summery['description']??'';
                 $colorId = $getColor[$summery['colour-name']]??'';
                 if($colorId == ''){
                     $colorId = $this->po->insertColor($summery['colour-name']);
@@ -665,6 +668,7 @@ class PoService
         
         $totalValue = array_values(array_filter($data['value']));
         $totalSummer = array_values(array_filter($data['summery']));
+        
         if(count($totalValue) == 0){
             $dataFormat['message'] = 'Size not found!';
             return $dataFormat;

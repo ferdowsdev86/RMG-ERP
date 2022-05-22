@@ -858,9 +858,10 @@ class OrderController extends Controller
 
             ])->first();
            
-
+            
 
             if(!empty($reservation)){
+                // $changedQty = OrderEntry::getQuantityOfApprovalOrder($res_id); // quantiy of those order what is waitng for approval
                 $res_id = $reservation['id'];
                 // $getRes = Reservation::getReservationIdWiseReservation($res_id);
                 $getOrd = OrderEntry::getResIdWiseOrder($res_id);

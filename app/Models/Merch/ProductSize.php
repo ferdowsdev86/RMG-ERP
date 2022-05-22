@@ -9,6 +9,7 @@ use DB;
 class ProductSize extends Model
 {
     protected $table= 'mr_product_size';
+    protected $fillable = ['mr_product_size_group_id', 'mr_product_pallete_name', 'mr_product_size_serial'];
     public $timestamps= false;
 
     public static function getPalleteNameSizeGroupIdWise($sizeGroupId, $value)

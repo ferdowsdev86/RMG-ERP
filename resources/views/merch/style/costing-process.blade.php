@@ -21,7 +21,8 @@
                         <th>Style Reference 2</th>
                         <th class="text-center">SMV</th>
                         <th class="text-center">FOB</th>
-                        <th>Local Agent</th>
+                        <th class="text-center">CM</th>
+                        <th class="text-center">Wash CM</th>
                         <th>&nbsp;</th>
                         <th class="text-center"><input type="checkbox" class="checkBoxGroup" onclick="checkAllGroupRecurit(this)" id="check-all" /></th>
                     </tr>
@@ -51,7 +52,8 @@
                             <td>{{ $style->stl_product_name }}</td>
                             <td class="text-center">{{ $style->stl_smv }}</td>
                             <td class="text-center">{{ $style->agent_fob }}</td>
-                            <td>{{ $style->agent_name }}</td>
+                            <td class="text-center">{{ $style->cm }}</td>
+                            <td class="text-center">{{ $style->wash_cm }}</td>
                             <td class="text-center">
                                 <div class="action-section" style="position: relative">
                                     <input type="hidden" id="assess_process_id_{{$style->mca_id}}" value="{{ $style->process_id }}">

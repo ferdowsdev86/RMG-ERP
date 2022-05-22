@@ -102,7 +102,7 @@
             .border-0 {
                 border: 0px;
             }
-
+            @media print{@page {size: landscape}}
         </style>
     @endpush
 
@@ -316,11 +316,12 @@
                             <table class="table table-bordered table-responsive" border="1">
 
                                 <tr>
-                                    <th colspan="18" class="border-0"></th>
+                                    <th colspan="8" class="border-0"></th>
                                     <th colspan="2" class="border-0">
                                         <h5><span style="font-weight:600"> Total Order :</span>{{ $totalOrder ?? '' }}
                                         </h5>
                                     </th>
+                                    <th colspan="10" class="border-0"></th>
                                 </tr>
                                 <tr>
                                     <th>Order No </th>

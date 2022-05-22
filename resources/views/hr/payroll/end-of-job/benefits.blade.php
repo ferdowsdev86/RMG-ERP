@@ -103,18 +103,25 @@
                         
                         <div class="col-sm-2">
                             <div class="form-group has-float-label has-required operation" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee salary will be calculated based on this date! Date suggestion will be the last working day (If last leave date greater than attendance date then last leave date). If any holiday after last attendance date than that holiday will be last working day.">
-                                <input type="hidden" name="salary_date" id="salary_date">
+                                
                                 <input id="status_date" type="date" name="status_date" value="{{date('Y-m-d')}}" class="form-control operation" required  >
                                 <label for="status_date operation">Effective Date</label>
                             </div>
                         </div>
-                        <div id="notice_pay_div" class="col-sm-2 pt-2" style="display: none;">
+                        <div class="col-sm-2">
+                            <div class="form-group has-float-label has-required operation" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee salary will be calculated based on this date! Date suggestion will be the last working day (If last leave date greater than attendance date then last leave date). If any holiday after last attendance date than that holiday will be last working day.">
+                                {{-- <input type="hidden" name="salary_date" id="salary_date"> --}}
+                                <input id="salary_date" type="date" name="salary_date" value="{{date('Y-m-d')}}" class="form-control operation" required  >
+                                <label for="salary_date operation">Salary Date</label>
+                            </div>
+                        </div>
+                        <div id="notice_pay_div" class="col-sm-1 p-0 pt-2" style="display: none;">
                             <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline operation">
                               <input type="checkbox" class="custom-control-input bg-primary pt-1" id="notice_pay" value="1">
                               <label class="custom-control-label" style="font-size: 14px;" for="notice_pay"> Notice Pay</label>
                             </div>
                         </div>
-                        <div class="col-sm-2">
+                        <div class="col-sm-2 pull-right">
                             <button type="button" class="btn btn-outline-primary operation" id="pay_button" disabled="disabled"><i class="fa fa-cog"></i> Proceed</button>
                         </div>
                     </div>
@@ -255,6 +262,7 @@
                             $('#benefit-voucher').html(data.attendance.job_card);
                             $('#status_date').val(data.attendance.effective_date);
                             $('#salary_date').val(data.attendance.last_date);
+                            $('#salary_date').attr('max', data.attendance.effective_date);
                             $('#salary-voucher').html('');
                             $('.operation').show();
                         }
@@ -361,6 +369,24 @@
                 $.notify('Something Wrong, Please try again!','error');
             }
         });
+    });
+
+    $(document).on('change', '#status_date', function(event) {
+        var date = $(this).val();
+        var dateEx = date.split('-');
+        if(dateEx[2] !== '01'){
+            var myCurrentDate=new Date(date);
+            var date=new Date(myCurrentDate);
+                date.setDate(date.getDate() - 1);
+            var year = date.getFullYear().toString(); 
+            var month = (date.getMonth()+1).toString();                                   
+            month = month < 10 ? '0' + month : month;       
+            var day  = date.getDate().toString(); 
+            day = day < 10 ? '0' + day : day;
+            date = year+'-'+month+'-'+day;
+        }
+        $('#salary_date').val(date);
+        $('#salary_date').attr('max', $(this).val());
     });
 
     // $(document).on('click','#pay_button', function()

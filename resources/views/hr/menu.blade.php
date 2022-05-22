@@ -59,7 +59,7 @@
       </li>
       @endif
       @if(auth()->user()->canany(['Salary Report']))
-      <li class="@if($segment2 == 'employee-search') active @endif"><a href="{{ url('hr/employee-search') }}"><i class="las la-users-cog"></i> Employee Search</a></li>
+      <li class="@if($segment2 == 'employee-search') active @endif"><a href="{{ url('hr/employee-search') }}"><i class="las la-users-cog"></i> &nbsp; Employee Search</a></li>
       @endif
       <!-- Recruitment Sub menu start -->
       @if(auth()->user()->canany(['New Recruit','Recruit List','Medical List','IE List','Nominee','Background Verification','Job Application','Appointment Letter','Job Posting','Job Posting List','Interview Notes','Print File Tag','Interview Notes List','ID Card']))
@@ -449,6 +449,7 @@
             @endif
             @if($user->can('Attendance Summary Report'))
                   <li class="@if($segment3 == 'attendance_summary_report') active @endif"><a href="{{ url('hr/reports/attendance_summary_report') }}"><i class="las la-fingerprint"></i>Attendance Summary</a></li>
+                  <li class="@if($segment3 == 'attendance-summary-head-report') active @endif"><a href="{{ url('hr/reports/attendance-summary-head-report') }}"><i class="las la-fingerprint"></i>Attendance Summary 2</a></li>
             @endif
 
             @if($user->can('Attendance Report'))

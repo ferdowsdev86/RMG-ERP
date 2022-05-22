@@ -206,7 +206,7 @@ class LoadVsCapacity extends Controller
                 $q->where('a.order_year', $request->year);
             })
             ->when($request->unit != null, function ($q) use ($request) {
-                $q->where('a.hr_unit_short_name', $request->unit);
+                $q->where('e.hr_unit_short_name', $request->unit);
             })
             ->get();
 
@@ -241,8 +241,14 @@ class LoadVsCapacity extends Controller
          ->when($request->buyer_id != null, function($q) use($request){
                 $q->where('a.mbm_byrID',$request->buyer_id);
             })
-		->where('a.yr','=',substr($request->year,2,2))
-		->where('a.company','=',$request->unit)
+            ->when($request->year != null, function ($q) use ($request) {
+                $q->where('a.yr', $request->year);
+            })
+            ->when($request->unit != null, function ($q) use ($request) {
+                $q->where('a.company', $request->unit);
+            })
+		// ->where('a.yr','=',substr($request->year,2,2))
+		// ->where('a.company','=',$request->unit)
 		// ->where('a.mbm_order', 'Y0269C')
 		->get();
 

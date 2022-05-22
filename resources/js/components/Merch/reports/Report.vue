@@ -270,6 +270,7 @@
                                                                     index2
                                                                 ]["clr_name"]
                                                             }}
+
                                                         </div>
                                                     </td>
                                                     <td class="p-0">

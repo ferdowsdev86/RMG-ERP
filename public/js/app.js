@@ -17037,12 +17037,21 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "season"
         }, {
           sl: 7,
-          name: "smv"
+          name: "cm"
         }, {
           sl: 8,
-          name: "year"
+          name: "wsh"
         }, {
           sl: 9,
+          name: "fob"
+        }, {
+          sl: 10,
+          name: "smv"
+        }, {
+          sl: 11,
+          name: "year"
+        }, {
+          sl: 12,
           name: "gender"
         }];
       } else if (type === "production_status") {
@@ -17354,6 +17363,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+//
 //
 //
 //
@@ -121552,7 +121562,7 @@ var render = function () {
                                                                         "clr_name"
                                                                       ]
                                                                     ) +
-                                                                    "\n                                                    "
+                                                                    "\n\n                                                    "
                                                                 ),
                                                               ]
                                                             )
@@ -205405,8 +205415,8 @@ Vue.component('store-barcode', __webpack_require__(/*! ./../components/Store/Bar
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! C:\xampp\htdocs\Fuad\erpdev 5-09-2022\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\Fuad\erpdev 5-09-2022\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\xampp\htdocs\Fuad\erpdev 5-22-2022\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\Fuad\erpdev 5-22-2022\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

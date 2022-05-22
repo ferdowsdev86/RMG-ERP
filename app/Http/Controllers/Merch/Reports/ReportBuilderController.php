@@ -36,7 +36,7 @@ class ReportBuilderController extends Controller
         $data['unitList']  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
         $data['buyers']    = collect(buyer_by_id())->map(function ($buyer) {
             return collect($buyer)->only(['b_id', 'b_name']);
-          })->values();
+        })->values();
 
         // $data['buyers']    = DB::table('mr_buyer')->select('b_id', 'b_name')->get();
         $data['styles']    = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
@@ -52,7 +52,7 @@ class ReportBuilderController extends Controller
         $result['year'] = '';
         $result['month'] = '';
         $input = $request->all();
-
+        // dd($input);
         if (!isset($request->unit)) {
             $input['unit'] = [];
         }
@@ -161,7 +161,7 @@ class ReportBuilderController extends Controller
             }
         }
         //Style Search
-        if (isset($input['style']) && $input['report_type'] != 'po_cutting_sheet'&& count($input['style']) > 0 ) {
+        if (isset($input['style']) && $input['report_type'] != 'po_cutting_sheet' && count(array($input['style'])) > 0) {
             if ($input['report_type'] == 'style_details') {
                 $collection = collect($collection)->where('stl_id', $input['style']);
             }
@@ -201,8 +201,8 @@ class ReportBuilderController extends Controller
             } elseif ($input['date_type'] == 'year') {
                 if ($input['year'] != '') {
                     $year = $input['year'];
-                    $from_date = date('Y-01-01', strtotime($year));
-                    $to_date   = date('Y-12-31', strtotime($year));
+                    $from_date = $year . '-01-01';
+                    $to_date   = $year . '-12-31';
 
                     if (($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') && isset($input['year'])) {
                         $year = substr($year, 2, 2);
@@ -240,26 +240,40 @@ class ReportBuilderController extends Controller
 
     protected function styleDetailsReportData()
     {
-        return DB::table('mr_style as a')
-            ->select(
-                'a.stl_no as style',
-                'a.stl_year as year',
-                'b.se_name as season',
-                'd.b_name as buyer',
-                'a.gender',
-                'f.prd_type_name as product_type',
-                'g.br_name as brand',
-                'h.gmt_name as garment_type',
-                'a.stl_smv as smv',
-                'a.mr_buyer_b_id',
-                'a.stl_id',
-                'g.br_id'
-            )
+        return   DB::table('mr_style as a')
+        ->select(
+            'a.stl_no as style',
+            'a.stl_year as year',
+            'b.se_name as season',
+            'd.b_name as buyer',
+            'a.gender',
+            'f.prd_type_name as product_type',
+            'g.br_name as brand',
+            'h.gmt_name as garment_type',
+            'a.stl_smv as smv',
+            'a.mr_buyer_b_id',
+            'a.stl_id',
+            'g.br_id',
+            'oc.cm as cm',
+            'oc.agent_fob as fob',
+            'wsh.unit_price as wsh',
+        )
             ->join('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
             ->join('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
             ->join('mr_product_type as f', 'a.prd_type_id', '=', 'f.prd_type_id')
             ->join('mr_brand as g', 'a.mr_buyer_b_id', '=', 'g.br_id')
             ->join('mr_garment_type as h', 'a.gmt_id', '=', 'h.gmt_id')
+            ->leftJoin("mr_stl_bom_other_costing AS oc", "a.stl_id", "=", "oc.mr_style_stl_id")
+
+            ->leftJoin('mr_style_operation_n_cost as wsh', function ($join) {
+                $join->on('a.stl_id', '=', 'wsh.mr_style_stl_id')
+                     ->where('wsh.mr_operation_opr_id', 9)
+                     ->where('wsh.opr_type', 2);
+
+            })
+
+
+            // ->leftJoin('mr_style_operation_n_cost as wsh', 'a.stl_id', '=', 'wsh.mr_style_stl_id')
             ->where('stl_status', '=', 0)
             ->orderby('a.stl_year', 'desc')
             ->get();
@@ -711,12 +725,12 @@ class ReportBuilderController extends Controller
         $data = [];
         $getColors = material_color_by_id();
         $allPo = collect(DB::table('mr_purchase_order As po')
-        ->leftJoin('mr_order_entry As oe', 'po.mr_order_entry_order_id', '=', 'oe.order_id')
-        ->leftJoin('mr_po_size_qty As psq', 'po.po_id', '=', 'psq.po_id')
-        ->leftJoin('mr_product_size As ps', 'psq.mr_product_size_id', '=', 'ps.id')
-        ->when(!empty($input['buyer']), function ($query) use ($input) {
-            return $query->whereIn('oe.mr_buyer_b_id', $input['buyer']);
-        })
+            ->leftJoin('mr_order_entry As oe', 'po.mr_order_entry_order_id', '=', 'oe.order_id')
+            ->leftJoin('mr_po_size_qty As psq', 'po.po_id', '=', 'psq.po_id')
+            ->leftJoin('mr_product_size As ps', 'psq.mr_product_size_id', '=', 'ps.id')
+            ->when(!empty($input['buyer']), function ($query) use ($input) {
+                return $query->whereIn('oe.mr_buyer_b_id', $input['buyer']);
+            })
             ->when(isset($input['style']), function ($query) use ($input) {
                 return $query->where('oe.mr_style_stl_id', $input['style']);
             })

@@ -672,9 +672,12 @@ export default {
                     { sl: 4, name: "product_type" },
                     { sl: 5, name: "garment_type" },
                     { sl: 6, name: "season" },
-                    { sl: 7, name: "smv" },
-                    { sl: 8, name: "year" },
-                    { sl: 9, name: "gender" },
+                    { sl: 7, name: "cm" },
+                    { sl: 8, name: "wsh" },
+                    { sl: 9, name: "fob" },
+                    { sl: 10, name: "smv" },
+                    { sl: 11, name: "year" },
+                    { sl: 12, name: "gender" },
                 ];
             } else if (type === "production_status") {
                 this.monthSection = true;

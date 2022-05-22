@@ -102,7 +102,7 @@
             .border-0 {
                 border: 0px;
             }
-
+            @media print{@page {size: landscape}}
         </style>
     @endpush
 

@@ -34,7 +34,11 @@ class ReportBuilderController extends Controller
         $data['yearMonth'] = $yearMonth;
         $data['date']      = date('Y-m-d');
         $data['unitList']  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
-        $data['buyers']    = DB::table('mr_buyer')->select('b_id', 'b_name')->get();
+        $data['buyers']    = collect(buyer_by_id())->map(function ($buyer) {
+            return collect($buyer)->only(['b_id', 'b_name']);
+          })->values();
+
+        // $data['buyers']    = DB::table('mr_buyer')->select('b_id', 'b_name')->get();
         $data['styles']    = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
         $data['brands']    = DB::table('mr_brand')->select('br_id', 'br_name')->get();
         // dd($data);
@@ -72,7 +76,7 @@ class ReportBuilderController extends Controller
             } elseif ($input['report_type'] == 'shipment_schedule') {
                 $data = $this->shipmentScheduleReport();
             } elseif ($input['report_type'] == 'po_cutting_sheet') {
-                $data = $this->poCuttingSheetReport();
+                $data = $this->poCuttingSheetReport($input);
             }
 
             if ($input['report_type'] == 'production_status' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'shipment_schedule') {
@@ -87,7 +91,8 @@ class ReportBuilderController extends Controller
                 }
             }
 
-            $getData = $this->getFilterAll($input, $data); // Filter Report Data According To Search Parameters
+            $getData = $this->getFilterAll($input, $data);
+            // Filter Report Data According To Search Parameters
             if ($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') {
                 $result['total_order'] = collect($getData)->sum('order_qty');
             }
@@ -156,7 +161,7 @@ class ReportBuilderController extends Controller
             }
         }
         //Style Search
-        if (isset($input['style']) && count($input['style']) > 0) {
+        if (isset($input['style']) && $input['report_type'] != 'po_cutting_sheet'&& count($input['style']) > 0 ) {
             if ($input['report_type'] == 'style_details') {
                 $collection = collect($collection)->where('stl_id', $input['style']);
             }
@@ -691,28 +696,72 @@ class ReportBuilderController extends Controller
         $orderListData = collect(array_merge($orderList->toArray(), $oracleOrderList))->sortBy('year');
         return $orderListData->all();
     }
-    public function poCuttingSheetReport()
+    public function poCuttingSheetReport($input)
     {
-        $getColors = material_color_by_id();
-        $allPo = collect(DB::table('mr_purchase_order As po')
-            ->leftJoin('mr_order_entry As oe', 'po.mr_order_entry_order_id', '=', 'oe.order_id')
-            ->leftJoin('mr_po_size_qty As psq', 'po.po_id', '=', 'psq.po_id')
-            ->leftJoin('mr_product_size As ps', 'psq.mr_product_size_id', '=', 'ps.id')
-            ->select('po.po_id as po_id', 'po.clr_id as clr_id', 'po.po_qty as po_qty', 'oe.order_delivery_date as order_delivery_date', 'psq.qty as qty', 'ps.mr_product_pallete_name as mr_product_pallete_name')
-            ->get());
-        $colors = [];
-        $sizes = [];
-        //po colors and sizes
-        foreach ($allPo as $po) {
-            $colors[$po->clr_id] = $getColors[$po->clr_id];
-            $sizes[$po->mr_product_pallete_name] = $po->mr_product_pallete_name;
+        $buyerName = [];
+        if (!empty($input['buyer'])) {
+            $buyer = collect(buyer_by_id());
+            $buyerName = collect($buyer)->whereIn('b_id', $input['buyer'])->pluck('b_name')->toArray();
         }
-        $allPo = $allPo->groupBy('clr_id');
-        $newPo = [];
-        foreach ($allPo as  $key => $po) {
-            $newPo[$key] = ($po->groupBy('order_delivery_date'));
+        $style = null;
+        if (isset($input['style'])) {
+            $style = DB::table('mr_style')->where('stl_id', $input['style'])->first();
         }
 
-        dd($newPo, $colors, $sizes);
+        $data = [];
+        $getColors = material_color_by_id();
+        $allPo = collect(DB::table('mr_purchase_order As po')
+        ->leftJoin('mr_order_entry As oe', 'po.mr_order_entry_order_id', '=', 'oe.order_id')
+        ->leftJoin('mr_po_size_qty As psq', 'po.po_id', '=', 'psq.po_id')
+        ->leftJoin('mr_product_size As ps', 'psq.mr_product_size_id', '=', 'ps.id')
+        ->when(!empty($input['buyer']), function ($query) use ($input) {
+            return $query->whereIn('oe.mr_buyer_b_id', $input['buyer']);
+        })
+            ->when(isset($input['style']), function ($query) use ($input) {
+                return $query->where('oe.mr_style_stl_id', $input['style']);
+            })
+            ->when(isset($input['delivery_date']), function ($query) use ($input) {
+                return $query->where('oe.order_delivery_date', $input['delivery_date']);
+            })
+            ->when(isset($input['po_no']), function ($query) use ($input) {
+                return $query->where('po.po_no', $input['po_no']);
+            })
+
+            ->select('po.po_id as po_id', 'po.po_no as po_no', 'po.clr_id as clr_id', 'po.po_qty as po_qty', 'oe.order_delivery_date as order_delivery_date', 'psq.qty as qty', 'ps.mr_product_pallete_name as mr_product_pallete_name')
+            ->orderBy('oe.order_delivery_date', 'DESC')
+            ->get());
+
+        $colors = [];
+        $sizes = [];
+        $po_no = [];
+        //po colors and sizes
+        foreach ($allPo as $po) {
+            if ($getColors[$po->clr_id]) {
+                $colors[$po->clr_id] = $getColors[$po->clr_id];
+            }
+            if ($po->mr_product_pallete_name && $po->qty) {
+                $sizes[$po->mr_product_pallete_name] = $po->mr_product_pallete_name;
+            }
+            if ($po->po_no) {
+                $po_no[$po->po_no] = $po->po_no;
+            }
+        }
+        $allPo = $allPo->groupBy('po_no');
+        $newPo = [];
+        foreach ($allPo as  $key => $po) {
+            $testPo = ($po->groupBy('clr_id'));
+            foreach ($testPo as $key2 => $po2) {
+                $newPo[$key][$key2] = ($po2->groupBy('order_delivery_date'));
+            }
+        }
+
+
+        $data['colors'] = $colors;
+        $data['sizes'] = $sizes;
+        $data['po'] = $newPo;
+        $data['po_no'] = $po_no;
+        $data['buyer_name'] = $buyerName;
+        $data['style'] = $style;
+        return $data;
     }
 }

@@ -6,7 +6,10 @@
                     <!-- Left Side Start:: Search Input Fileds -->
                     <div class="col-sm-9 report-top-section">
                         <!-- Start :: Unit Select Box -->
-                        <div class="row">
+                        <div
+                            class="row"
+                            v-if="fields.report_type !== 'po_cutting_sheet'"
+                        >
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -155,6 +158,22 @@
                                 <label for="style">Style</label>
                             </div>
                             <!-- End :: Style Select Box -->
+
+                            <!-- Start :: Order Delivery Date -->
+                            <div v-if="fields.report_type === 'po_cutting_sheet'"
+                                class="form-group has-float-label"
+                            >
+                                <input
+                                    type="date"
+                                    v-model="fields.delivery_date"
+                                    class="report_date datepicker form-control"
+                                    id="delivery_date"
+                                    placeholder="Y-m-d"
+                                    autocomplete="off"
+                                />
+                                <label for="delivery_date">Delivery Date</label>
+                            </div>
+                            <!-- End :: Order Delivery Date -->
 
                             <!-- Start :: Brand Select Box -->
                             <div
@@ -361,7 +380,13 @@
                             </div>
                             <!-- End :: Ex Factory Date Input Box -->
 
-                            <div class="column_section" v-if="columnSection">
+                            <div
+                                class="column_section"
+                                v-if="
+                                    columnSection &&
+                                    fields.report_type !== 'po_cutting_sheet'
+                                "
+                            >
                                 <hr class="mt-2" />
                                 <v-expansion-panels>
                                     <v-expansion-panel>
@@ -483,6 +508,7 @@ export default {
                 brand: [],
                 ex_factory_date: "",
                 from_date: "",
+                delivery_date:"",
                 to_date: "",
                 po_no: "",
                 date_type: "year",
@@ -762,16 +788,8 @@ export default {
                     { sl: 15, name: "smv" },
                 ];
             } else if (type === "po_cutting_sheet") {
-                this.fields.columns = [
-                    { sl: 1, name: "color" },
-                    { sl: 2, name: "delivery_date" },
-                    { sl: 3, name: "contract_no" },
-                ];
-                this.availableColumn = [
-                    { sl: 1, name: "color" },
-                    { sl: 2, name: "delivery_date" },
-                    { sl: 3, name: "contract_no" },
-                ];
+                this.styleSection = true;
+                this.poSection = true;
             }
             if (type !== "shipment_schedule") {
                 this.availableColumn = this.fields.columns;

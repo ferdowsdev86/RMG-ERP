@@ -30,7 +30,7 @@ class TnaOrderController extends Controller
     # get List data
     public function tnaOrderListData()
     {
-      if(auth()->user()->hasRole('merchandiser')){
+      if(auth()->user()->hasRole('Merchandiser')){
   			$lead_associateId[] = auth()->user()->associate_id;
   		 $team_members = DB::table('hr_as_basic_info as b')
   				->where('associate_id',auth()->user()->associate_id)
@@ -42,7 +42,7 @@ class TnaOrderController extends Controller
   																 ->pluck('associate_id');
   		 $team = array_merge($team_members_associateId->toArray(),$lead_associateId);
   		 //dd($team);exit;
-     }elseif (auth()->user()->hasRole('merchandising_executive')) {
+     }elseif (auth()->user()->hasRole('Merch Admin')) {
        $executive_associateId[] = auth()->user()->associate_id;
 
        $teamid = DB::table('hr_as_basic_info as b')
@@ -85,6 +85,7 @@ class TnaOrderController extends Controller
               )
               ->leftJoin('mr_order_entry AS e', 'e.order_id', '=', 't.order_id')
               ->leftJoin('mr_tna_template AS tm', 'tm.id', '=', 't.mr_tna_template_id')
+              ->orderBy('id', 'desc')
               ->get();
         }
 
@@ -140,6 +141,7 @@ class TnaOrderController extends Controller
 		}
      $library=TnaLibrary::get();
      $tnatype=TnaTemplate::pluck('tna_temp_name','id');
+    //  dd($tnatype);
      if(!empty($team)){
         $order_en=OrderEntry::whereIn('created_by',$team)->pluck('order_code','order_id');
 
@@ -154,6 +156,8 @@ class TnaOrderController extends Controller
     public function templatesList(Request $request){
 
      #-----------------------------------------------------------#
+
+    
       $order_en=OrderEntry::where('order_id', $request->order_id)
                   ->first(['mr_buyer_b_id']);
       $tnatype=TnaTemplate::where('mr_buyer_b_id', $order_en->mr_buyer_b_id)->pluck('tna_temp_name','id');
@@ -406,7 +410,7 @@ class TnaOrderController extends Controller
  # TNA Generator Store
     public function tnaGenerateStore(Request $request){
         #-----------------------------------------------------------#
-        //dd($request->all());
+        // dd($request->all());
          $validator= Validator::make($request->all(),[
             'mbm_order'        => 'required',
             'confirm_date'     => 'required',
@@ -527,7 +531,7 @@ class TnaOrderController extends Controller
  # TNA Update
     public function tnaOrderUpdate(Request $request){
         #-----------------------------------------------------------#
-        //dd($request->all());
+        // dd($request->all());
          $validator= Validator::make($request->all(),[
             'mbm_order'        => 'required',
             'confirm_date'     => 'required',

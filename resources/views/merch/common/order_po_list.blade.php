@@ -24,7 +24,7 @@
                         <td>{{ ++$i }}</td>
                         <td>{{ $po->po_no }}</td>
                         <td>
-                            @if(in_array($order->mr_buyer_b_id, [68]))
+                            @if(in_array($order->mr_buyer_b_id, [68, 49]))
                             {{ $po->remarks != null?$po->remarks:($getColor[$po->clr_id]??'') }}
                             @else
                             {{ $getColor[$po->clr_id]??'' }}
@@ -44,7 +44,16 @@
                         <td>
                             @if(isset($po->files))
                             @foreach($po->files as $file)
-                                <a href='{{ url($file->file) }}' target="_blank"data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $file->name }} File"  class="btn btn-outline-primary btn-sm capitalize"><i class="fa fa-file-pdf-o"></i></a> &nbsp; 
+                                @php
+                                    $fileExteEx = explode('.', $file->file);
+                                    $fileEx = end($fileExteEx);
+                                    if(in_array($fileEx, ['xlsx', 'xls', 'XLSX', 'XLS'])){
+                                        $fileIcon = 'fa-file-excel-o';
+                                    }else{
+                                        $fileIcon = 'fa-file-pdf-o';
+                                    }
+                                @endphp
+                                <a href='{{ url($file->file) }}' target="_blank"data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $file->name }} File"  class="btn btn-outline-primary btn-sm capitalize"><i class="fa {{ $fileIcon }}"></i></a> &nbsp; 
 
                             @endforeach
                             @endif

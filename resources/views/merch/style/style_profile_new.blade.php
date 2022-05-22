@@ -1280,6 +1280,7 @@
                                                         @if(!$costing_history->isEmpty())
                                                             @foreach($costing_history as $history)
                                                                 @php
+                                                                $user = $history->user_name;
                                                                 if($history->status == 1){
                                                                     $color = 'iq-bg-success';
                                                                     $icon = 'la-check-circle';
@@ -1289,6 +1290,7 @@
                                                                 }else{
                                                                     $color = 'iq-bg-warning';
                                                                     $icon = 'la-clock';
+                                                                    $user = $history->notified_users;
                                                                 }
                                                                 @endphp
                                                                 <li class="d-flex mb-4 align-items-center">
@@ -1301,9 +1303,9 @@
 
                                                                     <h6>
                                                                     {{$history->label_name}}
-                                                                    <small class="float-right mt-1">{{ $history->created_at }}</small>
+                                                                    <small class="float-right mt-1">{{ ($history->status == 0) ? date('d-m-Y h:i A',strtotime($history->created_at)) : date('d-m-Y h:i A',strtotime($history->updated_at)) }}</small>
                                                                     </h6>
-                                                                    <h6 class="capitalize">- {{ $history->user_name }}</h6>
+                                                                    <h6 class="capitalize">- {{ $user }}</h6>
                                                                     @if($history->comment != null)
                                                                     <span class="mb-0">
                                                                     <blockquote style="padding: 0 5px;">{{ $history->comment }}</blockquote>

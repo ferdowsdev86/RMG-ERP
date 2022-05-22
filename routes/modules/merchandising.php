@@ -100,9 +100,10 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('orders/sizeGroupAdd', 'OrderController@sizeGroupAdd');
 	Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
 	Route::post('/orders-list-data','OrderController@list');
-
+	Route::get('orders/approval-history/{order_id}', 'OrderController@unitChangeHistory');
     Route::get('order_copy_search', 'OrderController@orderCopySearchForm');
 	Route::post('order_copy_store', 'OrderController@orderCopy');
+	Route::post('check-reservation-for-unit-change', 'OrderController@checkReservtionForUnitChange');
 
 	Route::group(['prefix' => 'order','namespace' => 'Orders'], function(){
 		//approval

@@ -3,6 +3,7 @@
     <ul class="speciality-list m-0 p-0">
         @foreach($costing_history as $history)
             @php
+            $user = $history->user_name;
             if($history->status == 1){
                 $color = 'iq-bg-success';
                 $icon = 'la-check-circle';
@@ -12,6 +13,7 @@
             }else{
                 $color = 'iq-bg-warning';
                 $icon = 'la-clock';
+                $user = $history->notified_users;
             }
             @endphp
             <li class="d-flex mb-4 align-items-center">
@@ -24,9 +26,9 @@
 
                 <h6 style="text-transform:uppercase;font-size:10px;">
                 {{$history->label_name}}
-                <small class="float-right mt-1" style="font-size:9px;">{{ date('d-m-Y h:i A',strtotime($history->created_at)) }}</small>
+                <small class="float-right mt-1" style="font-size:9px;">{{ ($history->status == 0) ? date('d-m-Y h:i A',strtotime($history->created_at)) : date('d-m-Y h:i A',strtotime($history->updated_at)) }}</small>
                 </h6>
-                <h6  style="text-transform:capitalize !important;font-size:10px;">- {{ $history->user_name }}</h6>
+                <h6  style="text-transform:capitalize !important;font-size:10px;">- {{ $user }}</h6>
                 @if($history->comment != null)
                 <span class="mb-0">
                 <blockquote style="padding: 0 5px;font-size:10px;">{{ $history->comment }}</blockquote>

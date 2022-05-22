@@ -43,9 +43,9 @@ class StyleCostingApprovalNotification extends Notification implements ShouldQue
         return (new MailMessage)
                     ->subject('Buyer '.$this->details['buyer'].' Style Costing Approval Notification - '.$this->details['style_no'])
                     ->greeting('Dear Sir')
-                    ->line('This is to inform you that buyer <b>'.$this->details['buyer'].'</b> new style costing <b>"'.$this->details['style_no'].'"</b> is pending for approval process. Please kindly click the below button to complete the approval process.')
+                    ->line('This is to inform you that Style No.: <b>"'.$this->details['style_no'].'"</b> of the buyer <b>'.$this->details['buyer'].'</b> is pending for approval process. Please kindly click the below button to complete the approval process.')
                     ->action('Click Here', $this->details['btn_link'])
-                    ->line('NB: This is an automated email from MBM erp.');
+                    ->line('NB: This is an automated email from MBM ERP.');
     }
 
     // public function toDatabase($notifiable)

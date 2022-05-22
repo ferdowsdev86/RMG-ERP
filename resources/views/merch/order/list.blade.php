@@ -9,7 +9,7 @@
         font-size: 12px;
         font-weight: bold;
     }
-    #example th:nth-child(2) input{
+    /* #example th:nth-child(2) input{
       width: 90px !important;
     }
     #example th:nth-child(3) input{
@@ -35,6 +35,34 @@
     }
     #example th:nth-child(10) input{
       width: 60px !important;
+    } */
+    #example th:nth-child(2) input{
+      width: 95% !important;
+    }
+    #example th:nth-child(3) input{
+      width: 95% !important;
+    }
+    #example th:nth-child(4) select{
+      width: 100% !important;
+    }
+    #example th:nth-child(5) input{
+      width: 100% !important;
+    }
+    
+    #example th:nth-child(6) input{
+      width: 95% !important;
+    }
+    #example th:nth-child(7) input{
+      width: 90% !important;
+    }
+    #example th:nth-child(8) input{
+      width: 100% !important;
+    }
+    #example th:nth-child(9) input{
+      width: 95% !important;
+    }
+    #example th:nth-child(10) input{
+      width: 95% !important;
     }
     .text-warning {
         color: #c49090!important;
@@ -83,18 +111,19 @@
                         <table id="example" class="table table-striped table-bordered" style="display: block;overflow-x: auto;width: 100%;" border="1">
                             <thead>
                                 <tr class="success">
-                                    <th width="5%">SL.</th>
-                                    <th width="10%">Order No</th>
-                                    <th width="10%">Order Ref. No</th>
-                                    <th width="10%">Unit</th>
+                                    <th width="2%">SL.</th>
+                                    <th width="8%">Order No</th>
+                                    <th width="5%">Order Ref. No</th>
+                                    <th width="15%">Unit</th>
                                     <th width="10%">Buyer</th>
-                                    <th width="10%">Brand</th>
-                                    <th width="10%">Season</th>
-                                    <th width="10%">Style No</th>
-                                    <th width="10%">Quantity</th>
-                                    <th width="10%">Delivery Date</th>
-                                    <th width="10%">FOB</th>
-                                    <th width="8%">Action</th>
+                                    <th width="8%">Brand</th>
+                                    <th width="8%">Season</th>
+                                    <th width="13%">Style No</th>
+                                    <th width="5%">Quantity</th>
+                                    <th width="9%">Delivery Date</th>
+                                    <th width="5%">FOB</th>
+                                    <th width="10%">Status</th>
+                                    <th width="2%">Action</th>
                                 </tr>
                             </thead>
 
@@ -105,6 +134,21 @@
         </div><!-- /.page-content -->
     </div>
 </div>
+<div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="right_modal_navbar">
+  <div class="modal-dialog modal-lg navbar-modal" role="document" >
+      <div class="modal-content">
+          <div class="modal-header fixed-head">
+              <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                  <i class="las la-chevron-left"></i>
+              </a>
+              <h5 class="modal-title right-modal-title text-center" id="navbar-title-right"> &nbsp; </h5>
+          </div>
+          <div class="modal-body">
+              <div class="modal-content-result row px-2" id="content-result"></div>
+          </div>
+      </div>
+  </div>
+</div>
 @include('merch.common.right-modal')
 @push('js')
 
@@ -113,7 +157,7 @@ $(document).on('click', '.add-new', function() {
     type = $(this).data('type');
     $('#right_modal_item').modal('show');
     $('#modal-title-right').html(type);
-    $("#content-result").html(loaderContent);
+    $("#right_modal_item #content-result").html(loaderContent);
     var url = '';
     var id = $(this).data('orderid');
     if(type === 'Order Edit'){
@@ -128,12 +172,12 @@ $(document).on('click', '.add-new', function() {
         {
           // console.log(response);
           if(response !== 'error'){
-            $('#content-result').html(response);
+            $('#right_modal_item #content-result').html(response);
             $('.filter').select2({
                 dropdownParent: $('#right_modal_item')
             });
           }else{
-            $('#content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+            $('#right_modal_item #content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
           }
         },
         error: function (reject) {
@@ -145,15 +189,50 @@ $(document).on('click', '.add-new', function() {
 
 $(document).on('change','#unit-name', function(){
   let currentUnit = $('#current-unit').val();
-  let changedUnit = $('#unit-name').val()
+  let changedUnit = $('#unit-name').val();
+  let buyer = $('#buyer-id').val();
+  let styleId = $('#style-id').val();
+  let yearMonth = $('#year-month').val();
+  // let oQty = $('#order_qty').val();
+  let result = yearMonth.split('-');
+  let orderYear = result[0];
+  let orderMonth = result[1];
   if( currentUnit !== changedUnit){
     $('#unit-change-status').val(1);
+    $.ajax({
+           url: "{{url('merch/check-reservation-for-unit-change')}}",
+            type: "POST",
+            data:{
+              buyer_id:buyer,
+              unit_id:changedUnit,
+              style_id: styleId,
+              year:orderYear,
+              month:orderMonth,
+              
+              _token:"{{ csrf_token() }}"
+              },
+              dataType: 'json',
+            success: function(data){
+              if(data != 0){
+                let changedUnitResQty = parseFloat(data);
+                $("#res-quantity").val(changedUnitResQty);
+              }else{
+                $("#res-quantity").val(0);
+                $.notify("No Researvation. Please Create Researvation first!!", 'error');
+              }
+                
+            },
+            error: function(error)
+            {
+                console.log(error)
+            }
+        });
   }else{
     $('#unit-change-status').val(0);
   }
-  
-  console.log($('#unit-name').val());
 });
+
+
 $(document).on('click', '#itemBtn', function(event) {
   $("#app-loader").show();
   var curStep = jQuery(this).closest("#itemForm"),
@@ -180,7 +259,7 @@ $(document).on('click', '#itemBtn', function(event) {
       return false;
     }
     if(parseFloat(orderQty) > parseFloat(resQty)){
-      $("#order_qty").notify('Reservation balance '+resQty, 'error');
+      $("#order_qty").notify('Reservation balance '+resQty+' is less than order quantity', 'error');
       $("#app-loader").hide();
       return false;
     }
@@ -337,8 +416,13 @@ $(document).ready(function(){
             { data: 'order_qty', name: 'order_qty' },
             { data: 'order_delivery_date', name: 'order_delivery_date' },
             { data: 'fob', name: 'fob' },
+            { data: 'status', name: 'status' },
             { data: 'action', name: 'action', orderable: false, searchable: false }
         ],
+        createdRow: (row, data, dataIndex, cells) => {
+                $(cells[11]).addClass(data.status_color);
+                $(cells[11]).addClass('text-center');
+            },
 
         initComplete: function () {   
             var api =  this.api();
@@ -383,6 +467,19 @@ $(document).ready(function(){
    }); 
 
 }); 
+function showChangeApprovalHistory(order_id) //
+{
+    $("#right-modal-title").html('Order Unit Change Approval History');
+    $('#right_modal_navbar').modal('show');
+    $("#right_modal_navbar #content-result").html(loaderContent);
+    $.ajax({
+        url: "{{ url('merch/orders/approval-history') }}/"+order_id,
+        type: "GET",
+        success: function(response){
+            $("#right_modal_navbar #content-result").empty().html(response);
+        }
+    });
+}
 @if(!empty(Request::get('view')))
 var orderId = "{{ Request::get('view') }}";
 setTimeout(function(){

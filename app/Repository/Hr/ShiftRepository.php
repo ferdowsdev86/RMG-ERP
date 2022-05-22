@@ -510,7 +510,7 @@ class ShiftRepository
 	{
 		$date = $date??date('Y-m-d');
 		$col  = 'day_'.((int) date('d', strtotime($date)));
-		return  ShiftRoaster::select($col.' as shift','shift_roaster_associate_id')
+		return  DB::table('hr_shift_roaster')->select($col.' as shift','shift_roaster_associate_id')
 			->where('shift_roaster_month', date('n', strtotime($date)))
 			->where('shift_roaster_year',date('Y', strtotime($date)))
 			->when($employee != null, function($q) use ($employee){

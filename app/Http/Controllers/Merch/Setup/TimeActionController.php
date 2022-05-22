@@ -15,7 +15,7 @@ class TimeActionController extends Controller
 {
     public function timeActionForm()
     {
-        $library=TnaLibrary::orderBy('id', 'asc')->get();
+        $library=TnaLibrary::orderBy('id', 'desc')->get();
         return view('merch.time_action.library',compact('library'));
     }
 
@@ -134,6 +134,7 @@ class TimeActionController extends Controller
         $templates = DB::table('mr_tna_template AS t')
         ->select("t.*", "b.b_name")
         ->leftJoin('mr_buyer AS b', 'b.b_id', '=', 't.mr_buyer_b_id')
+        ->orderBy('id', 'desc')
         ->get();
         return view('merch.time_action.tna_template',compact('buyer','library','templates'));
     }

@@ -272,11 +272,19 @@ class CostingController extends Controller
 
             // style update
             $getStyle = Style::where('stl_id',$input['stl_id'])->first();
-            // dd($getStyle);
+            $getBuyer = buyer_by_id();
+            if(isset($getStyle->mr_buyer_b_id)){
+                $buyer=$getBuyer[$getStyle->mr_buyer_b_id];
+                if(isset($buyer->b_name) && $buyer->b_name == 'H&M'){
+                    $otherCosting->tc_cost=$request->tc_cost;
+                    $otherCosting->save();
+
+                }
+            }
             if($input['costing_status'] == 2 && $getStyle->costing_status == 0 ){
                 Style::where('stl_id', $input['stl_id'])->update(['costing_status' => 2]);
                 $getProcess = Style::getProcess();
-                $getBuyer = buyer_by_id();
+                $getBuyer = $getBuyer;
                 if($getProcess != null && count($getProcess->active_process) > 0){
                     $firstStage = $getProcess->active_process[0];
                     $approval = [
@@ -314,7 +322,7 @@ class CostingController extends Controller
                     }
 					$approval['notified_id'] = implode(",",$notified_users);
 					MrCommonApproval::insertOrIgnore($approval);
-					
+
 
 					$data['type'] = 'success';
 					$data['message'] = "Costing Send for Approval.";

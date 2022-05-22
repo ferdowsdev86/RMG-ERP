@@ -22,39 +22,7 @@
                 </div>
             </div>
             <div v-else class="row">
-                <div class="col-sm-2 pr-0">
-                    <div class="panel" style="height: 98%">
-                        <div class="panel-body">
-                            <div class="form-group mb-2 report-section-fixed">
-                                <label for="" class="m-0 fwb"
-                                    ><h5>Available Column</h5></label
-                                >
-                                <hr class="mt-2" />
-                                <div
-                                    class="custom-control custom-checkbox custom-checkbox-color-check"
-                                    v-for="column in availcolumn"
-                                    :key="column.sl"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        v-model="fields.columns"
-                                        :value="column"
-                                        :id="column.sl"
-                                        checked="checked"
-                                        class="custom-control-input bg-primary sta"
-                                        @change="availableColumnChagne"
-                                    />
-                                    <label
-                                        :for="column.sl"
-                                        class="custom-control-label capitalize"
-                                        v-html="columnName(column)"
-                                    ></label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-sm-10">
+                <div class="col-sm-12" id="printarea">
                     <div class="panel">
                         <div class="panel-body" id="report-section">
                             <div class="headline">
@@ -66,7 +34,7 @@
                                         <button
                                             type="button"
                                             class="btn btn-sm btn-primary hidden-print"
-                                            onclick="printDiv('report-section')"
+                                            @click="printFunction()"
                                             data-toggle="tooltip"
                                             data-placement="top"
                                             title=""
@@ -102,41 +70,125 @@
                                         >
                                             {{ reportName }} Report
                                         </h4>
-                                        <h5
-                                            v-if="
-                                                fields.report_type ===
-                                                    'order_details' ||
-                                                fields.report_type ===
-                                                    'order_po_details'
-                                            "
-                                            style="text-align: center"
-                                        >
-                                            Total Order
-                                            <b>: {{ getData.total_order }}</b>
-                                        </h5>
                                     </div>
-                                    <div
-                                        class="col-sm-3"
-                                        style="width: 25%; float: left"
-                                    ></div>
-                                    <div
-                                        class="col-md-12"
-                                        v-if="
-                                            fields.report_type ===
-                                            'shipment_schedule'
-                                        "
-                                    >
-                                        <div class="row">
-                                            <div class="col-md-4 text-left">
-                                                <b>Unit: </b>{{ getData.unit }}
-                                            </div>
-                                            <div class="col-md-4 text-center">
-                                                <b>Month: </b
-                                                >{{ getData.month }}
-                                            </div>
-                                            <div class="col-md-4 text-right">
-                                                <b>Year: </b>{{ getData.year }}
-                                            </div>
+                                </div>
+                                <br />
+                                <div class="row">
+                                    <div class="col">
+                                        <div
+                                            style="
+                                                font-size: 16px;
+                                                font-weight: 500;
+                                            "
+                                        >
+                                            Buyer :
+                                            <span
+                                                v-if="
+                                                    Object.keys(
+                                                        resultData.buyer_name
+                                                    ).length === 0
+                                                "
+                                                style="
+                                                    font-size: 16px;
+                                                    font-weight: 500;
+                                                "
+                                            >
+                                                ALL Buyer
+                                            </span>
+                                            <span v-else>
+                                                <span
+                                                    v-for="(
+                                                        item, index
+                                                    ) in resultData.buyer_name"
+                                                    :key="index"
+                                                    style="
+                                                        font-size: 16px;
+                                                        font-weight: 500;
+                                                    "
+                                                    >{{ item }}
+                                                    <span
+                                                        v-if="
+                                                            index !=
+                                                            Object.keys(
+                                                                resultData.buyer_name
+                                                            ).length -
+                                                                1
+                                                        "
+                                                        style="
+                                                            font-size: 16px;
+                                                            font-weight: 500;
+                                                        "
+                                                        >,
+                                                    </span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="col" style="text-align: end">
+                                        <div
+                                            v-if="fields.delivery_date"
+                                            style="
+                                                font-size: 16px;
+                                                font-weight: 500;
+                                            "
+                                        >
+                                            Delivery Date :
+                                            {{ fields.delivery_date }}
+                                        </div>
+                                        <div
+                                            v-else
+                                            style="
+                                                font-size: 16px;
+                                                font-weight: 500;
+                                            "
+                                        >
+                                            Delivery Date : ALL
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col">
+                                        <div
+                                            v-if="resultData.style"
+                                            style="
+                                                font-size: 16px;
+                                                font-weight: 500;
+                                            "
+                                        >
+                                            Style Description :
+                                            {{
+                                                resultData.style[
+                                                    "stl_description"
+                                                ]
+                                            }}
+                                        </div>
+                                    </div>
+                                    <div class="col" style="text-align: end">
+                                        <div
+                                            style="
+                                                font-size: 16px;
+                                                font-weight: 500;
+                                            "
+                                        >
+                                            Style :
+                                            <span
+                                                v-if="!resultData.style"
+                                                style="
+                                                    font-size: 16px;
+                                                    font-weight: 500;
+                                                "
+                                            >
+                                                All Style
+                                            </span>
+                                            <span
+                                                v-else
+                                                style="
+                                                    font-size: 16px;
+                                                    font-weight: 500;
+                                                "
+                                            >
+                                                {{ resultData.style["stl_no"] }}
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
@@ -153,63 +205,261 @@
                                         border: 0 !important;
                                         margin-bottom: 0;
                                         font-size: 14px;
-                                        text-align: left;
+                                        text-align: center !important;
                                     "
                                     border="1"
                                     cellpadding="5"
                                 >
                                     <thead>
-                                        <!-- <tr>
+                                        <tr>
+                                            <th>PO NO</th>
+                                            <th>Color</th>
+                                            <th class="delivery_date">
+                                                Delivery Date
+                                            </th>
+                                            <th>Contract No</th>
+
                                             <th
                                                 v-for="(
-                                                    col, key
-                                                ) in columnSequence"
-                                                :key="key"
-                                                class="capitalize cursor-pointer text-center"
-                                                @click="sortBy(col.name)"
+                                                    item, index
+                                                ) in resultData.sizes"
+                                                :key="index"
                                             >
-                                                <span
-                                                    v-html="columnName(col)"
-                                                ></span>
-                                                <span class="dataTables_filter">
-                                                    <i
-                                                        :class="
-                                                            sort.field ===
-                                                                col.name &&
-                                                            sort.desc
-                                                                ? 'las la-sort-amount-down'
-                                                                : 'las la-sort-amount-up'
-                                                        "
-                                                    ></i>
-                                                </span>
+                                                {{ item }}
                                             </th>
-                                        </tr> -->
+                                            <th>Grand Total</th>
+                                        </tr>
                                     </thead>
                                     <tbody>
-                                        <!-- <tr
-                                            v-for="(d, key) in sortedData"
-                                            :key="key"
+                                        <tr
+                                            v-if="
+                                                Object.keys(resultData.po)
+                                                    .length === 0
+                                            "
                                         >
-                                            <td
-                                                v-for="(
-                                                    col, key2
-                                                ) in columnSequence"
-                                                :key="key2"
-                                            >
-                                                <p>
-                                                    {{ d[col.name] }}
-                                                </p>
-                                            </td>
-                                        </tr>
-                                        <tr v-if="resultData.length === 0">
-                                            <td
-                                                :colspan="fields.columns.length"
-                                            >
+                                            <td colspan="5">
                                                 <p class="text-center">
                                                     No Data Found!
                                                 </p>
                                             </td>
-                                        </tr> -->
+                                        </tr>
+
+                                        <template v-else>
+                                            <template
+                                                v-for="(
+                                                    item1, index1
+                                                ) in resultData.po_no"
+                                            >
+                                                <tr>
+                                                    <td class="p-0">
+                                                        {{ item1 }}
+                                                    </td>
+                                                    <td class="p-0">
+                                                        <div
+                                                            class="border row m-0 w-100"
+                                                            v-for="(
+                                                                item2, index2
+                                                            ) in resultData.po[
+                                                                index1
+                                                            ]"
+                                                            :key="index2"
+                                                        >
+                                                            {{
+                                                                resultData
+                                                                    .colors[
+                                                                    index2
+                                                                ]["clr_name"]
+                                                            }}
+
+                                                        </div>
+                                                    </td>
+                                                    <td class="p-0">
+                                                        <div
+                                                            v-for="(
+                                                                item2, index2
+                                                            ) in resultData.po[
+                                                                index1
+                                                            ]"
+                                                            :key="index2"
+                                                        >
+                                                            <div
+                                                                v-for="(
+                                                                    item3,
+                                                                    index3
+                                                                ) in resultData
+                                                                    .po[index1][
+                                                                    index2
+                                                                ]"
+                                                                :key="index3"
+                                                            >
+                                                                <div
+                                                                    class="row border m-0 delivery_date"
+                                                                >
+                                                                    {{ index3 }}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="p-0">
+                                                        <div
+                                                            v-for="(
+                                                                item2, index2
+                                                            ) in resultData.po[
+                                                                index1
+                                                            ]"
+                                                            :key="index2"
+                                                        >
+                                                            <div
+                                                                v-for="(
+                                                                    item3,
+                                                                    index3
+                                                                ) in resultData
+                                                                    .po[index1][
+                                                                    index2
+                                                                ]"
+                                                                :key="index3"
+                                                            >
+                                                                <div
+                                                                    class="row border m-0"
+                                                                >
+                                                                    <p>
+                                                                        k-00099
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td
+                                                        class="p-0"
+                                                        v-for="(
+                                                            size, sizeIndex
+                                                        ) in resultData.sizes"
+                                                        :key="sizeIndex"
+                                                    >
+                                                        <div
+                                                            v-for="(
+                                                                item2, index2
+                                                            ) in resultData.po[
+                                                                index1
+                                                            ]"
+                                                            :key="index2"
+                                                        >
+                                                            <div
+                                                                v-for="(
+                                                                    item3,
+                                                                    index3
+                                                                ) in resultData
+                                                                    .po[index1][
+                                                                    index2
+                                                                ]"
+                                                                :key="index3"
+                                                            >
+                                                                <div
+                                                                    class="row border m-0"
+                                                                >
+                                                                    <p
+                                                                        v-html="
+                                                                            sizeWiseQty(
+                                                                                item3,
+                                                                                size
+                                                                            )
+                                                                        "
+                                                                    ></p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="p-0">
+                                                        <div
+                                                            v-for="(
+                                                                item2, index2
+                                                            ) in resultData.po[
+                                                                index1
+                                                            ]"
+                                                            :key="index2"
+                                                        >
+                                                            <div
+                                                                v-for="(
+                                                                    item3,
+                                                                    index3
+                                                                ) in resultData
+                                                                    .po[index1][
+                                                                    index2
+                                                                ]"
+                                                                :key="index3"
+                                                            >
+                                                                <div
+                                                                    class="row border m-0"
+                                                                >
+                                                                    <p
+                                                                        v-html="
+                                                                            dateWiseTatalQty(
+                                                                                resultData
+                                                                                    .po[
+                                                                                    index1
+                                                                                ][
+                                                                                    index2
+                                                                                ][
+                                                                                    index3
+                                                                                ]
+                                                                            )
+                                                                        "
+                                                                    ></p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td
+                                                        colspan="4"
+                                                        style="
+                                                            background: yellow;
+                                                        "
+                                                    >
+                                                        Grand Total
+                                                    </td>
+                                                    <td
+                                                        class="p-0"
+                                                        v-for="(
+                                                            size, sizeIndex
+                                                        ) in resultData.sizes"
+                                                        :key="sizeIndex"
+                                                        style="
+                                                            background: yellow;
+                                                        "
+                                                    >
+                                                        <p
+                                                            v-html="
+                                                                columnWiseGrandTotal(
+                                                                    resultData
+                                                                        .po[
+                                                                        index1
+                                                                    ],
+                                                                    size
+                                                                )
+                                                            "
+                                                        ></p>
+                                                    </td>
+                                                    <td
+                                                        style="
+                                                            background: yellow;
+                                                        "
+                                                    >
+                                                        <p
+                                                            v-html="
+                                                                rowWiseGrandTotal(
+                                                                    resultData
+                                                                        .po[
+                                                                        index1
+                                                                    ]
+                                                                )
+                                                            "
+                                                        ></p>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                        </template>
                                     </tbody>
                                 </table>
                             </div>
@@ -543,6 +793,12 @@ export default {
                             self.loader = false;
                             self.dataCount = self.dataLimit;
                             self.availableColumnChagne();
+                            if (
+                                self.getData.input.report_type ===
+                                "po_cutting_sheet"
+                            ) {
+                                $(".app-loader").hide();
+                            }
                         }, 1000);
                     } else {
                         $.notify(response.data.message, response.data.type);
@@ -662,6 +918,78 @@ export default {
         //         console.log('No data found!')
         //     }
         // },
+        sizeWiseQty(item, size) {
+            var total = 0;
+
+            Object.values(item).forEach((val) => {
+                if (size == val["mr_product_pallete_name"]) {
+                    total += parseInt(val["qty"]);
+                }
+            });
+
+            return total;
+        },
+        dateWiseTatalQty(item) {
+            var total = 0;
+            Object.values(item).forEach((val) => {
+                if (val["mr_product_pallete_name"] != null) {
+                    total += parseInt(val["qty"]);
+                }
+            });
+            return total;
+        },
+        columnWiseGrandTotal(item, size) {
+            var grandTotal = 0;
+
+            Object.values(item).forEach((val) => {
+                Object.values(val).forEach((val1) => {
+                    Object.values(val1).forEach((val2) => {
+                        if (val2["mr_product_pallete_name"] == size) {
+                            grandTotal += parseInt(val2["qty"]);
+                        }
+                    });
+                });
+            });
+
+            return grandTotal;
+        },
+        rowWiseGrandTotal(item) {
+            var grandTotal = 0;
+
+            Object.values(item).forEach((val) => {
+                Object.values(val).forEach((val1) => {
+                    Object.values(val1).forEach((val2) => {
+                        if (val2["mr_product_pallete_name"] != null) {
+                            grandTotal += parseInt(val2["qty"]);
+                        }
+                    });
+                });
+            });
+
+            return grandTotal;
+        },
+        printFunction() {
+            let printWindow = window.open("", "PRINT", "height=600,width=800");
+
+            printWindow.document.write(
+                "<html><head><title>" + document.title + "</title>"
+            );
+            printWindow.document.write("</head><body >");
+            printWindow.document.write("<h1>" + document.title + "</h1>");
+            // printWindow.document.write("<style>.row{border: 1px solid #dee2e6!important;}</style>");
+            printWindow.document.write(
+                document.getElementById("printarea").innerHTML
+            );
+            printWindow.document.write("</body></html>");
+
+            printWindow.document.close(); // IE >= 10
+            printWindow.focus(); //  IE >= 10*/
+
+            printWindow.print();
+            printWindow.close();
+
+            return true;
+        },
     },
     mounted() {
         this.loader = true;
@@ -670,6 +998,12 @@ export default {
 };
 </script>
 <style scoped>
+.total {
+    background: yellow;
+}
+.delivery_date {
+    width: 100px !important;
+}
 .custom-control-label {
     min-width: 45px;
 }
@@ -703,6 +1037,12 @@ export default {
     .text-block {
         white-space: nowrap !important;
         width: 80px !important;
+    }
+    .total {
+        background: yellow;
+    }
+    .delivery_date {
+        width: 100px !important;
     }
 }
 .text-block {

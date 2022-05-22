@@ -149,10 +149,19 @@ class LoadVsCapacity extends Controller
             // dd($request->all());
 		$input= $request->all();
 
-		$monthlyOrder=DB::table('mr_order_entry as a')
-		->select('a.order_code','a.order_qty','a.order_delivery_date','b.se_name','c.stl_no','f.br_name', 'c.stl_smv',DB::raw('0 as styleCM '),
-			'a.pcd',DB::raw('substring(a.order_year,3,2) as order_year'),
-		\DB::raw('(CASE
+        $monthlyOrder = DB::table('mr_order_entry as a')
+        ->select(
+            'a.order_code',
+            'a.order_qty',
+            'a.order_delivery_date',
+            'b.se_name',
+            'c.stl_no',
+            'f.br_name',
+            'c.stl_smv',
+            DB::raw('0 as styleCM '),
+            'a.pcd',
+            DB::raw('substring(a.order_year,3,2) as order_year'),
+            \DB::raw('(CASE
             WHEN a.order_month = "1" THEN "Jan"
             WHEN a.order_month = "2" THEN "Feb"
             WHEN a.order_month = "3" THEN "Mar"
@@ -166,31 +175,40 @@ class LoadVsCapacity extends Controller
             WHEN a.order_month = "11" THEN "Nov"
             WHEN a.order_month = "12" THEN "Dec"
             ELSE 0
-            END) AS order_mon'),'d.b_name','a.order_id','c.stl_id',
-	    DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),DB::raw('null as file_no'))
-		->join('mr_season as b','a.mr_season_se_id','=','b.se_id')
-		->join('mr_style as c','a.mr_style_stl_id','=','c.stl_id')
-		->join('mr_buyer as d','a.mr_buyer_b_id','=','d.b_id')
-		->join('hr_unit as e','a.unit_id','=','e.hr_unit_id')
-		->join('mr_brand as f','a.mr_brand_br_id','=','f.br_id')
-		->when($request->month != null, function($q) use($request){
-                $q->where('a.order_month',$request->month);
+            END) AS order_mon'),
+            'd.b_name',
+            'a.order_id',
+            'c.stl_id',
+            DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),
+            DB::raw('null as file_no')
+        )
+            ->join('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
+            ->join('mr_style as c', 'a.mr_style_stl_id', '=', 'c.stl_id')
+            ->join('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
+            ->join('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
+            ->join('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
+            ->when($request->month != null, function ($q) use ($request) {
+                $q->where('a.order_month', $request->month);
             })
-		->when($request->buyer_id != null, function($q) use($request){
-                $q->where('a.mr_buyer_b_id',$request->buyer_id);
+            ->when($request->buyer_id != null, function ($q) use ($request) {
+                $q->where('a.mr_buyer_b_id', $request->buyer_id);
             })
-		->when($request->br_id != null, function($q) use($request){
-				$q->where('a.mr_brand_br_id',$request->br_id);
-			})
-		->when($request->style_id != null, function($q) use($request){
-                $q->where('a.mr_style_stl_id',$request->style_id);
+            ->when($request->br_id != null, function ($q) use ($request) {
+                $q->where('a.mr_brand_br_id', $request->br_id);
             })
-		->when($request->exFactory != null, function($q) use($request){
-                $q->where('a.order_delivery_date',$request->exFactory);
+            ->when($request->style_id != null, function ($q) use ($request) {
+                $q->where('a.mr_style_stl_id', $request->style_id);
             })
-		->where('a.order_year','=',$request->year)
-		->where('e.hr_unit_short_name','=',$request->unit)
-		->get();
+            ->when($request->exFactory != null, function ($q) use ($request) {
+                $q->where('a.order_delivery_date', $request->exFactory);
+            })
+            ->when($request->year != null, function ($q) use ($request) {
+                $q->where('a.order_year', $request->year);
+            })
+            ->when($request->unit != null, function ($q) use ($request) {
+                $q->where('e.hr_unit_short_name', $request->unit);
+            })
+            ->get();
 
 		$getPoList = DB::table('mr_purchase_order')
 			->select('mr_order_entry_order_id as order_id', DB::raw('SUM(po_qty) as po_qty'))
@@ -212,21 +230,41 @@ class LoadVsCapacity extends Controller
 			return $q;
 		})->all();
 
-		$MonthlyOracleOrders=DB::table('mbm_orders as a')
-         ->select('a.company','a.mbm_order as order_code','a.qty as order_qty','a.gdd as order_delivery_date','a.ssn as se_name','a.br1 as stl_no','a.smv as stl_smv','a.pcd','a.yr as order_year','a.mon as order_mon','a.byr as b_name','a.cm as styleCM','a.fno as file_no',
-         DB::raw('null as order_id'),DB::raw('null as br_name'),DB::raw('null as stl_id'),
-         DB::raw('round((a.qty*a.smv)/60) as sah'))
-         ->join('mr_buyer as b','a.mbm_byrID','=','b.b_id')
-         ->when(!empty($request->month) && substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3) != null, function($q) use($request){
-                $q->where('a.mon',substr(date("F", mktime(0, 0, 0, $request->month??date('m'), 10)),0,3));
+        $MonthlyOracleOrders = DB::table('mbm_orders as a')
+        ->select(
+            'a.company',
+            'a.mbm_order as order_code',
+            'a.qty as order_qty',
+            'a.gdd as order_delivery_date',
+            'a.ssn as se_name',
+            'a.br1 as stl_no',
+            'a.smv as stl_smv',
+            'a.pcd',
+            'a.yr as order_year',
+            'a.mon as order_mon',
+            'a.byr as b_name',
+            'a.cm as styleCM',
+            'a.fno as file_no',
+            DB::raw('null as order_id'),
+            DB::raw('null as br_name'),
+            DB::raw('null as stl_id'),
+            DB::raw('round((a.qty*a.smv)/60) as sah')
+        )
+        ->join('mr_buyer as b', 'a.mbm_byrID', '=', 'b.b_id')
+        ->when(!empty($request->month) && substr(date("F", mktime(0, 0, 0, $request->month ?? date('m'), 10)), 0, 3) != null, function ($q) use ($request) {
+            $q->where('a.mon', substr(date("F", mktime(0, 0, 0, $request->month ?? date('m'), 10)), 0, 3));
+        })
+            ->when($request->buyer_id != null, function ($q) use ($request) {
+                $q->where('a.mbm_byrID', $request->buyer_id);
             })
-         ->when($request->buyer_id != null, function($q) use($request){
-                $q->where('a.mbm_byrID',$request->buyer_id);
+            ->when($request->year != null, function ($q) use ($request) {
+                $q->where('a.yr', $request->year);
             })
-		->where('a.yr','=',substr($request->year,2,2))
-		->where('a.company','=',$request->unit)
-		// ->where('a.mbm_order', 'Y0269C')
-		->get();
+            ->when($request->unit != null, function ($q) use ($request) {
+                $q->where('a.company', $request->unit);
+            })
+            // ->where('a.mbm_order', 'Y0269C')
+            ->get();
 
 		$mbmPoList= DB::table('order_po_infos')
 			->select('mbm_order',DB::raw('SUM(qty) as po_qty'))
@@ -331,20 +369,20 @@ class LoadVsCapacity extends Controller
         $input = $request->all();
 
         $monthlyOrder = DB::table('mr_order_entry as a')
-            ->select(
-                'e.hr_unit_short_name as company',
-                'a.order_code',
-                'a.order_qty',
-                'a.order_delivery_date',
-                'b.se_name',
-                'c.stl_no',
-                'c.stl_product_name as style_ref_2',
-                'f.br_name',
-                'c.stl_smv',
-                'g.cm as styleCM',
-                'a.pcd',
-                'a.order_year',
-                \DB::raw('(CASE
+        ->select(
+            'e.hr_unit_short_name as company',
+            'a.order_code',
+            'a.order_qty',
+            'a.order_delivery_date',
+            'b.se_name',
+            'c.stl_no',
+            'c.stl_product_name as style_ref_2',
+            'f.br_name',
+            'c.stl_smv',
+            'g.cm as styleCM',
+            'a.pcd',
+            'a.order_year',
+            \DB::raw('(CASE
             WHEN a.order_month = "1" THEN "Jan"
             WHEN a.order_month = "2" THEN "Feb"
             WHEN a.order_month = "3" THEN "Mar"
@@ -359,12 +397,12 @@ class LoadVsCapacity extends Controller
             WHEN a.order_month = "12" THEN "Dec"
             ELSE 0
             END) AS order_mon'),
-                'd.b_name',
-                'a.order_id',
-                'c.stl_id',
-                DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),
-                DB::raw('null as file_no')
-            )
+            'd.b_name',
+            'a.order_id',
+            'c.stl_id',
+            DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),
+            DB::raw('null as file_no')
+        )
             ->join('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
             ->join('mr_style as c', 'a.mr_style_stl_id', '=', 'c.stl_id')
             ->join('mr_stl_bom_other_costing as g', 'c.stl_id', '=', 'g.mr_style_stl_id')
@@ -384,8 +422,13 @@ class LoadVsCapacity extends Controller
             })->when($request->exFactory != null, function ($q) use ($request) {
                 $q->where('a.order_delivery_date', $request->exFactory);
             })
-            ->where('a.order_year', '=', $request->year)
-            ->where('e.hr_unit_short_name', '=', $request->unit)
+            ->when($request->year != null, function ($q) use ($request) {
+                $q->where('a.order_year', $request->year);
+            })->when($request->unit != null, function ($q) use ($request) {
+                $q->where('e.hr_unit_short_name', $request->unit);
+            })
+            // ->where('a.order_year', '=', $request->year)
+            // ->where('e.hr_unit_short_name', '=', $request->unit)
             ->get();
 
         // ,'a.order_id','c.stl_id'
@@ -395,37 +438,40 @@ class LoadVsCapacity extends Controller
 
         if (!$request->br_id) {
             $MonthlyOracleOrders = DB::table('mbm_orders as a')
-                ->select(
-                    'a.company',
-                    'a.mbm_order as order_code',
-                    'a.qty as order_qty',
-                    'a.gdd as order_delivery_date',
-                    'a.ssn as se_name',
-                    'a.br1 as stl_no',
-                    'a.br2 as style_ref_2',
-                    'a.smv as stl_smv',
-                    'a.pcd',
-                    'a.yr as order_year',
-                    'a.mon as order_mon',
-                    'a.byr as b_name',
-                    'a.cm as styleCM',
-                    'a.fno as file_no',
-                    DB::raw('null as order_id'),
-                    DB::raw('null as stl_id'),
-                    DB::raw('null as br_name'),
-                    DB::raw('round((a.qty*a.smv)/60) as sah')
-                )
-                ->join('mr_buyer as b', 'a.mbm_byrID', '=', 'b.b_id')
-                ->when(substr(date("F", mktime(0, 0, 0, $request->month ?? date('m'), 10)), 0, 3) != null, function ($q) use ($request) {
-                    $q->where('a.mon', substr(date("F", mktime(0, 0, 0, $request->month ?? date('m'), 10)), 0, 3));
-                })
+            ->select(
+                'a.company',
+                'a.mbm_order as order_code',
+                'a.qty as order_qty',
+                'a.gdd as order_delivery_date',
+                'a.ssn as se_name',
+                'a.br1 as stl_no',
+                'a.br2 as style_ref_2',
+                'a.smv as stl_smv',
+                'a.pcd',
+                'a.yr as order_year',
+                'a.mon as order_mon',
+                'a.byr as b_name',
+                'a.cm as styleCM',
+                'a.fno as file_no',
+                DB::raw('null as order_id'),
+                DB::raw('null as stl_id'),
+                DB::raw('null as br_name'),
+                DB::raw('round((a.qty*a.smv)/60) as sah')
+            )
+            ->join('mr_buyer as b', 'a.mbm_byrID', '=', 'b.b_id')
+            ->when(substr(date("F", mktime(0, 0, 0, $request->month ?? date('m'), 10)), 0, 3) != null, function ($q) use ($request) {
+                $q->where('a.mon', substr(date("F", mktime(0, 0, 0, $request->month ?? date('m'), 10)), 0, 3));
+            })
                 ->when($request->buyer_id != null, function ($q) use ($request) {
                     $q->where('a.mbm_byrID', $request->buyer_id);
                 })->when($request->exFactory != null, function ($q) use ($request) {
                     $q->where('a.gdd', $request->exFactory);
                 })
-                ->where('a.yr', '=', substr($request->year, 2, 2))
-                ->where('a.company', '=', $request->unit)
+                ->when($request->year != null, function ($q) use ($request) {
+                    $q->where('a.yr', $request->year);
+                })->when($request->unit != null, function ($q) use ($request) {
+                    $q->where('a.company', $request->unit);
+                })
                 ->get();
         }
         $monthlyOrder = array_merge($monthlyOrder->toArray(), $MonthlyOracleOrders->toArray());

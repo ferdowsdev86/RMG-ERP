@@ -180,6 +180,84 @@ class AttendanceRepository
 
 	}
 
+	public function getCustomizeSummary($request)
+	{
+
+		$this->setDate($request['report_date']??null);
+		$this->unit   = $request['unit'];
+
+		$date = $this->date;
+		$this->getEmployees($request);
+
+		$untraced = [];
+
+		$allShift = collect($this->employees)
+				->pluck('as_shift_id')
+				->unique()
+				->toArray();
+
+		if($this->date == date('Y-m-d')){
+
+			$runningShift = $this->shiftRepository->getCurrentShift($this->date);
+
+			$runningShift = collect($allShift)
+				->intersect($runningShift)
+				->toArray();
+
+			$untraced = collect($allShift)
+				->diff($runningShift)
+				->unique()
+				->toArray();
+
+		}else{
+			 $runningShift = $allShift;
+		}		
+
+		$att = $this->getEmployeeAttendanceStatus($untraced);
+
+		// get operator
+
+		$operator = $this->getOperator();
+
+		$presentOp = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->count();
+
+		if(isset($request['report_format'])){
+
+			// if status exist filter
+			if(isset($request['status'])){
+				$filterStatus = $request['status'];
+				$att = collect($att)->filter(function($q) use ($filterStatus){
+					return $q->status == $filterStatus;
+				});
+			}
+
+			if(isset($request['export'])){
+				$data['att'] = $att;
+				return  Excel::download(new AttendanceSummaryExport($data, 'employee'), 'attendance-summary-employee-'.$date.'.xlsx');
+			}
+			return view('hr.reports.attendance.employee_view',compact('att','date','request'))->render();
+		}
+
+		$sewingFinishing = collect($att)->where('as_ot', 1)->whereIn('as_section_id', [126, 127]);
+		$attCusSubDetails = $this->makeGroupedAttendanceByCustomSubsection($sewingFinishing);
+		
+		$att = collect($att)->sortByDesc('as_ot')->groupBy('as_ot', true);
+
+		$attSummary = $this->makeAttSummary($att);
+		$attDetails = $this->makeGroupedAttendanceBySection($att);
+		
+		if(isset($request['export'])){
+			$data['attDetails'] = $attDetails;
+			return  Excel::download(new AttendanceSummaryExport($data, 'summary'), 'attendance-summary-'.$date.'.xlsx');
+		}
+
+
+		return view('hr.reports.attendance.customize-summary',compact('attSummary','attDetails','runningShift', 'request','date', 'allShift','presentOp', 'attCusSubDetails'))->render();
+		
+		return $response;
+
+	}
+
 	public function getAbsentismSummer($request)
 	{
 		// hr/reports/get_att_summary_report?report_date=2021-09-21&shift%5B%5D=Day&shift%5B%5D=Day%20Early%2007%3A30&shift%5B%5D=Day%20Head%20Office&shift%5B%5D=GENEARL(CLEANER)&shift%5B%5D=GENEARL(CLESNER)&shift%5B%5D=General&shift%5B%5D=MBM%20Morning%20Shift%20(COOK)6&shift%5B%5D=MORNING%20SHIFT%20(COOK)6&shift%5B%5D=Mid%20Day&shift%5B%5D=Night&shift%5B%5D=SECURITY%20DAY%20Shift%20-2&shift%5B%5D=Security%20Night%20shift&unit%5B%5D=2&location%5B%5D=7&area=&department=&section=&subSection=&floor_id=&line_id=&designation=&_token=Y2R45f3uy0nguMdhvrhWar28crdPKdYKaOK8TNgv&absentism=1
@@ -508,6 +586,36 @@ class AttendanceRepository
 		});		
 	}
 
+	protected function makeGroupedAttendanceBySection($att)
+	{
+		return collect($att)->map(function($ot){
+				return collect($ot)->sortBy('as_area_id')->groupBy('as_area_id', true)
+					->map(function($area){
+						// group by department
+						return collect($area)->sortBy('as_department_id')
+							->groupBy('as_department_id', true)
+							->map(function($department){
+								// group by section
+								return collect($department)->sortBy('as_section_id')
+								->groupBy('as_section_id', true)
+								->map(function($section){
+									// group by section
+									return (object)[
+										't' => collect($section)->count(),
+										'p' => collect($section)->where('status', 'P')->count(),
+										'a' => collect($section)->where('status', 'A')->count(),
+										'h' => collect($section)->where('status', 'H')->count(),
+										'l' => collect($section)->where('status', 'L')->count(),
+										'u' => collect($section)->where('status', 'U')->count(),
+									];
+								});
+
+							});
+					});
+
+			});
+	}
+
 	protected function makeGroupedAttendanceBySubsection($att)
 	{
 		return collect($att)->map(function($ot){
@@ -543,7 +651,59 @@ class AttendanceRepository
 			});
 	}
 
+	protected function makeGroupedAttendanceByCustomSubsection($att)
+	{
+		$d = [];
+		return collect($att)
+			->sortBy('as_section_id')
+			->groupBy('as_section_id', true)
+			->map(function($q, $k){
+				// sub section
+				if($k == 126){
+					// operator 138, 306
+					$d[138] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [138,306], 'y');
+					// sewing 139, 304
+					$d[139] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [139, 304], 'y');
+					// line iron 137
+					$d[137] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [137], 'y');
+					// not in 138, 306, 139, 304, 137
+					$d[0] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [138, 306, 139, 304, 137], 'n');
+					
+				}else if($k == 127){
+					// finishing assistant 142, 354
+					$d[142] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [142, 354], 'y');
+					// iron man 190
+					$d[190] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [190], 'y');
+					// packing 213
+					$d[213] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [213], 'y');
+					// not in 142, 354, 190, 213
+					$d[0] = $this->getSubSectionWiseGroupedAttendanceBySection($q, [142, 354, 190, 213], 'n');
+					
+				}
+				$d = array_filter($d);
+				return $d;
+			});
+	}
 
+	public function getSubSectionWiseGroupedAttendanceBySection($att, $subsec, $type)
+	{
+		if($type == 'y'){
+			$data = collect($att)->whereIn('as_subsection_id', $subsec);
+		}else{
+			$data = collect($att)->whereNotIn('as_subsection_id', $subsec);
+		}
+		if(count($data) > 0){
+			return (object)[
+				't' => collect($data)->count(),
+				'p' => collect($data)->where('status', 'P')->count(),
+				'a' => collect($data)->where('status', 'A')->count(),
+				'h' => collect($data)->where('status', 'H')->count(),
+				'l' => collect($data)->where('status', 'L')->count(),
+				'u' => collect($data)->where('status', 'U')->count(),
+			];
+		}
+		
+	}
 	public function getPresent($date, $unit)
 	{
 		$attTable = collect(attendance_table())
@@ -578,7 +738,7 @@ class AttendanceRepository
 	{
 		return DB::table('hr_absent')
 			->where('date', $date)
-			->whereIn('associate_id', $this->associate)
+			// ->whereIn('associate_id', $this->associate)
 			->pluck('associate_id');
 	}
 
@@ -628,7 +788,7 @@ class AttendanceRepository
 		return DB::table('hr_leave')
 			->where('leave_from','<=', $date)
 			->where('leave_to','>=', $date)
-			->whereIn('leave_ass_id', $this->associate)
+			// ->whereIn('leave_ass_id', $this->associate)
 			->where('leave_status', 1)
 			->pluck('leave_ass_id');
 	}

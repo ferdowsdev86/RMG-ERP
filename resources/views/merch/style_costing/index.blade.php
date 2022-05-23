@@ -68,12 +68,12 @@
                                                     <th width="80" class="vertical-align">Size / Width</th>
                                                     <th width="80" class="vertical-align">Thread Brand</th>
                                                     <th width="80" class="vertical-align">UOM</th>
-                                                    
+
 
                                                     {{-- <th width="80" class="vertical-align">Cost</th> --}}
                                                     <th width="70" class="vertical-align p-1" >Consum- ption</th>
                                                     <th width="80" class="vertical-align">Extra (%)</th>
-                                                    
+
 
                                                     <th width="80" class="vertical-align">Terms</th>
                                                     <th width="80" class="vertical-align">FOB</th>
@@ -107,10 +107,10 @@
                                                       <td> {{ $itemBom->size }} </td>
                                                       <td> {{ $itemBom->thread_brand }} </td>
                                                       <td> {{ $itemBom->uom }} </td>
-                                                      
+
                                                       <td><p class="consumption">{{ $itemBom->consumption }}</p></td>
                                                       <td><p class="extra">{{ $itemBom->extra_percent }}</p></td>
-                                                    
+
                                                       <td>
 {{--                                                        <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline ">--}}
 {{--                                                          <input type="radio" id="FOB-{{ $itemBom->mcat_id}}_{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" name="terms-{{ $itemBom->mcat_id}}{{ $itemBom->mr_cat_item_id }}{{ $itemBom->sl }}" class="custom-control-input bg-primary terms" value="FOB" @if($itemBom->bom_term == 'FOB') checked @endif >--}}
@@ -257,6 +257,16 @@
                                                 </td>
                                               </tr>
                                               <tr class="table-default">
+                                                <td colspan="8"><p class="capilize">TC Cost</p></td>
+                                                <td colspan="4"></td>
+                                                <td>
+                                                  <input type="text" step="any" min="0" name="tc_cost" id="tcunitprice" class="form-control sp_price tcunitprice action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;"  value="{{ $otherCosting->tc_cost??'0' }}">
+                                                </td>
+                                                <td>
+                                                  <p id="tc-cost" class="text-right fwb categoryPrice sp_per_price">{{ number_format((float)($otherCosting->tc_cost??'0'), 6,'.','') }}</p>
+                                                </td>
+                                              </tr>
+                                              <tr class="table-default">
                                                   <td colspan="13"><h5 class="capilize">Net FOB</h5></td>
                                                   <td>
                                                     <p id="net-fob" class="text-right fwb">0</p>
@@ -319,7 +329,7 @@
                                         </div>
                                         <div class="submit-invoice invoice-save-btn pull-right">
                                             <button type="button" class="btn btn-outline-success btn-md text-center saveBom" data-toggle="tooltip" data-placement="top" title="" data-original-title="Save" onclick="saveCosting('manual')"><i class="fa fa-save"></i> Save</button>
-                                        </div> 
+                                        </div>
                                     </div>
                                 </div>
                                 @endif
@@ -356,7 +366,7 @@
             console.log('sorry');
         }
     });*/
-    
+
 
 
     function saveCosting(savetype) {

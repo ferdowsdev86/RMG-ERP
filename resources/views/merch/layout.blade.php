@@ -88,12 +88,7 @@
                          </div>
                       </div>
                       <nav class="navbar navbar-expand-lg navbar-light p-0">
-                         <div class="iq-search-bar">
-                            <form action="#" class="searchbox">
-                               <input type="text" class="text search-input" placeholder="Type here to search...">
-                               <a class="search-link" href="#"><i class="las la-search"></i></a>
-                            </form>
-                         </div>
+                        @include('merch.common.top_search')
                          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                          <i class="las la-ellipsis-h"></i>
                          </button>

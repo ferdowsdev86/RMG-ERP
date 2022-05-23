@@ -21,10 +21,12 @@ class ReportBuilderExport implements FromView, WithHeadingRow
     public function view(): View
     {
         $fields = $this->data;
-        if($this->page_type == 'report_builder' && $fields['input']['report_type'] !="po_cutting_sheet" ){
+        if($this->page_type == 'report_builder' && $fields['input']['report_type'] !="po_cutting_sheet" && $fields['input']['report_type'] !="capacity_utilization" ){
             return view('merch.reports.builder-excel',$fields);
-        }else{
+        }else if($fields['input']['report_type'] =="po_cutting_sheet"){
             return view('merch.reports.po-cutting-sheet-excel',$fields);
+        }else if($fields['input']['report_type'] =="capacity_utilization"){
+            return view('merch.reports.capacity-utilization-excel',$fields);
         }
 
     }

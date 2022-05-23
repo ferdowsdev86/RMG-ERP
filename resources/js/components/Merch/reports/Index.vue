@@ -8,7 +8,7 @@
                         <!-- Start :: Unit Select Box -->
                         <div
                             class="row"
-                            v-if="fields.report_type !== 'po_cutting_sheet'"
+                            v-if="fields.report_type !== 'po_cutting_sheet' && fields.report_type !== 'capacity_utilization'"
                         >
                             <div class="col-sm-3">
                                 <button
@@ -76,7 +76,7 @@
                         <!-- End :: Unit Select Box -->
 
                         <!-- Start :: Buyer Select Box -->
-                        <div class="row pt-4">
+                        <div class="row pt-4" v-if="fields.report_type !== 'capacity_utilization'">
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -300,7 +300,6 @@
                                         type="month"
                                         id="month"
                                         v-model="fields.year_month"
-                                        :max="attributes.yearMonth"
                                         required="required"
                                         autocomplete="off"
                                         class="report_date month form-control"
@@ -384,7 +383,7 @@
                                 class="column_section"
                                 v-if="
                                     columnSection &&
-                                    fields.report_type !== 'po_cutting_sheet'
+                                    fields.report_type !== 'po_cutting_sheet' && fields.report_type !== 'capacity_utilization'
                                 "
                             >
                                 <hr class="mt-2" />
@@ -584,6 +583,7 @@ export default {
                 { key: "Order PO Details", value: "order_po_details" },
                 { key: "Shipment Schedule", value: "shipment_schedule" },
                 { key: "PO Cutting Sheet", value: "po_cutting_sheet" },
+                { key: "Capacity Utilization", value: "capacity_utilization" },
             ],
         };
     },
@@ -650,6 +650,7 @@ export default {
             this.styleSection = false;
             this.brandSection = false;
             this.exFactoryDateSection = false;
+            this.poSection = false;
             if (type === "load_vs_capacity") {
                 this.yearSection = true;
                 this.fields.columns = [
